@@ -30,6 +30,7 @@ const ENGLISH_CONTENT_PARITY_PATHS = new Set<string>([
   "/demos/geschaeftsberichte-mit-ki-lesen",
   "/demos/audit-vorbereitung-mit-ki",
   "/demos/ki-prognosen-einschaetzen",
+  "/demos/ursachen-mit-ki-finden",
   "/einstieg",
   "/eu-ai-act-kurs",
   "/hilfe",
@@ -63,6 +64,9 @@ const ENGLISH_CONTENT_PARITY_PATHS = new Set<string>([
   "/workshops/ki-prognosen-einschaetzen",
   // A workshop with a kit block adds its kit page here (workshops-kit.test.ts keeps this list in step).
   "/workshops/ki-prognosen-einschaetzen/kit",
+  "/workshops/ursachen-mit-ki-finden",
+  // A workshop with a kit block adds its kit page here (workshops-kit.test.ts keeps this list in step).
+  "/workshops/ursachen-mit-ki-finden/kit",
 ]);
 
 export function contentLocalesForPath(pathname: string): readonly Locale[] {

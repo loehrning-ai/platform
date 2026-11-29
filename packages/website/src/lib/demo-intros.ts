@@ -1,5 +1,5 @@
 /**
- * The intros and shell versions of all six demos, for the route (which shell
+ * The intros and shell versions of all seven demos, for the route (which shell
  * to render) and the hub. Each entry lives in the demo's own folder
  * (src/lib/demo-cases/<slug>/intro.ts); this file only collects them.
  */
@@ -12,6 +12,7 @@ import * as w03 from "@/lib/demo-cases/datenbereitschaft-fuer-ki/intro";
 import * as w04 from "@/lib/demo-cases/esg-berichte-mit-ki/intro";
 import * as w05 from "@/lib/demo-cases/audit-vorbereitung-mit-ki/intro";
 import * as w06 from "@/lib/demo-cases/angebote-mit-ki-vergleichen/intro";
+import * as w07 from "@/lib/demo-cases/ursachen-mit-ki-finden/intro";
 
 /**
  * TAKEHOME_IN_STAGE: the demo draws its take-home and its Claude scene inside the stage (last beat),
@@ -24,6 +25,7 @@ export const DEMO_INTROS: Readonly<Record<DemoSlug, { readonly SHELL: DemoShellV
   "esg-berichte-mit-ki": w04,
   "audit-vorbereitung-mit-ki": w05,
   "angebote-mit-ki-vergleichen": w06,
+  "ursachen-mit-ki-finden": w07,
 };
 
 export function demoShell(slug: DemoSlug): DemoShellVersion {

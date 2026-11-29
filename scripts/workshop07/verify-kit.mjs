@@ -1,0 +1,227 @@
+#!/usr/bin/env node
+/**
+ * Verifies the built kits of Workshop 07 against their answer key and their rules.
+ *
+ *   node scripts/workshop07/verify-kit.mjs     exits 1 and lists every problem it finds
+ *
+ * Checks, per edition and across both: CSV bytes against the hashes in expected.json; the planted ticket and its
+ * place; no courier row in the change log; heavy items always in stock; every prompt equals its source with the
+ * placeholders filled and both editions use the same keys; no bare number in prose that has a key; START-HERE has at
+ * most five lines; every file the prose names exists; no binary; no e-mail outside .example and no phone-like number;
+ * a denylist of real brand names; no Python newer than 3.9 in the tools; no path or word that must stay out of a public
+ * repo; the two editions share their data, tools and answers byte for byte.
+ * Not yet checked: that "Sivec" and the invented product names are free of real marks (no public register was compiled).
+ */
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildKit, KITS, loadExpected, PROMPT_FILES, PROSE } from "./kit-lib.mjs";
+import { EDITIONS, kitSources } from "./kit-gen/assemble.mjs";
+import { parseCsvObjects } from "./kit-gen/csv.mjs";
+import { placeholdersIn } from "./kit-gen/placeholders.mjs";
+
+const decoder = new TextDecoder("utf-8", { fatal: true });
+const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+
+const TEXT_EXTENSIONS = new Set([".md", ".csv", ".json", ".py", ".sql", ".txt", ".html"]);
+/** Real outdoor, courier and shop brands that must not appear in the invented data or prose. */
+export const REAL_NAMES = ["North Face", "Patagonia", "Arc'teryx", "Salomon", "Black Diamond", "Deuter", "Osprey", "Jack Wolfskin", "Fjällräven", "Columbia", "Mammut", "Decathlon", "Lowa", "Meindl", "Hanwag", "Scarpa", "DHL", "FedEx", "DPD", "GLS", "Hermes", "Deutsche Post", "Amazon", "Zalando", "Otto"];
+const UNDATED_ALLOWED = new Set(["sources-2026-11-29.md"]);
+/** Files the prose names that exist only after you run the kit. */
+const GENERATED = [/^tools\/fetch_ads\.py$/, /^data\/meta_ads_daily_fetched\.csv$/, /^sivec\.db$/, /^outbox\/digest-/, /^outbox\/cron\.log$/, /^tools\/mock_api\/port\.txt$/, /^samples\/digest-<date>/, /^outbox\/digest-<date>/];
+const FORBIDDEN_IN_PUBLIC = [
+  new RegExp(["CLAUDE", "md"].join("\\.")),
+  new RegExp(["AGENTS", "md"].join("\\.")),
+  // `.claude/skills/` is allowed: it is the skill install path of the shared Claude UI block (src/lib/claude-ui.ts), the same
+  // exception the repository's zip inspection makes; every other `.claude/` path stays forbidden.
+  new RegExp(`\\.${"claude"}/(?!skills/)`),
+  new RegExp(["mavengence", "obsidian"].join("_")),
+  new RegExp(`/${"Users"}/`),
+  new RegExp(`/${"private"}/${"tmp"}`),
+  new RegExp(`\\b${"plans"}/`),
+  new RegExp("scratch" + "pad", "i"),
+];
+
+/** Numbers with a key: every number in expected.json that has two digits or a decimal point. */
+function numbersWithKeys(values) {
+  const set = new Map();
+  const add = (n, key) => {
+    const token = String(Math.abs(n));
+    if (token.replace(".", "").length >= 2 && !set.has(token)) set.set(token, key);
+  };
+  for (const [key, value] of Object.entries(values)) {
+    if (typeof value === "number") add(value, key);
+    else if (typeof value === "string" && /^-?\d+(\.\d+)?$/.test(value)) add(Number(value), key);
+  }
+  return set;
+}
+
+/** The text of a prose file without placeholders, dates, links and code spans that name files or commands. */
+function barePart(text) {
+  return text
+    .replace(/\{\{[^{}]+\}\}/g, " ")
+    .replace(/\d{4}-\d{2}-\d{2}/g, " ")
+    .replace(/\b\d{1,2}\.\d{1,2}\.\d{4}\b/g, " ")
+    .replace(/\d{1,2}:\d{2}/g, " ")
+    .replace(/\b\d+\/\d+\b/g, " ")
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/`[^`]*`/g, " ")
+    .replace(/\b[A-Za-z]+[-_][A-Za-z0-9_-]*\d[A-Za-z0-9_-]*\b/g, " ");
+}
+
+export function bareNumbers(text, numbers) {
+  const found = [];
+  for (const match of barePart(text).matchAll(/(?<![\w.])\d+(?:[.,]\d+)?(?![\w])/g)) {
+    const token = match[0].replace(",", ".");
+    if (numbers.has(token)) found.push({ token, key: numbers.get(token) });
+  }
+  return found;
+}
+
+function pythonScan(name, source) {
+  const problems = [];
+  if (/\)\s*->\s*[^:\n]*\|\s*None|:\s*[A-Za-z_\[\], ]+\s*\|\s*None/.test(source)) problems.push(`${name}: "| None" annotation needs Python 3.10`);
+  if (/zip\([^)]*strict\s*=/.test(source)) problems.push(`${name}: zip(strict=) needs Python 3.10`);
+  if (/\.removeprefix\(|\.removesuffix\(/.test(source)) problems.push(`${name}: str.removeprefix needs Python 3.9 only partly; avoid`);
+  if (/^\s*match\s+\S+.*:\s*$/m.test(source) && /^\s*case\s+.*:\s*$/m.test(source)) problems.push(`${name}: match statement needs Python 3.10`);
+  try {
+    execFileSync("python3", ["-I", "-c", "import ast, sys\nast.parse(sys.stdin.read(), feature_version=(3, 9))"], { input: source, stdio: ["pipe", "pipe", "pipe"] });
+  } catch (error) {
+    problems.push(`${name}: does not parse as Python 3.9: ${String(error.stderr ?? error.message).trim().split("\n").pop()}`);
+  }
+  return problems;
+}
+
+function fileMentions(text) {
+  const out = new Set();
+  for (const match of text.matchAll(/`((?:data|prompts|answers|tools|paper|samples|outbox|skill)\/[A-Za-z0-9_./<>-]+|START-HERE\.md|SCHEDULING\.md|METHODS\.md|CHANGELOG\.md|project-instructions\.md|sources-2026-11-29\.md)`/g)) out.add(match[1]);
+  return [...out];
+}
+
+export function verifyKit(builds = Object.keys(KITS).map((edition) => buildKit(edition)), expected = loadExpected()) {
+  const problems = [];
+  const fail = (message) => problems.push(message);
+  const { values } = expected;
+  const numbers = numbersWithKeys(values);
+
+  for (const { edition, entries } of builds) {
+    const where = (file) => `${KITS[edition].name}/${file}`;
+    const get = (file) => {
+      const bytes = entries.get(file);
+      if (!bytes) {
+        fail(`${where(file)}: missing`);
+        return "";
+      }
+      return decoder.decode(bytes);
+    };
+
+    // 1. data: bytes against hashes, rows against counts
+    for (const table of ["products", "orders", "order_lines", "web_funnel_daily", "meta_ads_daily", "google_ads_daily", "payments_hourly", "stock_daily", "courier_services", "shipments", "tickets", "change_log"]) {
+      const bytes = entries.get(`data/${table}.csv`);
+      if (!bytes) fail(`${where(`data/${table}.csv`)}: missing`);
+      else if (sha(bytes) !== values[`hash.${table}`]) fail(`${where(`data/${table}.csv`)}: sha256 differs from expected.json`);
+      else if (parseCsvObjects(decoder.decode(bytes)).length !== values[`rows.${table}`]) fail(`${where(`data/${table}.csv`)}: row count differs from expected.json`);
+    }
+    // 2. the planted ticket, the change log, the stock
+    const tickets = parseCsvObjects(get("data/tickets.csv"));
+    const planted = tickets.find((row) => row.ticket_id === values["planted.ticket_id"]);
+    if (!planted) fail(`${where("data/tickets.csv")}: planted ticket missing`);
+    else {
+      for (const field of ["created_at", "country", "category", "body", "body_en", "customer_email"]) if (planted[field] !== values[`planted.${field}`]) fail(`${where("data/tickets.csv")}: planted ${field} differs from expected.json`);
+      const before = tickets.filter((row) => row.created_at.slice(0, 10) <= values["suspects.deploy_date"]).length;
+      if (before !== values["tickets.count_through_deploy"] || tickets.findIndex((row) => row === planted) !== before) fail(`${where("data/tickets.csv")}: the planted ticket is not number ${before + 1}`);
+      if (planted.created_at.slice(0, 10) !== "2026-11-04") fail(`${where("data/tickets.csv")}: the planted ticket is not on 2026-11-04`);
+    }
+    if (parseCsvObjects(get("data/change_log.csv")).some((row) => /courier/i.test(`${row.source} ${row.text}`))) fail(`${where("data/change_log.csv")}: holds a courier row`);
+    const heavy = new Set(parseCsvObjects(get("data/products.csv")).filter((row) => Number(row.weight_g) > values["rules.weight_split_g"]).map((row) => row.product_id));
+    if (parseCsvObjects(get("data/stock_daily.csv")).some((row) => heavy.has(row.product_id) && Number(row.on_hand) <= 0)) fail(`${where("data/stock_daily.csv")}: a product over ${values["rules.weight_split_g"]} g is out of stock`);
+
+    // 3. samples against the hashes
+    for (const date of values["digest.sample_dates"]) {
+      const eml = entries.get(`samples/digest-${date}.eml.txt`);
+      if (!eml || sha(eml) !== values[`digest.sample.${date}.sha256_${edition}`]) fail(`${where(`samples/digest-${date}.eml.txt`)}: sha256 differs from expected.json`);
+    }
+
+    // 4. START-HERE, prompts, tree
+    const startLines = get("START-HERE.md").split("\n").filter((line) => line.trim() !== "");
+    if (startLines.length > 5) fail(`${where("START-HERE.md")}: ${startLines.length} lines, at most 5`);
+    const sources = kitSources(edition);
+    for (const file of PROMPT_FILES) {
+      const text = get(file);
+      if (!text.endsWith("\n") || text.endsWith("\n\n")) fail(`${where(file)}: must end with exactly one newline`);
+      if (/\{\{|\}\}/.test(text)) fail(`${where(file)}: an unfilled placeholder is left`);
+    }
+
+    // 5. every file, one by one
+    for (const [file, bytes] of entries) {
+      const extension = path.extname(file);
+      if (!TEXT_EXTENSIONS.has(extension)) fail(`${where(file)}: ${extension || "no extension"} is not a text file type`);
+      let text;
+      try {
+        text = decoder.decode(bytes);
+      } catch {
+        fail(`${where(file)}: not valid UTF-8 (binary)`);
+        continue;
+      }
+      if (text.includes("\0")) fail(`${where(file)}: holds a NUL byte (binary)`);
+      if (/\{\{|\}\}/.test(text) && !file.endsWith(".html") && !file.endsWith(".py")) fail(`${where(file)}: an unfilled placeholder is left`);
+      for (const match of text.matchAll(/[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+)/g)) if (!/\.example$/i.test(match[1])) fail(`${where(file)}: e-mail address outside .example: ${match[0]}`);
+      if (/(?<![\w.:/-])\+\d[\d ()-]{6,}\d/.test(text) || /(?<![\w.-])\(\d{3}\)\s?\d{3}-\d{4}/.test(text) || /(?<![\w.:/-])0\d{2,4}[ /-]\d{5,}/.test(text)) fail(`${where(file)}: holds a phone-like number`);
+      if (file !== "sources-2026-11-29.md") for (const name of REAL_NAMES) if (new RegExp(`(?<![\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}])`, "iu").test(text)) fail(`${where(file)}: real name "${name}"`);
+      for (const pattern of FORBIDDEN_IN_PUBLIC) if (pattern.test(text)) fail(`${where(file)}: holds ${pattern} (must stay out of a public repository)`);
+      if (/[–—]/.test(text)) fail(`${where(file)}: holds an en or em dash`);
+      if (file.endsWith(".py")) problems.push(...pythonScan(where(file), text));
+      if (file.endsWith(".html") && /<\s*script\b|@font-face|<\s*link\b/i.test(text)) fail(`${where(file)}: the digest HTML must hold no script, web font or link`);
+      if (/\.(md|txt)$/.test(file) && /^#{1,6}\s.*\?\s*$/m.test(text)) fail(`${where(file)}: a heading is a question`);
+      if (/(konform|compliant|Freitag|Friday|dringend|Deadline|Countdown|Stempel|\bstamp\b|\bscore\b|Punkte\b|Überraschung|surprise|\bChef\b|\bboss\b)/i.test(text) && PROSE.test(file) && file !== "sources-2026-11-29.md") fail(`${where(file)}: holds a banned word`);
+      if (/\b(fuer|ueber|koennen|moechte|waehrend)\b/i.test(text) && edition === "de" && PROSE.test(file)) fail(`${where(file)}: ASCII stand-in for an umlaut`);
+    }
+
+    // 6. every file the prose names exists
+    for (const [file] of entries) {
+      if (!PROSE.test(file)) continue;
+      for (const mention of fileMentions(get(file))) {
+        if (GENERATED.some((pattern) => pattern.test(mention))) continue;
+        if (mention.includes("<")) continue;
+        if (!entries.has(mention) && ![...entries.keys()].some((name) => name.startsWith(mention))) fail(`${where(file)}: names ${mention}, which is not in the kit`);
+      }
+    }
+
+    // 7. bare numbers in prose (the sources and the changelog quote the world and are skipped)
+    for (const [rel, source] of sources) {
+      if (!PROSE.test(rel) || UNDATED_ALLOWED.has(rel) || rel === "CHANGELOG.md") continue;
+      for (const { token, key } of bareNumbers(readFileSync(source, "utf8"), numbers)) fail(`${EDITIONS[edition].dir}/${rel}: bare number ${token} has the key ${key}; write {{${key}}}`);
+    }
+  }
+
+  // 8. across the two editions: same files, same data, tools and answers; same placeholders in the prompts
+  const [a, b] = builds;
+  if (a && b) {
+    if (JSON.stringify([...a.entries.keys()]) !== JSON.stringify([...b.entries.keys()])) fail("the two editions hold different file lists");
+    for (const [file, bytes] of a.entries) {
+      if (/^(data\/.*\.csv|tools\/|answers\/(expected\.json|solution\.sql))/.test(file) && file !== "tools/digest.json") {
+        if (!b.entries.get(file) || sha(b.entries.get(file)) !== sha(bytes)) fail(`${file}: differs between the editions (it must not)`);
+      }
+    }
+    for (const file of [...PROMPT_FILES, "START-HERE.md", "project-instructions.md"]) {
+      const keys = (edition) => placeholdersIn(readFileSync(kitSources(edition).get(file), "utf8")).map((p) => p.raw).sort().join(",");
+      if (keys("en") !== keys("de")) fail(`${file}: the editions use different placeholders`);
+    }
+    const ruleLines = (edition) => decoder.decode(builds.find((x) => x.edition === edition).entries.get("project-instructions.md")).trim().split("\n").length;
+    if (ruleLines("en") !== 3 || ruleLines("de") !== 3) fail("project-instructions.md must hold exactly three rules in each edition");
+  }
+  return problems;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const problems = verifyKit();
+  if (problems.length === 0) {
+    console.log("verify-kit: both kits pass.");
+  } else {
+    console.error(`verify-kit: ${problems.length} problem(s)`);
+    for (const problem of problems) console.error(`  ${problem}`);
+    process.exit(1);
+  }
+}

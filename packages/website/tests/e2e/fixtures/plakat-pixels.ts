@@ -26,6 +26,7 @@ export const PLAKAT_ROUTES = [
   "/workshops/esg-berichte-mit-ki",
   "/workshops/audit-vorbereitung-mit-ki",
   "/workshops/angebote-mit-ki-vergleichen",
+  "/workshops/ursachen-mit-ki-finden",
   "/kurse",
   "/demos",
   "/blog",

@@ -1,0 +1,172 @@
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GlasRoot } from "@/components/demos/glas/glas-root";
+import { BeatClockProvider, useBeatClock, type BeatClock } from "@/components/demos/shell/beat-clock";
+import { DemoV4Provider } from "@/components/demos/shell/demo-v4-context";
+import { BEATS } from "@/lib/demo-cases/ursachen-mit-ki-finden/beats";
+import { COPY } from "@/lib/demo-cases/ursachen-mit-ki-finden/copy";
+import { modelFor } from "@/lib/demo-cases/ursachen-mit-ki-finden/kit";
+import Demo from "./demo";
+
+vi.mock("server-only", () => ({}));
+
+let clock: BeatClock;
+function Grab() {
+  clock = useBeatClock();
+  return null;
+}
+
+function setMotion() {
+  window.matchMedia = ((query: string) => ({
+    matches: query.includes("reduce"),
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+  })) as unknown as typeof window.matchMedia;
+}
+
+const files = { skill: { href: "/skills/ursachen-pruefen.zip", download: "ursachen-pruefen.zip", size: "3 KB" }, kit: { href: "/kit.zip", download: "kit.zip", size: "2.0 MB" }, shown: ["project-instructions.md"] };
+const intro = { kicker: "k", title: "t", sentences: ["a", "b", "c", "d"] as const, start: "s", explore: "e", footnote: "f", news: ["n"] };
+
+function mount(locale: "de" | "en", recorded = false) {
+  const tone = "hell" as const;
+  return render(
+    <GlasRoot as="article" tone={tone}>
+      <BeatClockProvider beats={BEATS} locale={locale} shell="v4">
+        <DemoV4Provider value={{ intro: intro as never, stageTone: tone }}>
+          <Grab />
+          <Demo copy={COPY[locale]} model={modelFor(locale)} files={files} recorded={recorded} />
+        </DemoV4Provider>
+      </BeatClockProvider>
+    </GlasRoot>,
+  );
+}
+
+beforeEach(() => {
+  window.history.replaceState(null, "", "/demos/x");
+  setMotion();
+});
+afterEach(cleanup);
+
+const go = (id: string) =>
+  act(() => {
+    clock.seek(
+      BEATS.findIndex((beat) => beat.id === id),
+      "user",
+    );
+  });
+
+describe("W07 demo scenes", () => {
+  for (const locale of ["de", "en"] as const) {
+    it(`${locale}: draws every scene from the model without an open slot or a dash`, () => {
+      const { container } = mount(locale);
+      act(() => clock.start());
+      for (const beat of BEATS) {
+        go(beat.id);
+        const data = container.querySelector("[data-w07-data]");
+        expect(data, beat.id).not.toBeNull();
+        expect(data?.textContent ?? "", beat.id).not.toMatch(/\{\w+\}/);
+        expect(container.querySelector("[data-demo-caption]")?.textContent ?? "", beat.id).not.toMatch(/\{\w+\}/);
+        expect(`${data?.textContent ?? ""}`, beat.id).not.toMatch(/[–—]/);
+      }
+    });
+  }
+
+  it("de: the first scene shows eight layers and the row counts of the kit, and a picked layer keeps its number", () => {
+    const { container } = mount("de");
+    act(() => clock.start());
+    expect(container.querySelectorAll("[data-stratum]")).toHaveLength(8);
+    const counts = [...container.querySelectorAll("[data-count]")].map((node) => Number(node.getAttribute("data-count")));
+    expect(counts.reduce((sum, value) => sum + value, 0)).toBeGreaterThan(40000);
+    const chip = [...container.querySelectorAll("[data-w07-layers] .glas-chip")].find((node) => node.textContent === "Kurier") as HTMLElement;
+    fireEvent.click(chip);
+    expect(container.querySelector('[data-stratum="courier"][data-picked]')).not.toBeNull();
+    expect(container.querySelector("[data-w07-commit='keep']")).not.toBeNull();
+  });
+
+  it("de: the rows in the drawing are a pointer shortcut only, the chips are the control", () => {
+    const { container } = mount("de");
+    act(() => clock.start());
+    const picks = container.querySelector("[data-w07-picks]");
+    expect(picks?.getAttribute("aria-hidden")).toBe("true");
+    expect(picks?.querySelectorAll("rect")).toHaveLength(8);
+    expect(picks?.querySelector("[role], [aria-pressed], [tabindex]")).toBeNull();
+    fireEvent.click(picks?.querySelector('[data-pick="courier"]') as Element);
+    expect(container.querySelector('[data-stratum="courier"][data-picked]')).not.toBeNull();
+    expect(container.querySelectorAll("[data-w07-layers] .glas-chip")).toHaveLength(8);
+  });
+
+  it("en: drilling the delivery promise supports it, the deploy is refuted and the numbers are the answer key's", () => {
+    const { container } = mount("en");
+    act(() => clock.start());
+    go("bohren");
+    const chips = [...container.querySelectorAll("[data-w07-suspects] .glas-chip")] as HTMLElement[];
+    expect(chips).toHaveLength(5);
+    fireEvent.click(chips[0] as HTMLElement);
+    expect(container.querySelector("[data-w07-core='deploy']")?.getAttribute("data-verdict")).toBe("refuted");
+    fireEvent.click(chips[4] as HTMLElement);
+    const core = container.querySelector("[data-w07-core='delivery']");
+    expect(core?.getAttribute("data-verdict")).toBe("supported");
+    expect(core?.textContent).toContain("−55.4");
+    expect(container.querySelectorAll("[data-hole]")).toHaveLength(2);
+  });
+
+  it("de: the line breaks only at the boundary day, where the root grows", () => {
+    const model = modelFor("de");
+    const { container } = mount("de");
+    act(() => clock.start());
+    go("verbinden");
+    expect(container.querySelector("[data-w07-root]")).toBeNull();
+    const slider = container.querySelector('[role="slider"]') as HTMLElement;
+    const boundary = model.series.days.indexOf(model.facts.boundary);
+    const now = Number(slider.getAttribute("aria-valuenow"));
+    expect(now).not.toBe(boundary);
+    for (let step = 0; step < Math.abs(boundary - now); step += 1) fireEvent.keyDown(slider, { key: boundary > now ? "ArrowRight" : "ArrowLeft" });
+    expect(container.querySelector("[data-w07-root]")).not.toBeNull();
+    expect(container.querySelector("[data-w07-readout]")?.textContent).toContain("27,3");
+    // Many slider steps each re-render the whole scene: about 9 s alone, more under a busy suite.
+  }, 30_000);
+
+  it("en: Austria stays sealed until the visitor opens it, then draws its line and the root", () => {
+    const { container } = mount("en");
+    act(() => clock.start());
+    go("oesterreich");
+    expect(container.querySelector("[data-w07-austria]")?.hasAttribute("data-open")).toBe(false);
+    expect(container.querySelector("[data-w07-root]")).toBeNull();
+    fireEvent.click(container.querySelector("[data-w07-open]") as HTMLElement);
+    expect(container.querySelector("[data-w07-austria]")?.hasAttribute("data-open")).toBe(true);
+    expect(container.querySelector("[data-w07-root]")).not.toBeNull();
+  });
+
+  it("de: the own scene builds one line from two sources and one change, and keeps no row", () => {
+    const { container } = mount("de");
+    act(() => clock.start());
+    go("eigene-quellen");
+    const text = () => container.querySelector("[data-w07-line]")?.textContent ?? "";
+    expect(text()).toBe(COPY.de.own.lineEmpty);
+    const chips = [...container.querySelectorAll("[data-w07-own] .glas-chip")] as HTMLElement[];
+    fireEvent.click(chips.find((chip) => chip.textContent === "Bestellungen") as HTMLElement);
+    fireEvent.click(chips.find((chip) => chip.textContent === "Kurier") as HTMLElement);
+    fireEvent.click(chips.find((chip) => chip.textContent === "Deploy") as HTMLElement);
+    expect(text()).toBe("Verbinde zuerst Bestellungen und Kurier. Trage ab jetzt jede Änderung an Deploy ein.");
+    expect(container.querySelector("[data-w07-count]")?.textContent).toBe("2 von 2 Quellen, 1 von 1 Änderung");
+  });
+
+  it("de: the last scene shows the digest of 4 Nov, the take-home and the not-recorded panel until a take exists", () => {
+    const { container } = mount("de");
+    act(() => clock.start());
+    go("digest");
+    const mail = container.querySelector("[data-w07-mail]");
+    expect(mail?.querySelectorAll("tr[data-flagged]")).toHaveLength(1);
+    expect(mail?.textContent).toContain("Parcel Saver");
+    expect(container.querySelectorAll("[data-w07-take]")).toHaveLength(5);
+    expect(container.querySelector("[data-w07-norecorded]")).not.toBeNull();
+    cleanup();
+    const recorded = mount("de", true);
+    act(() => clock.start());
+    go("digest");
+    expect(recorded.container.querySelector("[data-w07-norecorded]")).toBeNull();
+  });
+});

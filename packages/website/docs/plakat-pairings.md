@@ -233,6 +233,39 @@ Ground `#d2b48a`, ink Druckschwarz `#121212`, mid Mennige `#b73a15`. Numeral wei
 | poster numeral | Druckschwarz `#121212` | Numeral at 700, display size only | 3 | 9.49 | pass |
 | ink over mid | Druckschwarz `#121212` on Mennige `#b73a15` | Numeral or type crossing a mid shape | 3 | 3.24 | pass (display) |
 
+### Tide (`.plakat-tide`)
+
+Ground `#d3e0e4`, ink `#14323c`, mid `#d44e29`. Numeral weight 700.
+
+| Pairing | Colour | Use | Floor | Ratio | Result |
+| --- | --- | --- | --- | --- | --- |
+| `--color-foreground` | `#14323c` | Text, caps line, links | 4.5 | 10.03 | pass |
+| `--color-muted-foreground` | `#14323c` | Secondary text (no muted tier: the ink) | 4.5 | 10.03 | pass |
+| `--color-muted` | `#14323c` | Captions (no muted tier: the ink) | 4.5 | 10.03 | pass |
+| `--color-border` | `#14323c` | Control edge | 3 | 10.03 | pass |
+| `--color-brand-orange` | `#14323c` | Focus ring and accent text | 4.5 | 10.03 | pass |
+| `--color-kupfer` | `#14323c` | Accent text | 4.5 | 10.03 | pass |
+| `--color-kupfer-dark` | `#14323c` | Accent text, pressed | 4.5 | 10.03 | pass |
+| button label on the fill | Bogen `#fffcf5` | Primary button label (never an ink fill when the ink is dark) | 4.5 | 7.34 | pass |
+| `--color-scene-button` | `#9a2f14` | Filled button against the ground | 3 | 5.57 | pass |
+| ink on `--color-card-hover` | `#14323c` on `#c6d6db` | Hover tint | 4.5 | 9.05 | pass |
+| ink on `--color-inset` | `#14323c` on `#cbdadf` | Recessed well | 4.5 | 9.43 | pass |
+| `--color-hairline` | `#a9bec5` | Hairline between rows | below 2 | 1.43 | pass (decor) |
+| `--color-track` | `#a9bec5` | Passive track | below 2 | 1.43 | pass (decor) |
+| `--color-pass` | `#205b46` (paper value) | Pass state text | 4.5 | 5.88 | pass |
+| `--color-destructive` | `#991b1b` (paper value) | Destructive text | 4.5 | 6.15 | pass |
+| `--color-risk-red` | `#991b1b` (paper value) | Risk red text | 4.5 | 6.15 | pass |
+| `--color-risk-yellow` | `#713f12` (paper value) | Risk yellow text | 4.5 | 6.42 | pass |
+| `--color-risk-green` | `#14532d` (paper value) | Risk green text | 4.5 | 6.75 | pass |
+| `--color-brand-sand` | `#604b36` (paper value) | Brand sand text | 4.5 | 6.08 | pass |
+| `--color-brand-amber` | `#78350f` (paper value) | Brand amber text | 4.5 | 6.72 | pass |
+| `--color-scene-mid` | `#d44e29` | Decorative shapes, never text | none | 3.16 | decor |
+| `--color-scene-mark` | `#14323c` | A shape that carries meaning | 3 | 10.03 | pass |
+| `--color-scene-accent-text` | `#9a2f14` | Text in the mid hue | 4.5 | 5.57 | pass |
+| `--color-scene-line` | `#14323c` | Kopflinie inside the band | 4.5 | 10.03 | pass |
+| poster numeral | `#14323c` | Numeral at 700, display size only | 3 | 10.03 | pass |
+| ink over mid | `#14323c` on `#d44e29` | Numeral or type crossing a mid shape | 3 | 3.17 | pass (display) |
+
 Autumn carries the Rost rules: text 17px or larger at weight 400 or more, no muted tier, no reduced opacity, no hover tint, and no question card, status chip, badge, form field, progress bar, `text-caption`, `text-label` or `text-xs` inside the scope.
 
 ## Paper below a band: the page scene line
@@ -248,6 +281,7 @@ Autumn carries the Rost rules: text 17px or larger at weight 400 or more, no mut
 | `autumn` | Rost `#944d44` | 5.49 | 6.02 | 4.93 | pass |
 | `sage` | Tanne `#1f4a38` | 8.92 | 9.78 | 8.00 | pass |
 | `kraft` | Druckschwarz `#121212` | 16.67 | 18.28 | 14.96 | pass |
+| `tide` | `#14323c` | 12.05 | 13.21 | 10.81 | pass |
 
 ## Light grounds (no graphit)
 
@@ -291,6 +325,7 @@ A result chart sits on Kalkweiß, never Beton. Series 1 is the scene line, serie
 | Autumn | Rost `#944d44` 5.49 | Ocker tief `#9b5e07` 4.68 | 7.9 / 1.17 | 8.0 / 1.19 | 6.9 / 1.17 | 3.6 / 1.16 | hatch plus direct labels |
 | Sage | Tanne `#1f4a38` 8.92 | Mennige tief `#97300f` 6.81 | 20.4 / 1.31 | 5.3 / 1.00 | 13.1 / 1.54 | 25.6 / 1.31 | hatch plus direct labels |
 | Kraft | Druckschwarz `#121212` 16.67 | Mennige `#b73a15` 5.15 | 38.3 / 3.24 | 27.5 / 2.46 | 37.6 / 3.76 | 40.9 / 3.22 | direct labels |
+| Tide | `#14323c` 12.05 | `#9a2f14` 6.70 | 24.9 / 1.80 | 12.1 / 1.36 | 21.9 / 2.10 | 29.1 / 1.78 | direct labels |
 
 ## Rejected pairings
 

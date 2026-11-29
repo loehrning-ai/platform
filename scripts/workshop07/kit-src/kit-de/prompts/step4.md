@@ -1,0 +1,3 @@
+1. Prüfe jetzt jede Vorhersage mit SQL, Deutschland gegen die Niederlande; Österreich bleibt versiegelt. Gib zu jedem Verdacht die Abfrage, die Zahl und ein Urteil: gestützt, widerlegt, klein oder offen.
+2. Dann ordne die verlorenen Bestellungen vom ersten tiefen Tag bis {{data.last_day}}, gegen dieselben Wochentage der vier Wochen davor, nach Land und Gewichtsklasse des Pakets (die Klassen aus courier_services; das Gewicht einer Bestellung ist die Summe von weight_g ihrer Zeilen) als Pareto.
+3. Dann verbinde die deutschen Bestellungen nach Gewichtsklasse mit courier_services über Land, Klasse und Datum (valid_to ist leer, solange ein Dienst noch gilt), und zeig die Bestellungen je Tag für jede Klasse vor und nach jedem valid_from.

@@ -1,0 +1,530 @@
+{
+  "de": {
+    "htmlTitle": "Ursachen mit KI finden · Workshop 07 · loehrning.ai",
+    "description": "Deck des Workshops: ein erfundener Onlineshop, eine Frage, fünf Schritte mit Claude, ein Brief jeden Morgen.",
+    "skip": "Zum Deck springen",
+    "back": "Workshop",
+    "backLabel": "Zurück zur Workshop-Seite",
+    "mainLabel": "Folien des Workshops",
+    "rotateLabel": "Zur Workshop-Seite",
+    "appendix": "Anhang",
+    "question": "Was hat die deutschen Bestellungen sinken lassen, und woran hättest du es nach zwei Tagen gemerkt?",
+    "agenda": [
+      "Titel und ein echter Fall",
+      "Sivec und die Frage",
+      "Live mit Claude, der Plan",
+      "Jede Quelle in eine Datenbank",
+      "Acht Werkzeuge",
+      "Auf Papier",
+      "Die Datenbank laden",
+      "Schritt 1: Rahmen",
+      "Schritt 2: Zeitachse",
+      "Schritt 3: Verdächtige",
+      "Schritt 4: Test",
+      "Schritt 5: Vorhersage",
+      "Grenzen",
+      "Gemessen",
+      "Dein Fall, dein Digest"
+    ],
+    "ui": {
+      "brand": "Claude",
+      "crumbs": "Sivec Outdoor (erfunden) · Ursachen",
+      "reply": "Antworte Claude",
+      "support": "Support",
+      "check": "prüfe",
+      "line": "Zeile"
+    },
+    "strata": {
+      "ads": "Werbung",
+      "web": "Webanalyse",
+      "shop": "Shop",
+      "courier": "Kurier",
+      "stock": "Lager",
+      "pay": "Zahlung",
+      "support": "Support",
+      "log": "Änderungen"
+    },
+    "s": {
+      "cover": {
+        "caps": "Workshop {num} · {date}",
+        "title": "Ursachen mit KI finden"
+      },
+      "cloudflare": {
+        "h1": "Erst sah es nach einem Angriff aus.",
+        "h2": "Es war eine Datei.",
+        "day": "{cfDate}",
+        "errors": "Fehler",
+        "status": "Status-Seite",
+        "pin": "{cfChange} Rechte geändert",
+        "limit": "Limit",
+        "used": "genutzt ca. {cfUsed}",
+        "source": "Cloudflare, Blog vom {cfDate}, gelesen {cfRead}; Fehlerlinie schematisch",
+        "gap": "{n} Min.",
+        "lane": "Änderung"
+      },
+      "sivec": {
+        "h": "Sivec Outdoor, erfunden: {people} Leute, Lager in {city}.",
+        "bigLabel": "weniger Bestellungen aus Deutschland",
+        "nl": "NL gleich",
+        "seal": "AT versiegelt"
+      },
+      "question": {
+        "who": "Inhaberin, Sivec Outdoor",
+        "box0": "Dein erster Verdacht, eine Zeile."
+      },
+      "host": {
+        "h": "Tim fragt Claude live, du schreibst auf Papier.",
+        "folder": "sivec-rca-kit-de",
+        "fact": "Codeausführung gibt es auf jedem Tarif.",
+        "factSrc": "Stand {stand}, support.claude.com",
+        "personal": "Personaldaten"
+      },
+      "plan": {
+        "h": "Fünf Schritte, dann ein Brief jeden Morgen.",
+        "stakes": [
+          "Rahmen",
+          "Zeitachse",
+          "Verdächtige",
+          "Test",
+          "Vorhersage"
+        ],
+        "digest": "Digest"
+      },
+      "sources": {
+        "h": "{tablesWord} Tabellen, eine Datenbank, ein Weg je Quelle.",
+        "sourcesWord": "Quellen",
+        "tablesWord": "Tabellen",
+        "costs": {
+          "ads": "API",
+          "web": "Export",
+          "shop": "CSV"
+        },
+        "costSrc": "Stand {stand}, Herstellerseiten, Liste im Kit",
+        "depthNote": "Dicke: log10 der Zeilen"
+      },
+      "tools": {
+        "h": "Acht Werkzeuge, ein Bild.",
+        "rows": [
+          "Vier Angaben",
+          "Ist, ist nicht",
+          "Änderungen",
+          "Ishikawa",
+          "Pareto",
+          "Fünf Warum",
+          "Korrelation ist keine Ursache",
+          "Vorhersage zuerst"
+        ]
+      },
+      "paper": {
+        "h": "Erst Papier, dann die Antwort.",
+        "pen0": "Zahlung? Deploy {deploy}?"
+      },
+      "setup": {
+        "h": "{tablesWord} Tabellen in eine Datenbank.",
+        "kit": "Tabelle orders"
+      },
+      "step1": {
+        "h": "Schritt 1: was, wo, wann, wie viel.",
+        "drop": "weniger ab {firstLow}",
+        "deTicks": [
+          "alle Geräte",
+          "alle Quellen",
+          "Stiefel, Zelte",
+          "Trekking-Rucksäcke"
+        ],
+        "nlTicks": [
+          "gleich"
+        ],
+        "is": "Ist: DE",
+        "isnot": "Ist nicht: NL"
+      },
+      "step2": {
+        "h": "Schritt 2: {window} Tage vor dem Einbruch keine Änderung.",
+        "onset": "erster tiefer Tag {firstLow}",
+        "deploy": "Deploy {deploy}",
+        "count": "{logEntries} Einträge"
+      },
+      "step3": {
+        "h": "Schritt 3: fünf Verdächtige, je eine Gegenprobe.",
+        "roots": {
+          "delivery": "Lieferung",
+          "goods_demand": "Ware und Nachfrage",
+          "payment": "Zahlung",
+          "deploy": "Webseite",
+          "meta": "Werbung"
+        },
+        "kit": "dein Verdächtiger"
+      },
+      "step4": {
+        "h": "Schritt 4: eine Probe trifft.",
+        "share": "der Verluste",
+        "seg": {
+          "deHeavy": "DE über {kg} kg",
+          "deLight": "DE bis {kg} kg",
+          "nlHeavy": "NL über {kg} kg"
+        },
+        "card": "Kurier DE über {kg} kg ab {deFrom}:",
+        "light": "bis {kg} kg",
+        "cores": {
+          "deploy": "Webseite",
+          "meta": "Werbung",
+          "delivery": "Lieferung",
+          "goods_demand": "Ware",
+          "payment": "Zahlung"
+        },
+        "heavyCap": "DE über {kg} kg je Tag"
+      },
+      "step5": {
+        "h": "Schritt 5: Österreich muss am {atFrom} kippen.",
+        "at": "AT: {atBase} auf {atAfter}",
+        "nl": "NL bleibt",
+        "atCard": "AT ab {atFrom}: {atDays}",
+        "nlCard": "NL: {nlDays}",
+        "moneySaved": "gespart je Tag",
+        "moneyLost": "Umsatz verloren je Tag"
+      },
+      "limits": {
+        "h": "Fehlt die Kurier-Tabelle, fehlt die Ursache.",
+        "driftCap": "der Bestellungen zählt die Werbung"
+      },
+      "measured": {
+        "h": "Drei Aufnahmen je Schritt, abgelehnte zählen mit.",
+        "slots": [
+          "Laden bis Schritt 5",
+          "ohne Kurier-Tabelle",
+          "Werbe-API"
+        ],
+        "accepted": "angenommen",
+        "rejected": "abgelehnt"
+      },
+      "digest": {
+        "h": "Am {flagDay} schlägt der Brief an.",
+        "digestTitle": "Beispiel-Digest vom 4.11.2026",
+        "send": "Senden: aus",
+        "schedule": "Desktop-Aufgaben laufen nur bei offener App und wachem Rechner.",
+        "scheduleSrc": "Stand {stand}, code.claude.com",
+        "cause": "Ursache"
+      }
+    },
+    "appendixPages": {
+      "a1": {
+        "h": "Digest einplanen",
+        "items": [
+          "Desktop-Aufgabe | läuft nur bei offener App und wachem Rechner",
+          "Cloud-Aufgabe | Vorschau, ohne lokale Dateien",
+          "tools/daily_digest.py | schreibt den Brief in outbox/, sendet nichts",
+          "SCHEDULING.md | die drei Wege, Schritt für Schritt"
+        ],
+        "src": "Stand {stand}, code.claude.com"
+      },
+      "a2": {
+        "h": "Quellen und Stand",
+        "items": [
+          "Cloudflare | Blog vom {cfDate}, gelesen {cfRead}",
+          "Claude | Codeausführung auf jedem Tarif, gelesen {cfRead}",
+          "Google Ads API | kostenlos, gelesen {cfRead}",
+          "GA4 | täglicher Export, Limit pro Property, gelesen {cfRead}",
+          "Shopify | Bestellungen als CSV, gelesen {cfRead}"
+        ],
+        "src": "Alle Adressen: sources-2026-11-29.md im Kit"
+      },
+      "a3": {
+        "h": "Im Kit",
+        "items": [
+          "data/ | {files} Dateien, erfundene Exporte",
+          "prompts/ | Laden, fünf Schritte, Gegenprobe, Werbe-API",
+          "paper/ | Ursachenbogen, Feldkarte, Übertragungsbogen",
+          "answers/ | expected.json, die Zeilen zum Prüfen",
+          "tools/ | Datenbank, Digest, Werbe-API zum Üben"
+        ]
+      }
+    },
+    "notes": [
+      "01 · Titel\nTime: 1 min\nSay: Heute suchen wir eine Ursache in einem erfundenen Onlineshop, mit Claude und mit Papier. Die Pakete fliegen von Skopje los, nach Deutschland werden sie langsam.\nStudents: Schauen, Kit-Ordner bereitlegen.\nCue: Weiter, sobald der Globus steht.\nRemember: Die rote Linie unter Deutschland ist die einzige Farbe: sie zeigt später immer auf die Ursache.",
+      "02 · Cloudflare, 18.11.2025\nTime: 4 min\nSay: Ein echter Fall. Die Fehler kamen und gingen: alle fünf Minuten konnte die Datei gut oder schlecht sein, am Ende war sie immer schlecht. Die Status-Seite fällt zufällig auch aus, alle denken an einen Angriff. Auslöser war um {cfChange} eine Rechteänderung in einer Datenbank (Zeitleiste im Beitrag); danach war eine Datei doppelt so groß und lag über dem Limit von {cfLimit}. Die Datei war das Glied zwischen Änderung und Fehler. Der Beitrag nennt {cfStart} als Beginn der Ausfälle und {cfImpact} in der Zeitleiste. Um {cfEnd} war alles wieder gut.\nStudents: Zuhören. Frage an alle: wo hättet ihr zuerst geschaut?\nCue: Fünf Schritte: Linie, Status-Seite, Satz, Nadel, Datei, dann die Achsen zusammen.\nRemember: Nur die Zahlen aus dem Blog vom {cfDate}. Die Ursache kam zuerst, das Symptom danach.",
+      "03 · Sivec Outdoor\nTime: 3 min\nSay: Sivec ist erfunden: {people} Leute, Lager in {city}, Kunden in Deutschland, Österreich und den Niederlanden. Seit {firstLow} kommen aus Deutschland {drop} % weniger Bestellungen. Die Niederlande bleiben gleich. Österreich versiegeln wir bis Schritt 5. Dann das Ticket {ticket} vom {ticketDay}.\nStudents: Das Ticket lesen. Noch nichts aufschreiben.\nCue: Pakete, Senke, NL und Siegel, dann das Ticket.\nRemember: Das Ticket nennt die Ursache schon. Nicht darauf zeigen.",
+      "04 · Die Frage\nTime: 2 min\nSay: Die Inhaberin fragt zwei Dinge: was die Bestellungen sinken ließ, und woran sie es nach zwei Tagen gemerkt hätte. Acht Quellen liegen darunter.\nStudents: Feld 0 ausfüllen: der erste Verdacht, eine Zeile.\nCue: Die Frage, die acht Quellen, Feld 0.\nRemember: Feld 0 vergleichen wir am Ende mit der Ursache. Jede Antwort ist in Ordnung.",
+      "05 · Live mit Claude\nTime: 2 min\nSay: Ich arbeite live in Claude Desktop mit dem Kit. Ihr schreibt auf Papier, bevor Claude antwortet, und prüft danach eine Zeile im Antwortschlüssel. Hinein gehen nur erfundene Daten.\nStudents: Ursachenbogen und Stift bereit.\nCue: Laptop, die Dateien wandern, die Regel.\nRemember: Codeausführung gibt es laut Hilfeseite auf jedem Tarif, Stand {stand}.",
+      "06 · Der Plan\nTime: 1 min\nSay: Fünf Schritte: Rahmen, Zeitachse, Verdächtige, Test, Vorhersage. Am Ende steht ein Brief, der jeden Morgen schaut, ob so etwas wieder passiert.\nStudents: Zuhören.\nCue: Pfähle, dann der Digest.\nRemember: Keine Zeiten an die Pfähle. Wir arbeiten in Schritten.",
+      "07 · Jede Quelle in eine Datenbank\nTime: 4 min\nSay: Acht Quellen, {tables} Tabellen. Jede Quelle hat einen Weg in die Datenbank: eine API, ein CSV-Export, ein täglicher Export. Die Zeilen zählen hoch, so viele liegen im Kit.\nStudents: Überlegen: welche dieser Quellen hat euer Betrieb?\nCue: Spalte, Ströme, Wege mit Kosten, dann das Terminal mit der Übungs-API.\nRemember: Kosten und Wege mit Datum, die Liste steht im Kit.",
+      "08 · Acht Werkzeuge\nTime: 5 min\nSay: Acht Werkzeuge in einem Bild. Vier Angaben grenzen ein. Ist und ist nicht schneidet Deutschland gegen die Niederlande. Änderungen auf die Zeitachse. Ishikawa als Wurzeln. Pareto zeigt, wo der Verlust sitzt. Fünf Warum gehen eine Wurzel hinab. Zwei Linien, die zusammen steigen, beweisen nichts. Und die Vorhersage schreibst du, bevor du die Daten siehst.\nStudents: Mitlesen.\nCue: Ein Klick je Frage: Oberfläche, Zeitachse, Tiefe, dann alle acht.\nRemember: Hier ist noch nichts bewiesen, alles in Tinte.",
+      "09 · Auf Papier\nTime: 2 min\nSay: Auf dem Bogen steht bei jedem Schritt ein Feld oder ein Streifen. Erst schreiben, dann antwortet Claude, dann prüfst du die genannte Zeile in expected.json.\nStudents: Streifen S1 lesen, noch nicht schreiben.\nCue: Bogen, Felder, Pfeil zur Zeile.\nRemember: Geprüft wird die Zahl, nicht der Wortlaut.",
+      "10 · Die Datenbank laden\nTime: 3 min\nSay: Ich schicke den Lade-Prompt. Claude baut aus den CSV-Dateien eine SQLite-Datenbank und zählt die Zeilen. Rechts füllen sich die Schichten.\nStudents: Die Zeilen der Tabelle orders mit Zeile {lineOrders} vergleichen.\nCue: Prompt, Antwort mit den Zeilen, dann die Zeitleiste vom {firstDay} bis {lastDay}.\nRemember: Ohne Aufnahme zeigt das Fenster nur den Prompt. Live schickst du ihn selbst.",
+      "11 · Schritt 1: Rahmen\nTime: 4 min\nSay: Vier Angaben: was, wo, seit wann, wie viel. Dann ist und ist nicht: Deutschland fällt auf allen Geräten und aus allen Quellen, vor allem Stiefel und Zelte. Die Niederlande bleiben gleich.\nStudents: Streifen S1 vor der Antwort: der erste tiefe Tag. Danach Zeile {lineS1} prüfen.\nCue: Prompt, Klammern und Zahl, die Scheiben, das Ticket bei den Stiefeln.\nRemember: Rucksäcke teilen sich: Trekking fällt, Tagesrucksäcke kaum. Ein Hinweis aufs Gewicht.",
+      "12 · Schritt 2: Zeitachse\nTime: 4 min\nSay: Neun Einträge im Änderungsprotokoll. In den vierzehn Tagen vor dem {firstLow} keiner für Deutschland. Der erste danach ist der Checkout-Deploy am {deploy}: einen Tag zu spät.\nStudents: Streifen S2: der erste Eintrag nach dem tiefen Tag. Zeile {lineS2} prüfen.\nCue: Nadeln, Markierung und Ring, das Ticket am {ticketDayShort}.\nRemember: Der Deploy ist die falsche Fährte. Er passt fast.",
+      "13 · Schritt 3: Verdächtige\nTime: 4 min\nSay: Fünf Verdächtige, jeder mit einer Gegenprobe, die ihn widerlegen würde. Die Wurzeln gehen in die Schicht, in der die Probe liegt.\nStudents: Feld 1: dein Verdächtiger und seine Gegenprobe.\nCue: Prompt, Wurzeln mit dem Ticket, Daten, leere Kerne.\nRemember: Noch kein Urteil. Die Kerne sind leer.",
+      "14 · Schritt 4: Test\nTime: 5 min\nSay: Fünf Bohrungen, fünf Kerne. Nur die Lieferung trifft: Pareto legt {topShare} % des Verlusts auf DE über 2 kg. Dann die Kurier-Zeile: ab {deFrom} {deDays} für schwere Pakete. Schwere Bestellungen fallen von {heavyBase} auf {heavyAfter} je Tag, leichte kaum.\nStudents: Streifen S3 und S4 vor der Antwort, dann Zeilen {lineS3} und {lineS4}.\nCue: Bohrungen, Pareto, Kurier-Zeile, der Bruch.\nRemember: Die Ursache liegt dort, wo zwei Schichten sich berühren: Kurier und Bestellungen.",
+      "15 · Schritt 5: Vorhersage\nTime: 6 min\nSay: Österreich bekam denselben Tarif ab {atFrom}. Wir zeichnen den Pfeil, bevor wir hinschauen. Dann öffnet sich das Siegel: Österreich fällt genau dort, von {atBase} auf {atAfter}. Die Niederlande bekamen eine neue Zeile mit demselben Versprechen und bleiben gleich. Danach fünf Warum: Bestellungen, Kuriertage, Tarif, kein Logeintrag, keine Prüfung.\nStudents: Feld 2 vor dem Siegel: dein Datum für Österreich. Zeile {lineAt} prüfen.\nCue: Flug nach Österreich, Pfeil, Siegel auf, Österreich sinkt unter der Spitze, dann das Geld. Die fünf Warum nur sagen.\nRemember: Die Ersparnis: {saved} € je Tag. Der Verlust: {lost} Bestellungen je Tag.",
+      "16 · Grenzen\nTime: 4 min\nSay: Nimm die Kurier-Tabelle weg, und die Ursache ist nicht mehr in den Daten. Die Gegenprobe im Kit zeigt, was Claude dann sagt. Eine falsche Fährte passt fast, und eine Messung kann brechen: die Werbeplattform zählt {platform} % der Shop-Bestellungen.\nStudents: Überlegen: welche Tabelle fehlt bei euch?\nCue: Schicht heraus, Gegenprobe, Deploy-Nadel, zwei Linien.\nRemember: Keine Farbe auf dieser Folie: die Ursache fehlt.",
+      "17 · Gemessen\nTime: 2 min\nSay: Jeder Schritt wurde dreimal aufgenommen, in beiden Sprachen. Abgelehnte Aufnahmen zählen mit und liegen im Kit-Ordner der Demo.\nStudents: Zuhören.\nCue: Erst die Kette, dann die zwei anderen Läufe, dann die Aufnahme-Zeile.\nRemember: Solange nichts aufgenommen ist, steht hier: Noch nicht aufgezeichnet.",
+      "18 · Dein Fall, dein Digest\nTime: 4 min\nSay: Der Digest schaut jeden Morgen auf jede Quelle. Am {flagDay}, zwei Tage nach dem ersten tiefen Tag, schlägt er für DE über 2 kg an. Senden ist aus. Dann dein eigener Fall auf dem zweiten Bogen.\nStudents: Feld 0 umdrehen: passt dein Verdacht zur Ursache in Zeile {lineCause}?\nCue: Streifen, Umschlag, Feld 0, Ursache.\nRemember: Desktop-Aufgaben laufen nur bei offener App und wachem Rechner. Einplanen im Anhang A1.",
+      "a1 · Digest einplanen\nTime: 0 min\nSay: Drei Wege, den Digest jeden Morgen laufen zu lassen. SCHEDULING.md im Kit geht sie Schritt für Schritt durch.\nStudents: Wer will, plant ihn jetzt am eigenen Rechner ein.\nCue: Esc führt zurück.\nRemember: Senden bleibt aus, bis du es selbst einschaltest.",
+      "a2 · Quellen und Stand\nTime: 0 min\nSay: Jede Angabe mit Datum, jede Adresse in sources-2026-11-29.md im Kit.\nStudents: Nachlesen.\nCue: Esc führt zurück.\nRemember: Vor dem Workshop die Seiten neu öffnen.",
+      "a3 · Im Kit\nTime: 0 min\nSay: Was im Kit liegt: Daten, Prompts, Papier, Antworten, Werkzeuge.\nStudents: Das Kit entpacken.\nCue: Esc führt zurück.\nRemember: Alles im Kit ist erfunden."
+    ]
+  },
+  "en": {
+    "htmlTitle": "Root cause analysis with AI · Workshop 07 · loehrning.ai",
+    "description": "The workshop deck: an invented online shop, one question, five steps with Claude, one letter every morning.",
+    "skip": "Skip to the deck",
+    "back": "Workshop",
+    "backLabel": "Back to the workshop page",
+    "mainLabel": "Workshop slides",
+    "rotateLabel": "To the workshop page",
+    "appendix": "Appendix",
+    "question": "What made German orders fall, and how would you have seen it after two days?",
+    "agenda": [
+      "Title and a real case",
+      "Sivec and the question",
+      "Live with Claude, the plan",
+      "Every source into one database",
+      "Eight tools",
+      "On paper",
+      "Load the database",
+      "Step 1: Frame",
+      "Step 2: Timeline",
+      "Step 3: Suspects",
+      "Step 4: Test",
+      "Step 5: Prediction",
+      "Limits",
+      "Measured",
+      "Your case, your digest"
+    ],
+    "ui": {
+      "brand": "Claude",
+      "crumbs": "Sivec Outdoor (invented) · Root cause",
+      "reply": "Reply to Claude",
+      "support": "Support",
+      "check": "check",
+      "line": "line"
+    },
+    "strata": {
+      "ads": "Ads",
+      "web": "Web analytics",
+      "shop": "Shop",
+      "courier": "Courier",
+      "stock": "Stock",
+      "pay": "Payments",
+      "support": "Support",
+      "log": "Change log"
+    },
+    "s": {
+      "cover": {
+        "caps": "Workshop {num} · {date}",
+        "title": "Root cause analysis with AI"
+      },
+      "cloudflare": {
+        "h1": "At first it looked like an attack.",
+        "h2": "It was one file.",
+        "day": "{cfDate}",
+        "errors": "Errors",
+        "status": "Status page",
+        "pin": "{cfChange} permissions changed",
+        "limit": "Limit",
+        "used": "used about {cfUsed}",
+        "source": "Cloudflare, blog of {cfDate}, read {cfRead}; error line schematic",
+        "gap": "{n} min",
+        "lane": "Change"
+      },
+      "sivec": {
+        "h": "Sivec Outdoor, invented: {people} people, a warehouse in {city}.",
+        "bigLabel": "fewer orders from Germany",
+        "nl": "NL level",
+        "seal": "AT sealed"
+      },
+      "question": {
+        "who": "Owner, Sivec Outdoor",
+        "box0": "Your first suspicion, one line."
+      },
+      "host": {
+        "h": "Tim asks Claude live, you write on paper.",
+        "folder": "sivec-rca-kit",
+        "fact": "Code execution comes with every plan.",
+        "factSrc": "As of {stand}, support.claude.com",
+        "personal": "Personal data"
+      },
+      "plan": {
+        "h": "Five steps, then one letter every morning.",
+        "stakes": [
+          "Frame",
+          "Timeline",
+          "Suspects",
+          "Test",
+          "Prediction"
+        ],
+        "digest": "Digest"
+      },
+      "sources": {
+        "h": "{tablesWord} tables, one database, a road for each source.",
+        "sourcesWord": "sources",
+        "tablesWord": "tables",
+        "costs": {
+          "ads": "API",
+          "web": "export",
+          "shop": "CSV"
+        },
+        "costSrc": "As of {stand}, vendor pages, list in the kit",
+        "depthNote": "Thickness: log10 of rows"
+      },
+      "tools": {
+        "h": "Eight tools, one picture.",
+        "rows": [
+          "Four facts",
+          "Is, is not",
+          "Changes",
+          "Ishikawa",
+          "Pareto",
+          "Five whys",
+          "Correlation is not a cause",
+          "Predict first"
+        ]
+      },
+      "paper": {
+        "h": "Paper first, then the answer.",
+        "pen0": "Payment? Deploy {deploy}?"
+      },
+      "setup": {
+        "h": "{tablesWord} tables into one database.",
+        "kit": "Table orders"
+      },
+      "step1": {
+        "h": "Step 1: what, where, when, how much.",
+        "drop": "fewer from {firstLow}",
+        "deTicks": [
+          "all devices",
+          "all sources",
+          "boots, tents",
+          "backpacks"
+        ],
+        "nlTicks": [
+          "level"
+        ],
+        "is": "Is: DE",
+        "isnot": "Is not: NL"
+      },
+      "step2": {
+        "h": "Step 2: no change in the {window} days before the drop.",
+        "onset": "first low day {firstLow}",
+        "deploy": "Deploy {deploy}",
+        "count": "{logEntries} entries"
+      },
+      "step3": {
+        "h": "Step 3: five suspects, one refuting test each.",
+        "roots": {
+          "delivery": "Delivery",
+          "goods_demand": "Goods and demand",
+          "payment": "Payments",
+          "deploy": "Website",
+          "meta": "Ads"
+        },
+        "kit": "your suspect"
+      },
+      "step4": {
+        "h": "Step 4: one test hits.",
+        "share": "of the loss",
+        "seg": {
+          "deHeavy": "DE over {kg} kg",
+          "deLight": "DE up to {kg} kg",
+          "nlHeavy": "NL over {kg} kg"
+        },
+        "card": "Courier DE over {kg} kg from {deFrom}:",
+        "light": "up to {kg} kg",
+        "cores": {
+          "deploy": "Website",
+          "meta": "Ads",
+          "delivery": "Delivery",
+          "goods_demand": "Goods",
+          "payment": "Payment"
+        },
+        "heavyCap": "DE over {kg} kg per day"
+      },
+      "step5": {
+        "h": "Step 5: Austria must drop on {atFrom}.",
+        "at": "AT: {atBase} to {atAfter}",
+        "nl": "NL holds",
+        "atCard": "AT from {atFrom}: {atDays}",
+        "nlCard": "NL: {nlDays}",
+        "moneySaved": "saved per day",
+        "moneyLost": "revenue lost per day"
+      },
+      "limits": {
+        "h": "Without the courier table, no cause.",
+        "driftCap": "of the orders, as the ads count them"
+      },
+      "measured": {
+        "h": "Three takes per step, rejected ones counted.",
+        "slots": [
+          "Load to step 5",
+          "without courier table",
+          "ads API"
+        ],
+        "accepted": "accepted",
+        "rejected": "rejected"
+      },
+      "digest": {
+        "h": "On {flagDay} the letter flags it.",
+        "digestTitle": "Sample digest of 4 Nov 2026",
+        "send": "Send: off",
+        "schedule": "Desktop tasks run only while the app is open and the computer awake.",
+        "scheduleSrc": "As of {stand}, code.claude.com",
+        "cause": "Cause"
+      }
+    },
+    "appendixPages": {
+      "a1": {
+        "h": "Schedule the digest",
+        "items": [
+          "Desktop task | runs only while the app is open and the computer awake",
+          "Cloud task | preview, no local files",
+          "tools/daily_digest.py | writes the letter to outbox/, sends nothing",
+          "SCHEDULING.md | the three ways, step by step"
+        ],
+        "src": "As of {stand}, code.claude.com"
+      },
+      "a2": {
+        "h": "Sources and dates",
+        "items": [
+          "Cloudflare | blog of {cfDate}, read {cfRead}",
+          "Claude | code execution on every plan, read {cfRead}",
+          "Google Ads API | free, read {cfRead}",
+          "GA4 | daily export, limit per property, read {cfRead}",
+          "Shopify | orders as CSV, read {cfRead}"
+        ],
+        "src": "Every address: sources-2026-11-29.md in the kit"
+      },
+      "a3": {
+        "h": "In the kit",
+        "items": [
+          "data/ | {files} files, invented exports",
+          "prompts/ | load, five steps, withheld test, ads API",
+          "paper/ | RCA sheet, field card, transfer sheet",
+          "answers/ | expected.json, the lines to check",
+          "tools/ | database, digest, practice ads API"
+        ]
+      }
+    },
+    "notes": [
+      "01 · Title\nTime: 1 min\nSay: Today we look for a cause in an invented online shop, with Claude and with paper. The parcels leave Skopje; towards Germany they slow down.\nStudents: Watch, have the kit folder ready.\nCue: Next once the globe stands still.\nRemember: The red line under Germany is the only colour: from now on it always points at the cause.",
+      "02 · Cloudflare, 18 Nov 2025\nTime: 4 min\nSay: A real case. The errors came and went: every five minutes the file could be good or bad, in the end it was always bad. The status page happens to go down too, everyone thinks of an attack. The trigger at {cfChange} was a permissions change in a database (timeline in the post); after it one file doubled in size and passed the limit of {cfLimit}. The file was the link between change and errors. The post gives {cfStart} as the start of the failures and {cfImpact} in its timeline. By {cfEnd} everything was back.\nStudents: Listen. Ask the room: where would you have looked first?\nCue: Five steps: line, status page, sentence, pin, file, then the axes together.\nRemember: Only the numbers of the blog of {cfDate}. The cause came first, the symptom after.",
+      "03 · Sivec Outdoor\nTime: 3 min\nSay: Sivec is invented: {people} people, a warehouse in {city}, customers in Germany, Austria and the Netherlands. Since {firstLow}, Germany sends {drop} % fewer orders. The Netherlands stay level. Austria stays sealed until step 5. Then ticket {ticket} of {ticketDay}.\nStudents: Read the ticket. Do not write yet.\nCue: Parcels, the sag, NL and the seal, then the ticket.\nRemember: The ticket already names the cause. Do not point at it.",
+      "04 · The question\nTime: 2 min\nSay: The owner asks two things: what made the orders fall, and how she would have seen it after two days. Eight sources lie underneath.\nStudents: Fill in box 0: your first suspicion, one line.\nCue: The question, the eight sources, box 0.\nRemember: At the end we compare box 0 with the cause. Every answer is fine.",
+      "05 · Live with Claude\nTime: 2 min\nSay: I work live in Claude Desktop with the kit. You write on paper before Claude answers, then check one line of the answer key. Only invented data goes in.\nStudents: RCA sheet and pen ready.\nCue: Laptop, the files move, the rule.\nRemember: Code execution comes with every plan, says the help page, as of {stand}.",
+      "06 · The plan\nTime: 1 min\nSay: Five steps: frame, timeline, suspects, test, prediction. At the end stands a letter that looks every morning whether this happens again.\nStudents: Listen.\nCue: Stakes, then the digest.\nRemember: No times on the stakes. We work in steps.",
+      "07 · Every source into one database\nTime: 4 min\nSay: Eight sources, {tables} tables. Every source has a road into the database: an API, a CSV export, a daily export. The rows count up to what the kit holds.\nStudents: Think: which of these sources does your business have?\nCue: Column, streams, roads with costs, then the terminal with the practice API.\nRemember: Costs and roads with dates, the list is in the kit.",
+      "08 · Eight tools\nTime: 5 min\nSay: Eight tools in one picture. Four facts narrow it down. Is and is not cuts Germany against the Netherlands. Changes go on the timeline. Ishikawa as roots. Pareto shows where the loss sits. Five whys go down one root. Two lines that rise together prove nothing. And you write the prediction before you see the data.\nStudents: Read along.\nCue: One click per question: surface, timeline, depth, then all eight.\nRemember: Nothing is proven here yet, all in ink.",
+      "09 · On paper\nTime: 2 min\nSay: The sheet has a box or a strip for every step. Write first, then Claude answers, then you check the named line in expected.json.\nStudents: Read strip S1, do not write yet.\nCue: Sheet, boxes, arrow to the line.\nRemember: Check the number, not the wording.",
+      "10 · Load the database\nTime: 3 min\nSay: I send the load prompt. Claude builds a SQLite database from the CSV files and counts the rows. On the right the strata fill.\nStudents: Compare the rows of the orders table with line {lineOrders}.\nCue: Prompt, the answer with the rows, then the time ruler from {firstDay} to {lastDay}.\nRemember: Without a take the window shows the prompt only. Live, you send it yourself.",
+      "11 · Step 1: Frame\nTime: 4 min\nSay: Four facts: what, where, since when, how much. Then is and is not: Germany falls on every device and from every source, mostly boots and tents. The Netherlands stay level.\nStudents: Strip S1 before the answer: the first low day. Then check line {lineS1}.\nCue: Prompt, brackets and number, the slices, the ticket by the boots.\nRemember: Packs split: trekking falls, daypacks barely. A hint at weight.",
+      "12 · Step 2: Timeline\nTime: 4 min\nSay: Nine entries in the change log. In the fourteen days before {firstLow}, none for Germany. The first one after is the checkout deploy on {deploy}: one day too late.\nStudents: Strip S2: the first entry after the low day. Check line {lineS2}.\nCue: Pins, marker and ring, the ticket on {ticketDayShort}.\nRemember: The deploy is the wrong lead. It almost fits.",
+      "13 · Step 3: Suspects\nTime: 4 min\nSay: Five suspects, each with a test that would refute it. The roots go into the stratum where that test lives.\nStudents: Box 1: your suspect and its refuting test.\nCue: Prompt, roots with the ticket, dates, empty cores.\nRemember: No verdict yet. The cores are empty.",
+      "14 · Step 4: Test\nTime: 5 min\nSay: Five boreholes, five cores. Only delivery hits: Pareto puts {topShare} % of the loss on DE over 2 kg. Then the courier row: from {deFrom}, {deDays} for heavy parcels. Heavy orders fall from {heavyBase} to {heavyAfter} a day, light ones barely.\nStudents: Strips S3 and S4 before the answer, then lines {lineS3} and {lineS4}.\nCue: Boreholes, Pareto, courier row, the break.\nRemember: The cause sits where two strata touch: courier and orders.",
+      "15 · Step 5: Prediction\nTime: 6 min\nSay: Austria got the same tariff from {atFrom}. We draw the arrow before we look. Then the seal opens: Austria drops right there, from {atBase} to {atAfter}. The Netherlands got a new row with the same promise and stay level. Then five whys: orders, courier days, tariff, no log entry, no check.\nStudents: Box 2 before the seal: your date for Austria. Check line {lineAt}.\nCue: Flight to Austria, arrow, seal off, Austria sinks under the tip, then the money. Say the five whys, they are not on the slide.\nRemember: The saving: {saved} € a day. The loss: {lost} orders a day.",
+      "16 · Limits\nTime: 4 min\nSay: Take the courier table away and the cause is no longer in the data. The withheld test in the kit shows what Claude says then. A wrong lead almost fits, and a measurement can break: the ads platform counts {platform} % of shop orders.\nStudents: Think: which table is missing at your place?\nCue: Stratum out, withheld test, deploy pin, two lines.\nRemember: No colour on this slide: the cause is missing.",
+      "17 · Measured\nTime: 2 min\nSay: Every step was recorded three times, in both languages. Rejected takes are counted and kept in the demo's folder.\nStudents: Listen.\nCue: First the chain, then the two other runs, then the take line.\nRemember: Until something is recorded, this says: Not recorded yet.",
+      "18 · Your case, your digest\nTime: 4 min\nSay: The digest looks at every source every morning. On {flagDay}, two days after the first low day, it flags DE over 2 kg. Sending is off. Then your own case on the transfer sheet.\nStudents: Turn box 0 over: does your suspicion match the cause in line {lineCause}?\nCue: Strip, envelope, transfer sheet, box 0.\nRemember: Desktop tasks run only while the app is open and the computer awake. Scheduling in appendix A1.",
+      "a1 · Schedule the digest\nTime: 0 min\nSay: Three ways to run the digest every morning. SCHEDULING.md in the kit walks through them step by step.\nStudents: Whoever wants schedules it now on their own computer.\nCue: Esc returns.\nRemember: Sending stays off until you switch it on yourself.",
+      "a2 · Sources and dates\nTime: 0 min\nSay: Every fact with its date, every address in sources-2026-11-29.md in the kit.\nStudents: Read up.\nCue: Esc returns.\nRemember: Reopen the pages before the workshop.",
+      "a3 · In the kit\nTime: 0 min\nSay: What the kit holds: data, prompts, paper, answers, tools.\nStudents: Unzip the kit.\nCue: Esc returns.\nRemember: Everything in the kit is invented."
+    ]
+  }
+}

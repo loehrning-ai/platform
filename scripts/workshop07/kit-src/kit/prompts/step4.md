@@ -1,0 +1,3 @@
+1. Now test each prediction with SQL, Germany against the Netherlands; Austria stays sealed. For each suspect give the query, the number and a verdict: supported, refuted, small or undecided.
+2. Then rank the lost orders from the first low day to {{data.last_day}}, against the same weekdays of the four weeks before, by country and parcel weight band (the bands of courier_services; an order's weight is the sum of its lines' weight_g) as a Pareto.
+3. Then join German orders by weight band with courier_services on country, band and date (valid_to is empty while a service still applies), and show orders per day for each band before and after each valid_from date.

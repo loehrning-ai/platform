@@ -38,6 +38,7 @@ const PUBLISHED_SKILLS = [
   "kennzahlen-steckbrief",
   "loehrning-plattform",
   "prognose-pruefen",
+  "ursachen-pruefen",
   "workshop-arbeiten",
 ] as const;
 
@@ -101,6 +102,13 @@ describe("the authored collection", () => {
     if (name === "esg-evidence") {
       expect(document).toContain("\n## Four evidence checks\n");
       expect(document).not.toContain("Nachweisprobe");
+      return;
+    }
+    if (name === "ursachen-pruefen") {
+      // English body in both kit editions (Workshop 07); it answers in the person's language and names the German terms.
+      expect(document).toContain("\n## Steps\n");
+      expect(document).toContain("Answer in the language of the person.");
+      expect(document).not.toContain("\n## English\n");
       return;
     }
     if (name === "esg-nachweise") {

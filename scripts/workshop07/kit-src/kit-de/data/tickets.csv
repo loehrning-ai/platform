@@ -1,0 +1,533 @@
+ticket_id,created_at,country,category,subject,body,body_en,customer_email
+T-0001,2026-09-01 08:27:37,NL,product_question,Product question,Is the tent suitable for winter?,Is the tent suitable for winter?,kunde-0001@mail.example
+T-0002,2026-09-01 10:23:13,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0002@mail.example
+T-0003,2026-09-01 12:38:56,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0003@mail.example
+T-0004,2026-09-01 12:55:49,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0004@mail.example
+T-0005,2026-09-01 13:03:49,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0005@mail.example
+T-0006,2026-09-01 16:51:31,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0006@mail.example
+T-0007,2026-09-01 21:53:53,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0007@mail.example
+T-0008,2026-09-02 08:51:55,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0008@mail.example
+T-0009,2026-09-02 12:11:39,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0009@mail.example
+T-0010,2026-09-02 14:37:40,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0010@mail.example
+T-0011,2026-09-02 18:20:54,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0011@mail.example
+T-0012,2026-09-02 19:37:25,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0012@mail.example
+T-0013,2026-09-02 22:11:24,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0013@mail.example
+T-0014,2026-09-03 07:35:46,NL,payment_issue,Payment,My payment was declined but the money is gone.,My payment was declined but the money is gone.,kunde-0014@mail.example
+T-0015,2026-09-03 10:23:02,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0015@mail.example
+T-0016,2026-09-03 11:55:35,AT,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0016@mail.example
+T-0017,2026-09-03 13:55:00,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0017@mail.example
+T-0018,2026-09-03 18:16:09,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0018@mail.example
+T-0019,2026-09-04 08:15:23,NL,sizing,Size question,Do the boots run large or small?,Do the boots run large or small?,kunde-0019@mail.example
+T-0020,2026-09-04 08:26:56,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0020@mail.example
+T-0021,2026-09-04 08:36:39,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0021@mail.example
+T-0022,2026-09-04 12:07:51,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0022@mail.example
+T-0023,2026-09-04 15:08:03,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0023@mail.example
+T-0024,2026-09-05 10:10:51,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0024@mail.example
+T-0025,2026-09-05 10:46:52,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0025@mail.example
+T-0026,2026-09-05 11:35:01,AT,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0026@mail.example
+T-0027,2026-09-05 12:02:59,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0027@mail.example
+T-0028,2026-09-05 16:38:51,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0028@mail.example
+T-0029,2026-09-05 19:14:01,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0029@mail.example
+T-0030,2026-09-05 19:46:58,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0030@mail.example
+T-0031,2026-09-06 10:41:47,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0031@mail.example
+T-0032,2026-09-06 14:02:18,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0032@mail.example
+T-0033,2026-09-06 16:33:37,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0033@mail.example
+T-0034,2026-09-06 17:19:37,AT,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0034@mail.example
+T-0035,2026-09-06 17:54:54,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0035@mail.example
+T-0036,2026-09-06 18:32:08,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0036@mail.example
+T-0037,2026-09-06 19:47:36,AT,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0037@mail.example
+T-0038,2026-09-07 08:13:38,AT,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0038@mail.example
+T-0039,2026-09-07 10:18:01,AT,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0039@mail.example
+T-0040,2026-09-07 10:37:02,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0040@mail.example
+T-0041,2026-09-07 11:14:13,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0041@mail.example
+T-0042,2026-09-07 16:19:38,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0042@mail.example
+T-0043,2026-09-07 16:50:31,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0043@mail.example
+T-0044,2026-09-08 07:29:22,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0044@mail.example
+T-0045,2026-09-08 09:00:02,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0045@mail.example
+T-0046,2026-09-08 10:02:21,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0046@mail.example
+T-0047,2026-09-08 11:03:11,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0047@mail.example
+T-0048,2026-09-08 11:10:41,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0048@mail.example
+T-0049,2026-09-09 08:28:10,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0049@mail.example
+T-0050,2026-09-09 10:56:33,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0050@mail.example
+T-0051,2026-09-09 12:23:24,NL,product_question,Product question,Is the tent suitable for winter?,Is the tent suitable for winter?,kunde-0051@mail.example
+T-0052,2026-09-09 13:41:47,NL,sizing,Size question,I cannot find the size table for the jackets.,I cannot find the size table for the jackets.,kunde-0052@mail.example
+T-0053,2026-09-09 14:09:03,NL,product_question,Product question,Are the hiking poles sold singly?,Are the hiking poles sold singly?,kunde-0053@mail.example
+T-0054,2026-09-10 08:38:16,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0054@mail.example
+T-0055,2026-09-10 13:23:17,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0055@mail.example
+T-0056,2026-09-10 16:54:09,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0056@mail.example
+T-0057,2026-09-10 17:17:13,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0057@mail.example
+T-0058,2026-09-10 19:11:21,NL,order_status,Order status,Can I still change the address of my order?,Can I still change the address of my order?,kunde-0058@mail.example
+T-0059,2026-09-10 21:25:39,NL,returns,Return,How do I send the jacket back? It does not fit.,How do I send the jacket back? It does not fit.,kunde-0059@mail.example
+T-0060,2026-09-11 08:53:44,AT,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0060@mail.example
+T-0061,2026-09-11 10:42:27,NL,damaged,Damaged item,A zip on the jacket jams the first time.,A zip on the jacket jams the first time.,kunde-0061@mail.example
+T-0062,2026-09-11 11:22:05,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0062@mail.example
+T-0063,2026-09-11 12:34:19,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0063@mail.example
+T-0064,2026-09-11 12:56:27,AT,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0064@mail.example
+T-0065,2026-09-11 15:25:09,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0065@mail.example
+T-0066,2026-09-11 18:52:40,AT,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0066@mail.example
+T-0067,2026-09-12 09:28:49,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0067@mail.example
+T-0068,2026-09-12 09:55:23,AT,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0068@mail.example
+T-0069,2026-09-12 10:25:11,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0069@mail.example
+T-0070,2026-09-12 10:55:55,AT,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0070@mail.example
+T-0071,2026-09-12 17:04:13,AT,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0071@mail.example
+T-0072,2026-09-12 17:30:36,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0072@mail.example
+T-0073,2026-09-12 19:54:23,AT,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0073@mail.example
+T-0074,2026-09-13 09:55:05,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0074@mail.example
+T-0075,2026-09-13 14:09:24,AT,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0075@mail.example
+T-0076,2026-09-13 14:56:24,NL,damaged,Damaged item,A zip on the jacket jams the first time.,A zip on the jacket jams the first time.,kunde-0076@mail.example
+T-0077,2026-09-13 15:45:40,NL,sizing,Size question,Do the boots run large or small?,Do the boots run large or small?,kunde-0077@mail.example
+T-0078,2026-09-13 18:42:57,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0078@mail.example
+T-0079,2026-09-14 09:04:20,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0079@mail.example
+T-0080,2026-09-14 11:08:09,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0080@mail.example
+T-0081,2026-09-14 12:58:56,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0081@mail.example
+T-0082,2026-09-14 14:17:36,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0082@mail.example
+T-0083,2026-09-14 14:53:29,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0083@mail.example
+T-0084,2026-09-14 15:24:07,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0084@mail.example
+T-0085,2026-09-14 15:52:36,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0085@mail.example
+T-0086,2026-09-15 08:11:49,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0086@mail.example
+T-0087,2026-09-15 09:32:11,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0087@mail.example
+T-0088,2026-09-15 11:05:14,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0088@mail.example
+T-0089,2026-09-15 14:30:22,AT,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0089@mail.example
+T-0090,2026-09-15 15:39:32,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0090@mail.example
+T-0091,2026-09-15 19:46:36,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0091@mail.example
+T-0092,2026-09-16 08:04:59,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0092@mail.example
+T-0093,2026-09-16 18:04:41,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0093@mail.example
+T-0094,2026-09-16 20:32:32,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0094@mail.example
+T-0095,2026-09-16 20:58:52,NL,sizing,Size question,Do the boots run large or small?,Do the boots run large or small?,kunde-0095@mail.example
+T-0096,2026-09-16 21:35:22,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0096@mail.example
+T-0097,2026-09-17 13:35:29,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0097@mail.example
+T-0098,2026-09-17 14:54:51,AT,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0098@mail.example
+T-0099,2026-09-17 16:21:26,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0099@mail.example
+T-0100,2026-09-17 21:35:53,AT,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0100@mail.example
+T-0101,2026-09-18 07:59:00,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0101@mail.example
+T-0102,2026-09-18 11:06:34,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0102@mail.example
+T-0103,2026-09-18 15:25:15,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0103@mail.example
+T-0104,2026-09-18 16:35:07,NL,returns,Return,When do I get my money after the return?,When do I get my money after the return?,kunde-0104@mail.example
+T-0105,2026-09-18 17:17:56,NL,returns,Return,How do I send the jacket back? It does not fit.,How do I send the jacket back? It does not fit.,kunde-0105@mail.example
+T-0106,2026-09-18 20:41:00,NL,sizing,Size question,Do the boots run large or small?,Do the boots run large or small?,kunde-0106@mail.example
+T-0107,2026-09-19 10:00:37,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0107@mail.example
+T-0108,2026-09-19 10:29:17,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0108@mail.example
+T-0109,2026-09-19 12:00:54,NL,product_question,Product question,Is the tent suitable for winter?,Is the tent suitable for winter?,kunde-0109@mail.example
+T-0110,2026-09-19 13:23:25,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0110@mail.example
+T-0111,2026-09-19 14:16:09,NL,order_status,Order status,Can I still change the address of my order?,Can I still change the address of my order?,kunde-0111@mail.example
+T-0112,2026-09-20 10:03:45,AT,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0112@mail.example
+T-0113,2026-09-20 12:07:27,AT,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0113@mail.example
+T-0114,2026-09-20 13:20:24,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0114@mail.example
+T-0115,2026-09-20 15:47:44,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0115@mail.example
+T-0116,2026-09-20 16:13:54,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0116@mail.example
+T-0117,2026-09-20 19:04:25,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0117@mail.example
+T-0118,2026-09-21 11:03:39,NL,damaged,Damaged item,A zip on the jacket jams the first time.,A zip on the jacket jams the first time.,kunde-0118@mail.example
+T-0119,2026-09-21 11:30:19,NL,order_status,Order status,Can I still change the address of my order?,Can I still change the address of my order?,kunde-0119@mail.example
+T-0120,2026-09-21 14:25:48,NL,delivery_time_question,Delivery time,How long does delivery to my home take? The shop shows a long time.,How long does delivery to my home take? The shop shows a long time.,kunde-0120@mail.example
+T-0121,2026-09-21 15:25:51,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0121@mail.example
+T-0122,2026-09-21 17:42:44,AT,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0122@mail.example
+T-0123,2026-09-21 21:13:47,NL,order_status,Order status,Can I still change the address of my order?,Can I still change the address of my order?,kunde-0123@mail.example
+T-0124,2026-09-22 08:18:09,NL,sizing,Size question,Do the boots run large or small?,Do the boots run large or small?,kunde-0124@mail.example
+T-0125,2026-09-22 08:37:55,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0125@mail.example
+T-0126,2026-09-22 10:51:49,NL,returns,Return,When do I get my money after the return?,When do I get my money after the return?,kunde-0126@mail.example
+T-0127,2026-09-22 12:35:59,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0127@mail.example
+T-0128,2026-09-22 20:03:04,AT,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0128@mail.example
+T-0129,2026-09-23 09:57:43,NL,sizing,Size question,Do the boots run large or small?,Do the boots run large or small?,kunde-0129@mail.example
+T-0130,2026-09-23 11:23:42,AT,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0130@mail.example
+T-0131,2026-09-23 16:16:29,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0131@mail.example
+T-0132,2026-09-23 17:41:42,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0132@mail.example
+T-0133,2026-09-23 19:40:36,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0133@mail.example
+T-0134,2026-09-24 10:09:47,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0134@mail.example
+T-0135,2026-09-24 16:42:50,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0135@mail.example
+T-0136,2026-09-24 19:35:20,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0136@mail.example
+T-0137,2026-09-24 20:07:19,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0137@mail.example
+T-0138,2026-09-25 11:01:15,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0138@mail.example
+T-0139,2026-09-25 11:04:09,NL,sizing,Size question,Do the boots run large or small?,Do the boots run large or small?,kunde-0139@mail.example
+T-0140,2026-09-25 11:12:05,AT,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0140@mail.example
+T-0141,2026-09-25 11:23:08,AT,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0141@mail.example
+T-0142,2026-09-25 17:19:27,AT,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0142@mail.example
+T-0143,2026-09-25 17:36:40,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0143@mail.example
+T-0144,2026-09-25 19:14:48,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0144@mail.example
+T-0145,2026-09-26 13:12:11,AT,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0145@mail.example
+T-0146,2026-09-26 13:35:15,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0146@mail.example
+T-0147,2026-09-26 16:26:49,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0147@mail.example
+T-0148,2026-09-26 17:47:31,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0148@mail.example
+T-0149,2026-09-26 18:50:42,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0149@mail.example
+T-0150,2026-09-26 21:37:15,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0150@mail.example
+T-0151,2026-09-27 09:19:08,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0151@mail.example
+T-0152,2026-09-27 12:47:07,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0152@mail.example
+T-0153,2026-09-27 12:56:01,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0153@mail.example
+T-0154,2026-09-27 15:14:53,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0154@mail.example
+T-0155,2026-09-27 16:41:15,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0155@mail.example
+T-0156,2026-09-28 08:39:44,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0156@mail.example
+T-0157,2026-09-28 12:23:28,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0157@mail.example
+T-0158,2026-09-28 12:54:49,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0158@mail.example
+T-0159,2026-09-28 14:47:51,NL,product_question,Product question,Are the hiking poles sold singly?,Are the hiking poles sold singly?,kunde-0159@mail.example
+T-0160,2026-09-28 14:50:19,AT,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0160@mail.example
+T-0161,2026-09-28 15:51:13,AT,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0161@mail.example
+T-0162,2026-09-29 09:33:03,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0162@mail.example
+T-0163,2026-09-29 11:42:01,AT,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0163@mail.example
+T-0164,2026-09-29 15:00:40,NL,product_question,Product question,Are the hiking poles sold singly?,Are the hiking poles sold singly?,kunde-0164@mail.example
+T-0165,2026-09-29 18:07:58,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0165@mail.example
+T-0166,2026-09-29 19:17:37,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0166@mail.example
+T-0167,2026-09-29 20:12:36,AT,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0167@mail.example
+T-0168,2026-09-30 07:55:34,AT,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0168@mail.example
+T-0169,2026-09-30 09:51:43,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0169@mail.example
+T-0170,2026-09-30 16:01:57,AT,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0170@mail.example
+T-0171,2026-09-30 16:05:18,AT,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0171@mail.example
+T-0172,2026-09-30 19:10:43,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0172@mail.example
+T-0173,2026-10-01 11:53:57,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0173@mail.example
+T-0174,2026-10-01 15:34:32,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0174@mail.example
+T-0175,2026-10-01 17:32:15,NL,returns,Return,When do I get my money after the return?,When do I get my money after the return?,kunde-0175@mail.example
+T-0176,2026-10-01 18:06:21,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0176@mail.example
+T-0177,2026-10-01 18:56:08,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0177@mail.example
+T-0178,2026-10-01 18:57:02,AT,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0178@mail.example
+T-0179,2026-10-01 22:20:21,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0179@mail.example
+T-0180,2026-10-02 11:21:44,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0180@mail.example
+T-0181,2026-10-02 15:37:26,AT,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0181@mail.example
+T-0182,2026-10-02 16:46:22,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0182@mail.example
+T-0183,2026-10-02 18:26:10,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0183@mail.example
+T-0184,2026-10-02 18:55:31,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0184@mail.example
+T-0185,2026-10-02 19:15:23,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0185@mail.example
+T-0186,2026-10-02 20:38:14,AT,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0186@mail.example
+T-0187,2026-10-03 08:06:34,AT,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0187@mail.example
+T-0188,2026-10-03 16:56:41,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0188@mail.example
+T-0189,2026-10-03 17:41:02,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0189@mail.example
+T-0190,2026-10-03 18:07:45,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0190@mail.example
+T-0191,2026-10-03 19:22:48,NL,order_status,Order status,Can I still change the address of my order?,Can I still change the address of my order?,kunde-0191@mail.example
+T-0192,2026-10-03 19:58:03,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0192@mail.example
+T-0193,2026-10-03 20:21:49,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0193@mail.example
+T-0194,2026-10-04 08:10:09,AT,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0194@mail.example
+T-0195,2026-10-04 08:47:22,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0195@mail.example
+T-0196,2026-10-04 09:00:06,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0196@mail.example
+T-0197,2026-10-04 11:21:54,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0197@mail.example
+T-0198,2026-10-04 11:45:16,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0198@mail.example
+T-0199,2026-10-04 16:46:29,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0199@mail.example
+T-0200,2026-10-05 11:05:26,NL,returns,Return,How do I send the jacket back? It does not fit.,How do I send the jacket back? It does not fit.,kunde-0200@mail.example
+T-0201,2026-10-05 11:50:04,NL,order_status,Order status,Can I still change the address of my order?,Can I still change the address of my order?,kunde-0201@mail.example
+T-0202,2026-10-05 15:07:27,AT,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0202@mail.example
+T-0203,2026-10-05 19:32:23,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0203@mail.example
+T-0204,2026-10-05 21:49:20,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0204@mail.example
+T-0205,2026-10-05 21:51:12,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0205@mail.example
+T-0206,2026-10-06 09:11:23,AT,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0206@mail.example
+T-0207,2026-10-06 11:01:46,AT,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0207@mail.example
+T-0208,2026-10-06 11:41:01,NL,sizing,Size question,I cannot find the size table for the jackets.,I cannot find the size table for the jackets.,kunde-0208@mail.example
+T-0209,2026-10-06 19:10:25,AT,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0209@mail.example
+T-0210,2026-10-07 08:04:02,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0210@mail.example
+T-0211,2026-10-07 13:54:03,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0211@mail.example
+T-0212,2026-10-07 16:46:55,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0212@mail.example
+T-0213,2026-10-07 17:12:45,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0213@mail.example
+T-0214,2026-10-07 18:48:07,NL,product_question,Product question,Are the hiking poles sold singly?,Are the hiking poles sold singly?,kunde-0214@mail.example
+T-0215,2026-10-07 20:51:29,AT,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0215@mail.example
+T-0216,2026-10-08 08:17:13,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0216@mail.example
+T-0217,2026-10-08 10:13:39,NL,sizing,Size question,I cannot find the size table for the jackets.,I cannot find the size table for the jackets.,kunde-0217@mail.example
+T-0218,2026-10-08 12:00:57,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0218@mail.example
+T-0219,2026-10-08 15:43:33,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0219@mail.example
+T-0220,2026-10-08 15:54:13,AT,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0220@mail.example
+T-0221,2026-10-08 18:26:50,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0221@mail.example
+T-0222,2026-10-09 09:57:47,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0222@mail.example
+T-0223,2026-10-09 10:20:59,AT,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0223@mail.example
+T-0224,2026-10-09 12:49:08,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0224@mail.example
+T-0225,2026-10-09 14:57:53,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0225@mail.example
+T-0226,2026-10-09 16:29:15,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0226@mail.example
+T-0227,2026-10-09 19:54:37,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0227@mail.example
+T-0228,2026-10-09 20:19:13,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0228@mail.example
+T-0229,2026-10-10 08:18:52,NL,payment_issue,Payment,My payment was declined but the money is gone.,My payment was declined but the money is gone.,kunde-0229@mail.example
+T-0230,2026-10-10 08:59:04,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0230@mail.example
+T-0231,2026-10-10 10:24:19,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0231@mail.example
+T-0232,2026-10-10 10:44:31,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0232@mail.example
+T-0233,2026-10-10 13:08:03,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0233@mail.example
+T-0234,2026-10-10 13:42:41,AT,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0234@mail.example
+T-0235,2026-10-10 15:35:28,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0235@mail.example
+T-0236,2026-10-10 16:45:43,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0236@mail.example
+T-0237,2026-10-11 11:47:24,NL,returns,Return,When do I get my money after the return?,When do I get my money after the return?,kunde-0237@mail.example
+T-0238,2026-10-11 15:25:55,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0238@mail.example
+T-0239,2026-10-11 16:58:17,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0239@mail.example
+T-0240,2026-10-11 20:26:52,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0240@mail.example
+T-0241,2026-10-11 21:09:57,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0241@mail.example
+T-0242,2026-10-12 09:09:47,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0242@mail.example
+T-0243,2026-10-12 09:42:37,AT,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0243@mail.example
+T-0244,2026-10-12 10:13:33,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0244@mail.example
+T-0245,2026-10-12 11:08:57,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0245@mail.example
+T-0246,2026-10-12 13:44:25,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0246@mail.example
+T-0247,2026-10-13 12:23:59,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0247@mail.example
+T-0248,2026-10-13 13:17:33,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0248@mail.example
+T-0249,2026-10-13 13:20:07,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0249@mail.example
+T-0250,2026-10-13 15:34:15,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0250@mail.example
+T-0251,2026-10-13 16:47:54,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0251@mail.example
+T-0252,2026-10-14 10:50:38,AT,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0252@mail.example
+T-0253,2026-10-14 11:05:07,AT,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0253@mail.example
+T-0254,2026-10-14 19:28:31,AT,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0254@mail.example
+T-0255,2026-10-14 19:46:57,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0255@mail.example
+T-0256,2026-10-14 20:36:37,AT,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0256@mail.example
+T-0257,2026-10-15 08:24:42,AT,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0257@mail.example
+T-0258,2026-10-15 13:40:00,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0258@mail.example
+T-0259,2026-10-15 15:36:51,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0259@mail.example
+T-0260,2026-10-15 19:00:15,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0260@mail.example
+T-0261,2026-10-15 19:40:55,AT,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0261@mail.example
+T-0262,2026-10-16 08:54:22,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0262@mail.example
+T-0263,2026-10-16 09:29:08,AT,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0263@mail.example
+T-0264,2026-10-16 12:10:26,AT,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0264@mail.example
+T-0265,2026-10-16 18:17:37,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0265@mail.example
+T-0266,2026-10-16 18:44:00,NL,sizing,Size question,I cannot find the size table for the jackets.,I cannot find the size table for the jackets.,kunde-0266@mail.example
+T-0267,2026-10-16 21:26:20,AT,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0267@mail.example
+T-0268,2026-10-17 09:18:17,NL,delivery_time_question,Delivery time,Is the delivery time in the shipping step right? It looks very long.,Is the delivery time in the shipping step right? It looks very long.,kunde-0268@mail.example
+T-0269,2026-10-17 15:41:26,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0269@mail.example
+T-0270,2026-10-17 17:04:24,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0270@mail.example
+T-0271,2026-10-17 17:14:36,NL,sizing,Size question,Do the boots run large or small?,Do the boots run large or small?,kunde-0271@mail.example
+T-0272,2026-10-17 17:30:13,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0272@mail.example
+T-0273,2026-10-17 18:54:09,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0273@mail.example
+T-0274,2026-10-18 16:16:23,NL,payment_issue,Payment,My payment was declined but the money is gone.,My payment was declined but the money is gone.,kunde-0274@mail.example
+T-0275,2026-10-18 17:02:54,AT,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0275@mail.example
+T-0276,2026-10-18 17:12:36,NL,order_status,Order status,Can I still change the address of my order?,Can I still change the address of my order?,kunde-0276@mail.example
+T-0277,2026-10-18 17:19:10,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0277@mail.example
+T-0278,2026-10-18 17:36:44,NL,sizing,Size question,I cannot find the size table for the jackets.,I cannot find the size table for the jackets.,kunde-0278@mail.example
+T-0279,2026-10-18 19:02:18,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0279@mail.example
+T-0280,2026-10-18 19:12:55,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0280@mail.example
+T-0281,2026-10-18 21:20:06,NL,damaged,Damaged item,A zip on the jacket jams the first time.,A zip on the jacket jams the first time.,kunde-0281@mail.example
+T-0282,2026-10-19 09:00:33,NL,sizing,Size question,Do the boots run large or small?,Do the boots run large or small?,kunde-0282@mail.example
+T-0283,2026-10-19 16:51:06,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0283@mail.example
+T-0284,2026-10-19 16:56:41,AT,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0284@mail.example
+T-0285,2026-10-19 21:44:13,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0285@mail.example
+T-0286,2026-10-20 07:35:53,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0286@mail.example
+T-0287,2026-10-20 08:52:25,AT,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0287@mail.example
+T-0288,2026-10-20 10:13:32,NL,sizing,Size question,Do the boots run large or small?,Do the boots run large or small?,kunde-0288@mail.example
+T-0289,2026-10-20 10:40:19,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0289@mail.example
+T-0290,2026-10-20 11:45:49,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0290@mail.example
+T-0291,2026-10-20 13:45:50,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0291@mail.example
+T-0292,2026-10-21 07:19:05,AT,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0292@mail.example
+T-0293,2026-10-21 08:03:54,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0293@mail.example
+T-0294,2026-10-21 09:51:49,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0294@mail.example
+T-0295,2026-10-21 18:56:07,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0295@mail.example
+T-0296,2026-10-21 20:01:33,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0296@mail.example
+T-0297,2026-10-22 10:08:42,NL,payment_issue,Payment,My payment was declined but the money is gone.,My payment was declined but the money is gone.,kunde-0297@mail.example
+T-0298,2026-10-22 12:20:25,AT,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0298@mail.example
+T-0299,2026-10-22 14:57:51,AT,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0299@mail.example
+T-0300,2026-10-22 16:36:11,AT,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0300@mail.example
+T-0301,2026-10-22 17:31:04,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0301@mail.example
+T-0302,2026-10-22 22:52:15,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0302@mail.example
+T-0303,2026-10-23 10:27:21,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0303@mail.example
+T-0304,2026-10-23 10:33:51,NL,order_status,Order status,Can I still change the address of my order?,Can I still change the address of my order?,kunde-0304@mail.example
+T-0305,2026-10-23 10:56:17,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0305@mail.example
+T-0306,2026-10-23 11:22:32,NL,payment_issue,Payment,My payment was declined but the money is gone.,My payment was declined but the money is gone.,kunde-0306@mail.example
+T-0307,2026-10-23 20:38:20,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0307@mail.example
+T-0308,2026-10-23 21:07:34,AT,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0308@mail.example
+T-0309,2026-10-24 08:56:40,NL,product_question,Product question,Is the tent suitable for winter?,Is the tent suitable for winter?,kunde-0309@mail.example
+T-0310,2026-10-24 12:29:45,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0310@mail.example
+T-0311,2026-10-24 15:07:13,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0311@mail.example
+T-0312,2026-10-24 15:46:45,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0312@mail.example
+T-0313,2026-10-24 16:00:20,NL,sizing,Size question,Do the boots run large or small?,Do the boots run large or small?,kunde-0313@mail.example
+T-0314,2026-10-24 19:37:05,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0314@mail.example
+T-0315,2026-10-24 20:48:23,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0315@mail.example
+T-0316,2026-10-25 13:16:52,NL,order_status,Order status,Can I still change the address of my order?,Can I still change the address of my order?,kunde-0316@mail.example
+T-0317,2026-10-25 13:38:41,AT,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0317@mail.example
+T-0318,2026-10-25 15:07:54,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0318@mail.example
+T-0319,2026-10-25 17:26:16,NL,damaged,Damaged item,A zip on the jacket jams the first time.,A zip on the jacket jams the first time.,kunde-0319@mail.example
+T-0320,2026-10-25 18:34:03,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0320@mail.example
+T-0321,2026-10-25 19:47:43,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0321@mail.example
+T-0322,2026-10-25 20:51:29,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0322@mail.example
+T-0323,2026-10-26 11:50:05,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0323@mail.example
+T-0324,2026-10-26 11:54:26,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0324@mail.example
+T-0325,2026-10-26 12:51:55,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0325@mail.example
+T-0326,2026-10-26 16:08:13,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0326@mail.example
+T-0327,2026-10-26 16:31:57,AT,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0327@mail.example
+T-0328,2026-10-27 11:34:01,AT,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0328@mail.example
+T-0329,2026-10-27 16:19:21,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0329@mail.example
+T-0330,2026-10-27 16:30:44,AT,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0330@mail.example
+T-0331,2026-10-27 17:32:21,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0331@mail.example
+T-0332,2026-10-28 10:41:55,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0332@mail.example
+T-0333,2026-10-28 12:28:30,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0333@mail.example
+T-0334,2026-10-28 13:49:20,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0334@mail.example
+T-0335,2026-10-28 14:00:12,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0335@mail.example
+T-0336,2026-10-28 18:11:22,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0336@mail.example
+T-0337,2026-10-28 22:26:45,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0337@mail.example
+T-0338,2026-10-29 12:17:44,AT,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0338@mail.example
+T-0339,2026-10-29 13:46:56,NL,payment_issue,Payment,My payment was declined but the money is gone.,My payment was declined but the money is gone.,kunde-0339@mail.example
+T-0340,2026-10-29 14:44:09,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0340@mail.example
+T-0341,2026-10-29 15:30:11,AT,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0341@mail.example
+T-0342,2026-10-29 18:19:38,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0342@mail.example
+T-0343,2026-10-30 08:00:59,NL,product_question,Product question,Are the hiking poles sold singly?,Are the hiking poles sold singly?,kunde-0343@mail.example
+T-0344,2026-10-30 08:05:26,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0344@mail.example
+T-0345,2026-10-30 13:46:01,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0345@mail.example
+T-0346,2026-10-30 14:28:17,NL,delivery_time_question,Delivery time,Is the delivery time in the shipping step right? It looks very long.,Is the delivery time in the shipping step right? It looks very long.,kunde-0346@mail.example
+T-0347,2026-10-30 16:08:31,AT,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0347@mail.example
+T-0348,2026-10-30 20:17:15,NL,damaged,Damaged item,A zip on the jacket jams the first time.,A zip on the jacket jams the first time.,kunde-0348@mail.example
+T-0349,2026-10-31 08:28:48,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0349@mail.example
+T-0350,2026-10-31 09:07:25,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0350@mail.example
+T-0351,2026-10-31 10:25:42,AT,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0351@mail.example
+T-0352,2026-10-31 11:07:51,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0352@mail.example
+T-0353,2026-10-31 16:10:35,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0353@mail.example
+T-0354,2026-10-31 19:54:37,AT,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0354@mail.example
+T-0355,2026-11-01 07:46:52,NL,product_question,Product question,Is the tent suitable for winter?,Is the tent suitable for winter?,kunde-0355@mail.example
+T-0356,2026-11-01 13:00:21,AT,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0356@mail.example
+T-0357,2026-11-01 13:39:33,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0357@mail.example
+T-0358,2026-11-01 14:37:58,AT,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0358@mail.example
+T-0359,2026-11-01 18:14:38,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0359@mail.example
+T-0360,2026-11-01 19:01:54,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0360@mail.example
+T-0361,2026-11-01 21:31:25,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0361@mail.example
+T-0362,2026-11-02 10:39:03,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0362@mail.example
+T-0363,2026-11-02 11:12:40,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0363@mail.example
+T-0364,2026-11-02 12:02:12,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0364@mail.example
+T-0365,2026-11-02 12:09:27,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0365@mail.example
+T-0366,2026-11-02 13:21:40,AT,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0366@mail.example
+T-0367,2026-11-03 08:11:28,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0367@mail.example
+T-0368,2026-11-03 11:21:52,AT,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0368@mail.example
+T-0369,2026-11-03 11:49:27,NL,returns,Return,How do I send the jacket back? It does not fit.,How do I send the jacket back? It does not fit.,kunde-0369@mail.example
+T-0370,2026-11-03 18:55:07,AT,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0370@mail.example
+T-0371,2026-11-03 20:10:29,NL,returns,Return,When do I get my money after the return?,When do I get my money after the return?,kunde-0371@mail.example
+T-0372,2026-11-04 09:47:39,DE,delivery_time_question,Lieferzeit im Versand-Schritt,Seit Montag zeigt euer Versand-Schritt 7 bis 9 Tage. Ist das ein Fehler? Ich brauche die Stiefel am Wochenende.,Since Monday your shipping step says 7 to 9 days. Is that a bug? I need the boots for the weekend.,kunde-0372@mail.example
+T-0373,2026-11-04 10:35:17,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0373@mail.example
+T-0374,2026-11-04 12:09:03,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0374@mail.example
+T-0375,2026-11-04 18:14:36,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0375@mail.example
+T-0376,2026-11-04 18:35:35,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0376@mail.example
+T-0377,2026-11-04 18:51:54,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0377@mail.example
+T-0378,2026-11-04 20:17:20,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0378@mail.example
+T-0379,2026-11-05 07:58:47,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0379@mail.example
+T-0380,2026-11-05 10:46:40,AT,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0380@mail.example
+T-0381,2026-11-05 11:08:02,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0381@mail.example
+T-0382,2026-11-05 12:26:52,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0382@mail.example
+T-0383,2026-11-05 12:38:30,AT,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0383@mail.example
+T-0384,2026-11-05 13:35:54,NL,damaged,Damaged item,A zip on the jacket jams the first time.,A zip on the jacket jams the first time.,kunde-0384@mail.example
+T-0385,2026-11-05 14:17:40,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0385@mail.example
+T-0386,2026-11-05 16:13:38,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0386@mail.example
+T-0387,2026-11-06 09:14:48,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0387@mail.example
+T-0388,2026-11-06 10:06:12,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0388@mail.example
+T-0389,2026-11-06 10:54:03,NL,returns,Return,How do I send the jacket back? It does not fit.,How do I send the jacket back? It does not fit.,kunde-0389@mail.example
+T-0390,2026-11-06 12:08:58,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0390@mail.example
+T-0391,2026-11-06 12:38:53,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0391@mail.example
+T-0392,2026-11-06 15:17:03,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0392@mail.example
+T-0393,2026-11-06 18:38:54,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0393@mail.example
+T-0394,2026-11-06 20:38:17,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0394@mail.example
+T-0395,2026-11-07 08:13:09,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0395@mail.example
+T-0396,2026-11-07 08:48:49,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0396@mail.example
+T-0397,2026-11-07 10:52:38,AT,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0397@mail.example
+T-0398,2026-11-07 14:58:51,NL,returns,Return,How do I send the jacket back? It does not fit.,How do I send the jacket back? It does not fit.,kunde-0398@mail.example
+T-0399,2026-11-07 15:13:34,NL,damaged,Damaged item,A zip on the jacket jams the first time.,A zip on the jacket jams the first time.,kunde-0399@mail.example
+T-0400,2026-11-07 16:11:16,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0400@mail.example
+T-0401,2026-11-07 18:44:54,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0401@mail.example
+T-0402,2026-11-07 18:59:13,AT,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0402@mail.example
+T-0403,2026-11-07 19:57:47,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0403@mail.example
+T-0404,2026-11-07 20:11:13,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0404@mail.example
+T-0405,2026-11-08 08:50:49,NL,sizing,Size question,I cannot find the size table for the jackets.,I cannot find the size table for the jackets.,kunde-0405@mail.example
+T-0406,2026-11-08 08:54:19,AT,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0406@mail.example
+T-0407,2026-11-08 09:46:47,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0407@mail.example
+T-0408,2026-11-08 11:32:01,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0408@mail.example
+T-0409,2026-11-08 14:56:12,NL,product_question,Product question,Are the hiking poles sold singly?,Are the hiking poles sold singly?,kunde-0409@mail.example
+T-0410,2026-11-08 15:16:09,AT,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0410@mail.example
+T-0411,2026-11-08 15:57:25,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0411@mail.example
+T-0412,2026-11-08 20:20:30,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0412@mail.example
+T-0413,2026-11-08 21:51:33,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0413@mail.example
+T-0414,2026-11-09 09:28:08,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0414@mail.example
+T-0415,2026-11-09 09:45:37,NL,order_status,Order status,Can I still change the address of my order?,Can I still change the address of my order?,kunde-0415@mail.example
+T-0416,2026-11-09 10:25:47,NL,sizing,Size question,I cannot find the size table for the jackets.,I cannot find the size table for the jackets.,kunde-0416@mail.example
+T-0417,2026-11-09 12:58:26,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0417@mail.example
+T-0418,2026-11-09 13:48:18,AT,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0418@mail.example
+T-0419,2026-11-09 18:23:54,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0419@mail.example
+T-0420,2026-11-09 19:49:42,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0420@mail.example
+T-0421,2026-11-10 11:47:56,AT,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0421@mail.example
+T-0422,2026-11-10 14:12:29,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0422@mail.example
+T-0423,2026-11-10 15:50:49,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0423@mail.example
+T-0424,2026-11-10 16:45:16,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0424@mail.example
+T-0425,2026-11-10 19:10:39,NL,product_question,Product question,Are the hiking poles sold singly?,Are the hiking poles sold singly?,kunde-0425@mail.example
+T-0426,2026-11-10 19:40:59,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0426@mail.example
+T-0427,2026-11-10 20:11:03,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0427@mail.example
+T-0428,2026-11-10 20:12:33,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0428@mail.example
+T-0429,2026-11-10 21:23:09,AT,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0429@mail.example
+T-0430,2026-11-11 09:56:57,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0430@mail.example
+T-0431,2026-11-11 11:13:14,AT,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0431@mail.example
+T-0432,2026-11-11 13:27:56,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0432@mail.example
+T-0433,2026-11-11 15:01:41,NL,delivery_time_question,Delivery time,How long does delivery to my home take? The shop shows a long time.,How long does delivery to my home take? The shop shows a long time.,kunde-0433@mail.example
+T-0434,2026-11-11 15:48:07,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0434@mail.example
+T-0435,2026-11-11 15:51:12,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0435@mail.example
+T-0436,2026-11-11 16:40:07,NL,returns,Return,How do I send the jacket back? It does not fit.,How do I send the jacket back? It does not fit.,kunde-0436@mail.example
+T-0437,2026-11-11 20:29:35,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0437@mail.example
+T-0438,2026-11-12 10:22:49,NL,product_question,Product question,Is the tent suitable for winter?,Is the tent suitable for winter?,kunde-0438@mail.example
+T-0439,2026-11-12 11:06:00,AT,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0439@mail.example
+T-0440,2026-11-12 11:12:36,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0440@mail.example
+T-0441,2026-11-12 11:48:22,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0441@mail.example
+T-0442,2026-11-12 13:33:09,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0442@mail.example
+T-0443,2026-11-12 14:28:08,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0443@mail.example
+T-0444,2026-11-12 14:49:37,AT,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0444@mail.example
+T-0445,2026-11-12 18:07:50,NL,damaged,Damaged item,A zip on the jacket jams the first time.,A zip on the jacket jams the first time.,kunde-0445@mail.example
+T-0446,2026-11-12 19:33:44,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0446@mail.example
+T-0447,2026-11-12 21:09:42,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0447@mail.example
+T-0448,2026-11-13 07:13:50,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0448@mail.example
+T-0449,2026-11-13 10:39:27,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0449@mail.example
+T-0450,2026-11-13 12:41:34,AT,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0450@mail.example
+T-0451,2026-11-13 13:11:12,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0451@mail.example
+T-0452,2026-11-13 14:31:44,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0452@mail.example
+T-0453,2026-11-13 18:58:33,AT,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0453@mail.example
+T-0454,2026-11-13 19:44:13,NL,order_status,Order status,Can I still change the address of my order?,Can I still change the address of my order?,kunde-0454@mail.example
+T-0455,2026-11-13 20:24:25,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0455@mail.example
+T-0456,2026-11-14 08:54:33,AT,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0456@mail.example
+T-0457,2026-11-14 09:26:23,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0457@mail.example
+T-0458,2026-11-14 09:27:13,NL,damaged,Damaged item,A zip on the jacket jams the first time.,A zip on the jacket jams the first time.,kunde-0458@mail.example
+T-0459,2026-11-14 12:28:16,DE,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0459@mail.example
+T-0460,2026-11-14 15:10:04,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0460@mail.example
+T-0461,2026-11-14 16:10:51,NL,damaged,Damaged item,A zip on the jacket jams the first time.,A zip on the jacket jams the first time.,kunde-0461@mail.example
+T-0462,2026-11-14 17:33:14,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0462@mail.example
+T-0463,2026-11-14 20:00:14,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0463@mail.example
+T-0464,2026-11-14 20:04:42,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0464@mail.example
+T-0465,2026-11-14 20:08:31,DE,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0465@mail.example
+T-0466,2026-11-15 11:17:45,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0466@mail.example
+T-0467,2026-11-15 11:31:10,NL,returns,Return,How do I send the jacket back? It does not fit.,How do I send the jacket back? It does not fit.,kunde-0467@mail.example
+T-0468,2026-11-15 12:14:30,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0468@mail.example
+T-0469,2026-11-15 12:19:33,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0469@mail.example
+T-0470,2026-11-15 13:13:32,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0470@mail.example
+T-0471,2026-11-15 17:43:38,NL,returns,Return,When do I get my money after the return?,When do I get my money after the return?,kunde-0471@mail.example
+T-0472,2026-11-15 17:47:39,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0472@mail.example
+T-0473,2026-11-15 19:31:09,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0473@mail.example
+T-0474,2026-11-15 19:51:13,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0474@mail.example
+T-0475,2026-11-16 09:21:36,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0475@mail.example
+T-0476,2026-11-16 09:31:25,AT,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0476@mail.example
+T-0477,2026-11-16 09:51:16,NL,payment_issue,Payment,My payment was declined but the money is gone.,My payment was declined but the money is gone.,kunde-0477@mail.example
+T-0478,2026-11-16 13:09:35,NL,order_status,Order status,Where is my order? I have not received a shipping e-mail yet.,Where is my order? I have not received a shipping e-mail yet.,kunde-0478@mail.example
+T-0479,2026-11-16 15:46:39,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0479@mail.example
+T-0480,2026-11-16 15:49:17,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0480@mail.example
+T-0481,2026-11-16 17:20:37,AT,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0481@mail.example
+T-0482,2026-11-16 22:11:01,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0482@mail.example
+T-0483,2026-11-17 09:19:51,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0483@mail.example
+T-0484,2026-11-17 09:34:55,AT,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0484@mail.example
+T-0485,2026-11-17 11:36:23,AT,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0485@mail.example
+T-0486,2026-11-17 15:33:49,AT,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0486@mail.example
+T-0487,2026-11-17 15:52:52,AT,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0487@mail.example
+T-0488,2026-11-17 18:08:35,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0488@mail.example
+T-0489,2026-11-17 18:10:14,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0489@mail.example
+T-0490,2026-11-17 22:15:41,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0490@mail.example
+T-0491,2026-11-17 22:50:14,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0491@mail.example
+T-0492,2026-11-18 08:44:49,NL,returns,Return,When do I get my money after the return?,When do I get my money after the return?,kunde-0492@mail.example
+T-0493,2026-11-18 09:13:15,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0493@mail.example
+T-0494,2026-11-18 09:32:20,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0494@mail.example
+T-0495,2026-11-18 11:00:49,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0495@mail.example
+T-0496,2026-11-18 13:09:43,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0496@mail.example
+T-0497,2026-11-18 13:10:16,AT,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0497@mail.example
+T-0498,2026-11-18 18:43:08,AT,returns,Rücksendung,Wie schicke ich die Jacke zurück? Sie passt nicht.,How do I send the jacket back? It does not fit.,kunde-0498@mail.example
+T-0499,2026-11-18 20:53:37,NL,returns,Return,When do I get my money after the return?,When do I get my money after the return?,kunde-0499@mail.example
+T-0500,2026-11-18 22:44:43,NL,damaged,Damaged item,A zip on the jacket jams the first time.,A zip on the jacket jams the first time.,kunde-0500@mail.example
+T-0501,2026-11-19 09:02:01,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0501@mail.example
+T-0502,2026-11-19 10:00:17,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0502@mail.example
+T-0503,2026-11-19 15:03:53,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0503@mail.example
+T-0504,2026-11-19 16:37:11,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0504@mail.example
+T-0505,2026-11-19 17:00:28,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0505@mail.example
+T-0506,2026-11-19 17:04:49,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0506@mail.example
+T-0507,2026-11-19 17:13:28,NL,delivery_time_question,Delivery time,How long does delivery to my home take? The shop shows a long time.,How long does delivery to my home take? The shop shows a long time.,kunde-0507@mail.example
+T-0508,2026-11-19 20:23:49,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0508@mail.example
+T-0509,2026-11-20 09:17:55,NL,order_status,Order status,Can I still change the address of my order?,Can I still change the address of my order?,kunde-0509@mail.example
+T-0510,2026-11-20 10:03:46,AT,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0510@mail.example
+T-0511,2026-11-20 10:47:34,DE,order_status,Bestellung geändert,Kann ich die Adresse meiner Bestellung noch ändern?,Can I still change the address of my order?,kunde-0511@mail.example
+T-0512,2026-11-20 10:58:19,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0512@mail.example
+T-0513,2026-11-20 14:22:36,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0513@mail.example
+T-0514,2026-11-20 19:41:40,AT,sizing,Größentabelle,Ich finde die Größentabelle für die Jacken nicht.,I cannot find the size table for the jackets.,kunde-0514@mail.example
+T-0515,2026-11-20 21:14:41,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0515@mail.example
+T-0516,2026-11-21 10:57:41,DE,order_status,Bestellstatus,Wo ist meine Bestellung? Ich habe noch keine Versandmail bekommen.,Where is my order? I have not received a shipping e-mail yet.,kunde-0516@mail.example
+T-0517,2026-11-21 11:23:48,AT,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0517@mail.example
+T-0518,2026-11-21 11:40:29,DE,payment_issue,Zahlung,"Meine Zahlung wurde abgelehnt, aber das Geld ist weg.",My payment was declined but the money is gone.,kunde-0518@mail.example
+T-0519,2026-11-21 12:42:51,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0519@mail.example
+T-0520,2026-11-21 13:02:04,AT,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0520@mail.example
+T-0521,2026-11-21 13:32:36,NL,damaged,Damaged item,A zip on the jacket jams the first time.,A zip on the jacket jams the first time.,kunde-0521@mail.example
+T-0522,2026-11-21 15:09:40,AT,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0522@mail.example
+T-0523,2026-11-21 18:33:38,NL,returns,Return,How do I send the jacket back? It does not fit.,How do I send the jacket back? It does not fit.,kunde-0523@mail.example
+T-0524,2026-11-21 20:18:57,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0524@mail.example
+T-0525,2026-11-22 07:29:31,AT,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0525@mail.example
+T-0526,2026-11-22 08:46:57,DE,delivery_time_question,Lieferzeit,Stimmt die Lieferzeit im Versand-Schritt? Sie kommt mir sehr lang vor.,Is the delivery time in the shipping step right? It looks very long.,kunde-0526@mail.example
+T-0527,2026-11-22 09:14:35,DE,returns,Rückerstattung,Wann bekomme ich mein Geld nach der Rücksendung?,When do I get my money after the return?,kunde-0527@mail.example
+T-0528,2026-11-22 11:12:35,DE,product_question,Frage zum Produkt,Ist das Zelt für den Winter geeignet?,Is the tent suitable for winter?,kunde-0528@mail.example
+T-0529,2026-11-22 11:18:55,DE,product_question,Frage zum Produkt,Gibt es die Wanderstöcke einzeln?,Are the hiking poles sold singly?,kunde-0529@mail.example
+T-0530,2026-11-22 18:35:22,DE,damaged,Beschädigt,Ein Reißverschluss an der Jacke klemmt schon beim ersten Mal.,A zip on the jacket jams the first time.,kunde-0530@mail.example
+T-0531,2026-11-22 19:56:28,DE,sizing,Größe,Fallen die Stiefel groß oder klein aus?,Do the boots run large or small?,kunde-0531@mail.example
+T-0532,2026-11-22 21:16:08,DE,delivery_time_question,Lieferzeit,Wie lange dauert die Lieferung nach Hause? Im Shop steht eine lange Zeit.,How long does delivery to my home take? The shop shows a long time.,kunde-0532@mail.example

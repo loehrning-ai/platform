@@ -1,0 +1,25 @@
+product_id,name,group,weight_g,price_eur
+P01,Pelister Trail Boot,boots,2180,139.00
+P02,Korab High Boot,boots,2290,189.00
+P03,Galicica Low Boot,boots,2110,119.00
+P04,Jakupica 2P Tent,tents,2650,229.00
+P05,Bistra 3P Tent,tents,3400,329.00
+P06,Desat 4P Tent,tents,4050,449.00
+P07,Mavrovo Day Pack 20,packs,780,59.00
+P08,Baba Day Pack 28,packs,850,79.00
+P09,Korab Trek Pack 55,packs,2300,169.00
+P10,Sar Trek Pack 70,packs,2480,199.00
+P11,Pelister Rain Jacket,jackets,640,149.00
+P12,Korab Shell Jacket,jackets,690,219.00
+P13,Galicica Fleece,jackets,520,89.00
+P14,Bistra Light Jacket,jackets,460,99.00
+P15,Desat Down Jacket,jackets,700,179.00
+P16,Mavrovo Hiking Pole,poles,500,59.00
+P17,Baba Pole Pro,poles,560,89.00
+P18,Sar Carbon Pole,poles,520,129.00
+P19,Jakupica Folding Pole,poles,590,99.00
+P20,Trail Sock Light,socks,110,14.00
+P21,Trail Sock Wool,socks,140,19.00
+P22,Hiker Sock High,socks,150,21.00
+P23,Liner Sock,socks,100,11.00
+P24,Merino Sock,socks,130,24.00

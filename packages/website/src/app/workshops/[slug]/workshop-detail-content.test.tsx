@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import { workshopObjective } from "@/lib/workshop-objectives";
 import { resolve } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -132,8 +131,11 @@ describe("<WorkshopDetailContent>", () => {
       const lead = h1.firstElementChild;
       const mark = h1.querySelector("span.title-mark");
       expect(lead).toHaveClass("relative");
-      // The colon sits inside the band, never alone after it.
-      expect(`${lead?.textContent} ${mark?.textContent}`).toBe(`${head}:`);
+      // The colon is in the text for the accessible name only: never inside
+      // the marker band and never drawn.
+      expect(`${lead?.textContent} ${mark?.textContent}`).toBe(head);
+      expect(mark?.textContent).not.toContain(":");
+      expect(h1.querySelector(".sr-only")?.textContent).toBe(":");
       expect(h1.querySelector("[data-title-subtitle]")?.textContent).toBe(subtitle);
       unmount();
     }
@@ -205,7 +207,7 @@ describe("<WorkshopDetailContent>", () => {
       expect(h1.textContent?.slice(0, h1.textContent.indexOf(mark)).trim()).toBe(lead);
       const marks = h1.querySelectorAll("span.title-mark");
       expect(marks).toHaveLength(1);
-      expect(marks[0]).toHaveTextContent(new RegExp(`^${mark}:?$`));
+      expect(marks[0]).toHaveTextContent(new RegExp(`^${mark}$`));
       // The words are never animated: no motion class or inline animation on the heading.
       expect(h1.outerHTML).not.toMatch(/animate-|animation|motion-/);
       unmount();
@@ -365,20 +367,13 @@ describe("<WorkshopDetailContent>", () => {
         expect(container.querySelectorAll("details, summary, [aria-expanded]")).toHaveLength(0);
         expect(container.textContent).not.toMatch(/Mehr Details|More details/);
         expect(screen.queryByRole("heading", { name: locale === "de" ? "Nach dem Workshop" : "After this you can" })).toBeNull();
-        // No h2 other than the stage heading, the explainer heading and the Lernziel.
-        const objective = workshopObjective(workshop.slug, locale);
+        // No h2 other than the stage heading and the explainer heading: the page
+        // has no outcomes block (the objective lives on the kit, the demo and the hub).
         expect([...container.querySelectorAll("h2")].map((heading) => heading.id)).toEqual([
           "workshop-stage-heading",
           "workshop-explainer-heading",
-          ...(objective ? ["workshop-objective-heading"] : []),
         ]);
-        if (objective) {
-          const block = container.querySelector("[data-workshop-objective]") as HTMLElement;
-          expect(follows(container.querySelector("[data-stage-explainer]")!, block)).toBe(true);
-          expect(follows(block, container.querySelector("footer")!)).toBe(true);
-          expect(block).toHaveTextContent(objective.objective);
-          expect(block.querySelectorAll("[data-objective-card] > li")).toHaveLength(3);
-        }
+        expect(container.querySelector("[data-workshop-objective]")).toBeNull();
         // Order: band, stage, explainer, provenance footer.
         const band = container.querySelector("[data-cover-band]")!;
         const stage = container.querySelector("[data-workshop-stage]")!;
@@ -611,7 +606,7 @@ describe("the compact band and the facts", () => {
     expect(band.className).toContain("max-sm:[&>[data-plakat-art-phone]]:h-[4.75rem]");
     expect(band.className).toContain("sm:[&>[data-plakat-art-phone]]:h-28");
     // The stage starts at the same y on every workshop from lg.
-    expect(band.className).toContain("lg:min-h-[19rem]");
+    expect(band.className).toContain("lg:min-h-[22rem]");
     expect(band.querySelector("[data-plakat-art-phone]")).toHaveAttribute("data-plakat-art-phone-layout", "strip");
     expect(band.querySelector("[data-plakat-art-phone] svg")).toHaveAttribute("data-poster-format", "strip");
     const h1 = band.querySelector("h1") as HTMLElement;

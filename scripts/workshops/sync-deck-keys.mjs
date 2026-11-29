@@ -27,6 +27,7 @@ export const DECK_KEYS_WORKSHOPS = [
   "datenbereitschaft-fuer-ki",
   "esg-berichte-mit-ki",
   "audit-vorbereitung-mit-ki",
+  "ursachen-mit-ki-finden",
 ];
 
 /**

@@ -188,10 +188,11 @@ export const WORKSHOP_PAGE_COPY: Readonly<Record<Locale, WorkshopPageCopy>> = {
       moreMaterials: (count) => `${count} weitere`,
       requirementShort: {
         "geschaeftsberichte-mit-ki-lesen":
-          "Claude-Desktop-App und ein Claude-Plan mit Claude Code",
+          "Die Claude-Desktop-App und einen Claude-Plan mit Claude Code",
         "esg-berichte-mit-ki": "Zum Nachmachen ein Claude-Konto mit Codeausführung und Dateierstellung, jeder Plan",
         "audit-vorbereitung-mit-ki": "Zum Nachmachen ein Claude-Konto mit Codeausführung, jeder Plan",
         "angebote-mit-ki-vergleichen": "Zum Nachmachen ein Claude-Konto mit Codeausführung, jeder Plan",
+        "ursachen-mit-ki-finden": "Zum Nachmachen ein Claude-Konto mit Codeausführung, jeder Plan",
       },
       minutesLive: (minutes) => `Live ${minutes} Min.`,
       minutesSelfStudy: (minutes) => `Selbstlernen ca. ${minutes} Min.`,
@@ -211,7 +212,7 @@ export const WORKSHOP_PAGE_COPY: Readonly<Record<Locale, WorkshopPageCopy>> = {
           numbers.length === 1
             ? `Workshop ${numbers[0]} hat`
             : `Workshops ${numbers.slice(0, -1).join(", ")} und ${numbers.at(-1)} haben`;
-        return `${list} eine Moderationsansicht mit Notizen und Abstimmungsfragen.`;
+        return `${list} eine Moderationsansicht mit Notizen.`;
       },
       teamsKeyHint: "Öffne das Deck und drück P.",
       boundary:
@@ -335,10 +336,11 @@ export const WORKSHOP_PAGE_COPY: Readonly<Record<Locale, WorkshopPageCopy>> = {
       moreMaterials: (count) => `${count} more`,
       requirementShort: {
         "geschaeftsberichte-mit-ki-lesen":
-          "Claude desktop app and a Claude plan that includes Claude Code",
+          "The Claude desktop app and a Claude plan that includes Claude Code",
         "esg-berichte-mit-ki": "To replay it, a Claude account with code execution and file creation, any plan",
         "audit-vorbereitung-mit-ki": "To replay it, a Claude account with code execution, any plan",
         "angebote-mit-ki-vergleichen": "To replay it, a Claude account with code execution, any plan",
+        "ursachen-mit-ki-finden": "To replay it, a Claude account with code execution, any plan",
       },
       minutesLive: (minutes) => `Live ${minutes} min`,
       minutesSelfStudy: (minutes) => `Self-paced about ${minutes} min`,
@@ -355,7 +357,7 @@ export const WORKSHOP_PAGE_COPY: Readonly<Record<Locale, WorkshopPageCopy>> = {
           numbers.length === 1
             ? `Workshop ${numbers[0]} has`
             : `Workshops ${numbers.slice(0, -1).join(", ")} and ${numbers.at(-1)} have`;
-        return `${list} a presenter view with notes and voting questions.`;
+        return `${list} a presenter view with notes.`;
       },
       teamsKeyHint: "Open the deck and press P.",
       boundary:

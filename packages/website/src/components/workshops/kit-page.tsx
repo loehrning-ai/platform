@@ -133,7 +133,10 @@ export function KitPage({ workshop, locale }: Props) {
           <BackGlyph />
           {copy.backToWorkshop}
         </Link>
-        <CapsLine className="mt-2 max-[379px]:text-[0.75rem]! max-[379px]:tracking-[0.1em]! sm:mt-0">
+        {/* The kit eyebrow is the longest caps line of the family ("WORKSHOP 06 ·
+            ANGEBOTSVERGLEICH · KIT"): 12px and +0.1em up to 419px keep it on one
+            line, so "KIT" never stands alone. */}
+        <CapsLine className="mt-2 max-[419px]:text-[0.75rem]! max-[419px]:tracking-[0.1em]! sm:mt-0">
           {`${workshop.eyebrow} · ${copy.kitKicker}`}
         </CapsLine>
         <h1

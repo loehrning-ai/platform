@@ -399,6 +399,7 @@ describe("runSkillsMirrorCheck", () => {
       "kennzahlen-steckbrief",
       "loehrning-plattform",
       "prognose-pruefen",
+      "ursachen-pruefen",
       "workshop-arbeiten",
     ]);
   });

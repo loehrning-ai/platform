@@ -28,6 +28,7 @@ export const DEMO_SLUGS = [
   "esg-berichte-mit-ki",
   "audit-vorbereitung-mit-ki",
   "angebote-mit-ki-vergleichen",
+  "ursachen-mit-ki-finden",
 ] as const;
 
 export type DemoSlug = (typeof DEMO_SLUGS)[number];
@@ -315,6 +316,44 @@ export const demos: readonly Demo[] = [
       tile: {
         hook: "The lowest unit price is the most expensive offer.",
         take: "a comparison basis and a skill that never counts a missing line as 0",
+      },
+    },
+  },
+  {
+    id: "ursachen-mit-ki-finden",
+    slug: "ursachen-mit-ki-finden",
+    workshopSlug: "ursachen-mit-ki-finden",
+    workshopNumber: "07",
+    plakat: "tide",
+    motif: "roots",
+    minutes: 8,
+    illustrative: true,
+    evidenceMode: "rule_based",
+    externalActionMode: "none",
+    courseSlug: "ai-native",
+    lastReviewed: "2026-11-29",
+    title: "Schichten und Bohrung",
+    oneLiner:
+      "Acht Quellen eines erfundenen Onlineshops, fünf Verdächtige. Schreib zuerst auf, wo die Ursache liegt, bohre in die Schichten, schiebe zwei Quellen übereinander und sag Österreichs Datum voraus.",
+    question: "Welche Quelle hält die Ursache?",
+    syntheticDataLabel:
+      "Erfundener Fall aus Workshop 07: Sivec Outdoor, Skopje, 41 Beschäftigte und jede Zeile sind erfunden. Auf dieser Seite läuft keine KI; die Claude-Antwort ist eine Aufzeichnung.",
+    job: "Finde die Quelle, in der die Ursache liegt.",
+    tile: {
+      hook: "Die Ursache steht in keinem Änderungsprotokoll.",
+      take: "eine Vorhersage, die hält, und ein Digest für jeden Morgen",
+    },
+    en: {
+      title: "Layers and boreholes",
+      oneLiner:
+        "Eight sources of an invented online shop, five suspects. Write down where the cause lies first, drill into the layers, slide two sources over each other and call the date for Austria.",
+      question: "Which source holds the cause?",
+      syntheticDataLabel:
+        "Invented case from Workshop 07: Sivec Outdoor, Skopje, 41 staff and every row are invented. No AI runs on this page; the Claude answer is a recording.",
+      job: "Find the source that holds the cause.",
+      tile: {
+        hook: "The cause is in no change log.",
+        take: "a prediction that holds and a digest for every morning",
       },
     },
   },

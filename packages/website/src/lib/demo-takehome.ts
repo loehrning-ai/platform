@@ -62,6 +62,25 @@ const AUDIT_KIT_DE_EDITION: TakeHomeKit = {
   installDoc: `${AUDIT_KIT_DE}/START-HIER.md`,
 };
 
+/** Workshop 07 ships an English and a German kit edition; the business files inside are English in both. */
+const RCA_KIT = "sivec-rca-kit";
+const RCA_KIT_DE = "sivec-rca-kit-de";
+const rcaKit = (root: string): TakeHomeKit => ({
+  href: `/workshops/ursachen-mit-ki-finden/${root}.zip`,
+  shown: [
+    `${root}/data/orders.csv`,
+    `${root}/data/change_log.csv`,
+    `${root}/data/courier_services.csv`,
+    `${root}/paper/rca-sheet.md`,
+    `${root}/prompts/step4.md`,
+    `${root}/tools/daily_digest.py`,
+    `${root}/SCHEDULING.md`,
+    `${root}/project-instructions.md`,
+  ],
+  instructions: `${root}/project-instructions.md`,
+  installDoc: `${root}/METHODS.md`,
+});
+
 /** Workshop 06 ships one German kit; the English page hands out the same zip. */
 const OFFERS = "angebote-vergleichen-kit";
 const OFFERS_KIT: TakeHomeKit = {
@@ -224,6 +243,12 @@ export const DEMO_TAKEHOME: Readonly<Partial<Record<DemoSlug, TakeHome>>> = {
     kit: { de: OFFERS_KIT, en: OFFERS_KIT },
     skill: { name: "angebote-vergleichen" },
     templates: [{ vorlage: "vergleichsbasis" }, { vorlage: "verhandlungsmail" }],
+  },
+  // Workshop 07 "Ursachen prüfen": built by scripts/workshop07/build-kit.mjs; the paper sheets ship inside the kit.
+  "ursachen-mit-ki-finden": {
+    kit: { de: rcaKit(RCA_KIT_DE), en: rcaKit(RCA_KIT) },
+    skill: { name: "ursachen-pruefen" },
+    templates: [],
   },
 };
 

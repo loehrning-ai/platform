@@ -20,6 +20,7 @@ const GERMAN_KIT_EDITIONS: Readonly<Record<string, string>> = {
     "/workshops/geschaeftsberichte-mit-ki-lesen/northwind-analyst-kit.zip",
   "/workshops/esg-berichte-mit-ki/crvena-zemja-nachweisprobe.zip": "/workshops/esg-berichte-mit-ki/crvena-zemja-esg-kit.zip",
   "/workshops/audit-vorbereitung-mit-ki/gradba-audit-kit-de.zip": "/workshops/audit-vorbereitung-mit-ki/gradba-audit-kit.zip",
+  "/workshops/ursachen-mit-ki-finden/sivec-rca-kit-de.zip": "/workshops/ursachen-mit-ki-finden/sivec-rca-kit.zip",
 };
 
 /** Kits that carry both languages in one zip: the material is labelled in the page's language. */
@@ -29,7 +30,7 @@ const BILINGUAL_KITS: ReadonlySet<string> = new Set(["/workshops/datenbereitscha
  * A deck published in two editions: the German page links slides.html (German),
  * the English page en/slides.html (English), built from one copy source.
  */
-const DECK_EDITIONS: ReadonlySet<string> = new Set(["audit-vorbereitung-mit-ki"]);
+const DECK_EDITIONS: ReadonlySet<string> = new Set(["audit-vorbereitung-mit-ki", "ursachen-mit-ki-finden"]);
 const isDeckEdition = (slug: string, material: WorkshopMaterial) => material.role === "deck" && DECK_EDITIONS.has(slug);
 
 /**
@@ -98,12 +99,12 @@ describe("workshops catalog", () => {
 
   it("numbers workshops from data and follows one naming pattern in both locales", () => {
     const formats = {
-      de: ["Selbstlern-Kit", "Selbstlern-Kit", "Live-Workshop mit Deck", "Live-Workshop mit Deck", "Live-Workshop mit Deck", "Live-Workshop mit Deck"],
-      en: ["Self-study kit", "Self-study kit", "Live workshop with deck", "Live workshop with deck", "Live workshop with deck", "Live workshop with deck"],
+      de: ["Selbstlern-Kit", "Selbstlern-Kit", "Live-Workshop mit Deck", "Live-Workshop mit Deck", "Live-Workshop mit Deck", "Live-Workshop mit Deck", "Live-Workshop mit Deck"],
+      en: ["Self-study kit", "Self-study kit", "Live workshop with deck", "Live workshop with deck", "Live workshop with deck", "Live workshop with deck", "Live workshop with deck"],
     } as const;
     for (const locale of ["de", "en"] as const) {
       const workshops = getWorkshops(locale);
-      expect(workshops.map(({ number }) => number)).toEqual(["01", "02", "03", "04", "05", "06"]);
+      expect(workshops.map(({ number }) => number)).toEqual(["01", "02", "03", "04", "05", "06", "07"]);
       for (const [index, workshop] of workshops.entries()) {
         expect(workshop.eyebrow).toBe(
           `Workshop ${workshop.number} · ${workshop.topic}`,

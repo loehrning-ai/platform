@@ -1,0 +1,121 @@
+/**
+ * Pieces the Workshop 07 slides share: the glyph sprite, the page counter, the world scene of a slide (its empty SVG, its
+ * label layer and one driver per press), world-anchored labels, the ticket slip, the kit line box and the Claude window
+ * replica (drawn after the Workshop 05 replica: the app's ivory UI, the word "Claude" and a plain spark of our own, never
+ * Anthropic's mark; its orange lives in this chrome only). No visible word is typed here: every word comes from
+ * deck-copy.json, every number from data.mjs, every answer line from a recording.
+ */
+import { esc } from "./motion.mjs";
+
+/** The eight source glyphs and the drawing symbols, 24 grid, hairline. */
+export const GLYPHS = {
+  meta: "M3 10h3l9-5v14l-9-5H3z M6 14l1.6 5.5h2.6L9 14.8 M18.2 9.2c1.1.8 1.7 1.7 1.7 2.8s-.6 2-1.7 2.8",
+  search: "M15 15l5.5 5.5 M16.5 10.5a6 6 0 1 1-12 0 6 6 0 0 1 12 0z",
+  web: "M4 4v16h16 M7 15.5l4-4.5 3 3 5.5-6.5",
+  shop: "M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z M9 8h6 M9 11h6 M9 14h4",
+  courier: "M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9 M8 5.3l8 4.5",
+  stock: "M4 3v18 M20 3v18 M4 9h16 M4 15h16 M7 6h4v3H7z M13 12h4.5v3H13z M7.5 18h3.5v3H7.5z",
+  pay: "M4.5 6h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5v-9A1.5 1.5 0 0 1 4.5 6z M3 10h18 M6.5 14.5h4",
+  support: "M4 5h16v11H10.5L6 19.5V16H4z M8 9.5h8 M8 12.5h5",
+  log: "M14.5 4l3.5 3.5-9.5 9.5H5v-3.5z M12.5 6l3.5 3.5 M4 20.5h16",
+  file: "M6.5 3.5h7l4 4v13h-11zM13.5 3.5v4h4",
+  lock: "M7 11V8a5 5 0 0 1 10 0v3 M5.5 11h13v9.5h-13z M12 14.5v2.5",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  cross: "M6 6l12 12M18 6L6 18",
+  dash: "M5 12h14",
+  envelope: "M3 6h18v12H3z M3 6l9 7 9-7",
+  down: "M12 4.5v14 M6.5 13l5.5 5.5 5.5-5.5",
+  right: "M4.5 12h14 M13 6.5l5.5 5.5-5.5 5.5",
+  strip: "M3 7h18v10H3l1.6-1.7L3 13.6l1.6-1.6L3 10.4l1.6-1.7z M8 10.5h9 M8 13.5h6",
+};
+
+export function sprite() {
+  const sym = Object.entries(GLYPHS).map(([id, d]) => `<symbol id="w07-g-${id}" viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>`);
+  sym.push('<symbol id="w07-g-parcel-dot" viewBox="0 0 12 12"><rect x="3" y="3" width="6" height="6" fill="#14323c"/></symbol>');
+  return `<svg class="w07-sprite" aria-hidden="true" focusable="false" width="0" height="0">${sym.join("")}</svg>`;
+}
+export const glyph = (id, cls = "w07-gl") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#w07-g-${id}"/></svg>`;
+
+/** The page counter only (the standard): "NN / 18", or "Anhang A1". */
+export function foot(c, n, total) {
+  const label = typeof n === "number" ? `${String(n).padStart(2, "0")} / ${total}` : `${esc(c.appendix)} ${n}`;
+  return `<footer class="foot"><span class="foot__inv"></span><span class="foot__n">${label}</span></footer>`;
+}
+
+/** One driver per press: the engine writes --p on it (linear), lib/w07-world.js reads it. */
+export const drivers = (steps) => Array.from({ length: steps + 1 }, (_, k) => `<i class="w07-drive" data-step="${k}" data-fx="none" data-ease="linear" aria-hidden="true"></i>`).join("");
+
+/** The world of one slide: an empty SVG (drawn at load from the plan), the label layer, the drivers. */
+export function world(sid, steps, labels = "", { live = false, cls = "" } = {}) {
+  return `<div class="w07-scene${live ? " w07-scene--live" : ""}${cls ? ` ${cls}` : ""}"><svg class="w07-world" data-w07="${sid}" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"></svg><div class="w07-labels">${labels}</div>${drivers(steps)}</div>`;
+}
+
+/**
+ * A label anchored to a world point: the wrapper is moved by the renderer (transform), the element inside steps with the
+ * engine. anchor: {c, ridge, band, x, y, z, zf, tip, scr, dx, dy}; ax, ay: which point of the label box sits on the anchor.
+ */
+export function at(it, anchor, o) {
+  const { ax = 0, ay = 0, focus } = o;
+  return `<div class="w07-at" data-w07-at='${JSON.stringify(anchor)}' data-ax="${ax}" data-ay="${ay}"${focus ? ` data-w07-focus="${focus}"` : ""}>${it(o)}</div>`;
+}
+
+/**
+ * The ticket slip T-0372: id and date (fig), then the customer's words with the quoted days underlined in the accent (the
+ * cause). mode "full" quotes the whole body, "excerpt" the three words before the days and the days, "id" the days only,
+ * "tag" the id and the day only (the slip pinned where the words are spent, slide 15).
+ * The words count towards the slide's 25 (a customer's words are no AI output).
+ */
+export function slip(it, d, c, { id = "slip", k = 0, out, zone = "slip", cls = "", fx = "fly", attrs = "", mode = "id" } = {}) {
+  const days = `<u class="w07-cause">${esc(d.ticket.days)}</u>`, [before] = d.ticket.body.split(d.ticket.days);
+  if (before === d.ticket.body) throw new Error("slip: the ticket body does not carry the courier days");
+  const body = mode === "full" ? esc(d.ticket.body).replace(esc(d.ticket.days), days) : mode === "excerpt" ? `… ${esc(before.trim().split(/\s+/).slice(-3).join(" "))} ${days}` : days;
+  cls = `${cls} w07-slip--${mode}`;
+  const short = mode === "id" || mode === "tag";
+  return it({
+    id, tag: "figure", cls: `w07-slip${cls ? ` ${cls}` : ""}`, zone, k, out, fx, attrs: `data-ticket="${esc(d.ticket.id)}"${attrs ? ` ${attrs}` : ""}`,
+    html: `<figcaption class="fig">${esc(d.ticket.id)} · ${esc(short ? d.vars.ticketDayShort : d.vars.ticketDay)}${short ? "" : ` · ${esc(c.ui.support)}`}</figcaption>${mode === "tag" ? "" : `<blockquote>${body}</blockquote>`}`,
+  });
+}
+
+/** The kit line: the one line of answers/expected.json the room checks its paper against. */
+export function kitLine(it, c, { id = "kit", k = 0, out, label, line, zone = "kit" }) {
+  return it({ id, tag: "p", cls: "w07-kit fig", zone, k, out, attrs: `data-kit-line="${line}"`, html: `${glyph("strip", "w07-kit__g")}<span>${esc(label)}</span><b>${esc(c.ui.check)} expected.json, ${esc(c.ui.line)} ${line}</b>` });
+}
+
+/* ── the Claude window (drawn) ── */
+const ICON = {
+  plus: "M12 5.5v13M5.5 12h13",
+  side: "M4 5h16v14H4zM9.5 5v14",
+  chevD: "M7.5 10l4.5 4.5 4.5-4.5",
+  tools: "M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4",
+  send: "M12 18.5v-13M6.5 11l5.5-5.5 5.5 5.5",
+  folder: "M3.5 7.5V18h17V9h-8.5L10 6.5H3.5z",
+  chat: "M5 6.5h14v9H10l-4 3v-3H5z",
+};
+const line = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+const spark = '<svg class="cl-spark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5 13.9 10.1 21.5 12 13.9 13.9 12 21.5 10.1 13.9 2.5 12 10.1 10.1Z"/></svg>';
+
+/** The prompt in the thread, byte for byte as in the kit's prompts/<id>.md; collapsed to `lines` lines on the slide. */
+export function promptBubble(c, id, text) {
+  return `<figure class="cw-user prompt w07-prompt"><pre class="prompt__text prompt-body" id="prompt-${id}" data-prompt="${id}">${esc(text)}</pre></figure>`;
+}
+
+/** The answer of a recorded take as rows, or the labelled empty state (never a hand-written answer). */
+export function answerRows(it, take, { k, zone = "ans", id = "ans", rows = 9 }) {
+  if (!take.text) return "";
+  const lines = take.text.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, rows);
+  return it({ id, tag: "div", cls: "w07-ans out", zone, k, attrs: 'data-rec="take"', html: lines.map((l) => `<p>${esc(l)}</p>`).join("") });
+}
+
+/**
+ * The window: chrome (lights, sidebar toggle, spark, "Claude", the crumbs of the invented project), a thread, the prompt box
+ * with its send button in the disabled state of a replay (the only orange left is the spark), and the replay label under it.
+ */
+export function claudeWindow(it, c, { id = "cw", thread, label, k = 0, zone = "cw", cls = "", attach = "", fx = "none" }) {
+  const crumbs = c.ui.crumbs.split(" · ").map((x, i, all) => `<span class="cw-crumb${i === all.length - 1 ? " cw-crumb--now" : ""}">${i === 0 ? line(ICON.folder) : ""}${esc(x)}</span>`).join("");
+  const bar = `<div class="cw-bar fig"><span class="cw-dots" aria-hidden="true"><b></b><b></b><b></b></span><i class="cw-tg">${line(ICON.side)}</i><span class="cw-brand-l">${spark}<b>${esc(c.ui.brand)}</b></span>${crumbs}</div>`;
+  const rail = `<div class="cw-rail fig" aria-hidden="true"><i class="cw-rail__new">${line(ICON.plus)}</i><i>${line(ICON.chat)}</i><i class="is-on">${line(ICON.folder)}</i></div>`;
+  const comp = `<div class="cw-comp fig">${attach}<p class="cw-comp__f">${esc(c.ui.reply)}</p><div class="cw-comp__t"><i>${line(ICON.plus)}</i><i>${line(ICON.tools)}</i><b class="cw-send" aria-hidden="true">${line(ICON.send)}</b></div></div>`;
+  const html = `${bar}<div class="cw-body cw-body--rail">${rail}<div class="cw-main"><div class="cw-thread">${thread}</div>${comp}</div></div>${label === null ? "" : `<p class="w07-rec fig" data-rec-label>${esc(label)}</p>`}`;
+  return it({ id, tag: "div", cls: `cw cl-ui w07-cw${cls ? ` ${cls}` : ""}`, zone, k, fx, html });
+}

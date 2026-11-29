@@ -14,6 +14,7 @@ const EXPECTED: Readonly<Record<string, { a: "slides" | "lab"; b: "kit" | "case"
   "esg-berichte-mit-ki": { a: "slides", b: "kit", kitPage: true },
   "audit-vorbereitung-mit-ki": { a: "slides", b: "kit", kitPage: true },
   "angebote-mit-ki-vergleichen": { a: "slides", b: "kit", kitPage: true },
+  "ursachen-mit-ki-finden": { a: "slides", b: "kit", kitPage: true },
 };
 
 describe("workshopStage", () => {

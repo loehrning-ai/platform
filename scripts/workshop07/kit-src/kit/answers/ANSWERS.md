@@ -1,0 +1,119 @@
+# Answers
+
+Every number comes from `answers/expected.json`; the line number is printed next to it. Check the number, not the wording: Claude may phrase an answer differently and still be right. Tolerances: a drop in percent within 1 point, a share within 2 points, a per-day mean within 0.5.
+
+## Setup
+
+| What | Value | Line |
+| --- | --- | --- |
+| Tables | {{kit.table_count}} | {{line:kit.table_count}} |
+| First day | {{data.first_day}} | {{line:data.first_day}} |
+| Last day | {{data.last_day}} | {{line:data.last_day}} |
+| Rows, products | {{rows.products}} | {{line:rows.products}} |
+| Rows, orders | {{rows.orders}} | {{line:rows.orders}} |
+| Rows, order_lines | {{rows.order_lines}} | {{line:rows.order_lines}} |
+| Rows, web_funnel_daily | {{rows.web_funnel_daily}} | {{line:rows.web_funnel_daily}} |
+| Rows, meta_ads_daily | {{rows.meta_ads_daily}} | {{line:rows.meta_ads_daily}} |
+| Rows, google_ads_daily | {{rows.google_ads_daily}} | {{line:rows.google_ads_daily}} |
+| Rows, payments_hourly | {{rows.payments_hourly}} | {{line:rows.payments_hourly}} |
+| Rows, stock_daily | {{rows.stock_daily}} | {{line:rows.stock_daily}} |
+| Rows, courier_services | {{rows.courier_services}} | {{line:rows.courier_services}} |
+| Rows, shipments | {{rows.shipments}} | {{line:rows.shipments}} |
+| Rows, tickets | {{rows.tickets}} | {{line:rows.tickets}} |
+| Rows, change_log | {{rows.change_log}} | {{line:rows.change_log}} |
+
+## Step 1, the frame
+
+| What | Value | Line |
+| --- | --- | --- |
+| First low day (Germany) | {{problem.first_low_day}} | {{line:problem.first_low_day}} |
+| German orders per day before | {{problem.de_per_day_base}} | {{line:problem.de_per_day_base}} |
+| German orders per day after | {{problem.de_per_day_after}} | {{line:problem.de_per_day_after}} |
+| Drop in percent | {{problem.de_drop_pct}} | {{line:problem.de_drop_pct}} |
+| Netherlands, change in percent | {{problem.nl_change_pct}} | {{line:problem.nl_change_pct}} |
+| Devices | {{isnot.device}} fall | {{line:isnot.device}} |
+| Traffic sources | {{isnot.source}} fall | {{line:isnot.source}} |
+| Groups that fall hard | {{isnot.groups_down}} | {{line:isnot.groups_down}} |
+| Groups that stay level | {{isnot.groups_level}} | {{line:isnot.groups_level}} |
+| Packs | {{isnot.packs}}: trekking packs fall, daypacks do not | {{line:isnot.packs}} |
+
+Boots and tents are the heavy products, and the ticket you read at the start of the case is about boots. That is half right: it is the weight, not the product group.
+
+## Step 2, the changes
+
+| What | Value | Line |
+| --- | --- | --- |
+| Entries in change_log | {{log.entries}} | {{line:log.entries}} |
+| Changes for Germany or all in the window before | {{log.de_or_all_in_window_before}} | {{line:log.de_or_all_in_window_before}} |
+| First change after the first low day | {{log.first_after}} ({{log.first_after_source}}) | {{line:log.first_after}} |
+| Courier rows in change_log | {{log.courier_rows}} | {{line:log.courier_rows}} |
+
+## Step 3, the suspects
+
+Five suspects, each with the number that would refute it.
+
+| Suspect | Refuted when | Line |
+| --- | --- | --- |
+| Checkout deploy | {{hyp.deploy.refuter}} | {{line:hyp.deploy.refuter}} |
+| Meta budget cut | {{hyp.meta.refuter}} | {{line:hyp.meta.refuter}} |
+| Payment outage | {{hyp.payment.refuter}} | {{line:hyp.payment.refuter}} |
+| Season and prices (goods and demand) | {{hyp.goods_demand.refuter}} | {{line:hyp.goods_demand.refuter}} |
+| Delivery promise | {{hyp.delivery.refuter}} | {{line:hyp.delivery.refuter}} |
+
+Claude should run no query in this step.
+
+## Step 4, the test
+
+| What | Value | Line |
+| --- | --- | --- |
+| Deploy | {{test.deploy}} (the drop starts before it; the Netherlands got it too and did not fall) | {{line:test.deploy}} |
+| Meta cut | {{test.meta}} ({{test.meta.share_pct}} % of the lost German orders) | {{line:test.meta}} |
+| Payment outage | {{test.payment}} ({{test.payment.share_pct}} % of the lost German orders) | {{line:test.payment}} |
+| Goods and demand | {{test.goods_demand}} (carts {{test.goods_demand.de_carts_change_pct}} %, no heavy product out of stock) | {{line:test.goods_demand}} |
+| Delivery | {{test.delivery}} | {{line:test.delivery}} |
+| Suspects that hold | {{test.supported}} | {{line:test.supported}} |
+| Pareto top | {{pareto.top_segment}}, {{pareto.top_share_pct}} % | {{line:pareto.top_segment}} |
+| Pareto second | {{pareto.second_segment}}, {{pareto.second_share_pct}} % | {{line:pareto.second_segment}} |
+| German orders over 2 kg per day, before and after | {{join.de_heavy_per_day_base}} and {{join.de_heavy_per_day_after}} ({{join.de_heavy_change_pct}} %) | {{line:join.de_heavy_change_pct}} |
+| German orders up to 2 kg, change in percent | {{join.de_light_change_pct}} | {{line:join.de_light_change_pct}} |
+| Courier boundary | {{join.boundary_date}}: {{courier.de_heavy_service_before}} ({{courier.de_heavy_days_before}} days, {{courier.de_heavy_cost_before_eur}} EUR) to {{courier.de_heavy_service_after}} ({{courier.de_heavy_days_after}} days, {{courier.de_heavy_cost_after_eur}} EUR) | {{line:courier.de_heavy_valid_from}} |
+
+The deploy is the trap: it sits on the same step and one day after the drop, and the Netherlands had it too.
+
+## Step 5, the proof
+
+| What | Value | Line |
+| --- | --- | --- |
+| Austria's courier row starts | {{prediction.at_valid_from}} | {{line:prediction.at_valid_from}} |
+| Austria's first low day | {{prediction.at_first_low_day}} | {{line:prediction.at_first_low_day}} |
+| Austrian orders over 2 kg per day, before and after | {{prediction.at_heavy_per_day_base}} and {{prediction.at_heavy_per_day_after}} | {{line:prediction.at_heavy_per_day_after}} |
+| Netherlands row renewed on | {{prediction.nl_row_changed}} | {{line:prediction.nl_row_changed}} |
+| Netherlands promise changed | {{prediction.nl_promise_changed}} | {{line:prediction.nl_promise_changed}} |
+| Netherlands fall | {{prediction.nl_falls}} | {{line:prediction.nl_falls}} |
+| Cause lives in | {{cause.source}} | {{line:cause.source}} |
+| Saved per day by the cheaper service | {{money.de_saved_eur_per_day}} EUR | {{line:money.de_saved_eur_per_day}} |
+| Lost orders per day | {{money.de_lost_orders_per_day}} | {{line:money.de_lost_orders_per_day}} |
+| Lost revenue per day | {{money.de_lost_revenue_eur_per_day}} EUR | {{line:money.de_lost_revenue_eur_per_day}} |
+
+The five whys, each with its table and column:
+
+1. {{whys.1}}
+2. {{whys.2}}
+3. {{whys.3}}
+4. {{whys.4}}
+5. {{whys.5}}
+
+## The digest
+
+| What | Value | Line |
+| --- | --- | --- |
+| First flag, Germany, as-of day | {{digest.de_first_flag_asof}} | {{line:digest.de_first_flag_asof}} |
+| First flag, Austria, as-of day | {{digest.at_first_flag_asof}} | {{line:digest.at_first_flag_asof}} |
+| Flags before that | {{digest.flags_before}} | {{line:digest.flags_before}} |
+
+## The connector
+
+| What | Value | Line |
+| --- | --- | --- |
+| Rows the connector fetches | {{connector.rows}} | {{line:connector.rows}} |
+| Rows that differ from the CSV | {{connector.rows_differ}} | {{line:connector.rows_differ}} |
