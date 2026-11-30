@@ -62,10 +62,61 @@ export const CLOUDFLARE = {
   limit: 200,
   used: 60,
   quote: "doubled in size",
+  // re-read on 2026-11-30, word for word: "When the bad file with more than 200 features was propagated to our servers,
+  // this limit was hit" (the sources file quotes the sentence up to there and dates that one line 2026-11-30)
+  quoteLimit: "more than 200 features",
+  readLimit: "2026-11-30",
   url: "blog.cloudflare.com/18-november-2025-outage",
   // what each figure must match in sources-<date>.md (EN), so a changed source fails the build
-  proof: ["On 18 November 2025 at 11:20 UTC", "Impact starts.", "Database access control change deployed.", "every five minutes", "doubled in size", "limit is set to 200", "~60 features", "hyper-scale DDoS attack", "All services resolved. Impact ends."],
+  proof: ["On 18 November 2025 at 11:20 UTC", "Impact starts.", "Database access control change deployed.", "every five minutes", "doubled in size", "limit is set to 200", "~60 features", "hyper-scale DDoS attack", "All services resolved. Impact ends.", "When the bad file with more than 200 features was propagated to our servers, this limit was hit\" (", "Read 2026-11-30."],
 };
+
+/** Minutes from one "HH:MM" to a later one on the same day. */
+const minutesBetween = (from, to) => {
+  const at = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return 60 * h + m; };
+  const gap = at(to) - at(from);
+  if (!(gap > 0)) throw new Error(`deck data: ${to} is not after ${from}`);
+  return gap;
+};
+
+/** A small count as a word, as a sentence says it ("zwei Tage", "five suspects"); a count outside the list fails the build. */
+const WORDS = { de: ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"], en: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"] };
+const countWord = (n, lang) => must(WORDS[lang][n], `the word for ${n}`);
+const capital = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+
+/**
+ * The short labels of the deck's sheet cells (copy-final sheet.deckCells), in the order of the seven blocks of
+ * paper/rca-sheet.md: the first guess, steps 1 to 5, the day of the decision. Each label must stand in its block's
+ * heading, so a reordered or renamed sheet fails the build.
+ */
+const SHEET_CELLS = ["f0", "s1", "s2", "s3", "s4", "f2", "why"];
+const SHEET_LABELS = {
+  de: { f0: "Erster Verdacht", s1: "Schritt 1", s2: "Schritt 2", s3: "Schritt 3", s4: "Schritt 4", f2: "Schritt 5", why: "Entscheidung" },
+  en: { f0: "First guess", s1: "Step 1", s2: "Step 2", s3: "Step 3", s4: "Step 4", f2: "Step 5", why: "Decision" },
+};
+
+/**
+ * paper/rca-sheet.md as the deck draws it: the title, the intro, and per block (cells f0 to why) its label, its heading,
+ * the fields to fill ("Erster Tag des Einbruchs") and the answer-key lines it names ("Zeile 36").
+ */
+export function sheetOf(lang, text, transferText) {
+  const title = must(/^# (.+)$/m.exec(text)?.[1], "rca-sheet: title");
+  const parts = text.split(/^## /m);
+  const intro = must(parts[0].split("\n").find((l) => l && !l.startsWith("#")), "rca-sheet: intro");
+  const blocks = parts.slice(1);
+  if (blocks.length !== SHEET_CELLS.length) throw new Error(`deck data: rca-sheet has ${blocks.length} blocks, the deck draws ${SHEET_CELLS.length}`);
+  const cells = Object.fromEntries(SHEET_CELLS.map((id, k) => {
+    const [heading, ...body] = blocks[k].split("\n");
+    const label = SHEET_LABELS[lang][id];
+    if (!heading.toLowerCase().includes(label.toLowerCase())) throw new Error(`deck data: rca-sheet block ${k + 1} "${heading}" is not "${label}"`);
+    const fields = body.filter((l) => l.includes("______")).map((l) => l.replace(/\s*\(.*$/, "").replace(/[:\s]*_{3,}.*$/, "").trim());
+    const lines = [...body.join("\n").matchAll(/(?:Zeile|line) (\d+)/g)].map((m) => Number(m[1]));
+    return [id, { label, heading, fields, lines }];
+  }));
+  const transfer = must(/^# (.+)$/m.exec(transferText)?.[1], "transfer-sheet title");
+  // box0, box1, box2 and strip are the round 4 names, kept until the slides read cells (box1 was step 3's box)
+  return { title, intro, cells, transfer, box0: cells.f0.label, box1: cells.s3.label, box2: cells.f2.label, strip: cells.s1.label };
+}
 
 const FIRST = "2026-09-01";
 const dayIndex = (iso) => Math.round((Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${FIRST}T00:00:00Z`)) / 86400000);
@@ -181,7 +232,7 @@ export function meetingNotes(lang, get) {
 /**
  * Act 4 (slides 20 to 24): the data health of the three samples of 4.11. (main, missing, stale), each line and subject read from
  * the kit's own e-mail and checked against expected.json; the uncertain row; the exit codes; the kit's CONNECT.md headings; the
- * notes; the room's strata plan (paper/strata-plan.md). Nothing here is typed: a kit change that breaks a line fails the build.
+ * notes; the room's source plan (paper/strata-plan.md). Nothing here is typed: a kit change that breaks a line fails the build.
  */
 function systemData(lang, get, files) {
   const flag = get("digest.de_first_flag_asof"), sources = get("health.sources");
@@ -189,7 +240,7 @@ function systemData(lang, get, files) {
   const lineOf = (text, re, what) => must(re.exec(text)?.[1], `digest sample: ${what}`);
   const state = (key, suffix) => {
     const text = mail(suffix), h = Object.fromEntries(["fresh", "missing", "late", "exit"].map((f) => [f, get(`health.${key}.${f}`)]));
-    const line = lineOf(text, /^((?:Datenlage|Data health): .+)$/m, `${key} data health line`);
+    const line = lineOf(text, /^((?:Datenstand|Data status): .+)$/m, `${key} data status line`);
     for (const n of [h.fresh, sources]) if (!line.includes(String(n))) throw new Error(`digest sample ${key}: "${line}" lost ${n}`);
     return { line, subject: lineOf(text, /^Subject: (.+)$/m, `${key} subject`), fresh: h.fresh, missing: h.missing, late: h.late, exit: h.exit };
   };
@@ -209,6 +260,7 @@ function systemData(lang, get, files) {
   const cells = (l) => l.split("|").slice(1, -1).map((s) => s.trim());
   const rowAt = plan.findIndex((l) => l.startsWith("| ") && !l.includes("---"));
   const lines = plan.filter((l) => l && !l.startsWith("|") && !l.startsWith("#"));
+  const meetingsLine = must(lines.find((l) => /^(?:Besprechungen und Tickets|Meetings and tickets):/.test(l)), "strata-plan meetings heading");
   const prompt = must(files["prompts/on-alert.md"], "prompts/on-alert.md").split("\n");
   // the alarm of SCHEDULING.md, quoted: the digest with --alert-exit, the gate, and the search it starts
   const sched = must(files["SCHEDULING.md"], "SCHEDULING.md");
@@ -226,7 +278,7 @@ function systemData(lang, get, files) {
     connect,
     schedule,
     onAlert: { file: "prompts/on-alert.md", rules: prompt.filter((l) => /^\d\. /.test(l)).map((l) => must(/^\d\. ([^:]+):/.exec(l)?.[1], "on-alert rule")) },
-    plan: { title: must(/^# (.+)$/.exec(plan[0])?.[1], "strata-plan title"), head: cells(plan[rowAt]), example: cells(plan[rowAt + 2]), blanks: plan.filter((l) => l.startsWith("| ______")).length, meetings: must(lines.find((l) => l.startsWith("Sivec:")), "strata-plan meetings line"), monday: lines[lines.length - 1] },
+    plan: { title: must(/^# (.+)$/.exec(plan[0])?.[1], "strata-plan title"), intro: lines[0], head: cells(plan[rowAt]), example: cells(plan[rowAt + 2]), blanks: plan.filter((l) => l.startsWith("| ______")).length, meetingsHeading: meetingsLine.slice(0, meetingsLine.indexOf(":") + 1), meetingsQuestion: meetingsLine.slice(meetingsLine.indexOf(":") + 1).trim(), meetings: must(lines.find((l) => l.startsWith("Sivec:")), "strata-plan meetings line"), monday: lines[lines.length - 1] },
   };
 }
 
@@ -256,6 +308,8 @@ export function deckData(lang) {
   const deHeavy = row("DE", "over_2kg", get("courier.de_heavy_valid_from"));
   const atHeavy = row("AT", "over_2kg", get("prediction.at_valid_from"));
   const nlHeavy = row("NL", "over_2kg", get("prediction.nl_row_changed"));
+  // the German heavy service before the switch: the row that ends the day before the new one starts
+  const deBefore = must(courier.find((r) => r.country === "DE" && r.weight_band === "over_2kg" && r.valid_to && r.valid_to < deHeavy.valid_from && r.service_name === get("courier.de_heavy_service_before")), "courier row DE over_2kg before");
   const rowsOf = (s) => s.tables.reduce((sum, t) => sum + get(`rows.${t}`), 0);
   const deployDay = get("log.first_after");
   const de = lang === "de";
@@ -270,7 +324,7 @@ export function deckData(lang) {
     people: COMPANY.people,
     city: COMPANY.city,
     tables: get("kit.table_count"),
-    tablesWord: de ? "Zwölf" : "Twelve",
+    tablesWord: capital(countWord(get("kit.table_count"), lang)),
     files: get("kit.data_files"),
     sources: STRATA.length,
     drop: share(get("problem.de_drop_pct")),
@@ -298,6 +352,12 @@ export function deckData(lang) {
     lostEur: share(get("money.de_lost_revenue_eur_per_day")),
     flagDay: day(get("digest.de_first_flag_asof")),
     hypCount: get("hyp.count"),
+    hypCountWord: countWord(get("hyp.count"), lang),
+    hypCountWordCap: capital(countWord(get("hyp.count"), lang)),
+    flagDays: get("rules.flag_days"),
+    flagDaysWord: countWord(get("rules.flag_days"), lang),
+    flagPct: get("rules.flag_day_pct"),
+    flagShort: get("rules.flag_orders_short"),
     logEntries: get("log.entries"),
     window: get("rules.change_window_days"),
     cfDate: day(CLOUDFLARE.date, true),
@@ -307,8 +367,12 @@ export function deckData(lang) {
     cfImpact: CLOUDFLARE.impact,
     cfEnd: CLOUDFLARE.end,
     cfQuote: CLOUDFLARE.quote,
+    cfQuoteLimit: CLOUDFLARE.quoteLimit,
+    cfReadLimit: day(CLOUDFLARE.readLimit, true),
     cfLimit: CLOUDFLARE.limit,
     cfUsed: CLOUDFLARE.used,
+    // minutes from the permissions change (11:05) to the first failures (11:20): the cause came first
+    cfGap: minutesBetween(CLOUDFLARE.change, CLOUDFLARE.start),
     stand: day("2026-11-29", true),
     lineCause: at("cause.source"),
     lineOrders: at("rows.orders"),
@@ -333,18 +397,20 @@ export function deckData(lang) {
     lineWhy: at("notes.decision_date"),
     meetings: get("notes.meetings"),
     missingTables: get("health.missing.tables").join(", "),
+    missingTablesAnd: get("health.missing.tables").join(de ? " und " : " and "),
+    // the minute of the decision line in its transcript ("00:03:51" is minute 3:51)
+    decisionMinute: get("notes.decision_line_id").replace(/^00:0?/, ""),
+    deDaysBefore: days(deBefore),
+    service: deHeavy.service_name,
   };
   const notes = meetingNotes(lang, get);
-  const sheetText = kitFile(lang, "paper/rca-sheet.md");
-  const head = (re, what) => must(re.exec(sheetText)?.[1], `rca-sheet: ${what}`);
-  const sheet = {
-    title: head(/^# (.+)$/m, "title"),
-    box0: head(/^## ((?:Feld|Box) 0)\b/m, "box 0"),
-    box1: head(/^## ((?:Feld|Box) 1)\b/m, "box 1"),
-    box2: head(/^## ((?:Feld|Box) 2)\b/m, "box 2"),
-    strip: head(/^## (Streifen|Strip)\b/m, "strip"),
-    transfer: must(/^# (.+)$/m.exec(kitFile(lang, "paper/transfer-sheet.md"))?.[1], "transfer-sheet title"),
-  };
+  const sheet = sheetOf(lang, kitFile(lang, "paper/rca-sheet.md"), kitFile(lang, "paper/transfer-sheet.md"));
+  // the answer-key lines the deck prints are the lines the paper names, block by block
+  const onSheet = { s1: vars.lineS1, s2: vars.lineS2, why: vars.lineWhy };
+  for (const [id, n] of Object.entries(onSheet)) if (!sheet.cells[id].lines.includes(n)) throw new Error(`deck data: rca-sheet ${id} does not name line ${n}`);
+  for (const n of [vars.lineS3, vars.lineS4]) if (!sheet.cells.s4.lines.includes(n)) throw new Error(`deck data: rca-sheet step 4 does not name line ${n}`);
+  if (!sheet.cells.f2.lines.includes(vars.lineAt) || !sheet.cells.f2.lines.includes(vars.lineNl)) throw new Error("deck data: rca-sheet step 5 lost its lines");
+  if (!sheet.cells.f0.lines.includes(vars.lineCause)) throw new Error("deck data: rca-sheet first guess lost its line");
   return {
     lang,
     system: systemData(lang, get, files),

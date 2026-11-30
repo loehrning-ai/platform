@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""An invented ads API that runs only on this computer (127.0.0.1). Python 3.9 or newer, standard library only.
+"""An invented ads API that runs only on this computer (127.0.0.1). Python 3.9 or newer, no extra packages.
 
     python3 tools/mock_api/mock_ads_server.py              starts the server, prints the address, writes the port to port.txt
     python3 tools/mock_api/mock_ads_server.py --once       stops itself after the last page has been served

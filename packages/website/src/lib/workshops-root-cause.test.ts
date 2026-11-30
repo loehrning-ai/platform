@@ -147,12 +147,13 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
         longest = Math.max(longest, run);
       }
       expect(longest).toBeLessThanOrEqual(12);
-      // Four acts of 11, 17, 28 and 19 minutes (the case, the data, the search, the system): every act boundary is an agenda boundary.
+      // Four parts of 11, 17, 28 and 19 minutes (the case, the data, the search, the morning check): every part boundary is an agenda boundary.
       const ends = main.map((_, i) => main.slice(0, i + 1).reduce((sum, item) => sum + item.minutes, 0));
       for (const boundary of [11, 28, 56, 75]) expect(ends, `act boundary at minute ${boundary}`).toContain(boundary);
     }
     expect(de.agenda.map((item) => [item.minutes, item.mode, item.activity])).toEqual(en.agenda.map((item) => [item.minutes, item.mode, item.activity]));
-    expect(en.agenda.map((item) => item.label).slice(10, 15)).toEqual(["Step 1: Frame", "Step 2: Timeline", "Step 3: Suspects", "Step 4: Test", "Step 5: Prediction"]);
+    expect(en.agenda.map((item) => item.label).slice(10, 15)).toEqual(["Step 1: Describe the problem", "Step 2: Check the changes", "Step 3: List the suspects", "Step 4: Test the suspects", "Step 5: A prediction for Austria"]);
+    expect(de.agenda.map((item) => item.label).slice(10, 15)).toEqual(["Schritt 1: Problem beschreiben", "Schritt 2: Änderungen prüfen", "Schritt 3: Verdächtige sammeln", "Schritt 4: Verdächtige testen", "Schritt 5: Vorhersage für Österreich"]);
   });
 
   it("lists the deck first and the kit second, in the page's language", () => {
@@ -176,8 +177,8 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
 
   it("says what the learner takes home: the principle, the case, the database, the transcripts and the morning check", () => {
     const needles = {
-      de: { summary: [/Datenbank/, /ranskript/, /Morgen-Check/], explainer: [/ranskript/, /Datenbank/, /Morgen-Check/, /Datenlage/], outcomes: [/Symptom/, /Vorhersage/, /ranskript/, /Morgen-Check mit Datenlage/, /Alarm/, /Schichtenplan/] },
-      en: { summary: [/database/, /transcript/, /morning check/], explainer: [/transcript/, /database/, /morning check/, /data health/], outcomes: [/symptom/, /prediction/, /transcript/, /morning check with a data-health section/, /alarm/, /strata plan/] },
+      de: { summary: [/Datenbank/, /ranskript/, /Morgen-Check/], explainer: [/ranskript/, /Datenbank/, /Morgen-Check/, /Datenstand/], outcomes: [/Problem/, /Vorhersage/, /ranskript/, /Morgen-Check auf, der zuerst den Datenstand prüft/, /Alarm/, /Quellenplan/] },
+      en: { summary: [/database/, /transcript/, /morning check/], explainer: [/transcript/, /database/, /morning check/, /data status/], outcomes: [/problem/, /prediction/, /transcript/, /morning check that looks at the data status first/, /alert/, /source plan/] },
     } as const;
     for (const locale of ["de", "en"] as const) {
       const workshop = ROOT_CAUSE_WORKSHOP[locale];
@@ -209,6 +210,25 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
       expect(text, String(banned)).not.toMatch(banned);
     }
     for (const workshop of both) expect(workshop.kit?.fictionalNote).toMatch(/Rechts- und keine Logistikberatung|No legal and no logistics advice/);
+    // The round-5 glossary: one plain word per concept. File names (tools/daily_digest.py, paper/strata-plan.md) stay as labels,
+    // so path-like tokens are blanked before the retired words are looked for. Claude's offerings are a plan, never a Tarif.
+    const prose = text.replace(/\S*[/_]\S*/g, " ");
+    for (const retired of [
+      /\bDigest\b|\bdigest\b/,
+      /Datenlage|data health/i,
+      /strata plan|Schichtenplan/i,
+      /versiegel|Siegel|\bsealed\b/i,
+      /Lösungsschlüssel|Antwortschlüssel/,
+      /vier Angaben|four facts/i,
+      /Ist-\/Ist-nicht|Ist, ist nicht|is\/is-not/i,
+      /Acht Systeme|acht Dashboards|Eight systems, eight dashboards/i,
+      /Kurier-Tabelle|courier table/i,
+      /Tarif/,
+      /erster tiefer Tag|tiefen Tag|first low day|\blow day\b/i,
+      /Änderungsprotokoll|Werkzeuge|Kennzahl|Standardbibliothek|standard library/,
+    ]) {
+      expect(prose, String(retired)).not.toMatch(retired);
+    }
     const denied = (process.env.PUBLIC_NAME_DENYLIST ?? "").split(",").map((word) => word.trim()).filter(Boolean);
     for (const word of denied) expect(text.toLowerCase()).not.toContain(word.toLowerCase());
   });
@@ -293,7 +313,7 @@ describe.each(["de", "en"] as const)("Workshop 07 kit block against the built %s
       .filter((line) => /^\d+\. /.test(line));
     expect(kit.stats.map((stat) => stat.value)).toEqual(["12", "5", String(rules.length)]);
     expect(kit.steps).toHaveLength(5);
-    expect(kit.stepsHeading).toBe(locale === "de" ? "Fünf Schritte, ein Beweis" : "Five steps, one proof");
+    expect(kit.stepsHeading).toBe(locale === "de" ? "Fünf Schritte bis zur belegten Ursache" : "Five steps to a proven cause");
   });
 
   it("states the three rules word for word from the project instructions of the edition", () => {

@@ -5,7 +5,7 @@
  * Anthropic's mark; its orange lives in this chrome only). No visible word is typed here: every word comes from
  * deck-copy.json, every number from data.mjs, every answer line from a recording.
  */
-import { esc } from "./motion.mjs";
+import { esc, fill } from "./motion.mjs";
 
 /** The eight source glyphs and the drawing symbols, 24 grid, hairline. */
 export const GLYPHS = {
@@ -89,13 +89,31 @@ export function slip(it, d, c, { id = "slip", k = 0, out, zone = "slip", cls = "
   const short = mode === "id" || mode === "tag";
   return it({
     id, tag: "figure", cls: `w07-slip${cls ? ` ${cls}` : ""}`, zone, k, out, fx, attrs: `data-ticket="${esc(d.ticket.id)}"${attrs ? ` ${attrs}` : ""}`,
-    html: `<figcaption class="fig">${esc(d.ticket.id)} · ${esc(short ? d.vars.ticketDayShort : d.vars.ticketDay)}${short ? "" : ` · ${esc(c.ui.support)}`}</figcaption>${mode === "tag" ? "" : `<blockquote>${body}</blockquote>`}`,
+    // the head names what it is in plain words ("Kundenticket vom 4.11.2026"); the ticket id stays in data-ticket
+    html: `<figcaption class="fig">${esc(short ? `${c.ui.ticket} ${d.vars.ticketDayShort}` : fill(c.ui.ticketLong, { date: d.vars.ticketDay }))}</figcaption>${mode === "tag" ? "" : `<blockquote>${body}</blockquote>`}`,
   });
 }
 
-/** The kit line: the one line of answers/expected.json the room checks its paper against. */
+/** The kit line: the field of the sheet and the line of the answer key the room checks its paper against ("Schritt 1 · Lösung: Zeile 36"). */
 export function kitLine(it, c, { id = "kit", k = 0, out, label, line, zone = "kit" }) {
-  return it({ id, tag: "p", cls: "w07-kit fig", zone, k, out, attrs: `data-kit-line="${line}"`, html: `${glyph("strip", "w07-kit__g")}<span>${esc(label)}</span><b>${esc(c.ui.check)} expected.json, ${esc(c.ui.line)} ${line}</b>` });
+  return it({ id, tag: "p", cls: "w07-kit fig", zone, k, out, attrs: `data-kit-line="${line}"`, html: `${glyph("strip", "w07-kit__g")}<span>${esc(label).replace(/ (\d)\b/g, "\u00a0$1")}</span><b>${esc(c.ui.check)} ${esc(c.ui.line)}\u00a0${line}</b>` });
+}
+
+/**
+ * The headline zone of every slide: an optional kicker over the headline (small mono caps, the part a slide opens, counted),
+ * the headline, an optional intro line under it (one plain sentence, counted). All three enter with the headline. A drawing
+ * that would meet them moves; the zone never pushes into it (w07-fx.css gives the zone its room per slide).
+ * o: cls (headline classes), k, out, fx, zone, kick (kickFig: a caps line that does not count), intro, introK, introWin.
+ */
+export function head(it, text, o = {}) {
+  const k = o.k ?? 0;
+  return [
+    o.kick ? it({ id: "kick", tag: "p", cls: `w07-kick${o.kickFig ? " fig" : ""}`, zone: "kick", k, fx: "fade", text: o.kick }) : "",
+    it({ id: "h", tag: "h2", cls: `headline${o.cls ? ` ${o.cls}` : ""}`, zone: o.zone ?? "h", k, out: o.out, fx: o.fx ?? "fade", html: esc(text).replace(/[\p{L}\d]+(?:-[\p{L}\d]+)+/gu, (w) => `<span class="w07-nw">${w}</span>`) }),
+    o.intro ? it({ id: "intro", tag: "p", cls: "w07-intro", zone: "intro", k: o.introK ?? k, fx: "fade", win: o.introWin, text: o.intro }) : "",
+    // a drawing key under the intro (small mono, not counted): how to read the picture below
+    o.fig ? it({ id: "hfig", tag: "p", cls: "w07-hfig fig", zone: "hfig", k: o.introK ?? k, fx: "fade", win: o.introWin, text: o.fig }) : "",
+  ].join("");
 }
 
 /* ── the Claude window (drawn) ── */

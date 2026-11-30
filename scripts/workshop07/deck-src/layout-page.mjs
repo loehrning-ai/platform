@@ -291,6 +291,44 @@ export function collectState(opts) {
     }
   }
 
+  /* ── round 5: text inside its frame, inside the margins ──
+     (1) a text sits inside its nearest framed ancestor (a border, an inset box-shadow or a background), inset by 4 px;
+     (4) a text stays inside x 64..1856 and 8 px from the top and the bottom of the canvas. Both are blockers. */
+  const INSET = 4, MARGIN = { x0: 64, y0: 8, x1: 1856, y1: 1072 };
+  // a frame is a drawn outline on all four sides: a ring of inset box-shadow (no offset, a spread) or four visible borders;
+  // a knockout background or a one-sided bar is not a frame
+  const ring = (shadow) => (shadow || "").split(/,(?![^(]*\))/).some((one) => {
+    if (!/inset/.test(one)) return false;
+    const n = (one.replace(/rgba?\([^)]*\)/, "").match(/-?[\d.]+px/g) || []).map(Number.parseFloat);
+    return n.length >= 4 && n[0] === 0 && n[1] === 0 && n[3] > 0;
+  });
+  const framed = (el) => {
+    const c = cs(el);
+    if (ring(c.boxShadow)) return true;
+    return ["Top", "Right", "Bottom", "Left"].every((side) => Number.parseFloat(c[`border${side}Width`]) > 0 && c[`border${side}Style`] !== "none" && LG.colorAlpha(c[`border${side}Color`]) > 0.2);
+  };
+  const frameOf = (el) => {
+    for (let e = el.parentElement; e && e !== slide; e = e.parentElement) {
+      if (skipPanel(e) || e.localName === "svg" || e.closest("svg")) continue;
+      if (framed(e)) return e;
+    }
+    return null;
+  };
+  for (const o of content) {
+    if (o.kind !== "text" || o.chrome || o.owner instanceof SVGElement) continue;
+    const ink = LG.unionBox(o.lines);
+    const frame = frameOf(o.owner);
+    if (frame && !framed(o.owner)) {
+      const fr = toBox(frame.getBoundingClientRect()), fb = LG.insetBox(fr, INSET);
+      const hang = LG.overhang(ink, fb), worst = Math.max(hang.l, hang.t, hang.r, hang.b);
+      // a text set wholly outside its frame (a tab, a date over a strip) is placed there on purpose; one that starts inside and runs out is not
+      if (worst > SLACK && LG.intersectBox(ink, fr)) add("blocker", "text-outside-frame", desc(o), { selector: sel(frame), text: textOf(frame).slice(0, 24), box: rnd(toBox(frame.getBoundingClientRect())) }, "the text runs " + Math.round(worst) + " px past the inner edge of its frame");
+    }
+    if (o.el.closest(".foot, .w07-rail")) continue;
+    const m = LG.overhang(ink, MARGIN), worstM = Math.max(m.l, m.t, m.r, m.b);
+    if (worstM > SLACK) add("blocker", "text-outside-margin", desc(o), null, "the text leaves the margin x 64..1856 (or 8 px from the top and the bottom) by " + Math.round(worstM) + " px");
+  }
+
   /* ── object against object (text, icon, panel) ── */
   const lineHit = (a, b) => a.lines.some((la) => b.lines.some((lb) => LG.boxesHit(la, lb, SLACK)));
   const unitOf = (a, b) => {

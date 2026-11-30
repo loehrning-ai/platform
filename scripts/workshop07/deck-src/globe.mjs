@@ -58,7 +58,16 @@ function runs(points, { min = 3, closed = false } = {}) {
   }
   flush();
   const whole = closed && out.length === 1 && out[0].length > 2;
-  return out.map((r) => `M${r.map((q) => `${q[0]} ${q[1]}`).join("L")}${whole ? "Z" : ""}`).join("");
+  return out.map((r) => `M${r[0][0]} ${r[0][1]}l${rel(r)}${whole ? "Z" : ""}`).join("");
+}
+/** A run's later points as relative steps, written as short as SVG allows ("6-28 7-28"): the cover is the page's largest slide. */
+function rel(run) {
+  let out = "";
+  for (let i = 1; i < run.length; i++) {
+    const dx = run[i][0] - run[i - 1][0], dy = run[i][1] - run[i - 1][1];
+    out += `${i > 1 && dx >= 0 ? " " : ""}${dx}${dy >= 0 ? " " : ""}${dy}`;
+  }
+  return out;
 }
 
 /** The great circle from a to b on the ground, lifted on screen by `lift` px in the middle like a route. */

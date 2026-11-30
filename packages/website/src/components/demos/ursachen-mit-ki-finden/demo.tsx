@@ -148,7 +148,7 @@ export default function Demo({ copy, model, files, recorded }: { readonly copy: 
         return lines.map((line) => fmt.t(line, { date, segments, pct: model.morning.rules.flagDayPct, code: today?.exit ?? model.morning.exit.data }));
       }
       case "digest":
-        return copy.digest.caption.map((line) => fmt.t(line, { date: fmt.date(DIGEST_DAY) }));
+        return copy.digest.caption.map((line) => fmt.t(line, { date: fmt.date(DIGEST_DAY), pct: model.morning.rules.flagDayPct }));
       case "free":
         return [copy.free.caption];
     }

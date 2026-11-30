@@ -97,7 +97,9 @@ test("the digest HTML is a table drawing: no script, no web font, no external li
   assert.ok(flagged.includes("Write a prediction down before you query."));
   const german = new TextDecoder().decode(base.de.entries.get("samples/digest-2026-11-04.eml.txt"));
   assert.ok(german.includes("Schreib eine Vorhersage auf, bevor du abfragst."));
-  assert.match(german, /^Subject: Sivec Digest 2026-11-04: 1 Segment\(e\) auffällig$/m);
+  assert.match(german, /^Subject: Sivec Morgenbericht 2026-11-04: 1 Alarm$/m);
+  const english = new TextDecoder().decode(base.en.entries.get("samples/digest-2026-11-04.eml.txt"));
+  assert.match(english, /^Subject: Sivec morning report 2026-11-04: 1 alert$/m);
 });
 
 test("the kit's own checks run on every Python available: 3.9 where the system has it, and the newest", () => {

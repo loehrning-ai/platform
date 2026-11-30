@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Checks that this kit works on your computer. Python 3.9 or newer, standard library only.
+"""Checks that this kit works on your computer. Python 3.9 or newer, no extra packages.
 
     python3 tools/check_kit.py
 
 It builds the database in a temporary folder, runs answers/solution.sql and compares every value with
 answers/expected.json (a third count, next to the two counts that built the kit), writes the three sample
-digests again and compares them byte for byte with samples/, writes the two data health samples (a database with
-courier_services and shipments left out, and one whose Meta export stopped) and compares them too, runs the digest
-with --alert-exit on every case and checks the exit code, checks that the meeting notes in notes/ agree with
-courier_services and change_log, sends one digest to a small mail server that runs inside this script (127.0.0.1,
+morning reports again and compares them byte for byte with samples/, writes the two data status samples (a database
+with courier_services and shipments left out, and one whose Meta export stopped) and compares them too, runs the
+morning check with --alert-exit on every case and checks the signal to the scheduler, checks that the meeting
+transcripts in notes/ agree with courier_services and change_log, sends one morning report to a small mail server
+that runs inside this script (127.0.0.1,
 nothing leaves your computer), and starts the mock ads API, reads every page and stops it. It prints one line per
 check and exits with 1 when anything differs.
 """
@@ -96,14 +97,14 @@ def check_samples(expected, database, work):
             with open(path, "rb") as made, open(sample, "rb") as shipped:
                 record("sample digest-%s%s is reproduced byte for byte" % (date, suffix), made.read() == shipped.read())
         flagged = ["%s %s" % (s["country"], s["band"]) for s in facts["segments"] if s["flagged"]]
-        record("digest as of %s flags %s" % (date, flagged or "nothing"), flagged == expected["digest.flagged." + date])
+        record("morning report as of %s: alert for %s" % (date, flagged or "nothing"), flagged == expected["digest.flagged." + date])
 
 
 HEALTH_CASES = ("missing", "stale")
 
 
 def health_database(expected, name, work):
-    """Build the database of one data health sample with build_db's own --skip and --stop."""
+    """Build the database of one data status sample with build_db's own --skip and --stop."""
     config = build_db.load_config()
     skip = build_db.parse_skip(",".join(expected["health.%s.tables" % name]), config)
     stop_arg = ["%s:%s" % (expected["health.%s.late_table" % name], expected["health.%s.stop" % name])] if ("health.%s.stop" % name) in expected else []
@@ -137,7 +138,7 @@ def check_health(expected, database, work):
             last = by_table[expected["health.%s.late_table" % name]]["last"]
             got["last_day"] = last.isoformat() if last else None
         wrong = ["%s %r, expected.json %r" % (key, value, expected["health.%s.%s" % (name, key)]) for key, value in got.items() if value != expected["health.%s.%s" % (name, key)]]
-        record("data health of %s: %d of %d fresh, exit %d" % (sample, got["fresh"], expected["health.sources"], got["exit"]), not wrong, "; ".join(wrong))
+        record("data status of %s: %d of %d tables current, signal %d" % (sample, got["fresh"], expected["health.sources"], got["exit"]), not wrong, "; ".join(wrong))
 
     def run(*args):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
@@ -158,7 +159,7 @@ def check_health(expected, database, work):
     for key in codes:
         want.setdefault(key, expected["health.exit.failed"])
     wrong = ["%s gave %r" % (key, codes[key]) for key in codes if codes[key] != want[key]]
-    record("--alert-exit: 0 all quiet, 2 flagged, 3 data missing or late, 1 failed", not wrong, "; ".join(wrong))
+    record("--alert-exit: 0 all quiet, 1 script failed, 2 alert, 3 data missing", not wrong, "; ".join(wrong))
     errors = 0
     for call in (lambda: build_db.parse_skip("couriers", config), lambda: build_db.parse_stop(["change_log:2026-11-02"], config), lambda: build_db.parse_stop(["orders:4.11."], config)):
         try:
@@ -268,7 +269,7 @@ def check_send(expected, database, work):
         server.shutdown()
         server.server_close()
     got = server.received[0] if server.received else ""
-    record("--send hands one digest to the stub server", code == 0 and len(server.received) == 1 and "X-Data: invented" in got and "Subject: Sivec Digest" in got)
+    record("--send hands one morning report to the stub server", code == 0 and len(server.received) == 1 and "X-Data: invented" in got and ("Subject: %s " % daily_digest.TEXTS[config["lang"]]["title"]) in got)
 
 
 async def http_get(port, target):

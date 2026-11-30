@@ -6,11 +6,11 @@ import { readZipText } from "./zip/read";
 import { ROOT_CAUSE_WORKSHOP } from "./workshops-root-cause";
 
 /**
- * The Workshop 07 deck (both editions): 24 main slides for 75 minutes in four acts (the case 11, the data 17, the search 28,
- * the system 19) and the registry's 22 agenda blocks, the real dated case second, three appendix pages outside the arrow path
- * and one note per slide. The ticket T-0372 is on slides 3, 10 and 13 to 17 only. The six live slides each carry the Claude window, the prompt byte for byte as the built zip holds it, the
- * replay label (a recorded take or "not recorded yet", never a hand-written answer) and the kit line the room checks in
- * answers/expected.json, one at a time. Every press of a main slide shows at most 25 words, a Claude window and an appendix page at most 60;
+ * The Workshop 07 deck (both editions): 25 main slides for 75 minutes in four parts (the case 11, the data 17, the search 28,
+ * the morning check 19) and the registry's 22 agenda blocks, the overview second and the real dated case third, three appendix
+ * pages outside the arrow path and one note per slide. The ticket T-0372 is on slides 4, 11 and 14 to 18 only. The live slides
+ * each carry the Claude window, the prompt byte for byte as the built zip holds it, the replay label (a recorded take or "not
+ * recorded yet", never a hand-written answer) and the answer key line the room checks in answers/expected.json, one at a time. Every press of a main slide shows at most 25 words, a Claude window and an appendix page at most 60;
  * nothing asks the room to vote, raise hands or watch a clock. Built by scripts/workshop07/deck-src/build.mjs, whose
  * `--check` holds the same rules on the source side.
  */
@@ -26,21 +26,21 @@ const recordedTakes = (() => {
   }
 })();
 
-const MAIN_IDS = ["cover", "cloudflare", "sivec", "question", "host", "silos", "shift", "sources", "plan", "tools", "paper", "setup", "step1", "step2", "step3", "step4", "step5", "notes", "limits", "digest", "health", "connect", "loop", "yours"];
-/** The minutes of each main slide, in deck order (4,500 s), and the act each belongs to (1 the case, 2 the data, 3 the search, 4 the system). */
-const MINUTES = [1, 3, 3, 2, 2, 3, 4, 3, 2, 3, 2, 3, 4, 3, 4, 5, 4, 3, 2, 4, 3, 3, 3, 6];
-const ACT_OF = [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4];
+const MAIN_IDS = ["cover", "intro", "cloudflare", "sivec", "question", "host", "silos", "shift", "sources", "plan", "tools", "paper", "setup", "step1", "step2", "step3", "step4", "step5", "notes", "limits", "digest", "health", "connect", "loop", "yours"];
+/** The minutes of each main slide, in deck order (4,500 s), and the part each belongs to (1 the case, 2 the data, 3 the search, 4 the morning check). */
+const MINUTES = [1, 1, 3, 3, 2, 1, 3, 4, 3, 2, 3, 2, 3, 4, 3, 4, 5, 4, 3, 2, 4, 3, 3, 3, 6];
+const ACT_OF = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4];
 const ACT_MINUTES = [11, 17, 28, 19];
-const ACT_NAMES = { de: ["Der Fall", "Die Daten", "Die Suche", "Das System"], en: ["The case", "The data", "The search", "The system"] } as const;
+const ACT_NAMES = { de: ["Der Fall", "Die Daten", "Die Suche", "Der Morgen-Check"], en: ["The case", "The data", "The search", "The morning check"] } as const;
 /** The live slides: setup, steps 1 to 5 and the meeting notes (the kit's prompts/meetings.md, the chain's last turn). */
 const LIVE_IDS = ["setup", "step1", "step2", "step3", "step4", "step5", "notes"];
 /** The prompt each slide shows, by the kit's prompts/<id>.md. */
 const PROMPT_OF: Record<string, string> = { setup: "setup", step1: "step1", step2: "step2", step3: "step3", step4: "step4", step5: "step5", notes: "meetings", limits: "withheld" };
-const TICKET_SLIDES = [3, 10, 13, 14, 15, 16, 17];
+const TICKET_SLIDES = [4, 11, 14, 15, 16, 17, 18];
 /**
- * The kit lines the room checks on each live slide, one visible at a time: step 3 has none (the room writes box 1 on paper,
- * no query has run yet), step 4 checks strip S3 (the suspect that holds) and then strip S4 (the Pareto segment), the notes the
- * day of the decision (the why field).
+ * The answer key lines the room checks on each live slide, one visible at a time: step 3 has none (the room writes its suspect
+ * on the root cause sheet, no query has run yet), step 4 checks the suspect that holds and then the Pareto segment, the
+ * transcripts the day of the decision.
  */
 const KIT_LINES: Record<string, number> = { setup: 1, step1: 1, step2: 1, step3: 0, step4: 2, step5: 1, notes: 1 };
 const SCRIPTS = ["deck-keys.js", "deck-stage.js", "scenes.js", "w07-world.js", "w07-data.js", "w07-notes.js", "w07-system.js"];
@@ -54,9 +54,9 @@ const EDITIONS = [
     deckId: slug,
     zip: "sivec-rca-kit-de.zip",
     zipRoot: "sivec-rca-kit-de/",
-    none: "Noch nicht aufgezeichnet",
+    none: "",
     rec: /^Aufzeichnung \d{1,2}\.\d{1,2}\.\d{4} · Claude [A-Z][a-z]+ \d+(\.\d+)? · Claude Code im Terminal, gleiche Dateien$/,
-    check: "prüfe expected.json, Zeile",
+    check: "Lösung: Zeile",
     caseDates: [/18\.11\.2025/, /29\.11\.2026/],
     agenda: ROOT_CAUSE_WORKSHOP.de.agenda,
   },
@@ -66,9 +66,9 @@ const EDITIONS = [
     deckId: `${slug}:en`,
     zip: "sivec-rca-kit.zip",
     zipRoot: "sivec-rca-kit/",
-    none: "Not recorded yet",
+    none: "",
     rec: /^Recorded \d{1,2} [A-Z][a-z]{2} \d{4} · Claude [A-Z][a-z]+ \d+(\.\d+)? · Claude Code in the terminal, same files$/,
-    check: "check expected.json, line",
+    check: "answer key: line",
     caseDates: [/18 Nov 2025/, /29 Nov 2026/],
     agenda: ROOT_CAUSE_WORKSHOP.en.agenda,
   },
@@ -111,7 +111,7 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     return text;
   };
 
-  it("has 24 main slides for 75 minutes, three appendix pages and one note per slide that names its minutes", () => {
+  it("has 25 main slides for 75 minutes, three appendix pages and one note per slide that names its minutes", () => {
     expect(doc.documentElement.lang).toBe(edition.lang);
     expect(doc.documentElement.dataset.deckId).toBe(edition.deckId);
     expect(main.map((section) => section.id)).toEqual(MAIN_IDS);
@@ -120,7 +120,9 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     expect(sections.filter((section) => section.getAttribute("data-kind") === "appendix").map((section) => section.id)).toEqual(["a1", "a2", "a3"]);
     const notes = JSON.parse(doc.getElementById("speaker-notes")?.textContent ?? "[]") as string[];
     expect(notes).toHaveLength(sections.length);
-    expect(notes).toHaveLength(27);
+    expect(notes).toHaveLength(28);
+    // The registry's deck material names the same count of main slides.
+    expect(ROOT_CAUSE_WORKSHOP[edition.lang].materials[0]?.label).toBe(`Deck · ${MAIN_IDS.length} ${edition.lang === "de" ? "Folien" : "slides"}`);
     notes.forEach((note, i) => {
       for (const line of ["\nTime: ", "\nSay: ", "\nStudents: ", "\nCue: ", "\nRemember: "]) expect(note).toContain(line);
       expect(Number(/\nTime: (\d+) min/.exec(note)?.[1]) * 60).toBe(Number(sections[i].getAttribute("data-seconds")));
@@ -132,7 +134,7 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     expect(scripts.map((src) => src.split("/").pop())).toEqual(SCRIPTS);
   });
 
-  it("carries four acts: data-act 1 to 4 in order on every main slide, 11, 17, 28 and 19 minutes, the names in the world data", () => {
+  it("carries four parts: data-act 1 to 4 in order on every main slide, 11, 17, 28 and 19 minutes, the names in the world data", () => {
     expect(main.map((section) => Number(section.getAttribute("data-act")))).toEqual(ACT_OF);
     ACT_MINUTES.forEach((minutes, i) => {
       const seconds = main.filter((section) => Number(section.getAttribute("data-act")) === i + 1).reduce((sum, section) => sum + Number(section.getAttribute("data-seconds")), 0);
@@ -142,7 +144,10 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     const world = JSON.parse(doc.getElementById("w07-world-data")?.textContent ?? "{}") as { acts?: string[] };
     expect(world.acts).toEqual([...ACT_NAMES[edition.lang]]);
     // the page counter names the new total on every main slide
-    main.forEach((section, i) => expect(section.querySelector(".foot__n")?.textContent).toBe(`${String(i + 1).padStart(2, "0")} / 24`));
+    main.forEach((section, i) => expect(section.querySelector(".foot__n")?.textContent).toBe(`${String(i + 1).padStart(2, "0")} / ${MAIN_IDS.length}`));
+    // The overview slide names all four parts, so the chapter rail explains itself.
+    const intro = byId("intro").textContent ?? "";
+    for (const name of ACT_NAMES[edition.lang]) expect(intro, name).toContain(name);
   });
 
   it("marks the meeting notes as a live slide and wires the three act overlays after the engine and the world", () => {
@@ -165,19 +170,20 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     expect(blocks).toEqual(registry);
   });
 
-  it("opens with the real case second: Cloudflare, dated, with the date it was read", () => {
+  it("opens with the overview, then the real case: Cloudflare, dated, with the date it was read", () => {
     const text = byId("cloudflare").textContent ?? "";
     expect(text).toContain("Cloudflare");
     for (const date of edition.caseDates) expect(text).toMatch(date);
-    expect(main[1].id).toBe("cloudflare");
+    expect(main[1].id).toBe("intro");
+    expect(main[2].id).toBe("cloudflare");
   });
 
-  it("shows the ticket T-0372 on slides 3, 10 and 13 to 17 only", () => {
-    const withTicket = sections.flatMap((section, i) => ((section.textContent ?? "").includes("T-0372") ? [i + 1] : []));
+  it("shows the customer ticket (T-0372 in the kit) on slides 4, 11 and 14 to 18 only", () => {
+    const withTicket = sections.flatMap((section, i) => (section.querySelector("figure.w07-slip") ? [i + 1] : []));
     expect(withTicket).toEqual(TICKET_SLIDES);
   });
 
-  it("gives every live slide the Claude window, the world and its kit lines in answers/expected.json, one at a time", () => {
+  it("gives every live slide the Claude window, the world and its answer key lines in answers/expected.json, one at a time", () => {
     const expectedLines = zipText("answers/expected.json").split("\n");
     for (const id of LIVE_IDS) {
       const section = byId(id);
@@ -188,7 +194,7 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
       expect(kit, id).toHaveLength(KIT_LINES[id]);
       for (const element of kit) {
         const line = Number(element.getAttribute("data-kit-line"));
-        expect(element.textContent, id).toContain(`${edition.check} ${line}`);
+        expect((element.textContent ?? "").replace(/\u00a0/g, " "), id).toContain(`${edition.check} ${line}`);
         expect(expectedLines[line - 1], `${id}: expected.json line ${line}`).toMatch(/^\s*"[\w.]+": .+,?$/);
       }
       const steps = Number(section.getAttribute("data-step-total"));
@@ -209,7 +215,7 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     }
   });
 
-  it("labels every replay as a dated recording or as not recorded yet, and writes no answer by hand", () => {
+  it("labels every replay as a dated recording or leaves the label empty while nothing is recorded, and writes no answer by hand", () => {
     const labels = Array.from(doc.querySelectorAll("[data-rec-label]")).map((label) => label.textContent ?? "");
     expect(labels.length).toBeGreaterThanOrEqual(LIVE_IDS.length + 1);
     for (const label of labels) expect(label === edition.none || edition.rec.test(label), label).toBe(true);

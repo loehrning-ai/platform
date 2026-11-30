@@ -1,29 +1,31 @@
 #!/usr/bin/env python3
-"""Write the daily root cause digest for the invented shop Sivec Outdoor.
+"""The morning check: writes the morning report for the invented shop Sivec Outdoor.
 
-Python 3.9 or newer, standard library only. The digest reads sivec.db (python3 tools/build_db.py makes it),
-looks at what moved and writes one e-mail into the outbox folder: outbox/digest-<as-of>.eml (text and HTML)
-and outbox/digest-<as-of>.html. It never names a cause. Sending is off by default.
+Python 3.9 or newer, no extra packages. The morning check reads sivec.db (python3 tools/build_db.py makes it),
+looks at what moved and writes the morning report as one e-mail into the outbox folder:
+outbox/digest-<as-of>.eml (text and HTML) and outbox/digest-<as-of>.html. It never names a cause. Sending is off
+by default.
 
     python3 tools/daily_digest.py                      as-of is the day after the last day in the database
-    python3 tools/daily_digest.py --as-of 2026-11-04   the digest as it would have been written that morning
+    python3 tools/daily_digest.py --as-of 2026-11-04   the morning report as it would have been written that morning
     python3 tools/daily_digest.py --lang en            English instead of the language in tools/digest.json
     python3 tools/daily_digest.py --send               also send it (off by default, see below)
-    python3 tools/daily_digest.py --alert-exit         the exit code says what the digest found (see below)
+    python3 tools/daily_digest.py --alert-exit         hand a signal to the scheduler (see below)
 
 The as-of day is never the clock of your computer, so the same command always writes the same bytes.
 
-Sections, in this order: data health first (is each of the twelve tables there, the last day with rows, and for
+Sections, in this order: data status first (is each of the twelve tables there, the last day with rows, and for
 the daily tables yesterday's rows against the mean of the same weekday in the four weeks before), schema (are the
-expected columns there), movement per country and weight band (two days in a row at 70 percent or less of their
-usual, and at least 8 orders short), nearby changes for each flagged segment (from change_log and
-courier_services, with their offset in days), announced courier changes in the next 14 days, and one fixed last
-line. A flag whose segment needs a source that is missing or late is marked uncertain. The subject line carries
-the worst state: data first, then the flags.
+expected columns there), movement per country and weight band (an alert when two days in a row sit at 70 percent
+or less of their usual and at least 8 orders are short), nearby changes for each segment with an alert (from
+change_log and courier_services, with their offset in days), announced courier changes in the next 14 days, and
+one fixed last line. An alert whose segment needs a source that is missing or late is marked uncertain. The
+subject line carries the worst state: data first, then the alerts.
 
---alert-exit (off by default) makes the exit code the alarm: 0 all quiet, 2 at least one segment flagged and the
-data in order, 3 a source missing or late (or no verdict today), 1 the digest could not be written or sent.
-Without it the exit code is 0 whenever the digest was written.
+--alert-exit (off by default) hands a signal to the scheduler: 0 all quiet, 1 script failed (the
+morning report could not be written or sent), 2 alert (at least one segment, and the data in order), 3 data
+missing (a source missing or late, or no verdict today). Without it the signal is 0 whenever the morning
+report was written.
 
 --send reads only these variable names: DIGEST_SMTP_HOST, DIGEST_SMTP_PORT, DIGEST_SMTP_USER,
 DIGEST_SMTP_PASSWORD, DIGEST_TO. It refuses unless all five are set. It uses STARTTLS, except for a host on
@@ -61,28 +63,30 @@ UNSURE = "#e7edef"
 
 TEXTS = {
     "de": {
-        "title": "Sivec Digest",
+        "title": "Sivec Morgenbericht",
         "invented": "Erfundene Übungsdaten",
         "asof": "Stand",
         "calm": "Alles ruhig: kein Segment liegt zwei Tage in Folge bei höchstens {pct} Prozent seines Üblichen.",
-        "flagged": "{n} Segment(e) mit Abweichung: zwei Tage in Folge höchstens {pct} Prozent des Üblichen, zusammen mindestens {short} Bestellungen zu wenig.",
-        "uncertain_line": "Unsicher: Ohne {tables} sieht der Digest nicht, was sich in der Nähe geändert hat. Erst die Datenlage klären, dann nach der Ursache suchen.",
-        "health_line": "Datenlage: {fresh} von {total} Quellen frisch.",
-        "health_line_bad": "Datenlage: {fresh} von {total} Quellen frisch; {parts}.",
+        "flagged": "Alarm für {segments}: zwei Tage in Folge höchstens {pct} Prozent des Üblichen, zusammen mindestens {short} Bestellungen zu wenig.",
+        "uncertain_line": "Unsicher: Ohne {tables} sieht der Morgen-Check nicht, was sich in der Nähe geändert hat. Kläre zuerst den Datenstand, dann such nach der Ursache.",
+        "health_line": "Datenstand: {fresh} von {total} Tabellen aktuell.",
+        "health_line_bad": "Datenstand: {fresh} von {total} Tabellen aktuell; {parts}.",
         "n_missing": "{n} fehlt",
         "n_missing_more": "{n} fehlen",
-        "n_late": "{n} spät",
-        "n_thin": "{n} dünn",
-        "subject_calm": "Sivec Digest {date}: alles ruhig",
-        "stale": "Keine frischen Daten: {missing} von {total} Tagestabellen haben für gestern keine Zeilen. Heute kein Urteil; exportiere zuerst frische Dateien.",
-        "no_count": "Heute kein Urteil: {tables} fehlt, ohne diese Tabellen zählt der Digest keine Bestellungen.",
-        "subject_stale": "Sivec Digest {date}: keine frischen Daten",
-        "subject_no_count": "Sivec Digest {date}: kein Urteil, {tables} fehlt",
-        "subject_flag": "Sivec Digest {date}: {n} Segment(e) auffällig",
-        "subject_health": "Sivec Digest {date}: Datenlage: {parts}",
-        "subject_health_flag": "Sivec Digest {date}: Datenlage: {parts}; {n} Segment(e) auffällig{unsure}",
+        "n_late": "{n} zu spät",
+        "n_thin": "{n} mit wenig Zeilen",
+        "subject_calm": "Sivec Morgenbericht {date}: alles ruhig",
+        "stale": "Keine aktuellen Daten: {missing} von {total} Tagestabellen haben für gestern keine Zeilen. Heute kein Urteil; exportiere zuerst aktuelle Dateien.",
+        "no_count": "Heute kein Urteil: {tables} fehlt, ohne diese Tabellen zählt der Morgen-Check keine Bestellungen.",
+        "subject_stale": "Sivec Morgenbericht {date}: keine aktuellen Daten",
+        "subject_no_count": "Sivec Morgenbericht {date}: kein Urteil, {tables} fehlt",
+        "subject_flag": "Sivec Morgenbericht {date}: {alerts}",
+        "subject_health": "Sivec Morgenbericht {date}: Datenstand: {parts}",
+        "subject_health_flag": "Sivec Morgenbericht {date}: Datenstand: {parts}; {alerts}{unsure}",
+        "alerts": ("{n} Alarm", "{n} Alarme"),
+        "segments": ("{n} Segment", "{n} Segmente"),
         "unsure_suffix": ", unsicher",
-        "h_health": "Datenlage",
+        "h_health": "Datenstand",
         "h_schema": "Schema",
         "h_move": "Bewegung",
         "h_near": "In der Nähe",
@@ -90,14 +94,14 @@ TEXTS = {
         "health_note": "Jede Tabelle: da oder nicht, ihr letzter Tag mit Zeilen und bei den Tagestabellen gestern gegen das Mittel desselben Wochentags der vier Wochen davor.",
         "schema_note": "Sind die erwarteten Spalten da?",
         "move_note": "Bestellungen gestern und vorgestern, je Land und Gewichtsklasse, gegen das Übliche.",
-        "move_none": "Keine Bewegung berechnet: Dafür braucht der Digest {tables}.",
-        "near_note": "Änderungen für dasselbe Land oder alle Länder, bis {days} Tage vor dem ersten tiefen Tag. Das ist eine Liste, kein Urteil.",
+        "move_none": "Keine Bewegung berechnet: Dafür braucht der Morgen-Check {tables}.",
+        "near_note": "Änderungen für dasselbe Land oder alle Länder, bis {days} Tage vor dem ersten Tag des Einbruchs. Das ist eine Liste, kein Urteil.",
         "near_missing": "{table} fehlt: Änderungen aus dieser Tabelle können hier nicht stehen.",
-        "next_note": "Kurierdienste, die in den nächsten {days} Tagen gelten.",
-        "next_missing": "courier_services fehlt: angekündigte Kurierdienste sind nicht zu sehen.",
+        "next_note": "Kurier-Tarife, die in den nächsten {days} Tagen gelten.",
+        "next_missing": "courier_services fehlt: angekündigte Kurier-Tarife sind nicht zu sehen.",
         "none": "keine",
         "ok": "in Ordnung",
-        "status": {"ok": "in Ordnung", "late": "spät", "thin": "dünn", "missing": "fehlt"},
+        "status": {"ok": "in Ordnung", "late": "zu spät", "thin": "wenig Zeilen", "missing": "fehlt"},
         "not_in_db": "nicht in der Datenbank",
         "until": "bis {date}",
         "no_rows": "keine Zeilen vor dem Stichtag",
@@ -107,8 +111,11 @@ TEXTS = {
         "before": "vorgestern",
         "usual": "üblich",
         "uncertain": "unsicher",
-        "needs": "braucht {tables}",
-        "low_from": "erster tiefer Tag {date}",
+        "needs": "{what} fehlen ({tables})",
+        "data_of": {"orders": "Bestelldaten", "order_lines": "Bestelldaten", "products": "Produktdaten", "change_log": "Daten der Änderungsliste", "courier_services": "Kurierdaten", "shipments": "Kurierdaten"},
+        "and": "und",
+        "orders_unit": "Bestellungen",
+        "low_from": "erster Tag des Einbruchs {date}",
         "same_day": "am selben Tag",
         "days_after": "{n} Tag(e) danach",
         "days_before": "{n} Tag(e) davor",
@@ -122,32 +129,34 @@ TEXTS = {
         "table": {
             "products": "Shop: Produkte", "orders": "Shop: Bestellungen", "order_lines": "Shop: Bestellzeilen", "web_funnel_daily": "Web: Trichter",
             "meta_ads_daily": "Werbung: Meta", "google_ads_daily": "Werbung: Google", "payments_hourly": "Zahlungen", "stock_daily": "Lager",
-            "courier_services": "Kurier: Dienste", "shipments": "Kurier: Sendungen", "tickets": "Support: Tickets", "change_log": "Änderungsprotokoll",
+            "courier_services": "Kurier: Tarife", "shipments": "Kurier: Sendungen", "tickets": "Support: Tickets", "change_log": "Änderungsliste",
         },
     },
     "en": {
-        "title": "Sivec Digest",
+        "title": "Sivec morning report",
         "invented": "Invented practice data",
         "asof": "as of",
         "calm": "All quiet: no segment sits at or below {pct} percent of its usual for two days in a row.",
-        "flagged": "{n} segment(s) moved: two days in a row at {pct} percent or less of the usual, together at least {short} orders short.",
-        "uncertain_line": "Uncertain: without {tables} the digest cannot see what changed nearby. Settle the data first, then look for the cause.",
-        "health_line": "Data health: {fresh} of {total} sources fresh.",
-        "health_line_bad": "Data health: {fresh} of {total} sources fresh; {parts}.",
+        "flagged": "Alert for {segments}: two days in a row at {pct} percent or less of the usual, together at least {short} orders short.",
+        "uncertain_line": "Uncertain: without {tables} the morning check cannot see what changed nearby. Settle the data status first, then look for the cause.",
+        "health_line": "Data status: {fresh} of {total} tables current.",
+        "health_line_bad": "Data status: {fresh} of {total} tables current; {parts}.",
         "n_missing": "{n} missing",
         "n_missing_more": "{n} missing",
         "n_late": "{n} late",
-        "n_thin": "{n} thin",
-        "subject_calm": "Sivec Digest {date}: all quiet",
-        "stale": "No fresh data: {missing} of {total} daily tables have no rows for yesterday. No verdict today; export fresh files first.",
-        "no_count": "No verdict today: {tables} is missing, and without it the digest counts no orders.",
-        "subject_stale": "Sivec Digest {date}: no fresh data",
-        "subject_no_count": "Sivec Digest {date}: no verdict, {tables} missing",
-        "subject_flag": "Sivec Digest {date}: {n} segment(s) flagged",
-        "subject_health": "Sivec Digest {date}: data health: {parts}",
-        "subject_health_flag": "Sivec Digest {date}: data health: {parts}; {n} segment(s) flagged{unsure}",
+        "n_thin": "{n} with few rows",
+        "subject_calm": "Sivec morning report {date}: all quiet",
+        "stale": "No current data: {missing} of {total} daily tables have no rows for yesterday. No verdict today; export current files first.",
+        "no_count": "No verdict today: {tables} is missing, and without it the morning check counts no orders.",
+        "subject_stale": "Sivec morning report {date}: no current data",
+        "subject_no_count": "Sivec morning report {date}: no verdict, {tables} missing",
+        "subject_flag": "Sivec morning report {date}: {alerts}",
+        "subject_health": "Sivec morning report {date}: data status: {parts}",
+        "subject_health_flag": "Sivec morning report {date}: data status: {parts}; {alerts}{unsure}",
+        "alerts": ("{n} alert", "{n} alerts"),
+        "segments": ("{n} segment", "{n} segments"),
         "unsure_suffix": ", uncertain",
-        "h_health": "Data health",
+        "h_health": "Data status",
         "h_schema": "Schema",
         "h_move": "Movement",
         "h_near": "Nearby",
@@ -155,14 +164,14 @@ TEXTS = {
         "health_note": "Each table: there or not, its last day with rows, and for the daily tables yesterday's rows against the mean of the same weekday in the four weeks before.",
         "schema_note": "Are the expected columns there?",
         "move_note": "Orders yesterday and the day before, per country and weight band, against the usual.",
-        "move_none": "No movement counted: the digest needs {tables} for it.",
-        "near_note": "Changes for the same country or all countries, up to {days} days before the first low day. A list, not a verdict.",
+        "move_none": "No movement counted: the morning check needs {tables} for it.",
+        "near_note": "Changes for the same country or all countries, up to {days} days before the first day of the drop. A list, not a verdict.",
         "near_missing": "{table} is missing: changes from that table cannot show here.",
         "next_note": "Courier services that start in the next {days} days.",
         "next_missing": "courier_services is missing: announced courier services cannot show.",
         "none": "none",
         "ok": "in order",
-        "status": {"ok": "in order", "late": "late", "thin": "thin", "missing": "missing"},
+        "status": {"ok": "in order", "late": "late", "thin": "few rows", "missing": "missing"},
         "not_in_db": "not in the database",
         "until": "until {date}",
         "no_rows": "no rows before the as-of day",
@@ -172,8 +181,11 @@ TEXTS = {
         "before": "day before",
         "usual": "usual",
         "uncertain": "uncertain",
-        "needs": "needs {tables}",
-        "low_from": "first low day {date}",
+        "needs": "{what} missing ({tables})",
+        "data_of": {"orders": "order data", "order_lines": "order data", "products": "product data", "change_log": "change log data", "courier_services": "courier data", "shipments": "courier data"},
+        "and": "and",
+        "orders_unit": "orders",
+        "low_from": "first day of the drop {date}",
         "same_day": "same day",
         "days_after": "{n} day(s) after",
         "days_before": "{n} day(s) before",
@@ -328,7 +340,7 @@ def collect(connection, config, asof):
             counts[day_of(key)] = orders
         days = [asof - datetime.timedelta(days=2), last]
         if rules["flag_days"] != 2:
-            raise SystemExit("this digest is written for the two-day rule")
+            raise SystemExit("this morning check is written for the two-day rule")
         usual = [mean_of_weekday(counts, d, weeks) for d in days]
         seen = [counts.get(d, 0) for d in days]
         enough = days[0] >= history_from
@@ -368,7 +380,7 @@ def collect(connection, config, asof):
 
 
 def alert_code(facts):
-    """The exit code of --alert-exit: 3 data missing or late (or no verdict), 2 a segment flagged, 0 all quiet."""
+    """The signal of --alert-exit: 3 data missing or late (or no verdict), 2 a segment flagged, 0 all quiet."""
     if no_verdict(facts) or troubled(facts):
         return EXIT_DATA
     if any(s["flagged"] for s in facts["segments"]):
@@ -419,7 +431,7 @@ def health_line(facts, lang):
 
 
 def summary(facts, config, lang):
-    """(flagged segments, the summary lines in order): data health first, then the verdict, then the doubt."""
+    """(flagged segments, the summary lines in order): data status first, then the verdict, then the doubt."""
     t = TEXTS[lang]
     rules = config["rules"]
     flagged = [s for s in facts["segments"] if s["flagged"]]
@@ -432,7 +444,7 @@ def summary(facts, config, lang):
         flagged = []
         lines.append(t["stale"].format(missing=reason["missing"], total=reason["total"]))
     elif flagged:
-        lines.append(t["flagged"].format(n=len(flagged), pct=rules["flag_day_pct"], short=rules["flag_orders_short"]))
+        lines.append(t["flagged"].format(segments=counted(t["segments"], len(flagged)), pct=rules["flag_day_pct"], short=rules["flag_orders_short"]))
         unsure = sorted(set(table for s in flagged for table in s["uncertain"]), key=lambda name: list(config["tables"]).index(name))
         if unsure:
             lines.append(t["uncertain_line"].format(tables=", ".join(unsure)))
@@ -453,11 +465,11 @@ def subject_of(facts, config, lang):
     parts = health_parts(facts, lang, alarm_only=True)
     if parts and flagged:
         unsure = t["unsure_suffix"] if any(s["uncertain"] for s in flagged) else ""
-        return t["subject_health_flag"].format(date=date, parts=parts, n=len(flagged), unsure=unsure)
+        return t["subject_health_flag"].format(date=date, parts=parts, alerts=counted(t["alerts"], len(flagged)), unsure=unsure)
     if parts:
         return t["subject_health"].format(date=date, parts=parts)
     if flagged:
-        return t["subject_flag"].format(date=date, n=len(flagged))
+        return t["subject_flag"].format(date=date, alerts=counted(t["alerts"], len(flagged)))
     return t["subject_calm"].format(date=date)
 
 
@@ -465,8 +477,23 @@ def segment_name(segment, t):
     return "%s %s" % (segment["country"], band_label(segment["band"], t))
 
 
+def counted(forms, n):
+    """'1 Alarm' or '2 Alarme': the first form for one, the second for more."""
+    return forms[0 if n == 1 else 1].format(n=n)
+
+
+def needs_text(tables, t):
+    """'Kurierdaten fehlen (courier_services)': the plain words for the data an uncertain alert lacks, then the tables."""
+    words = []
+    for table in tables:
+        word = t["data_of"].get(table, table)
+        if word not in words:
+            words.append(word)
+    return t["needs"].format(what=(" %s " % t["and"]).join(words), tables=", ".join(tables))
+
+
 def health_detail(item, t, lang):
-    """The middle column of a data health line."""
+    """The middle column of a data status line."""
     if not item["present"]:
         return t["not_in_db"]
     if item["kind"] == "reference":
@@ -506,7 +533,7 @@ def render_text(facts, config, lang):
             "*" if segment["flagged"] else " ", segment_name(segment, t), t["before"], segment["seen"][0], whole(ratios[0]), t["yesterday"], segment["seen"][1], whole(ratios[1]), t["usual"], number(segment["usual"][0], lang), number(segment["usual"][1], lang)
         )
         if segment["uncertain"]:
-            line += "  %s, %s" % (t["uncertain"], t["needs"].format(tables=", ".join(segment["uncertain"])))
+            line += "  %s: %s" % (t["uncertain"], needs_text(segment["uncertain"], t))
         out.append(line)
     out += ["", "== %s ==" % t["h_near"], t["near_note"].format(days=rules["change_window_days"])]
     for table in ("change_log", "courier_services"):
@@ -619,11 +646,11 @@ def render_html(facts, config, lang):
         color = ACCENT if flag and not unsure else LAYER
         name = "<strong>%s</strong>" % esc(segment_name(segment, t))
         if unsure:
-            name += '<br><span style="font-size:12px">%s, %s</span>' % (esc(t["uncertain"]), esc(t["needs"].format(tables=", ".join(segment["uncertain"]))))
+            name += '<br><span style="font-size:12px">%s: %s</span>' % (esc(t["uncertain"]), esc(needs_text(segment["uncertain"], t)))
         add("<tr%s>" % row_bg + cell(name, "width:24%%;color:%s" % (ACCENT if flag and not unsure else INK))
             + cell(esc(t["before"]) + "<br>" + bar(ratios[0] / 1.25, color), "width:25%")
             + cell(esc(t["yesterday"]) + "<br>" + bar(ratios[1] / 1.25, color), "width:25%")
-            + cell("%d / %d<br><span style=\"color:#3d5a63;font-size:12px\">%s %s, %s</span>" % (segment["seen"][1], segment["seen"][0], esc(t["usual"]), number(segment["usual"][1], lang), number(segment["usual"][0], lang)), "width:26%;text-align:right") + "</tr>")
+            + cell("%d / %d %s<br><span style=\"color:#3d5a63;font-size:12px\">%s %s %s %s</span>" % (segment["seen"][1], segment["seen"][0], esc(t["orders_unit"]), esc(t["usual"]), number(segment["usual"][1], lang), esc(t["and"]), number(segment["usual"][0], lang)), "width:26%;text-align:right") + "</tr>")
     add("</table>")
     end()
 
@@ -761,14 +788,14 @@ class Parser(argparse.ArgumentParser):
 
 def main(argv=None, environment=None):
     config = load_config()
-    parser = Parser(description="Write the daily root cause digest into the outbox folder.")
+    parser = Parser(description="The morning check: write the morning report into the outbox folder.")
     parser.alert = "--alert-exit" in (sys.argv[1:] if argv is None else argv)
     parser.add_argument("--db", default=os.path.join(KIT, "sivec.db"), help="database made by tools/build_db.py")
     parser.add_argument("--as-of", dest="asof", default=None, help="YYYY-MM-DD, default the day after the last day in the database")
     parser.add_argument("--outbox", default=os.path.join(KIT, "outbox"), help="folder for the .eml and .html")
     parser.add_argument("--lang", default=config.get("lang", "en"), choices=["de", "en"])
-    parser.add_argument("--send", action="store_true", help="also send the digest (off by default)")
-    parser.add_argument("--alert-exit", dest="alert_exit", action="store_true", help="exit 0 all quiet, 2 a segment flagged, 3 data missing or late, 1 failed")
+    parser.add_argument("--send", action="store_true", help="also send the morning report (off by default)")
+    parser.add_argument("--alert-exit", dest="alert_exit", action="store_true", help="signal to the scheduler: 0 all quiet, 1 script failed, 2 alert, 3 data missing")
     args = parser.parse_args(argv)
     failed = EXIT_FAILED if args.alert_exit else None
     if not os.path.exists(args.db):
@@ -788,13 +815,13 @@ def main(argv=None, environment=None):
     if reason and reason["kind"] == "tables":
         print("no verdict: %s missing; no segment judged" % ", ".join(reason["tables"]))
     elif reason:
-        print("no fresh data: %d of %d daily tables have no rows for %s; no segment judged" % (reason["missing"], reason["total"], facts["last"].isoformat()))
+        print("no current data: %d of %d daily tables have no rows for %s; no segment judged" % (reason["missing"], reason["total"], facts["last"].isoformat()))
     else:
         names = ["%s%s" % (segment_name(s, TEXTS["en"]), " (uncertain)" if s["uncertain"] else "") for s in flagged]
-        print("%d segment(s) flagged: %s" % (len(flagged), ", ".join(names) or "none"))
+        print("alert for %d segment(s): %s" % (len(flagged), ", ".join(names) or "none"))
     code = alert_code(facts) if args.alert_exit else EXIT_CALM
     if args.alert_exit:
-        print("alert exit code %d" % code)
+        print(("Signal an den Zeitplan: %d" if args.lang == "de" else "signal to the scheduler: %d") % code)
     if args.send:
         sent = send(facts, config, args.lang, text_part, html_part, os.environ if environment is None else environment)
         if sent != 0:

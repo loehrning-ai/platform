@@ -1,10 +1,10 @@
 /**
  * The W07 beats, the red line of deck, kit and demo, on the case "Sivec Outdoor": the visitor picks the
- * layer where the cause sits and a number that would prove them wrong, reads the change log and the day
- * the drop began, drills into five suspects, slides the courier row over the orders until the line breaks,
- * calls the day Austria must fall before the seal opens, names two sources of their own firm, drags the
- * morning check through the sample period until the digest raises an alarm (and takes the courier export
- * away to see the data health raise one), and takes the digest and the kit home. Plain data, both
+ * layer where the cause sits and a number that would rule the suspect out, reads the change log and the day
+ * the drop began, tests five suspects, slides the new courier service over the orders until the line breaks,
+ * calls the day Austria must fall before its data is uncovered, names two sources of their own firm, drags the
+ * morning check through the sample period until the morning report shows an alert (and takes the courier data
+ * away to see the data status raise one), and takes the morning report and the kit home. Plain data, both
  * languages, importable from client code. The kit ships in two editions with the same data paths, so the
  * beats name no single kitFile.
  */
@@ -35,8 +35,8 @@ export const BEATS: readonly Beat[] = [
     seconds: FILL_SECONDS,
     label: { de: "Verdacht", en: "Suspect" },
     step: {
-      de: "Du wählst die Schicht, in der du die Ursache vermutest, und schreibst eine Zahl, die dich widerlegen würde.",
-      en: "You pick the layer where you expect the cause and write one number that would prove you wrong.",
+      de: "Du wählst die Schicht, in der du die Ursache vermutest, und eine Zahl, die deinen Verdacht ausschließen würde.",
+      en: "You pick the layer where you expect the cause and one number that would rule your suspect out.",
     },
   },
   {
@@ -44,34 +44,34 @@ export const BEATS: readonly Beat[] = [
     kind: "reveal",
     seconds: PINS_SECONDS,
     label: { de: "Zeitachse", en: "Timeline" },
-    step: { de: "Du siehst, was im Protokoll steht und wann der Rückgang begann.", en: "You see what the log holds and when the drop began." },
+    step: { de: "Du siehst, wann der Einbruch begann und was in der Änderungsliste steht.", en: "You see when the drop began and what the change log holds." },
     nextName: { de: "die Zeitachse", en: "the timeline" },
   },
   {
     id: "bohren",
     kind: "tool",
     seconds: DRILL_SECONDS,
-    label: { de: "Bohren", en: "Drill" },
-    step: { de: "Du bohrst in eine Schicht und siehst, ob der Verdacht hält.", en: "You drill into a layer and see whether the suspect holds." },
-    nextName: { de: "die Bohrung", en: "the drilling" },
+    label: { de: "Testen", en: "Test" },
+    step: { de: "Du testest einen Verdächtigen in seiner Schicht und siehst, ob der Verdacht hält.", en: "You test a suspect in its layer and see whether it holds." },
+    nextName: { de: "die Tests", en: "the tests" },
   },
   {
     id: "verbinden",
     kind: "apply",
     seconds: ROOT_SECONDS,
-    label: { de: "Verbinden", en: "Join" },
+    label: { de: "Verknüpfen", en: "Link" },
     step: {
-      de: "Du schiebst die Kurierzeile über die Bestellungen, bis die Linie bricht.",
-      en: "You slide the courier row over the orders until the line breaks.",
+      de: "Du schiebst den neuen Kurier-Tarif über die Bestellungen, bis die Linie bricht.",
+      en: "You slide the new courier service over the orders until the line breaks.",
     },
-    nextName: { de: "das Verbinden", en: "the join" },
+    nextName: { de: "das Verknüpfen", en: "linking the sources" },
   },
   {
     id: "oesterreich",
     kind: "apply",
     seconds: 0,
     label: { de: "Österreich", en: "Austria" },
-    step: { de: "Du legst den Tag für Österreich fest, dann öffnet sich das Siegel.", en: "You set the day for Austria, then the seal opens." },
+    step: { de: "Du legst den Tag für Österreich fest, dann deckst du die Daten auf.", en: "You set the day for Austria, then you uncover its data." },
     nextName: { de: "Österreich", en: "Austria" },
   },
   {
@@ -80,8 +80,8 @@ export const BEATS: readonly Beat[] = [
     seconds: 0,
     label: { de: "Eigene Quellen", en: "Your sources" },
     step: {
-      de: "Du wählst zwei Quellen deiner Firma, die du zuerst verbinden würdest, und eine Änderung, die du ab jetzt einträgst. Nichts verlässt die Seite.",
-      en: "You pick two sources of your company you would connect first and one change you will log from now on. Nothing leaves the page.",
+      de: "Du wählst zwei Quellen deiner Firma, die du zuerst verknüpfen würdest, und eine Änderung, die du ab jetzt in die Änderungsliste einträgst. Nichts verlässt die Seite.",
+      en: "You pick two sources of your company you would link first and one change you will enter in the change log from now on. Nothing leaves the page.",
     },
     nextName: { de: "deine Quellen", en: "your sources" },
   },
@@ -91,8 +91,8 @@ export const BEATS: readonly Beat[] = [
     seconds: PEN_SECONDS,
     label: { de: "Morgen-Check", en: "Morning check" },
     step: {
-      de: "Du ziehst den Tag durch die Morgen, siehst, wann der Digest anschlägt, und gibst den Alarm an Claude.",
-      en: "You drag the day through the mornings, see when the digest raises an alarm, and hand the alarm to Claude.",
+      de: "Du ziehst den Tag über die Morgen, siehst, wann der Morgenbericht einen Alarm meldet, und gibst den Alarm an Claude.",
+      en: "You drag the day across the mornings, see when the morning report shows an alert, and hand the alert to Claude.",
     },
     nextName: { de: "der Morgen-Check", en: "the morning check" },
   },
@@ -100,9 +100,9 @@ export const BEATS: readonly Beat[] = [
     id: "digest",
     kind: "takehome",
     seconds: ENVELOPE_SECONDS,
-    label: { de: "Digest", en: "Digest" },
-    step: { de: "Du siehst den Digest vom 4.11. und nimmst das Kit und die cron-Zeile mit.", en: "You see the digest of 4 Nov and take the kit and the cron line." },
-    nextName: { de: "der Digest", en: "the digest" },
+    label: { de: "Morgenbericht", en: "Morning report" },
+    step: { de: "Du siehst den Morgenbericht vom 4.11. und nimmst das Kit und die cron-Zeile mit.", en: "You see the morning report of 4 Nov and take the kit and the cron line home." },
+    nextName: { de: "der Morgenbericht", en: "the morning report" },
   },
 ];
 

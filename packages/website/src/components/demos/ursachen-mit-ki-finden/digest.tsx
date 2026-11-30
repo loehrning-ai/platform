@@ -13,7 +13,7 @@ export interface TakeFiles {
 
 const pct = (value: number): string => `${Math.round(value)}`;
 
-/** The digest e-mail as a small section drawing: the movement table, what sits nearby, what is announced. */
+/** The morning report e-mail as a small section drawing: the movement table, what sits nearby, what is announced. */
 export function DigestCard({ model, copy, fmt, asOf }: Base & { readonly asOf: string }) {
   const d = copy.digest;
   const view = digestView(model, asOf);
@@ -27,7 +27,7 @@ export function DigestCard({ model, copy, fmt, asOf }: Base & { readonly asOf: s
       <p className="w07-am-health" data-w07-health="">
         {healthLine(morningView(model, model.series.days.indexOf(asOf)), copy.morning)}
       </p>
-      <p className="w07-mail-sum">{fmt.t(d.summary, { n: flagged.length, pct: model.morning.rules.flagDayPct, short: model.morning.rules.flagShort })}</p>
+      <p className="w07-mail-sum">{fmt.t(d.summary, { segments: fmt.t(flagged.length === 1 ? copy.morning.segments.one : copy.morning.segments.many, { n: flagged.length }), pct: model.morning.rules.flagDayPct, short: model.morning.rules.flagShort })}</p>
       <h4>{d.tableTitle}</h4>
       <table className="w07-moves">
         <caption>{d.tableHint}</caption>

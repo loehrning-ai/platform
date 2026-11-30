@@ -6,8 +6,8 @@
  * written by scripts/workshop07/record-runs.mjs) and their counts in measured.ts (its generated TAKES and REJECTED block);
  * the deck reads both, never writes them.
  *
- * While no take is accepted the replay label reads "Noch nicht aufgezeichnet" / "Not recorded yet" and the window shows the
- * prompt only: no answer is ever written by hand. build.mjs --release fails on a missing take.
+ * While no take is accepted the replay label is empty (the window carries no label line) and the window shows the prompt
+ * only: no answer is ever written by hand. build.mjs --release fails on a missing take.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -24,8 +24,8 @@ export const SINGLE = ["withheld", "connector"];
 export const TAKES_PER_STEP = 3;
 
 const LABEL = {
-  de: { none: "Noch nicht aufgezeichnet", rec: (date, model) => `Aufzeichnung ${date} · ${model} · Claude Code im Terminal, gleiche Dateien` },
-  en: { none: "Not recorded yet", rec: (date, model) => `Recorded ${date} · ${model} · Claude Code in the terminal, same files` },
+  de: { none: "", rec: (date, model) => `Aufzeichnung ${date} · ${model} · Claude Code im Terminal, gleiche Dateien` },
+  en: { none: "", rec: (date, model) => `Recorded ${date} · ${model} · Claude Code in the terminal, same files` },
 };
 
 const jsonFiles = (dir) => {

@@ -21,7 +21,7 @@ const SLICE_Z = { NL: 153 - 120, AT: 313, DE: 480 + 120 };
  * Where the display numbers sit (screen points their leaders start from): slide 3's 23 % (its right edge), slide 7's row
  * total (its right edge), slide 14's 27 to 12 (its top edge). The slides place the numbers with the same points.
  */
-export const SIVEC_BIG = [432, 486];
+export const SIVEC_BIG = [432, 526];
 /** Slide 3's slip: the point on its top edge its leader starts from (up beside the block, into the courier stratum). */
 export const SIVEC_SLIP = [690, 800];
 export const SOURCES_TOTAL = [600, 930];
@@ -37,9 +37,9 @@ export const SILOS = { x: 112, y: 288, w: 198, h: 148, gap: 16, fall: [0.3, 0.06
  * the depth's in a column right of the depth bracket. The leaders start from the same points.
  */
 export const TOOLS_GRID = [
-  { k: 1, tools: [1, 2], scr: [700, 300], step: [420, 0], ax: 0 },
-  { k: 2, tools: [3, 7], scr: [548, 520], step: [0, 72], ax: 1 },
-  { k: 3, tools: [4, 6, 5, 8], scr: [1510, 520], step: [0, 76], ax: 0 },
+  { k: 1, tools: [1, 2], scr: [700, 380], step: [420, 0], ax: 0 },
+  { k: 2, tools: [3, 7], scr: [548, 520], step: [0, 100], ax: 1 },
+  { k: 3, tools: [4, 6, 5, 8], scr: [1510, 520], step: [0, 100], ax: 0 },
 ];
 /** A tool label's anchor point, offset by o. */
 export const toolAt = (g, n, o = [0, 0]) => {
@@ -52,7 +52,7 @@ export const STEP4_DISP = [1096, 892];
 /** Slide 16's "bis 2 kg": on paper right of the cores, under the slip (its bottom), its leader down onto the back ridge. */
 export const STEP4_LIGHT = 300;
 /** Slide 11's 23 %: its bottom right corner on paper under the block (its leader starts just right of it). */
-export const STEP1_BIG = [1380, 1024];
+export const STEP1_BIG = [1380, 1000];
 /** Slide 14's paper row over the block: the 14 and the onset label stand on it (their bottoms). */
 export const STEP2_ROW = 338;
 /** The onset label stands one row higher, so the deploy label fits under it right of the onset line. */
@@ -76,16 +76,17 @@ function views(d) {
   const S = d.strata, fl = d.day("problem.first_low_day"), at0 = d.day("prediction.at_valid_from"), jd = d.day("join.boundary_date");
   const flag = d.day("digest.de_first_flag_asof");
   return {
-    // act 2: the host's laptop screen (the flat block slide 6 flies out of), the silos block under the row of panels, slide 7's
-    // block top right (the one database Claude reads), the plan's loop view (the whole block with room for the loop round it)
-    lap: { yaw: 0, pitch: 0, hs: 1, box: [350, 449, 550, 569], flat: true },
+    // act 2: the twelve kit files in the Claude window on slide 6's laptop (the flat block slide 7 flies out of), the silos
+    // block under the row of panels, slide 8's block top right (the one database Claude reads), the plan's loop view (the
+    // whole block with room for the loop round it)
+    lap: { yaw: 0, pitch: 0, hs: 1, box: [1004, 591, 1648, 751], flat: true },
     silos: { yaw: 10, pitch: 16, hs: 1, box: [600, 470, 1856, 1012] },
     shiftv: { yaw: 10, pitch: 16, hs: 1, box: [1008, 870, 1376, 1022] },
     planLoop: { yaw: 8, pitch: 24, hs: 1, box: [760, 380, 1600, 880] },
     band: { yaw: 0, pitch: 0, hs: 1, box: [880, 884, 1920, 1080], flat: true, clip: [880, 884, 1920, 1080] },
     // slide 24's band: the cover's ground, stopped above the page counter so it sits on paper
     yband: { yaw: 0, pitch: 0, hs: 1, box: [880, 868, 1920, 1012], flat: true, clip: [880, 868, 1920, 1012] },
-    above: { yaw: 8, pitch: 34, hs: 1.5, box: [736, 190, 1856, 1000] },
+    above: { yaw: 8, pitch: 34, hs: 1.5, box: [860, 200, 1856, 1000] },
     sag: { yaw: 8, pitch: 20, hs: 2.2, box: FULL, clip: [980, 0, 1920, 1080], crop: { at: [xd(fl + 10), HI * 1.1, 480], to: [1400, 540], f: 1.5 } },
     qfull: { yaw: 8, pitch: 18, hs: 1, box: [940, 330, 1856, 960] },
     high: { yaw: 6, pitch: 18, hs: 1, box: [980, 200, 1856, 1000], crop: { at: [xd(fl), -184, 480], to: [1400, 760], f: 1.4 } },
@@ -94,7 +95,7 @@ function views(d) {
     paperv: { yaw: 16, pitch: 14, hs: 1, box: [900, 230, 1856, 720], z: [-130, 610] },
     under: { yaw: 16, pitch: 6, hs: 1, box: FULL, z: [0, 530], crop: { at: [xd(fl) - 60, -120, 480], to: [1290, 600], f: 1.6 } },
     faceLive: { yaw: 4, pitch: 10, hs: 1, box: [904, 230, 1660, 960], clip: LIVE_CLIP, crop: { at: [X1, -184, 480], to: [1640, 640], f: 1.7 } },
-    slices: { yaw: 14, pitch: 30, hs: 1.7, box: [904, 300, 1856, 950], z: [-130, 610], clip: LIVE_CLIP },
+    slices: { yaw: 14, pitch: 30, hs: 1.7, box: [904, 400, 1856, 950], z: [-130, 610], clip: LIVE_CLIP },
     axisLive: { yaw: 6, pitch: 14, hs: 1, box: [904, 300, 1856, 900], z: [0, 540], x: [d.dayOf("2026-10-15") * DX, X1], clip: LIVE_CLIP, crop: { at: [xd(fl) - 60, 20, 520], to: [1330, 650], f: 1.3 } },
     roots: { yaw: 4, pitch: 8, hs: 1, box: PANEL, z: [0, 480], clip: LIVE_CLIP, crop: { at: [xd(fl), (S[2].top + S[4].bot) / 2, 480], to: [1330, 660], f: 2 } },
     drill: { yaw: 6, pitch: 12, hs: 1, box: PANEL, z: [0, 480], clip: LIVE_CLIP, crop: { at: [xd(jd) + 40, S[3].top, 480], to: [1400, 680], f: 1.2 } },
@@ -161,7 +162,7 @@ export const rootSlots = (roots) => [...roots].sort((a, b) => b.tip[1] - a.tip[1
  * down the block's left side onto the German plate), "Ist nicht: NL" and its tick in the row under it, right over the Dutch
  * plate. Screen baselines; the x of each row comes from the slices camera (plan step1.rows).
  */
-export const STEP1_ROWS = { DE: 214, NL: 262 };
+export const STEP1_ROWS = { DE: 286, NL: 364 };
 /** The ladder of slides 7 and 10: one evenly spaced screen row per stratum, so a 28 px label never sits on a thin stratum. */
 export const ladder = (y0, step) => Array.from({ length: 8 }, (_, k) => Math.round(y0 + k * step));
 
@@ -178,7 +179,7 @@ export function plans(d) {
   const whyDepths = [ys(2), ys(3), ys(4), ys(5), ys(6)];
   const ticket = d.dayOf(d.ticket.created);
   const roadX = [600, 790];
-  const rungs = ladder(340, 72);
+  const rungs = ladder(416, 60);
   const streams = d.strata.map((s, k) => ({ k, glyph: s.glyphs[0], delay: (7 - k) * 0.025 }));
   const roadKind = (id) => (id === "ads" ? "roadDot" : id === "shop" || id === "courier" ? "roadInk" : "road");
   const focus = (n) => ({ focus: n });
@@ -217,7 +218,7 @@ export function plans(d) {
         ...d.strata.map((s, k) => ({ key: "lead2", a: { scr: [874, ladder(560, 60)[k]] }, b: { c: "DE", x: 0, sk: k } })),
       ],
     },
-    // slide 6: out of the laptop's flat block; the block empties under the panels, fills stratum by stratum as they land
+    // slide 7: out of the file grid on slide 6's laptop, flat; the block empties under the panels, fills stratum by stratum as they land
     // (left to right, in the panels' order), then the two strata the seam runs between stand out
     silos: {
       entry: { cam: cam("lap"), fill: 1 },
@@ -292,10 +293,13 @@ export function plans(d) {
     step1: {
       entry: { cam: cam("faceLive"), solid: "0,1,2,3,4,5,6,7", solidOn: 1 },
       rows: { DE: [deRowX, STEP1_ROWS.DE], NL: [screen(cam("slices"), xd(1), 0, SLICE_Z.NL)[0], STEP1_ROWS.NL] },
+      // the four corner brackets round the sag (w07-world.js: from the cut day less 30 to the block's end plus 10, from 14 under
+      // the ground to 1.08 of the plate's height plus 20): top left, top right, bottom left, bottom right, each fact just outside
+      brackets: [[d.series.cut.DE * DX - 30, 1.08, 20, -10], [X1 + 10, 1.08, 20, -10], [d.series.cut.DE * DX - 30, 0, -14, 10], [X1 + 10, 0, -14, 10]].map(([x, hy, y, dy]) => ({ c: "DE", x, hy, y, dy })),
       steps: [{ cam: cam("slices") }, {}, { brackets: 1, expected: 1, lost: 1, lead3: 1 }, { slice: 1, deSolid: 1, pale: 1, lead4: 1 }, { lead: 1 }],
       wins: [null, null, { expected: [0.3, 0.8], lost: [0.5, 1], lead3: [0.5, 1] }, { deSolid: [0.4, 1], pale: [0.4, 1], lead4: [0.5, 1] }, { lead: [0.5, 1] }],
       leads: [
-        { key: "lead", via: "v", a: { scr: [1660, 318] }, b: { c: "DE", ridge: ticket, band: "t", y: 4 } },
+        { key: "lead", via: "v", a: { scr: [1742, 318] }, b: { c: "DE", ridge: ticket, band: "t", y: 4 } },
         { key: "lead3", via: "h", a: { scr: [STEP1_BIG[0] + 4, STEP1_BIG[1] - 48] }, b: { c: "DE", x: xd(78), hy: 0.9 } },
         { key: "lead4", via: "v", a: { scr: [deRowX + 14, STEP1_ROWS.DE] }, b: { c: "DE", ridge: 1, band: "t", y: 8 } },
       ],

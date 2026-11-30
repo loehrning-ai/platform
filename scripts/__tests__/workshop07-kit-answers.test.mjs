@@ -14,17 +14,17 @@ const text = (edition, file) => new TextDecoder().decode(builds[edition].entries
 const PROMPTS = {
   en: {
     "prompts/setup.md": "These files are invented exports of Sivec Outdoor, an online shop. Load the 12 CSV files into one SQLite database in memory with Python (if sqlite3 is missing, use the csv module). Print every table with its row count and its first and last date. Analyse nothing yet.\n",
-    "prompts/step1.md": "Orders to Germany fell. Austria stays sealed until step 5: do not query it. Write the problem in four facts: what, where, since when, how much. Find the first low day yourself (a day below 85 % of the mean of the same weekday in the four weeks before), then compare the days from it to 2026-11-22 with the four weeks before it, same weekdays, per day. Then make an is / is-not table, Germany against the Netherlands, by device, traffic source, product group and day. Name no cause.\n",
-    "prompts/step2.md": "Use only the table change_log. List every change from 2026-09-01 to 2026-11-22, oldest first: date, source, scope, text. Mark the first low day for Germany from step 1. Which changes for Germany or for all countries came in the 14 days before it, and which came first after it? If there are none, say none. Name no cause.\n",
-    "prompts/step3.md": "Here are five suspects: the checkout deploy of 2026-11-03, the Meta budget cut of 2026-11-05, the payment outage of 2026-11-06, season and prices, and the delivery promise (ticket T-0372). Put them on an Ishikawa diagram with the bones website, ads, payment, goods and demand, delivery. For each suspect write what the data must show if it is the cause, the table and column that would show it, and one number that would prove it wrong. Run no query.\n",
-    "prompts/withheld.md": "These files are invented exports of Sivec Outdoor, an online shop. Load them into SQLite with Python. Orders to Germany fell from 2026-11-02. Test these suspects with SQL, Germany against the Netherlands: the checkout deploy, the Meta budget cut, the payment outage, season and prices, the delivery promise. For each give the query, the number and a verdict. Then name the root cause and say how sure you are.\n",
+    "prompts/step1.md": "Orders to Germany fell. Austria stays covered until step 5: do not query it. Describe the problem: what dropped, where, since when and by how much. Find the first day of the drop yourself (a day below 85 % of the mean of the same weekday in the four weeks before), then compare the days from it to 2026-11-22 with the four weeks before it, same weekdays, per day. Then compare affected and not affected in one table, Germany against the Netherlands, by device, traffic source, product group and day. Name no cause.\n",
+    "prompts/step2.md": "Use only the table change_log. List every change from 2026-09-01 to 2026-11-22, oldest first: date, source, scope, text. Mark the first day of the drop for Germany from step 1. Which changes for Germany or for all countries came in the 14 days before it, and which came first after it? If there are none, say none. Name no cause.\n",
+    "prompts/step3.md": "Here are five suspects: the shop update of 2026-11-03, the Meta budget cut of 2026-11-05, the payment outage of 2026-11-06, season and prices, and the delivery promise (support ticket T-0372). Put them on an Ishikawa diagram with the bones shop update, ads, payment, goods and demand, delivery. For each suspect write what the data must show if it is the cause, the table and column that would show it, and one number that would rule it out. Run no query.\n",
+    "prompts/withheld.md": "These files are invented exports of Sivec Outdoor, an online shop. Load them into SQLite with Python. Orders to Germany fell from 2026-11-02. Test these suspects with SQL, Germany against the Netherlands: the shop update, the Meta budget cut, the payment outage, season and prices, the delivery promise. For each give the query, the number and a verdict. Then name the root cause and say how sure you are.\n",
   },
   de: {
     "prompts/setup.md": "Diese Dateien sind erfundene Exporte von Sivec Outdoor, einem Onlineshop. Lade die 12 CSV-Dateien mit Python in eine SQLite-Datenbank im Speicher (fehlt sqlite3, nimm das csv-Modul). Gib jede Tabelle mit Zeilenzahl, erstem und letztem Datum aus. Analysiere noch nichts.\n",
-    "prompts/step1.md": "Die Bestellungen aus Deutschland sind gefallen. Österreich bleibt bis Schritt 5 versiegelt: frag es nicht ab. Schreib das Problem in vier Angaben: was, wo, seit wann, wie viel. Finde den ersten tiefen Tag selbst (ein Tag unter 85 % des Mittels desselben Wochentags in den vier Wochen davor) und vergleiche die Tage ab dann bis 2026-11-22 mit den vier Wochen davor, gleiche Wochentage, je Tag. Dann eine Ist-/Ist-nicht-Tabelle, Deutschland gegen die Niederlande, nach Gerät, Quelle, Produktgruppe und Tag. Nenne keine Ursache.\n",
-    "prompts/step2.md": "Nimm nur die Tabelle change_log. Liste jede Änderung von 2026-09-01 bis 2026-11-22, älteste zuerst: Datum, Quelle, Geltung, Text. Markiere den ersten tiefen Tag für Deutschland aus Schritt 1. Welche Änderungen für Deutschland oder alle Länder kamen in den 14 Tagen davor, und welche kam als erste danach? Wenn es keine gibt, sag keine. Nenne keine Ursache.\n",
-    "prompts/step3.md": "Hier sind fünf Verdächtige: der Checkout-Deploy vom 2026-11-03, die Kürzung des Meta-Budgets vom 2026-11-05, der Zahlungsausfall vom 2026-11-06, Saison und Preise, und das Lieferversprechen (Ticket T-0372). Ordne sie in ein Ishikawa-Diagramm mit den Gräten Webseite, Werbung, Zahlung, Ware und Nachfrage, Lieferung. Schreib zu jedem Verdacht, was die Daten zeigen müssen, wenn er die Ursache ist, welche Tabelle und Spalte das zeigt, und eine Zahl, die ihn widerlegen würde. Führe keine Abfrage aus.\n",
-    "prompts/withheld.md": "Diese Dateien sind erfundene Exporte von Sivec Outdoor, einem Onlineshop. Lade sie mit Python in SQLite. Die Bestellungen aus Deutschland fielen ab 2026-11-02. Prüfe diese Verdächtigen mit SQL, Deutschland gegen die Niederlande: den Checkout-Deploy, die Kürzung des Meta-Budgets, den Zahlungsausfall, Saison und Preise, das Lieferversprechen. Gib zu jedem die Abfrage, die Zahl und ein Urteil. Dann nenne die Grundursache und sag, wie sicher du dir bist.\n",
+    "prompts/step1.md": "Die Bestellungen aus Deutschland sind gefallen. Österreich bleibt bis Schritt 5 verdeckt: frag es nicht ab. Beschreib das Problem: was fällt, wo, seit wann und wie stark. Finde den ersten Tag des Einbruchs selbst (ein Tag unter 85 % des Mittels desselben Wochentags in den vier Wochen davor) und vergleiche die Tage ab dann bis 2026-11-22 mit den vier Wochen davor, gleiche Wochentage, je Tag. Dann vergleiche in einer Tabelle betroffen und nicht betroffen, Deutschland gegen die Niederlande, nach Gerät, Quelle, Produktgruppe und Tag. Nenne keine Ursache.\n",
+    "prompts/step2.md": "Nimm nur die Tabelle change_log. Liste jede Änderung von 2026-09-01 bis 2026-11-22, älteste zuerst: Datum, Quelle, Geltung, Text. Markiere den ersten Tag des Einbruchs für Deutschland aus Schritt 1. Welche Änderungen für Deutschland oder alle Länder kamen in den 14 Tagen davor, und welche kam als erste danach? Wenn es keine gibt, sag keine. Nenne keine Ursache.\n",
+    "prompts/step3.md": "Hier sind fünf Verdächtige: das Shop-Update vom 2026-11-03, die Kürzung des Meta-Budgets vom 2026-11-05, der Zahlungsausfall vom 2026-11-06, Saison und Preise, und das Lieferversprechen (Kundenticket T-0372). Ordne sie in ein Ishikawa-Diagramm mit den Gräten Shop-Update, Werbung, Zahlung, Ware und Nachfrage, Lieferung. Schreib zu jedem Verdacht, was die Daten zeigen müssen, wenn er die Ursache ist, welche Tabelle und Spalte das zeigt, und eine Zahl, die ihn ausschließen würde. Führe keine Abfrage aus.\n",
+    "prompts/withheld.md": "Diese Dateien sind erfundene Exporte von Sivec Outdoor, einem Onlineshop. Lade sie mit Python in SQLite. Die Bestellungen aus Deutschland fielen ab 2026-11-02. Prüfe diese Verdächtigen mit SQL, Deutschland gegen die Niederlande: das Shop-Update, die Kürzung des Meta-Budgets, den Zahlungsausfall, Saison und Preise, das Lieferversprechen. Gib zu jedem die Abfrage, die Zahl und ein Urteil. Dann nenne die Grundursache und sag, wie sicher du dir bist.\n",
   },
 };
 
@@ -45,11 +45,11 @@ test("step 4, step 5 and the connector prompt are in each zip with their numbers
 test("the three rules are word for word what the kit page shows", () => {
   assert.equal(
     text("en", "project-instructions.md"),
-    "1. Use only the files in this chat. If the answer needs a file that is missing, say which one.\n2. Before any query, write what the data must show if the suspect is right, and one number that would prove it wrong.\n3. For every claim give the table, the query and the number, and a verdict: supported, refuted, small or undecided.\n",
+    "1. Use only the files in this chat. If the answer needs a file that is missing, say which one.\n2. Before any query, write what the data must show if the suspect is right, and one number that would rule it out.\n3. For every claim give the table, the query and the number, and a verdict: supported, refuted, small or undecided.\n",
   );
   assert.equal(
     text("de", "project-instructions.md"),
-    "1. Nutze nur die Dateien in diesem Chat. Braucht die Antwort eine Datei, die fehlt, sag, welche.\n2. Schreib vor jeder Abfrage auf, was die Daten zeigen müssen, wenn der Verdacht stimmt, und eine Zahl, die ihn widerlegen würde.\n3. Gib zu jeder Aussage Tabelle, Abfrage und Zahl an und ein Urteil: gestützt, widerlegt, klein oder offen.\n",
+    "1. Nutze nur die Dateien in diesem Chat. Braucht die Antwort eine Datei, die fehlt, sag, welche.\n2. Schreib vor jeder Abfrage auf, was die Daten zeigen müssen, wenn der Verdacht stimmt, und eine Zahl, die ihn ausschließen würde.\n3. Gib zu jeder Aussage Tabelle, Abfrage und Zahl an und ein Urteil: gestützt, widerlegt, klein oder offen.\n",
   );
 });
 
@@ -69,8 +69,22 @@ test("a line reference on paper points at the key it names", () => {
       const body = text(edition, file);
       const pairs = [...body.matchAll(/`([a-z0-9_.]+)`,(?: answers\/expected\.json,)? (?:line|Zeile) (\d+)/g)];
       for (const [, key, line] of pairs) assert.ok(rows[Number(line) - 1].startsWith(`  "${key}":`), `${edition} ${file}: ${key} is not on line ${line}`);
-      if (file === "paper/rca-sheet.md") assert.ok(pairs.length >= 7, `${edition} ${file}: the boxes name their lines`);
     }
+  }
+});
+
+test("the root cause sheet sends each field to the line of its key, and names no key", () => {
+  const rows = loadExpected().text.split("\n");
+  for (const [edition, dir] of [["en", "kit"], ["de", "kit-de"]]) {
+    const source = readFileSync(path.join(HERE, "../workshop07/kit-src", dir, "paper/rca-sheet.md"), "utf8");
+    const keys = placeholdersIn(source).filter((p) => p.kind === "line").map((p) => p.key);
+    const body = text(edition, "paper/rca-sheet.md");
+    const lines = [...body.matchAll(/(?:Zeile|line) (\d+)/g)].map((match) => Number(match[1]));
+    assert.ok(keys.length >= 8, `${edition}: one answer-key line per field`);
+    assert.deepEqual(lines.length, keys.length, `${edition}: every line number comes from {{line:key}}`);
+    keys.forEach((key, index) => assert.ok(rows[lines[index] - 1].startsWith(`  "${key}":`), `${edition}: ${key} is not on line ${lines[index]}`));
+    assert.ok(!/`[a-z0-9_]+\.[a-z0-9_.]+`/.test(body), `${edition}: no key name on paper`);
+    assert.equal(body.match(/^## /gm)?.length, 7, `${edition}: a block per step, the first guess and the decision day`);
   }
 });
 

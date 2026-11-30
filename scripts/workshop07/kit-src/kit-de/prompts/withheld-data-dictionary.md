@@ -124,7 +124,7 @@ Plattform: Kundenservice (erfunden). Eine Zeile: ein Kundenticket.
 
 ## change_log
 
-Plattform: Änderungsprotokoll (was das Team aufgeschrieben hat) (erfunden). Eine Zeile: eine Änderung, die jemand aufgeschrieben hat.
+Plattform: Änderungsliste (was das Team aufgeschrieben hat) (erfunden). Eine Zeile: eine Änderung, die jemand aufgeschrieben hat.
 
 | Spalte | Bedeutung |
 | --- | --- |

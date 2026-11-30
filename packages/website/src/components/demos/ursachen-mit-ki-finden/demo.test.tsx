@@ -149,12 +149,12 @@ describe("W07 demo scenes", () => {
     const chips = [...container.querySelectorAll("[data-w07-own] .glas-chip")] as HTMLElement[];
     fireEvent.click(chips.find((chip) => chip.textContent === "Bestellungen") as HTMLElement);
     fireEvent.click(chips.find((chip) => chip.textContent === "Kurier") as HTMLElement);
-    fireEvent.click(chips.find((chip) => chip.textContent === "Deploy") as HTMLElement);
-    expect(text()).toBe("Verbinde zuerst Bestellungen und Kurier. Trage ab jetzt jede Änderung an Deploy ein.");
+    fireEvent.click(chips.find((chip) => chip.textContent === "Shop-Update") as HTMLElement);
+    expect(text()).toBe("Verknüpfe zuerst Bestellungen und Kurier. Trag ab jetzt jede Änderung dieser Art in die Änderungsliste ein: Shop-Update.");
     expect(container.querySelector("[data-w07-count]")?.textContent).toBe("2 von 2 Quellen, 1 von 1 Änderung");
   });
 
-  it("de: the last scene shows the digest of 4 Nov, the take-home and the not-recorded panel until a take exists", () => {
+  it("de: the last scene shows the morning report of 4 Nov, the take-home and the not-recorded panel until a take exists", () => {
     const { container } = mount("de");
     act(() => clock.start());
     go("digest");
@@ -170,26 +170,26 @@ describe("W07 demo scenes", () => {
     expect(recorded.container.querySelector("[data-w07-norecorded]")).toBeNull();
   });
 
-  it("de: the morning check scrubs to the first alarm, names the missing courier export first and hands the kit's prompt to Claude", () => {
+  it("de: the morning check scrubs to the first alert, names the missing courier data first and hands the kit's prompt to Claude", () => {
     const model = modelFor("de");
     const { container } = mount("de");
     act(() => clock.start());
     go("morgen-check");
     const slider = container.querySelector(".w07-am-slider [role='slider']") as HTMLElement;
-    expect(slider.getAttribute("aria-valuetext")).toBe(`Morgen des 20.10.2026: Sivec Digest ${model.morning.calmDay}: alles ruhig`);
+    expect(slider.getAttribute("aria-valuetext")).toBe(`Morgen des 20.10.2026: Sivec Morgenbericht ${model.morning.calmDay}: alles ruhig`);
     const card = () => container.querySelector("[data-w07-morning-card]") as HTMLElement;
     expect(card().getAttribute("data-exit")).toBe("calm");
     expect(container.querySelector("[data-w07-handoff-open]")?.hasAttribute("disabled")).toBe(true);
     const target = model.series.days.indexOf(model.facts.flagDe);
     while (Number(slider.getAttribute("aria-valuenow")) < target) fireEvent.keyDown(slider, { key: "ArrowRight" });
-    expect(card().querySelector("[data-w07-subject]")?.textContent).toBe(`Sivec Digest ${model.facts.flagDe}: 1 Segment(e) auffällig`);
+    expect(card().querySelector("[data-w07-subject]")?.textContent).toBe(`Sivec Morgenbericht ${model.facts.flagDe}: 1 Alarm`);
     expect(card().querySelectorAll("tr[data-flagged]")).toHaveLength(1);
     expect(container.querySelector("[data-w07-stake]")).not.toBeNull();
     expect(clock.beatDone).toBe(true);
     fireEvent.click(container.querySelector(".w07-am-toggle [role='switch']") as HTMLElement);
     expect(card().getAttribute("data-exit")).toBe("data");
-    expect(card().querySelector("[data-w07-health]")?.textContent).toBe("Datenlage: 10 von 12 Quellen frisch; 2 fehlen.");
-    expect(card().querySelector("[data-w07-bad]")?.textContent).toContain("Kurier: Dienste");
+    expect(card().querySelector("[data-w07-health]")?.textContent).toBe("Datenstand: 10 von 12 Tabellen aktuell; 2 fehlen.");
+    expect(card().querySelector("[data-w07-bad]")?.textContent).toContain("Kurier: Tarife");
     expect(card().querySelectorAll("tr[data-unsure]")).toHaveLength(1);
     expect(container.querySelector('[data-stratum="courier"][data-missing]')).not.toBeNull();
     fireEvent.click(container.querySelector("[data-w07-handoff-open]") as HTMLElement);

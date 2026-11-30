@@ -111,18 +111,18 @@ Plattform: Lager (erfunden). Eine Zeile: ein Produkt an einem Tag.
 
 ## courier_services
 
-Plattform: Kurierportal (erfunden). Eine Zeile: ein Dienst für ein Land und eine Gewichtsklasse, gültig ab einem Datum.
+Plattform: Kurierportal (erfunden). Eine Zeile: ein Kurier-Tarif für ein Land und eine Gewichtsklasse, gültig ab einem Datum.
 
 | Spalte | Bedeutung |
 | --- | --- |
 | service_id | CS-01 und weiter |
 | country | DE, AT oder NL |
 | weight_band | up_to_2kg oder over_2kg (Grenze bei {{rules.weight_split_g}} g) |
-| service_name | erfundener Dienstname |
+| service_name | erfundener Name des Tarifs |
 | days_min | versprochene Tage, schnellster Fall |
 | days_max | versprochene Tage, langsamster Fall |
 | cost_eur | Kosten je Paket für den Shop |
-| valid_from | erster Tag, an dem der Dienst gilt |
+| valid_from | erster Tag, an dem der Tarif gilt |
 | valid_to | letzter Tag, an dem er galt; leer, solange er gilt |
 
 ## shipments
@@ -132,7 +132,7 @@ Plattform: Kurierportal (Pakete) (erfunden). Eine Zeile: eine versandte Bestellu
 | Spalte | Bedeutung |
 | --- | --- |
 | order_id | die Bestellung |
-| service_id | der genutzte Dienst |
+| service_id | der genutzte Tarif |
 | shipped_on | Tag, an dem das Paket losging |
 | delivered_on | Tag der Ankunft; leer, solange es unterwegs ist |
 
@@ -153,7 +153,7 @@ Plattform: Kundenservice (erfunden). Eine Zeile: ein Kundenticket.
 
 ## change_log
 
-Plattform: Änderungsprotokoll (was das Team aufgeschrieben hat) (erfunden). Eine Zeile: eine Änderung, die jemand aufgeschrieben hat.
+Plattform: Änderungsliste (was das Team aufgeschrieben hat) (erfunden). Eine Zeile: eine Änderung, die jemand aufgeschrieben hat.
 
 | Spalte | Bedeutung |
 | --- | --- |

@@ -1,24 +1,27 @@
 /**
- * The morning check against the kit it ships with: for the five finished sample digests of each edition (calm,
- * German flag, two flags, a missing courier export, a stopped Meta export) the browser's count gives the same
- * subject line, data health line, flags, nearby dates and announced rows as tools/daily_digest.py wrote into the
- * zip, and the same counts and exit codes as answers/expected.json.
+ * The morning check against the kit it ships with: for the five finished sample morning reports of each edition
+ * (calm, one German alert, two alerts, missing courier data, a stopped Meta export) the browser's count gives the
+ * same subject line, data status line, alerts, nearby dates and announced rows as tools/daily_digest.py wrote into
+ * the zip, and the same counts and signals to the scheduler (exit codes) as answers/expected.json. The words are
+ * KIT_WORDS, the script's own; the demo copy shows the same words when it uses them.
  */
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { COPY } from "@/lib/demo-cases/ursachen-mit-ki-finden/copy";
 import { KIT_ZIPS, modelFor, plainPart, rawKit, readKitZip } from "@/lib/demo-cases/ursachen-mit-ki-finden/kit";
 import type { Model } from "@/lib/demo-cases/ursachen-mit-ki-finden/model";
 import { readZipText } from "@/lib/zip/read";
-import { courierTables, healthLine, morningRange, morningView, notesBefore, subjectLine, type MorningView } from "./morning";
+import { courierTables, healthLine, KIT_WORDS, morningRange, morningView, notesBefore, subjectLine, type MorningView } from "./morning";
 
-describe.each(["de", "en"] as const)("the %s morning check against the kit's sample digests", (locale) => {
+/** The orders table's label in the data status section of the samples (TEXTS[lang]["table"]["orders"] in the script). */
+const ORDERS_LABEL = { de: "Shop: Bestellungen", en: "Shop: orders" } as const;
+
+describe.each(["de", "en"] as const)("the %s morning check against the kit's sample morning reports", (locale) => {
   const zip = readKitZip(locale);
   const raw = rawKit(locale, zip);
   const model = modelFor(locale);
-  const words = COPY[locale].morning;
+  const words = KIT_WORDS[locale];
   const expected = raw.expected;
   const at = (iso: string) => model.series.days.indexOf(iso);
   const sample = (name: string) => {
@@ -37,7 +40,7 @@ describe.each(["de", "en"] as const)("the %s morning check against the kit's sam
   const label = (view: MorningView) => view.flagged.map((segment) => `${segment.country} ${segment.band === "heavy" ? "over_2kg" : "up_to_2kg"}`);
   const isoDates = (block: string, indent: string) => [...block.matchAll(new RegExp(`^${indent}(\\d{4}-\\d{2}-\\d{2})`, "gm"))].map((match) => match[1]);
 
-  it("writes the subject, the data health line and the flags of every finished sample", () => {
+  it("writes the subject, the data status line and the alerts of every finished sample", () => {
     for (const day of expected["digest.sample_dates"] as string[]) {
       const view = morningView(model, at(day));
       const { subject, text } = sample(day);
@@ -70,12 +73,12 @@ describe.each(["de", "en"] as const)("the %s morning check against the kit's sam
   it("counts yesterday and the usual of the orders table as the main sample does", () => {
     const view = morningView(model, at("2026-11-04"));
     const orders = view.health.find((item) => item.table === "orders");
-    const line = sample("2026-11-04").section(locale === "de" ? "Datenlage" : "Data health").split("\n").find((entry) => entry.includes(words.tables.orders)) ?? "";
+    const line = sample("2026-11-04").section(locale === "de" ? "Datenstand" : "Data status").split("\n").find((entry) => entry.includes(ORDERS_LABEL[locale])) ?? "";
     const numbers = [...line.matchAll(/(\d+(?:[.,]\d)?)(?=[ ,]|$)/g)].map((match) => Number((match[1] as string).replace(",", "."))).filter((value) => value < 2000);
     expect(numbers.slice(-2)).toEqual([orders?.yesterday, orders?.usual]);
   });
 
-  it("marks the flag uncertain and names the missing courier tables first when the courier export is missing", () => {
+  it("marks the alert uncertain and names the missing courier tables first when the courier data is missing", () => {
     expect(courierTables(model)).toEqual(expected["health.missing.tables"]);
     const view = morningView(model, at(expected["health.main.asof"] as string), courierTables(model));
     const { subject, text } = sample(expected["health.missing.sample"] as string);
@@ -101,7 +104,7 @@ describe.each(["de", "en"] as const)("the %s morning check against the kit's sam
     expect(model.series.days[view.health.find((item) => item.table === late)?.last ?? -1]).toBe(expected["health.stale.last_day"]);
   });
 
-  it("raises the first German flag and the first Austrian flag on the answer key's mornings", () => {
+  it("raises the first German alert and the first Austrian alert on the answer key's mornings", () => {
     const { from, to } = morningRange(model);
     const views = Array.from({ length: to - from + 1 }, (_, step) => morningView(model, from + step));
     expect(views.find((view) => view.flagged.some((s) => s.country === "DE"))?.asOf).toBe(model.facts.flagDe);

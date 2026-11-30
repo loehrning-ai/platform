@@ -1,51 +1,53 @@
 {
   "de": {
     "htmlTitle": "Ursachen mit KI finden · Workshop 07 · loehrning.ai",
-    "description": "Deck des Workshops: ein erfundener Onlineshop, eine Frage, fünf Schritte mit Claude, ein Brief jeden Morgen.",
+    "description": "Das Deck zum Workshop: Wir finden mit Claude heraus, warum ein erfundener Onlineshop Bestellungen verlor, und bauen einen Morgen-Check.",
     "skip": "Zum Deck springen",
     "back": "Workshop",
     "backLabel": "Zurück zur Workshop-Seite",
     "mainLabel": "Folien des Workshops",
     "rotateLabel": "Zur Workshop-Seite",
     "appendix": "Anhang",
-    "question": "Was hat die deutschen Bestellungen sinken lassen, und woran hättest du es nach zwei Tagen gemerkt?",
+    "question": "Was hat die deutschen Bestellungen sinken lassen, und woran hättest du es nach {flagDaysWord} Tagen gemerkt?",
     "agenda": [
-      "Titel und ein echter Fall",
+      "Überblick und ein echter Fall",
       "Sivec und die Frage",
-      "Live mit Claude",
-      "Acht Systeme, acht Dashboards",
+      "Live mit Claude, du auf Papier",
+      "Jedes System für sich",
       "Früher und heute",
-      "Jede Quelle in eine Datenbank",
-      "Der tägliche Kreislauf",
-      "Acht Werkzeuge",
-      "Auf Papier",
+      "Alle Quellen in eine Datenbank",
+      "Der Morgen-Check und die fünf Schritte",
+      "Die Methoden",
+      "Zuerst auf Papier",
       "Die Datenbank laden",
-      "Schritt 1: Rahmen",
-      "Schritt 2: Zeitachse",
-      "Schritt 3: Verdächtige",
-      "Schritt 4: Test",
-      "Schritt 5: Vorhersage",
-      "Die Notizen lesen",
+      "Schritt 1: Problem beschreiben",
+      "Schritt 2: Änderungen prüfen",
+      "Schritt 3: Verdächtige sammeln",
+      "Schritt 4: Verdächtige testen",
+      "Schritt 5: Vorhersage für Österreich",
+      "Die Besprechungstranskripte",
       "Grenzen",
-      "Der Digest",
-      "Datenlage zuerst",
-      "Drei Wege zu Claude",
-      "Ein Morgen, Ende zu Ende",
-      "Dein Schichtenplan"
+      "Was der Morgen-Check gemeldet hätte",
+      "Datenstand zuerst",
+      "Drei Wege zu deinen Daten",
+      "Ein Morgen mit Alarm",
+      "Dein Quellenplan"
     ],
     "acts": [
       "Der Fall",
       "Die Daten",
       "Die Suche",
-      "Das System"
+      "Der Morgen-Check"
     ],
     "ui": {
       "brand": "Claude",
       "crumbs": "Sivec Outdoor (erfunden) · Ursachen",
       "reply": "Antworte Claude",
       "support": "Support",
-      "check": "prüfe",
-      "line": "Zeile"
+      "check": "Lösung:",
+      "line": "Zeile",
+      "ticket": "Kundenticket",
+      "ticketLong": "Kundenticket vom {date}"
     },
     "strata": {
       "ads": "Werbung",
@@ -62,58 +64,126 @@
         "caps": "Workshop {num} · {date}",
         "title": "Ursachen mit KI finden"
       },
+      "intro": {
+        "caps": "Was heute passiert · {minutes} Minuten",
+        "h": "Eine Ursachenanalyse findet heraus, warum etwas schiefgelaufen ist, und belegt es mit Daten.",
+        "partCaps": [
+          "Teil 1 · {act1Min} Min.",
+          "Teil 2 · {act2Min} Min.",
+          "Teil 3 · {act3Min} Min.",
+          "Teil 4 · {act4Min} Min."
+        ],
+        "partLines": [
+          "Ein echter Ausfall bei Cloudflare, dann unser erfundener Onlineshop und seine Frage.",
+          "Warum alle Datenquellen des Shops in eine Datenbank gehören.",
+          "Fünf Schritte live mit Claude, du schreibst vorher auf Papier.",
+          "Ein Skript, das einen Einbruch der Bestellungen früh meldet, und dein eigener Quellenplan."
+        ],
+        "takeLead": "Das nimmst du mit:",
+        "take": [
+          {
+            "name": "Kit",
+            "line": "ein Ordner mit erfundenen Daten, Prompts und Lösungen",
+            "file": "sivec-rca-kit-de.zip"
+          },
+          {
+            "name": "Ursachenbogen",
+            "line": "ein A4-Blatt, auf das du schreibst, bevor Claude antwortet",
+            "file": "paper/rca-sheet.md"
+          },
+          {
+            "name": "Morgen-Check",
+            "line": "ein Python-Skript, das jeden Morgen deine Daten prüft",
+            "file": "tools/daily_digest.py"
+          }
+        ]
+      },
       "cloudflare": {
-        "h1": "Erst sah es nach einem Angriff aus.",
-        "h2": "Es war eine Datei.",
+        "kicker": "Teil 1 · Der Fall",
+        "h": "Bei Cloudflare löste eine Rechteänderung in einer Datenbank {cfGap} Minuten später große Ausfälle aus.",
+        "intro": "Oben stehen die Fehler, unten die Änderungen.",
         "day": "{cfDate}",
         "errors": "Fehler",
         "status": "Status-Seite",
-        "pin": "{cfChange} Rechte geändert",
-        "limit": "Limit",
-        "used": "genutzt ca. {cfUsed}",
-        "source": "Cloudflare, Blog vom {cfDate}, gelesen {cfRead}; Fehlerlinie schematisch",
-        "gap": "{n} Min.",
-        "lane": "Änderung"
+        "lane": "Änderungen",
+        "pin": "Rechte geändert um {cfChange}",
+        "limit": "Datei-Limit, in Einträgen",
+        "used": "normal etwa {cfUsed} Einträge",
+        "quote": "„mehr als {cfLimit} Einträge“, schreibt Cloudflare",
+        "gap": "{n} Minuten zwischen Änderung und Fehlern",
+        "source": "Quelle: Cloudflare-Blog vom {cfDate}, gelesen am {cfRead}, das Zitat am {cfReadLimit}. Die Fehlerlinie ist vereinfacht.",
+        "fig": "Die Uhrzeit läuft nach rechts. Durch die Änderung wuchs eine Datei über ihr Limit von {cfLimit} Einträgen.",
+        "statusCap": "fiel zufällig auch aus"
       },
       "sivec": {
-        "h": "Sivec Outdoor, erfunden: {people} Leute, Lager in {city}.",
+        "h": "Sivec, ein erfundener Onlineshop für Wander- und Outdoor-Ausrüstung, liefert in drei Länder.",
+        "legend": "Oben siehst du die Bestellungen je Land und Tag, die Zeit läuft nach rechts.",
+        "plates": {
+          "DE": "Deutschland",
+          "AT": "Österreich",
+          "NL": "Niederlande"
+        },
         "bigLabel": "weniger Bestellungen aus Deutschland",
-        "nl": "NL gleich",
-        "seal": "AT versiegelt"
+        "onset": "Beginn des Einbruchs",
+        "nl": "Niederlande: unverändert",
+        "seal": "Österreich: verdeckt bis Schritt 5",
+        "warehouse": "Lager in {city}"
       },
       "question": {
-        "who": "Inhaberin, Sivec Outdoor",
-        "box0": "Dein erster Verdacht, eine Zeile."
+        "who": "Das fragt die Inhaberin von Sivec",
+        "box0": "Welche Quelle hast du im Verdacht? Schreib sie auf.",
+        "legend": "Links die {sources} Datenquellen des Shops, im Block eine Schicht je Quelle."
       },
       "host": {
-        "h": "Tim fragt Claude live, du schreibst auf Papier.",
+        "h": "Du schreibst zuerst auf deinen Ursachenbogen, dann frage ich Claude live.",
+        "intro": "In Claude kommen nur die erfundenen Dateien aus dem Kit.",
+        "sheet": "1 Dein Ursachenbogen",
+        "laptop": "2 Mein Laptop mit Claude",
+        "sheetSub": "Schreib jede Antwort auf, bevor Claude antwortet.",
+        "sheetFields": [
+          "Dein erster Verdacht",
+          "Schritt 1: Erster Tag des Einbruchs",
+          "Schritt 2: Erste Änderung danach",
+          "Schritt 3: Dein Verdächtiger",
+          "Schritt 4: Welcher Verdacht hält?",
+          "Schritt 5: Österreich fällt ab",
+          "Tag der Entscheidung"
+        ],
+        "sheetFoot": "Danach prüfst du die Zeile in der Lösung.",
+        "pen": "Zahlung?",
         "folder": "sivec-rca-kit-de",
-        "fact": "Codeausführung gibt es auf jedem Tarif.",
-        "factSrc": "Stand {stand}, support.claude.com",
-        "personal": "Personaldaten"
+        "personal": "keine personenbezogenen Daten",
+        "fact": "Claude führt selbst Code auf den Dateien aus, in jedem Claude-Plan, auch im kostenlosen.",
+        "factSrc": "Stand {stand}, support.claude.com"
       },
       "silos": {
-        "h": "Acht Systeme, acht Dashboards. Die Ursache liegt dazwischen.",
-        "courierRow": "DE über {kg} kg · gültig ab {deFrom}",
+        "kicker": "Teil 2 · Die Daten",
+        "h": "Kein einzelnes System zeigt, warum die Bestellungen fallen.",
+        "legend": "Jede Tafel ist der Bildschirm eines Systems. Ein Haken heißt: Dort sieht alles normal aus.",
+        "courierRow": "DE über {kg} kg: neuer Tarif ab {deFrom}",
+        "seam": "Hängt das zusammen?",
         "disp": [
           "Systeme",
           "Datenbank"
-        ]
+        ],
+        "fig": "Der Pfeil zeigt den Einbruch der Bestellungen. Grau: Dieses System sieht den Einbruch nicht."
       },
       "shift": {
-        "h": "Früher ein Modell je Kennzahl. Heute liest Claude jede Quelle.",
-        "ask": "Wie viele Bestellungen aus Deutschland über {kg} kg erwarten wir heute?",
-        "series": "DE über {kg} kg · Bestellungen je Tag",
-        "before": "vorher {heavyBase} je Tag",
-        "after": "danach {heavyAfter} je Tag",
+        "h": "Früher meldete ein Modell, dass eine Zahl fällt. Den Grund suchte jemand von Hand.",
+        "intro": "Heute liest Claude alle Quellen zusammen und belegt ihn.",
+        "ask": "Wie viele Bestellungen aus Deutschland über {kg} kg erwartest du heute?",
+        "series": "Bestellungen aus Deutschland über {kg} kg je Tag",
+        "band": "gestrichelt: erwarteter Wert · grau: gilt noch als normal",
+        "before": "vorher {heavyBase} Bestellungen je Tag",
+        "after": "danach {heavyAfter} Bestellungen je Tag",
         "then": "Früher",
         "now": "Heute",
         "stack": [
-          "Extrakt-Jobs",
-          "Warehouse-Tabelle",
-          "Feature-Tabelle",
-          "Modell je Kennzahl",
-          "Schwelle",
+          "Daten abholen",
+          "Tabellen sammeln",
+          "Daten aufbereiten",
+          "Prognose-Modell je Zahl",
+          "Grenzwert",
           "Dashboard",
           "Alarm"
         ],
@@ -123,195 +193,275 @@
           "warum",
           "Beweis"
         ],
-        "why": "warum?",
-        "ticket": "Ticket",
-        "minutes": "Protokoll",
+        "why": "Warum? Von Hand gesucht in:",
+        "ticket": "Kundentickets",
+        "minutes": "Besprechungen",
+        "reads": "Datenbank|sivec.db · Kundentickets|tickets.csv · Transkripte|notes/",
         "lines": [
-          "Zeilen tools/daily_digest.py",
-          "nur Standardbibliothek"
+          "Zeilen Python: der Morgen-Check im Kit",
+          "ohne Zusatzpakete · tools/daily_digest.py"
         ]
       },
       "sources": {
-        "h": "{tablesWord} Tabellen, eine Datenbank, ein Weg je Quelle.",
+        "h": "In einer Datenbank verknüpfen wir alle Quellen über Datum, Land und Paketgewicht.",
         "sourcesWord": "Quellen",
         "tablesWord": "Tabellen",
+        "rowsCap": "Zeilen",
+        "totalCap": "Zeilen insgesamt",
         "costs": {
-          "ads": "API",
-          "web": "Export",
-          "shop": "CSV",
-          "courier": "CSV",
-          "stock": "CSV",
-          "pay": "CSV",
-          "support": "CSV",
-          "log": "CSV"
+          "ads": "Schnittstelle (API)",
+          "web": "täglicher Export",
+          "shop": "CSV-Datei",
+          "courier": "CSV-Datei",
+          "stock": "CSV-Datei",
+          "pay": "CSV-Datei",
+          "support": "CSV-Datei",
+          "log": "CSV-Datei"
         },
-        "costSrc": "Stand {stand}, Herstellerseiten, Liste im Kit",
-        "depthNote": "Dicke: log10 der Zeilen"
+        "api": "Werbedaten zum Üben: tools/fetch_ads.py",
+        "costSrc": "Wege laut Herstellerseiten, Stand {stand}. Die Liste mit Kosten liegt im Kit.",
+        "depthNote": "Je dicker die Schicht, desto mehr Zeilen",
+        "fig": "Dunkel: Bestellungen und Kurier, die wir verknüpfen."
       },
       "plan": {
-        "h": "Jeden Morgen laden, prüfen, melden. Bei Alarm: fünf Schritte.",
+        "h": "Der Morgen-Check ist ein Skript, das täglich die Daten prüft. Ein Alarm startet die Suche in fünf Schritten.",
         "stations": [
           "Laden",
           "Prüfen",
           "Melden",
           "Suchen",
-          "Lernen"
+          "Festhalten"
         ],
-        "tag": "Akt 3: einmal von Hand. Akt 4: jeden Morgen."
+        "tag": "In Teil 3 gehen wir das einmal von Hand durch, in Teil 4 läuft es jeden Morgen.",
+        "searchFig": "die fünf Schritte aus Teil 3"
       },
       "tools": {
-        "h": "Acht Werkzeuge, drei Fragen.",
+        "h": "Diese Methoden klären, was passiert ist, wann und warum.",
         "rows": [
-          "Vier Angaben",
-          "Ist, ist nicht",
+          "Problem beschreiben",
+          "Vergleichen",
           "Änderungen",
           "Ishikawa",
           "Pareto",
           "Fünf Warum",
-          "Korrelation ist keine Ursache",
+          "Nur Zufall?",
           "Vorhersage zuerst"
+        ],
+        "hints": [
+          "was, wo, seit wann, wie stark",
+          "betroffen und nicht betroffen nebeneinander",
+          "was wurde kurz davor geändert?",
+          "alle Verdächtigen als Fischgräte, nach Bereichen",
+          "wo liegt der größte Teil des Verlusts?",
+          "fünfmal nachfragen bis zum Grund",
+          "zwei Linien, die zusammen steigen, beweisen nichts",
+          "erst aufschreiben, dann nachsehen"
+        ],
+        "zones": [
+          "Was und wo?",
+          "Wann?",
+          "Warum?"
         ]
       },
       "paper": {
-        "h": "Erst Papier, dann die Antwort.",
-        "pen0": "Zahlung? Deploy {deploy}?"
+        "h": "Du schreibst deine Antwort zuerst auf Papier, damit Claude dich nicht beeinflusst.",
+        "intro": "Danach antwortet Claude, und du vergleichst deine Zahl mit der Lösung.",
+        "pen0": "Zahlung? Shop-Update?",
+        "kit": "Schritt 1",
+        "keyFile": "answers/expected.json",
+        "keyFig": "Die Lösungen stehen im Kit unter answers/, die Folien nennen die Zeile."
       },
       "setup": {
-        "h": "{tablesWord} Tabellen in eine Datenbank.",
-        "kit": "Tabelle orders"
+        "kicker": "Teil 3 · Die Suche",
+        "h": "Zuerst lädt Claude alle {tables} Tabellen in eine Datenbank.",
+        "intro": "Rechts ist jede Schicht eine Quelle, daneben steht ihre Zeilenzahl.",
+        "kit": "Zum Abgleich, nicht für den Bogen",
+        "totalCap": "Zeilen insgesamt",
+        "seal": "Österreich: verdeckt bis Schritt 5"
       },
       "step1": {
-        "h": "Schritt 1: was, wo, wann, wie viel.",
-        "drop": "weniger ab {firstLow}",
+        "h": "Schritt 1: Wir beschreiben genau, was fällt, wo, seit wann und wie stark.",
+        "facts": [
+          "was",
+          "wo",
+          "seit wann",
+          "wie stark"
+        ],
+        "is": "betroffen: Deutschland",
+        "isnot": "nicht betroffen: Niederlande",
         "deTicks": [
           "alle Geräte",
-          "alle Quellen",
-          "Stiefel, Zelte",
-          "Trekking-Rucksäcke"
+          "alle Kanäle",
+          "Stiefel, Zelte, Trekking-Rucksäcke"
         ],
         "nlTicks": [
-          "gleich"
+          "unverändert"
         ],
-        "is": "Ist: DE",
-        "isnot": "Ist nicht: NL"
+        "kit": "Schritt 1",
+        "final": "was: Bestellungen · wo: Deutschland · seit: {firstLow} · wie stark: {drop} %"
       },
       "step2": {
-        "h": "Schritt 2: {window} Tage vor dem Einbruch keine Änderung.",
-        "onset": "erster tiefer Tag {firstLow}",
-        "deploy": "Deploy {deploy}",
-        "count": "{logEntries} Einträge"
+        "h": "Schritt 2: In den {window} Tagen vor dem Einbruch steht nichts für Deutschland in der Änderungsliste.",
+        "onset": "Einbruch ab {firstLow}",
+        "deploy": "Shop-Update {deploy}",
+        "count": "{logEntries} Einträge in der Änderungsliste, eine Nadel je Eintrag",
+        "windowCap": "Tage ohne Eintrag für Deutschland",
+        "kit": "Schritt 2"
       },
       "step3": {
-        "h": "Schritt 3: fünf Verdächtige, je eine Gegenprobe.",
+        "h": "Schritt 3: Für jeden Verdächtigen schreiben wir auf, welche Zahl ihn ausschließen würde.",
+        "legend": "Ishikawa-Diagramm: Jede Linie ist ein Verdächtiger mit seinem Datum. Sie endet in der Quelle, die ihn prüft.",
         "roots": {
           "delivery": "Lieferung",
           "goods_demand": "Ware und Nachfrage",
           "payment": "Zahlung",
-          "deploy": "Webseite",
+          "deploy": "Shop-Update",
           "meta": "Werbung"
         },
-        "kit": "dein Verdächtiger"
+        "kitLabel": "Schritt 3",
+        "kit": "Dein Verdächtiger und die Zahl, die ihn ausschließen würde"
       },
       "step4": {
-        "h": "Schritt 4: eine Probe trifft.",
-        "share": "der Verluste",
+        "h": "Schritt 4: Wir führen die Tests durch.",
+        "legend": "Jeder Bohrkern ist ein Test aus Schritt 3.",
+        "share": "der verlorenen Bestellungen",
         "seg": {
           "deHeavy": "DE über {kg} kg",
           "deLight": "DE bis {kg} kg",
           "nlHeavy": "NL über {kg} kg"
         },
-        "card": "Kurier DE über {kg} kg ab {deFrom}:",
-        "light": "bis {kg} kg",
+        "card": "Lieferzeit DE über {kg} kg",
+        "light": "bis {kg} kg: kaum weniger",
         "cores": {
-          "deploy": "Webseite",
+          "deploy": "Shop-Update",
           "meta": "Werbung",
           "delivery": "Lieferung",
           "goods_demand": "Ware",
           "payment": "Zahlung"
         },
-        "heavyCap": "DE über {kg} kg je Tag"
+        "heavyCap": "Bestellungen DE über {kg} kg je Tag",
+        "kit3": "Schritt 4: Welcher Verdacht hält?",
+        "kit4": "Schritt 4: Wo liegt der größte Verlust?",
+        "key": [
+          "bestätigt",
+          "ausgeschlossen",
+          "offen"
+        ],
+        "cardWas": "vorher {deDaysBefore}, ab {deFrom}"
       },
       "step5": {
-        "h": "Schritt 5: Österreich muss am {atFrom} kippen.",
-        "at": "AT: {atBase} auf {atAfter}",
-        "nl": "NL bleibt",
+        "h": "Schritt 5: Wir sagen vorher, ab wann Österreich fallen müsste.",
+        "legend": "Den Pfeil zeichnen wir, bevor wir Österreich aufdecken.",
+        "cardsCap": "Lieferzeit laut Kurier-Tarif, Pakete über {kg} kg",
+        "at": "über {kg} kg: {atBase} auf {atAfter} Bestellungen je Tag",
+        "nl": "unverändert",
         "atCard": "AT ab {atFrom}: {atDays}",
         "nlCard": "NL: {nlDays}",
-        "moneySaved": "gespart je Tag",
-        "moneyLost": "Umsatz verloren je Tag"
+        "moneySaved": "beim Kurier gespart, je Tag",
+        "moneyLost": "Umsatz verloren, je Tag",
+        "seal": "Österreich: noch verdeckt",
+        "kit": "Schritt 5: Deine Vorhersage"
       },
       "notes": {
-        "h": "Die Ursache wurde am {decisionDay} beschlossen.",
-        "why": "Warum",
+        "h": "In den Besprechungstranskripten findet Claude, wann der günstigere Kurier-Tarif beschlossen wurde.",
+        "why": "Entschieden am",
         "quote": "„{first}“",
-        "ledger": { "unit": "je Tag", "planned": "geplant", "measured": "gemessen", "saved": "gespart", "lost": "Umsatz verloren", "scope": "geplant: DE und AT, Mengen vorher" }
+        "sheetsCap": "{meetings} Besprechungstranskripte, jedes an seinem Tag",
+        "ledger": {
+          "unit": "je Tag",
+          "planned": "geplant",
+          "measured": "gemessen",
+          "saved": "gespart",
+          "lost": "Umsatz verloren",
+          "scope": "Plan für DE und AT, mit den Mengen vor dem Wechsel"
+        },
+        "weekly": "Wochenrunde {weeklyDay}: Shop-Update {deploy}",
+        "quoteCap": "Logistik-Runde|am {decisionDay}, Minute {decisionMinute}",
+        "weeklyWhy": "Dort galt das Shop-Update als Grund."
       },
       "limits": {
-        "h": "Fehlt die Kurier-Tabelle, fehlt die Ursache.",
-        "driftCap": "der Bestellungen zählt die Werbung",
-        "hWrong": "Ohne Kurierdaten nannte Claude {w} von {t} Mal eine falsche Ursache.",
-        "hGuess": "Ohne Kurierdaten riet Claude {g} von {t} Mal richtig, ohne Beweis.",
-        "hNone": "Ohne Kurierdaten nannte Claude {t} von {t} Mal keine Ursache.",
-        "plan": "Aufnahmeplan, {takes} je Lauf und Sprache"
+        "h": "Ohne die Kurierdaten kann Claude die Ursache nicht belegen.",
+        "intro": "Hier nehmen wir die Kurierdaten heraus und fragen Claude noch einmal.",
+        "driftCap": "der Shop-Bestellungen meldet die Werbeplattform",
+        "hWrong": "In {w} von {t} Läufen ohne Kurierdaten nannte Claude eine falsche Ursache.",
+        "hGuess": "In {g} von {t} Läufen ohne Kurierdaten riet Claude richtig, aber ohne Beweis.",
+        "hNone": "In {t} von {t} Läufen ohne Kurierdaten nannte Claude keine Ursache.",
+        "wrongLead": "falsche Spur: passt fast",
+        "drawer": "Kurierdaten ({missingTables})",
+        "plan": "So oft fragen wir Claude: {takes} Mal je Aufgabe und Sprache"
       },
       "digest": {
-        "h": "Am {flagDay} schlägt der Brief an.",
-        "digestTitle": "Beispiel-Digest vom 4.11.2026",
-        "send": "Senden: aus",
-        "schedule": "Desktop-Aufgaben laufen nur bei offener App und wachem Rechner.",
-        "scheduleSrc": "Stand {stand}, code.claude.com",
-        "cause": "Ursache"
+        "kicker": "Teil 4 · Der Morgen-Check",
+        "h": "Mit einem Morgen-Check hätte Sivec den Einbruch schon am {flagDay} gesehen.",
+        "legend": "Jeder Strich ist ein Morgen ab dem {tickFrom} Am {flagDay} kommt der Alarm.",
+        "digestTitle": "Morgenbericht vom {flagDay} (Beispiel)",
+        "send": "E-Mail: aus",
+        "box0": "Lagst du richtig?",
+        "cause": "Die Ursache",
+        "usual": "üblich etwa {a} und {b}"
       },
       "health": {
-        "h": "Fehlt eine Quelle, sagt es der Brief zuerst.",
+        "h": "Zuerst prüft der Morgen-Check, ob alle Daten da und aktuell sind.",
+        "intro": "Hier fehlen die Kurierdaten, und die Werbedaten kommen zu spät.",
         "gone": "fehlen",
-        "until": "bis {lateDay}",
-        "exit": "Exit-Code",
+        "until": "nur bis {lateDay}",
+        "exit": "Signal an den Zeitplan",
         "codes": {
-          "calm": "ruhig",
-          "failed": "Fehler",
-          "flagged": "auffällig",
-          "data": "Datenlage"
-        }
+          "calm": "alles ruhig",
+          "failed": "Skript-Fehler",
+          "flagged": "Alarm",
+          "data": "Daten fehlen"
+        },
+        "goneLabel": "Kurierdaten fehlen",
+        "lateLabel": "Werbedaten"
       },
       "connect": {
-        "h": "Drei Wege zu Claude: Dateien, Verbindung, Zeitplan.",
+        "h": "Claude kann auf drei Wegen an deine Daten kommen.",
         "db": "{tables} Tabellen",
-        "notes": "{meetings} Protokolle",
+        "notes": "{meetings} Transkripte",
         "ro": "nur lesen",
         "read": "gelesen {stand}",
         "chips": [
-          "Codeausführung auf jedem Tarif",
-          "Claude-Doku: Datenbank-Nutzer ohne Schreibrechte nehmen",
-          "Desktop-Zeitplan: nur bei offener App, Rechner wach"
+          "Claude kann in jedem Claude-Plan Code ausführen, auch im kostenlosen",
+          "Laut Claude-Doku: einen Datenbank-Zugang nutzen, der nur lesen darf",
+          "Läuft nur, wenn die App offen und der Rechner wach ist"
         ],
         "srcs": [
           "support.claude.com",
           "code.claude.com/docs/en/mcp",
           "code.claude.com/docs/en/desktop-scheduled-tasks"
+        ],
+        "run": [
+          "Der Morgen-Check läuft (tools/daily_digest.py)",
+          "Bei Alarm (Signal 2 oder höher) startet der Zeitplan Claude",
+          "Claude sucht mit prompts/on-alert.md"
         ]
       },
       "loop": {
-        "h": "Ein Alarm, fünf Schritte, ein Eintrag im Log.",
+        "h": "An einem Morgen mit Alarm findet Claude die Ursache, und ein Mensch bestätigt sie.",
+        "intro": "Dann trägt jemand den Kurierwechsel in die Änderungsliste ein.",
         "stations": [
           "Laden",
           "Prüfen",
           "Melden",
           "Suchen",
-          "Lernen"
+          "Festhalten"
         ],
-        "ok": "bestätigt",
-        "next": "{nextDay}: steht im Log"
+        "ok": "bestätigt von der Logistik",
+        "next": "{nextDay}: Die Ursache steht schon in der Änderungsliste",
+        "searchFig": "die fünf Schritte aus Teil 3",
+        "entry": "Neuer Eintrag in der Änderungsliste: {deFrom} · Kurier · DE · Pakete über {kg} kg: Tarif {service}"
       },
       "yours": {
-        "h": "Dein Schichtenplan: acht Quellen, ein Join, ein Brief."
+        "h": "Trag jetzt deine wichtigste Quelle in deinen Quellenplan ein.",
+        "legend": "Das ist dein Quellenplan aus dem Kit. Die erste Zeile ist das Beispiel von Sivec."
       },
       "measured": {
-        "h": "Drei Aufnahmen je Schritt, abgelehnte zählen mit.",
+        "h": "Wir zeigen jeden aufgezeichneten Lauf, auch die abgelehnten.",
         "slots": [
-          "Laden bis Notizen",
-          "ohne Kurier-Tabelle",
-          "Werbe-API"
+          "die ganze Suche",
+          "ohne Kurierdaten",
+          "Werbedaten per API"
         ],
         "accepted": "angenommen",
         "rejected": "abgelehnt"
@@ -319,181 +469,252 @@
     },
     "appendixPages": {
       "a1": {
-        "h": "Digest einplanen",
+        "h": "So planst du den Morgen-Check für jeden Tag ein.",
         "items": [
-          "Desktop-Aufgabe | läuft nur bei offener App und wachem Rechner",
-          "Cloud-Aufgabe | Vorschau, ohne lokale Dateien",
-          "tools/daily_digest.py | schreibt den Brief in outbox/, sendet nichts",
-          "SCHEDULING.md | die drei Wege, Schritt für Schritt"
+          "Zeitplan in Claude Desktop | läuft nur, wenn die App offen und der Rechner wach ist",
+          "Zeitplan in der Cloud | noch eine Vorschau, sieht keine Dateien auf deinem Rechner",
+          "Morgen-Check (tools/daily_digest.py) | schreibt den Morgenbericht in outbox/ und verschickt nichts",
+          "Anleitung (SCHEDULING.md) | alle drei Wege, Schritt für Schritt"
         ],
         "src": "Stand {stand}, code.claude.com"
       },
       "a2": {
-        "h": "Quellen und Stand",
+        "h": "Jede Angabe auf den Folien hat eine Quelle mit Datum.",
         "items": [
-          "Cloudflare | Blog vom {cfDate}, gelesen {cfRead}",
-          "Claude | Codeausführung auf jedem Tarif, gelesen {cfRead}",
-          "Google Ads API | kostenlos, gelesen {cfRead}",
-          "GA4 | täglicher Export, Limit pro Property, gelesen {cfRead}",
-          "Shopify | Bestellungen als CSV, gelesen {cfRead}"
+          "Cloudflare | Blog vom {cfDate}, gelesen {cfRead}, das Zitat {cfReadLimit}",
+          "Claude | Code ausführen in jedem Claude-Plan, auch im kostenlosen, gelesen {cfRead}",
+          "Google Ads API | kostenlos, gelesen {cfRead}",
+          "Google Analytics 4 | täglicher Export, Limit je Property, gelesen {cfRead}",
+          "Shopify | Bestellungen als CSV-Datei, gelesen {cfRead}"
         ],
-        "src": "Alle Adressen: sources-2026-11-29.md im Kit"
+        "src": "Alle Adressen stehen in sources-2026-11-29.md im Kit."
       },
       "a3": {
-        "h": "Im Kit",
+        "h": "Im Kit liegt alles, was wir heute benutzen.",
         "items": [
-          "data/ | {files} Dateien, erfundene Exporte",
-          "prompts/ | Laden, fünf Schritte, Gegenprobe, Werbe-API",
-          "paper/ | Ursachenbogen, Feldkarte, Übertragungsbogen",
-          "answers/ | expected.json, die Zeilen zum Prüfen",
-          "tools/ | Datenbank, Digest, Werbe-API zum Üben"
+          "data/ | {tables} erfundene Tabellen und das Datenwörterbuch",
+          "prompts/ | die Prompts für Claude: Laden, fünf Schritte, Lauf ohne Kurierdaten, Werbedaten per API",
+          "paper/ | Ursachenbogen, Regelkarte, Bogen für deinen eigenen Fall, Quellenplan",
+          "answers/ | die Lösung mit den Zeilen zum Prüfen",
+          "tools/ | Datenbank bauen, Morgen-Check, Werbedaten per API zum Üben"
         ]
       }
     },
     "notes": [
-      "01 · Titel\nTime: 1 min\nSay: Heute suchen wir eine Ursache in einem erfundenen Onlineshop, mit Claude und mit Papier. Die Pakete fliegen von Skopje los, nach Deutschland werden sie langsam.\nStudents: Schauen, Kit-Ordner bereitlegen.\nCue: Weiter, sobald der Globus steht.\nRemember: Die rote Linie unter Deutschland ist die einzige Farbe: sie zeigt später immer auf die Ursache.\nFaden: Eine Ursache liegt zwischen Systemen, in Zahlen und in Worten. Heute folgen wir ihr durch einen Fall.",
-      "02 · Cloudflare, 18.11.2025\nTime: 3 min\nSay: Ein echter Fall. Die Fehler kamen und gingen: alle fünf Minuten konnte die Datei gut oder schlecht sein, am Ende war sie immer schlecht. Die Status-Seite fällt zufällig auch aus, alle denken an einen Angriff. Auslöser war um {cfChange} eine Rechteänderung in einer Datenbank (Zeitleiste im Beitrag); danach war eine Datei doppelt so groß und lag über dem Limit von {cfLimit}. Die Datei war das Glied zwischen Änderung und Fehler. Der Beitrag nennt {cfStart} als Beginn der Ausfälle und {cfImpact} in der Zeitleiste. Um {cfEnd} war alles wieder gut.\nStudents: Zuhören. Frage an alle: wo hättet ihr zuerst geschaut?\nCue: Fünf Schritte: Linie, Status-Seite, Satz, Nadel, Datei, dann die Achsen zusammen.\nRemember: Nur die Zahlen aus dem Blog vom {cfDate}. Die Ursache kam zuerst, das Symptom danach.\nFaden: Die Ursache kam vor dem Symptom und aus einem anderen System. Genau so suchen wir bei Sivec.",
-      "03 · Sivec Outdoor\nTime: 3 min\nSay: Sivec ist erfunden: {people} Leute, Lager in {city}, Kunden in Deutschland, Österreich und den Niederlanden. Seit {firstLow} kommen aus Deutschland {drop} % weniger Bestellungen. Die Niederlande bleiben gleich. Österreich versiegeln wir bis Schritt 5. Dann das Ticket {ticket} vom {ticketDay}.\nStudents: Das Ticket lesen. Noch nichts aufschreiben.\nCue: Pakete, Senke, NL und Siegel, dann das Ticket.\nRemember: Das Ticket nennt die Ursache schon. Nicht darauf zeigen.\nFaden: Das Symptom sitzt im Shop, die Ursache woanders. Das Ticket ist der erste Text, der mehr weiß als die Zahlen.",
-      "04 · Die Frage\nTime: 2 min\nSay: Die Inhaberin fragt zwei Dinge: was die Bestellungen sinken ließ, und woran sie es nach zwei Tagen gemerkt hätte. Acht Quellen liegen darunter.\nStudents: Feld 0 ausfüllen: der erste Verdacht, eine Zeile.\nCue: Die Frage, die acht Quellen, Feld 0.\nRemember: Feld 0 vergleichen wir am Ende mit der Ursache. Jede Antwort ist in Ordnung.\nFaden: Zwei Fragen: warum, und was kommt als Nächstes. Beides braucht alle acht Quellen.",
-      "05 · Live mit Claude\nTime: 2 min\nSay: Ich arbeite live in Claude Desktop mit dem Kit. Ihr schreibt auf Papier, bevor Claude antwortet, und prüft danach eine Zeile im Antwortschlüssel. Hinein gehen nur erfundene Daten.\nStudents: Ursachenbogen und Stift bereit.\nCue: Laptop, die Dateien wandern, die Regel.\nRemember: Codeausführung gibt es laut Hilfeseite auf jedem Tarif, Stand {stand}.\nFaden: Claude arbeitet auf denselben Dateien wie ihr. Als Nächstes: warum acht Systeme allein nicht reichen.",
-      "06 · Acht Systeme\nTime: 3 min\nSay: Acht Systeme, jedes mit eigenem Bildschirm. Sechs zeigen nichts Falsches, der Shop zeigt den Einbruch, und niemand sieht die Kurier-Zeile. Eine Ursache zeigt sich erst dort, wo zwei Quellen sich berühren, und das geht nur, wenn sie in einer Datenbank liegen.\nStudents: Zuhören.\nCue: Acht Tafeln, der Einbruch im Shop, die Tafeln fallen in den Block, die Naht mit dem Fragezeichen.\nRemember: Die Naht ist noch eine Frage, keine Ursache.\nFaden: Die Ursache liegt zwischen den Systemen. Die nächste Folie zeigt, wie man früher danach suchte.",
-      "07 · Früher und heute\nTime: 4 min\nSay: Eine Frage: wie viele Bestellungen aus Deutschland über 2 kg erwarten wir heute? Früher baute ein Team aus Data Science und Machine Learning Engineering dafür eine Strecke mit einem Modell je Kennzahl. Das Modell sagt, was sich bewegt hat und wann. Das Warum suchte danach ein Mensch in acht Systemen, Tickets und Meetings. Heute liest Claude dieselben Tabellen, das Ticket und das Protokoll zusammen.\nStudents: Auf Papier: wie viele Bestellungen aus Deutschland über 2 kg erwartest du heute? Eine Zahl, vor dem Band.\nCue: Das Band, der Stapel wächst, er faltet sich zu einer Zeile, die Marke nennt was, wann, warum, Beweis.\nRemember: Keine Zeiten, Teamgrößen oder Kosten für früher: die Bausteine sind Beschreibungen. Eigene Erfahrung sagt der Sprecher als eigene Zeile.\nFaden: Ein Modell sah, dass die Zahl kippt. Die Ursache liegt zwischen den Quellen, und dafür braucht es die Datenbank der nächsten Folien.",
-      "08 · Jede Quelle in eine Datenbank\nTime: 3 min\nSay: Acht Quellen, {tables} Tabellen. Jede Quelle hat einen Weg in die Datenbank: eine API, ein CSV-Export, ein täglicher Export. Die Zeilen zählen hoch, so viele liegen im Kit.\nStudents: Überlegen: welche dieser Quellen hat euer Betrieb?\nCue: Spalte, Ströme, Wege mit Kosten, dann das Terminal mit der Übungs-API.\nRemember: Kosten und Wege mit Datum, die Liste steht im Kit.\nFaden: Erst wenn jede Quelle in derselben Datenbank liegt, können zwei Quellen sich berühren. Dort zeigt sich die Ursache.",
-      "09 · Der Plan\nTime: 2 min\nSay: Das System ist eine Schleife um die Datenbank. Jeden Morgen: laden, prüfen, melden. Schlägt die Prüfung an, startet die Suche in fünf Schritten, und was wir lernen, kommt als Zeile ins Änderungsprotokoll.\nStudents: Zuhören.\nCue: Der Block, dann laden, prüfen, melden, dann suchen, lernen und zurück zum Laden.\nRemember: Keine Zeiten an die Stationen. Wir arbeiten in Schritten.\nFaden: Akt 3 geht die Schleife einmal von Hand, Akt 4 lässt sie jeden Morgen laufen.",
-      "10 · Acht Werkzeuge\nTime: 3 min\nSay: Acht Werkzeuge in einem Bild. Vier Angaben grenzen ein. Ist und ist nicht schneidet Deutschland gegen die Niederlande. Änderungen auf die Zeitachse. Ishikawa als Wurzeln. Pareto zeigt, wo der Verlust sitzt. Fünf Warum gehen eine Wurzel hinab. Zwei Linien, die zusammen steigen, beweisen nichts. Und die Vorhersage schreibst du, bevor du die Daten siehst.\nStudents: Mitlesen.\nCue: Ein Klick je Frage: Oberfläche, Zeitachse, Tiefe, dann alle acht.\nRemember: Hier ist noch nichts bewiesen, alles in Tinte.\nFaden: Drei Fragen: was und wo, wann, warum. Die Werkzeuge beantworten dieselben Fragen wie die Marke von Folie 7.",
-      "11 · Auf Papier\nTime: 2 min\nSay: Auf dem Bogen steht bei jedem Schritt ein Feld oder ein Streifen. Erst schreiben, dann antwortet Claude, dann prüfst du die genannte Zeile in expected.json.\nStudents: Streifen S1 lesen, noch nicht schreiben.\nCue: Bogen, Felder, Pfeil zur Zeile.\nRemember: Geprüft wird die Zahl, nicht der Wortlaut.\nFaden: Zuerst auf Papier: so bleibt eure Zahl eure, bevor Claude antwortet.",
-      "12 · Die Datenbank laden\nTime: 3 min\nSay: Ich schicke den Lade-Prompt. Claude baut aus den CSV-Dateien eine SQLite-Datenbank und zählt die Zeilen. Rechts füllen sich die Schichten.\nStudents: Die Zeilen der Tabelle orders mit Zeile {lineOrders} vergleichen.\nCue: Prompt, Antwort mit den Zeilen, dann die Zeitleiste vom {firstDay} bis {lastDay}.\nRemember: Ohne Aufnahme zeigt das Fenster nur den Prompt. Live schickst du ihn selbst.",
-      "13 · Schritt 1: Rahmen\nTime: 4 min\nSay: Vier Angaben: was, wo, seit wann, wie viel. Dann ist und ist nicht: Deutschland fällt auf allen Geräten und aus allen Quellen, vor allem Stiefel und Zelte. Die Niederlande bleiben gleich.\nStudents: Streifen S1 vor der Antwort: der erste tiefe Tag. Danach Zeile {lineS1} prüfen.\nCue: Prompt, Klammern und Zahl, die Scheiben, das Ticket bei den Stiefeln.\nRemember: Rucksäcke teilen sich: Trekking fällt, Tagesrucksäcke kaum. Ein Hinweis aufs Gewicht.",
-      "14 · Schritt 2: Zeitachse\nTime: 3 min\nSay: Neun Einträge im Änderungsprotokoll. In den vierzehn Tagen vor dem {firstLow} keiner für Deutschland. Der erste danach ist der Checkout-Deploy am {deploy}: einen Tag zu spät.\nStudents: Streifen S2: der erste Eintrag nach dem tiefen Tag. Zeile {lineS2} prüfen.\nCue: Nadeln, Markierung und Ring, das Ticket am {ticketDayShort}.\nRemember: Der Deploy ist die falsche Fährte. Er passt fast.",
-      "15 · Schritt 3: Verdächtige\nTime: 4 min\nSay: Fünf Verdächtige, jeder mit einer Gegenprobe, die ihn widerlegen würde. Die Wurzeln gehen in die Schicht, in der die Probe liegt.\nStudents: Feld 1: dein Verdächtiger und seine Gegenprobe.\nCue: Prompt, Wurzeln mit dem Ticket, Daten, leere Kerne.\nRemember: Noch kein Urteil. Die Kerne sind leer.",
-      "16 · Schritt 4: Test\nTime: 5 min\nSay: Fünf Bohrungen, fünf Kerne. Nur die Lieferung trifft: Pareto legt {topShare} % des Verlusts auf DE über 2 kg. Dann die Kurier-Zeile: ab {deFrom} {deDays} für schwere Pakete. Schwere Bestellungen fallen von {heavyBase} auf {heavyAfter} je Tag, leichte kaum.\nStudents: Streifen S3 und S4 vor der Antwort, dann Zeilen {lineS3} und {lineS4}.\nCue: Bohrungen, Pareto, Kurier-Zeile, der Bruch.\nRemember: Die Ursache liegt dort, wo zwei Schichten sich berühren: Kurier und Bestellungen.",
-      "17 · Schritt 5: Vorhersage\nTime: 4 min\nSay: Österreich bekam denselben Tarif ab {atFrom}. Wir zeichnen den Pfeil, bevor wir hinschauen. Dann öffnet sich das Siegel: Österreich fällt genau dort, von {atBase} auf {atAfter}. Die Niederlande bekamen eine neue Zeile mit demselben Versprechen und bleiben gleich. Danach fünf Warum: Bestellungen, Kuriertage, Tarif, kein Logeintrag, keine Prüfung.\nStudents: Feld 2 vor dem Siegel: dein Datum für Österreich. Zeile {lineAt} prüfen.\nCue: Flug nach Österreich, Pfeil, Siegel auf, Österreich sinkt unter der Spitze, dann das Geld. Die fünf Warum nur sagen.\nRemember: Die Ersparnis: {saved} € je Tag. Der Verlust: {lost} Bestellungen je Tag.",
-      "18 · Die Notizen\nTime: 3 min\nSay: Die Ursache stand im Protokoll. Am {decisionDay} legte die Logistik-Runde den günstigeren Tarif fest, rund {plannedSaving} € je Tag für beide Länder. Die Frage nach der Laufzeit kam, die Antwort war: läuft als Standard. Geprüft hat das niemand. Am {weeklyDay} hielt die Wochenrunde den Deploy vom {deploy} fest. Claude liest die {meetings} Protokolle neben den Tabellen und legt die Zeile auf die Naht, die Schritt 4 bewiesen hat.\nStudents: Prompt mitlesen. Feld Warum: der Tag der Entscheidung, dann Zeile {lineWhy} prüfen.\nCue: Flug zurück zum Block, vier Blätter fallen auf die Oberseite, die Zeile hebt ab, der Faden läuft zur Naht, die Vermutung der Wochenrunde wird durchgestrichen.\nRemember: Ein Protokoll zeigt, was entschieden wurde, nicht, was passiert ist. Die Daten beweisen, das Protokoll erklärt.\nFaden: Schritt 5 hat die Ursache bewiesen. Die Notizen sagen, wer sie beschloss und warum die Runde danach falsch suchte.",
-      "19 · Grenzen\nTime: 2 min\nSay: Nimm die Kurier-Tabelle weg, und die Ursache ist nicht mehr in den Daten. Die Gegenprobe im Kit zeigt, was Claude dann sagt; die Überschrift kommt aus den Aufnahmen. Eine falsche Fährte passt fast, und eine Messung kann brechen: die Werbeplattform zählt {platform} % der Shop-Bestellungen. Unten der Aufnahmeplan: ein Ring je geplanter Aufnahme, voll wenn angenommen, hohl mit Kreuz wenn abgelehnt.\nStudents: Überlegen: welche Tabelle fehlt bei euch?\nCue: Schublade heraus, Gegenprobe, Deploy-Nadel, die Linie der Werbung, die Ringe.\nRemember: Keine Farbe auf dieser Folie: die Ursache fehlt. Solange nichts aufgenommen ist, steht hier: Noch nicht aufgezeichnet.\nFaden: Die leere Schublade kommt auf Folie 21 wieder. Dort sieht der Digest selbst, dass {missingTables} fehlen.",
-      "20 · Der Digest\nTime: 4 min\nSay: Jeden Morgen schreibt der Digest eine Zeile. Am {flagDay}, zwei Tage nach dem ersten tiefen Tag, schlägt er für DE über 2 kg an, und darunter steht die Datenlage: {tables} von {tables} Quellen frisch. Senden ist aus.\nStudents: Feld 0 umdrehen: passt euer Verdacht zur Ursache in Zeile {lineCause}?\nCue: Die Schublade gleitet zurück, die Feder schreibt, der Umschlag steigt, Feld 0, Ursache.\nRemember: Desktop-Aufgaben laufen nur bei offener App und wachem Rechner. Einplanen im Anhang A1.\nFaden: Was wir von Hand gefunden haben, meldet jetzt ein Brief am Morgen, und er sagt zuerst, ob die Daten da sind.",
-      "21 · Datenlage\nTime: 3 min\nSay: Fehlende Daten sind auch ein Alarm. Fehlen courier_services und shipments, wird die Zeile für DE über 2 kg grau: unsicher, braucht courier_services. Endet der Meta-Export einen Tag zu früh, zählt der Brief ihn als spät. Erst die Datenlage, dann die Ursache.\nStudents: Welche eurer Quellen käme am Morgen zu spät, und wer exportiert sie?\nCue: Die Schublade kommt heraus, die Zeile wird grau, die Werbeschicht endet früher, Betreff und Exit-Code.\nRemember: Unsicher heißt: ohne diese Quelle ist keine Aussage möglich. Der Exit-Code ist das Signal, das am Morgen die Suche startet.\nFaden: Die Grenzen zeigten, wie die Ursache ohne die Tabelle verschwindet. Hier sieht der Brief es selbst.",
-      "22 · Drei Wege zu Claude\nTime: 3 min\nSay: Drei Wege, jeder mit Datum. Dateien: CSV-Exporte in einen Chat mit Codeausführung. Verbindung: ein Connector zu sivec.db mit einem Datenbank-Nutzer ohne Schreibrechte. Zeitplan: der Digest läuft jeden Morgen; schlägt er an, startet claude -p die Suche. Protokolle und Tickets liegen als Dateien neben den Tabellen.\nStudents: Welcher Weg passt zu eurer wichtigsten Quelle?\nCue: Die Datenbank, drei Leitungen, drei Stationen mit Datum, das Schloss auf der Verbindung.\nRemember: Eine Cloud-Aufgabe erreicht ein lokales sivec.db nicht, nur über einen Connector. Was nicht geprüft ist, bleibt weg.\nFaden: Der Brief und die Datenlage stehen. Nun fragt sich, wie Claude an die Daten kommt.",
-      "23 · Ein Morgen\nTime: 3 min\nSay: Ein Morgen von Anfang bis Ende. Laden, prüfen, melden: die Schichten füllen sich, der Brief schlägt an. Suchen: Claude liest Tabellen, Tickets und Protokolle, klärt zuerst die Datenlage und geht dann die fünf Schritte bis zur Ursachenkarte. Lernen: die Logistik bestätigt, und die Änderung kommt als Zeile ins change_log. Am nächsten Morgen schlägt der Brief noch an, aber die Ursache steht schon im Log.\nStudents: Wer bestätigt bei euch, und wo landet die Zeile?\nCue: Fünf Stationen, die Schichten laden, die Wurzeln bis zur Fuge, bestätigt, eine neue Zeile im Log.\nRemember: Der Mensch bestätigt. Claude schlägt nichts vor, was zu tun ist.\nFaden: Aus dem einen Durchgang von Hand wird ein Kreislauf, den jeder Morgen neu startet.",
-      "24 · Dein Schichtenplan\nTime: 6 min\nSay: Jetzt dein Betrieb: acht Schichten auf Papier und darüber ein Blatt für Meetings und Tickets. Eine Beispielzeile zeigt Quelle, Weg in die Datenbank, die eine tägliche Prüfung, den einen Join und das eine Meeting. Am Montag: eine Quelle, eine Prüfung am Morgen.\nStudents: Fünf Minuten, nur Papier: eine Zeile für deine wichtigste Quelle. Erfundenes oder anonymisiertes Beispiel.\nCue: Leere Schichten, die Beispielzeile füllt sich, die Kamera zieht zurück zum Globus.\nRemember: Keine echten Kundendaten auf dem Bogen.\nFaden: Eine Ursache liegt zwischen Systemen, in Zahlen und in Worten. Früher sah ein Modell nur, dass eine Zahl kippt. Heute liest Claude alles zusammen: wenn die Daten in einer Datenbank liegen, jeden Morgen jemand nachsieht und ein Alarm eine Suche nach Methode startet.",
-      "a1 · Digest einplanen\nTime: 0 min\nSay: Drei Wege, den Digest jeden Morgen laufen zu lassen. SCHEDULING.md im Kit geht sie Schritt für Schritt durch.\nStudents: Wer will, plant ihn jetzt am eigenen Rechner ein.\nCue: Esc führt zurück.\nRemember: Senden bleibt aus, bis du es selbst einschaltest.",
-      "a2 · Quellen und Stand\nTime: 0 min\nSay: Jede Angabe mit Datum, jede Adresse in sources-2026-11-29.md im Kit.\nStudents: Nachlesen.\nCue: Esc führt zurück.\nRemember: Vor dem Workshop die Seiten neu öffnen.",
-      "a3 · Im Kit\nTime: 0 min\nSay: Was im Kit liegt: Daten, Prompts, Papier, Antworten, Werkzeuge.\nStudents: Das Kit entpacken.\nCue: Esc führt zurück.\nRemember: Alles im Kit ist erfunden."
+      "01 · Titel\nTime: 1 min\nSay: Willkommen zum Workshop „Ursachen mit KI finden“. Heute suchen wir gemeinsam die Ursache für einen Einbruch der Bestellungen bei einem erfundenen Onlineshop, mit Claude und mit Papier. Die Pakete auf dem Globus starten im Lager von Sivec in {city} und gehen in drei Länder.\nStudents: Ankommen, Kit-Ordner bereitlegen.\nCue: Weiter, sobald der Globus steht.\nRemember: Die Akzentfarbe markiert im ganzen Deck nur die Ursache. Sag noch nicht, wofür die rote Linie steht.\nÜberleitung: Bevor wir in den Fall gehen, zeige ich euch, was heute passiert und was ihr mitnehmt.",
+      "02 · Überblick\nTime: 1 min\nSay: Eine Ursachenanalyse findet heraus, warum etwas schiefgelaufen ist, und belegt es mit Daten. Das machen wir heute an einem einzigen Fall, in vier Teilen: der Fall, die Daten, die Suche und der Morgen-Check. Oben rechts seht ihr auf jeder Folie, in welchem Teil wir gerade sind. Mit nach Hause nehmt ihr das Kit, euren ausgefüllten Ursachenbogen und den Morgen-Check, ein Python-Skript, das ihr am Montag auf eure eigenen Daten richten könnt.\nStudents: Kit-Ordner öffnen, Ursachenbogen und Stift bereitlegen.\nCue: Die vier Teile erscheinen von links nach rechts, dann die drei Dinge zum Mitnehmen; zuletzt wandern die vier Symbole nach oben rechts an ihren Platz.\nRemember: Keine Akzentfarbe auf dieser Folie, hier gibt es noch keine Ursache.\nÜberleitung: Wir beginnen mit einem echten Ausfall, an dem man sieht, wie weit eine Ursache und ihre Fehler auseinanderliegen können.",
+      "03 · Cloudflare\nTime: 3 min\nSay: Im ersten Teil geht es um den Fall: zuerst ein echter Ausfall bei Cloudflare, dann unser erfundener Shop Sivec und seine Frage. Bevor wir irgendeine Zahl anschauen, müssen wir genau wissen, welche Frage wir beantworten wollen. Cloudflare betreibt ein Netz, über das sehr viele Webseiten laufen. Am {cfDate} um {cfChange} hat Cloudflare die Rechte in einer Datenbank geändert. Danach wurde eine Datei zu groß: Normal hatte sie etwa {cfUsed} Einträge, erlaubt waren {cfLimit}, und die fehlerhafte Datei hatte mehr als {cfLimit}. Ab {cfStart} fielen große Teile des Netzes aus. Die Fehler kamen und gingen, weil die Datei immer wieder neu gebaut wurde, mal gut, mal fehlerhaft. Weil zufällig auch die Status-Seite ausfiel, hat das Team zuerst an einen Angriff gedacht; so steht es in Cloudflares eigenem Blog. Um {cfEnd} lief wieder alles. Für uns zählt: Die Ursache kam {cfGap} Minuten vor den Fehlern, und sie lag in einem anderen System als die Fehler.\nStudents: Zuhören. Frag in den Raum: Wo hättet ihr zuerst gesucht?\nCue: Die Fehlerlinie, die Status-Seite fällt aus, die Nadel der Rechteänderung, die Datei wächst über die Grenze, zuletzt die Klammer mit den {cfGap} Minuten.\nRemember: Nur Zahlen aus dem Blog vom {cfDate}. Der Blog nennt {cfStart} als Beginn der Ausfälle und {cfImpact} in seiner Zeitleiste. Dort steht auch „doubled in size“; auf der Folie steht die Zahl, die zur Grenze passt: mehr als {cfLimit} Einträge.\nÜberleitung: Bei Sivec suchen wir genauso: nach einer Änderung vor dem Einbruch, auch in Systemen, in denen der Einbruch gar nicht zu sehen ist.",
+      "04 · Sivec Outdoor\nTime: 3 min\nSay: Jetzt unser Fall. Sivec ist ein erfundener Onlineshop für Outdoor-Ausrüstung mit {people} Leuten und einem Lager in {city}; er liefert nach Deutschland, Österreich und in die Niederlande. Oben auf dem Block seht ihr die Bestellungen je Land und Tag. Seit kurzem kommen aus Deutschland {drop} % weniger Bestellungen, die Niederlande bleiben unverändert. Österreich halte ich bis Schritt 5 zurück, damit wir dort später eine Vorhersage testen können. Am {ticketDay} kam außerdem das Kundenticket {ticket} herein; lest es einmal, aber schreibt noch nichts auf.\nStudents: Das Kundenticket lesen. Noch nichts aufschreiben.\nCue: Die Pakete fliegen in die drei Länder, Deutschland sinkt, die Niederlande bleiben gleich, Österreich bekommt das Schloss, dann das Kundenticket.\nRemember: Das Kundenticket deutet schon auf die Lieferzeit. Zeig nicht darauf und erklär es nicht.\nÜberleitung: Die Inhaberin von Sivec hat dazu eine Frage, und die schreiben wir als Erstes auf.",
+      "05 · Die Frage\nTime: 2 min\nSay: Die Inhaberin von Sivec fragt zwei Dinge: Was hat die deutschen Bestellungen sinken lassen, und woran hätte sie es nach {flagDaysWord} Tagen gemerkt? Links seht ihr die {sources} Datenquellen des Shops, im Block liegt eine Schicht je Quelle. Bevor wir irgendetwas nachsehen, schreibt bitte euren ersten Verdacht auf: In welcher Quelle vermutet ihr die Ursache? Jede Antwort ist in Ordnung, am Ende vergleichen wir sie mit der Lösung.\nStudents: Auf dem Ursachenbogen „Dein erster Verdacht“ ausfüllen: eine Quelle, eine Zeile.\nCue: Die Frage, die {sources} Quellen links, die Schichten im Block, dann das Feld für den ersten Verdacht.\nRemember: Den ersten Verdacht vergleichen wir im vierten Teil mit der Ursache (Lösung, Zeile {lineCause}). Nenn hier keine Quelle als Favoriten.\nÜberleitung: Bevor wir suchen, zeige ich euch, wie wir heute arbeiten: ihr auf Papier, ich live mit Claude.",
+      "06 · Live mit Claude, du auf Papier\nTime: 1 min\nSay: Bei jedem Schritt schreibt ihr zuerst eure Antwort auf den Ursachenbogen, und erst dann frage ich Claude live auf meinem Laptop. In Claude kommen nur die erfundenen Dateien aus dem Kit, keine personenbezogenen Daten. Claude führt selbst Code auf diesen Dateien aus; das geht in jedem Claude-Plan, auch im kostenlosen. Nach jeder Antwort schaut ihr in der Lösung nach, die Zeile steht auf eurem Bogen.\nStudents: Ursachenbogen und Stift bereitlegen.\nCue: Zuerst der Bogen links, dann schreibt der Stift „Zahlung?“, dann der gepunktete Pfeil zum Laptop und die Dateien in Claude.\nRemember: Code ausführen gibt es laut Hilfeseite in jedem Claude-Plan, Stand {stand}. Eine Minute reicht, die Regel kommt bei jedem Schritt wieder.\nÜberleitung: Jetzt schauen wir uns die Daten an, die in diesen Dateien stecken.",
+      "07 · Jedes System für sich\nTime: 3 min\nSay: Im zweiten Teil geht es um die Daten, bevor wir irgendetwas suchen. Jedes System des Shops zeigt nur seine eigenen Zahlen, und erst in einer gemeinsamen Datenbank können wir sie Tag für Tag nebeneinanderlegen. Jede Tafel hier ist der Bildschirm eines Systems von Sivec. Bei den meisten seht ihr einen Haken: Dort sieht alles normal aus. Der Shop zeigt den Einbruch, aber nicht, warum. Beim Kurier gibt es einen neuen Tarif für Pakete über {kg} kg, und niemand legt ihn neben die Bestellungen. Ob beides zusammenhängt, sieht man erst, wenn beide Quellen in einer Datenbank liegen.\nStudents: Zuhören. Frag in den Raum: Welche dieser Tafeln habt ihr bei euch im Betrieb?\nCue: Die Tafeln erscheinen, der Einbruch im Shop, die Haken, der neue Kurier-Tarif; dann fallen die Tafeln in den Block, und das Fragezeichen sitzt dort, wo Kurier und Shop sich berühren.\nRemember: Das Fragezeichen bleibt eine offene Frage. Sag noch nicht, dass der Kurier schuld ist.\nÜberleitung: Wie hat man früher nach so einem Grund gesucht, und was ist heute anders? Das zeigt die nächste Folie.",
+      "08 · Früher und heute\nTime: 4 min\nSay: Bevor ich weiterklicke, schreibt bitte eine Zahl auf: Wie viele Bestellungen aus Deutschland über {kg} kg erwartet ihr heute? Früher hat ein Datenteam für so eine Frage eine ganze Strecke gebaut: Daten abholen, Tabellen sammeln, Daten aufbereiten und für jede Zahl ein eigenes Prognose-Modell. So ein Modell meldet, dass eine Zahl fällt und seit wann. Warum sie fällt, musste danach jemand von Hand suchen, in {sources} Systemen, in Kundentickets und in Besprechungen. Heute liest Claude die Tabellen, das Kundenticket und die Besprechungstranskripte zusammen und belegt den Grund mit Zahlen. Der Morgen-Check im Kit, der das jeden Tag vorbereitet, ist ein einziges Python-Skript ohne Zusatzpakete.\nStudents: Eine Zahl auf Papier, bevor die Linie weiterläuft: wie viele Bestellungen aus Deutschland über {kg} kg heute.\nCue: Die Linie mit dem erwarteten Bereich, dann der Einbruch. Links wächst der Stapel von unten nach oben und faltet sich zusammen. Rechts das Claude-Fenster mit vier Häkchen und die Zeilenzahl des Morgen-Checks.\nRemember: Nenn für früher keine Zeiten, Teamgrößen oder Kosten: Die Bausteine beschreiben, sie messen nichts. Deine eigene Erfahrung erzählst du als eigene Zeile.\nÜberleitung: Damit Claude alle Quellen zusammen lesen kann, müssen sie an einem Ort liegen. Darum geht es auf der nächsten Folie.",
+      "09 · Alle Quellen in eine Datenbank\nTime: 3 min\nSay: Damit wir die Quellen nebeneinanderlegen können, kommen alle in eine Datenbank: {sources} Quellen, {tables} Tabellen. Dort verknüpfen wir sie über Datum, Land und Paketgewicht, und das kann keine Quelle für sich allein. Neben jeder Quelle steht ihr Weg in die Datenbank: die Werbung über eine Schnittstelle, die Webanalyse als täglicher Export, der Rest als CSV-Datei. Je dicker eine Schicht, desto mehr Zeilen hat sie. Für die Werbedaten liegt im Kit ein kleines Übungsprogramm, das so eine Schnittstelle nachahmt.\nStudents: Überlegt: Welche dieser Quellen habt ihr im Betrieb, und wie kommt ihr heute an ihre Daten?\nCue: Die Spalte der Quellen, die Ströme in den Block, der Weg je Quelle, die Zeilen zählen hoch, dann das Terminal mit tools/fetch_ads.py.\nRemember: Wege und Kosten stammen von den Herstellerseiten, Stand {stand}; die Liste mit Kosten liegt im Kit. Nenn keine Preise, die nicht auf dieser Liste stehen.\nÜberleitung: Wenn alles in einer Datenbank liegt, kann ein Skript sie jeden Morgen prüfen. Das ist der Plan für heute.",
+      "10 · Der Morgen-Check und die fünf Schritte\nTime: 2 min\nSay: Der Morgen-Check ist ein Skript, das jeden Morgen die Daten in diese Datenbank lädt, sie prüft und das Ergebnis meldet. Gibt es einen Alarm, suchen wir die Ursache in fünf Schritten. Was wir dabei herausfinden, halten wir als Eintrag in der Änderungsliste fest, damit es beim nächsten Mal schon dasteht. Im dritten Teil gehen wir das einmal von Hand durch, im vierten Teil läuft es jeden Morgen.\nStudents: Zuhören.\nCue: Der Block in der Mitte, dann Laden, Prüfen, Melden, dann Suchen und Festhalten und der Pfeil zurück zum Laden.\nRemember: Schreib keine Uhrzeiten an die Stationen; wir zeigen nur die Reihenfolge der Schritte.\nÜberleitung: Für die fünf Schritte brauchen wir ein paar Methoden. Die stelle ich euch jetzt kurz vor.",
+      "11 · Die Methoden\nTime: 3 min\nSay: Das sind die Methoden, mit denen wir heute suchen; jede beantwortet eine von drei Fragen: was und wo, wann und warum. Beim Problem beschreiben halten wir fest, was fällt, wo, seit wann und wie stark. Beim Vergleichen legen wir das Betroffene neben das, was nicht betroffen ist, hier Deutschland neben die Niederlande. Die Änderungen zeigen, was kurz vor dem Einbruch geändert wurde. Im Ishikawa-Diagramm, der Fischgräte, sammeln wir alle Verdächtigen nach Bereichen, und Pareto zeigt, wo der größte Teil des Verlusts liegt. Mit den fünf Warum fragen wir nach, bis wir beim Grund sind. „Nur Zufall?“ erinnert daran, dass zwei Linien, die zusammen steigen, nichts beweisen, und bei „Vorhersage zuerst“ schreiben wir auf, was passieren müsste, bevor wir nachsehen.\nStudents: Mitlesen; dieselben Methoden stehen auf der Regelkarte im Kit.\nCue: Ein Klick je Frage: zuerst was und wo, dann wann, dann warum; am Ende stehen alle Methoden da.\nRemember: Hier ist noch nichts bewiesen. Die Regelkarte liegt als paper/field-card.md im Kit.\nÜberleitung: Bevor wir die erste Methode anwenden, schreibt ihr eure Antwort auf. Warum das wichtig ist, zeigt die nächste Folie.",
+      "12 · Zuerst auf Papier\nTime: 2 min\nSay: Bei jedem Schritt schreibt ihr eure Antwort zuerst auf den Ursachenbogen, damit Claudes Antwort euch nicht beeinflusst. Danach antwortet Claude, und ihr vergleicht eure Zahl mit der Lösung. Die Lösung ist eine Datei im Kit; neben jedem Feld auf dem Bogen steht die Zeile, in der ihr nachschaut. Es zählt die Zahl, der Wortlaut ist egal.\nStudents: Das Feld zu Schritt 1 lesen, noch nicht schreiben.\nCue: Der Bogen, der Stift mit dem Verdacht, dann der Pfeil zur Zeile in der Lösung.\nRemember: Die Lösung liegt im Kit im Ordner answers/. Schritt 1 steht dort in Zeile {lineS1}.\nÜberleitung: Jetzt beginnt die Suche. Zuerst lädt Claude alle Daten in eine Datenbank.",
+      "13 · Die Datenbank laden\nTime: 3 min\nSay: Im dritten Teil suchen wir die Ursache in fünf Schritten, und ich mache jeden Schritt live mit Claude. Ihr schreibt vor jeder Antwort von Claude eure eigene auf den Ursachenbogen, damit ihr danach ehrlich vergleichen könnt. Zuerst schicke ich Claude den Prompt zum Laden. Claude baut aus den CSV-Dateien des Kits eine Datenbank mit {tables} Tabellen und zählt ihre Zeilen. Rechts füllt sich dabei jede Schicht, daneben steht ihre Zeilenzahl. Österreich bleibt bis Schritt 5 verdeckt.\nStudents: Die Zeilenzahl der Tabelle orders mit der Lösung vergleichen, Zeile {lineOrders}.\nCue: Der Prompt, Claudes Antwort mit den Zeilen, die Schichten füllen sich, zuletzt die Zeitleiste ({firstDay} bis {lastDay}).\nRemember: Ohne Aufzeichnung zeigt das Fenster nur den Prompt; live schickst du ihn selbst. Die Datenbank ist eine SQLite-Datei, sivec.db.\nÜberleitung: Mit allen Daten an einem Ort beschreiben wir jetzt genau, was passiert ist.",
+      "14 · Schritt 1: Problem beschreiben\nTime: 4 min\nSay: Im ersten Schritt beschreiben wir das Problem genau: was fällt, wo, seit wann und wie stark. Bevor ich Claude frage, schreibt bitte auf, an welchem Tag der Einbruch begann. Jetzt schicke ich den Prompt. Claude findet den {firstLow} als ersten Tag des Einbruchs. Betroffen ist Deutschland, auf allen Geräten und aus allen Kanälen, vor allem bei Stiefeln, Zelten und Trekking-Rucksäcken. Nicht betroffen sind die Niederlande, dort bleiben die Bestellungen unverändert.\nStudents: Schritt 1 vor der Antwort: erster Tag des Einbruchs. Danach Lösung, Zeile {lineS1}.\nCue: Der Prompt, die vier Klammern mit was, wo, seit wann und wie stark, die Zahl, dann betroffen und nicht betroffen, zuletzt das Kundenticket bei den Stiefeln.\nRemember: Die Rucksäcke teilen sich: Trekking-Rucksäcke fallen, Tagesrucksäcke kaum. Das ist ein Hinweis auf das Paketgewicht; sprich ihn erst in Schritt 4 aus.\nÜberleitung: Wir wissen jetzt, seit wann. Im nächsten Schritt schauen wir, was kurz davor geändert wurde.",
+      "15 · Schritt 2: Änderungen prüfen\nTime: 3 min\nSay: Im zweiten Schritt fragen wir: Was wurde kurz vor dem Einbruch geändert? Schreibt zuerst auf, welche Änderung nach dem {firstLow} als Erste in der Änderungsliste steht. Dann frage ich Claude. In der Änderungsliste stehen {logEntries} Einträge, eine Nadel je Eintrag. In den {window} Tagen vor dem Einbruch steht dort nichts für Deutschland. Der erste Eintrag danach ist das Shop-Update vom {deploy}, und das kam erst, als der Einbruch schon begonnen hatte.\nStudents: Schritt 2 vor der Antwort: erste Änderung nach dem Einbruch. Danach Lösung, Zeile {lineS2}.\nCue: Die Nadeln, die Markierung für den Einbruch, der Ring um das Shop-Update, dann am {ticketDayShort} das Kundenticket.\nRemember: Das Shop-Update ist eine falsche Spur: Es passt fast, kam aber erst nach dem Beginn des Einbruchs.\nÜberleitung: Die Änderungsliste erklärt den Einbruch nicht. Also sammeln wir jetzt alle Verdächtigen.",
+      "16 · Schritt 3: Verdächtige sammeln\nTime: 4 min\nSay: Im dritten Schritt sammeln wir alle Verdächtigen in einem Ishikawa-Diagramm. Schreibt zuerst euren Verdächtigen auf und daneben die Zahl, die ihn ausschließen würde. Dann frage ich Claude. Claude findet {hypCountWord} Verdächtige: die Lieferung, Ware und Nachfrage, die Zahlung, das Shop-Update und die Werbung. Für jeden notiert Claude die Zahl, die ihn ausschließen würde, und jede Linie endet in der Quelle, in der diese Zahl liegt. Ein Urteil fällen wir hier noch nicht.\nStudents: Schritt 3 vor der Antwort: dein Verdächtiger und die Zahl, die ihn ausschließen würde. Die Lösung dazu kommt nach Schritt 4.\nCue: Der Prompt, die Linien der Verdächtigen wachsen mit ihrem Datum, das Kundenticket, dann die Quellen und die leeren Bohrkerne.\nRemember: Noch kein Urteil: Die Bohrkerne sind leer. Lass jeden Verdächtigen gleich stark stehen.\nÜberleitung: Im nächsten Schritt testen wir jeden Verdächtigen mit seiner Zahl.",
+      "17 · Schritt 4: Verdächtige testen\nTime: 5 min\nSay: Im vierten Schritt führen wir die Tests aus Schritt 3 durch; jeder Bohrkern ist ein Test. Schreibt vorher auf, welcher Verdacht eurer Meinung nach hält und wo der größte Verlust liegt. Jetzt frage ich Claude. Nur ein Test bestätigt seinen Verdacht: die Lieferung. Pareto zeigt, dass {topShare} % der verlorenen Bestellungen aus Deutschland über {kg} kg kommen. Der Kurier-Tarif dazu: Ab dem {deFrom} dauert die Lieferung nach Deutschland für Pakete über {kg} kg {deDays}. Die Bestellungen über {kg} kg fallen von {heavyBase} auf {heavyAfter} je Tag, die leichten kaum.\nStudents: Schritt 4 vor der Antwort: welcher Verdacht hält und wo der größte Verlust liegt. Danach Lösung, Zeilen {lineS3} und {lineS4}.\nCue: Die Bohrkerne gehen nacheinander in den Block, Pareto mit dem großen Anteil, die Karte mit der Lieferzeit, dann der Bruch in der Linie der schweren Bestellungen.\nRemember: Die Ursache zeigt sich erst, wenn zwei Quellen verknüpft sind: Kurierdaten und Bestellungen. Sag „bestätigt“, noch nicht „bewiesen“; den Beweis liefert die Vorhersage in Schritt 5.\nÜberleitung: Wenn die Lieferzeit die Ursache ist, muss auch Österreich fallen, sobald es denselben Tarif bekommt. Das prüfen wir jetzt.",
+      "18 · Schritt 5: Vorhersage für Österreich\nTime: 4 min\nSay: Im fünften Schritt sagen wir etwas vorher, bevor wir nachsehen. Die zwei Karten zeigen die Kurier-Tarife für Pakete über {kg} kg: Österreich bekam ab dem {atFrom} denselben langsamen Tarif wie Deutschland, die Niederlande einen neuen Tarif mit der Lieferzeit {nlDays}. Schreibt jetzt auf, ab welchem Tag Österreich fallen müsste und ob die Niederlande auch fallen. Dann zeichnen wir den Pfeil, und erst danach decke ich Österreich auf. Österreich fällt genau dort, von {atBase} auf {atAfter} Bestellungen je Tag; die Niederlande bleiben unverändert. Mit den fünf Warum kommen wir dann zum Grund: weniger Bestellungen, weil die Lieferung länger dauert, weil ein günstigerer Tarif gewählt wurde, der nie in der Änderungsliste stand und den niemand geprüft hat.\nStudents: Schritt 5 vor dem Aufdecken: dein Tag für Österreich und ob die Niederlande fallen. Danach Lösung, Zeilen {lineAt} und {lineNl}.\nCue: Der Flug nach Österreich, die zwei Karten, der Pfeil, dann deckst du Österreich auf, und die Linie sinkt unter der Pfeilspitze; zuletzt das Geld. Die fünf Warum sagst du nur.\nRemember: Beim Kurier gespart: {saved} € je Tag. Verloren: {lost} Bestellungen und {lostEur} € Umsatz je Tag.\nÜberleitung: Die Daten zeigen jetzt, was passiert ist. Wann und warum der Tarif gewählt wurde, steht in den Besprechungstranskripten.",
+      "19 · Die Besprechungstranskripte\nTime: 3 min\nSay: Die Daten zeigen, was passiert ist; wer den günstigeren Kurier-Tarif beschlossen hat und wann, steht in den Besprechungstranskripten. Schreibt zuerst auf, an welchem Tag ihr die Entscheidung vermutet. Jetzt frage ich Claude. Claude liest die {meetings} Transkripte neben den Tabellen. Am {decisionDay} hat die Logistik-Runde den günstigeren Tarif beschlossen, mit einer geplanten Ersparnis von {plannedSaving} € je Tag für Deutschland und Österreich. Jemand fragte nach der Lieferzeit, die Antwort war, das laufe dort als Standard, und geprüft hat es niemand. In der Wochenrunde am {weeklyDay} hielt man dann das Shop-Update vom {deploy} für den Grund.\nStudents: Den Tag der Entscheidung vor der Antwort aufschreiben. Danach Lösung, Zeile {lineWhy}.\nCue: Der Flug zurück zum Block, die Transkripte fallen auf die Oberseite, die Zeile mit der Entscheidung hebt sich heraus und läuft zu der Stelle, die Schritt 4 bestätigt hat; zuletzt wird die Vermutung der Wochenrunde durchgestrichen.\nRemember: Ein Transkript zeigt nur, was beschlossen wurde. Was danach passiert ist, belegen die Tabellen.\nÜberleitung: Das alles ging nur, weil die Kurierdaten in der Datenbank lagen. Was passiert, wenn sie fehlen, zeigt die nächste Folie.",
+      "20 · Grenzen\nTime: 2 min\nSay: Jetzt nehme ich die Kurierdaten heraus und frage Claude noch einmal. Ohne sie kann Claude die Ursache nicht belegen. Das Shop-Update vom {deploy} passt dabei fast, ist aber eine falsche Spur. Auch eine Zahl kann täuschen: Die Werbeplattform meldet {platform} % der Shop-Bestellungen, also mehr, als es gibt. Unten seht ihr jeden aufgezeichneten Lauf, einen Ring je Lauf: voll, wenn wir ihn angenommen haben, hohl mit Kreuz, wenn wir ihn abgelehnt haben.\nStudents: Überlegt: Welche Daten fehlen bei euch, ohne dass es jemand merkt?\nCue: Die Schublade mit den Kurierdaten geht heraus, der Lauf ohne Kurierdaten, die Nadel am Shop-Update, die Linie der Werbung, dann die Ringe.\nRemember: Keine Akzentfarbe auf dieser Folie, hier fehlt die Ursache. Sobald es aufgezeichnete Läufe gibt, steht in der Überschrift, was Claude gesagt hat. Der Prompt liegt im Kit als prompts/withheld.md.\nÜberleitung: Fehlende Daten kommen im vierten Teil wieder: Dort zeigt der Morgenbericht, dass die Kurierdaten fehlen.",
+      "21 · Was der Morgen-Check gemeldet hätte\nTime: 4 min\nSay: Im letzten Teil machen wir aus der Suche von Hand einen Morgen-Check, der jeden Tag läuft, und ihr plant, wie das bei euch aussehen kann. Damit beantworten wir die zweite Frage der Inhaberin: woran sie den Einbruch nach {flagDaysWord} Tagen gemerkt hätte. Das ist der Morgen-Check aus dem Kit, ein Python-Skript. Er lädt jeden Morgen die Daten, prüft zuerst, ob alle da sind, und vergleicht dann jede Zahl mit demselben Wochentag der Wochen davor. Am {flagDay}, {flagDaysWord} Tage nach dem Beginn des Einbruchs am {firstLow}, hätte er für Bestellungen aus Deutschland über {kg} kg Alarm gegeben. Unter dem Alarm steht der Datenstand: {tables} von {tables} Tabellen sind aktuell. Der E-Mail-Versand ist aus, der Morgenbericht liegt als Datei im Ordner outbox/.\nStudents: Den ersten Verdacht vom Anfang mit der Ursache vergleichen; die Lösung steht in Zeile {lineCause}.\nCue: Die Kurierdaten gleiten zurück in den Block, die Striche der Morgen laufen bis zum {flagDay}, der Umschlag steigt auf, dann der erste Verdacht und die Ursache.\nRemember: Ein Zeitplan in Claude Desktop läuft nur, wenn die App offen und der Rechner wach ist. Wie man ihn einrichtet, steht im Anhang A1.\nÜberleitung: Bevor der Morgen-Check eine Zahl meldet, muss er wissen, ob alle Daten angekommen sind. Das zeigt die nächste Folie.",
+      "22 · Datenstand zuerst\nTime: 3 min\nSay: Bevor der Morgen-Check eine Zahl meldet, prüft er, ob alle Daten da und aktuell sind. Hier fehlen die Kurierdaten ({missingTablesAnd}). Deshalb wird die Zeile für Deutschland über {kg} kg grau und als unsicher markiert, denn ohne Kurierdaten ist keine Aussage möglich. Die Werbedaten enden zu früh, deshalb zählen sie als verspätet. Zuletzt gibt der Morgen-Check dem Zeitplan ein Signal als Zahl: alles ruhig, Skript-Fehler, Alarm oder Daten fehlen. Mit diesem Signal kann der Zeitplan bei einem Alarm die Suche starten.\nStudents: Überlegt: Welche eurer Quellen käme am Morgen zu spät, und wer exportiert sie?\nCue: Die Schublade geht heraus, die Zeile wird grau, die Werbeschicht endet früher, dann die Betreffzeile und das Signal an den Zeitplan.\nRemember: Unsicher heißt: Ohne diese Quelle ist keine Aussage möglich. Das Signal ist die Zahl, die das Skript beim Beenden zurückgibt; was jede bedeutet, steht auf der Folie.\nÜberleitung: Der Morgen-Check prüft also zuerst den Datenstand und dann die Zahlen. Als Nächstes geht es darum, wie Claude bei euch an die Daten kommt.",
+      "23 · Drei Wege zu deinen Daten\nTime: 3 min\nSay: Es gibt drei Wege, wie Claude an eure Daten kommt. Erstens ladet ihr Dateien hoch, zum Beispiel CSV-Exporte, und Claude führt Code darauf aus; das geht in jedem Claude-Plan, auch im kostenlosen. Zweitens eine direkte Verbindung zur Datenbank, hier zu sivec.db, mit einem Zugang, der nur lesen darf; so empfiehlt es die Claude-Doku. Drittens ein Zeitplan: Der Morgen-Check läuft jeden Morgen, und bei einem Alarm startet der Zeitplan Claude mit dem Prompt für die Suche. Die {meetings} Transkripte und die Kundentickets liegen in allen drei Fällen als Dateien neben den Tabellen.\nStudents: Überlegt: Welcher Weg passt zu eurer wichtigsten Quelle?\nCue: Die Datenbank, drei Leitungen, die drei Stationen mit ihrem Datum, das Schloss auf der Verbindung.\nRemember: Ein Zeitplan in der Cloud sieht keine Dateien auf deinem Rechner; an eine Datenbank kommt er nur über eine direkte Verbindung. Alle Angaben hier sind gelesen am {stand}; was nicht geprüft ist, lässt du weg.\nÜberleitung: Jetzt fehlt nur noch ein ganzer Morgen, von Anfang bis Ende.",
+      "24 · Ein Morgen mit Alarm\nTime: 3 min\nSay: So sieht ein Morgen mit Alarm von Anfang bis Ende aus. Laden, Prüfen, Melden: Die Schichten füllen sich, und der Morgen-Check meldet einen Alarm. Suchen: Claude liest Tabellen, Kundentickets und Transkripte, prüft zuerst den Datenstand und geht dann die fünf Schritte bis zur Ursache. Festhalten: Die Logistik bestätigt die Ursache, und jemand trägt den Kurierwechsel in die Änderungsliste ein. Am nächsten Morgen gibt es noch einen Alarm, aber dann steht die Ursache schon in der Änderungsliste.\nStudents: Überlegt: Wer würde bei euch die Ursache bestätigen, und wo würde sie festgehalten?\nCue: Die fünf Stationen, die Schichten laden, die Linien der Verdächtigen bis zur Ursache, „bestätigt“, dann die neue Zeile in der Änderungsliste.\nRemember: Ein Mensch bestätigt die Ursache. Claude entscheidet nicht, was zu tun ist.\nÜberleitung: Jetzt seid ihr dran: Ihr plant, wie das bei euch aussehen kann.",
+      "25 · Dein Quellenplan\nTime: 6 min\nSay: Jetzt geht es um euren eigenen Betrieb. Das ist der Quellenplan aus dem Kit; die erste Zeile ist das Beispiel von Sivec. Sie zeigt eine Quelle, ihren Weg in die Datenbank, die tägliche Prüfung, worüber sie mit den anderen Quellen verknüpft wird, und welche Besprechung dazugehört. Tragt jetzt eure wichtigste Quelle in eine leere Zeile ein. Am Montag nehmt ihr euch diese eine Quelle vor und richtet einen Morgen-Check für sie ein.\nStudents: Fünf Minuten, nur Papier: eine Zeile für eure wichtigste Quelle. Nur erfundene oder anonymisierte Beispiele.\nCue: Die leeren Zeilen, die Beispielzeile füllt sich, dann zieht die Kamera zurück zum Globus.\nRemember: Keine echten Kundendaten auf dem Bogen. Die letzte Zeile des Quellenplans ist der Auftrag für Montag.\nÜberleitung: Damit sind wir am Ende. Ihr nehmt das Kit, euren Ursachenbogen und den Morgen-Check mit; im Anhang steht, wie ihr ihn einplant.",
+      "a1 · Den Morgen-Check einplanen\nTime: 0 min\nSay: Hier stehen die zwei Zeitpläne, das Skript und die Anleitung. Die Anleitung im Kit geht jeden Weg Schritt für Schritt durch.\nStudents: Wer will, plant ihn jetzt am eigenen Rechner ein.\nCue: Esc führt zurück zur Folie.\nRemember: Der Morgen-Check verschickt nichts, bis du das Senden selbst einschaltest. Die Anleitung heißt SCHEDULING.md.",
+      "a2 · Quellen mit Datum\nTime: 0 min\nSay: Jede Angabe auf den Folien hat eine Quelle mit Datum. Alle Adressen stehen in einer Datei im Kit.\nStudents: Wer will, liest nach.\nCue: Esc führt zurück zur Folie.\nRemember: Öffne die Seiten vor dem Workshop neu und prüf, ob die Angaben noch stimmen. Die Datei heißt sources-2026-11-29.md.",
+      "a3 · Im Kit\nTime: 0 min\nSay: Im Kit liegt alles, was wir heute benutzt haben: die Daten, die Prompts, die Papierbögen, die Lösung und die Skripte.\nStudents: Das Kit entpacken.\nCue: Esc führt zurück zur Folie.\nRemember: Alles im Kit ist erfunden."
     ]
   },
   "en": {
     "htmlTitle": "Root cause analysis with AI · Workshop 07 · loehrning.ai",
-    "description": "The workshop deck: an invented online shop, one question, five steps with Claude, one letter every morning.",
+    "description": "The workshop deck: with Claude we find out why an invented online shop lost orders, and we build a morning check.",
     "skip": "Skip to the deck",
     "back": "Workshop",
     "backLabel": "Back to the workshop page",
     "mainLabel": "Workshop slides",
     "rotateLabel": "To the workshop page",
     "appendix": "Appendix",
-    "question": "What made German orders fall, and how would you have seen it after two days?",
+    "question": "What made German orders fall, and how would you have seen it after {flagDaysWord} days?",
     "agenda": [
-      "Title and a real case",
+      "Overview and a real case",
       "Sivec and the question",
-      "Live with Claude",
-      "Eight systems, eight dashboards",
+      "Live with Claude, you on paper",
+      "Each system on its own",
       "Then and now",
       "Every source into one database",
-      "The daily loop",
-      "Eight tools",
-      "On paper",
+      "The morning check and the five steps",
+      "The methods",
+      "Paper first",
       "Load the database",
-      "Step 1: Frame",
-      "Step 2: Timeline",
-      "Step 3: Suspects",
-      "Step 4: Test",
-      "Step 5: Prediction",
-      "Read the meeting notes",
+      "Step 1: Describe the problem",
+      "Step 2: Check the changes",
+      "Step 3: List the suspects",
+      "Step 4: Test the suspects",
+      "Step 5: A prediction for Austria",
+      "The meeting transcripts",
       "Limits",
-      "The digest",
-      "Data health first",
-      "Three ways to Claude",
-      "One morning, end to end",
-      "Your strata plan"
+      "What the morning check would have reported",
+      "Data status first",
+      "Three ways to your data",
+      "One morning with an alert",
+      "Your source plan"
     ],
     "acts": [
       "The case",
       "The data",
       "The search",
-      "The system"
+      "The morning check"
     ],
     "ui": {
       "brand": "Claude",
       "crumbs": "Sivec Outdoor (invented) · Root cause",
       "reply": "Reply to Claude",
       "support": "Support",
-      "check": "check",
-      "line": "line"
+      "check": "answer key:",
+      "line": "line",
+      "ticket": "Customer ticket",
+      "ticketLong": "Customer ticket, {date}"
     },
     "strata": {
       "ads": "Ads",
-      "web": "Web analytics",
+      "web": "Analytics",
       "shop": "Shop",
       "courier": "Courier",
       "stock": "Stock",
       "pay": "Payments",
       "support": "Support",
-      "log": "Change log"
+      "log": "Changes"
     },
     "s": {
       "cover": {
         "caps": "Workshop {num} · {date}",
         "title": "Root cause analysis with AI"
       },
+      "intro": {
+        "caps": "What happens today · {minutes} minutes",
+        "h": "Root cause analysis finds out why something went wrong and proves it with data.",
+        "partCaps": [
+          "Part 1 · {act1Min} min",
+          "Part 2 · {act2Min} min",
+          "Part 3 · {act3Min} min",
+          "Part 4 · {act4Min} min"
+        ],
+        "partLines": [
+          "A real outage at Cloudflare, then our invented online shop and its question.",
+          "Why all of the shop's data sources belong in one database.",
+          "Five steps live with Claude; you write on paper first.",
+          "A script that reports a drop in orders early, and your own source plan."
+        ],
+        "takeLead": "What you take home:",
+        "take": [
+          {
+            "name": "Kit",
+            "line": "a folder with invented data, prompts and the answer key",
+            "file": "sivec-rca-kit.zip"
+          },
+          {
+            "name": "Root cause sheet",
+            "line": "an A4 sheet you write on before Claude answers",
+            "file": "paper/rca-sheet.md"
+          },
+          {
+            "name": "Morning check",
+            "line": "a Python script that checks your data every morning",
+            "file": "tools/daily_digest.py"
+          }
+        ]
+      },
       "cloudflare": {
-        "h1": "At first it looked like an attack.",
-        "h2": "It was one file.",
+        "kicker": "Part 1 · The case",
+        "h": "At Cloudflare, a permissions change in a database caused major outages {cfGap} minutes later.",
+        "intro": "Errors are on top, changes below.",
         "day": "{cfDate}",
         "errors": "Errors",
         "status": "Status page",
-        "pin": "{cfChange} permissions changed",
-        "limit": "Limit",
-        "used": "used about {cfUsed}",
-        "source": "Cloudflare, blog of {cfDate}, read {cfRead}; error line schematic",
-        "gap": "{n} min",
-        "lane": "Change"
+        "lane": "Changes",
+        "pin": "Permissions changed at {cfChange}",
+        "limit": "File limit, in entries (Cloudflare: features)",
+        "used": "normally about {cfUsed} entries",
+        "quote": "“more than {cfLimit} features”, says Cloudflare",
+        "gap": "{n} minutes between change and errors",
+        "source": "Source: Cloudflare blog of {cfDate}, read {cfRead}, the quote {cfReadLimit}. The error line is simplified.",
+        "fig": "Time runs to the right. The change made a file grow past its limit of {cfLimit} entries.",
+        "statusCap": "down too, by chance"
       },
       "sivec": {
-        "h": "Sivec Outdoor, invented: {people} people, a warehouse in {city}.",
-        "bigLabel": "fewer orders from Germany",
-        "nl": "NL level",
-        "seal": "AT sealed"
+        "h": "Sivec, an invented online shop for hiking and outdoor gear, ships to three countries.",
+        "legend": "On top you see orders per country and day; time runs to the right.",
+        "plates": {
+          "DE": "Germany",
+          "AT": "Austria",
+          "NL": "Netherlands"
+        },
+        "bigLabel": "fewer German orders",
+        "onset": "start of the drop",
+        "nl": "Netherlands: unchanged",
+        "seal": "Austria: covered until step 5",
+        "warehouse": "Warehouse in {city}"
       },
       "question": {
-        "who": "Owner, Sivec Outdoor",
-        "box0": "Your first suspicion, one line."
+        "who": "Sivec's owner asks",
+        "box0": "Which source do you suspect? Write it down.",
+        "legend": "On the left, the shop's {sources} data sources; in the block, one layer per source."
       },
       "host": {
-        "h": "Tim asks Claude live, you write on paper.",
+        "h": "You write on your root cause sheet first, then I ask Claude live.",
+        "intro": "Only the invented files from the kit go into Claude.",
+        "sheet": "1 Your root cause sheet",
+        "laptop": "2 My laptop with Claude",
+        "sheetSub": "Write each answer down before Claude answers.",
+        "sheetFields": [
+          "Your first guess",
+          "Step 1: First day of the drop",
+          "Step 2: First change after that",
+          "Step 3: Your suspect",
+          "Step 4: Which suspect holds?",
+          "Step 5: when Austria drops",
+          "Day of the decision"
+        ],
+        "sheetFoot": "Then you check the line in the answer key.",
+        "pen": "Payments?",
         "folder": "sivec-rca-kit",
-        "fact": "Code execution comes with every plan.",
-        "factSrc": "As of {stand}, support.claude.com",
-        "personal": "Personal data"
+        "personal": "no personal data",
+        "fact": "Claude runs code on the files itself, on every plan, including Free.",
+        "factSrc": "As of {stand}, support.claude.com"
       },
       "silos": {
-        "h": "Eight systems, eight dashboards. The cause sits between them.",
-        "courierRow": "DE over {kg} kg · valid from {deFrom}",
+        "kicker": "Part 2 · The data",
+        "h": "No single system shows why orders are falling.",
+        "legend": "Each panel is one system's own screen. A tick means everything looks normal there.",
+        "courierRow": "DE over {kg} kg: new service from {deFrom}",
+        "seam": "Are these connected?",
         "disp": [
           "systems",
           "database"
-        ]
+        ],
+        "fig": "The arrow shows the drop in orders. Grey: this system does not see the drop."
       },
       "shift": {
-        "h": "Then one model per metric. Now Claude reads every source.",
-        "ask": "How many orders from Germany over {kg} kg do we expect today?",
-        "series": "DE over {kg} kg · orders per day",
-        "before": "before: {heavyBase} a day",
-        "after": "after: {heavyAfter} a day",
+        "h": "A model used to report that a number fell. Finding the reason was manual work.",
+        "intro": "Now Claude reads every source together and proves it.",
+        "ask": "How many orders from Germany over {kg} kg do you expect today?",
+        "series": "Orders from Germany over {kg} kg per day",
+        "band": "dashed: expected · grey: still counts as normal",
+        "before": "before: {heavyBase} orders a day",
+        "after": "after: {heavyAfter} orders a day",
         "then": "Then",
         "now": "Now",
         "stack": [
-          "Extract jobs",
-          "Warehouse table",
-          "Feature table",
-          "One model per metric",
+          "Pull the data",
+          "Collect the tables",
+          "Prepare the data",
+          "Forecast model per number",
           "Threshold",
           "Dashboard",
           "Alert"
@@ -504,195 +725,275 @@
           "why",
           "proof"
         ],
-        "why": "why?",
-        "ticket": "Ticket",
-        "minutes": "Minutes",
+        "why": "Why? Searched by hand in:",
+        "ticket": "Support tickets",
+        "minutes": "Meetings",
+        "reads": "Database|sivec.db · Support tickets|tickets.csv · Transcripts|notes/",
         "lines": [
-          "lines in tools/daily_digest.py",
-          "standard library only"
+          "lines of Python: the kit's morning check",
+          "no extra packages · tools/daily_digest.py"
         ]
       },
       "sources": {
-        "h": "{tablesWord} tables, one database, a road for each source.",
+        "h": "One database lets us link sources by date, country and parcel weight.",
         "sourcesWord": "sources",
         "tablesWord": "tables",
+        "rowsCap": "rows",
+        "totalCap": "rows in total",
         "costs": {
           "ads": "API",
-          "web": "export",
-          "shop": "CSV",
-          "courier": "CSV",
-          "stock": "CSV",
-          "pay": "CSV",
-          "support": "CSV",
-          "log": "CSV"
+          "web": "daily export",
+          "shop": "CSV file",
+          "courier": "CSV file",
+          "stock": "CSV file",
+          "pay": "CSV file",
+          "support": "CSV file",
+          "log": "CSV file"
         },
-        "costSrc": "As of {stand}, vendor pages, list in the kit",
-        "depthNote": "Thickness: log10 of rows"
+        "api": "Practice ads data: tools/fetch_ads.py",
+        "costSrc": "Ways in from vendor pages, as of {stand}. The list with costs is in the kit.",
+        "depthNote": "A thicker layer means more rows",
+        "fig": "Dark: orders and courier, which we link."
       },
       "plan": {
-        "h": "Every morning: load, check, report. On an alarm: five steps.",
+        "h": "The morning check is a script that checks the data every morning. An alert starts the five-step search.",
         "stations": [
           "Load",
           "Check",
           "Report",
           "Search",
-          "Learn"
+          "Record"
         ],
-        "tag": "Act 3: once by hand. Act 4: every morning."
+        "tag": "In part 3 we walk through it once by hand; in part 4 it runs every morning.",
+        "searchFig": "the five steps from part 3"
       },
       "tools": {
-        "h": "Eight tools, three questions.",
+        "h": "These methods answer what happened, when and why.",
         "rows": [
-          "Four facts",
-          "Is, is not",
+          "Problem statement",
+          "Compare",
           "Changes",
           "Ishikawa",
           "Pareto",
           "Five whys",
-          "Correlation is not a cause",
+          "Just chance?",
           "Predict first"
+        ],
+        "hints": [
+          "what, where, since when, how much",
+          "affected and not affected side by side",
+          "what changed just before?",
+          "every suspect on a fishbone, by area",
+          "where is most of the loss?",
+          "ask why five times, down to the reason",
+          "two lines rising together prove nothing",
+          "write it down first, then look"
+        ],
+        "zones": [
+          "What and where?",
+          "When?",
+          "Why?"
         ]
       },
       "paper": {
-        "h": "Paper first, then the answer.",
-        "pen0": "Payment? Deploy {deploy}?"
+        "h": "You write your answer on paper first, so Claude cannot sway you.",
+        "intro": "Then Claude answers, and you check your number in the answer key.",
+        "pen0": "Payments? Shop update?",
+        "kit": "Step 1",
+        "keyFile": "answers/expected.json",
+        "keyFig": "Answers are in the kit under answers/; the slides name the line."
       },
       "setup": {
-        "h": "{tablesWord} tables into one database.",
-        "kit": "Table orders"
+        "kicker": "Part 3 · The search",
+        "h": "Claude first loads {tables} tables into one database.",
+        "intro": "Each layer on the right is one source, with its row count.",
+        "kit": "To compare, not for the sheet",
+        "totalCap": "rows in total",
+        "seal": "Austria: covered until step 5"
       },
       "step1": {
-        "h": "Step 1: what, where, when, how much.",
-        "drop": "fewer from {firstLow}",
+        "h": "Step 1: We describe exactly what dropped, where, since when and by how much.",
+        "facts": [
+          "what",
+          "where",
+          "since when",
+          "how much"
+        ],
+        "is": "affected: Germany",
+        "isnot": "not affected: Netherlands",
         "deTicks": [
           "all devices",
-          "all sources",
-          "boots, tents",
-          "backpacks"
+          "all channels",
+          "boots, tents, trekking backpacks"
         ],
         "nlTicks": [
-          "level"
+          "unchanged"
         ],
-        "is": "Is: DE",
-        "isnot": "Is not: NL"
+        "kit": "Step 1",
+        "final": "what: orders · where: Germany · since: {firstLow} · how much: {drop} %"
       },
       "step2": {
-        "h": "Step 2: no change in the {window} days before the drop.",
-        "onset": "first low day {firstLow}",
-        "deploy": "Deploy {deploy}",
-        "count": "{logEntries} entries"
+        "h": "Step 2: The change log shows nothing for Germany in the {window} days before the drop.",
+        "onset": "drop from {firstLow}",
+        "deploy": "Shop update {deploy}",
+        "count": "{logEntries} entries in the change log, one pin per entry",
+        "windowCap": "days with no entry for Germany",
+        "kit": "Step 2"
       },
       "step3": {
-        "h": "Step 3: five suspects, one refuting test each.",
+        "h": "Step 3: For each suspect, we note a number that rules it out.",
+        "legend": "Ishikawa diagram: each line is one suspect with its date. It ends in the source that tests it.",
         "roots": {
           "delivery": "Delivery",
           "goods_demand": "Goods and demand",
           "payment": "Payments",
-          "deploy": "Website",
+          "deploy": "Shop update",
           "meta": "Ads"
         },
-        "kit": "your suspect"
+        "kitLabel": "Step 3",
+        "kit": "Your suspect and the number that would rule it out"
       },
       "step4": {
-        "h": "Step 4: one test hits.",
-        "share": "of the loss",
+        "h": "Step 4: We run the tests.",
+        "legend": "Each core is one test from step 3.",
+        "share": "of the lost orders",
         "seg": {
           "deHeavy": "DE over {kg} kg",
           "deLight": "DE up to {kg} kg",
           "nlHeavy": "NL over {kg} kg"
         },
-        "card": "Courier DE over {kg} kg from {deFrom}:",
-        "light": "up to {kg} kg",
+        "card": "Delivery time DE over {kg} kg",
+        "light": "up to {kg} kg: barely down",
         "cores": {
-          "deploy": "Website",
+          "deploy": "Shop update",
           "meta": "Ads",
           "delivery": "Delivery",
           "goods_demand": "Goods",
-          "payment": "Payment"
+          "payment": "Payments"
         },
-        "heavyCap": "DE over {kg} kg per day"
+        "heavyCap": "Orders DE over {kg} kg per day",
+        "kit3": "Step 4: Which suspect holds?",
+        "kit4": "Step 4: Where is most of the loss?",
+        "key": [
+          "confirmed",
+          "ruled out",
+          "open"
+        ],
+        "cardWas": "before {deDaysBefore}, from {deFrom}"
       },
       "step5": {
-        "h": "Step 5: Austria must drop on {atFrom}.",
-        "at": "AT: {atBase} to {atAfter}",
-        "nl": "NL holds",
+        "h": "Step 5: We predict when Austria should drop.",
+        "legend": "We draw the arrow before we uncover Austria.",
+        "cardsCap": "Delivery time per courier service, parcels over {kg} kg",
+        "at": "over {kg} kg: {atBase} to {atAfter} orders a day",
+        "nl": "unchanged",
         "atCard": "AT from {atFrom}: {atDays}",
         "nlCard": "NL: {nlDays}",
-        "moneySaved": "saved per day",
-        "moneyLost": "revenue lost per day"
+        "moneySaved": "saved on the courier, per day",
+        "moneyLost": "revenue lost, per day",
+        "seal": "Austria: still covered",
+        "kit": "Step 5: Your prediction"
       },
       "notes": {
-        "h": "The cause was decided on {decisionDay}.",
-        "why": "Why",
+        "h": "In the transcripts, Claude finds when the cheaper courier service was chosen.",
+        "why": "Decided on",
         "quote": "“{first}”",
-        "ledger": { "unit": "per day", "planned": "planned", "measured": "measured", "saved": "saved", "lost": "revenue lost", "scope": "planned: DE and AT, volumes before" }
+        "sheetsCap": "{meetings} meeting transcripts, each on its day",
+        "ledger": {
+          "unit": "per day",
+          "planned": "planned",
+          "measured": "measured",
+          "saved": "saved",
+          "lost": "revenue lost",
+          "scope": "plan for DE and AT, at the volumes before the switch"
+        },
+        "weekly": "Weekly meeting {weeklyDay}: shop update {deploy}",
+        "quoteCap": "Logistics meeting,|{decisionDay}, minute {decisionMinute}",
+        "weeklyWhy": "The shop update was taken as the reason."
       },
       "limits": {
-        "h": "Without the courier table, no cause.",
-        "driftCap": "of the orders, as the ads count them",
-        "hWrong": "Without courier data, Claude named a wrong cause {w} of {t} times.",
-        "hGuess": "Without courier data, Claude guessed right {g} of {t} times, with no proof.",
-        "hNone": "Without courier data, Claude named no cause {t} of {t} times.",
-        "plan": "Recording plan, {takes} per run and language"
+        "h": "Without the courier data, Claude cannot prove the cause.",
+        "intro": "Here we take the courier data out and ask Claude again.",
+        "driftCap": "of shop orders, as the ad platform reports them",
+        "hWrong": "In {w} of {t} runs without courier data, Claude named a wrong cause.",
+        "hGuess": "In {g} of {t} runs without courier data, Claude guessed right, without proof.",
+        "hNone": "In {t} of {t} runs without courier data, Claude named no cause.",
+        "wrongLead": "wrong lead: almost fits",
+        "drawer": "Courier data ({missingTables})",
+        "plan": "How often we ask Claude: {takes} times per task and language"
       },
       "digest": {
-        "h": "On {flagDay} the letter flags it.",
-        "digestTitle": "Sample digest of 4 Nov 2026",
-        "send": "Send: off",
-        "schedule": "Desktop tasks run only while the app is open and the computer awake.",
-        "scheduleSrc": "As of {stand}, code.claude.com",
-        "cause": "Cause"
+        "kicker": "Part 4 · The morning check",
+        "h": "With a morning check, Sivec would have seen the drop by {flagDay}.",
+        "legend": "Each tick is one morning from {tickFrom}. The alert comes on {flagDay}.",
+        "digestTitle": "Morning report of {flagDay} (sample)",
+        "send": "E-mail: off",
+        "box0": "Were you right?",
+        "cause": "The cause",
+        "usual": "usually about {a} and {b}"
       },
       "health": {
-        "h": "When a source is missing, the digest says so first.",
+        "h": "First, the morning check makes sure all data is there and current.",
+        "intro": "Here the courier data is missing, and the ads data is late.",
         "gone": "missing",
-        "until": "until {lateDay}",
-        "exit": "exit code",
+        "until": "only until {lateDay}",
+        "exit": "Signal to the scheduler",
         "codes": {
-          "calm": "calm",
-          "failed": "failed",
-          "flagged": "flagged",
-          "data": "data"
-        }
+          "calm": "all quiet",
+          "failed": "script failed",
+          "flagged": "alert",
+          "data": "data missing"
+        },
+        "goneLabel": "Courier data missing",
+        "lateLabel": "Ads data"
       },
       "connect": {
-        "h": "Three ways to Claude: files, a connection, a schedule.",
+        "h": "Claude can reach your data in three ways.",
         "db": "{tables} tables",
         "notes": "{meetings} transcripts",
-        "ro": "read only",
+        "ro": "read-only",
         "read": "read {stand}",
         "chips": [
-          "Code execution on every plan",
-          "Claude docs: use a read-only database user",
-          "Desktop schedule: app open, computer awake"
+          "Every Claude plan can run code, including Free",
+          "Claude docs: use a database login that can only read",
+          "Runs only while the app is open and the computer is awake"
         ],
         "srcs": [
           "support.claude.com",
           "code.claude.com/docs/en/mcp",
           "code.claude.com/docs/en/desktop-scheduled-tasks"
+        ],
+        "run": [
+          "The morning check runs (tools/daily_digest.py)",
+          "On an alert (signal 2 or higher), the schedule starts Claude",
+          "Claude searches with prompts/on-alert.md"
         ]
       },
       "loop": {
-        "h": "One alarm, five steps, one entry in the log.",
+        "h": "On a morning with an alert, Claude finds the cause and a person confirms it.",
+        "intro": "Then the courier switch goes into the change log.",
         "stations": [
           "Load",
           "Check",
-          "Flag",
+          "Report",
           "Search",
-          "Learn"
+          "Record"
         ],
-        "ok": "confirmed",
-        "next": "{nextDay}: in the log"
+        "ok": "confirmed by logistics",
+        "next": "{nextDay}: the cause is already in the change log",
+        "searchFig": "the five steps from part 3",
+        "entry": "New entry in the change log: {deFrom} · courier · DE · parcels over {kg} kg: {service} service"
       },
       "yours": {
-        "h": "Your strata plan: eight sources, one join, one digest."
+        "h": "Now add your most important source to your source plan.",
+        "legend": "This is your source plan from the kit. The first row is the Sivec example."
       },
       "measured": {
-        "h": "Three takes per step, rejected ones counted.",
+        "h": "We show every recorded run, including the rejected ones.",
         "slots": [
-          "Load to the notes",
-          "without courier table",
-          "ads API"
+          "the whole search",
+          "without courier data",
+          "ads data via API"
         ],
         "accepted": "accepted",
         "rejected": "rejected"
@@ -700,65 +1001,66 @@
     },
     "appendixPages": {
       "a1": {
-        "h": "Schedule the digest",
+        "h": "How to schedule the morning check for every day.",
         "items": [
-          "Desktop task | runs only while the app is open and the computer awake",
-          "Cloud task | preview, no local files",
-          "tools/daily_digest.py | writes the letter to outbox/, sends nothing",
-          "SCHEDULING.md | the three ways, step by step"
+          "Schedule in Claude Desktop | runs only while the app is open and the computer is awake",
+          "Schedule in the cloud | still a preview, sees no files on your computer",
+          "Morning check (tools/daily_digest.py) | writes the morning report to outbox/ and sends nothing",
+          "Guide (SCHEDULING.md) | all three ways, step by step"
         ],
         "src": "As of {stand}, code.claude.com"
       },
       "a2": {
-        "h": "Sources and dates",
+        "h": "Every fact on these slides has a dated source.",
         "items": [
-          "Cloudflare | blog of {cfDate}, read {cfRead}",
-          "Claude | code execution on every plan, read {cfRead}",
-          "Google Ads API | free, read {cfRead}",
-          "GA4 | daily export, limit per property, read {cfRead}",
-          "Shopify | orders as CSV, read {cfRead}"
+          "Cloudflare | blog of {cfDate}, read {cfRead}, the quote {cfReadLimit}",
+          "Claude | running code on every plan, including Free, read {cfRead}",
+          "Google Ads API | free, read {cfRead}",
+          "Google Analytics 4 | daily export, limit per property, read {cfRead}",
+          "Shopify | orders as a CSV file, read {cfRead}"
         ],
-        "src": "Every address: sources-2026-11-29.md in the kit"
+        "src": "Every address is in sources-2026-11-29.md in the kit."
       },
       "a3": {
-        "h": "In the kit",
+        "h": "The kit holds everything we use today.",
         "items": [
-          "data/ | {files} files, invented exports",
-          "prompts/ | load, five steps, withheld test, ads API",
-          "paper/ | RCA sheet, field card, transfer sheet",
-          "answers/ | expected.json, the lines to check",
-          "tools/ | database, digest, practice ads API"
+          "data/ | {tables} invented tables and the data dictionary",
+          "prompts/ | the prompts for Claude: load, five steps, run without courier data, ads data via API",
+          "paper/ | root cause sheet, rules card, sheet for your own case, source plan",
+          "answers/ | the answer key with the lines to check",
+          "tools/ | build the database, morning check, practice ads data via API"
         ]
       }
     },
     "notes": [
-      "01 · Title\nTime: 1 min\nSay: Today we look for a cause in an invented online shop, with Claude and with paper. The parcels leave Skopje; towards Germany they slow down.\nStudents: Watch, have the kit folder ready.\nCue: Next once the globe stands still.\nRemember: The red line under Germany is the only colour: from now on it always points at the cause.\nFaden: A cause sits between systems, in numbers and in words. Today we follow one through a single case.",
-      "02 · Cloudflare, 18 Nov 2025\nTime: 3 min\nSay: A real case. The errors came and went: every five minutes the file could be good or bad, in the end it was always bad. The status page happens to go down too, everyone thinks of an attack. The trigger at {cfChange} was a permissions change in a database (timeline in the post); after it one file doubled in size and passed the limit of {cfLimit}. The file was the link between change and errors. The post gives {cfStart} as the start of the failures and {cfImpact} in its timeline. By {cfEnd} everything was back.\nStudents: Listen. Ask the room: where would you have looked first?\nCue: Five steps: line, status page, sentence, pin, file, then the axes together.\nRemember: Only the numbers of the blog of {cfDate}. The cause came first, the symptom after.\nFaden: The cause came before the symptom and from another system. That is how we search at Sivec.",
-      "03 · Sivec Outdoor\nTime: 3 min\nSay: Sivec is invented: {people} people, a warehouse in {city}, customers in Germany, Austria and the Netherlands. Since {firstLow}, Germany sends {drop} % fewer orders. The Netherlands stay level. Austria stays sealed until step 5. Then ticket {ticket} of {ticketDay}.\nStudents: Read the ticket. Do not write yet.\nCue: Parcels, the sag, NL and the seal, then the ticket.\nRemember: The ticket already names the cause. Do not point at it.\nFaden: The symptom sits in the shop, the cause elsewhere. The ticket is the first text that knows more than the numbers.",
-      "04 · The question\nTime: 2 min\nSay: The owner asks two things: what made the orders fall, and how she would have seen it after two days. Eight sources lie underneath.\nStudents: Fill in box 0: your first suspicion, one line.\nCue: The question, the eight sources, box 0.\nRemember: At the end we compare box 0 with the cause. Every answer is fine.\nFaden: Two questions: why, and what comes next. Both need all eight sources.",
-      "05 · Live with Claude\nTime: 2 min\nSay: I work live in Claude Desktop with the kit. You write on paper before Claude answers, then check one line of the answer key. Only invented data goes in.\nStudents: RCA sheet and pen ready.\nCue: Laptop, the files move, the rule.\nRemember: Code execution comes with every plan, says the help page, as of {stand}.\nFaden: Claude works on the same files as you. Next: why eight systems on their own are not enough.",
-      "06 · Eight systems\nTime: 3 min\nSay: Eight systems, each with its own screen. Six show nothing wrong, the shop shows the drop, and nobody sees the courier row. A cause shows only where two sources touch, and that works only when they sit in one database.\nStudents: Listen.\nCue: Eight panels, the drop in the shop, the panels fall into the block, the seam with the question mark.\nRemember: The seam is still a question, not a cause.\nFaden: The cause sits between the systems. The next slide shows how it used to be searched for.",
-      "07 · Then and now\nTime: 4 min\nSay: One question: how many orders from Germany over 2 kg do we expect today? A team of data scientists and machine learning engineers used to build a pipeline for it with one model per metric. The model says what moved and when. Why was left to a person hunting across eight systems, tickets and meetings. Now Claude reads the same tables, the ticket and the meeting transcript together.\nStudents: On paper: how many orders from Germany over 2 kg do you expect today? One number, before the band.\nCue: The band, the stack grows, it folds into one line, the tag reads what, when, why, proof.\nRemember: No times, team sizes or costs for the old way: the parts are descriptions. The speaker tells their own experience as their own line.\nFaden: A model saw that the number tipped. The cause sits between the sources, and that needs the database of the next slides.",
-      "08 · Every source into one database\nTime: 3 min\nSay: Eight sources, {tables} tables. Every source has a road into the database: an API, a CSV export, a daily export. The rows count up to what the kit holds.\nStudents: Think: which of these sources does your business have?\nCue: Column, streams, roads with costs, then the terminal with the practice API.\nRemember: Costs and roads with dates, the list is in the kit.\nFaden: Only when every source sits in the same database can two sources touch. That is where the cause shows.",
-      "09 · The plan\nTime: 2 min\nSay: The system is a loop round the database. Every morning: load, check, report. When the check fires, the search starts in five steps, and what we learn goes into the change log as one row.\nStudents: Listen.\nCue: The block, then load, check, report, then search, learn and back to load.\nRemember: No times on the stations. We work in steps.\nFaden: Act 3 walks the loop once by hand, act 4 runs it every morning.",
-      "10 · Eight tools\nTime: 3 min\nSay: Eight tools in one picture. Four facts narrow it down. Is and is not cuts Germany against the Netherlands. Changes go on the timeline. Ishikawa as roots. Pareto shows where the loss sits. Five whys go down one root. Two lines that rise together prove nothing. And you write the prediction before you see the data.\nStudents: Read along.\nCue: One click per question: surface, timeline, depth, then all eight.\nRemember: Nothing is proven here yet, all in ink.\nFaden: Three questions: what and where, when, why. The tools answer the same questions as the tag on slide 7.",
-      "11 · On paper\nTime: 2 min\nSay: The sheet has a box or a strip for every step. Write first, then Claude answers, then you check the named line in expected.json.\nStudents: Read strip S1, do not write yet.\nCue: Sheet, boxes, arrow to the line.\nRemember: Check the number, not the wording.\nFaden: Paper first: your number stays yours before Claude answers.",
-      "12 · Load the database\nTime: 3 min\nSay: I send the load prompt. Claude builds a SQLite database from the CSV files and counts the rows. On the right the strata fill.\nStudents: Compare the rows of the orders table with line {lineOrders}.\nCue: Prompt, the answer with the rows, then the time ruler from {firstDay} to {lastDay}.\nRemember: Without a take the window shows the prompt only. Live, you send it yourself.",
-      "13 · Step 1: Frame\nTime: 4 min\nSay: Four facts: what, where, since when, how much. Then is and is not: Germany falls on every device and from every source, mostly boots and tents. The Netherlands stay level.\nStudents: Strip S1 before the answer: the first low day. Then check line {lineS1}.\nCue: Prompt, brackets and number, the slices, the ticket by the boots.\nRemember: Packs split: trekking falls, daypacks barely. A hint at weight.",
-      "14 · Step 2: Timeline\nTime: 3 min\nSay: Nine entries in the change log. In the fourteen days before {firstLow}, none for Germany. The first one after is the checkout deploy on {deploy}: one day too late.\nStudents: Strip S2: the first entry after the low day. Check line {lineS2}.\nCue: Pins, marker and ring, the ticket on {ticketDayShort}.\nRemember: The deploy is the wrong lead. It almost fits.",
-      "15 · Step 3: Suspects\nTime: 4 min\nSay: Five suspects, each with a test that would refute it. The roots go into the stratum where that test lives.\nStudents: Box 1: your suspect and its refuting test.\nCue: Prompt, roots with the ticket, dates, empty cores.\nRemember: No verdict yet. The cores are empty.",
-      "16 · Step 4: Test\nTime: 5 min\nSay: Five boreholes, five cores. Only delivery hits: Pareto puts {topShare} % of the loss on DE over 2 kg. Then the courier row: from {deFrom}, {deDays} for heavy parcels. Heavy orders fall from {heavyBase} to {heavyAfter} a day, light ones barely.\nStudents: Strips S3 and S4 before the answer, then lines {lineS3} and {lineS4}.\nCue: Boreholes, Pareto, courier row, the break.\nRemember: The cause sits where two strata touch: courier and orders.",
-      "17 · Step 5: Prediction\nTime: 4 min\nSay: Austria got the same tariff from {atFrom}. We draw the arrow before we look. Then the seal opens: Austria drops right there, from {atBase} to {atAfter}. The Netherlands got a new row with the same promise and stay level. Then five whys: orders, courier days, tariff, no log entry, no check.\nStudents: Box 2 before the seal: your date for Austria. Check line {lineAt}.\nCue: Flight to Austria, arrow, seal off, Austria sinks under the tip, then the money. Say the five whys, they are not on the slide.\nRemember: The saving: {saved} € a day. The loss: {lost} orders a day.",
-      "18 · The notes\nTime: 3 min\nSay: The cause was in the minutes. On {decisionDay} the logistics meeting chose the cheaper tariff, about {plannedSaving} € a day for both countries. Someone asked about the delivery time; the answer was: it runs as their standard. Nobody checked. On {weeklyDay} the weekly meeting wrote down the deploy of {deploy}. Claude reads the {meetings} transcripts next to the tables and lays the line on the seam step 4 proved.\nStudents: Read the prompt along. Box Why: the day of the decision, then check line {lineWhy}.\nCue: Flight back to the block, four sheets land on the top face, the line lifts off, the thread runs to the seam, the weekly meeting's guess is crossed out.\nRemember: A transcript shows what was decided, not what happened. The data proves, the transcript explains.\nFaden: Step 5 proved the cause. The notes say who decided it and why the meeting looked in the wrong place after.",
-      "19 · Limits\nTime: 2 min\nSay: Take the courier table away and the cause is no longer in the data. The withheld test in the kit shows what Claude says then; the headline comes from the takes. A wrong lead almost fits, and a measurement can break: the ads platform counts {platform} % of shop orders. At the bottom the recording plan: one ring per planned take, filled when accepted, hollow with a cross when rejected.\nStudents: Think: which table is missing at your place?\nCue: Drawer out, withheld test, deploy pin, the ads line, the rings.\nRemember: No colour on this slide: the cause is missing. Until something is recorded, this says: Not recorded yet.\nFaden: The empty drawer comes back on slide 21. There the digest sees for itself that {missingTables} are missing.",
-      "20 · The digest\nTime: 4 min\nSay: Every morning the digest writes one line. On {flagDay}, two days after the first low day, it flags DE over 2 kg, and under it sits the data health: {tables} of {tables} sources fresh. Sending is off.\nStudents: Turn box 0 over: does your suspicion match the cause in line {lineCause}?\nCue: The drawer slides back, the pen writes, the envelope rises, box 0, the cause.\nRemember: Desktop tasks run only while the app is open and the computer awake. Scheduling in appendix A1.\nFaden: What we found by hand now arrives as a letter in the morning, and it says first whether the data is there.",
-      "21 · Data health\nTime: 3 min\nSay: Missing data is an alarm too. When courier_services and shipments are missing, the row for DE over 2 kg turns grey: uncertain, needs courier_services. When the Meta export ends a day early, the digest counts it as late. Data health first, then the cause.\nStudents: Which of your sources would arrive late in the morning, and who exports it?\nCue: The drawer comes out, the row turns grey, the ads stratum ends early, subject line and exit code.\nRemember: Uncertain means: without this source no statement is possible. The exit code is the signal that starts the search in the morning.\nFaden: Limits showed how the cause vanishes without the table. Here the digest sees it itself.",
-      "22 · Three ways to Claude\nTime: 3 min\nSay: Three ways, each with a date. Files: CSV exports into a chat with code execution. A connection: a connector to sivec.db with a read-only database user. A schedule: the digest runs every morning; when it flags, claude -p starts the search. Transcripts and tickets sit as files next to the tables.\nStudents: Which way fits your most important source?\nCue: The database, three pipes, three dated stations, the lock on the connection.\nRemember: A cloud task cannot reach a local sivec.db, only a connector can. What is not verified stays out.\nFaden: The digest and its data health stand. Now the question is how Claude reaches the data.",
-      "23 · One morning\nTime: 3 min\nSay: One morning from start to end. Load, check, flag: the strata fill, the digest flags. Search: Claude reads tables, tickets and transcripts, settles the data health first, then walks the five steps to the cause card. Learn: logistics confirms, and the change goes into change_log as a row. The next morning the digest still flags, but the cause is already in the log.\nStudents: Who confirms in your company, and where does the row go?\nCue: Five stations, the strata load, the roots down to the seam, confirmed, a new row in the log.\nRemember: The person confirms. Claude never proposes what to do.\nFaden: One hand-made pass becomes a loop that every morning starts again.",
-      "24 · Your strata plan\nTime: 6 min\nSay: Now your own business: eight strata on paper and a sheet on top for meetings and tickets. One worked row shows the source, its route into the database, the one daily check, the one join and the one meeting. On Monday: one source, one morning check.\nStudents: Five minutes, paper only: one row for your most important source. An invented or anonymised example.\nCue: Empty strata, the worked row fills in, the camera pulls back to the globe.\nRemember: No real customer data on the sheet.\nFaden: A cause sits between systems, in numbers and in words. A model used to see only that a number tipped. Now Claude reads it all together: when the data sits in one database, something checks it every morning, and an alarm starts a search by method.",
-      "a1 · Schedule the digest\nTime: 0 min\nSay: Three ways to run the digest every morning. SCHEDULING.md in the kit walks through them step by step.\nStudents: Whoever wants schedules it now on their own computer.\nCue: Esc returns.\nRemember: Sending stays off until you switch it on yourself.",
-      "a2 · Sources and dates\nTime: 0 min\nSay: Every fact with its date, every address in sources-2026-11-29.md in the kit.\nStudents: Read up.\nCue: Esc returns.\nRemember: Reopen the pages before the workshop.",
-      "a3 · In the kit\nTime: 0 min\nSay: What the kit holds: data, prompts, paper, answers, tools.\nStudents: Unzip the kit.\nCue: Esc returns.\nRemember: Everything in the kit is invented."
+      "01 · Title\nTime: 1 min\nSay: Welcome to the workshop “Root cause analysis with AI”. Today we look together for the cause of a drop in orders at an invented online shop, with Claude and with paper. The parcels on the globe leave the Sivec warehouse in {city} and go to three countries.\nStudents: Settle in; have the kit folder ready.\nCue: Move on once the globe stands still.\nRemember: The accent colour marks only the cause, throughout the deck. Do not say yet what the red line stands for.\nTransition: Before we go into the case, I'll show you what happens today and what you take home.",
+      "02 · Overview\nTime: 1 min\nSay: Root cause analysis finds out why something went wrong and proves it with data. Today we do that on one single case, in four parts: the case, the data, the search and the morning check. Top right on every slide you can see which part we are in. You take home the kit, your filled-in root cause sheet and the morning check, a Python script you can point at your own data on Monday.\nStudents: Open the kit folder; have the root cause sheet and a pen ready.\nCue: The four parts appear left to right, then the three things to take home; last, the four icons move to their place top right.\nRemember: No accent colour on this slide; there is no cause yet.\nTransition: We start with a real outage that shows how far apart a cause and its errors can be.",
+      "03 · Cloudflare\nTime: 3 min\nSay: The first part is about the case: first a real outage at Cloudflare, then our invented shop Sivec and its question. Before we look at any number, we need to know exactly which question we want to answer. Cloudflare runs a network that a great many websites depend on. On {cfDate} at {cfChange}, Cloudflare changed the permissions in a database. After that, a file grew too big: it normally held about {cfUsed} entries, the limit was {cfLimit}, and the bad file had more than {cfLimit}. From {cfStart}, large parts of the network failed. The errors came and went because the file was rebuilt again and again, sometimes good, sometimes bad. Because the status page happened to go down too, the team first suspected an attack; Cloudflare's own blog says so. By {cfEnd} everything ran again. What matters for us: the cause came {cfGap} minutes before the errors, and it sat in a different system from the errors.\nStudents: Listen. Ask the room: where would you have looked first?\nCue: The error line, the status page goes down, the pin of the permissions change, the file grows past the limit, last the bracket with the {cfGap} minutes.\nRemember: Only figures from the blog of {cfDate}. The blog gives {cfStart} as the start of the failures and {cfImpact} in its timeline. It also says “doubled in size”; the slide shows the figure that matches the limit: more than {cfLimit} features.\nTransition: At Sivec we search the same way: for a change before the drop, also in systems where the drop does not show at all.",
+      "04 · Sivec Outdoor\nTime: 3 min\nSay: Now our case. Sivec is an invented online shop for outdoor gear, with {people} people and a warehouse in {city}; it ships to Germany, Austria and the Netherlands. On top of the block you see orders per country and day. For a little while now, orders from Germany have been down {drop} %, while the Netherlands are unchanged. I am holding Austria back until step 5, so we can test a prediction there later. On {ticketDay}, support ticket {ticket} also came in; read it once, but do not write anything down yet.\nStudents: Read the support ticket. Do not write anything yet.\nCue: The parcels fly to the three countries, Germany sinks, the Netherlands stay level, Austria gets the lock, then the support ticket.\nRemember: The support ticket already points at the delivery time. Do not point at it or explain it.\nTransition: Sivec's owner has a question about this, and that is the first thing we write down.",
+      "05 · The question\nTime: 2 min\nSay: Sivec's owner asks two things: what made German orders fall, and how would she have noticed after {flagDaysWord} days? On the left you see the shop's {sources} data sources; in the block there is one layer per source. Before we look anything up, please write down your first guess: in which source do you suspect the cause? Any answer is fine; at the end we compare it with the answer key.\nStudents: On the root cause sheet, fill in “Your first guess”: one source, one line.\nCue: The question, the {sources} sources on the left, the layers in the block, then the field for the first guess.\nRemember: We compare the first guess with the cause in part 4 (answer key, line {lineCause}). Do not name a favourite source here.\nTransition: Before we search, I show you how we work today: you on paper, me live with Claude.",
+      "06 · Live with Claude, you on paper\nTime: 1 min\nSay: At every step you first write your answer on the root cause sheet, and only then do I ask Claude live on my laptop. Only the invented files from the kit go into Claude, no personal data. Claude runs code on these files itself; that works on every Claude plan, including Free. After each answer you look it up in the answer key; the line is printed on your sheet.\nStudents: Have the root cause sheet and a pen ready.\nCue: First the sheet on the left, then the pen writes “Payments?”, then the dotted arrow to the laptop and the files in Claude.\nRemember: Running code is available on every Claude plan according to the help page, as of {stand}. One minute is enough; the rule comes back at every step.\nTransition: Now we look at the data inside these files.",
+      "07 · Each system on its own\nTime: 3 min\nSay: The second part is about the data, before we search for anything. Each of the shop's systems shows only its own numbers, and only in one shared database can we put them side by side, day by day. Each panel here is the screen of one of Sivec's systems. Most of them show a tick: everything looks normal there. The shop shows the drop, but not why. The courier has a new service for parcels over {kg} kg, and nobody puts it next to the orders. Whether the two are connected only shows once both sources sit in one database.\nStudents: Listen. Ask the room: which of these panels do you have at your company?\nCue: The panels appear, the drop in the shop, the ticks, the new courier service; then the panels fall into the block, and the question mark sits where courier and shop meet.\nRemember: The question mark stays an open question. Do not say yet that the courier is to blame.\nTransition: How did people search for a reason like this before, and what is different now? That is the next slide.",
+      "08 · Then and now\nTime: 4 min\nSay: Before I click on, please write down a number: how many orders from Germany over {kg} kg do you expect today? A data team used to build a whole pipeline for a question like this: pull the data, collect the tables, prepare the data and build a forecast model for each number. A model like that reports that a number is falling and since when. Why it falls, someone then had to find by hand, across {sources} systems, support tickets and meetings. Now Claude reads the tables, the support ticket and the meeting transcripts together and backs the reason with numbers. The kit's morning check, which prepares this every day, is a single Python script with no extra packages.\nStudents: One number on paper before the line moves on: how many orders from Germany over {kg} kg today.\nCue: The line with the expected range, then the drop. On the left the stack grows bottom up and folds together. On the right the Claude window with four ticks and the line count of the morning check.\nRemember: Name no times, team sizes or costs for the old way: the boxes describe, they measure nothing. You tell your own experience as a separate line.\nTransition: For Claude to read all the sources together, they have to sit in one place. That is the next slide.",
+      "09 · Every source into one database\nTime: 3 min\nSay: So that we can put the sources side by side, they all go into one database: {sources} sources, {tables} tables. There we link them by date, country and parcel weight, which no single source can do on its own. Next to each source is its way into the database: the ads through an API, the analytics as a daily export, the rest as CSV files. The thicker a layer, the more rows it has. For the ads data the kit has a small practice program that imitates such an API.\nStudents: Think: which of these sources does your company have, and how do you get its data today?\nCue: The column of sources, the streams into the block, the way in for each source, the rows count up, then the terminal with tools/fetch_ads.py.\nRemember: Ways in and costs come from the vendor pages, as of {stand}; the list with costs is in the kit. Do not quote prices that are not on that list.\nTransition: Once everything sits in one database, a script can check it every morning. That is the plan for today.",
+      "10 · The morning check and the five steps\nTime: 2 min\nSay: The morning check is a script that loads the data into this database every morning, checks it and reports the result. If there is an alert, we search for the cause in five steps. What we find out, we record as an entry in the change log, so it is already there next time. In part 3 we walk through this once by hand; in part 4 it runs every morning.\nStudents: Listen.\nCue: The block in the middle, then Load, Check, Report, then Search and Record, and the arrow back to Load.\nRemember: Put no times on the stations; we only show the order of the steps.\nTransition: For the five steps we need a few methods. I'll introduce them briefly now.",
+      "11 · The methods\nTime: 3 min\nSay: These are the methods we use today; each answers one of three questions: what and where, when, and why. The problem statement says what dropped, where, since when and by how much. When we compare, we put what is affected next to what is not, here Germany next to the Netherlands. The changes show what was changed just before the drop. In the Ishikawa diagram, the fishbone, we collect every suspect by area, and Pareto shows where most of the loss is. With the five whys we keep asking until we reach the reason. “Just chance?” reminds us that two lines rising together prove nothing, and with “Predict first” we write down what should happen before we look.\nStudents: Read along; the same methods are on the rules card in the kit.\nCue: One click per question: first what and where, then when, then why; at the end all methods are on screen.\nRemember: Nothing is proven here yet. The rules card is paper/field-card.md in the kit.\nTransition: Before we use the first method, you write your answer down. The next slide shows why that matters.",
+      "12 · Paper first\nTime: 2 min\nSay: At every step you write your answer on the root cause sheet first, so Claude's answer cannot sway you. Then Claude answers, and you compare your number with the answer key. The answer key is a file in the kit; next to each field on the sheet is the line where you look it up. What counts is the number; the wording does not matter.\nStudents: Read the step 1 field; do not write yet.\nCue: The sheet, the pen with the guess, then the arrow to the line in the answer key.\nRemember: The answer key is in the kit's answers/ folder. Step 1 is on line {lineS1}.\nTransition: Now the search begins. First, Claude loads all the data into one database.",
+      "13 · Load the database\nTime: 3 min\nSay: In the third part we search for the cause in five steps, and I run each step live with Claude. Before each of Claude's answers you write your own on the root cause sheet, so you can compare honestly afterwards. First I send Claude the prompt for loading. Claude builds a database with {tables} tables from the kit's CSV files and counts their rows. On the right, each layer fills up, with its row count beside it. Austria stays covered until step 5.\nStudents: Compare the row count of the orders table with the answer key, line {lineOrders}.\nCue: The prompt, Claude's answer with the rows, the layers fill, last the timeline ({firstDay} to {lastDay}).\nRemember: Without a recording the window shows only the prompt; live, you send it yourself. The database is one SQLite file, sivec.db.\nTransition: With all the data in one place, we now describe exactly what happened.",
+      "14 · Step 1: Describe the problem\nTime: 4 min\nSay: In step 1 we describe the problem exactly: what dropped, where, since when and by how much. Before I ask Claude, please write down the day the drop began. Now I send the prompt. Claude finds the first day of the drop: {firstLow}. Germany is affected, on all devices and from all channels, mostly boots, tents and trekking backpacks. The Netherlands are not affected; orders there stay unchanged.\nStudents: Step 1 before the answer: first day of the drop. Then answer key, line {lineS1}.\nCue: The prompt, the four brackets with what, where, since when and how much, the number, then affected and not affected, last the support ticket next to the boots.\nRemember: The backpacks split: trekking backpacks drop, daypacks barely. That hints at parcel weight; say it out loud only in step 4.\nTransition: We now know since when. In the next step we look at what changed just before.",
+      "15 · Step 2: Check the changes\nTime: 3 min\nSay: In step 2 we ask: what changed just before the drop? First write down which change is the first one in the change log after {firstLow}. Then I ask Claude. The change log has {logEntries} entries, one pin per entry. In the {window} days before the drop there is nothing for Germany. The first entry after it is the shop update of {deploy}, which came only after the drop had begun.\nStudents: Step 2 before the answer: first change after the drop. Then answer key, line {lineS2}.\nCue: The pins, the mark for the drop, the ring around the shop update, then the support ticket on {ticketDayShort}.\nRemember: The shop update is a wrong lead: it almost fits, but it came only after the drop had begun.\nTransition: The change log does not explain the drop. So now we collect every suspect.",
+      "16 · Step 3: List the suspects\nTime: 4 min\nSay: In step 3 we collect every suspect in an Ishikawa diagram. First write down your suspect and, next to it, the number that would rule it out. Then I ask Claude. Claude finds {hypCountWord} suspects: delivery, goods and demand, payments, the shop update and the ads. For each one Claude notes the number that would rule it out, and each line ends in the source that holds that number. We do not judge anything yet.\nStudents: Step 3 before the answer: your suspect and the number that would rule it out. The answer key for this comes after step 4.\nCue: The prompt, the suspects' lines grow with their dates, the support ticket, then the sources and the empty cores.\nRemember: No verdict yet: the cores are empty. Give every suspect equal weight.\nTransition: In the next step we test each suspect with its number.",
+      "17 · Step 4: Test the suspects\nTime: 5 min\nSay: In step 4 we run the tests from step 3; each core is one test. Before that, write down which suspect you think holds and where most of the loss is. Now I ask Claude. Only one test confirms its suspect: delivery. Pareto shows that {topShare} % of the lost orders are orders from Germany over {kg} kg. The courier service behind it: from {deFrom}, delivery to Germany for parcels over {kg} kg takes {deDays}. Orders over {kg} kg drop from {heavyBase} to {heavyAfter} a day; light ones barely move.\nStudents: Step 4 before the answer: which suspect holds and where most of the loss is. Then answer key, lines {lineS3} and {lineS4}.\nCue: The cores go into the block one by one, Pareto with the big share, the card with the delivery time, then the break in the line of heavy orders.\nRemember: The cause only shows once two sources are linked: courier data and orders. Say “confirmed”, not yet “proven”; the proof comes with the prediction in step 5.\nTransition: If delivery time is the cause, Austria must drop too as soon as it gets the same service. We test that now.",
+      "18 · Step 5: A prediction for Austria\nTime: 4 min\nSay: In step 5 we predict something before we look. The two cards show the courier services for parcels over {kg} kg: from {atFrom}, Austria got the same slow service as Germany, and the Netherlands got a new service with a delivery time of {nlDays}. Now write down from which day Austria should drop, and whether the Netherlands drop too. Then we draw the arrow, and only after that do I uncover Austria. Austria drops exactly there, from {atBase} to {atAfter} orders a day; the Netherlands stay unchanged. With the five whys we then reach the reason: fewer orders because delivery takes longer, because a cheaper service was chosen that never went into the change log and that nobody checked.\nStudents: Step 5 before Austria is uncovered: your day for Austria, and whether the Netherlands drop. Then answer key, lines {lineAt} and {lineNl}.\nCue: The flight to Austria, the two cards, the arrow, then you uncover Austria and the line sinks under the arrowhead; last the money. You only say the five whys.\nRemember: Saved on the courier: {saved} € a day. Lost: {lost} orders and {lostEur} € of revenue a day.\nTransition: The data now shows what happened. When and why the service was chosen is in the meeting transcripts.",
+      "19 · The meeting transcripts\nTime: 3 min\nSay: The data shows what happened; who chose the cheaper courier service, and when, is in the meeting transcripts. First write down the day you think the decision was made. Now I ask Claude. Claude reads the {meetings} transcripts next to the tables. On {decisionDay} the logistics meeting chose the cheaper service, with a planned saving of {plannedSaving} € a day for Germany and Austria. Someone asked about the delivery time; the answer was that it runs as their standard service, and nobody checked. At the weekly meeting on {weeklyDay}, people then took the shop update of {deploy} for the reason.\nStudents: Day of the decision before the answer. Then answer key, line {lineWhy}.\nCue: The flight back to the block, the transcripts drop onto the top, the decision line lifts out and runs to the spot step 4 confirmed; last, the weekly meeting's guess is struck through.\nRemember: A transcript only shows what was decided. What happened afterwards is proven by the tables.\nTransition: All of this worked only because the courier data was in the database. The next slide shows what happens when it is missing.",
+      "20 · Limits\nTime: 2 min\nSay: Now I take the courier data out and ask Claude again. Without it, Claude cannot prove the cause. The shop update of {deploy} almost fits, but it is a wrong lead. A number can mislead too: the ad platform reports {platform} % of the shop's orders, more than there are. At the bottom you see every recorded run, one ring per run: filled if we accepted it, hollow with a cross if we rejected it.\nStudents: Think: which data is missing at your company without anyone noticing?\nCue: The drawer with the courier data slides out, the run without courier data, the pin at the shop update, the ads line, then the rings.\nRemember: No accent colour on this slide; the cause is missing here. Once there are recorded runs, the headline shows what Claude said. The prompt is prompts/withheld.md in the kit.\nTransition: Missing data comes back in part 4: there the morning report shows that the courier data is missing.",
+      "21 · What the morning check would have reported\nTime: 4 min\nSay: In the last part we turn the search by hand into a morning check that runs every day, and you plan what that could look like at your company. This answers the owner's second question: how she would have noticed the drop after {flagDaysWord} days. This is the kit's morning check, a Python script. Every morning it loads the data, first checks that all of it has arrived, then compares each number with the same weekday in the weeks before. On {flagDay}, {flagDaysWord} days after the drop began on {firstLow}, it would have raised an alert for orders from Germany over {kg} kg. Below the alert is the data status: {tables} of {tables} tables are current. E-mail sending is off; the morning report sits as a file in the outbox/ folder.\nStudents: Compare your first guess from the start with the cause; the answer key has it on line {lineCause}.\nCue: The courier data slides back into the block, the morning ticks run up to {flagDay}, the envelope rises, then the first guess and the cause.\nRemember: A schedule in Claude Desktop runs only while the app is open and the computer is awake. Appendix A1 shows how to set it up.\nTransition: Before the morning check reports any number, it has to know whether all the data has arrived. That is the next slide.",
+      "22 · Data status first\nTime: 3 min\nSay: Before the morning check reports any number, it checks that all data is there and current. Here the courier data ({missingTablesAnd}) is missing. So the row for Germany over {kg} kg turns grey and is marked uncertain, because without courier data no statement is possible. The ads data ends too early, so it counts as late. Last, the morning check gives the scheduler a signal as a number: all quiet, script failed, alert, or data missing. With that signal the scheduler can start the search when there is an alert.\nStudents: Think: which of your sources would arrive late in the morning, and who exports it?\nCue: The drawer slides out, the row turns grey, the ads layer ends early, then the subject line and the signal to the scheduler.\nRemember: Uncertain means: without this source no statement is possible. The signal is the number the script returns when it ends; the slide shows what each one means.\nTransition: So the morning check looks at the data status first and the numbers second. Next: how Claude gets to your data.",
+      "23 · Three ways to your data\nTime: 3 min\nSay: There are three ways for Claude to reach your data. First, you upload files, such as CSV exports, and Claude runs code on them; that works on every Claude plan, including Free. Second, a direct database connection, here to sivec.db, with a login that can only read; that is what the Claude docs recommend. Third, a schedule: the morning check runs every morning, and on an alert the schedule starts Claude with the prompt for the search. In all three cases the {meetings} transcripts and the support tickets sit as files next to the tables.\nStudents: Think: which way fits your most important source?\nCue: The database, three lines, the three stations with their dates, the lock on the connection.\nRemember: A schedule in the cloud sees no files on your computer; it reaches a database only through a direct connection. Every fact here was read on {stand}; leave out anything that is not checked.\nTransition: All that is missing now is one whole morning, from start to finish.",
+      "24 · One morning with an alert\nTime: 3 min\nSay: This is one morning with an alert, from start to finish. Load, Check, Report: the layers fill, and the morning check reports an alert. Search: Claude reads tables, support tickets and transcripts, checks the data status first and then goes through the five steps to the cause. Record: logistics confirms the cause, and someone enters the courier switch in the change log. The next morning there is still an alert, but by then the cause is already in the change log.\nStudents: Think: who would confirm the cause at your company, and where would it be recorded?\nCue: The five stations, the layers load, the suspects' lines down to the cause, “confirmed”, then the new row in the change log.\nRemember: A person confirms the cause. Claude does not decide what to do.\nTransition: Now it is your turn: you plan what this could look like at your company.",
+      "25 · Your source plan\nTime: 6 min\nSay: Now it is about your own company. This is the source plan from the kit; the first row is the Sivec example. It shows a source, its way into the database, the daily check, how it links to the other sources, and which meeting belongs to it. Now enter your most important source in an empty row. On Monday, take that one source and set up a morning check for it.\nStudents: Five minutes, paper only: one row for your most important source. Invented or anonymised examples only.\nCue: The empty rows, the example row fills, then the camera pulls back to the globe.\nRemember: No real customer data on the sheet. The last line of the source plan is the task for Monday.\nTransition: That brings us to the end. You take home the kit, your root cause sheet and the morning check; the appendix shows how to schedule it.",
+      "a1 · Schedule the morning check\nTime: 0 min\nSay: Here are the two schedules, the script and the guide. The guide in the kit walks through each way step by step.\nStudents: If you like, schedule it on your own computer now.\nCue: Esc takes you back to the slide.\nRemember: The morning check sends nothing until you switch sending on yourself. The guide is SCHEDULING.md.",
+      "a2 · Sources with dates\nTime: 0 min\nSay: Every fact on the slides has a dated source. All addresses are in one file in the kit.\nStudents: Read up if you like.\nCue: Esc takes you back to the slide.\nRemember: Reopen the pages before the workshop and check that the facts still hold. The file is sources-2026-11-29.md.",
+      "a3 · In the kit\nTime: 0 min\nSay: The kit holds everything we used today: the data, the prompts, the paper sheets, the answer key and the scripts.\nStudents: Unzip the kit.\nCue: Esc takes you back to the slide.\nRemember: Everything in the kit is invented."
     ]
   }
 }

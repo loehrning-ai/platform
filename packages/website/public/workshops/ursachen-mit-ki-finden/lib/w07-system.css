@@ -68,23 +68,23 @@
 .w07-lock{position:absolute;height:48px;margin:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--w07-top);box-shadow:inset 0 0 0 1.5px var(--w07-ink);font:400 18px/1 var(--mono);white-space:nowrap;z-index:2}
 .w07-lock__g{width:24px;height:24px;flex:none}
 /* 23 · loop */
-.w07-track{position:absolute;left:64px;top:184px;width:860px;margin:0;padding:0;list-style:none;display:flex;justify-content:space-between}
+.w07-track{position:absolute;left:112px;top:276px;width:812px;margin:0;padding:0;list-style:none;display:flex;justify-content:space-between}
 .w07-track::before{content:"";position:absolute;left:16px;right:16px;top:16px;height:1.5px;background:var(--w07-ink-3)}
 .w07-track li{position:relative;display:flex;align-items:center;gap:8px;padding-right:8px;background:var(--paper);font:400 20px/1 var(--mono);color:var(--w07-ink)}
 .w07-track li > b{display:inline-grid;place-items:center;width:32px;height:32px;box-shadow:inset 0 0 0 1.5px var(--w07-ink);background:var(--paper);font-weight:700}
 .w07-tick7{width:22px;height:22px;color:var(--w07-ink);flex:none}
-.w07-env--loop{top:252px;padding:16px 24px 18px}
+.w07-env--loop{top:316px;padding:16px 24px 18px}
 .w07-env--loop header{margin-bottom:10px;font-size:20px}
 .w07-env--loop .w07-drow > b{font-size:30px}
 .w07-env--loop .w07-drow__v b{font-size:44px}
-.w07-lcw{position:absolute;left:64px;top:544px;width:860px;border-radius:14px;overflow:hidden;z-index:3}
+.w07-lcw{position:absolute;left:64px;top:600px;width:860px;border-radius:14px;overflow:hidden;z-index:3}
 .w07-lcw__b{padding:14px 20px 16px;display:grid;gap:12px;background:var(--claude-ivory);color:var(--claude-slate)}
 .w07-att{margin:0;display:flex;flex-wrap:wrap;gap:8px;font:400 17px/1 var(--mono)}
 .w07-att span{padding:6px 10px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px var(--claude-cloud)}
 .w07-rules{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;font:400 20px/1.2 var(--mono)}
 .w07-rules li{display:flex;align-items:center;gap:8px}
 .w07-rules .w07-tick7{color:var(--claude-slate)}
-.w07-log{position:absolute;left:64px;top:820px;width:860px;margin:0;display:grid;gap:10px}
+.w07-log{position:absolute;left:64px;top:872px;width:860px;margin:0;display:grid;gap:10px}
 .w07-log__ok{margin:0;display:flex;align-items:center;gap:10px;font:700 26px/1 var(--sans);color:var(--w07-ink)}
 .w07-log__ok span{font:400 20px/1 var(--mono);color:var(--w07-ink-2)}
 .w07-log__g{width:28px;height:28px}
@@ -94,7 +94,7 @@
 .w07-envg--s .w07-envg__g{width:72px;height:72px}
 /* 24 · yours: four columns readable from the back row (cells in the sans, paths in mono that never break); the sheet fills the
    left column and folds its blank rows on the last press (--p of .w07-plan__in), the closing line rises under it */
-.w07-plan{position:absolute;left:64px;top:224px;width:784px;margin:0;background:#fff;box-shadow:inset 0 0 0 1.5px var(--w07-ink),12px 12px 0 rgba(20,50,60,.08);z-index:3;color:var(--w07-ink)}
+.w07-plan{position:absolute;left:112px;top:224px;width:744px;margin:0;background:#fff;box-shadow:inset 0 0 0 1.5px var(--w07-ink),12px 12px 0 rgba(20,50,60,.08);z-index:3;color:var(--w07-ink)}
 .w07-plan__in{display:flex;flex-direction:column;box-sizing:border-box;height:calc(var(--h0) - var(--dh) * var(--p,1));padding:18px 18px 16px}
 .w07-plan header{margin:0 0 10px;font:700 26px/1.1 var(--sans)}
 .w07-plan__g{flex:1 1 auto;min-height:0;display:grid}
@@ -103,7 +103,7 @@
 .w07-plan__h > span{align-self:end;padding-bottom:8px;border-bottom:1.5px solid var(--w07-ink);font:400 17px/1.25 var(--mono);color:var(--w07-ink-2)}
 .w07-plan__ex > span{padding:10px 7px 12px;font:400 22px/1.3 var(--sans)}
 .w07-plan__ex span span{display:block}
-.w07-plan code{font:400 18px/1.3 var(--mono);white-space:nowrap}
+.w07-plan code{font:400 17px/1.3 var(--mono);white-space:nowrap}
 .w07-plan__m{margin:14px 0 0;font:400 22px/1.35 var(--sans)}
 .w07-plan__m span{display:block}
 .w07-ntile{display:flex;align-items:center;gap:6px;margin:0;padding:6px 10px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--w07-ink);font:400 18px/1 var(--mono)}
@@ -114,4 +114,21 @@
 /* the rule at 880 runs full height; the globe stands in the band and is cut with it at the ground line (1012), clear of the page counter */
 .w07-yglobe::before{content:"";position:absolute;left:880px;top:0;bottom:0;width:1.5px;background:var(--w07-ink)}
 .w07-yglobe::after{content:"";position:absolute;left:880px;right:0;top:1010.5px;height:1.5px;background:var(--w07-ink)}
-.w07-monday{position:absolute;left:64px;bottom:80px;width:784px;margin:0;font:700 44px/1.12 var(--sans);color:var(--w07-ink);text-wrap:balance}
+.w07-monday{position:absolute;left:112px;bottom:80px;width:744px;margin:0;font:700 44px/1.12 var(--sans);color:var(--w07-ink);text-wrap:balance}
+
+.slide.loop .hd{max-width:1100px}
+.slide.health .hd{max-width:840px}
+.slide.health .w07-env--h{top:300px}
+.slide.health .w07-exit{top:796px}
+/* round 5: the stations carry no numbers; the search station names the five steps of part 3; the new log row wraps in plain words */
+.w07-track li > em{font:400 15px/1.2 var(--mono);font-style:normal;white-space:nowrap;color:var(--w07-ink-2)}
+.w07-log__row{flex-wrap:wrap;white-space:normal;gap:4px 8px}
+.w07-log__row em{margin-left:6px;font-size:14px}
+/* round 5: connect box 3 in plain words, then three numbered lines (no shell lines on the slide) */
+.w07-stn__lead{margin:0 0 10px;font:400 24px/1.3 var(--sans);color:var(--w07-ink);text-wrap:pretty}
+.w07-stn__run{margin:0;padding:0;list-style:none;display:grid;gap:6px;font:400 18px/1.3 var(--mono);color:var(--w07-ink)}
+.w07-stn__run b{display:inline-block;width:24px;font-weight:700}
+.w07-lb--stack em{font-size:16px}
+/* round 5: the data-state line of the health card stays on one line */
+.slide.health .w07-dl{font-size:15px}
+.slide.health .w07-dl__t > span{white-space:nowrap}

@@ -1,24 +1,24 @@
-# Übertragungsbogen
+# Bogen für deinen eigenen Fall
 
-Ein A4 für deinen eigenen Fall. Nimm einen erfundenen oder anonymisierten Fall und nur Zahlen: keine Namen, keine Bestellzeilen. Das Sivec-Beispiel steht neben jedem Feld.
+Ein Blatt für deinen eigenen Fall. Nimm einen erfundenen oder anonymisierten Fall und nur Zahlen: keine Namen, keine Bestellzeilen. Das Sivec-Beispiel steht neben jedem Feld.
 
 ## Eine Zahl, die sich bewegt hat
 
 Deine: ______
 
-Sivec: Die deutschen Bestellungen je Tag fielen von {{problem.de_per_day_base}} auf {{problem.de_per_day_after}} (`problem.de_per_day_base`, Zeile {{line:problem.de_per_day_base}}).
+Sivec: Die deutschen Bestellungen je Tag fielen von {{problem.de_per_day_base}} auf {{problem.de_per_day_after}} (Lösung: Zeile {{line:problem.de_per_day_base}}).
 
-## Die zwei Quellen, die du zuerst verbinden würdest
+## Die zwei Quellen, die du zuerst verknüpfen würdest
 
 Deine: ______ und ______
 
-Sivec: die Bestellungen und die Kurierdienste, verbunden über Land, Gewichtsklasse und Datum.
+Sivec: die Bestellungen und die Kurierdaten, verknüpft über Land, Paketgewicht und Datum.
 
-## Eine Änderung, die du ab jetzt eintragen würdest
+## Eine Änderung, die du ab jetzt in die Änderungsliste einträgst
 
 Deine: ______
 
-Sivec: jede Änderung bei Kurier oder Vertrag, mit ihrem Gültig-ab-Datum, im Änderungsprotokoll (`log.courier_rows` war {{log.courier_rows}}).
+Sivec: jede Änderung bei Kurier oder Vertrag, mit ihrem Gültig-ab-Datum. In der Änderungsliste von Sivec standen {{log.courier_rows}} Kurier-Einträge.
 
 ## Dein Satz
 

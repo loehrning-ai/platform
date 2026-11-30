@@ -149,7 +149,7 @@ export function sliderInset(model: Model, from: number, to: number): { readonly 
 
 const pct = (value: number, usual: number): string => `${Math.round(usual === 0 ? 100 : (100 * value) / usual)}`;
 
-/** The digest of the morning: subject, data health first, the movement table, nearby and announced, the hand-off. */
+/** The morning report: subject, data status first, the movement table, nearby and announced, the hand-off. */
 export function MorningCard({ model, copy, fmt, view, open, onHandoff }: Base & { readonly view: MorningView; readonly open: boolean; readonly onHandoff: () => void }) {
   const m = copy.morning;
   const d = copy.digest;
@@ -163,7 +163,7 @@ export function MorningCard({ model, copy, fmt, view, open, onHandoff }: Base & 
     : view.noVerdict
       ? fmt.t(m.staleLine, { missing: view.noVerdict.missing, total: view.noVerdict.total })
       : view.flagged.length > 0
-        ? fmt.t(m.flagged, { n: view.flagged.length, pct: rules.flagDayPct, short: rules.flagShort })
+        ? fmt.t(m.flagged, { segments: fmt.t(view.flagged.length === 1 ? m.segments.one : m.segments.many, { n: view.flagged.length }), pct: rules.flagDayPct, short: rules.flagShort })
         : fmt.t(m.calm, { pct: rules.flagDayPct });
   const offset = (days: number) => (days === 0 ? m.sameDay : days > 0 ? fmt.t(m.daysAfter, { n: days }) : fmt.t(m.daysBefore, { n: -days }));
   return (

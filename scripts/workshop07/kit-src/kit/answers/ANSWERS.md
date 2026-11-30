@@ -1,6 +1,6 @@
 # Answers
 
-Every number comes from `answers/expected.json`; the line number is printed next to it. Check the number, not the wording: Claude may phrase an answer differently and still be right. Tolerances: a drop in percent within 1 point, a share within 2 points, a per-day mean within 0.5.
+Every number comes from the answer key `answers/expected.json`; the line number is printed next to it. Check the number, not the wording: Claude may phrase an answer differently and still be right. Tolerances: a drop in percent within 1 point, a share within 2 points, a per-day mean within 0.5.
 
 ## Setup
 
@@ -22,11 +22,11 @@ Every number comes from `answers/expected.json`; the line number is printed next
 | Rows, tickets | {{rows.tickets}} | {{line:rows.tickets}} |
 | Rows, change_log | {{rows.change_log}} | {{line:rows.change_log}} |
 
-## Step 1, the frame
+## Step 1: Describe the problem
 
 | What | Value | Line |
 | --- | --- | --- |
-| First low day (Germany) | {{problem.first_low_day}} | {{line:problem.first_low_day}} |
+| First day of the drop (Germany) | {{problem.first_low_day}} | {{line:problem.first_low_day}} |
 | German orders per day before | {{problem.de_per_day_base}} | {{line:problem.de_per_day_base}} |
 | German orders per day after | {{problem.de_per_day_after}} | {{line:problem.de_per_day_after}} |
 | Drop in percent | {{problem.de_drop_pct}} | {{line:problem.de_drop_pct}} |
@@ -37,7 +37,7 @@ Every number comes from `answers/expected.json`; the line number is printed next
 | Groups that stay level | {{isnot.groups_level}} | {{line:isnot.groups_level}} |
 | Packs | {{isnot.packs}}: trekking packs fall, daypacks do not | {{line:isnot.packs}} |
 
-Boots and tents are the heavy products, and the ticket you read at the start of the case is about boots. That is half right: it is the weight, not the product group.
+Boots and tents are the heavy products, and the support ticket you read at the start of the case is about boots. That is half right: it is the weight, not the product group.
 
 ## Step 2, the changes
 
@@ -45,16 +45,16 @@ Boots and tents are the heavy products, and the ticket you read at the start of 
 | --- | --- | --- |
 | Entries in change_log | {{log.entries}} | {{line:log.entries}} |
 | Changes for Germany or all in the window before | {{log.de_or_all_in_window_before}} | {{line:log.de_or_all_in_window_before}} |
-| First change after the first low day | {{log.first_after}} ({{log.first_after_source}}) | {{line:log.first_after}} |
-| Courier rows in change_log | {{log.courier_rows}} | {{line:log.courier_rows}} |
+| First change after the first day of the drop | {{log.first_after}} ({{log.first_after_source}}) | {{line:log.first_after}} |
+| Courier entries in change_log | {{log.courier_rows}} | {{line:log.courier_rows}} |
 
 ## Step 3, the suspects
 
-Five suspects, each with the number that would refute it.
+Five suspects, each with the number that would rule it out.
 
-| Suspect | Refuted when | Line |
+| Suspect | Ruled out when | Line |
 | --- | --- | --- |
-| Checkout deploy | {{hyp.deploy.refuter}} | {{line:hyp.deploy.refuter}} |
+| Shop update | {{hyp.deploy.refuter}} | {{line:hyp.deploy.refuter}} |
 | Meta budget cut | {{hyp.meta.refuter}} | {{line:hyp.meta.refuter}} |
 | Payment outage | {{hyp.payment.refuter}} | {{line:hyp.payment.refuter}} |
 | Season and prices (goods and demand) | {{hyp.goods_demand.refuter}} | {{line:hyp.goods_demand.refuter}} |
@@ -66,7 +66,7 @@ Claude should run no query in this step.
 
 | What | Value | Line |
 | --- | --- | --- |
-| Deploy | {{test.deploy}} (the drop starts before it; the Netherlands got it too and did not fall) | {{line:test.deploy}} |
+| Shop update | {{test.deploy}} (the drop starts before it; the Netherlands got it too and did not fall) | {{line:test.deploy}} |
 | Meta cut | {{test.meta}} ({{test.meta.share_pct}} % of the lost German orders) | {{line:test.meta}} |
 | Payment outage | {{test.payment}} ({{test.payment.share_pct}} % of the lost German orders) | {{line:test.payment}} |
 | Goods and demand | {{test.goods_demand}} (carts {{test.goods_demand.de_carts_change_pct}} %, no heavy product out of stock) | {{line:test.goods_demand}} |
@@ -78,20 +78,20 @@ Claude should run no query in this step.
 | German orders up to 2 kg, change in percent | {{join.de_light_change_pct}} | {{line:join.de_light_change_pct}} |
 | Courier boundary | {{join.boundary_date}}: {{courier.de_heavy_service_before}} ({{courier.de_heavy_days_before}} days, {{courier.de_heavy_cost_before_eur}} EUR) to {{courier.de_heavy_service_after}} ({{courier.de_heavy_days_after}} days, {{courier.de_heavy_cost_after_eur}} EUR) | {{line:courier.de_heavy_valid_from}} |
 
-The deploy is the trap: it sits on the same step and one day after the drop, and the Netherlands had it too.
+The shop update is the trap: it touches the same checkout step and came one day after the drop had started, and the Netherlands got it too.
 
 ## Step 5, the proof
 
 | What | Value | Line |
 | --- | --- | --- |
-| Austria's courier row starts | {{prediction.at_valid_from}} | {{line:prediction.at_valid_from}} |
-| Austria's first low day | {{prediction.at_first_low_day}} | {{line:prediction.at_first_low_day}} |
+| Austria's courier service valid from | {{prediction.at_valid_from}} | {{line:prediction.at_valid_from}} |
+| Austria's first day of the drop | {{prediction.at_first_low_day}} | {{line:prediction.at_first_low_day}} |
 | Austrian orders over 2 kg per day, before and after | {{prediction.at_heavy_per_day_base}} and {{prediction.at_heavy_per_day_after}} | {{line:prediction.at_heavy_per_day_after}} |
-| Netherlands row renewed on | {{prediction.nl_row_changed}} | {{line:prediction.nl_row_changed}} |
+| Netherlands courier service renewed on | {{prediction.nl_row_changed}} | {{line:prediction.nl_row_changed}} |
 | Netherlands promise changed | {{prediction.nl_promise_changed}} | {{line:prediction.nl_promise_changed}} |
 | Netherlands fall | {{prediction.nl_falls}} | {{line:prediction.nl_falls}} |
 | Cause lives in | {{cause.source}} | {{line:cause.source}} |
-| Saved per day by the cheaper service | {{money.de_saved_eur_per_day}} EUR | {{line:money.de_saved_eur_per_day}} |
+| Saved per day by the cheaper courier service | {{money.de_saved_eur_per_day}} EUR | {{line:money.de_saved_eur_per_day}} |
 | Lost orders per day | {{money.de_lost_orders_per_day}} | {{line:money.de_lost_orders_per_day}} |
 | Lost revenue per day | {{money.de_lost_revenue_eur_per_day}} EUR | {{line:money.de_lost_revenue_eur_per_day}} |
 
@@ -103,44 +103,44 @@ The five whys, each with its table and column:
 4. {{whys.4}}
 5. {{whys.5}}
 
-## The digest
+## The morning check
 
 | What | Value | Line |
 | --- | --- | --- |
-| First flag, Germany, as-of day | {{digest.de_first_flag_asof}} | {{line:digest.de_first_flag_asof}} |
-| First flag, Austria, as-of day | {{digest.at_first_flag_asof}} | {{line:digest.at_first_flag_asof}} |
-| Flags before that | {{digest.flags_before}} | {{line:digest.flags_before}} |
+| First alert, Germany, as-of day | {{digest.de_first_flag_asof}} | {{line:digest.de_first_flag_asof}} |
+| First alert, Austria, as-of day | {{digest.at_first_flag_asof}} | {{line:digest.at_first_flag_asof}} |
+| Alerts before that | {{digest.flags_before}} | {{line:digest.flags_before}} |
 
-## The connector
+## The ads API (prompts/connector.md)
 
 | What | Value | Line |
 | --- | --- | --- |
-| Rows the connector fetches | {{connector.rows}} | {{line:connector.rows}} |
+| Rows the script fetches from the API | {{connector.rows}} | {{line:connector.rows}} |
 | Rows that differ from the CSV | {{connector.rows_differ}} | {{line:connector.rows_differ}} |
 
-## Data health
+## Data status
 
-The two samples are written on the morning of {{health.main.asof}} from a database without some exports (`--skip`) or with one export stopped (`--stop`). "Fresh, missing, late" shows the fresh count; the line below it in `answers/expected.json` holds the other two.
+The two samples are written on the morning of {{health.main.asof}} from a database without some exports (`--skip`) or with one export stopped (`--stop`). "Current, missing, late" shows the count of current tables; the line below it in `answers/expected.json` holds the other two.
 
 | What | Value | Line |
 | --- | --- | --- |
-| Sources the digest checks | {{health.sources}} | {{line:health.sources}} |
-| Fresh on the main sample | {{health.main.fresh}} | {{line:health.main.fresh}} |
-| Exit code on the main sample | {{health.main.exit}} | {{line:health.main.exit}} |
-| Sample with two sources left out | {{health.missing.sample}} | {{line:health.missing.sample}} |
+| Tables the morning check checks | {{health.sources}} | {{line:health.sources}} |
+| Current on the main sample | {{health.main.fresh}} | {{line:health.main.fresh}} |
+| Signal to the scheduler on the main sample | {{health.main.exit}} | {{line:health.main.exit}} |
+| Sample with two tables left out | {{health.missing.sample}} | {{line:health.missing.sample}} |
 | Its missing tables | {{health.missing.tables}} | {{line:health.missing.tables}} |
-| Its fresh sources | {{health.missing.fresh}} | {{line:health.missing.fresh}} |
-| Its uncertain flag | {{health.missing.uncertain}} | {{line:health.missing.uncertain}} |
-| Its exit code | {{health.missing.exit}} | {{line:health.missing.exit}} |
+| Its current tables | {{health.missing.fresh}} | {{line:health.missing.fresh}} |
+| Its uncertain alert | {{health.missing.uncertain}} | {{line:health.missing.uncertain}} |
+| Its signal to the scheduler | {{health.missing.exit}} | {{line:health.missing.exit}} |
 | Sample with a stopped export | {{health.stale.sample}} | {{line:health.stale.sample}} |
 | The late table | {{health.stale.late_table}} | {{line:health.stale.late_table}} |
 | Its last day with rows | {{health.stale.last_day}} | {{line:health.stale.last_day}} |
-| Fresh, missing, late | {{health.stale.fresh}} | {{line:health.stale.fresh}} |
-| Its exit code | {{health.stale.exit}} | {{line:health.stale.exit}} |
+| Current, missing, late | {{health.stale.fresh}} | {{line:health.stale.fresh}} |
+| Its signal to the scheduler | {{health.stale.exit}} | {{line:health.stale.exit}} |
 
-## The meeting notes
+## The meeting transcripts
 
-The transcripts explain the human why: the logistics meeting took the delivery time from the provider's label without checking it. Alone they prove nothing; the join of orders and courier services does.
+The transcripts explain the human why: the logistics meeting took the delivery time from the provider's label without checking it. Alone they prove nothing; the orders, linked to the courier services, do.
 
 | What | Value | Line |
 | --- | --- | --- |

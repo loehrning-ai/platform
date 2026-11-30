@@ -1,12 +1,12 @@
-# Scheduling
+# Every morning on a schedule
 
 As of 2026-11-29. Vendor pages change; the dated facts are in `sources-2026-11-29.md`.
 
-`tools/daily_digest.py` reads `sivec.db` and writes `outbox/digest-<date>.eml` and `.html`. It sends nothing unless you add `--send`. The as-of day is never your computer's clock: without `--as-of` it is the day after the last day in the database. On your own data, pass the day yourself, as in the lines below. The lines below are for your own fresh exports: on the kit data, a day after its last day gives "no fresh data". Never attach your own customer export to Claude; the digest reads it on your computer only.
+The morning check `tools/daily_digest.py` reads `sivec.db` and writes the morning report as `outbox/digest-<date>.eml` and `.html`. It sends nothing unless you add `--send`. The as-of day is never your computer's clock: without `--as-of` it is the day after the last day in the database. On your own data, pass the day yourself, as in the lines below. The lines below are for your own current exports: on the kit data, a day after its last day gives "no current data". Never attach your own customer export to Claude; the morning check reads it on your computer only.
 
-## Before you schedule
+## Before you set up a schedule
 
-1. `python3 tools/build_db.py` builds `sivec.db` from `data/`. On your own data, export fresh files first.
+1. `python3 tools/build_db.py` builds `sivec.db` from `data/`. On your own data, export current files first.
 2. `python3 tools/daily_digest.py --as-of {{digest.de_first_flag_asof}}` once by hand; open the `.html` in `outbox/`.
 3. `python3 tools/check_kit.py` passes.
 
@@ -22,7 +22,7 @@ Run `crontab -e` and add one line. In a crontab a percent sign must be written a
 15 7 * * 1-5 cd /path/to/this/kit && /usr/bin/python3 -I tools/build_db.py > /dev/null && /usr/bin/python3 -I tools/daily_digest.py --as-of "$(date +\%F)" >> outbox/cron.log 2>&1
 ```
 
-cron skips a run when the computer is asleep (`man launchd.plist`, macOS, 2026-11-29); launchd starts it on the next wake. Checked on macOS on 2026-11-29: the command, run with the small environment cron gives, writes the digest. Not checked: the cron daemon itself on macOS (it needs Full Disk Access) and on Linux.
+cron skips a run when the computer is asleep (`man launchd.plist`, macOS, 2026-11-29); launchd starts it on the next wake. Checked on macOS on 2026-11-29: the command, run with the small environment cron gives, writes the morning report. Not checked: the cron daemon itself on macOS (it needs Full Disk Access) and on Linux.
 
 ## launchd (macOS)
 
@@ -53,30 +53,30 @@ Checked on macOS on 2026-11-29: `plutil -lint` accepts the file. Not checked: th
 
 Task Scheduler with `python tools\build_db.py` and `python tools\daily_digest.py --as-of <date>`: not tested.
 
-## A scheduled task in Claude Desktop
+## Schedule in Claude Desktop
 
-Claude Code has scheduled tasks in the Desktop app. As of 2026-11-29 the documentation says a local task "only fires while the app is open and your computer is awake", and that a run is skipped when the computer sleeps through the time. After a sleep, Desktop starts one catch-up run for the most recently missed time, up to 7 days back. A task runs on your computer, so it can run the two commands above in this folder. Plan: Claude Code is not part of the Free plan (claude.com/pricing, read 2026-11-29); local tasks need Claude Desktop 1.1.5368 or later (code.claude.com/docs/en/desktop-scheduled-tasks, read 2026-11-29).
+Claude Code has schedules in the Desktop app, called "scheduled tasks" there. As of 2026-11-29 the documentation says a local task "only fires while the app is open and your computer is awake", and that a run is skipped when the computer sleeps through the time. After a sleep, Desktop starts one catch-up run for the most recently missed time, up to 7 days back. A task runs on your computer, so it can run the two commands above in this folder. Plan: Claude Code is not part of the free Claude plan (claude.com/pricing, read 2026-11-29); local tasks need Claude Desktop 1.1.5368 or later (code.claude.com/docs/en/desktop-scheduled-tasks, read 2026-11-29).
 
-## A scheduled task in the cloud
+## Schedule in the cloud
 
-As of 2026-11-29 cloud scheduled tasks are a research preview. They run on Anthropic's infrastructure with a fresh copy of a repository, so they do not see a file on your computer: a cloud task cannot read your `sivec.db` unless the data reaches it another way. For this kit, use cron, launchd or the Desktop task. For a company database that a connector reaches, a cloud task can also be started by an alarm: an HTTP POST to the task's own endpoint with a bearer token, which the documentation suggests for a monitoring tool (code.claude.com/docs/en/routines, read 2026-11-29). That endpoint ships under an experimental beta header, and its shapes may change during the research preview. Team and Enterprise owners can switch cloud tasks off for everyone.
+As of 2026-11-29 schedules in the cloud ("scheduled tasks" there) are a research preview. They run on Anthropic's infrastructure with a new copy of a repository, so they do not see a file on your computer: a schedule in the cloud cannot read your `sivec.db` unless the data gets there another way. For this kit, use cron, launchd or the schedule in Claude Desktop. For a company database that a direct connection reaches (`CONNECT.md`, section 2), an alert can also start a task in the cloud: an HTTP POST to the task's own endpoint with a bearer token, which the documentation suggests for a monitoring tool (code.claude.com/docs/en/routines, read 2026-11-29). That endpoint ships under an experimental beta header, and its shapes may change during the research preview. Owners on the Team and Enterprise plans can switch schedules in the cloud off for everyone.
 
-## The alarm: exit code and subject line
+## The alert: signal to the scheduler and subject line
 
-With `--alert-exit` the exit code of `tools/daily_digest.py` says what the digest found, so any scheduler can route it:
+With `--alert-exit`, `tools/daily_digest.py` hands the scheduler a signal (technically: its exit code), so any scheduler knows whether to wake someone:
 
-| Exit code | Meaning |
+| Signal to the scheduler | Meaning |
 |---|---|
-| {{health.exit.calm}} | all quiet: every source fresh, no segment flagged |
-| {{health.exit.flagged}} | at least one segment flagged, the data in order |
-| {{health.exit.data}} | a source is missing or late, or there is no verdict today; this wins over {{health.exit.flagged}} |
-| {{health.exit.failed}} | the digest could not be written or sent (no database, a wrong `--as-of`, a wrong option, `--send` without the five variables) |
+| {{health.exit.calm}} | all quiet: every table there and current, no alert |
+| {{health.exit.failed}} | script failed: the morning report could not be written or sent (no database, a wrong `--as-of`, a wrong option, `--send` without the five variables) |
+| {{health.exit.flagged}} | alert: at least one segment sits clearly below its usual, and the data is in order |
+| {{health.exit.data}} | data missing: a table is missing or late, or there is no verdict today; this wins over {{health.exit.flagged}} |
 
-Without `--alert-exit` the exit code stays {{health.exit.calm}} whenever the digest was written. The subject line carries the worst state, data health first: `samples/digest-{{health.stale.sample}}.eml.txt` names {{health.stale.missing}} missing and {{health.stale.late}} late sources before the flag, and the flag as uncertain. A flag is uncertain when its segment needs a source that is missing or late ({{health.flag_needs}}).
+Without `--alert-exit` the signal stays {{health.exit.calm}} whenever the morning report was written. The subject line carries the worst state, data status first: `samples/digest-{{health.stale.sample}}.eml.txt` names {{health.stale.missing}} missing and {{health.stale.late}} late tables before the alert, and the alert as uncertain. An alert is uncertain when its segment needs a table that is missing or late ({{health.flag_needs}}).
 
-## On an alarm, hand it to Claude
+## On an alert, hand it to Claude
 
-Composed from the Claude Code documentation and the DBHub documentation (both read 2026-11-29) and not run by us: run it once by hand before you schedule it. Save as `alarm.sh` in this folder:
+Composed from the Claude Code documentation and the DBHub documentation (both read 2026-11-29) and not run by me: run it once by hand before you schedule it. Save as `alarm.sh` in this folder:
 
 ```
 cd /path/to/this/kit || exit 1
@@ -111,9 +111,9 @@ Then a second cron line, in place of the first one:
 What the pieces do, as the vendors write it (read 2026-11-29):
 
 - `claude -p` runs Claude Code without a dialog, reads stdin and exits 0 on success ([headless](https://code.claude.com/docs/en/headless)).
-- `--bare` is the documented mode for scripted calls: only servers from `--mcp-config` connect, the login of your subscription is not read, and the variable `ANTHROPIC_API_KEY` must be set in your environment, never in a file of this kit ([headless](https://code.claude.com/docs/en/headless)).
+- `--bare` is the documented mode for scripted calls: only servers from `--mcp-config` connect, the login of your Claude plan is not read, and the variable `ANTHROPIC_API_KEY` must be set in your environment, never in a file of this kit ([headless](https://code.claude.com/docs/en/headless)).
 - `--permission-prompts none` is for a job nobody watches; it needs Claude Code `v2.1.259` or later ([headless](https://code.claude.com/docs/en/headless)).
-- DBHub reads SQLite. Write the path as `sqlite:///./sivec.db`, three slashes and `./`: `sqlite:///sivec.db` means a file at the root of your disk, and a path that points nowhere quietly creates a new, empty database ([DBHub](https://dbhub.ai/config/command-line)). A digest on an empty database would then report every source missing.
+- DBHub reads SQLite. Write the path as `sqlite:///./sivec.db`, three slashes and `./`: `sqlite:///sivec.db` means a file at the root of your disk, and a path that points nowhere quietly creates a new, empty database ([DBHub](https://dbhub.ai/config/command-line)). A morning check on an empty database would then report every table missing.
 - The database is rebuilt from `data/` every morning, so Claude only ever reads a copy.
 
-This route needs your computer: cron, launchd or a Desktop task. A cloud task cannot reach a `sivec.db` on your computer (see above).
+This route needs your computer: cron, launchd or a schedule in Claude Desktop. A schedule in the cloud cannot reach a `sivec.db` on your computer (see above).

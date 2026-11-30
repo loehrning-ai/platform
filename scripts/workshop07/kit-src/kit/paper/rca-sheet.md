@@ -1,34 +1,49 @@
-# RCA sheet
+# Root cause sheet
 
-One A4 for the room. Write on it before Claude answers; check afterwards against the line of `answers/expected.json` that the box names. Check the number, not the wording.
+One sheet for today. Write each answer down before Claude answers. Then look it up in the answer key (answers/expected.json), on the line given next to the box. The number counts; the wording does not matter.
 
-## Box 0, before the case
+## Your first guess, before the case
 
-My first suspect: the cause sits in ______ (one source).
+I think the cause is in this source: ______
 
-Check at the end: `cause.source`, answers/expected.json, line {{line:cause.source}}.
+Answer key at the end: line {{line:cause.source}}.
 
-## Box 1, after step 3
+## Step 1: Describe the problem
 
-Source of the cause: ______
+First day of the drop: ______
 
-The number that would prove me wrong: ______
+Answer key: line {{line:problem.first_low_day}}.
 
-Check after step 4: `cause.source`, line {{line:cause.source}}.
+## Step 2: Changes
 
-## Strip S1 to S4, one word each before Claude answers
+First change in the change log after that: ______
 
-| Strip | What you write | Check |
-| --- | --- | --- |
-| S1, step 1 | first low day: ______ | `problem.first_low_day`, line {{line:problem.first_low_day}} |
-| S2, step 2 | first change entered after it: ______ | `log.first_after`, line {{line:log.first_after}} |
-| S3, step 3 | the suspect that holds: ______ | `test.supported`, line {{line:test.supported}} |
-| S4, step 4 | biggest loss in the Pareto: ______ | `pareto.top_segment`, line {{line:pareto.top_segment}} |
+Answer key: line {{line:log.first_after}}.
 
-## Box 2, before step 5
+## Step 3: Your suspect
 
-Austria starts to fall on ______ (day).
+The source I suspect: ______
 
-The Netherlands fall: yes / no
+The number that would rule it out: ______
 
-Check: `prediction.at_first_low_day`, line {{line:prediction.at_first_low_day}}; `prediction.nl_falls`, line {{line:prediction.nl_falls}}.
+Answer key after step 4: line {{line:cause.source}}.
+
+## Step 4: Test
+
+The suspect that holds up: ______ (answer key: line {{line:test.supported}})
+
+Where most of the loss is (Pareto): ______ (answer key: line {{line:pareto.top_segment}})
+
+## Step 5: Your prediction
+
+Austria starts to drop on ______ (day).
+
+The Netherlands drop too: yes / no
+
+Answer key: line {{line:prediction.at_first_low_day}} (Austria), line {{line:prediction.nl_falls}} (Netherlands).
+
+## Day of the decision, after the transcripts
+
+The meeting chose the cheaper courier service on: ______
+
+Answer key: line {{line:notes.decision_date}}.

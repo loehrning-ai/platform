@@ -5,8 +5,8 @@ import { COUNTRIES, sameWeekdayMean } from "@/lib/demo-cases/ursachen-mit-ki-fin
 /**
  * The morning check: what tools/daily_digest.py writes for one as-of morning, counted again in the browser from the
  * rows per day the model carries (no row of the kit, only counts). The rules come from the kit's tools/digest.json
- * through the model; morning.test.ts holds every morning to the kit's finished sample digests. A table the visitor
- * takes out ("Kurier-Export fehlt") is treated as absent from the database, as build_db.py --skip leaves it.
+ * through the model; morning.test.ts holds every morning to the kit's finished sample morning reports. A table the
+ * visitor takes out (the courier data) is treated as absent from the database, as build_db.py --skip leaves it.
  * Pure functions: no DOM, no clock.
  */
 
@@ -193,13 +193,53 @@ export function notesBefore(model: Model, asOf: string): readonly string[] {
   return model.morning.notes.filter((note) => note.date < asOf).map((note) => note.file);
 }
 
-/* The words of the digest for one morning, the way tools/daily_digest.py puts them together (subject, data health line). */
+/* The words of the morning report for one morning, the way tools/daily_digest.py puts them together (subject, data status line). */
 
-export type MorningWords = Pick<W07Copy["morning"], "subject" | "unsureSuffix" | "parts" | "healthLine" | "healthLineBad">;
+/**
+ * `alerts` gives the count of alerts its singular and plural ("1 Alarm", "2 Alarme") for a subject that says {alerts};
+ * a subject that says {n} gets the bare count. Optional, so copy without it still fits.
+ */
+export type MorningWords = Pick<W07Copy["morning"], "subject" | "unsureSuffix" | "parts" | "healthLine" | "healthLineBad"> & {
+  readonly alerts?: { readonly one: string; readonly many: string };
+};
+
+/** The words tools/daily_digest.py writes (its TEXTS), letter for letter; morning.test.ts holds them to the kit's samples. */
+export const KIT_WORDS: Readonly<Record<"de" | "en", MorningWords>> = {
+  de: {
+    subject: {
+      calm: "Sivec Morgenbericht {date}: alles ruhig",
+      flag: "Sivec Morgenbericht {date}: {alerts}",
+      health: "Sivec Morgenbericht {date}: Datenstand: {parts}",
+      healthFlag: "Sivec Morgenbericht {date}: Datenstand: {parts}; {alerts}{unsure}",
+      stale: "Sivec Morgenbericht {date}: keine aktuellen Daten",
+      noCount: "Sivec Morgenbericht {date}: kein Urteil, {tables} fehlt",
+    },
+    unsureSuffix: ", unsicher",
+    parts: { missing: "{n} fehlt", missingMore: "{n} fehlen", late: "{n} zu spät", thin: "{n} mit wenig Zeilen" },
+    healthLine: "Datenstand: {fresh} von {total} Tabellen aktuell.",
+    healthLineBad: "Datenstand: {fresh} von {total} Tabellen aktuell; {parts}.",
+    alerts: { one: "{n} Alarm", many: "{n} Alarme" },
+  },
+  en: {
+    subject: {
+      calm: "Sivec morning report {date}: all quiet",
+      flag: "Sivec morning report {date}: {alerts}",
+      health: "Sivec morning report {date}: data status: {parts}",
+      healthFlag: "Sivec morning report {date}: data status: {parts}; {alerts}{unsure}",
+      stale: "Sivec morning report {date}: no current data",
+      noCount: "Sivec morning report {date}: no verdict, {tables} missing",
+    },
+    unsureSuffix: ", uncertain",
+    parts: { missing: "{n} missing", missingMore: "{n} missing", late: "{n} late", thin: "{n} with few rows" },
+    healthLine: "Data status: {fresh} of {total} tables current.",
+    healthLineBad: "Data status: {fresh} of {total} tables current; {parts}.",
+    alerts: { one: "{n} alert", many: "{n} alerts" },
+  },
+};
 
 const fill = (text: string, values: Readonly<Record<string, string | number>>): string => text.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
 
-/** "2 fehlen, 1 spät" (and the thin tables unless alarmOnly), or "". */
+/** "2 fehlen, 1 zu spät" (and the tables with few rows unless alarmOnly), or "". */
 export function healthParts(view: MorningView, words: MorningWords, alarmOnly = false): string {
   const { counts } = view;
   const parts: string[] = [];
@@ -221,8 +261,9 @@ export function subjectLine(view: MorningView, words: MorningWords): string {
   if (view.noVerdict) return fill(words.subject.stale, { date });
   const parts = healthParts(view, words, true);
   const n = view.flagged.length;
-  if (parts && n) return fill(words.subject.healthFlag, { date, parts, n, unsure: view.unsure.length ? words.unsureSuffix : "" });
+  const alerts = words.alerts ? fill(n === 1 ? words.alerts.one : words.alerts.many, { n }) : String(n);
+  if (parts && n) return fill(words.subject.healthFlag, { date, parts, n, alerts, unsure: view.unsure.length ? words.unsureSuffix : "" });
   if (parts) return fill(words.subject.health, { date, parts });
-  if (n) return fill(words.subject.flag, { date, n });
+  if (n) return fill(words.subject.flag, { date, n, alerts });
   return fill(words.subject.calm, { date });
 }

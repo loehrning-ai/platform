@@ -1,34 +1,49 @@
 # Ursachenbogen
 
-Ein A4 für den Raum. Schreib darauf, bevor Claude antwortet; prüf danach an der Zeile von `answers/expected.json`, die das Feld nennt. Prüf die Zahl, nicht den Wortlaut.
+Ein Blatt für heute. Schreib jede Antwort auf, bevor Claude antwortet. Danach schaust du in der Lösung (answers/expected.json) in der Zeile nach, die beim Feld steht. Es zählt die Zahl, der Wortlaut ist egal.
 
-## Feld 0, vor dem Fall
+## Dein erster Verdacht, vor dem Fall
 
-Mein erster Verdacht: Die Ursache liegt in ______ (eine Quelle).
+Ich vermute die Ursache in dieser Quelle: ______
 
-Prüfung am Ende: `cause.source`, answers/expected.json, Zeile {{line:cause.source}}.
+Lösung am Ende: Zeile {{line:cause.source}}.
 
-## Feld 1, nach Schritt 3
+## Schritt 1: Problem beschreiben
 
-Quelle der Ursache: ______
+Erster Tag des Einbruchs: ______
 
-Diese Zahl würde mich widerlegen: ______
+Lösung: Zeile {{line:problem.first_low_day}}.
 
-Prüfung nach Schritt 4: `cause.source`, Zeile {{line:cause.source}}.
+## Schritt 2: Änderungen
 
-## Streifen S1 bis S4, je ein Wort, bevor Claude antwortet
+Erste Änderung danach in der Änderungsliste: ______
 
-| Streifen | Das schreibst du | Prüfung |
-| --- | --- | --- |
-| S1, Schritt 1 | erster tiefer Tag: ______ | `problem.first_low_day`, Zeile {{line:problem.first_low_day}} |
-| S2, Schritt 2 | erste danach eingetragene Änderung: ______ | `log.first_after`, Zeile {{line:log.first_after}} |
-| S3, Schritt 3 | dieser Verdacht hält: ______ | `test.supported`, Zeile {{line:test.supported}} |
-| S4, Schritt 4 | größter Verlust im Pareto: ______ | `pareto.top_segment`, Zeile {{line:pareto.top_segment}} |
+Lösung: Zeile {{line:log.first_after}}.
 
-## Feld 2, vor Schritt 5
+## Schritt 3: Dein Verdächtiger
+
+Diese Quelle verdächtige ich: ______
+
+Diese Zahl würde ihn ausschließen: ______
+
+Lösung nach Schritt 4: Zeile {{line:cause.source}}.
+
+## Schritt 4: Test
+
+Dieser Verdacht hält dem Test stand: ______ (Lösung: Zeile {{line:test.supported}})
+
+Hier liegt der größte Verlust (Pareto): ______ (Lösung: Zeile {{line:pareto.top_segment}})
+
+## Schritt 5: Deine Vorhersage
 
 Österreich fällt ab ______ (Tag).
 
-Die Niederlande fallen: ja / nein
+Die Niederlande fallen auch: ja / nein
 
-Prüfung: `prediction.at_first_low_day`, Zeile {{line:prediction.at_first_low_day}}; `prediction.nl_falls`, Zeile {{line:prediction.nl_falls}}.
+Lösung: Zeile {{line:prediction.at_first_low_day}} (Österreich), Zeile {{line:prediction.nl_falls}} (Niederlande).
+
+## Tag der Entscheidung, nach den Transkripten
+
+Die Besprechung hat den günstigeren Kurier-Tarif beschlossen am: ______
+
+Lösung: Zeile {{line:notes.decision_date}}.

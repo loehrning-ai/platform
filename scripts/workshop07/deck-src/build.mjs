@@ -20,7 +20,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { OUT_DIR, SLUG, deckData } from "./data.mjs";
-import { ACTS, APPENDIX_IDS, MAIN_TOTAL, SLIDES, esc, renderSlides } from "./slides.mjs";
+import { ACTS, APPENDIX_IDS, MAIN_TOTAL, SLIDES, actMinutes, esc, renderSlides } from "./slides.mjs";
 import { fill } from "./motion.mjs";
 import { loadMeasured, loadTakes, missingTakes } from "./recording.mjs";
 import { plans } from "./views.mjs";
@@ -34,7 +34,7 @@ const PRESENTERS = { de: "presenter.html", en: "en/presenter.html" };
 const ROOT = { de: "./", en: "../" };
 export const DECK_IDS = { de: SLUG, en: `${SLUG}:en` };
 export const MAIN_SECONDS = 4500;
-export const MAIN_SLIDES = 24;
+export const MAIN_SLIDES = 25;
 export const NOTES_TOTAL = MAIN_SLIDES + APPENDIX_IDS.length;
 export const MAX_WORDS = { main: 25, window: 60, appendix: 60 };
 /** One edition's page may not grow past this (Workshop 05 is about 200 KB; the digest sample rides in slide 20). */
@@ -71,6 +71,8 @@ function worldData(d, lang) {
 export function buildEdition(lang, d = deckData(lang), takes = loadTakes(lang)) {
   const all = copyAll();
   const c = all[lang];
+  d.vars = { ...d.vars, ...actMinutes() };
+  if (d.vars.minutes * 60 !== MAIN_SECONDS) throw new Error(`${lang}: the main slides add up to ${d.vars.minutes} minutes`);
   d.plans = plans(d);
   if (c.notes.length !== NOTES_TOTAL || SLIDES.length !== NOTES_TOTAL) throw new Error(`${lang}: ${c.notes.length} notes for ${SLIDES.length} slides (want ${NOTES_TOTAL})`);
   const measured = loadMeasured();
@@ -256,6 +258,9 @@ export function check(lang, html, sections, takes) {
     if (hit) fail(`banned ${JSON.stringify(hit[0])}`);
   }
   if (/[\u2012-\u2015]/.test(withoutTakes)) fail("a dash on a slide or in the notes");
+  // a German short date ends in a period ("4.11."): a sentence period after it doubles it ("4.11.."), on a slide or in the notes
+  const doubled = lang === "de" ? /\d\.\.(\s|$|["<])/.exec(withoutTakes.replace(/<[^>]+>/g, " ")) : null;
+  if (doubled) fail(`a doubled period after a date: "${withoutTakes.replace(/<[^>]+>/g, " ").slice(Math.max(0, doubled.index - 30), doubled.index + 4)}"`);
   for (const needle of INTERNAL) if (html.toLowerCase().includes(needle.toLowerCase())) fail(`internal string ${needle}`);
   const denylist = (process.env.PUBLIC_NAME_DENYLIST ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   for (const name of denylist) if (html.toLowerCase().includes(name)) fail("a denylisted name is in the deck");

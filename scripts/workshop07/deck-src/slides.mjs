@@ -1,5 +1,5 @@
 /**
- * The Workshop 07 deck as HTML on the shared deck engine: 24 main slides (75 minutes, four acts) and the appendix a1 to a3.
+ * The Workshop 07 deck as HTML on the shared deck engine: 25 main slides (75 minutes, four acts) and the appendix a1 to a3.
  * Every visible word comes from deck-copy.json, every number from data.mjs (d.vars), every answer line from a recording
  * (recording.mjs). The world slides carry an empty SVG that lib/w07-world.js draws from the plan in views.mjs.
  *
@@ -14,7 +14,7 @@ import * as b from "./slides-b.mjs";
 import * as c4 from "./slides-c.mjs";
 
 export { esc };
-export const MAIN_TOTAL = 24;
+export const MAIN_TOTAL = 25;
 export const APPENDIX_IDS = ["a1", "a2", "a3"];
 /** The longest cover entry (one motion, then still). */
 export const COVER_MAX_MS = a.COVER_SECONDS * 1000;
@@ -27,14 +27,15 @@ export const ACTS = { de: COPY.de.acts, en: COPY.en.acts };
  * The slides in deck order: id, ms per press (press 0 first), minutes, the act (1 to 4, the chapter rail's station), body, the
  * agenda block it belongs to (index into the registry agenda), live layout. A world slide's entry flight is its press 0
  * (1400 ms). The presses of silos, shift, notes, health, connect, loop and yours are provisional until their owners draw them.
- * Minutes per act: 11, 17, 28, 19 (75 minutes, 4,500 s).
+ * Minutes per act: 11, 17, 28, 19 (75 minutes, 4,500 s); the intro slide shows these sums (actMinutes), never typed.
  */
 export const SLIDES = [
   { id: "cover", ms: [a.COVER_SECONDS * 1000], minutes: 1, act: 1, block: 0, body: a.cover },
+  { id: "intro", ms: [1400, 800, 800, 800, 800, 900, 1500], minutes: 1, act: 1, block: 0, body: a.intro },
   { id: "cloudflare", ms: [1400, 700, 700, 800, 900, 900], minutes: 3, act: 1, block: 0, body: a.cloudflare },
   { id: "sivec", ms: [1400, 900, 900, 800, 800], minutes: 3, act: 1, block: 1, body: a.sivec },
   { id: "question", ms: [1400, 800, 1400, 700], minutes: 2, act: 1, block: 1, body: a.question },
-  { id: "host", ms: [600, 800, 900, 700], minutes: 2, act: 1, block: 2, body: a.host },
+  { id: "host", ms: [600, 800, 1000, 900], minutes: 1, act: 1, block: 2, body: a.host },
   { id: "silos", ms: [1400, 800, 1600, 900], minutes: 3, act: 2, block: 3, body: a.silos },
   { id: "shift", ms: [1400, 1000, 1200, 1400], minutes: 4, act: 2, block: 4, body: a.shift },
   { id: "sources", ms: [1400, 700, 1600, 900, 900], minutes: 3, act: 2, block: 5, body: a.sources },
@@ -56,6 +57,13 @@ export const SLIDES = [
   { id: "yours", ms: [1400, 800, 900, 1400], minutes: 6, act: 4, block: 21, body: c4.yours },
   ...APPENDIX_IDS.map((id) => ({ id, ms: [600], minutes: 0, kind: "appendix" })),
 ];
+
+/** The minutes of the main slides, in all and per act: {minutes}, {act1Min} .. {act4Min} for the intro slide. */
+export function actMinutes() {
+  const main = SLIDES.filter((s) => !s.kind);
+  const per = [1, 2, 3, 4].map((act) => main.filter((s) => s.act === act).reduce((sum, s) => sum + s.minutes, 0));
+  return { minutes: per.reduce((a, b) => a + b, 0), ...Object.fromEntries(per.map((m, i) => [`act${i + 1}Min`, m])) };
+}
 
 /** Every section of one edition. data-label is the label of the notes' first line ("NN · Label"). */
 export function renderSlides(c, d, takes, measured) {

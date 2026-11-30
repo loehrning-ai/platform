@@ -884,6 +884,45 @@ function railOn(slide) {
 	anim.onfinish = anim.oncancel = function () { r.classList.remove('w07-rail--go'); };
 }
 
+/* ── the intro: its last press hands the four big glyphs over to the rail. Each station starts on its big glyph at that size,
+   shrinks into the free lane under the headline, slides right along it to its own column and climbs into the rail (never
+   across the headline); the ink tile and the hairlines come last. Only a forward press from 5 to 6 on the shown slide plays
+   it; a jump, a way back, reduced motion, the preview and the export show the rail in place (w07-fx.css). ── */
+function handover(slide) {
+	var rail = slide.querySelector('.w07-rail'), lines = slide.querySelector('.w07-it__l');
+	if (!rail || !rail.animate || !lines) return;
+	var lane = Number(lines.getAttribute('data-lane')) || 311, last = Number(slide.getAttribute('data-step-total')) || 6;
+	var ms = Number(String(slide.getAttribute('data-durations') || '').split(',')[last]) || 1500;
+	var prev = null, anims = [], curve = 'cubic-bezier(.45,0,.2,1)';
+	function stop() { anims.forEach(function (a) { a.cancel(); }); anims = []; }
+	function play() {
+		stop();
+		var V = slide.getBoundingClientRect(), s = V.width / 1920 || 1;
+		var C = function (el) { var r = el.getBoundingClientRect(); return [(r.left + r.width / 2 - V.left) / s, (r.top + r.height / 2 - V.top) / s, r.width / s]; };
+		Array.prototype.forEach.call(rail.querySelectorAll('.w07-rail__st'), function (st, i) {
+			var gl = st.querySelector('svg'), bg = slide.querySelector('.w07-it[data-big="' + i + '"] svg');
+			if (!gl || !bg) return;
+			var g = C(gl), b = C(bg), k = b[2] / g[2], dx = b[0] - g[0], dy = b[1] - g[1], dl = lane - g[1];
+			var cs = getComputedStyle(st), fin = cs.color, back = cs.backgroundColor;
+			anims.push(st.animate([
+				{ transform: 'translate(' + f1(dx) + 'px,' + f1(dy) + 'px) scale(' + k.toFixed(3) + ')', color: INK, backgroundColor: 'transparent', easing: curve },
+				{ transform: 'translate(' + f1(dx) + 'px,' + f1(dl) + 'px) scale(1)', color: INK, backgroundColor: 'transparent', offset: 0.32, easing: curve },
+				{ transform: 'translate(0px,' + f1(dl) + 'px) scale(1)', color: INK, backgroundColor: 'transparent', offset: 0.72, easing: curve },
+				{ transform: 'none', color: INK, backgroundColor: 'transparent', offset: 0.9 },
+				{ transform: 'none', color: fin, backgroundColor: back }], { duration: ms }));
+		});
+		var late = [{ opacity: 0 }, { opacity: 0, offset: 0.86 }, { opacity: 1 }];
+		Array.prototype.forEach.call(rail.querySelectorAll('.w07-rail__line,.w07-rail__on'), function (el) { anims.push(el.animate(late, { duration: ms })); });
+	}
+	new MutationObserver(function () {
+		var on = slide.hasAttribute('data-deck-active'), v = Number(slide.getAttribute('data-view'));
+		if (!on) { prev = null; stop(); return; }
+		if (v === prev) return;
+		if (v === last && prev === last - 1 && !still) play(); else if (v !== last) stop();
+		prev = v;
+	}).observe(slide, { attributes: true, attributeFilter: ['data-view', 'data-deck-active'] });
+}
+
 /* ── the cover: Europe in close, parcels leave Skopje on three arcs, the German ones slow down, one root drops ── */
 function cover(slide) {
 	var host = slide.querySelector('.w07-cover');
@@ -953,6 +992,7 @@ function start() {
 			if (was) railOn(slide);
 			new MutationObserver(function () { var is = slide.hasAttribute('data-deck-active'); if (is && !was) railOn(slide); was = is; }).observe(slide, { attributes: true, attributeFilter: ['data-deck-active'] });
 		}
+		if (slide.id === 'intro' && !all) handover(slide);
 		var plan = data.plans[slide.id], draw = plan ? mount(slide, data, plan, data.strata) : cover(slide);
 		if (draw) wire(slide, draw, all);
 	});

@@ -202,10 +202,10 @@ export const SUSPECTS = ["deploy", "meta", "payment", "goods_demand", "delivery"
 
 export const WHYS = [
   "Orders over 2 kg break off in the shipping step, light ones do not (orders, order_lines, products; web_funnel_daily.shipping_step and payment_step).",
-  "Since 2026-11-02 the shipping step shows 7 to 9 days for them instead of 2 to 3 (courier_services.days_min, days_max; ticket T-0372).",
+  "Since 2026-11-02 the shipping step shows 7 to 9 days for them instead of 2 to 3 (courier_services.days_min, days_max; support ticket T-0372).",
   "The courier service for parcels over 2 kg was switched to the cheaper tariff, 2.50 EUR less per parcel (courier_services.cost_eur, valid_from).",
   "The switch is in no change log, only in the courier portal (change_log has no courier row).",
-  "Nobody puts supplier and contract data next to the orders every morning (no check exists; the daily digest is the fix).",
+  "Nobody puts supplier and contract data next to the orders every morning (no check exists; the morning check is the fix).",
 ];
 
 /* ── Ticket text (invented; DE for DE and AT, English for NL) ─────────────────────────────────────── */

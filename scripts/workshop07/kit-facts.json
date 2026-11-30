@@ -1,7 +1,7 @@
 {
   "slug": "ursachen-mit-ki-finden",
   "skill": "ursachen-pruefen",
-  "skillSha256": "2862ee260545fe712b24e7ecf6240b3e44e82ad519c998e1dfed480481793b09",
+  "skillSha256": "d287660bab8b83d7f1f7f229db145761b633e04ed49744456060ee96e9a91801",
   "tables": 12,
   "dataFiles": 13,
   "expectedLines": {
@@ -259,9 +259,9 @@
     "en": {
       "zip": "sivec-rca-kit.zip",
       "folder": "sivec-rca-kit",
-      "sizeBytes": 2158052,
-      "sizeLabel": "2107 KB",
-      "sha256": "5c294d010d7f47f3875a5061835bb6111a6feb4cd1938728279669b33e84e271",
+      "sizeBytes": 2163659,
+      "sizeLabel": "2113 KB",
+      "sha256": "8d2046a78ac2aea39d1d6751d380f278274ec2e8a2d129047488ab90fb8a30e1",
       "fileCount": 59,
       "files": [
         "CHANGELOG.md",
@@ -327,13 +327,13 @@
       "startHere": [
         "1. Turn on code execution in Claude (on Team and Enterprise your organization's owner does it) and open a new chat; paste the text of `project-instructions.md` as your first message. All data here is invented; never attach your own customer data.",
         "2. Attach the 13 files from `data/` (12 CSV files plus `data/data-dictionary.md`) and send `prompts/setup.md`.",
-        "3. Then send `prompts/step1.md` to `step5.md`; before each step write your prediction on `paper/rca-sheet.md`. Open `paper/transfer-sheet.md` and `samples/` only after step 5; then attach the 4 transcripts from `notes/` and send `prompts/meetings.md`.",
-        "4. Check every answer against the line in `answers/expected.json` that the sheet names. Variant without the courier data: attach `prompts/withheld-data-dictionary.md` and only the CSV files it names, then send `prompts/withheld.md`.",
-        "5. After that: `python3 tools/build_db.py`, then `python3 tools/daily_digest.py --as-of 2026-11-04` (Windows: `py` instead of `python3`, not tested); `prompts/connector.md` needs Claude Code in this folder, not a chat; scheduling and the alarm are in `SCHEDULING.md`, the way to your own data in `CONNECT.md`, and your sheet for it is `paper/strata-plan.md`."
+        "3. Then send `prompts/step1.md` to `step5.md`; before each step write your answer on the root cause sheet (`paper/rca-sheet.md`). Open `paper/transfer-sheet.md` and `samples/` only after step 5; then attach the 4 transcripts from `notes/` and send `prompts/meetings.md`.",
+        "4. Check each answer in the answer key: the sheet gives you its line in `answers/expected.json`. Run without courier data: attach `prompts/withheld-data-dictionary.md` and only the CSV files it names, then send `prompts/withheld.md`.",
+        "5. After that: `python3 tools/build_db.py`, then the morning check `python3 tools/daily_digest.py --as-of 2026-11-04` (Windows: `py` instead of `python3`, not tested); `prompts/connector.md` needs Claude Code in this folder, not a chat; `SCHEDULING.md` describes the schedule and the alert, `CONNECT.md` the way to your own data, and your source plan for it is `paper/strata-plan.md`."
       ],
       "rulesShort": [
         "1. Use only the files in this chat. If the answer needs a file that is missing, say which one.",
-        "2. Before any query, write what the data must show if the suspect is right, and one number that would prove it wrong.",
+        "2. Before any query, write what the data must show if the suspect is right, and one number that would rule it out.",
         "3. For every claim give the table, the query and the number, and a verdict: supported, refuted, small or undecided."
       ],
       "prompts": {
@@ -343,68 +343,68 @@
         },
         "step1": {
           "file": "prompts/step1.md",
-          "sha256": "ee7c213408b496c418ff5a3fb64e88d0f8ebef8c1ab02ca6c01b5556a722a12e"
+          "sha256": "e5660877c81bff552687ef38f908ae6af2434fa240ada0f4b21e513c9efbf889"
         },
         "step2": {
           "file": "prompts/step2.md",
-          "sha256": "da54afd327a51811f5d5759cb849ac878a58eed74e13c869d7c6ed30bbb30755"
+          "sha256": "6ce96d61c8a7213ced85a5ecca2223cb1546140a64e8299997fa2138395113b2"
         },
         "step3": {
           "file": "prompts/step3.md",
-          "sha256": "866a851f257b9cc3d403a540455911157aecc8cda19564c0f5b6ac036a79cd76"
+          "sha256": "4e4113e07d5658ff8561ea240d04ca01390797c7dce7f997243fb830099549df"
         },
         "step4": {
           "file": "prompts/step4.md",
-          "sha256": "2f27bfe6a5c0dbcc7a67cd1d3aa8ef6552b228f1a8fad8cc0eb79db1ac82751f"
+          "sha256": "6cda3e28b1902c200dba8d86b78babdb0e2e7f9b60ee202ea64c6401ad2ccf0f"
         },
         "step5": {
           "file": "prompts/step5.md",
-          "sha256": "4d4084c8b43b4ef20788b1c73ae82f8f72024741fa56e71c5754c00e64c4f2cf"
+          "sha256": "bc97317a4641e716e7f350a9ff00bbca151762d7a41bc4ab851e92c92bb9765c"
         },
         "withheld": {
           "file": "prompts/withheld.md",
-          "sha256": "d2d3c3eedd54e48e73ea80e02a106d7bbc7f674de948d72246a4753bdac70f60"
+          "sha256": "87ebf6a7b906bcdf57f845aa7675da9921e5378d1d0bbd072ec2b632eee2c963"
         },
         "connector": {
           "file": "prompts/connector.md",
-          "sha256": "70b714563c1b00be3a4797c2b298574fec355e8d2fd12c9011a58da675f133c7"
+          "sha256": "b52f9412fda94173e8180733623cf84c6a8046535cc61c0ed9ff68c4d2988a46"
         },
         "meetings": {
           "file": "prompts/meetings.md",
-          "sha256": "eaa45b08fd8642e72d68b5082881842c28a55746e24e442c85c80a0bc294d0d4"
+          "sha256": "d8309d036da4667d5aa16b2f0858b220fd3deaca02179cede686c30136c9c1ab"
         },
         "on-alert": {
           "file": "prompts/on-alert.md",
-          "sha256": "90752236dea3a39b7ccf24762ea87b56f849ce94b9fccb967f4c7057431a2a78"
+          "sha256": "df1e91ed3859d4ecd89fdbcac48d6f58707dc59f7cfd709f11748a859e3a84d2"
         }
       },
       "samples": {
         "2026-10-20": {
           "eml": "samples/digest-2026-10-20.eml.txt",
           "html": "samples/digest-2026-10-20.html",
-          "sha256": "2fc856617e4379e5ecb73849fc9fcc03535bb1f5ceb21b4c33fe60fbdac3f5ea"
+          "sha256": "9d08ed7633d6e5b1e6250a6a85cb2f67fb8c1165f270d0d3b8ec0e8b8fbc27cf"
         },
         "2026-11-04": {
           "eml": "samples/digest-2026-11-04.eml.txt",
           "html": "samples/digest-2026-11-04.html",
-          "sha256": "04ce890417c70fd7d07a169e8680fdb5c5897517e852565f68dfbfddafd0c8df"
+          "sha256": "c4fefcfda2e5dea7368ea13fd5f6177c4eb5059fdf4a61e36c09a7240b8e0cbd"
         },
         "2026-11-11": {
           "eml": "samples/digest-2026-11-11.eml.txt",
           "html": "samples/digest-2026-11-11.html",
-          "sha256": "93b539e9e19669209c38d7c587881ee2f0dac6d3e1efee733ff9ba7b023183ab"
+          "sha256": "db793660ba99fa8b2b94706586451d69829e9bd57d23520813df5cb58c046d40"
         }
       },
       "healthSamples": {
         "2026-11-04-missing": {
           "eml": "samples/digest-2026-11-04-missing.eml.txt",
           "html": "samples/digest-2026-11-04-missing.html",
-          "sha256": "f18b7573dde89c437a31fc8c35670949a3247b73c051380b1ba02652941593f9"
+          "sha256": "2a1d2bb1209d35941bdd21869323b4689f297b31bcc9162b9928d90f32673630"
         },
         "2026-11-04-stale": {
           "eml": "samples/digest-2026-11-04-stale.eml.txt",
           "html": "samples/digest-2026-11-04-stale.html",
-          "sha256": "f4a7c41e27e03f85c2e0914c974d29988b26b56392cf884108b02fbdc4f7684a"
+          "sha256": "75e78978354b3c39e5b0b9989c89a0b9e13f850c10b3eaad28e409032200a510"
         }
       },
       "notes": [
@@ -417,9 +417,9 @@
     "de": {
       "zip": "sivec-rca-kit-de.zip",
       "folder": "sivec-rca-kit-de",
-      "sizeBytes": 2165778,
-      "sizeLabel": "2115 KB",
-      "sha256": "ded3ba2682091d043397b779b48fb18e85a01ed18f3b6cbfd3b9da36e7e9472b",
+      "sizeBytes": 2171534,
+      "sizeLabel": "2121 KB",
+      "sha256": "0a4f37adf105d8bc83eafea54dbf01af2ecbbde15d8a38c635ef38e879809f55",
       "fileCount": 59,
       "files": [
         "CHANGELOG.md",
@@ -485,13 +485,13 @@
       "startHere": [
         "1. Schalte in Claude die Codeausführung ein (bei Team und Enterprise macht das die Organisation) und öffne einen neuen Chat; füg den Text von `project-instructions.md` als erste Nachricht ein. Alle Daten hier sind erfunden; häng nie eigene Kundendaten an.",
         "2. Häng die 13 Dateien aus `data/` an (12 CSV-Dateien und `data/data-dictionary.md`) und schick `prompts/setup.md`.",
-        "3. Schick dann `prompts/step1.md` bis `step5.md`; schreib vor jedem Schritt deine Vorhersage auf `paper/rca-sheet.md`. Öffne `paper/transfer-sheet.md` und `samples/` erst nach Schritt 5; dann häng die 4 Transkripte aus `notes/` an und schick `prompts/meetings.md`.",
-        "4. Prüf jede Antwort an der Zeile in `answers/expected.json`, die der Bogen nennt. Variante ohne die Kurierdaten: Häng `prompts/withheld-data-dictionary.md` und nur die CSV-Dateien an, die es nennt, und schick `prompts/withheld.md`.",
-        "5. Danach: `python3 tools/build_db.py`, dann `python3 tools/daily_digest.py --as-of 2026-11-04` (Windows: `py` statt `python3`, nicht getestet); `prompts/connector.md` braucht Claude Code in diesem Ordner, keinen Chat; Planen und Alarm stehen in `SCHEDULING.md`, der Weg zu deinen eigenen Daten in `CONNECT.md`, dein Bogen dafür ist `paper/strata-plan.md`."
+        "3. Schick dann `prompts/step1.md` bis `step5.md`; schreib vor jedem Schritt deine Antwort auf den Ursachenbogen (`paper/rca-sheet.md`). Öffne `paper/transfer-sheet.md` und `samples/` erst nach Schritt 5; dann häng die 4 Transkripte aus `notes/` an und schick `prompts/meetings.md`.",
+        "4. Vergleich jede Antwort mit der Lösung: Der Bogen nennt dir die Zeile in `answers/expected.json`. Lauf ohne Kurierdaten: Häng `prompts/withheld-data-dictionary.md` und nur die CSV-Dateien an, die es nennt, und schick `prompts/withheld.md`.",
+        "5. Danach: `python3 tools/build_db.py`, dann der Morgen-Check `python3 tools/daily_digest.py --as-of 2026-11-04` (Windows: `py` statt `python3`, nicht getestet); `prompts/connector.md` braucht Claude Code in diesem Ordner, keinen Chat; den Zeitplan und den Alarm beschreibt `SCHEDULING.md`, den Weg zu deinen eigenen Daten `CONNECT.md`, und dein Quellenplan dafür ist `paper/strata-plan.md`."
       ],
       "rulesShort": [
         "1. Nutze nur die Dateien in diesem Chat. Braucht die Antwort eine Datei, die fehlt, sag, welche.",
-        "2. Schreib vor jeder Abfrage auf, was die Daten zeigen müssen, wenn der Verdacht stimmt, und eine Zahl, die ihn widerlegen würde.",
+        "2. Schreib vor jeder Abfrage auf, was die Daten zeigen müssen, wenn der Verdacht stimmt, und eine Zahl, die ihn ausschließen würde.",
         "3. Gib zu jeder Aussage Tabelle, Abfrage und Zahl an und ein Urteil: gestützt, widerlegt, klein oder offen."
       ],
       "prompts": {
@@ -501,68 +501,68 @@
         },
         "step1": {
           "file": "prompts/step1.md",
-          "sha256": "127b2931b3278e5201b15455f5ef9a01d6642df6936dfa8e1eac7efb44ef2dcd"
+          "sha256": "5fbf67801dc823e42bed11c2b849bbeae739bd823564604713c3ebda354c8dcc"
         },
         "step2": {
           "file": "prompts/step2.md",
-          "sha256": "7b907a7c2ffcdd0188ed441067f07b0bca672e75f8aa14f517248547bea52460"
+          "sha256": "ee97a03178e7fa010791c6f79d2fa7288e272adc7861ef24fec77c6a36d6bcf4"
         },
         "step3": {
           "file": "prompts/step3.md",
-          "sha256": "610c5303ffc8b32a723936f1dc29fb3a6c461abfc566a8cffb689f221e6c0fb0"
+          "sha256": "32a16e114483ab553d474f026d85abaa6c19a6eecdc47465012d71ca1eaa0cf5"
         },
         "step4": {
           "file": "prompts/step4.md",
-          "sha256": "43ef9ea3dfb55063bcf075b041c478b5bae671d09bf8b9d32d0f6f514949d453"
+          "sha256": "a6fe338ab880d6359ca29e202cc406af7467ff9cb18c4bf9ca8afc9b6d5a30db"
         },
         "step5": {
           "file": "prompts/step5.md",
-          "sha256": "745b62f5062354427e7c1ba46887733c6eb143660f1ce6e40fee0a9b4b8ba662"
+          "sha256": "0e49a06d1caa651b7e16ff0411f3465fb946377ba2ebf7112d60c46a458da74f"
         },
         "withheld": {
           "file": "prompts/withheld.md",
-          "sha256": "bec57b5372ecd5cfaed419471a3612137c8f1dc83f1bd443f6c3dcb46002cd18"
+          "sha256": "3d009ac712068858ba6b138d3c10d561c75ae1fca8029f069b3f587b72d98129"
         },
         "connector": {
           "file": "prompts/connector.md",
-          "sha256": "133e97a445e6e0492633f49f41c96ff4be89189f55ef043b1e749f124aae332c"
+          "sha256": "00ab25d714dadc8b8e037a547aaa23d4d06da0960bedad25bb8f35850a775bd7"
         },
         "meetings": {
           "file": "prompts/meetings.md",
-          "sha256": "9768a9c2109568d1c6426fcb6af3e1718f682e32706245609b91ccba39bd2e06"
+          "sha256": "757bf480791cc4bac97a9581d7930900f10f69e3928adb94b447737ee8bdded8"
         },
         "on-alert": {
           "file": "prompts/on-alert.md",
-          "sha256": "763cfa81ad241a59a355c0cda3c8badca60584668c8bb22ec70371692f050f4b"
+          "sha256": "32707ee9b66dbd28e890c5c9455bb09a8e6ade612f9a1ed5ce3e7d2b3254aa4e"
         }
       },
       "samples": {
         "2026-10-20": {
           "eml": "samples/digest-2026-10-20.eml.txt",
           "html": "samples/digest-2026-10-20.html",
-          "sha256": "75707bd4b05d7a12cf0fdab505ff38487d4ff96a2917f8be56e37651c5a3b5cf"
+          "sha256": "029205037799bd5363c6e835552a1af1b47b17729ce7536d907bf473bc9f8bed"
         },
         "2026-11-04": {
           "eml": "samples/digest-2026-11-04.eml.txt",
           "html": "samples/digest-2026-11-04.html",
-          "sha256": "bd7b31418e4f9bc451e33d4fee37b0c9a11f9a30e2e6f2d01d0b1af34918eae6"
+          "sha256": "65bc1f37412c156318efce736be4f98554c6cdc068faea96c144b1151db90db9"
         },
         "2026-11-11": {
           "eml": "samples/digest-2026-11-11.eml.txt",
           "html": "samples/digest-2026-11-11.html",
-          "sha256": "86db4db0572e1c04f526a759021322c27c0db9f623def6773fea0df592c922ab"
+          "sha256": "b767391d339e4f93effcad338d38bc81dc471054084558c05e75069d4de6052c"
         }
       },
       "healthSamples": {
         "2026-11-04-missing": {
           "eml": "samples/digest-2026-11-04-missing.eml.txt",
           "html": "samples/digest-2026-11-04-missing.html",
-          "sha256": "610e80630fc5021c994ab8063b8d1fdef4d0dc679e0f2bb67be42f9d62f70ca5"
+          "sha256": "31a29ee1f189e2c2a162717312c6cfb08e835b9d739bd7a07518ad9469b5e2d0"
         },
         "2026-11-04-stale": {
           "eml": "samples/digest-2026-11-04-stale.eml.txt",
           "html": "samples/digest-2026-11-04-stale.html",
-          "sha256": "db539dfdc7c7d7311627d9135ff9f94c528fe85a5b6a1bf95e3f41e868f428c8"
+          "sha256": "898d67f3dbdd828086220ef8d2d22e7881790d061f2af98c2b40eabb2363fb16"
         }
       },
       "notes": [

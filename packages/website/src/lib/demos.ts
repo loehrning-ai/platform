@@ -334,26 +334,26 @@ export const demos: readonly Demo[] = [
     lastReviewed: "2026-11-29",
     title: "Schichten und Bohrung",
     oneLiner:
-      "Acht Quellen eines erfundenen Onlineshops, fünf Verdächtige. Schreib zuerst auf, wo die Ursache liegt, bohre in die Schichten, schiebe zwei Quellen übereinander und sag Österreichs Datum voraus.",
-    question: "Welche Quelle hält die Ursache?",
+      "Ein erfundener Onlineshop verliert Bestellungen aus Deutschland. Du schreibst zuerst deinen Verdacht auf, testest fünf Verdächtige in den Schichten seiner Daten, verknüpfst zwei Quellen und sagst voraus, wann Österreich fällt.",
+    question: "In welcher Quelle liegt die Ursache?",
     syntheticDataLabel:
       "Erfundener Fall aus Workshop 07: Sivec Outdoor, Skopje, 41 Beschäftigte und jede Zeile sind erfunden. Auf dieser Seite läuft keine KI; die Claude-Antwort ist eine Aufzeichnung.",
     job: "Finde die Quelle, in der die Ursache liegt.",
     tile: {
-      hook: "Die Ursache steht in keinem Änderungsprotokoll.",
-      take: "eine Vorhersage, die hält, und ein Digest für jeden Morgen",
+      hook: "Die Ursache steht nicht in der Änderungsliste.",
+      take: "eine Vorhersage, die hält, und ein Morgen-Check, der jeden Tag läuft",
     },
     en: {
       title: "Layers and boreholes",
       oneLiner:
-        "Eight sources of an invented online shop, five suspects. Write down where the cause lies first, drill into the layers, slide two sources over each other and call the date for Austria.",
+        "An invented online shop is losing orders from Germany. You write down your suspect first, test five suspects in the layers of its data, link two sources and predict when Austria will drop.",
       question: "Which source holds the cause?",
       syntheticDataLabel:
         "Invented case from Workshop 07: Sivec Outdoor, Skopje, 41 staff and every row are invented. No AI runs on this page; the Claude answer is a recording.",
       job: "Find the source that holds the cause.",
       tile: {
-        hook: "The cause is in no change log.",
-        take: "a prediction that holds and a digest for every morning",
+        hook: "The cause is not in the change log.",
+        take: "a prediction that holds and a morning check that runs every day",
       },
     },
   },

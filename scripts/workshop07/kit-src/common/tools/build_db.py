@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Load the twelve CSV files of data/ into one SQLite database.
 
-Invented data of the made-up shop Sivec Outdoor. Python 3.9 or newer, standard library only.
+Invented data of the made-up shop Sivec Outdoor. Python 3.9 or newer, no extra packages.
 
     python3 tools/build_db.py                  writes sivec.db next to this folder
     python3 tools/build_db.py --db other.db    another file name
@@ -14,7 +14,8 @@ and prints the row count of every table:
     v_orders_band_daily(day, country, band, orders)
         orders per day, country and band
 
-Two options show what the digest says when data is missing, without changing a file in data/:
+Two options show what the morning check (tools/daily_digest.py) says when data is missing, without changing a
+file in data/:
 
     --skip courier_services,shipments     leaves these tables out, as if nobody had exported them
     --stop meta_ads_daily:2026-11-02      leaves out the rows of that table from that day on, as if its export had
