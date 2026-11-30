@@ -5,11 +5,17 @@
 
 It builds the database in a temporary folder, runs answers/solution.sql and compares every value with
 answers/expected.json (a third count, next to the two counts that built the kit), writes the three sample
-digests again and compares them byte for byte with samples/, sends one digest to a small mail server that runs
-inside this script (127.0.0.1, nothing leaves your computer), and starts the mock ads API, reads every page and
-stops it. It prints one line per check and exits with 1 when anything differs.
+digests again and compares them byte for byte with samples/, writes the two data health samples (a database with
+courier_services and shipments left out, and one whose Meta export stopped) and compares them too, runs the digest
+with --alert-exit on every case and checks the exit code, checks that the meeting notes in notes/ agree with
+courier_services and change_log, sends one digest to a small mail server that runs inside this script (127.0.0.1,
+nothing leaves your computer), and starts the mock ads API, reads every page and stops it. It prints one line per
+check and exits with 1 when anything differs.
 """
+import contextlib
+import io
 import asyncio
+import datetime
 import json
 import os
 import re
@@ -91,6 +97,113 @@ def check_samples(expected, database, work):
                 record("sample digest-%s%s is reproduced byte for byte" % (date, suffix), made.read() == shipped.read())
         flagged = ["%s %s" % (s["country"], s["band"]) for s in facts["segments"] if s["flagged"]]
         record("digest as of %s flags %s" % (date, flagged or "nothing"), flagged == expected["digest.flagged." + date])
+
+
+HEALTH_CASES = ("missing", "stale")
+
+
+def health_database(expected, name, work):
+    """Build the database of one data health sample with build_db's own --skip and --stop."""
+    config = build_db.load_config()
+    skip = build_db.parse_skip(",".join(expected["health.%s.tables" % name]), config)
+    stop_arg = ["%s:%s" % (expected["health.%s.late_table" % name], expected["health.%s.stop" % name])] if ("health.%s.stop" % name) in expected else []
+    database = os.path.join(work, "%s.db" % name)
+    build_db.build(os.path.join(KIT, "data"), database, config, skip, build_db.parse_stop(stop_arg, config))
+    return database
+
+
+def check_health(expected, database, work):
+    config = daily_digest.load_config()
+    asof = daily_digest.day_of(expected["health.main.asof"])
+    for name in HEALTH_CASES:
+        sample = expected["health.%s.sample" % name]
+        db = health_database(expected, name, work)
+        eml, html_path, facts, _text, _html = daily_digest.write_digest(db, os.path.join(work, "outbox-" + sample), asof, config["lang"], config)
+        for path, suffix in ((eml, ".eml.txt"), (html_path, ".html")):
+            with open(path, "rb") as made, open(os.path.join(KIT, "samples", "digest-%s%s" % (sample, suffix)), "rb") as shipped:
+                record("sample digest-%s%s is reproduced byte for byte" % (sample, suffix), made.read() == shipped.read())
+        counts = daily_digest.health_counts(facts)
+        by_table = dict((item["table"], item) for item in facts["health"])
+        got = {
+            "fresh": counts["fresh"],
+            "missing": counts["missing"],
+            "late": counts["late"],
+            "tables": [item["table"] for item in facts["health"] if item["status"] == "missing"],
+            "flagged": ["%s %s" % (s["country"], s["band"]) for s in facts["segments"] if s["flagged"]],
+            "uncertain": ["%s %s" % (s["country"], s["band"]) for s in facts["segments"] if s["uncertain"]],
+            "exit": daily_digest.alert_code(facts),
+        }
+        if ("health.%s.last_day" % name) in expected:
+            last = by_table[expected["health.%s.late_table" % name]]["last"]
+            got["last_day"] = last.isoformat() if last else None
+        wrong = ["%s %r, expected.json %r" % (key, value, expected["health.%s.%s" % (name, key)]) for key, value in got.items() if value != expected["health.%s.%s" % (name, key)]]
+        record("data health of %s: %d of %d fresh, exit %d" % (sample, got["fresh"], expected["health.sources"], got["exit"]), not wrong, "; ".join(wrong))
+
+    def run(*args):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            try:
+                return daily_digest.main(list(args) + ["--alert-exit", "--outbox", os.path.join(work, "alert-outbox")], {})
+            except SystemExit as stop:
+                return stop.code
+    missing_db = os.path.join(work, "missing.db")
+    codes = {
+        "calm": run("--db", database, "--as-of", expected["health.calm.asof"]),
+        "flagged": run("--db", database, "--as-of", expected["health.main.asof"]),
+        "data": run("--db", missing_db, "--as-of", expected["health.main.asof"]),
+        "failed (no database)": run("--db", os.path.join(work, "nowhere.db")),
+        "failed (bad --as-of)": run("--db", database, "--as-of", "4.11."),
+        "failed (unknown option)": run("--db", database, "--colour"),
+    }
+    want = {"calm": expected["health.exit.calm"], "flagged": expected["health.exit.flagged"], "data": expected["health.exit.data"]}
+    for key in codes:
+        want.setdefault(key, expected["health.exit.failed"])
+    wrong = ["%s gave %r" % (key, codes[key]) for key in codes if codes[key] != want[key]]
+    record("--alert-exit: 0 all quiet, 2 flagged, 3 data missing or late, 1 failed", not wrong, "; ".join(wrong))
+    errors = 0
+    for call in (lambda: build_db.parse_skip("couriers", config), lambda: build_db.parse_stop(["change_log:2026-11-02"], config), lambda: build_db.parse_stop(["orders:4.11."], config)):
+        try:
+            call()
+        except ValueError:
+            errors += 1
+    record("build_db.py refuses an unknown --skip table and a wrong --stop", errors == 3)
+
+
+def check_notes(expected, database):
+    lang = daily_digest.load_config()["lang"]
+    texts = {}
+    for rel in expected["notes.files"]:
+        path = os.path.join(KIT, rel)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as handle:
+                texts[rel] = handle.read()
+    record("notes: %d meeting transcripts" % len(texts), len(texts) == expected["notes.meetings"])
+    quote = expected["notes.decision_quote" if lang == "de" else "notes.decision_quote_en"]
+    line = "[%s] %s: %s" % (expected["notes.decision_line_id"], expected["notes.decision_role"], quote)
+    consensus = expected["notes.wrong_consensus_quote" if lang == "de" else "notes.wrong_consensus_quote_en"]
+    weekly = texts.get(expected["notes.wrong_consensus_file"], "").splitlines()
+    found = line in texts.get(expected["notes.decision_file"], "").splitlines() and any(row.startswith("[%s] " % expected["notes.wrong_consensus_line_id"]) and row.endswith(": " + consensus) for row in weekly)
+    bad_roles = []
+    for rel, text in texts.items():
+        roles = set(re.findall(r"\b([A-Z]{2,3}) ", text.splitlines()[2]))
+        bad_roles += ["%s: %s" % (rel, code) for code in re.findall(r"^\[\d\d:\d\d:\d\d\] ([A-Z]+):", text, flags=re.M) if code not in roles]
+    record("notes: the decision line and the wrong consensus are where the answer key says, every speaker is a role", found and not bad_roles, ", ".join(bad_roles[:3]))
+    connection = sqlite3.connect(database)
+    try:
+        decision = datetime.date.fromisoformat(expected["notes.decision_date"])
+        starts = [row[0] for row in connection.execute("SELECT valid_from FROM courier_services WHERE weight_band = 'over_2kg' AND service_name = 'Parcel Saver' ORDER BY valid_from")]
+        deploy = connection.execute("SELECT changed_at FROM change_log WHERE source = 'deploy' AND text LIKE 'checkout%'").fetchone()[0]
+        meta = connection.execute("SELECT changed_at FROM change_log WHERE source = 'meta_ads'").fetchone()[0]
+    finally:
+        connection.close()
+    agree = (
+        all(datetime.date.fromisoformat(day) > decision for day in starts)
+        and (datetime.date.fromisoformat(starts[0]) - decision).days == expected["notes.decision_lead_days"]
+        and deploy[:10] == expected["notes.tech_date"] and deploy[11:16] == expected["notes.tech_deploy_time"]
+        and meta[:10] == expected["notes.marketing_date"]
+        and expected["notes.wrong_consensus_date"] > expected["problem.first_low_day"]
+        and all(rel.startswith("notes/" + rel[6:16]) and rel[6:16] in (expected["notes.decision_date"], expected["notes.tech_date"], expected["notes.marketing_date"], expected["notes.wrong_consensus_date"]) for rel in expected["notes.files"])
+    )
+    record("notes: meeting dates agree with courier_services and change_log", agree)
 
 
 class StubSmtp(socketserver.StreamRequestHandler):
@@ -225,6 +338,8 @@ def main():
         check_database(expected, database)
         check_sql(expected, database)
         check_samples(expected, database, work)
+        check_health(expected, database, work)
+        check_notes(expected, database)
         check_send(expected, database, work)
         check_mock_api(expected, work)
     finally:

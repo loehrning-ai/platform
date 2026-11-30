@@ -6,7 +6,7 @@
  *
  *   node scripts/workshop07/kit-gen/recount.mjs     exits 1 when a number differs
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseCsv } from "./csv.mjs";
@@ -383,7 +383,156 @@ export function recount(dir = KIT) {
   got["tickets.de_delivery_per_day_before"] = r1(beforeN / (fld - first));
   got["tickets.de_delivery_per_day_after"] = r1(afterN / (last - plantedDay + 1));
   got["tickets.first_de_delivery_after_courier"] = firstTicket.ticket_id;
+  recountSystem(dir, got, { orders, flagged, deFirst });
   return got;
+}
+
+/**
+ * Round 4, counted again: the data health of the digest (from tools/digest.json, with plain loops over the CSV
+ * files) and the meeting notes (their file names and their source text against courier_services and change_log).
+ * Which tables a health sample leaves out is an input, so it comes from expected.json; every count is made here.
+ */
+function recountSystem(dir, got, { orders, flagged, deFirst }) {
+  const config = JSON.parse(readFileSync(path.join(dir, "tools/digest.json"), "utf8"));
+  const input = JSON.parse(readFileSync(path.join(dir, "answers/expected.json"), "utf8"));
+  const names = Object.keys(config.tables);
+  const dayColumn = (table) => {
+    const expression = config.daily_tables[table] ?? config.health.event_tables[table];
+    if (!expression) return null;
+    const column = /([a-z_]+)(?:,|\)|$)/.exec(expression.replace(/^substr\(/, ""))[1];
+    return (row) => row[column].slice(0, 10);
+  };
+  function health(asof, skip, stop) {
+    const status = {};
+    const yesterday = {};
+    for (const table of names) {
+      if (skip.includes(table)) {
+        status[table] = "missing";
+        continue;
+      }
+      const dayOf = dayColumn(table);
+      let list = rows(dir, table);
+      if (stop && stop.table === table) list = list.filter((row) => days(dayOf(row)) < days(stop.from));
+      if (!dayOf) {
+        status[table] = list.length > 0 ? "ok" : "missing";
+        continue;
+      }
+      const per = {};
+      let lastDay = -Infinity;
+      let firstDay = Infinity;
+      for (const row of list) {
+        const d = days(dayOf(row));
+        if (d >= asof) continue;
+        per[d] = (per[d] ?? 0) + 1;
+        lastDay = Math.max(lastDay, d);
+        firstDay = Math.min(firstDay, d);
+      }
+      yesterday[table] = per[asof - 1] ?? 0;
+      const allowed = config.health.max_age_days[table] ?? config.health.default_max_age_days;
+      if (lastDay === -Infinity) status[table] = "missing";
+      else if (lastDay < asof - allowed) status[table] = "late";
+      else {
+        status[table] = "ok";
+        if (table in config.daily_tables) {
+          let sum = 0;
+          for (let k = 1; k <= config.rules.baseline_weeks; k += 1) sum += per[asof - 1 - 7 * k] ?? 0;
+          const usual = sum / config.rules.baseline_weeks;
+          if (asof - 1 - 7 * config.rules.baseline_weeks >= firstDay && usual >= config.rules.volume_min_rows && yesterday[table] / usual < 1 - config.rules.volume_pct / 100) status[table] = "thin";
+        }
+      }
+    }
+    const bad = names.filter((table) => status[table] === "missing" || status[table] === "late");
+    const count = (kind) => names.filter((table) => status[table] === kind).length;
+    const dailyGone = Object.keys(config.daily_tables).filter((table) => status[table] === "missing" || !yesterday[table]);
+    const noVerdict = ["orders", "order_lines", "products"].some((table) => status[table] === "missing") || dailyGone.includes("orders") || dailyGone.length * 2 > Object.keys(config.daily_tables).length;
+    const hits = noVerdict ? [] : flagged(asof);
+    const unsure = config.health.flag_needs.some((table) => bad.includes(table)) ? hits : [];
+    return { fresh: names.length - bad.length, missing: count("missing"), late: count("late"), tables: names.filter((t) => status[t] === "missing"), hits, unsure, exit: noVerdict || bad.length ? 3 : hits.length ? 2 : 0 };
+  }
+  got["health.sources"] = names.length;
+  got["health.flag_needs"] = config.health.flag_needs;
+  got["health.max_age_default_days"] = config.health.default_max_age_days;
+  got["health.max_age_shipments_days"] = config.health.max_age_days.shipments;
+  const main = health(deFirst, [], null);
+  got["health.main.asof"] = iso(deFirst);
+  got["health.main.fresh"] = main.fresh;
+  got["health.main.missing"] = main.missing;
+  got["health.main.late"] = main.late;
+  got["health.main.exit"] = main.exit;
+  const calmDay = days(input["health.calm.asof"]);
+  const calm = health(calmDay, [], null);
+  got["health.calm.fresh"] = calm.fresh;
+  got["health.calm.exit"] = calm.exit;
+  for (const name of ["missing", "stale"]) {
+    const stop = input[`health.${name}.stop`] ? { table: input[`health.${name}.late_table`], from: input[`health.${name}.stop`] } : null;
+    const h = health(deFirst, input[`health.${name}.tables`], stop);
+    got[`health.${name}.fresh`] = h.fresh;
+    got[`health.${name}.missing`] = h.missing;
+    got[`health.${name}.late`] = h.late;
+    got[`health.${name}.tables`] = h.tables;
+    got[`health.${name}.flagged`] = h.hits;
+    got[`health.${name}.uncertain`] = h.unsure;
+    got[`health.${name}.exit`] = h.exit;
+    if (stop) {
+      let kept = "";
+      for (const row of rows(dir, stop.table)) if (row.date < stop.from && row.date > kept) kept = row.date;
+      got[`health.${name}.last_day`] = kept;
+    }
+  }
+
+  // The notes: the date in each file name, checked against the rows it talks about.
+  const files = readdirSync(path.join(dir, "notes")).filter((f) => f.endsWith(".txt")).sort().map((f) => `notes/${f}`);
+  const text = (file) => readFileSync(path.join(dir, file), "utf8");
+  const dateOf = (file) => file.slice(6, 16);
+  const holding = (needle) => {
+    const found = files.filter((file) => text(file).includes(needle));
+    if (found.length !== 1) throw new Error(`recount: ${needle} is in ${found.length} transcripts, expected one`);
+    return found[0];
+  };
+  got["notes.meetings"] = files.length;
+  got["notes.files"] = files;
+  const decisionFile = holding("{{notes.decision_quote_en}}");
+  const decision = days(dateOf(decisionFile));
+  got["notes.decision_date"] = iso(decision);
+  got["notes.decision_file"] = decisionFile;
+  const courier = rows(dir, "courier_services");
+  const switched = (country) => courier.find((r) => r.country === country && r.weight_band === "over_2kg" && r.valid_from > iso(decision));
+  const before = (country, row) => courier.find((r) => r.country === country && r.weight_band === "over_2kg" && r.valid_to !== "" && days(r.valid_to) === days(row.valid_from) - 1);
+  const de = switched("DE");
+  const at = switched("AT");
+  got["notes.decision_lead_days"] = days(de.valid_from) - decision;
+  const month = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const spoken = (isoDay) => `${Number(isoDay.slice(8, 10))} ${month[Number(isoDay.slice(5, 7)) - 1]}`;
+  const quote = input["notes.decision_quote_en"];
+  if (!quote.includes(`Germany from ${spoken(de.valid_from)}`) || !quote.includes(`Austria from ${spoken(at.valid_from)}`)) throw new Error("recount: the decision quote names other days than courier_services");
+  const cents = (row) => Math.round(Number(row.cost_eur) * 100);
+  const deOld = before("DE", de);
+  const atOld = before("AT", at);
+  let heavyDe = 0;
+  let heavyAt = 0;
+  for (const o of orders) {
+    if (o.day < decision - 28 || o.day >= decision || o.band !== "over_2kg") continue;
+    if (o.country === "DE") heavyDe += 1;
+    if (o.country === "AT") heavyAt += 1;
+  }
+  got["notes.planned_saving_eur_per_day"] = Math.round((heavyDe * (cents(deOld) - cents(de)) + heavyAt * (cents(atOld) - cents(at))) / 28 / 100);
+  got["notes.at_heavy_cost_before_eur"] = Number(atOld.cost_eur).toFixed(2);
+  got["notes.at_heavy_cost_after_eur"] = Number(at.cost_eur).toFixed(2);
+  got["notes.at_heavy_cost_saving_eur"] = ((cents(atOld) - cents(at)) / 100).toFixed(2);
+  const changes = rows(dir, "change_log");
+  const deploy = changes.find((r) => r.source === "deploy" && r.text.startsWith("checkout"));
+  const meta = changes.find((r) => r.source === "meta_ads");
+  const techFile = holding("{{notes.tech_deploy_time}}");
+  const marketingFile = holding("{{notes.meta_budget_cut_pct}}");
+  if (dateOf(techFile) !== deploy.changed_at.slice(0, 10) || dateOf(marketingFile) !== meta.changed_at.slice(0, 10)) throw new Error("recount: a meeting date disagrees with change_log");
+  got["notes.tech_date"] = dateOf(techFile);
+  got["notes.tech_deploy_time"] = deploy.changed_at.slice(11, 16);
+  got["notes.marketing_date"] = dateOf(marketingFile);
+  got["notes.meta_budget_cut_pct"] = Number(/minus (\d+) percent/.exec(meta.text)[1]);
+  const consensusFile = holding("{{notes.wrong_consensus_quote_en}}");
+  got["notes.wrong_consensus_date"] = dateOf(consensusFile);
+  got["notes.wrong_consensus_file"] = consensusFile;
+  if (!input["notes.wrong_consensus_quote_en"].includes(spoken(deploy.changed_at))) throw new Error("recount: the wrong consensus names another day than the deploy");
 }
 
 export function compareWithExpected(got, expected) {

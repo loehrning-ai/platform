@@ -27,7 +27,23 @@ export const GLYPHS = {
   down: "M12 4.5v14 M6.5 13l5.5 5.5 5.5-5.5",
   right: "M4.5 12h14 M13 6.5l5.5 5.5-5.5 5.5",
   strip: "M3 7h18v10H3l1.6-1.7L3 13.6l1.6-1.6L3 10.4l1.6-1.7z M8 10.5h9 M8 13.5h6",
+  // the chapter rail's four stations: the ticket slip, a database cylinder, a borehole core, the stake with its envelope
+  ticket: "M5 4h14v16H5z M8 8h5 M8 12h8 M8 16h6",
+  db: "M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3z M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6 M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3",
+  core: "M12 1.5V3.5 M8.5 5c0-.8 1.6-1.5 3.5-1.5s3.5.7 3.5 1.5S13.9 6.5 12 6.5 8.5 5.8 8.5 5z M8.5 5v14.5h7V5 M8.5 10h7 M8.5 14.5h7 M10.5 17l2-2",
+  stake: "M12 12v10 M9 22h6 M5 3.5h14v8.5H5z M5 3.5l7 5 7-5",
 };
+
+/** The chapter rail: four act stations (40 px tiles, 30 px glyphs) on a 72 px pitch joined by one hairline (it stops GAP short of each station); the current one
+ *  is the ink tile (it travels from the act before when the act changes, w07-world.js reads RAIL_PITCH from --pitch), passed ones ink outlines, coming ones
+ *  grey. A drawing: no words. The cover has none (no act has begun yet). */
+export const RAIL = ["ticket", "db", "core", "stake"];
+export const RAIL_PITCH = 72;
+const RAIL_TILE = 40;
+export function rail(act, name) {
+  const st = RAIL.map((g, i) => `<span class="w07-rail__st${i + 1 < act ? " is-past" : i + 1 === act ? " is-now" : ""}">${glyph(g, "w07-rail__g")}</span>`).join("");
+  return `<div class="w07-rail fig" data-act="${act}" role="img" aria-label="${esc(name)}" style="--a:${act - 1};--pitch:${RAIL_PITCH}px">${[0, 1, 2].map((i) => `<i class="w07-rail__line" style="left:${i * RAIL_PITCH + RAIL_TILE + 4}px;width:${RAIL_PITCH - RAIL_TILE - 8}px"></i>`).join("")}<b class="w07-rail__on"></b>${st}</div>`;
+}
 
 export function sprite() {
   const sym = Object.entries(GLYPHS).map(([id, d]) => `<symbol id="w07-g-${id}" viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>`);
@@ -111,11 +127,11 @@ export function answerRows(it, take, { k, zone = "ans", id = "ans", rows = 9 }) 
  * The window: chrome (lights, sidebar toggle, spark, "Claude", the crumbs of the invented project), a thread, the prompt box
  * with its send button in the disabled state of a replay (the only orange left is the spark), and the replay label under it.
  */
-export function claudeWindow(it, c, { id = "cw", thread, label, k = 0, zone = "cw", cls = "", attach = "", fx = "none" }) {
+export function claudeWindow(it, c, { id = "cw", thread, label, k = 0, zone = "cw", cls = "", attach = "", fx = "none", attrs, win }) {
   const crumbs = c.ui.crumbs.split(" · ").map((x, i, all) => `<span class="cw-crumb${i === all.length - 1 ? " cw-crumb--now" : ""}">${i === 0 ? line(ICON.folder) : ""}${esc(x)}</span>`).join("");
   const bar = `<div class="cw-bar fig"><span class="cw-dots" aria-hidden="true"><b></b><b></b><b></b></span><i class="cw-tg">${line(ICON.side)}</i><span class="cw-brand-l">${spark}<b>${esc(c.ui.brand)}</b></span>${crumbs}</div>`;
   const rail = `<div class="cw-rail fig" aria-hidden="true"><i class="cw-rail__new">${line(ICON.plus)}</i><i>${line(ICON.chat)}</i><i class="is-on">${line(ICON.folder)}</i></div>`;
   const comp = `<div class="cw-comp fig">${attach}<p class="cw-comp__f">${esc(c.ui.reply)}</p><div class="cw-comp__t"><i>${line(ICON.plus)}</i><i>${line(ICON.tools)}</i><b class="cw-send" aria-hidden="true">${line(ICON.send)}</b></div></div>`;
   const html = `${bar}<div class="cw-body cw-body--rail">${rail}<div class="cw-main"><div class="cw-thread">${thread}</div>${comp}</div></div>${label === null ? "" : `<p class="w07-rec fig" data-rec-label>${esc(label)}</p>`}`;
-  return it({ id, tag: "div", cls: `cw cl-ui w07-cw${cls ? ` ${cls}` : ""}`, zone, k, fx, html });
+  return it({ id, tag: "div", cls: `cw cl-ui w07-cw${cls ? ` ${cls}` : ""}`, zone, k, fx, html, ...(attrs ? { attrs } : {}), ...(win ? { win } : {}) });
 }

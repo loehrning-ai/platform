@@ -4,6 +4,8 @@ Erfundene Übungsdaten von Sivec Outdoor d.o.o., einem ausgedachten Onlineshop f
 
 {{kit.table_count}} Tabellen, je eine CSV-Datei in `data/`. Jeder Block nennt die Plattform, für die die Tabelle steht, was eine Zeile ist und die Spalten.
 
+Neben den Tabellen enthält `notes/` {{notes.meetings}} erfundene Besprechungstranskripte als reinen Text: eine Zeile je Wortbeitrag mit Uhrzeit und Rolle, nie mit Namen. Sie sind keine Tabellen. Lies sie als Hinweis darauf, was entschieden wurde, nie als Beweis dafür, was passiert ist.
+
 ## products
 
 Plattform: Shop (Produktliste) (erfunden). Eine Zeile: ein Produkt; {{rows.products}} Produkte in sechs Gruppen.

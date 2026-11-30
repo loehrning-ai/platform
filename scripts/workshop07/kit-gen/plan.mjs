@@ -243,3 +243,48 @@ export const TICKET_CATEGORY_WEIGHT = {
   payment_issue: 0.06,
   delivery_time_question: 0.04,
 };
+
+/* ── The daily system (round 4, additive: no data file changes) ───────────────────────────────────── */
+
+/** How the digest judges its data before any movement (tools/digest.json "health"; the daily tables are the six of RULES' digest). */
+export const HEALTH = {
+  event_tables: { shipments: "shipped_on", tickets: "created_at" },
+  max_age_days: { shipments: 3 },
+  default_max_age_days: 1,
+  flag_needs: ["orders", "order_lines", "products", "change_log", "courier_services"],
+};
+
+/** The two data health samples, both written on the morning Germany is first flagged (digest.de_first_flag_asof). */
+export const HEALTH_SAMPLES = {
+  missing: { id: "2026-11-04-missing", skip: ["courier_services", "shipments"], stop: null },
+  stale: { id: "2026-11-04-stale", skip: ["courier_services", "shipments"], stop: { table: "meta_ads_daily", from: "2026-11-02" } },
+};
+
+/**
+ * The four invented meeting transcripts in notes/ (role initials, never names). The kit-src text holds the
+ * transcript; these are the facts the answer key states about it. The quotes are built from the courier and change
+ * log rows, so a date in a quote can never drift from the data.
+ */
+export const NOTES = {
+  files: {
+    logistics: "notes/2026-10-27-logistics.txt",
+    tech: "notes/2026-11-03-tech.txt",
+    marketing: "notes/2026-11-05-marketing.txt",
+    weekly: "notes/2026-11-10-weekly.txt",
+  },
+  decision: { file: "logistics", line: "00:03:51", role: "LOG" },
+  consensus: { file: "weekly", line: "00:05:18" },
+  /** The planned saving is what the team could see on that day: the four weeks of heavy parcels before the meeting. */
+  saving_window_days: 28,
+  /** German days end with a dot ("9.11."), so the German quotes need no second one. */
+  quotes: {
+    decision: {
+      de: (de, at) => `Der läuft bei denen als Standard, dann passt das mit der Laufzeit. Wir stellen alles über zwei Kilo um: Deutschland ab ${de}, Österreich ab ${at}`,
+      en: (de, at) => `It runs as their standard service, so the delivery time will be fine. We move everything over two kilos: Germany from ${de}, Austria from ${at}.`,
+    },
+    consensus: {
+      de: (deploy) => `Dann halten wir fest: Es liegt wahrscheinlich am Checkout-Deploy vom ${deploy}`,
+      en: (deploy) => `So we write it down: most likely it is the checkout deploy of ${deploy}.`,
+    },
+  },
+};

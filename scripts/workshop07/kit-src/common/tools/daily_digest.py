@@ -9,14 +9,21 @@ and outbox/digest-<as-of>.html. It never names a cause. Sending is off by defaul
     python3 tools/daily_digest.py --as-of 2026-11-04   the digest as it would have been written that morning
     python3 tools/daily_digest.py --lang en            English instead of the language in tools/digest.json
     python3 tools/daily_digest.py --send               also send it (off by default, see below)
+    python3 tools/daily_digest.py --alert-exit         the exit code says what the digest found (see below)
 
 The as-of day is never the clock of your computer, so the same command always writes the same bytes.
 
-Sections, in this order: freshness (did every daily table get rows for yesterday), volume (yesterday's rows
-against the mean of the same weekday in the four weeks before), schema (are the expected columns there),
-movement per country and weight band (two days in a row at 70 percent or less of their usual, and at least 8
-orders short), nearby changes for each flagged segment (from change_log and courier_services, with their offset
-in days), announced courier changes in the next 14 days, and one fixed last line.
+Sections, in this order: data health first (is each of the twelve tables there, the last day with rows, and for
+the daily tables yesterday's rows against the mean of the same weekday in the four weeks before), schema (are the
+expected columns there), movement per country and weight band (two days in a row at 70 percent or less of their
+usual, and at least 8 orders short), nearby changes for each flagged segment (from change_log and
+courier_services, with their offset in days), announced courier changes in the next 14 days, and one fixed last
+line. A flag whose segment needs a source that is missing or late is marked uncertain. The subject line carries
+the worst state: data first, then the flags.
+
+--alert-exit (off by default) makes the exit code the alarm: 0 all quiet, 2 at least one segment flagged and the
+data in order, 3 a source missing or late (or no verdict today), 1 the digest could not be written or sent.
+Without it the exit code is 0 whenever the digest was written.
 
 --send reads only these variable names: DIGEST_SMTP_HOST, DIGEST_SMTP_PORT, DIGEST_SMTP_USER,
 DIGEST_SMTP_PASSWORD, DIGEST_TO. It refuses unless all five are set. It uses STARTTLS, except for a host on
@@ -40,6 +47,8 @@ TO_ADDRESS = "owner@sivec-demo.example"
 DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 SEGMENTS = [(country, band) for country in ("DE", "AT", "NL") for band in ("over_2kg", "up_to_2kg")]
+COUNT_TABLES = ("orders", "order_lines", "products")
+EXIT_CALM, EXIT_FAILED, EXIT_FLAGGED, EXIT_DATA = 0, 1, 2, 3
 
 INK = "#14323c"
 GROUND = "#d3e0e4"
@@ -48,6 +57,7 @@ ACCENT = "#9a2f14"
 TINT = "#f3dcd3"
 RULE = "#b4c6cb"
 LAYER = "#8fa7ae"
+UNSURE = "#e7edef"
 
 TEXTS = {
     "de": {
@@ -56,33 +66,48 @@ TEXTS = {
         "asof": "Stand",
         "calm": "Alles ruhig: kein Segment liegt zwei Tage in Folge bei höchstens {pct} Prozent seines Üblichen.",
         "flagged": "{n} Segment(e) mit Abweichung: zwei Tage in Folge höchstens {pct} Prozent des Üblichen, zusammen mindestens {short} Bestellungen zu wenig.",
-        "sources": "Quellen: {ok} von {total} Prüfungen in Ordnung.",
+        "uncertain_line": "Unsicher: Ohne {tables} sieht der Digest nicht, was sich in der Nähe geändert hat. Erst die Datenlage klären, dann nach der Ursache suchen.",
+        "health_line": "Datenlage: {fresh} von {total} Quellen frisch.",
+        "health_line_bad": "Datenlage: {fresh} von {total} Quellen frisch; {parts}.",
+        "n_missing": "{n} fehlt",
+        "n_missing_more": "{n} fehlen",
+        "n_late": "{n} spät",
+        "n_thin": "{n} dünn",
         "subject_calm": "Sivec Digest {date}: alles ruhig",
         "stale": "Keine frischen Daten: {missing} von {total} Tagestabellen haben für gestern keine Zeilen. Heute kein Urteil; exportiere zuerst frische Dateien.",
+        "no_count": "Heute kein Urteil: {tables} fehlt, ohne diese Tabellen zählt der Digest keine Bestellungen.",
         "subject_stale": "Sivec Digest {date}: keine frischen Daten",
+        "subject_no_count": "Sivec Digest {date}: kein Urteil, {tables} fehlt",
         "subject_flag": "Sivec Digest {date}: {n} Segment(e) auffällig",
-        "h_fresh": "Frische",
-        "h_volume": "Menge",
+        "subject_health": "Sivec Digest {date}: Datenlage: {parts}",
+        "subject_health_flag": "Sivec Digest {date}: Datenlage: {parts}; {n} Segment(e) auffällig{unsure}",
+        "unsure_suffix": ", unsicher",
+        "h_health": "Datenlage",
         "h_schema": "Schema",
         "h_move": "Bewegung",
         "h_near": "In der Nähe",
         "h_next": "Angekündigt",
-        "fresh_note": "Hat jede Tagestabelle Zeilen für gestern?",
-        "volume_note": "Zeilen gestern gegen das Mittel desselben Wochentags der vier Wochen davor.",
+        "health_note": "Jede Tabelle: da oder nicht, ihr letzter Tag mit Zeilen und bei den Tagestabellen gestern gegen das Mittel desselben Wochentags der vier Wochen davor.",
         "schema_note": "Sind die erwarteten Spalten da?",
         "move_note": "Bestellungen gestern und vorgestern, je Land und Gewichtsklasse, gegen das Übliche.",
+        "move_none": "Keine Bewegung berechnet: Dafür braucht der Digest {tables}.",
         "near_note": "Änderungen für dasselbe Land oder alle Länder, bis {days} Tage vor dem ersten tiefen Tag. Das ist eine Liste, kein Urteil.",
+        "near_missing": "{table} fehlt: Änderungen aus dieser Tabelle können hier nicht stehen.",
         "next_note": "Kurierdienste, die in den nächsten {days} Tagen gelten.",
+        "next_missing": "courier_services fehlt: angekündigte Kurierdienste sind nicht zu sehen.",
         "none": "keine",
         "ok": "in Ordnung",
-        "missing": "fehlt",
-        "off": "Abweichung",
-        "small": "zu wenig Zeilen für einen Vergleich",
+        "status": {"ok": "in Ordnung", "late": "spät", "thin": "dünn", "missing": "fehlt"},
+        "not_in_db": "nicht in der Datenbank",
+        "until": "bis {date}",
+        "no_rows": "keine Zeilen vor dem Stichtag",
         "rows": "Zeilen",
         "columns_missing": "Spalten fehlen: {names}",
         "yesterday": "gestern",
         "before": "vorgestern",
         "usual": "üblich",
+        "uncertain": "unsicher",
+        "needs": "braucht {tables}",
         "low_from": "erster tiefer Tag {date}",
         "same_day": "am selben Tag",
         "days_after": "{n} Tag(e) danach",
@@ -94,7 +119,11 @@ TEXTS = {
         "courier": "Kurier",
         "from": "ab",
         "last": "Schreib eine Vorhersage auf, bevor du abfragst.",
-        "table": {"orders": "Shop: Bestellungen", "web_funnel_daily": "Web: Trichter", "meta_ads_daily": "Werbung: Meta", "google_ads_daily": "Werbung: Google", "payments_hourly": "Zahlungen", "stock_daily": "Lager"},
+        "table": {
+            "products": "Shop: Produkte", "orders": "Shop: Bestellungen", "order_lines": "Shop: Bestellzeilen", "web_funnel_daily": "Web: Trichter",
+            "meta_ads_daily": "Werbung: Meta", "google_ads_daily": "Werbung: Google", "payments_hourly": "Zahlungen", "stock_daily": "Lager",
+            "courier_services": "Kurier: Dienste", "shipments": "Kurier: Sendungen", "tickets": "Support: Tickets", "change_log": "Änderungsprotokoll",
+        },
     },
     "en": {
         "title": "Sivec Digest",
@@ -102,33 +131,48 @@ TEXTS = {
         "asof": "as of",
         "calm": "All quiet: no segment sits at or below {pct} percent of its usual for two days in a row.",
         "flagged": "{n} segment(s) moved: two days in a row at {pct} percent or less of the usual, together at least {short} orders short.",
-        "sources": "Sources: {ok} of {total} checks in order.",
+        "uncertain_line": "Uncertain: without {tables} the digest cannot see what changed nearby. Settle the data first, then look for the cause.",
+        "health_line": "Data health: {fresh} of {total} sources fresh.",
+        "health_line_bad": "Data health: {fresh} of {total} sources fresh; {parts}.",
+        "n_missing": "{n} missing",
+        "n_missing_more": "{n} missing",
+        "n_late": "{n} late",
+        "n_thin": "{n} thin",
         "subject_calm": "Sivec Digest {date}: all quiet",
         "stale": "No fresh data: {missing} of {total} daily tables have no rows for yesterday. No verdict today; export fresh files first.",
+        "no_count": "No verdict today: {tables} is missing, and without it the digest counts no orders.",
         "subject_stale": "Sivec Digest {date}: no fresh data",
+        "subject_no_count": "Sivec Digest {date}: no verdict, {tables} missing",
         "subject_flag": "Sivec Digest {date}: {n} segment(s) flagged",
-        "h_fresh": "Freshness",
-        "h_volume": "Volume",
+        "subject_health": "Sivec Digest {date}: data health: {parts}",
+        "subject_health_flag": "Sivec Digest {date}: data health: {parts}; {n} segment(s) flagged{unsure}",
+        "unsure_suffix": ", uncertain",
+        "h_health": "Data health",
         "h_schema": "Schema",
         "h_move": "Movement",
         "h_near": "Nearby",
         "h_next": "Announced",
-        "fresh_note": "Does every daily table have rows for yesterday?",
-        "volume_note": "Rows yesterday against the mean of the same weekday in the four weeks before.",
+        "health_note": "Each table: there or not, its last day with rows, and for the daily tables yesterday's rows against the mean of the same weekday in the four weeks before.",
         "schema_note": "Are the expected columns there?",
         "move_note": "Orders yesterday and the day before, per country and weight band, against the usual.",
+        "move_none": "No movement counted: the digest needs {tables} for it.",
         "near_note": "Changes for the same country or all countries, up to {days} days before the first low day. A list, not a verdict.",
+        "near_missing": "{table} is missing: changes from that table cannot show here.",
         "next_note": "Courier services that start in the next {days} days.",
+        "next_missing": "courier_services is missing: announced courier services cannot show.",
         "none": "none",
         "ok": "in order",
-        "missing": "missing",
-        "off": "off",
-        "small": "too few rows to compare",
+        "status": {"ok": "in order", "late": "late", "thin": "thin", "missing": "missing"},
+        "not_in_db": "not in the database",
+        "until": "until {date}",
+        "no_rows": "no rows before the as-of day",
         "rows": "rows",
         "columns_missing": "columns missing: {names}",
         "yesterday": "yesterday",
         "before": "day before",
         "usual": "usual",
+        "uncertain": "uncertain",
+        "needs": "needs {tables}",
         "low_from": "first low day {date}",
         "same_day": "same day",
         "days_after": "{n} day(s) after",
@@ -140,22 +184,17 @@ TEXTS = {
         "courier": "courier",
         "from": "from",
         "last": "Write a prediction down before you query.",
-        "table": {"orders": "Shop: orders", "web_funnel_daily": "Web: funnel", "meta_ads_daily": "Ads: Meta", "google_ads_daily": "Ads: Google", "payments_hourly": "Payments", "stock_daily": "Stock"},
+        "table": {
+            "products": "Shop: products", "orders": "Shop: orders", "order_lines": "Shop: order lines", "web_funnel_daily": "Web: funnel",
+            "meta_ads_daily": "Ads: Meta", "google_ads_daily": "Ads: Google", "payments_hourly": "Payments", "stock_daily": "Stock",
+            "courier_services": "Courier: services", "shipments": "Courier: shipments", "tickets": "Support: tickets", "change_log": "Change log",
+        },
     },
 }
 
 
 def day_of(text):
     return datetime.date.fromisoformat(text[:10])
-
-
-def stale_of(facts):
-    """(missing, total) when yesterday's data is not there: no orders, or most daily tables without rows; else None."""
-    missing = [f["table"] for f in facts["freshness"] if not f["ok"]]
-    total = len(facts["freshness"])
-    if "orders" in missing or 2 * len(missing) > total:
-        return len(missing), total
-    return None
 
 
 def number(value, lang):
@@ -181,39 +220,107 @@ def mean_of_weekday(counts, day, weeks):
     return sum(values) / float(len(values))
 
 
+def tables_in(connection):
+    return set(row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'view')"))
+
+
+def health_of(connection, config, asof, present):
+    """One line per table of tools/digest.json: present or missing, last day with rows, yesterday against the usual."""
+    rules = config["rules"]
+    weeks = int(rules["baseline_weeks"])
+    health = config["health"]
+    last = asof - datetime.timedelta(days=1)
+    out = []
+    for table in config["tables"]:
+        kind = "daily" if table in config["daily_tables"] else "event" if table in health["event_tables"] else "reference"
+        item = {"table": table, "kind": kind, "present": table in present, "rows": 0, "last": None, "yesterday": None, "usual": None, "ratio": None, "status": "ok"}
+        out.append(item)
+        if not item["present"]:
+            item["status"] = "missing"
+            continue
+        if kind == "reference":
+            item["rows"] = connection.execute('SELECT COUNT(*) FROM "%s"' % table).fetchone()[0]
+            item["status"] = "ok" if item["rows"] else "missing"
+            continue
+        expression = config["daily_tables"].get(table) or health["event_tables"][table]
+        counts = {}
+        for key, rows in connection.execute('SELECT %s AS d, COUNT(*) FROM "%s" WHERE %s < ? GROUP BY d' % (expression, table, expression), (asof.isoformat(),)):
+            counts[day_of(key)] = rows
+        item["rows"] = sum(counts.values())
+        item["last"] = max(counts) if counts else None
+        item["yesterday"] = counts.get(last, 0)
+        allowed = int(health["max_age_days"].get(table, health["default_max_age_days"]))
+        if item["last"] is None or item["last"] < asof - datetime.timedelta(days=allowed):
+            item["status"] = "late" if counts else "missing"
+            continue
+        if kind == "daily":
+            item["usual"] = mean_of_weekday(counts, last, weeks)
+            if last - datetime.timedelta(days=7 * weeks) >= min(counts) and item["usual"] >= rules["volume_min_rows"]:
+                item["ratio"] = item["yesterday"] / item["usual"]
+                if item["ratio"] < 1.0 - rules["volume_pct"] / 100.0:
+                    item["status"] = "thin"
+    return out
+
+
+def health_counts(facts):
+    """{status: number of tables} plus fresh (there and not late) and total."""
+    counts = {"ok": 0, "late": 0, "thin": 0, "missing": 0}
+    for item in facts["health"]:
+        counts[item["status"]] += 1
+    counts["total"] = len(facts["health"])
+    counts["fresh"] = counts["ok"] + counts["thin"]
+    return counts
+
+
+def troubled(facts):
+    """The tables that are missing or late: the data side of the alarm."""
+    return [item["table"] for item in facts["health"] if item["status"] in ("missing", "late")]
+
+
+def no_verdict(facts):
+    """Why there is no verdict today, or None: a table the count needs is missing, or yesterday's data is not there."""
+    absent = [table for table in COUNT_TABLES if table in facts["absent"]]
+    if absent:
+        return {"kind": "tables", "tables": absent}
+    missing = [f["table"] for f in facts["freshness"] if not f["ok"]]
+    total = len(facts["freshness"])
+    if "orders" in missing or 2 * len(missing) > total:
+        return {"kind": "fresh", "missing": len(missing), "total": total}
+    return None
+
+
 def collect(connection, config, asof):
     """Everything the digest says, as plain data. Only rows before the as-of day are used."""
     rules = config["rules"]
     weeks = int(rules["baseline_weeks"])
     last = asof - datetime.timedelta(days=1)
-    facts = {"asof": asof, "last": last, "freshness": [], "volume": [], "schema": [], "segments": [], "nearby": [], "announced": []}
-
-    first_order = day_of(connection.execute("SELECT MIN(created_at) FROM orders").fetchone()[0])
-    history_from = first_order + datetime.timedelta(days=7 * weeks)
-
-    for table, expression in config["daily_tables"].items():
-        counts = {}
-        for key, rows in connection.execute('SELECT %s AS d, COUNT(*) FROM "%s" WHERE %s < ? GROUP BY d' % (expression, table, expression), (asof.isoformat(),)):
-            counts[day_of(key)] = rows
-        yesterday = counts.get(last, 0)
-        facts["freshness"].append({"table": table, "rows": yesterday, "ok": yesterday > 0})
-        usual = mean_of_weekday(counts, last, weeks)
-        if last - datetime.timedelta(days=7 * weeks) < first_order or usual < rules["volume_min_rows"]:
-            status = "small"
-            ratio = None
-        else:
-            ratio = yesterday / usual
-            status = "ok" if abs(ratio - 1.0) <= rules["volume_pct"] / 100.0 else "off"
-        facts["volume"].append({"table": table, "rows": yesterday, "usual": usual, "ratio": ratio, "status": status})
+    present = tables_in(connection)
+    facts = {"asof": asof, "last": last, "health": health_of(connection, config, asof, present), "freshness": [], "schema": [], "segments": [], "nearby": [], "announced": []}
+    facts["absent"] = [item["table"] for item in facts["health"] if not item["present"]]
+    by_table = dict((item["table"], item) for item in facts["health"])
+    for table in config["daily_tables"]:
+        item = by_table[table]
+        facts["freshness"].append({"table": table, "rows": item["yesterday"] or 0, "ok": bool(item["present"] and item["yesterday"])})
     for table, columns in config["tables"].items():
+        if table not in present:
+            continue
         have = [row[1] for row in connection.execute('PRAGMA table_info("%s")' % table)]
         missing = [name for name, _ in columns if name not in have]
         facts["schema"].append({"table": table, "missing": missing, "ok": not missing})
+    if no_verdict(facts) and no_verdict(facts)["kind"] == "tables":
+        return facts
 
-    changes = connection.execute("SELECT change_id, changed_at, source, scope, text FROM change_log ORDER BY changed_at, change_id").fetchall()
-    courier = connection.execute(
-        "SELECT service_id, country, weight_band, service_name, days_min, days_max, cost_eur, valid_from FROM courier_services ORDER BY valid_from, service_id"
-    ).fetchall()
+    changes = []
+    if "change_log" in present:
+        changes = connection.execute("SELECT change_id, changed_at, source, scope, text FROM change_log ORDER BY changed_at, change_id").fetchall()
+    courier = []
+    if "courier_services" in present:
+        courier = connection.execute(
+            "SELECT service_id, country, weight_band, service_name, days_min, days_max, cost_eur, valid_from FROM courier_services ORDER BY valid_from, service_id"
+        ).fetchall()
+    needs = config["health"]["flag_needs"]
+    first_order = day_of(connection.execute("SELECT MIN(created_at) FROM orders").fetchone()[0])
+    history_from = first_order + datetime.timedelta(days=7 * weeks)
 
     for country, band in SEGMENTS:
         counts = {}
@@ -228,7 +335,8 @@ def collect(connection, config, asof):
         low = [seen[i] <= rules["flag_day_pct"] / 100.0 * usual[i] for i in range(2)]
         short = sum(usual) - sum(seen)
         flagged = bool(enough and all(low) and short >= rules["flag_orders_short"])
-        segment = {"country": country, "band": band, "days": days, "seen": seen, "usual": usual, "flagged": flagged, "short": short}
+        unsure = [table for table in needs if by_table[table]["status"] in ("missing", "late")] if flagged else []
+        segment = {"country": country, "band": band, "days": days, "seen": seen, "usual": usual, "flagged": flagged, "short": short, "uncertain": unsure}
         facts["segments"].append(segment)
         if flagged:
             start = days[0]
@@ -259,6 +367,15 @@ def collect(connection, config, asof):
     return facts
 
 
+def alert_code(facts):
+    """The exit code of --alert-exit: 3 data missing or late (or no verdict), 2 a segment flagged, 0 all quiet."""
+    if no_verdict(facts) or troubled(facts):
+        return EXIT_DATA
+    if any(s["flagged"] for s in facts["segments"]):
+        return EXIT_FLAGGED
+    return EXIT_CALM
+
+
 def item_text(item, t, lang):
     """The words for one nearby item; courier rows are put together here so both languages read well."""
     if item["kind"] != "courier":
@@ -279,67 +396,122 @@ def offset_text(offset, t):
     return t["days_after"].format(n=offset) if offset > 0 else t["days_before"].format(n=-offset)
 
 
+def health_parts(facts, lang, alarm_only=False):
+    """'2 fehlen, 1 spät' (and the thin tables unless alarm_only), or an empty string."""
+    t = TEXTS[lang]
+    counts = health_counts(facts)
+    parts = []
+    if counts["missing"]:
+        parts.append((t["n_missing"] if counts["missing"] == 1 else t["n_missing_more"]).format(n=counts["missing"]))
+    if counts["late"]:
+        parts.append(t["n_late"].format(n=counts["late"]))
+    if counts["thin"] and not alarm_only:
+        parts.append(t["n_thin"].format(n=counts["thin"]))
+    return ", ".join(parts)
+
+
+def health_line(facts, lang):
+    t = TEXTS[lang]
+    counts = health_counts(facts)
+    parts = health_parts(facts, lang)
+    key = "health_line_bad" if parts else "health_line"
+    return t[key].format(fresh=counts["fresh"], total=counts["total"], parts=parts)
+
+
 def summary(facts, config, lang):
+    """(flagged segments, the summary lines in order): data health first, then the verdict, then the doubt."""
     t = TEXTS[lang]
     rules = config["rules"]
     flagged = [s for s in facts["segments"] if s["flagged"]]
-    checks = len(facts["freshness"]) + len(facts["schema"]) + len([v for v in facts["volume"] if v["status"] != "small"])
-    good = (
-        len([f for f in facts["freshness"] if f["ok"]])
-        + len([s for s in facts["schema"] if s["ok"]])
-        + len([v for v in facts["volume"] if v["status"] == "ok"])
-    )
-    stale = stale_of(facts)
-    if stale:
+    lines = [health_line(facts, lang)]
+    reason = no_verdict(facts)
+    if reason and reason["kind"] == "tables":
         flagged = []
-        line1 = t["stale"].format(missing=stale[0], total=stale[1])
+        lines.append(t["no_count"].format(tables=", ".join(reason["tables"])))
+    elif reason:
+        flagged = []
+        lines.append(t["stale"].format(missing=reason["missing"], total=reason["total"]))
     elif flagged:
-        short = sum(s["short"] for s in flagged)
-        line1 = t["flagged"].format(n=len(flagged), pct=rules["flag_day_pct"], short=rules["flag_orders_short"])
-        del short
+        lines.append(t["flagged"].format(n=len(flagged), pct=rules["flag_day_pct"], short=rules["flag_orders_short"]))
+        unsure = sorted(set(table for s in flagged for table in s["uncertain"]), key=lambda name: list(config["tables"]).index(name))
+        if unsure:
+            lines.append(t["uncertain_line"].format(tables=", ".join(unsure)))
     else:
-        line1 = t["calm"].format(pct=rules["flag_day_pct"])
-    line2 = t["sources"].format(ok=good, total=checks)
-    return flagged, line1, line2
+        lines.append(t["calm"].format(pct=rules["flag_day_pct"]))
+    return flagged, lines
 
 
 def subject_of(facts, config, lang):
     t = TEXTS[lang]
+    date = facts["asof"].isoformat()
+    reason = no_verdict(facts)
+    if reason and reason["kind"] == "tables":
+        return t["subject_no_count"].format(date=date, tables=", ".join(reason["tables"]))
+    if reason:
+        return t["subject_stale"].format(date=date)
     flagged = [s for s in facts["segments"] if s["flagged"]]
-    key = "subject_stale" if stale_of(facts) else "subject_flag" if flagged else "subject_calm"
-    return t[key].format(date=facts["asof"].isoformat(), n=len(flagged))
+    parts = health_parts(facts, lang, alarm_only=True)
+    if parts and flagged:
+        unsure = t["unsure_suffix"] if any(s["uncertain"] for s in flagged) else ""
+        return t["subject_health_flag"].format(date=date, parts=parts, n=len(flagged), unsure=unsure)
+    if parts:
+        return t["subject_health"].format(date=date, parts=parts)
+    if flagged:
+        return t["subject_flag"].format(date=date, n=len(flagged))
+    return t["subject_calm"].format(date=date)
 
 
 def segment_name(segment, t):
     return "%s %s" % (segment["country"], band_label(segment["band"], t))
 
 
+def health_detail(item, t, lang):
+    """The middle column of a data health line."""
+    if not item["present"]:
+        return t["not_in_db"]
+    if item["kind"] == "reference":
+        return "%d %s" % (item["rows"], t["rows"])
+    if item["last"] is None:
+        return t["no_rows"]
+    text = "%s, %s %d" % (t["until"].format(date=item["last"].isoformat()), t["yesterday"], item["yesterday"])
+    if item["usual"] is not None:
+        text += ", %s %s" % (t["usual"], number(item["usual"], lang))
+    return text
+
+
+def health_state(item, t):
+    state = t["status"][item["status"]]
+    if item["status"] == "thin":
+        state += " (%s%%)" % whole(item["ratio"] * 100)
+    return state
+
+
 def render_text(facts, config, lang):
     t = TEXTS[lang]
     rules = config["rules"]
-    flagged, line1, line2 = summary(facts, config, lang)
-    out = ["%s, %s %s (%s)" % (t["title"], t["asof"], facts["asof"].isoformat(), t["invented"]), "", line1, line2, ""]
-    out += ["== %s ==" % t["h_fresh"], t["fresh_note"]]
-    for item in facts["freshness"]:
-        out.append("  %-22s %5d %s  %s" % (t["table"][item["table"]], item["rows"], t["rows"], t["ok"] if item["ok"] else t["missing"]))
-    out += ["", "== %s ==" % t["h_volume"], t["volume_note"]]
-    for item in facts["volume"]:
-        if item["status"] == "small":
-            state = t["small"]
-        else:
-            state = "%s%%  %s" % (whole(item["ratio"] * 100), t["ok"] if item["status"] == "ok" else t["off"])
-        out.append("  %-22s %5d %s, %s %s  %s" % (t["table"][item["table"]], item["rows"], t["rows"], t["usual"], number(item["usual"], lang), state))
+    _flagged, lines = summary(facts, config, lang)
+    out = ["%s, %s %s (%s)" % (t["title"], t["asof"], facts["asof"].isoformat(), t["invented"]), ""] + lines + [""]
+    out += ["== %s ==" % t["h_health"], t["health_note"]]
+    for item in facts["health"]:
+        out.append("  %-22s %-44s %s" % (t["table"][item["table"]], health_detail(item, t, lang), health_state(item, t)))
     out += ["", "== %s ==" % t["h_schema"], t["schema_note"]]
     bad = [s for s in facts["schema"] if not s["ok"]]
     out.append("  " + (t["ok"] if not bad else "; ".join("%s: %s" % (s["table"], t["columns_missing"].format(names=", ".join(s["missing"]))) for s in bad)))
     out += ["", "== %s ==" % t["h_move"], t["move_note"]]
+    if not facts["segments"]:
+        out.append("  " + t["move_none"].format(tables=", ".join(COUNT_TABLES)))
     for segment in facts["segments"]:
         ratios = [segment["seen"][i] / segment["usual"][i] * 100 if segment["usual"][i] else 0 for i in range(2)]
-        out.append(
-            "  %s %-14s %s %3d (%s%%), %s %3d (%s%%), %s %s und %s".replace("und", "/" if lang == "de" else "and")
-            % ("*" if segment["flagged"] else " ", segment_name(segment, t), t["before"], segment["seen"][0], whole(ratios[0]), t["yesterday"], segment["seen"][1], whole(ratios[1]), t["usual"], number(segment["usual"][0], lang), number(segment["usual"][1], lang))
+        line = "  %s %-14s %s %3d (%s%%), %s %3d (%s%%), %s %s und %s".replace("und", "/" if lang == "de" else "and") % (
+            "*" if segment["flagged"] else " ", segment_name(segment, t), t["before"], segment["seen"][0], whole(ratios[0]), t["yesterday"], segment["seen"][1], whole(ratios[1]), t["usual"], number(segment["usual"][0], lang), number(segment["usual"][1], lang)
         )
+        if segment["uncertain"]:
+            line += "  %s, %s" % (t["uncertain"], t["needs"].format(tables=", ".join(segment["uncertain"])))
+        out.append(line)
     out += ["", "== %s ==" % t["h_near"], t["near_note"].format(days=rules["change_window_days"])]
+    for table in ("change_log", "courier_services"):
+        if table in facts["absent"]:
+            out.append("  " + t["near_missing"].format(table=table))
     if not facts["nearby"]:
         out.append("  " + t["none"])
     for block in facts["nearby"]:
@@ -348,7 +520,9 @@ def render_text(facts, config, lang):
             extra = ", %s" % t["same_band"] if item["same_band"] else ""
             out.append("    %s  %s: %s%s  %s" % (item["date"].isoformat(), t["change"] if item["kind"] == "change" else t["courier"], item_text(item, t, lang), extra, offset_text(item["offset"], t)))
     out += ["", "== %s ==" % t["h_next"], t["next_note"].format(days=rules["announce_days"])]
-    if not facts["announced"]:
+    if "courier_services" in facts["absent"]:
+        out.append("  " + t["next_missing"])
+    elif not facts["announced"]:
         out.append("  " + t["none"])
     for item in facts["announced"]:
         out.append("  %s %s: %s, %s %s, %s %s, %s EUR" % (item["country"], band_label(item["band"], t), item["name"], t["from"], item["date"].isoformat(), days_text(item["days"], lang), "Tage" if lang == "de" else "days", item["cost"]))
@@ -370,11 +544,30 @@ def bar(fraction, color, tint=GROUND):
     )
 
 
+def slot():
+    """An empty dashed slot: the drawer of a table that is not in the database."""
+    return (
+        '<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>'
+        '<td style="height:8px;line-height:8px;font-size:1px;border:1px dashed %s">&nbsp;</td></tr></table>' % INK
+    )
+
+
+def health_visual(item, t):
+    """The middle of a stratum: the bar of yesterday against the usual, a dashed slot for a missing table."""
+    if not item["present"] or item["status"] == "missing":
+        return slot()
+    if item["status"] == "late":
+        return bar(0.08, INK, PAPER) if item["last"] else slot()
+    if item["usual"]:
+        return bar(item["yesterday"] / (item["usual"] * 1.25), INK if item["status"] == "thin" else LAYER)
+    return "&nbsp;"
+
+
 def render_html(facts, config, lang):
     t = TEXTS[lang]
     rules = config["rules"]
     esc = html.escape
-    flagged, line1, line2 = summary(facts, config, lang)
+    flagged, lines = summary(facts, config, lang)
     parts = []
     add = parts.append
     add('<!DOCTYPE html>\n<html lang="%s"><head><meta charset="utf-8"><title>%s</title></head>' % (lang, esc(subject_of(facts, config, lang))))
@@ -383,8 +576,15 @@ def render_html(facts, config, lang):
     add('<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="width:100%%;max-width:640px;background:%s;border:1px solid %s;border-collapse:collapse">' % (PAPER, INK))
     add('<tr><td style="background:%s;color:%s;padding:14px 18px"><span style="font-size:11px;letter-spacing:1px;text-transform:uppercase">%s</span><br>'
         '<span style="font-size:22px;font-weight:bold">%s, %s %s</span></td></tr>' % (INK, PAPER, esc(t["invented"]), esc(t["title"]), esc(t["asof"]), facts["asof"].isoformat()))
-    accent_line = ' style="padding:14px 18px;border-left:6px solid %s"' % ACCENT if flagged or stale_of(facts) else ' style="padding:14px 18px;border-left:6px solid %s"' % INK
-    add("<tr><td%s><strong>%s</strong><br>%s</td></tr>" % (accent_line, esc(line1), esc(line2)))
+    certain = [s for s in flagged if not s["uncertain"]]
+    if certain or no_verdict(facts):
+        edge = "6px solid %s" % ACCENT
+    elif troubled(facts) or flagged:
+        edge = "6px dashed %s" % INK
+    else:
+        edge = "6px solid %s" % INK
+    body = "<br>".join(esc(line) for line in lines[1:])
+    add('<tr><td style="padding:14px 18px;border-left:%s"><strong>%s</strong><br>%s</td></tr>' % (edge, esc(lines[0]), body))
 
     def section(title, note):
         add('<tr><td style="padding:14px 18px 4px"><span style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:%s;font-weight:bold">%s</span><br>'
@@ -393,28 +593,34 @@ def render_html(facts, config, lang):
     def end():
         add("</td></tr>")
 
-    # The strata: one layer per daily table, the bar is yesterday's rows against the usual.
-    section(t["h_fresh"] + " / " + t["h_volume"], t["fresh_note"] + " " + t["volume_note"])
+    # The strata: one layer per table, the bar is yesterday's rows against the usual, a dashed slot when it is missing.
+    section(t["h_health"], t["health_note"])
     add('<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-top:2px solid %s">' % INK)
-    for fresh, vol in zip(facts["freshness"], facts["volume"]):
-        off = vol["status"] == "off" or not fresh["ok"]
-        color = ACCENT if off else LAYER
-        fraction = (vol["rows"] / (vol["usual"] * 1.25)) if vol["usual"] else 0
-        state = t["small"] if vol["status"] == "small" else ("%s%%" % whole(vol["ratio"] * 100))
-        add("<tr>" + cell(esc(t["table"][fresh["table"]]), "width:34%") + cell(bar(fraction, color), "width:36%") + cell("%d %s" % (vol["rows"], esc(t["rows"])), "width:14%;text-align:right") + cell(esc(state), "width:16%%;text-align:right;color:%s" % (ACCENT if off else INK)) + "</tr>")
+    for item in facts["health"]:
+        bad = item["status"] != "ok"
+        weight = "font-weight:bold;" if bad else ""
+        detail = health_detail(item, t, lang)
+        add("<tr>" + cell(esc(t["table"][item["table"]]), "width:28%") + cell(health_visual(item, t), "width:26%")
+            + cell('<span style="color:#3d5a63;font-size:12px">%s</span>' % esc(detail), "width:30%") + cell(esc(health_state(item, t)), "width:16%%;text-align:right;%scolor:%s" % (weight, INK)) + "</tr>")
     add("</table>")
-    bad = [s for s in facts["schema"] if not s["ok"]]
-    add('<p style="margin:8px 0 0"><strong>%s:</strong> %s</p>' % (esc(t["h_schema"]), esc(t["ok"] if not bad else "; ".join("%s: %s" % (s["table"], t["columns_missing"].format(names=", ".join(s["missing"]))) for s in bad))))
+    bad_schema = [s for s in facts["schema"] if not s["ok"]]
+    add('<p style="margin:8px 0 0"><strong>%s:</strong> %s</p>' % (esc(t["h_schema"]), esc(t["ok"] if not bad_schema else "; ".join("%s: %s" % (s["table"], t["columns_missing"].format(names=", ".join(s["missing"]))) for s in bad_schema))))
     end()
 
     section(t["h_move"], t["move_note"])
+    if not facts["segments"]:
+        add("<p style=\"margin:4px 0\">%s</p>" % esc(t["move_none"].format(tables=", ".join(COUNT_TABLES))))
     add('<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-top:2px solid %s">' % INK)
     for segment in facts["segments"]:
         flag = segment["flagged"]
-        row_bg = ' bgcolor="%s"' % TINT if flag else ""
+        unsure = bool(segment["uncertain"])
+        row_bg = ' bgcolor="%s"' % (UNSURE if unsure else TINT) if flag else ""
         ratios = [(segment["seen"][i] / segment["usual"][i]) if segment["usual"][i] else 0 for i in range(2)]
-        color = ACCENT if flag else LAYER
-        add("<tr%s>" % row_bg + cell("<strong>%s</strong>" % esc(segment_name(segment, t)), "width:24%%;color:%s" % (ACCENT if flag else INK))
+        color = ACCENT if flag and not unsure else LAYER
+        name = "<strong>%s</strong>" % esc(segment_name(segment, t))
+        if unsure:
+            name += '<br><span style="font-size:12px">%s, %s</span>' % (esc(t["uncertain"]), esc(t["needs"].format(tables=", ".join(segment["uncertain"]))))
+        add("<tr%s>" % row_bg + cell(name, "width:24%%;color:%s" % (ACCENT if flag and not unsure else INK))
             + cell(esc(t["before"]) + "<br>" + bar(ratios[0] / 1.25, color), "width:25%")
             + cell(esc(t["yesterday"]) + "<br>" + bar(ratios[1] / 1.25, color), "width:25%")
             + cell("%d / %d<br><span style=\"color:#3d5a63;font-size:12px\">%s %s, %s</span>" % (segment["seen"][1], segment["seen"][0], esc(t["usual"]), number(segment["usual"][1], lang), number(segment["usual"][0], lang)), "width:26%;text-align:right") + "</tr>")
@@ -422,10 +628,15 @@ def render_html(facts, config, lang):
     end()
 
     section(t["h_near"], t["near_note"].format(days=rules["change_window_days"]))
+    for table in ("change_log", "courier_services"):
+        if table in facts["absent"]:
+            add('<p style="margin:4px 0;font-weight:bold">%s</p>' % esc(t["near_missing"].format(table=table)))
     if not facts["nearby"]:
         add("<p style=\"margin:4px 0\">%s</p>" % esc(t["none"]))
+    unsure_names = set(segment_name(s, t) for s in flagged if s["uncertain"])
     for block in facts["nearby"]:
-        add('<p style="margin:8px 0 2px;color:%s"><strong>%s</strong>, %s</p>' % (ACCENT, esc(segment_name(block, t)), esc(t["low_from"].format(date=block["first_low"].isoformat()))))
+        tone = INK if segment_name(block, t) in unsure_names else ACCENT
+        add('<p style="margin:8px 0 2px;color:%s"><strong>%s</strong>, %s</p>' % (tone, esc(segment_name(block, t)), esc(t["low_from"].format(date=block["first_low"].isoformat()))))
         add('<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-top:1px solid %s">' % INK)
         for item in block["items"]:
             hit = item["same_band"]
@@ -436,7 +647,9 @@ def render_html(facts, config, lang):
     end()
 
     section(t["h_next"], t["next_note"].format(days=rules["announce_days"]))
-    if not facts["announced"]:
+    if "courier_services" in facts["absent"]:
+        add('<p style="margin:4px 0;font-weight:bold">%s</p>' % esc(t["next_missing"]))
+    elif not facts["announced"]:
         add("<p style=\"margin:4px 0\">%s</p>" % esc(t["none"]))
     for item in facts["announced"]:
         add('<p style="margin:4px 0">%s %s: %s, %s %s, %s %s, %s EUR</p>' % (esc(item["country"]), esc(band_label(item["band"], t)), esc(item["name"]), esc(t["from"]), item["date"].isoformat(), esc(days_text(item["days"], lang)), "Tage" if lang == "de" else "days", esc(item["cost"])))
@@ -478,13 +691,27 @@ def build_message(facts, config, lang, text_part, html_part, sender=FROM_ADDRESS
     return "\n".join(lines)
 
 
+def default_asof(connection, config):
+    """The day after the last day of the daily tables that are in the database."""
+    present = tables_in(connection)
+    days = []
+    for table, expression in config["daily_tables"].items():
+        if table in present:
+            value = connection.execute('SELECT MAX(%s) FROM "%s"' % (expression, table)).fetchone()[0]
+            if value:
+                days.append(day_of(value))
+    if not days:
+        raise SystemExit("no daily table with rows in the database: run python3 tools/build_db.py first")
+    return max(days) + datetime.timedelta(days=1)
+
+
 def write_digest(db_path, outbox, asof, lang, config=None):
-    """Write the .eml and the .html for one as-of day; returns (eml path, html path, facts)."""
+    """Write the .eml and the .html for one as-of day; returns (eml path, html path, facts, text part, html part)."""
     config = config or load_config()
     connection = sqlite3.connect(db_path)
     try:
         if asof is None:
-            asof = day_of(connection.execute("SELECT MAX(date) FROM web_funnel_daily").fetchone()[0]) + datetime.timedelta(days=1)
+            asof = default_asof(connection, config)
         facts = collect(connection, config, asof)
     finally:
         connection.close()
@@ -522,15 +749,28 @@ def send(facts, config, lang, text_part, html_part, environment):
     return 0
 
 
+class Parser(argparse.ArgumentParser):
+    """argparse, except that a wrong option exits with 1 under --alert-exit, so 2 and 3 always mean an alarm."""
+
+    alert = False
+
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        self.exit(EXIT_FAILED if self.alert else 2, "%s: error: %s\n" % (self.prog, message))
+
+
 def main(argv=None, environment=None):
     config = load_config()
-    parser = argparse.ArgumentParser(description="Write the daily root cause digest into the outbox folder.")
+    parser = Parser(description="Write the daily root cause digest into the outbox folder.")
+    parser.alert = "--alert-exit" in (sys.argv[1:] if argv is None else argv)
     parser.add_argument("--db", default=os.path.join(KIT, "sivec.db"), help="database made by tools/build_db.py")
     parser.add_argument("--as-of", dest="asof", default=None, help="YYYY-MM-DD, default the day after the last day in the database")
     parser.add_argument("--outbox", default=os.path.join(KIT, "outbox"), help="folder for the .eml and .html")
     parser.add_argument("--lang", default=config.get("lang", "en"), choices=["de", "en"])
     parser.add_argument("--send", action="store_true", help="also send the digest (off by default)")
+    parser.add_argument("--alert-exit", dest="alert_exit", action="store_true", help="exit 0 all quiet, 2 a segment flagged, 3 data missing or late, 1 failed")
     args = parser.parse_args(argv)
+    failed = EXIT_FAILED if args.alert_exit else None
     if not os.path.exists(args.db):
         print("no database at %s: run python3 tools/build_db.py first" % args.db, file=sys.stderr)
         return 1
@@ -538,21 +778,30 @@ def main(argv=None, environment=None):
         asof = day_of(args.asof) if args.asof else None
     except ValueError:
         print("--as-of %s is not a day: use YYYY-MM-DD" % args.asof, file=sys.stderr)
-        return 2
+        return failed or 2
     eml_path, html_path, facts, text_part, html_part = write_digest(args.db, args.outbox, asof, args.lang, config)
     print("wrote %s" % eml_path)
     print("wrote %s" % html_path)
+    print(health_line(facts, "en"))
+    reason = no_verdict(facts)
     flagged = [s for s in facts["segments"] if s["flagged"]]
-    stale = stale_of(facts)
-    if stale:
-        print("no fresh data: %d of %d daily tables have no rows for %s; no segment judged" % (stale[0], stale[1], facts["last"].isoformat()))
-        flagged = None
-    if flagged is not None:
-        print("%d segment(s) flagged: %s" % (len(flagged), ", ".join(segment_name(s, TEXTS["en"]) for s in flagged) or "none"))
+    if reason and reason["kind"] == "tables":
+        print("no verdict: %s missing; no segment judged" % ", ".join(reason["tables"]))
+    elif reason:
+        print("no fresh data: %d of %d daily tables have no rows for %s; no segment judged" % (reason["missing"], reason["total"], facts["last"].isoformat()))
+    else:
+        names = ["%s%s" % (segment_name(s, TEXTS["en"]), " (uncertain)" if s["uncertain"] else "") for s in flagged]
+        print("%d segment(s) flagged: %s" % (len(flagged), ", ".join(names) or "none"))
+    code = alert_code(facts) if args.alert_exit else EXIT_CALM
+    if args.alert_exit:
+        print("alert exit code %d" % code)
     if args.send:
-        return send(facts, config, args.lang, text_part, html_part, os.environ if environment is None else environment)
+        sent = send(facts, config, args.lang, text_part, html_part, os.environ if environment is None else environment)
+        if sent != 0:
+            return failed or sent
+        return code
     print("not sent (sending is off by default; add --send after setting the variables in SCHEDULING.md)")
-    return 0
+    return code
 
 
 if __name__ == "__main__":

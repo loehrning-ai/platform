@@ -4,6 +4,8 @@ Invented practice data of Sivec Outdoor d.o.o., a made-up online shop for trail 
 
 {{kit.table_count}} tables, one CSV file each in `data/`. Each block names the platform the table stands for, what one row is, and the columns.
 
+Next to the tables, `notes/` holds {{notes.meetings}} invented meeting transcripts as plain text: one line per turn with the time and a role, never a name. They are not tables. Read them as evidence of what was decided, never as proof of what happened.
+
 ## products
 
 Platform: Shop (product list) (invented). One row: one product; {{rows.products}} products in six groups.

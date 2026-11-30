@@ -1,0 +1,36 @@
+Transkript: Wochenrunde
+Datum: {{notes.wrong_consensus_date|date}}, 09:00
+Teilnehmende nach Rolle: GF Geschäftsführung, LOG Logistik, FIN Finanzen, CS Kundenservice, IT Technik, MKT Marketing
+Automatisch erstellt, nicht korrigiert. Erfundene Übungsdaten von Sivec Outdoor; Rollen statt Namen.
+
+[00:00:03] GF: Guten Morgen. Ich fang direkt an: Deutschland ist seit letzter Woche deutlich schwächer. Was wissen wir?
+[00:00:12] MKT: Der Einbruch fällt genau auf den Checkout-Deploy. Ab da geht es runter.
+[00:00:18] IT: Der Deploy hat nur das Layout geändert. Die Zahlungen laufen sauber durch, keine Fehler.
+[00:00:25] MKT: Fehler nicht, aber vielleicht finden die Leute den Knopf nicht mehr.
+[00:00:30] FIN: Wir haben auch Meta gekürzt. Das kostet ja auch Bestellungen.
+[00:00:35] MKT: Das war erst am Donnerstag. Der Einbruch war vorher.
+[00:00:39] GF: Kundenservice, was hört ihr?
+[00:00:42] CS: Etwas mehr Fragen als sonst, vor allem zur Lieferung. Im November ist das jedes Jahr so.
+[00:00:48] GF: Gab es Beschwerden über den neuen Checkout?
+[00:00:51] CS: Nicht direkt. Ich müsste nachschauen.
+[00:00:54] GF: Logistik?
+[00:00:56] LOG: Bei uns alles ruhig. Die Kosten sind runter, Österreich ist seit gestern auch umgestellt.
+[00:01:03] FIN: Das sieht man schon in den Rechnungen.
+[00:01:06] GF: Gut, wenigstens etwas.
+[00:01:09] IT: Was soll ich am Checkout prüfen?
+[00:01:11] MKT: Die Klicks im Versand-Schritt. Ob da mehr Leute abbrechen.
+[00:01:16] IT: Kann ich bis Donnerstag holen.
+[00:01:19] FIN: Sollen wir den Deploy zurücknehmen? Das geht doch mit einem Klick.
+[00:01:23] IT: Geht, aber dann wissen wir nicht, ob es daran lag.
+[00:01:27] GF: Lass ihn erst mal drin. Wir schauen auf die Klicks.
+[00:01:31] CS: Übrigens, im Lager ist die Heizung wieder kaputt. Kann das jemand melden?
+[00:01:35] LOG: Mach ich, die Firma kommt eh diese Woche.
+[00:01:39] GF: Danke.
+[00:01:42] MKT: Ich zeig kurz die Kurve aus dem Werbekonto.
+[{{notes.wrong_consensus_line_id}}] GF: {{notes.wrong_consensus_quote}}
+[00:05:24] GF: Nächste Woche schauen wir es uns wieder an.
+
+Aufgaben
+- IT: Klicks im Versand-Schritt auswerten, nach Land.
+- CS: Tickets zum neuen Checkout heraussuchen.
+- LOG: Heizung im Lager melden.

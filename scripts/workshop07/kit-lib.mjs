@@ -21,8 +21,11 @@ export const SKILL_SOURCE = path.join(WEBSITE, "content/skills", SKILL_NAME, "SK
 export const EXPECTED_PATH = path.join(HERE, "kit-gen/expected.json");
 export const FACTS_PATH = path.join(HERE, "kit-facts.json");
 export const MANIFEST_PATH = path.join(REPO_ROOT, "ASSET_MANIFEST.json");
-export const PROSE = /\.md$/;
-export const PROMPT_FILES = ["setup", "step1", "step2", "step3", "step4", "step5", "withheld", "connector"].map((id) => `prompts/${id}.md`);
+/** Text that holds {{key}} placeholders: every Markdown file and the meeting transcripts in notes/. */
+export const PROSE = /(\.md|^notes\/.*\.txt)$/;
+export const PROMPT_FILES = ["setup", "step1", "step2", "step3", "step4", "step5", "withheld", "connector", "meetings", "on-alert"].map((id) => `prompts/${id}.md`);
+/** The prompts whose bytes the deck embeds: they never change (the round 4 additions are meetings and on-alert). */
+export const FROZEN_PROMPT_FILES = PROMPT_FILES.slice(0, 8);
 
 export const KITS = {
   en: { name: "sivec-rca-kit", zip: "sivec-rca-kit.zip", label: "English edition of the Workshop 07 participant kit" },
@@ -78,6 +81,8 @@ export function kitFacts(builds, expected = loadExpected()) {
       rulesShort: text("project-instructions.md").trim().split("\n"),
       prompts: Object.fromEntries(PROMPT_FILES.map((file) => [file.replace(/^prompts\/|\.md$/g, ""), { file, sha256: sha256(entries.get(file)) }])),
       samples: Object.fromEntries(expected.values["digest.sample_dates"].map((date) => [date, { eml: `samples/digest-${date}.eml.txt`, html: `samples/digest-${date}.html`, sha256: expected.values[`digest.sample.${date}.sha256_${edition}`] }])),
+      healthSamples: Object.fromEntries((expected.values["health.samples"] ?? []).map((id) => [id, { eml: `samples/digest-${id}.eml.txt`, html: `samples/digest-${id}.html`, sha256: expected.values[`digest.sample.${id}.sha256_${edition}`] }])),
+      notes: (expected.values["notes.files"] ?? []).filter((file) => entries.has(file)),
     };
   }
   return `${JSON.stringify(facts, null, 2)}\n`;

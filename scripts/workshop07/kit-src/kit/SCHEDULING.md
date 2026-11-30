@@ -59,4 +59,61 @@ Claude Code has scheduled tasks in the Desktop app. As of 2026-11-29 the documen
 
 ## A scheduled task in the cloud
 
-As of 2026-11-29 cloud scheduled tasks are a research preview. They run on Anthropic's infrastructure with a fresh copy of a repository, so they do not see a file on your computer: a cloud task cannot read your `sivec.db` unless the data reaches it another way. For this kit, use cron, launchd or the Desktop task.
+As of 2026-11-29 cloud scheduled tasks are a research preview. They run on Anthropic's infrastructure with a fresh copy of a repository, so they do not see a file on your computer: a cloud task cannot read your `sivec.db` unless the data reaches it another way. For this kit, use cron, launchd or the Desktop task. For a company database that a connector reaches, a cloud task can also be started by an alarm: an HTTP POST to the task's own endpoint with a bearer token, which the documentation suggests for a monitoring tool (code.claude.com/docs/en/routines, read 2026-11-29). That endpoint ships under an experimental beta header, and its shapes may change during the research preview. Team and Enterprise owners can switch cloud tasks off for everyone.
+
+## The alarm: exit code and subject line
+
+With `--alert-exit` the exit code of `tools/daily_digest.py` says what the digest found, so any scheduler can route it:
+
+| Exit code | Meaning |
+|---|---|
+| {{health.exit.calm}} | all quiet: every source fresh, no segment flagged |
+| {{health.exit.flagged}} | at least one segment flagged, the data in order |
+| {{health.exit.data}} | a source is missing or late, or there is no verdict today; this wins over {{health.exit.flagged}} |
+| {{health.exit.failed}} | the digest could not be written or sent (no database, a wrong `--as-of`, a wrong option, `--send` without the five variables) |
+
+Without `--alert-exit` the exit code stays {{health.exit.calm}} whenever the digest was written. The subject line carries the worst state, data health first: `samples/digest-{{health.stale.sample}}.eml.txt` names {{health.stale.missing}} missing and {{health.stale.late}} late sources before the flag, and the flag as uncertain. A flag is uncertain when its segment needs a source that is missing or late ({{health.flag_needs}}).
+
+## On an alarm, hand it to Claude
+
+Composed from the Claude Code documentation and the DBHub documentation (both read 2026-11-29) and not run by us: run it once by hand before you schedule it. Save as `alarm.sh` in this folder:
+
+```
+cd /path/to/this/kit || exit 1
+day="$(date +%F)"
+/usr/bin/python3 -I tools/build_db.py > /dev/null || exit 1
+/usr/bin/python3 -I tools/daily_digest.py --as-of "$day" --alert-exit >> outbox/cron.log 2>&1
+code=$?
+if [ "$code" -ge 2 ]; then
+  { cat prompts/on-alert.md; cat "outbox/digest-$day.eml"; } | claude -p --bare --mcp-config sivec-mcp.json --permission-prompts none > "outbox/answer-$day.md"
+fi
+```
+
+and `sivec-mcp.json` next to it:
+
+```
+{
+  "mcpServers": {
+    "sivec": {
+      "command": "npx",
+      "args": ["-y", "@bytebase/dbhub", "--dsn", "sqlite:///./sivec.db"]
+    }
+  }
+}
+```
+
+Then a second cron line, in place of the first one:
+
+```
+15 7 * * 1-5 /bin/sh /path/to/this/kit/alarm.sh
+```
+
+What the pieces do, as the vendors write it (read 2026-11-29):
+
+- `claude -p` runs Claude Code without a dialog, reads stdin and exits 0 on success ([headless](https://code.claude.com/docs/en/headless)).
+- `--bare` is the documented mode for scripted calls: only servers from `--mcp-config` connect, the login of your subscription is not read, and the variable `ANTHROPIC_API_KEY` must be set in your environment, never in a file of this kit ([headless](https://code.claude.com/docs/en/headless)).
+- `--permission-prompts none` is for a job nobody watches; it needs Claude Code `v2.1.259` or later ([headless](https://code.claude.com/docs/en/headless)).
+- DBHub reads SQLite. Write the path as `sqlite:///./sivec.db`, three slashes and `./`: `sqlite:///sivec.db` means a file at the root of your disk, and a path that points nowhere quietly creates a new, empty database ([DBHub](https://dbhub.ai/config/command-line)). A digest on an empty database would then report every source missing.
+- The database is rebuilt from `data/` every morning, so Claude only ever reads a copy.
+
+This route needs your computer: cron, launchd or a Desktop task. A cloud task cannot reach a `sivec.db` on your computer (see above).

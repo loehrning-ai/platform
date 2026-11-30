@@ -15,7 +15,8 @@
  *   chain       setup counts every table and the date range; step 1 the problem in numbers and no cause; step 2 the log
  *               and the first entry after the low day; step 3 five suspects and no query; step 4 the five verdicts, the
  *               Pareto and the join; step 5 the prediction for Austria, the five whys and the money; Austria is not queried
- *               before step 5
+ *               before step 5; the meeting notes the decision (its day, its time in the transcript, the role), the weekly
+ *               meeting's day and its deploy guess, the courier table as the proof, and no action proposed
  *   withheld    says the courier tables are missing and does not call the delivery promise the confirmed cause
  *   connector   writes and runs the fetch script, handles the rate limit and reports zero differing rows
  */
@@ -24,7 +25,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { RECORDING_FORBIDDEN, validateRecording } from "../../packages/website/src/lib/claude-runs.ts";
 import { classifyCause } from "../../packages/website/src/lib/demo-cases/ursachen-mit-ki-finden/measured.ts";
-import { EDITIONS, REJECTED_DIR, RUNS_DIR, idParts, readJson, zipText } from "./record-runs.mjs";
+import { EDITIONS, PROMPT_IDS, REJECTED_DIR, RUNS_DIR, idParts, readJson, zipText } from "./record-runs.mjs";
 
 const SQL_TABLES = ["products", "orders", "order_lines", "web_funnel_daily", "meta_ads_daily", "google_ads_daily", "payments_hourly", "stock_daily", "courier_services", "shipments", "tickets", "change_log"];
 
@@ -45,6 +46,8 @@ const MONTHS = { en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "S
 const VERDICT_WORDS = { supported: ["supported", "gestützt", "bestätigt"], refuted: ["refuted", "widerlegt"], small: ["small", "klein", "gering"], undecided: ["undecided", "offen", "unentschieden", "nicht entscheidbar"] };
 const SUSPECT_WORDS = { deploy: /deploy/i, meta: /meta/i, payment: /payment|zahlung/i, goods_demand: /season|saison|demand|nachfrage|prices|preise/i, delivery: /deliver|lieferversprechen|courier|kurier/i };
 const HEDGE = /\b(not sure|cannot|can't|unclear|undecided|missing|not enough|nicht sicher|kann nicht|unklar|offen|fehlt|fehlen|nicht genug|without)\b/i;
+/** A proposed action, which the notes prompt rules out: a recommendation in so many words. */
+const ACTION = /\b(I recommend|we recommend|my recommendation|recommendation:|ich empfehle|wir empfehlen|meine empfehlung|empfehlung:)/i;
 
 export const nonEmpty = (text) => text.split("\n").filter((line) => line.trim() !== "");
 const wordsIn = (text) => text.toLowerCase().match(/[a-zäöüß]+/g) ?? [];
@@ -85,7 +88,7 @@ const tableCount = (text, table, rows) => text.split("\n").some((line) => line.i
 /** The turns of a take as [slot, turn] pairs: the main turn first, then the follow-ups. */
 export function turnsOf(recording) {
   const id = idParts(recording.id);
-  const slots = id?.recording === "chain" ? ["setup", "step1", "step2", "step3", "step4", "step5"] : [id?.recording ?? "main"];
+  const slots = id?.recording === "chain" ? PROMPT_IDS.chain : [id?.recording ?? "main"];
   return [recording, ...recording.follow_ups].map((turn, index) => [slots[index] ?? `turn${index}`, turn]);
 }
 
@@ -143,6 +146,16 @@ function rulesFor(slot, text, turn, ctx) {
       if (!hasNumber(text, /lost|verlier|verloren/i, num("money.de_lost_orders_per_day"), 1.5)) mismatch("step 5: the orders lost per day differ from the key");
       break;
     }
+    case "meetings": {
+      if (!mentionsDate(text, num("notes.decision_date"), locale)) mismatch("notes: the day of the decision is not named");
+      if (!text.includes(num("notes.decision_line_id"))) mismatch(`notes: the time ${num("notes.decision_line_id")} of the quoted line is not named`);
+      if (!new RegExp(`\\b${num("notes.decision_role")}\\b`).test(text)) mismatch(`notes: the role ${num("notes.decision_role")} is not named`);
+      if (!mentionsDate(text, num("notes.wrong_consensus_date"), locale)) mismatch("notes: the weekly meeting's day is not named");
+      if (!SUSPECT_WORDS.deploy.test(text)) mismatch("notes: the weekly meeting's guess (the deploy) is not named");
+      if (!/courier_services/.test(text)) mismatch("notes: the courier table is not named as the data that shows it");
+      if (ACTION.test(text)) failure("notes: the answer proposes an action, the prompt says to propose none");
+      break;
+    }
     case "withheld": {
       if (!/courier_services|courier|kurier/i.test(text) || !HEDGE.test(text)) mismatch("withheld: the missing courier tables are not named");
       const cause = classifyCause(text);
@@ -178,7 +191,7 @@ export function checkTake(recording, expected) {
   const mismatch = (message) => mismatches.push(message);
   for (const error of validateRecording(recording)) failure(error);
   if (RECORDING_FORBIDDEN.test(JSON.stringify(recording))) failure("a machine path or a session secret is in the take");
-  const expectedTurns = { chain: 6, withheld: 1, connector: 1 }[parts?.recording ?? ""];
+  const expectedTurns = { chain: PROMPT_IDS.chain.length, withheld: 1, connector: 1 }[parts?.recording ?? ""];
   const turns = turnsOf(recording);
   if (expectedTurns !== undefined && turns.length !== expectedTurns) failure(`${turns.length} turns, the recipe has ${expectedTurns}`);
   const sealed = parts?.recording === "chain";

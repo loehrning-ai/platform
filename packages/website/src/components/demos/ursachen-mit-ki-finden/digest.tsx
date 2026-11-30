@@ -2,6 +2,7 @@
 
 import { GlasButton, GlasChip } from "@/components/demos/glas";
 import { digestView } from "./claim";
+import { healthLine, morningView } from "./morning";
 import { CopyAction, type Base } from "./panels";
 
 export interface TakeFiles {
@@ -23,7 +24,10 @@ export function DigestCard({ model, copy, fmt, asOf }: Base & { readonly asOf: s
         <p className="w07-mail-subject">{fmt.t(d.subject, { date: fmt.dateLong(asOf) })}</p>
         <GlasChip kind="status">{d.invented}</GlasChip>
       </header>
-      <p className="w07-mail-sum">{fmt.t(d.summary, { n: flagged.length, pct: 70, short: 8 })}</p>
+      <p className="w07-am-health" data-w07-health="">
+        {healthLine(morningView(model, model.series.days.indexOf(asOf)), copy.morning)}
+      </p>
+      <p className="w07-mail-sum">{fmt.t(d.summary, { n: flagged.length, pct: model.morning.rules.flagDayPct, short: model.morning.rules.flagShort })}</p>
       <h4>{d.tableTitle}</h4>
       <table className="w07-moves">
         <caption>{d.tableHint}</caption>

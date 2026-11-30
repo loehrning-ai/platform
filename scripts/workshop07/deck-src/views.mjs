@@ -14,6 +14,8 @@ export const SD = 46;
 export const HI = 118;
 const X1 = 83 * DX;
 const xd = (d) => d * DX + DX / 2;
+/** The front z of each plate while the block is sliced (slice 1: DE forward, NL back by one slice). */
+const SLICE_Z = { NL: 153 - 120, AT: 313, DE: 480 + 120 };
 
 /**
  * Where the display numbers sit (screen points their leaders start from): slide 3's 23 % (its right edge), slide 7's row
@@ -22,7 +24,13 @@ const xd = (d) => d * DX + DX / 2;
 export const SIVEC_BIG = [432, 486];
 /** Slide 3's slip: the point on its top edge its leader starts from (up beside the block, into the courier stratum). */
 export const SIVEC_SLIP = [690, 800];
-export const SOURCES_TOTAL = [600, 962];
+export const SOURCES_TOTAL = [600, 930];
+/**
+ * Slide 6: the row of eight panels (left, top, width, height, gap), the share of press 2 each panel's fall takes (the first
+ * starts at 0, panel k at k times step, every fall lasts len; the block's fill starts with the first landing), the ladder
+ * of strata names left of the block (x, rows), the knee of their leaders, the display's top right corner.
+ */
+export const SILOS = { x: 112, y: 288, w: 198, h: 148, gap: 16, fall: [0.3, 0.06, 0.3], labelX: 112, rungs: Array.from({ length: 8 }, (_, k) => 628 + k * 52), kx: 700, disp: [1808, 108] };
 /**
  * Slide 8's three zones: press, tools, the first label's anchor point (baseline; ax the label's x anchor) and the step to
  * the next one. The surface's names sit in a row over the block's bracket, the time axis's right-aligned left of its start,
@@ -40,9 +48,17 @@ export const toolAt = (g, n, o = [0, 0]) => {
 };
 /** Slide 8's slip under the block: the middle of its top edge. */
 export const TOOLS_SLIP = [1010, 900];
-export const STEP4_DISP = [1096, 868];
+export const STEP4_DISP = [1096, 892];
+/** Slide 16's "bis 2 kg": on paper right of the cores, under the slip (its bottom), its leader down onto the back ridge. */
+export const STEP4_LIGHT = 300;
 /** Slide 11's 23 %: its bottom right corner on paper under the block (its leader starts just right of it). */
-export const STEP1_BIG = [1380, 1044];
+export const STEP1_BIG = [1380, 1024];
+/** Slide 14's paper row over the block: the 14 and the onset label stand on it (their bottoms). */
+export const STEP2_ROW = 338;
+/** The onset label stands one row higher, so the deploy label fits under it right of the onset line. */
+export const STEP2_ROW_UP = 46;
+/** Slide 19's paper row over the block: the deploy label stands on it (its bottom). */
+export const LIMITS_ROW = 396;
 
 /** The canvas boxes: full slides hold the block right of the words, live slides inside the panel right of the rule. */
 const FULL = [720, 170, 1856, 1000];
@@ -60,7 +76,15 @@ function views(d) {
   const S = d.strata, fl = d.day("problem.first_low_day"), at0 = d.day("prediction.at_valid_from"), jd = d.day("join.boundary_date");
   const flag = d.day("digest.de_first_flag_asof");
   return {
+    // act 2: the host's laptop screen (the flat block slide 6 flies out of), the silos block under the row of panels, slide 7's
+    // block top right (the one database Claude reads), the plan's loop view (the whole block with room for the loop round it)
+    lap: { yaw: 0, pitch: 0, hs: 1, box: [350, 449, 550, 569], flat: true },
+    silos: { yaw: 10, pitch: 16, hs: 1, box: [600, 470, 1856, 1012] },
+    shiftv: { yaw: 10, pitch: 16, hs: 1, box: [1008, 870, 1376, 1022] },
+    planLoop: { yaw: 8, pitch: 24, hs: 1, box: [760, 380, 1600, 880] },
     band: { yaw: 0, pitch: 0, hs: 1, box: [880, 884, 1920, 1080], flat: true, clip: [880, 884, 1920, 1080] },
+    // slide 24's band: the cover's ground, stopped above the page counter so it sits on paper
+    yband: { yaw: 0, pitch: 0, hs: 1, box: [880, 868, 1920, 1012], flat: true, clip: [880, 868, 1920, 1012] },
     above: { yaw: 8, pitch: 34, hs: 1.5, box: [736, 190, 1856, 1000] },
     sag: { yaw: 8, pitch: 20, hs: 2.2, box: FULL, clip: [980, 0, 1920, 1080], crop: { at: [xd(fl + 10), HI * 1.1, 480], to: [1400, 540], f: 1.5 } },
     qfull: { yaw: 8, pitch: 18, hs: 1, box: [940, 330, 1856, 960] },
@@ -70,15 +94,22 @@ function views(d) {
     paperv: { yaw: 16, pitch: 14, hs: 1, box: [900, 230, 1856, 720], z: [-130, 610] },
     under: { yaw: 16, pitch: 6, hs: 1, box: FULL, z: [0, 530], crop: { at: [xd(fl) - 60, -120, 480], to: [1290, 600], f: 1.6 } },
     faceLive: { yaw: 4, pitch: 10, hs: 1, box: [904, 230, 1660, 960], clip: LIVE_CLIP, crop: { at: [X1, -184, 480], to: [1640, 640], f: 1.7 } },
-    slices: { yaw: 14, pitch: 30, hs: 1, box: PANEL, z: [-130, 610], clip: LIVE_CLIP },
-    axisLive: { yaw: 6, pitch: 14, hs: 1, box: [904, 300, 1856, 900], z: [0, 540], x: [d.dayOf("2026-10-15") * DX, X1], clip: LIVE_CLIP, crop: { at: [xd(fl) - 60, 20, 520], to: [1330, 560], f: 1.6 } },
+    slices: { yaw: 14, pitch: 30, hs: 1.7, box: [904, 300, 1856, 950], z: [-130, 610], clip: LIVE_CLIP },
+    axisLive: { yaw: 6, pitch: 14, hs: 1, box: [904, 300, 1856, 900], z: [0, 540], x: [d.dayOf("2026-10-15") * DX, X1], clip: LIVE_CLIP, crop: { at: [xd(fl) - 60, 20, 520], to: [1330, 650], f: 1.3 } },
     roots: { yaw: 4, pitch: 8, hs: 1, box: PANEL, z: [0, 480], clip: LIVE_CLIP, crop: { at: [xd(fl), (S[2].top + S[4].bot) / 2, 480], to: [1330, 660], f: 2 } },
-    drill: { yaw: 6, pitch: 12, hs: 1, box: PANEL, z: [0, 480], clip: LIVE_CLIP, crop: { at: [xd(jd) + 40, S[3].top, 480], to: [1330, 800], f: 1.9 } },
-    austria: { yaw: 16, pitch: 28, hs: 1, box: PANEL, z: [-130, 610], clip: LIVE_CLIP, crop: { at: [xd(at0), HI, 313], to: [1430, 560], f: 2 } },
+    drill: { yaw: 6, pitch: 12, hs: 1, box: PANEL, z: [0, 480], clip: LIVE_CLIP, crop: { at: [xd(jd) + 40, S[3].top, 480], to: [1400, 680], f: 1.2 } },
+    austria: { yaw: 16, pitch: 28, hs: 1, box: PANEL, z: [-130, 610], clip: LIVE_CLIP, crop: { at: [xd(at0), HI, 313], to: [1380, 540], f: 1.15 } },
     whys: { yaw: 6, pitch: 10, hs: 1, box: PANEL, z: [0, 480], clip: LIVE_CLIP, crop: { at: [xd(fl), -200, 480], to: [1330, 600], f: 1.5 } },
-    limits: { yaw: 8, pitch: 16, hs: 1, box: [720, 260, 1500, 1000], z: [0, 540] },
+    // slide 18: the joined block from higher up, so its top face holds the four transcripts; the join stays in view
+    notes: { yaw: 12, pitch: 24, hs: 1, box: PANEL, z: [0, 480], clip: LIVE_CLIP, crop: { at: [xd(d.day("problem.first_low_day")), HI, 0], to: [1320, 410], f: 1.75 } },
+    limits: { yaw: 8, pitch: 16, hs: 1, box: [720, 250, 1500, 900], z: [0, 540] },
     measured: { yaw: 8, pitch: 22, hs: 1, box: [880, 300, 1856, 900] },
-    stake: { yaw: 8, pitch: 24, hs: 1, box: FULL, x: [0, X1 + 60], clip: [960, 150, 1920, 1080], crop: { at: [xd(flag), HI, 480], to: [1300, 640], f: 1.8 } },
+    stake: { yaw: 8, pitch: 12, hs: 1, box: FULL, x: [0, X1 + 60], clip: [960, 150, 1920, 1080], crop: { at: [xd(flag), HI, 480], to: [1300, 640], f: 1.8 } },
+    // act 4: the data health (the right end of the block, the drawer room right of it), the block small left of its pipes, the loop, yours
+    health: { yaw: 8, pitch: 16, hs: 1, box: [1000, 300, 1560, 960], z: [0, 540], clip: [960, 150, 1920, 1080], crop: { at: [X1 - 200, -184, 480], to: [1300, 600], f: 2.3 } },
+    connect: { yaw: 16, pitch: 21, hs: 1, box: [64, 286, 836, 900], z: [0, 480] },
+    loopv: { yaw: 8, pitch: 12, hs: 1, box: [980, 260, 1800, 880], x: [0, X1 + 60] },
+    yours: { yaw: 8, pitch: 16, hs: 1, box: [1000, 300, 1616, 900] },
   };
 }
 /** The largest zoom at which the framed range (with the seal on top and the rulers under it) fits the view's box, then the crop. */
@@ -125,8 +156,12 @@ export function rootsOf(d) {
 
 /** Root label slots on slide 13: one column right of the bones, top to bottom in the order of the tips' depth. */
 export const rootSlots = (roots) => [...roots].sort((a, b) => b.tip[1] - a.tip[1]).map((r, i) => ({ id: r.id, y: 330 + i * 120 }));
-/** The tick chips of slide 11: anchors on the slices' top faces. */
-export const TICKS = { DE: { c: "DE", ridge: 22, band: "t", y: 8 }, NL: { c: "NL", ridge: 34, band: "t", y: 8 } };
+/**
+ * The is / is-not rows of slide 13, on paper over the sliced block: "Ist: DE" and its four ticks in the top row (a leader
+ * down the block's left side onto the German plate), "Ist nicht: NL" and its tick in the row under it, right over the Dutch
+ * plate. Screen baselines; the x of each row comes from the slices camera (plan step1.rows).
+ */
+export const STEP1_ROWS = { DE: 214, NL: 262 };
 /** The ladder of slides 7 and 10: one evenly spaced screen row per stratum, so a 28 px label never sits on a thin stratum. */
 export const ladder = (y0, step) => Array.from({ length: 8 }, (_, k) => Math.round(y0 + k * step));
 
@@ -150,7 +185,10 @@ export function plans(d) {
   const ridgeAt = (x) => HI * d.series.index.DE.t[Math.min(82, Math.floor(x / DX))];
   const drillTop = Math.min(...roots.map((r) => screen(cam("drill"), r.tip[0], ridgeAt(r.tip[0]), 480)[1]));
   const ring = screen(cam("austria"), xd(at0), HI, 313);
-  const stops = [-12, -94, -176, -258, -340];
+  // the five survey stops sit in the middle of five strata, so each stop name stands inside one face
+  const stops = [0, 2, 3, 5, 7].map((k) => ys(k));
+  // slide 13's rows: the German one starts just left of the German plate's day 1 (its leader runs straight down there)
+  const deRowX = screen(cam("slices"), xd(1), 0, SLICE_Z.DE)[0] - 14;
   const P = {
     sivec: {
       entry: { cam: cam("band"), deData: 0, seal: 0 },
@@ -175,31 +213,46 @@ export function plans(d) {
       steps: [{ cam: cam("sag"), expected: 1, lost: 1, deSolid: 1, onset: 0, pale: 1 }, { lead: 1 }, { cam: cam("qfull"), hot: "0,1,2,3,4,5,6,7", hotOn: 1, lead2: 1, sweep: 1, deSolid: 0, pale: 0 }, {}],
       wins: [null, { lead: [0.3, 1] }, { hotOn: [0.85, 1], lead2: [0.4, 0.9], sweep: [0.04, 0.96, "lin"], deSolid: [0, 0.25], pale: [0, 0.25] }],
       leads: [
-        { key: "lead", via: "h", a: { scr: [940, 300] }, b: { c: "DE", ridge: 72, band: "t", y: 6 } },
+        { key: "lead", via: "h", a: { scr: [936, 300] }, b: { c: "DE", ridge: 72, band: "t", y: 6 } },
         ...d.strata.map((s, k) => ({ key: "lead2", a: { scr: [874, ladder(560, 60)[k]] }, b: { c: "DE", x: 0, sk: k } })),
       ],
     },
+    // slide 6: out of the laptop's flat block; the block empties under the panels, fills stratum by stratum as they land
+    // (left to right, in the panels' order), then the two strata the seam runs between stand out
+    silos: {
+      entry: { cam: cam("lap"), fill: 1 },
+      fillX: true,
+      steps: [{ cam: cam("silos"), fill: 0 }, {}, { fill: 1, lead: 1 }, { hot: "2,3", hotOn: 1, pale: 1 }],
+      wins: [{ fill: [0, 0.4] }, null, { fill: [SILOS.fall[0], 1, "lin"], lead: [0.8, 1] }, { hotOn: [0, 0.6], pale: [0, 0.6] }],
+      leads: d.strata.map((s, k) => ({ key: "lead", via: "k", kx: SILOS.kx, a: { scr: [SILOS.labelX + 8, SILOS.rungs[k]] }, b: { c: "DE", x: 0, sk: k } })),
+    },
+    // slide 7: the block flies small into the right column's foot and fades there (then had no one database); on the last
+    // press it comes back under Claude's window, every stratum hot (its pipe up into the window is slides-a's)
+    shift: {
+      entry: { cam: cam("silos"), hot: "2,3", hotOn: 1, pale: 1 },
+      steps: [{ cam: cam("shiftv"), hot: "", hotOn: 0, pale: 1, block: 0 }, {}, {}, { hot: "0,1,2,3,4,5,6,7", hotOn: 1, pale: 0, block: 1 }],
+      wins: [{ hotOn: [0, 0.4], block: [0.45, 1] }, null, null, { block: [0.2, 0.55], hotOn: [0.35, 0.75], pale: [0.35, 0.75] }],
+    },
+    // slide 9: the whole block inside the loop (the loop and its stations are the slide's own overlay)
     plan: {
-      entry: { cam: cam("qfull"), hot: "0,1,2,3,4,5,6,7", hotOn: 1 },
-      walk: { bottom: -368, stops },
-      steps: [{ cam: cam("high"), walk: 1, pale: 1 }, { lead: 1 }, {}],
-      wins: [{ walk: [0.45, 1], pale: [0.2, 0.8] }, { lead: [0, 0.8] }],
+      entry: { cam: cam("face") },
+      steps: [{ cam: cam("planLoop") }, {}, {}],
     },
     sources: {
-      entry: { cam: cam("high") },
+      entry: { cam: cam("shiftv"), hot: "0,1,2,3,4,5,6,7", hotOn: 1 },
       streams,
       roadX,
       ladder: rungs,
-      steps: [{ cam: cam("face"), fill: 0, roads: 1 }, {}, { fill: 1, streams: 1, ruler: 1, fillFlash: 1, solid: "2,3", solidOn: 1, pale: 1, lead2: 1 }, {}, { refill: 1, lead3: 1 }],
+      steps: [{ cam: cam("face"), fill: 0, roads: 1, hotOn: 0 }, {}, { fill: 1, streams: 1, ruler: 1, fillFlash: 1, solid: "2,3", solidOn: 1, pale: 1, lead2: 1 }, {}, { refill: 1, lead3: 1 }],
       wins: [{ roads: [0.5, 1] }, null, { fill: [0.2, 0.85], streams: [0, 1, "lin"], ruler: [0.6, 1], solidOn: [0.85, 1], pale: [0.85, 1], lead2: [0.8, 1] }, null, { refill: [0.1, 1], lead3: [0.3, 1] }],
       leads: [
-        ...d.strata.map((s, k) => ({ key: "roads", g: roadKind(s.id), via: "k", kx: roadX[1], a: { scr: [roadX[0], rungs[k]] }, b: { c: "DE", x: 0, sk: k } })),
+        ...d.strata.map((s, k) => ({ key: "roads", g: roadKind(s.id), via: "k", kx: roadX[1], a: { scr: [roadX[0] + 48, rungs[k]] }, b: { c: "DE", x: 0, sk: k } })),
         { key: "lead2", via: "h", a: { scr: SOURCES_TOTAL }, b: { c: "DE", x: 0, y: -368, dx: -16 } },
-        { key: "lead3", a: { scr: [(roadX[0] + roadX[1]) / 2, rungs[0] - 46] }, b: { scr: [(roadX[0] + roadX[1]) / 2, rungs[0] - 30] } },
+        { key: "lead3", a: { scr: [(roadX[0] + roadX[1]) / 2, rungs[0] - 56] }, b: { scr: [(roadX[0] + roadX[1]) / 2, rungs[0] - 20] } },
       ],
     },
     tools: {
-      entry: { cam: cam("face") },
+      entry: { cam: cam("planLoop") },
       roots,
       pins,
       whyDepths,
@@ -215,9 +268,9 @@ export function plans(d) {
       ],
       wins: [null, { zoneTop: [0, 0.6], slice: [0.3, 1], deSolid: [0.2, 0.7] }, { pinAxis: [0, 0.5], pins: [0.2, 1], axisBold: [0.4, 0.9], deSolid: [0, 0.4] }, { zoneDepth: [0, 0.6], roots: [0.1, 0.7], whys: [0.4, 1] }],
       leads: [
-        ...TOOLS_GRID[0].tools.map((i, n) => ({ key: "zoneTop", g: "f1", via: "v", a: toolAt(0, n, [10, 10]), b: { c: "NL", zf: "back", x: X1 * (0.08 + n * 0.5), hy: 1.5, sx: toolAt(0, n, [10, 0]).scr[0] } })),
-        ...TOOLS_GRID[1].tools.map((i, n) => ({ key: "pinAxis", g: "f3", via: "h", a: toolAt(1, n, [14, -12]), b: { c: "DE", x: 0, y: 0, z: 520 } })),
-        ...TOOLS_GRID[2].tools.map((i, n) => ({ key: "zoneDepth", g: "f4", a: toolAt(2, n, [-12, -12]), b: { c: "NL", zf: "back", x: X1, y: 0, dx: 34, sy: toolAt(2, n, [0, -12]).scr[1] } })),
+        ...TOOLS_GRID[0].tools.map((i, n) => ({ key: "zoneTop", g: "f1", via: "v", a: toolAt(0, n, [10, -4]), b: { c: "NL", zf: "back", x: X1 * (0.08 + n * 0.5), hy: 1.5, sx: toolAt(0, n, [10, 0]).scr[0] } })),
+        ...TOOLS_GRID[1].tools.map((i, n) => ({ key: "pinAxis", g: "f3", via: "h", a: toolAt(1, n, [-4, -12]), b: { c: "DE", x: 0, y: 0, z: 520 } })),
+        ...TOOLS_GRID[2].tools.map((i, n) => ({ key: "zoneDepth", g: "f4", a: toolAt(2, n, [4, -12]), b: { c: "NL", zf: "back", x: X1, y: 0, dx: 34, sy: toolAt(2, n, [0, -12]).scr[1] } })),
         { key: "whys", g: "f4", via: "v", a: { scr: [TOOLS_SLIP[0], TOOLS_SLIP[1] - 4] }, b: { tip: "delivery" } },
       ],
     },
@@ -238,11 +291,13 @@ export function plans(d) {
     },
     step1: {
       entry: { cam: cam("faceLive"), solid: "0,1,2,3,4,5,6,7", solidOn: 1 },
-      steps: [{ cam: cam("slices") }, {}, { brackets: 1, expected: 1, lost: 1, lead3: 1 }, { slice: 1, deSolid: 1, pale: 1 }, { lead: 1 }],
-      wins: [null, null, { expected: [0.3, 0.8], lost: [0.5, 1], lead3: [0.5, 1] }, { deSolid: [0.4, 1], pale: [0.4, 1] }, { lead: [0.5, 1] }],
+      rows: { DE: [deRowX, STEP1_ROWS.DE], NL: [screen(cam("slices"), xd(1), 0, SLICE_Z.NL)[0], STEP1_ROWS.NL] },
+      steps: [{ cam: cam("slices") }, {}, { brackets: 1, expected: 1, lost: 1, lead3: 1 }, { slice: 1, deSolid: 1, pale: 1, lead4: 1 }, { lead: 1 }],
+      wins: [null, null, { expected: [0.3, 0.8], lost: [0.5, 1], lead3: [0.5, 1] }, { deSolid: [0.4, 1], pale: [0.4, 1], lead4: [0.5, 1] }, { lead: [0.5, 1] }],
       leads: [
-        { key: "lead", via: "v", a: { scr: [1640, 262] }, b: { c: "DE", ridge: ticket, band: "t", y: 4 } },
-        { key: "lead3", via: "h", a: { scr: [STEP1_BIG[0] + 10, STEP1_BIG[1] - 48] }, b: { c: "DE", x: xd(78), hy: 0.9 } },
+        { key: "lead", via: "v", a: { scr: [1660, 318] }, b: { c: "DE", ridge: ticket, band: "t", y: 4 } },
+        { key: "lead3", via: "h", a: { scr: [STEP1_BIG[0] + 4, STEP1_BIG[1] - 48] }, b: { c: "DE", x: xd(78), hy: 0.9 } },
+        { key: "lead4", via: "v", a: { scr: [deRowX + 14, STEP1_ROWS.DE] }, b: { c: "DE", ridge: 1, band: "t", y: 8 } },
       ],
     },
     step2: {
@@ -255,8 +310,13 @@ export function plans(d) {
       steps: [{ cam: cam("axisLive"), slice: 0, deSolid: 0, expected: 0, lost: 0, pale: 1 }, {}, { pinAxis: 1, pins: 1 }, { window: 1, onset: 1, pinRing: 1, axisBold: 1, lead2: 1 }, { lead: 1 }],
       wins: [null, null, { pinAxis: [0, 0.4], pins: [0.25, 1] }, { window: [0, 0.6], axisBold: [0.3, 0.8], lead2: [0.6, 1] }, { lead: [0.5, 1] }],
       leads: [
-        { key: "lead", via: "h", a: { scr: [1700, 250] }, b: { c: "DE", ridge: ticket, band: "t", y: 10 } },
-        { key: "lead2", a: { c: "DE", x: (win0 + fl) / 2 * DX, y: 0, z: 480 + 40 + 36 }, b: { c: "DE", x: (win0 + fl) / 2 * DX, y: 0, z: 640, dy: -2 } },
+        // the slip's leader runs down beside the onset label, then left onto the ridge of the ticket's day
+        { key: "lead", via: "v", a: { scr: [1744, 257] }, b: { c: "DE", ridge: ticket, band: "t", y: 10 } },
+        // the 14 stands on paper over the window, its leader down onto the window; the onset label flies on the onset line
+        { key: "lead2", a: { c: "DE", x: (win0 + fl) / 2 * DX, y: 0, z: 534, sy: STEP2_ROW }, b: { c: "DE", x: (win0 + fl) / 2 * DX, y: 0, z: 534 } },
+        { key: "lead2", a: { c: "DE", x: fl * DX, sy: STEP2_ROW - STEP2_ROW_UP }, b: { c: "DE", x: fl * DX, hy: 1.25 } },
+        // the deploy's label stands on the lower row right of the onset line, its leader down onto the deploy pin's ring
+        { key: "lead2", a: { c: "DE", x: xd(d.deployDay), y: 0, z: 520, sy: STEP2_ROW }, b: { c: "DE", x: xd(d.deployDay), y: 0, z: 520, dy: -82 } },
       ],
     },
     step3: {
@@ -267,7 +327,7 @@ export function plans(d) {
       wins: [null, null, { roots: [0, 0.7], lead: [0.6, 1], lead2: [0.5, 1], tipsSolid: [0.7, 1] }, null, { hollow: [0, 0.8], whys: [0.2, 1] }],
       leads: [
         { key: "lead", g: "dot", via: "h", a: { scr: [1180, 236] }, b: { tip: "delivery", y: 0 } },
-        ...rootSlots(roots).map((s) => ({ key: "lead2", a: { tip: s.id }, b: { scr: [1640, s.y] } })),
+        ...rootSlots(roots).map((s) => ({ key: "lead2", a: { tip: s.id }, ra: 12, b: { scr: [1644, s.y] } })),
       ],
     },
     step4: {
@@ -283,9 +343,13 @@ export function plans(d) {
         { hot: "2,3", hotOn: 1 },
         // hot switches at the press middle; hotOn starts there
         { join: 1, facies: 1, step: 1, dimOthers: 1, lead: 1, solid: "2,3", solidOn: 1 },
+        { lead2: 1 },
       ],
-      wins: [null, null, { drill: [0, 0.5], cores: [0.2, 1], coreAcc: [0.85, 1] }, { hotOn: [0.5, 1] }, { facies: [0, 0.6], join: [0.2, 0.9], step: [0.3, 1], lead: [0.6, 1], solidOn: [0, 0.4] }],
-      leads: [{ key: "lead", via: "v", a: { scr: STEP4_DISP }, b: { c: "DE", x: jd * DX, sk: 2, sf: 0.62 } }],
+      wins: [null, null, { drill: [0, 0.5], cores: [0.2, 1], coreAcc: [0.85, 1] }, { hotOn: [0.5, 1] }, { facies: [0, 0.6], join: [0.2, 0.9], step: [0.3, 1], lead: [0.6, 1], solidOn: [0, 0.4] }, { lead2: [0.45, 1] }],
+      leads: [
+        { key: "lead", via: "v", a: { scr: STEP4_DISP }, b: { c: "DE", x: jd * DX, sk: 2, sf: 0.62 } },
+        { key: "lead2", a: { c: "DE", ridge: 80, band: "l", zf: "back", sy: STEP4_LIGHT }, b: { c: "DE", ridge: 80, band: "l", zf: "back", y: 4 } },
+      ],
     },
     step5: {
       entry: { cam: cam("drill"), ghost: 1, roots: 1, join: 1, facies: 1, dimOthers: 1, solid: "2,3", solidOn: 1, pale: 1 },
@@ -300,8 +364,23 @@ export function plans(d) {
       ],
       wins: [null, { solidOn: [0, 0.4] }, { arrow: [0, 0.8], ring: [0.75, 1] }, { seal: [0, 0.25], atData: [0.25, 0.8, "lin"], faciesAT: [0.6, 0.85], atTick: [0.8, 1], atSolid: [0.7, 1] }],
     },
+    // slide 18: back from Austria to the joined block; the join comes back in the accent (the seam the notes explain);
+    // the transcripts, the lifted line and its thread are drawn by slides-b (notesSheets) on this camera
+    notes: {
+      entry: { cam: cam("austria"), slice: 1, dimDE: 1, split: 1, seal: 0, atData: 1, faciesAT: 1, atTick: 1, atSolid: 1, arrow: 1, ring: 1, pale: 1 },
+      roots,
+      steps: [
+        { cam: cam("notes"), slice: 0, dimDE: 0, split: 0, seal: 0, atData: 1, atTick: 0, atSolid: 0, faciesAT: 0, arrow: 0, ring: 0, join: 1, facies: 1, solid: "2,3", solidOn: 1, pale: 1 },
+        { lead: 1 },
+        {},
+        {},
+        { lead2: 1 },
+      ],
+      wins: [{ arrow: [0, 0.3], ring: [0, 0.3], atTick: [0, 0.3], join: [0.45, 1], facies: [0.5, 1], solidOn: [0.5, 1] }, { lead: [0.5, 1] }, null, null, { lead2: [0.3, 0.8] }],
+      leads: [],
+    },
     limits: {
-      entry: { cam: cam("austria"), slice: 1, dimDE: 1, split: 1, seal: 0, atData: 1, atSolid: 1, pale: 1 },
+      entry: { cam: cam("notes"), seal: 0, atData: 1, join: 1, facies: 1, solid: "2,3", solidOn: 1, pale: 1 },
       pins,
       axisDays: [0, fl, 82],
       pullPx: 300,
@@ -311,23 +390,73 @@ export function plans(d) {
         { cam: cam("limits"), split: 0, seal: 1, slice: 0, dimDE: 0, ghost: 0, atData: 0, atSolid: 0, pale: 1 },
         { pull: 1, hole: 1 },
         {},
-        { pinAxis: 1, pins: 1, pinRing: 1, trap: 1 },
+        { pinAxis: 1, pins: 1, pinRing: 1, trap: 1, lead2: 1 },
         { drift: 1, lead: 1 },
       ],
-      wins: [null, { pull: [0, 0.8] }, null, { pinAxis: [0, 0.4], pins: [0.2, 0.7], trap: [0.5, 1] }, { drift: [0, 0.9, "lin"], lead: [0.7, 1] }],
+      wins: [null, { pull: [0, 0.8] }, null, { pinAxis: [0, 0.4], pins: [0.2, 0.7], trap: [0.5, 1], lead2: [0.6, 1] }, { drift: [0, 0.9, "lin"], lead: [0.7, 1] }],
       // the 125 % (slides-b DRIFT_DX right of the block's end) and its leader to the end of the drift line
-      leads: [{ key: "lead", a: { c: "DE", x: X1, hy: 1.25, dx: 70 }, b: { c: "DE", x: xd(81), y: ridgeAt(xd(81)) * (d.get("platform.reported_pct_of_orders") / 100) } }],
+      leads: [
+        { key: "lead", a: { c: "DE", x: X1, hy: 1.25, dx: 70 }, b: { c: "DE", x: xd(81), y: ridgeAt(xd(81)) * (d.get("platform.reported_pct_of_orders") / 100) } },
+        // the deploy's label stands on paper over the block, its leader down onto the deploy pin's ring (pinH 46 + r 15)
+        { key: "lead2", a: { c: "DE", x: xd(d.deployDay), y: 0, z: 520, sy: LIMITS_ROW }, b: { c: "DE", x: xd(d.deployDay), y: 0, z: 520, dy: -64 } },
+      ],
     },
     measured: {
       entry: { cam: cam("limits") },
       steps: [{ cam: cam("measured"), block: 0.3 }, {}, {}, {}],
     },
-    digest: {
-      entry: { cam: cam("measured"), block: 0.3 },
-      steps: [{ cam: cam("stake"), block: 1, expected: 1 }, {}, { lead: 1 }, {}, {}],
-      wins: [null, null, { lead: [0.5, 1] }],
-      leads: [],
-    },
   };
+  Object.assign(P, systemPlans(d, cam, P));
   return P;
 }
+/**
+ * Act 4's plans (slides 20 to 24): the digest leaves the limits drawer by sliding it back in; the data health pulls it out
+ * again and stops the ads stratum short of the morning; connect looks at the whole block from the side, small, left of its
+ * three pipes; the loop empties and loads the strata, then the roots run down to the join; yours empties them for the room,
+ * names the courier stratum, then pulls back into the cover's band (the cover's globe returns over it, w07-system.js).
+ */
+function systemPlans(d, cam, P) {
+  const L = P.limits, flag = d.day("digest.de_first_flag_asof"), last = d.dayOf(d.system.late.lastDay);
+  const stakeEnd = { cam: cam("stake"), block: 1, expected: 1 };
+  return {
+    digest: {
+      pins: L.pins, axisDays: L.axisDays, pullPx: L.pullPx, deployDay: L.deployDay, driftShare: L.driftShare,
+      entry: { cam: cam("limits"), seal: 1, pale: 1, pull: 1, hole: 1, pinAxis: 1, pins: 1, pinRing: 1, trap: 1, drift: 1 },
+      steps: [{ ...stakeEnd, pull: 0, hole: 0, pinAxis: 0, pins: 0, pinRing: 0, trap: 0, drift: 0, pale: 0 }, {}, {}, {}, {}],
+      wins: [{ pull: [0, 0.6], hole: [0.3, 0.7], pins: [0, 0.3], pinAxis: [0, 0.3], pinRing: [0, 0.3], trap: [0, 0.3], drift: [0, 0.3] }],
+      leads: [],
+    },
+    health: {
+      pullPx: HEALTH_PULL,
+      entry: stakeEnd,
+      steps: [{ cam: cam("health"), expected: 0 }, { pull: 1, hole: 1 }, {}, {}],
+      wins: [null, { pull: [0, 0.7], hole: [0.25, 0.7] }],
+      // the ads stratum's line on the front face (screen points of the settled view, drawn by slides-c): in ink for two weeks to
+      // the end of its last day, then open to the morning of the digest; its label stands right of the block
+      gap: [xd(last - 14), xd(last) + 7.5, xd(flag) + 7.5].map((x) => screen(cam("health"), x, ysOf(d)(0), 480)),
+    },
+    connect: {
+      pullPx: HEALTH_PULL,
+      entry: { cam: cam("health"), pull: 1, hole: 1 },
+      steps: [{ cam: cam("connect"), pull: 0, hole: 0 }, {}, {}, {}],
+      wins: [{ pull: [0, 0.6], hole: [0.3, 0.7] }],
+      // where the three pipes leave the block: the right end of its front face, at the top, middle and bottom strata
+      ports: [1, 3, 6].map((k) => screen(cam("connect"), X1, ysOf(d)(k), 0)),
+    },
+    loop: {
+      roots: rootsOf(d),
+      entry: { cam: cam("connect") },
+      steps: [{ cam: cam("loopv"), fill: 0, expected: 1 }, { fill: 1, fillFlash: 1 }, { roots: 1, join: 1 }, {}],
+      wins: [{ fill: [0, 0.5] }, { fill: [0, 0.9, "lin"] }, { roots: [0, 0.7], join: [0.55, 1] }],
+    },
+    yours: {
+      roots: rootsOf(d),
+      entry: { cam: cam("loopv"), expected: 1, roots: 1, join: 1 },
+      steps: [{ cam: cam("yours"), expected: 0, roots: 0, join: 0, pale: 1 }, { solid: "3", solidOn: 1 }, {}, { cam: cam("yband"), solidOn: 0, pale: 0, deData: 0, seal: 0 }],
+      wins: [{ roots: [0, 0.4], join: [0, 0.3], pale: [0.2, 0.7] }, { solidOn: [0.3, 0.9] }, null, { solidOn: [0, 0.4], pale: [0, 0.4], deData: [0, 0.6] }],
+    },
+  };
+}
+/** Slide 21: how far the courier drawer comes out of the block (screen px). */
+export const HEALTH_PULL = 260;
+

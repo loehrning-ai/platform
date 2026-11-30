@@ -6,7 +6,28 @@
  * the engine writes data-view (every frame of a press) or when the slide becomes active. Reduced motion, jumps, the
  * presenter preview and the PDF export get p = 1. Node: module.exports.
  * A camera carries hs (the soil scale of its view) and its clip box (x0, y0, x1, y1 on the 1920 x 1080 canvas): a view
- * may crop the block, and a flight moves the camera, the zoom and the clip together. */
+ * may crop the block, and a flight moves the camera, the zoom and the clip together.
+ *
+ * The drawing rules every slide inherits (round 4, no overlaps anywhere), and the helpers the act overlays call on
+ * window.W07 (all boxes and points in canvas px, 1920 x 1080, whatever the window size):
+ *   1. Labels on top, knocked out. World labels live in the slide's label layer (.w07-labels, painted after every stroke);
+ *      W07.layer(slide) returns it, W07.label(slide, o) puts a knocked-out label there ({text|html, at: [x, y], ax, ay,
+ *      cls, id}). Every svg text.fig gets a paper halo (css); W07.knock(textEl) also puts a paper plate under one.
+ *   2. Icons above lines. A glyph that sits on a road, root, stratum or stake stands on a paper plate: W07.plate(svgEl, r)
+ *      puts a paper disc of radius r under an svg glyph; HTML icons take class w07-plated (an opaque paper square).
+ *      Lines stop at the plate's edge: draw them with W07.trim.
+ *   3. Leaders end at the box. A plan leader {key, a, b, via, la, lb, ra, rb} starts 4 px (W07.GAP) outside the box of the
+ *      label la (data-id or data-zone) and ends 4 px outside the box of lb; ra / rb stop it that far from a round end
+ *      (a tip disc). An anchor may be a box: {el: id, at: [fx, fy], dx, dy} is the point at share fx, fy of that box.
+ *      W07.trim(points, {a: box, b: box, ra, rb}) does the same for any polyline; W07.box(slide, id) measures a box.
+ *   4. Display numbers stand on paper or on one flat face, 24 px clear of every other object and edge.
+ *   5. No label crosses a block silhouette or a face edge: a label sits fully on paper or fully inside one face.
+ *   6. Safe frame: nothing but full-bleed drawing within 48 px of the canvas edge; the headline zone, the chapter rail
+ *      (top right, .w07-rail) and the page counter are reserved.
+ * scripts/workshop07/deck-src/layout-check.mjs is the gate: zero blocker and zero major findings, both editions and sizes.
+ * W07 also carries the world itself for overlays: W07.mount(slide, plan) mounts a world plan on a slide that has an
+ * <svg class="w07-world"> (returns its draw function), W07.plans and W07.data are the page's world data, and W07.project,
+ * W07.camera, W07.ease and the colour tokens W07.INK, W07.PAPER, W07.TOP, W07.ACC are the renderer's own. */
 (function () {
 'use strict';
 var DEG = Math.PI / 180, NS = 'http://www.w3.org/2000/svg';
@@ -118,6 +139,57 @@ function stateAt(plan, k, p) {
 	return interp(settled(plan, k - 1), settled(plan, k), p, (plan.wins || [])[k]);
 }
 function named(list, k) { return !!list && (',' + list + ',').indexOf(',' + k + ',') >= 0; }
+
+/* ── the label rules: a leader stops GAP px outside the boxes it serves and short of round ends ── */
+var GAP = 4;
+function grow(b, d) { return { x0: b.x0 - d, y0: b.y0 - d, x1: b.x1 + d, y1: b.y1 + d }; }
+function inside(p, b) { return p[0] > b.x0 && p[0] < b.x1 && p[1] > b.y0 && p[1] < b.y1; }
+/** Where the segment from p (inside box b) to q leaves the box. */
+function exitPoint(p, q, b) {
+	var t = 1, dx = q[0] - p[0], dy = q[1] - p[1];
+	if (dx > 0) t = Math.min(t, (b.x1 - p[0]) / dx); else if (dx < 0) t = Math.min(t, (b.x0 - p[0]) / dx);
+	if (dy > 0) t = Math.min(t, (b.y1 - p[1]) / dy); else if (dy < 0) t = Math.min(t, (b.y0 - p[1]) / dy);
+	t = clamp(t);
+	return [p[0] + dx * t, p[1] + dy * t];
+}
+/** The polyline from where it first leaves box b (it starts at the box's edge, not inside it). */
+function trimStartBox(pts, b) {
+	if (!b || pts.length < 2 || !inside(pts[0], b)) return pts;
+	for (var i = 1; i < pts.length; i++) if (!inside(pts[i], b)) return [exitPoint(pts[i - 1], pts[i], b)].concat(pts.slice(i));
+	return [];
+}
+/** The polyline from the point r px away from its first point (it stops at a disc of radius r). */
+function trimStartRadius(pts, r) {
+	if (!r || pts.length < 2) return pts;
+	var o = pts[0], i, k;
+	for (i = 1; i < pts.length; i++) {
+		if (Math.hypot(pts[i][0] - o[0], pts[i][1] - o[1]) < r) continue;
+		var p = pts[i - 1], q = pts[i], lo = 0, hi = 1, m;
+		for (k = 0; k < 18; k++) { m = (lo + hi) / 2; if (Math.hypot(lerp(p[0], q[0], m) - o[0], lerp(p[1], q[1], m) - o[1]) < r) lo = m; else hi = m; }
+		return [[lerp(p[0], q[0], hi), lerp(p[1], q[1], hi)]].concat(pts.slice(i));
+	}
+	return [];
+}
+/** W07.trim: a polyline that starts GAP px outside box a (or ra px from its first point) and ends likewise at b / rb. */
+function trimLine(pts, o) {
+	o = o || {};
+	var g = o.gap === undefined ? GAP : o.gap, out = pts;
+	if (o.a) out = trimStartBox(out, grow(o.a, g));
+	if (o.ra) out = trimStartRadius(out, o.ra + g);
+	out = out.slice().reverse();
+	if (o.b) out = trimStartBox(out, grow(o.b, g));
+	if (o.rb) out = trimStartRadius(out, o.rb + g);
+	return out.reverse();
+}
+/** The canvas box of an element of a slide (the slide's own scale taken out), or null while the slide is not laid out. */
+function boxIn(slide, el, sr) {
+	if (!el) return null;
+	sr = sr || slide.getBoundingClientRect();
+	var s = sr.width / 1920, r = el.getBoundingClientRect();
+	if (!(s > 0) || !(r.width > 0)) return null;
+	return { x0: (r.left - sr.left) / s, y0: (r.top - sr.top) / s, x1: (r.right - sr.left) / s, y1: (r.bottom - sr.top) / s };
+}
+function byId(slide, id) { return slide.querySelector('[data-id="' + id + '"]') || slide.querySelector('[data-zone="' + id + '"]'); }
 /**
  * The hatch strength of stratum k: neutral while no stratum is named, else hot or cold, faded in by hotOn; while a subject is
  * solid (st.pale) every stratum that is not hot drops to the pale context strength.
@@ -364,7 +436,11 @@ function render(view, st) {
 		on(L['slab-' + c], slabOp);
 		if (slabOp <= 0.001) return;
 		var joined = st.slice < 0.01, rz0 = joined && c === 'DE' ? SLAB.NL[0] : z0;
+		// a joined block shows only the German front: the strata faces of the plates behind it are inside the block, never
+		// seen, so they are not drawn (no hidden line under a label)
+		var inner = joined && c !== 'DE' && st.dimDE < 0.001;
 		strata.forEach(function (s, k) {
+			if (inner) { ['so', 'sf', 'ss', 'si', 'sl', 'sr', 'ssr'].forEach(function (q) { set(L[c + '-' + q + '-' + k], 'd', 'M0 0'); }); return; }
 			var ya = Y[k][0], yb = Y[k][1], f = seg(st.fill, (7 - k) * 0.1, 0.3 + (7 - k) * 0.1), fx = 1;
 			if (view.fillX) { fx = ease(seg(st.fill, k * 0.09, 0.3 + k * 0.09)); f = fx > 0 ? 1 : 0; }
 			if (s.id === 'ads' && st.refill > 0 && st.refill < 1) { f = 1; fx = ease(st.refill); }
@@ -401,7 +477,8 @@ function render(view, st) {
 		set(L[c + '-sf2'], 'fill', 'url(#' + view.sid + (solidOp(st, 3) > 0.5 ? '-courier2i)' : '-courier2)'));
 		// the courier row from its change day: it slides in from the block's right end onto its day
 		if (fd !== null && fo > 0) { var fs = (1 - ease(fo)) * (X1 - fd * DX); set(L[c + '-sf2'], 'd', pathOf([Pt(fd * DX + fs, Y[3][0], z1), Pt(X1 + fs, Y[3][0], z1), Pt(X1 + fs, Y[3][1], z1), Pt(fd * DX + fs, Y[3][1], z1)])); }
-		set(L[c + '-groove'], 'd', c === 'DE' && pz0 > z0 ? pathOf([Pt(0, 0, z0), Pt(X1, 0, z0), Pt(X1, 0, pz0), Pt(0, 0, pz0)]) : c === 'AT' ? pathOf([Pt(0, 0, z0), Pt(X1, 0, z0), Pt(X1, 0, z1), Pt(0, 0, z1)]) : c === 'NL' ? pathOf([Pt(0, 0, pz1), Pt(X1, 0, pz1), Pt(X1, 0, z1), Pt(0, 0, z1)]) : 'M0 0');
+		// the German groove lies behind the German terrain: drawn only while the plate is dimmed and it shows through
+		set(L[c + '-groove'], 'd', c === 'DE' && pz0 > z0 && st.dimDE > 0.001 ? pathOf([Pt(0, 0, z0), Pt(X1, 0, z0), Pt(X1, 0, pz0), Pt(0, 0, pz0)]) : c === 'AT' ? pathOf([Pt(0, 0, z0), Pt(X1, 0, z0), Pt(X1, 0, z1), Pt(0, 0, z1)]) : c === 'NL' ? pathOf([Pt(0, 0, pz1), Pt(X1, 0, pz1), Pt(X1, 0, z1), Pt(0, 0, z1)]) : 'M0 0');
 		var ridgeB = [], ridgeF = [], d, h, xsx, i, j;
 		for (d = 0; d < n; d++) {
 			h = W.heights(c, d, st);
@@ -664,12 +741,35 @@ function render(view, st) {
 		set(sm.el, 'transform', 'translate(' + f1(q[0]) + ' ' + f1(q[1]) + ')');
 		on(sm.el, t > 0 && t < 1 ? Math.min(1, (1 - t) * 4) : 0);
 	});
-	// leaders (solid, dotted, roads by kind): label boxes to world points; an elbow runs level first (h) or down first (v)
+	// labels and world-anchored HTML first: their boxes are where the leaders stop (rule 3)
+	var boxes = {}, boxList = [];
+	view.labels.forEach(function (lb) {
+		var q = W.point(K, lb.at, st), op = (lb.op ? Math.min.apply(null, lb.op.map(function (k2) { return st[k2]; })) : 1) * (lb.focus ? focusOp(st, lb.focus) : 1);
+		var tf = 'translate(' + f1(q[0]) + 'px,' + f1(q[1]) + 'px) translate(' + (-lb.ax * 100) + '%,' + (-lb.ay * 100) + '%)';
+		if (lb.tf !== tf) { lb.tf = tf; lb.el.style.transform = tf; }
+		var o = op <= 0.001 ? '0' : String(Math.round(op * 100) / 100);
+		if (lb.o !== o) { lb.o = o; lb.el.style.opacity = o; }
+		if (!lb.w) { lb.w = lb.el.offsetWidth; lb.h = lb.el.offsetHeight; }
+		if (!lb.w || op <= 0.02) return;
+		var bx = { x0: q[0] - lb.ax * lb.w, y0: q[1] - lb.ay * lb.h, x1: q[0] + (1 - lb.ax) * lb.w, y1: q[1] + (1 - lb.ay) * lb.h };
+		if (lb.id) boxes[lb.id] = bx;
+		if (!lb.free) boxList.push(bx);
+	});
+	/** The box a leader end serves: the named label (la / lb), else any label the end point lies in. */
+	function endBox(name, p) {
+		if (name) return boxes[name] || null;
+		for (var i = 0; i < boxList.length; i++) if (inside(p, grow(boxList[i], GAP - 0.5))) return boxList[i];
+		return null;
+	}
+	// leaders (solid, dotted, roads by kind): label boxes to world points; an elbow runs level first (h) or down first (v);
+	// every leader starts and ends GAP px outside the boxes it serves and short of the round ends it points at
 	var groups = { solid: [], dot: [], road: [], roadDot: [], roadInk: [], f1: [], f3: [], f4: [] };
 	(view.leads || []).forEach(function (ld) {
 		var v = st[ld.key] === undefined ? 0 : st[ld.key];
 		if (v <= 0.02) return;
 		var a = W.point(K, ld.a, st), b = W.point(K, ld.b, st), pts = ld.via === 'h' ? [a, [b[0], a[1]], b] : ld.via === 'v' ? [a, [a[0], b[1]], b] : ld.via === 'k' ? [a, [ld.kx, a[1]], b] : [a, b];
+		pts = trimLine(pts, { a: endBox(ld.la, a), b: endBox(ld.lb, b), ra: ld.ra, rb: ld.rb });
+		if (pts.length < 2) return;
 		groups[ld.g || 'solid'].push(pathOf(partial(pts, ease(v)), false));
 	});
 	set(L.leaders, 'd', groups.solid.join('') || 'M0 0');
@@ -679,14 +779,6 @@ function render(view, st) {
 	set(L.roads, 'd', groups.road.join('') || 'M0 0');
 	set(L.roadsDot, 'd', groups.roadDot.join('') || 'M0 0');
 	set(L.roadsInk, 'd', groups.roadInk.join('') || 'M0 0');
-	// labels and world-anchored HTML
-	view.labels.forEach(function (lb) {
-		var q = W.point(K, lb.at, st), op = (lb.op ? Math.min.apply(null, lb.op.map(function (k2) { return st[k2]; })) : 1) * (lb.focus ? focusOp(st, lb.focus) : 1);
-		var tf = 'translate(' + f1(q[0]) + 'px,' + f1(q[1]) + 'px) translate(' + (-lb.ax * 100) + '%,' + (-lb.ay * 100) + '%)';
-		if (lb.tf !== tf) { lb.tf = tf; lb.el.style.transform = tf; }
-		var o = op <= 0.001 ? '0' : String(Math.round(op * 100) / 100);
-		if (lb.o !== o) { lb.o = o; lb.el.style.opacity = o; }
-	});
 }
 
 /* ── mounting in the page ── */
@@ -713,8 +805,11 @@ function mount(slide, data, plan, strata) {
 		});
 	}
 	view.labels = Array.prototype.map.call(slide.querySelectorAll('[data-w07-at]'), function (el) {
-		return { el: el, at: JSON.parse(el.getAttribute('data-w07-at')), ax: Number(el.getAttribute('data-ax') || 0), ay: Number(el.getAttribute('data-ay') || 0), op: el.getAttribute('data-w07-op') ? el.getAttribute('data-w07-op').split(',') : null, focus: Number(el.getAttribute('data-w07-focus') || 0) };
+		var inner = el.firstElementChild, id = inner && (inner.getAttribute('data-zone') || inner.getAttribute('data-id'));
+		return { el: el, id: id, free: el.hasAttribute('data-w07-free'), at: JSON.parse(el.getAttribute('data-w07-at')), ax: Number(el.getAttribute('data-ax') || 0), ay: Number(el.getAttribute('data-ay') || 0), op: el.getAttribute('data-w07-op') ? el.getAttribute('data-w07-op').split(',') : null, focus: Number(el.getAttribute('data-w07-focus') || 0) };
 	});
+	// the label boxes are measured once laid out; fonts arriving late measure them again
+	view.remeasure = function () { view.labels.forEach(function (lb) { lb.w = 0; }); };
 	var drivers = {};
 	Array.prototype.forEach.call(slide.querySelectorAll('.w07-drive'), function (d) { drivers[d.getAttribute('data-step')] = d; });
 	var last = '';
@@ -726,12 +821,68 @@ function mount(slide, data, plan, strata) {
 		last = key;
 		render(view, stateAt(plan, k, p));
 	}
+	if (typeof window !== 'undefined') window.addEventListener('w07-fonts', function () { view.remeasure(); draw(true); });
 	return draw;
 }
 
 var api = { BASE: BASE, HATCH: HATCH, HI: HI, SD: SD, YB: YB, SLICE: SLICE, project: project, camera: camera, planeMatrix: planeMatrix, stateAt: stateAt, settled: settled, ease: ease, World: World, render: render };
 if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 if (typeof document === 'undefined') return;
+
+/* ── window.W07: the drawing rules as helpers for the act overlays (see the head of this file) ── */
+var W07 = window.W07 = window.W07 || {};
+/** The slide's label layer (painted after every stroke); made in the stage when a slide has no world. */
+function layerOf(slide) {
+	var l = slide.querySelector('.w07-labels');
+	if (!l) { l = document.createElement('div'); l.className = 'w07-labels'; (slide.querySelector('.stage') || slide).appendChild(l); }
+	return l;
+}
+/** A knocked-out label on the label layer at canvas point o.at, its anchor share ax, ay (0 to 1) of its own box. */
+function label(slide, o) {
+	var el = document.createElement(o.tag || 'p'), ax = o.ax === undefined ? 0 : o.ax, ay = o.ay === undefined ? 0 : o.ay;
+	el.className = 'w07-label' + (o.cls ? ' ' + o.cls : '');
+	if (o.id) el.setAttribute('data-id', o.id);
+	if (o.html !== undefined) el.innerHTML = o.html; else el.textContent = o.text || '';
+	el.style.transform = 'translate(' + f1(o.at[0]) + 'px,' + f1(o.at[1]) + 'px) translate(' + (-ax * 100) + '%,' + (-ay * 100) + '%)';
+	layerOf(slide).appendChild(el);
+	return el;
+}
+/** A paper plate under an svg text (its halo comes from the css of svg text.fig and .w07-halo). Idempotent. */
+function knock(t, pad) {
+	if (!t || !t.getBBox || !t.parentNode) return null;
+	pad = pad === undefined ? GAP : pad;
+	t.classList.add('w07-halo');
+	var b = t.getBBox(), r = t.previousElementSibling;
+	if (!r || !r.classList || !r.classList.contains('w07-knock')) { r = mk('rect', { 'class': 'w07-knock', fill: PAPER }); t.parentNode.insertBefore(r, t); }
+	set(r, 'x', f1(b.x - pad)); set(r, 'y', f1(b.y - pad)); set(r, 'width', f1(b.width + 2 * pad)); set(r, 'height', f1(b.height + 2 * pad));
+	return r;
+}
+/** A paper disc of radius r (default: half the glyph's larger side + GAP) under an svg glyph, so lines stop at its edge. */
+function plate(g, r) {
+	if (!g || !g.getBBox || !g.parentNode) return null;
+	var b = g.getBBox(), c = g.previousElementSibling;
+	if (!c || !c.classList || !c.classList.contains('w07-disc')) { c = mk('circle', { 'class': 'w07-disc', fill: PAPER }); g.parentNode.insertBefore(c, g); }
+	set(c, 'cx', f1(b.x + b.width / 2)); set(c, 'cy', f1(b.y + b.height / 2)); set(c, 'r', f1(r || Math.max(b.width, b.height) / 2 + GAP));
+	return c;
+}
+W07.GAP = GAP; W07.INK = INK; W07.PAPER = PAPER; W07.TOP = TOP; W07.ACC = ACC;
+W07.layer = layerOf; W07.label = label; W07.knock = knock; W07.plate = plate; W07.trim = trimLine;
+W07.box = function (slide, id) { return boxIn(slide, typeof id === 'string' ? byId(slide, id) : id); };
+W07.project = project; W07.camera = camera; W07.ease = ease;
+
+/* ── the chapter rail: the ink tile travels from the act before (600 ms) only when the shown act changes ── */
+var lastAct = 0, still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function railOn(slide) {
+	var r = slide.querySelector('.w07-rail'), act = Number(slide.getAttribute('data-act')) || 0;
+	if (!act) return;
+	var from = lastAct;
+	lastAct = act;
+	if (!r || !from || from === act || still || !r.animate) return;
+	var on = r.querySelector('.w07-rail__on'), pitch = parseFloat(r.style.getPropertyValue('--pitch')) || 72;
+	r.classList.add('w07-rail--go');
+	var anim = on.animate([{ transform: 'translateX(' + (from - 1) * pitch + 'px)' }, { transform: 'translateX(' + (act - 1) * pitch + 'px)' }], { duration: 600, easing: 'cubic-bezier(.3,.7,.2,1)' });
+	anim.onfinish = anim.oncancel = function () { r.classList.remove('w07-rail--go'); };
+}
 
 /* ── the cover: Europe in close, parcels leave Skopje on three arcs, the German ones slow down, one root drops ── */
 function cover(slide) {
@@ -775,21 +926,35 @@ function cover(slide) {
 	};
 }
 
+/** Draw a slide's world whenever the engine writes data-view, moves a driver's --p, or shows the slide. */
+function wire(slide, draw, all) {
+	var run = function () { if (all || slide.hasAttribute('data-deck-active')) draw(); };
+	// the engine moves --p on each driver every frame: watch those styles too, so the world plays with the press
+	var mo = new MutationObserver(run);
+	mo.observe(slide, { attributes: true, attributeFilter: ['data-view', 'data-deck-active'] });
+	Array.prototype.forEach.call(slide.querySelectorAll('.w07-drive'), function (d) { mo.observe(d, { attributes: true, attributeFilter: ['style'] }); });
+	draw(true);
+}
+
 function start() {
 	var node = document.getElementById('w07-world-data');
 	if (!node) return;
 	var data = JSON.parse(node.textContent), params = new URLSearchParams(window.location.search);
 	var all = params.get('export') === 'final' || params.has('preview');
+	W07.data = data; W07.plans = data.plans;
+	/** Mount a world plan on a slide with an <svg class="w07-world"> and play it with the slide; returns its draw. */
+	W07.mount = function (slide, plan) { var draw = mount(slide, data, plan, data.strata); if (draw) wire(slide, draw, all); return draw; };
 	data.weekday = data.index.DE.t.map(function (_, d) { return (new Date(Date.UTC(2026, 8, 1 + d)).getUTCDay() + 6) % 7; });
 	Array.prototype.forEach.call(document.querySelectorAll('deck-stage > section.slide'), function (slide) {
+		// the rail: when this slide becomes the shown one, its tile travels from the act shown before (the cover has no rail
+		// but still marks act 1 as shown, so the first slide after it does not travel)
+		if (slide.hasAttribute('data-act') && !all) {
+			var was = slide.hasAttribute('data-deck-active');
+			if (was) railOn(slide);
+			new MutationObserver(function () { var is = slide.hasAttribute('data-deck-active'); if (is && !was) railOn(slide); was = is; }).observe(slide, { attributes: true, attributeFilter: ['data-deck-active'] });
+		}
 		var plan = data.plans[slide.id], draw = plan ? mount(slide, data, plan, data.strata) : cover(slide);
-		if (!draw) return;
-		var run = function () { if (all || slide.hasAttribute('data-deck-active')) draw(); };
-		// the engine moves --p on each driver every frame: watch those styles too, so the world plays with the press
-		var mo = new MutationObserver(run);
-		mo.observe(slide, { attributes: true, attributeFilter: ['data-view', 'data-deck-active'] });
-		Array.prototype.forEach.call(slide.querySelectorAll('.w07-drive'), function (d) { mo.observe(d, { attributes: true, attributeFilter: ['style'] }); });
-		draw(true);
+		if (draw) wire(slide, draw, all);
 	});
 	if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { window.dispatchEvent(new Event('w07-fonts')); });
 }

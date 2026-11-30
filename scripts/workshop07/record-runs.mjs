@@ -12,8 +12,10 @@
  *   node scripts/workshop07/record-runs.mjs --write-index           write claude-runs/index.ts and the generated block of measured.ts
  *   node scripts/workshop07/record-runs.mjs --check-index           write nothing, exit 1 when either differs
  *
- * The plan: three recordings (the chain of setup plus five steps in one session, the run with the courier tables
- * withheld, the connector run), three takes each, two editions: eighteen sessions, run one at a time. A take is never
+ * The plan: three recordings (the chain of setup, five steps and the meeting notes in one session, the run with the
+ * courier tables withheld, the connector run), three takes each, two editions: eighteen sessions, run one at a time. The
+ * chain's workspace holds the data and the four transcripts of notes/ from its first turn (a session cannot get a file
+ * later), exactly the files answers/expected.json lists under notes.files. A take is never
  * edited. A rejected take moves to claude-runs/rejected/ with a one-line reason in <id>.reason.txt and is counted.
  * The default is --no-skill, as in W05: the skill is recorded only on a separate opt-in.
  */
@@ -37,7 +39,9 @@ export const LOCALES = ["en", "de"];
 export const RECORDINGS = ["chain", "withheld", "connector"];
 export const TAKES = 3;
 /** The prompt files of each recording, in turn order: the first is the prompt, the others are follow-ups. */
-export const PROMPT_IDS = { chain: ["setup", "step1", "step2", "step3", "step4", "step5"], withheld: ["withheld"], connector: ["connector"] };
+export const PROMPT_IDS = { chain: ["setup", "step1", "step2", "step3", "step4", "step5", "meetings"], withheld: ["withheld"], connector: ["connector"] };
+/** The turn of a chain take whose answer names the cause (step 5): the notes turn after it quotes the weekly meeting's wrong guess. */
+export const CAUSE_TURN = { chain: "step5" };
 /** The two tables the withheld run does not get (the dictionary of that run does not list them either). */
 export const WITHHELD_TABLES = ["courier_services", "shipments"];
 
@@ -67,12 +71,23 @@ export function zipText(locale, entry) {
 /** The text of a prompt file of the kit, without the final newline: what a take must have sent, byte for byte. */
 export const promptText = (locale, id) => zipText(locale, promptEntry(locale, id)).replace(/\n$/, "");
 
+/** The transcripts the key lists (answers/expected.json notes.files), as paths below the kit root. */
+const notesCache = new Map();
+export function notesFiles(locale) {
+  if (notesCache.has(locale)) return notesCache.get(locale);
+  const key = JSON.parse(zipText(locale, `${EDITIONS[locale].root}/answers/expected.json`));
+  const files = key["notes.files"];
+  if (!Array.isArray(files) || files.length !== key["notes.meetings"] || !files.every((file) => /^notes\/[\w.-]+\.txt$/.test(file))) throw new Error(`${EDITIONS[locale].zip}: notes.files does not list notes.meetings transcripts`);
+  notesCache.set(locale, files);
+  return files;
+}
+
 /** The zip paths of the kit files one recording puts in the workspace, sorted. */
-export function kitFilesFor(locale, recording, entries = zipEntries(locale)) {
+export function kitFilesFor(locale, recording, entries = zipEntries(locale), notes) {
   const { root } = EDITIONS[locale];
   const data = entries.filter((name) => name.startsWith(`${root}/data/`));
   let wanted;
-  if (recording === "chain") wanted = data;
+  if (recording === "chain") wanted = [...data, ...(notes ?? notesFiles(locale)).map((file) => `${root}/${file}`)];
   else if (recording === "withheld") {
     // The ten tables the withheld dictionary lists, plus that dictionary; the courier tables stay out.
     wanted = [...data.filter((name) => name.endsWith(".csv") && !WITHHELD_TABLES.some((table) => name.endsWith(`/${table}.csv`))), `${root}/${WITHHELD_DICTIONARY}`];
@@ -117,7 +132,7 @@ export const LABELS = {
   de: { chain: "Die ganze Kette", withheld: "Ohne die Kurier-Tabellen", connector: "Mit der Werbe-Schnittstelle" },
   en: { chain: "The whole chain", withheld: "Without the courier tables", connector: "With the ads connector" },
 };
-export const FOLLOW_UP_LABELS = { de: "Nachfragen: Schritt 1 bis 5", en: "Follow-ups: step 1 to 5" };
+export const FOLLOW_UP_LABELS = { de: "Nachfragen: Schritt 1 bis 5, dann die Notizen", en: "Follow-ups: step 1 to 5, then the meeting notes" };
 
 /** The takes in a runs folder: {id, file} sorted by id. Rejected takes live one level down. */
 export function takeFiles(dir) {
@@ -147,7 +162,7 @@ const camel = (id) => id.replace(/-(\w)/g, (_, char) => char.toUpperCase());
 export function indexSource(accepted, rejected) {
   const header = `/**
  * The Claude scene of W07: recorded runs of Claude Code on the kit's files, three recordings per edition: the chain
- * of setup plus five steps in one session, the run with the courier tables withheld and the connector run. Each is
+ * of setup, five steps and the meeting notes in one session, the run with the courier tables withheld and the connector run. Each is
  * byte for byte the same prompt in every take; the default is without the skill (the skill is recorded only on a
  * separate opt-in). GENERATED by \`node scripts/workshop07/record-runs.mjs --write-index\` from the takes in this
  * folder; never edit a take or this file by hand. Takes set aside stay in rejected/ with their reason and are counted.
@@ -217,6 +232,14 @@ export function measuredSource(current, takes, rejectedCounts) {
 
 /** The final answer of the last turn of a take: the answer the scene ends on. */
 export const lastAnswer = (recording) => (recording.follow_ups.length > 0 ? recording.follow_ups[recording.follow_ups.length - 1].final_text : recording.final_text);
+/** The answer measured.ts reads the cause from: the chain's step 5 turn (CAUSE_TURN), the only turn of the other runs. */
+export function causeAnswer(recording, recordingId) {
+  const turn = CAUSE_TURN[recordingId];
+  if (!turn) return lastAnswer(recording);
+  const index = PROMPT_IDS[recordingId].indexOf(turn);
+  const at = index === 0 ? recording : recording.follow_ups[index - 1];
+  return at?.final_text ?? lastAnswer(recording);
+}
 
 /** What --write-index writes, computed from the folders (nothing is written here). */
 export function plannedFiles({ runsDir = RUNS_DIR, rejectedDir = REJECTED_DIR, measuredText = readFileSync(MEASURED_PATH, "utf8") } = {}) {
@@ -224,7 +247,7 @@ export function plannedFiles({ runsDir = RUNS_DIR, rejectedDir = REJECTED_DIR, m
   const rejected = takeFiles(rejectedDir);
   const takes = accepted.map(({ id, file }) => {
     const parts = idParts(id);
-    return { id, locale: parts.locale, recording: parts.recording, cause: classifyCause(lastAnswer(readJson(file))) };
+    return { id, locale: parts.locale, recording: parts.recording, cause: classifyCause(causeAnswer(readJson(file), parts.recording)) };
   });
   const counts = {};
   for (const { id } of rejected) {

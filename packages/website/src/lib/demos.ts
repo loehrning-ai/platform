@@ -326,7 +326,7 @@ export const demos: readonly Demo[] = [
     workshopNumber: "07",
     plakat: "tide",
     motif: "roots",
-    minutes: 8,
+    minutes: 9,
     illustrative: true,
     evidenceMode: "rule_based",
     externalActionMode: "none",

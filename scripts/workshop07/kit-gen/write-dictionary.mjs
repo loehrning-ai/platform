@@ -24,6 +24,8 @@ const SPEC = {
       "Invented practice data of Sivec Outdoor d.o.o., a made-up online shop for trail and hiking gear in Skopje that sells to Germany (DE), Austria (AT) and the Netherlands (NL). No row stands for a real person, order or company. Dates are YYYY-MM-DD, times are local, money is in EUR.",
       "",
       "{{kit.table_count}} tables, one CSV file each in `data/`. Each block names the platform the table stands for, what one row is, and the columns.",
+      "",
+      "Next to the tables, `notes/` holds {{notes.meetings}} invented meeting transcripts as plain text: one line per turn with the time and a role, never a name. They are not tables. Read them as evidence of what was decided, never as proof of what happened.",
     ],
     withheldIntro: [
       "# Data dictionary",
@@ -55,6 +57,8 @@ const SPEC = {
       "Erfundene Übungsdaten von Sivec Outdoor d.o.o., einem ausgedachten Onlineshop für Trail- und Wanderausrüstung in Skopje, der nach Deutschland (DE), Österreich (AT) und in die Niederlande (NL) verkauft. Keine Zeile steht für eine echte Person, Bestellung oder Firma. Daten stehen als JJJJ-MM-TT, Uhrzeiten sind Ortszeit, Geld ist in EUR.",
       "",
       "{{kit.table_count}} Tabellen, je eine CSV-Datei in `data/`. Jeder Block nennt die Plattform, für die die Tabelle steht, was eine Zeile ist und die Spalten.",
+      "",
+      "Neben den Tabellen enthält `notes/` {{notes.meetings}} erfundene Besprechungstranskripte als reinen Text: eine Zeile je Wortbeitrag mit Uhrzeit und Rolle, nie mit Namen. Sie sind keine Tabellen. Lies sie als Hinweis darauf, was entschieden wurde, nie als Beweis dafür, was passiert ist.",
     ],
     withheldIntro: [
       "# Datenwörterbuch",

@@ -17,7 +17,7 @@ const read = (dir: string) =>
     .filter((name) => /\.(tsx?|css)$/.test(name) && !name.includes(".test."))
     .map((name) => ({ name, text: readFileSync(path.join(dir, name), "utf8") }));
 const sources = [...read(here), ...read(lib)];
-const client = read(here).filter(({ name }) => /^(demo|panels|digest|scenes|section|glyphs|dock-caption)\.tsx$|^(fmt|geometry|claim)\.ts$/.test(name));
+const client = read(here).filter(({ name }) => /^(demo|panels|digest|scenes|section|glyphs|dock-caption|morning-check)\.tsx$|^(fmt|geometry|claim|morning)\.ts$/.test(name));
 
 describe("W07 demo, static guards", () => {
   it("sends nothing anywhere", () => {
@@ -60,7 +60,7 @@ describe("W07 demo, static guards", () => {
 
   it("names only slots the demo fills", async () => {
     const { COPY } = await import("@/lib/demo-cases/ursachen-mit-ki-finden/copy");
-    const known = new Set(["n", "pct", "short", "rows", "date", "layer", "low", "drop", "base", "after", "entries", "first", "nl", "share", "light", "lost", "carts", "stockout", "ticket", "heavy", "pts", "before", "daysBefore", "daysAfter", "passBefore", "passAfter", "min", "max", "service", "days", "cost", "oldService", "oldDays", "change", "a", "b", "c", "sources", "country", "text", "size"]);
+    const known = new Set(["n", "pct", "short", "rows", "date", "layer", "low", "drop", "base", "after", "entries", "first", "nl", "share", "light", "lost", "carts", "stockout", "ticket", "heavy", "pts", "before", "daysBefore", "daysAfter", "passBefore", "passAfter", "min", "max", "service", "days", "cost", "oldService", "oldDays", "change", "a", "b", "c", "sources", "country", "text", "size", "subject", "tables", "table", "code", "segments", "segment", "fresh", "total", "parts", "unsure", "missing"]);
     const walk = (value: unknown, trail: string): void => {
       if (typeof value === "string") {
         for (const slot of value.matchAll(/\{(\w+)\}/g)) expect(known.has(slot[1] as string), `${trail}: {${slot[1]}}`).toBe(true);

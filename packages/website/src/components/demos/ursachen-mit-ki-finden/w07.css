@@ -459,6 +459,227 @@
   border-style: dashed;
 }
 
+/* The morning check: the strip of mornings on the axis, the stake with its pen and envelope, the digest card. */
+.w07 .w07-am-board {
+  min-width: 0;
+}
+@media (min-width: 64rem) {
+  .w07 .w07-am-board {
+    width: min(100%, calc(max(20rem, 100svh - 30rem) * 640 / 408));
+    margin-inline: auto;
+  }
+  .w07 .w07-am .w07-svg {
+    max-height: none;
+  }
+}
+.w07 .w07-am-slider {
+  width: auto;
+  margin-top: 10px;
+}
+.w07 .w07-am-toggle {
+  max-width: 34rem;
+  margin: 6px auto 0;
+}
+.w07 .w07-am-hit {
+  fill: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.w07 .w07-am-base {
+  stroke: var(--w07-ink);
+  stroke-opacity: 0.35;
+  stroke-width: 1;
+}
+.w07 .w07-am-mark path {
+  stroke: var(--w07-ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.w07 .w07-am-mark rect {
+  fill: var(--w07-ink);
+  stroke: var(--w07-ink);
+  stroke-width: 1.2;
+}
+.w07 .w07-am-mark[data-state="unsure"] path,
+.w07 .w07-am-mark[data-state="data"] path {
+  stroke: var(--w07-ink-2);
+  stroke-opacity: 0.6;
+  stroke-dasharray: 2 2;
+}
+.w07 .w07-am-mark[data-state="unsure"] rect {
+  fill: var(--w07-bogen);
+  stroke: var(--w07-ink-2);
+}
+.w07 .w07-am-mark[data-now] path {
+  stroke-width: 3;
+  stroke-opacity: 1;
+}
+.w07 .w07-am-stake {
+  transition: transform 0.16s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.w07 .w07-am-post {
+  stroke: var(--w07-ink);
+  stroke-width: 1.5;
+}
+.w07 .w07-am-pen {
+  fill: var(--w07-ink);
+}
+.w07 .w07-am-env {
+  opacity: 0;
+  transform: translateY(340px);
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.1, 1),
+    opacity 0.3s ease-out;
+}
+.w07 .w07-am-env[data-up] {
+  opacity: 1;
+  transform: translateY(0);
+}
+.w07 .w07-am-env rect {
+  fill: var(--w07-bogen);
+  stroke: var(--w07-ink);
+  stroke-width: 1.5;
+}
+.w07 .w07-am-env path {
+  fill: none;
+  stroke: var(--w07-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.w07 .w07-am-env[data-unsure] rect,
+.w07 .w07-am-env[data-unsure] path {
+  stroke: var(--w07-ink-2);
+  stroke-dasharray: 3 2;
+}
+.w07 .w07-am-pair {
+  fill: none;
+  stroke: var(--w07-ink);
+  stroke-width: 1.6;
+}
+.w07 .w07-band-body {
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1),
+    opacity 0.6s ease-out;
+}
+.w07 .w07-band[data-missing] .w07-band-body {
+  transform: translateX(48px);
+  opacity: 0;
+}
+.w07 .w07-band[data-missing] .w07-band-edge {
+  stroke-dasharray: 5 4;
+  stroke-opacity: 0.8;
+}
+.w07 .w07-am-health {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.w07 .w07-am-bad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--w07-mono);
+  font-size: 0.75rem;
+}
+.w07 .w07-am-bad li {
+  display: inline-flex;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px dashed var(--w07-ink-2);
+  border-radius: 6px;
+}
+.w07 .w07-am-unsure {
+  margin: 0 0 6px;
+  color: var(--w07-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.w07 .w07-moves tr[data-unsure] th,
+.w07 .w07-moves tr[data-unsure] td {
+  color: var(--w07-ink-2);
+  font-weight: 600;
+  font-style: italic;
+  border-top: 1px dashed var(--w07-ink-2);
+  border-bottom: 1px dashed var(--w07-ink-2);
+}
+.w07 .w07-am-handoff {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.w07 .w07-am-handoff:empty {
+  display: none;
+}
+.w07 .w07-am-moves td:last-child {
+  text-align: right;
+  padding-right: 0;
+}
+.w07 .w07-near ul {
+  margin: 0;
+  padding-left: 0.9rem;
+}
+.w07 .w07-am-off {
+  margin-left: 0.6em;
+  color: var(--w07-ink-2);
+}
+.w07 .w07-am-gap {
+  color: var(--w07-ink-2);
+}
+.w07 .w07-am-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+}
+.w07 .w07-handoff {
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--w07-line);
+  border-radius: 12px;
+  background: var(--w07-bogen);
+  color: var(--w07-ink);
+  padding: 12px 14px;
+}
+.w07 .w07-handoff header {
+  display: grid;
+  gap: 2px;
+}
+.w07 .w07-handoff h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+.w07 .w07-handoff h3 code {
+  font-family: var(--w07-mono);
+  font-size: 0.8125rem;
+}
+.w07 .w07-handoff-files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.w07 .w07-handoff-files .w07-label {
+  margin: 0 4px 0 0;
+}
+.w07 .w07-handoff-text {
+  margin: 0;
+  max-height: 16rem;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--w07-wash);
+  font-family: var(--w07-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* The caption in the dock. */
 .w07 .w07-caption {
   display: grid;
@@ -557,5 +778,10 @@
   .w07 .w07-hole.is-active .w07-core,
   .w07 .w07-root {
     animation: none;
+  }
+  .w07 .w07-am-stake,
+  .w07 .w07-am-env,
+  .w07 .w07-band-body {
+    transition: none;
   }
 }

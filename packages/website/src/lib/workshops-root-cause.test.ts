@@ -35,8 +35,10 @@ const KIT_TOP = [
   "CHANGELOG.md",
   "METHODS.md",
   "SCHEDULING.md",
+  "CONNECT.md",
   "sources-2026-11-29.md",
   "data/",
+  "notes/",
   "prompts/",
   "paper/",
   "answers/",
@@ -111,8 +113,8 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
       expect(workshop.needs.join(" ")).toMatch(/29\.11\.2026|29 Nov 2026/);
       expect(workshop.notCovered.join(" ")).toMatch(/Rechts|legal/i);
     }
-    expect(de.stageExplainer.facts).toEqual(["12 Tabellen", "5 Schritte", "ca. 90 Min. allein"]);
-    expect(en.stageExplainer.facts).toEqual(["12 tables", "5 steps", "about 90 min alone"]);
+    expect(de.stageExplainer.facts).toEqual(["12 Tabellen", "4 Transkripte", "ca. 90 Min. allein"]);
+    expect(en.stageExplainer.facts).toEqual(["12 tables", "4 transcripts", "about 90 min alone"]);
     for (const workshop of both) {
       expect(workshop.stageExplainer.body.split(/\s+/).length).toBeLessThanOrEqual(45);
       expect(workshop.stageExplainer.body).toMatch(/Claude/);
@@ -121,22 +123,22 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
     expect(de.caseStudy.metrics.map((metric) => metric.value)).toEqual(["8", "12", "5", "5"]);
   });
 
-  it("has the deck's 15 main blocks and two live blocks: 60 minutes on the main path, 90 in the room", () => {
+  it("has the deck's 22 main blocks and one live block: 75 minutes on the main path in four acts, 90 in the room", () => {
     for (const workshop of both) {
       expect(workshop.agendaSource).toBe("deck");
-      expect(workshop.agenda).toHaveLength(17);
+      expect(workshop.agenda).toHaveLength(23);
       const main = workshop.agenda.filter((item) => (item.mode ?? "both") === "both");
       const live = workshop.agenda.filter((item) => item.mode === "live");
-      expect(main).toHaveLength(15);
-      expect(live).toHaveLength(2);
-      expect(main.reduce((sum, item) => sum + item.minutes, 0)).toBe(60);
-      expect(live.map((item) => item.minutes)).toEqual([10, 20]);
+      expect(main).toHaveLength(22);
+      expect(live).toHaveLength(1);
+      expect(main.reduce((sum, item) => sum + item.minutes, 0)).toBe(75);
+      expect(live.map((item) => item.minutes)).toEqual([15]);
       expect(workshopAgendaMinutes(workshop, "live")).toBe(90);
       expect(workshop.minutesLive).toBe(90);
       expect(workshop.minutesSelfStudy).toBe(90);
       // No block is a vote, a poll or a clock: the room writes, does or listens.
       for (const item of workshop.agenda) expect(["listen", "write", "do"]).toContain(item.activity);
-      // On the main path the room never listens for more than 12 minutes in a row (the 20-minute live
+      // On the main path the room never listens for more than 12 minutes in a row (the 15-minute live
       // block is the room's own questions, not a talk).
       let run = 0;
       let longest = 0;
@@ -145,9 +147,12 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
         longest = Math.max(longest, run);
       }
       expect(longest).toBeLessThanOrEqual(12);
+      // Four acts of 11, 17, 28 and 19 minutes (the case, the data, the search, the system): every act boundary is an agenda boundary.
+      const ends = main.map((_, i) => main.slice(0, i + 1).reduce((sum, item) => sum + item.minutes, 0));
+      for (const boundary of [11, 28, 56, 75]) expect(ends, `act boundary at minute ${boundary}`).toContain(boundary);
     }
     expect(de.agenda.map((item) => [item.minutes, item.mode, item.activity])).toEqual(en.agenda.map((item) => [item.minutes, item.mode, item.activity]));
-    expect(en.agenda.map((item) => item.label).slice(7, 12)).toEqual(["Step 1: Frame", "Step 2: Timeline", "Step 3: Suspects", "Step 4: Test", "Step 5: Prediction"]);
+    expect(en.agenda.map((item) => item.label).slice(10, 15)).toEqual(["Step 1: Frame", "Step 2: Timeline", "Step 3: Suspects", "Step 4: Test", "Step 5: Prediction"]);
   });
 
   it("lists the deck first and the kit second, in the page's language", () => {
@@ -158,7 +163,7 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
         ["kit", "after", locale],
       ]);
       expect(workshop.materials[0]?.primary).toBe(true);
-      expect(workshop.materials[0]?.minutes).toBe(60);
+      expect(workshop.materials[0]?.minutes).toBe(75);
       expect(workshop.materials[0]?.href).toBe(`/workshops/${slug}/${locale === "de" ? "slides.html" : "en/slides.html"}`);
       expect(workshop.materials[1]?.href).toBe(`/workshops/${slug}/${EDITION[locale].zip.split("/").pop()}`);
       expect(workshop.materials[1]?.href.endsWith(`/${workshop.kit?.fileName}`)).toBe(true);
@@ -167,6 +172,26 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
       const mb = (size / (1024 * 1024)).toFixed(1);
       expect(workshop.materials[1]?.sizeLabel).toBe(locale === "de" ? `${mb.replace(".", ",")} MB` : `${mb} MB`);
     }
+  });
+
+  it("says what the learner takes home: the principle, the case, the database, the transcripts and the morning check", () => {
+    const needles = {
+      de: { summary: [/Datenbank/, /ranskript/, /Morgen-Check/], explainer: [/ranskript/, /Datenbank/, /Morgen-Check/, /Datenlage/], outcomes: [/Symptom/, /Vorhersage/, /ranskript/, /Morgen-Check mit Datenlage/, /Alarm/, /Schichtenplan/] },
+      en: { summary: [/database/, /transcript/, /morning check/], explainer: [/transcript/, /database/, /morning check/, /data health/], outcomes: [/symptom/, /prediction/, /transcript/, /morning check with a data-health section/, /alarm/, /strata plan/] },
+    } as const;
+    for (const locale of ["de", "en"] as const) {
+      const workshop = ROOT_CAUSE_WORKSHOP[locale];
+      for (const re of needles[locale].summary) expect(workshop.summary, `${locale} summary`).toMatch(re);
+      for (const re of needles[locale].explainer) expect(workshop.stageExplainer.body, `${locale} explainer`).toMatch(re);
+      const outcomes = workshop.outcomes.join("\n");
+      for (const re of needles[locale].outcomes) expect(outcomes, `${locale} outcomes`).toMatch(re);
+      expect(workshop.outcome, `${locale} outcome`).toMatch(locale === "de" ? /Morgen-Check/ : /morning check/);
+      // Every outcome opens on an observable verb, never on a state of mind, and stays short.
+      for (const outcome of workshop.outcomes) expect(outcome.split(/\s+/).length, outcome).toBeLessThanOrEqual(25);
+      expect(workshop.outcomes[3], `${locale} fourth outcome sets up the check`).toMatch(locale === "de" ? /^Setz einen Morgen-Check/ : /^Set up a morning check/);
+    }
+    // The detail page stays lean: the explainer holds three facts (the rendered page is pinned in workshop-root-cause-pages.test.tsx).
+    for (const workshop of both) expect(workshop.stageExplainer.facts).toHaveLength(3);
   });
 
   it("keeps the copy plain: no urgency, no vote, no score, no stamp, no dash, no advice", () => {
@@ -222,11 +247,42 @@ describe.each(["de", "en"] as const)("Workshop 07 kit block against the built %s
     const data = built.relative.filter((name) => name.startsWith("data/"));
     expect(data).toHaveLength(13);
     expect(data.filter((name) => name.endsWith(".csv"))).toHaveLength(12);
-    for (const name of ["setup", "step1", "step2", "step3", "step4", "step5", "withheld", "connector"]) {
+    for (const name of ["setup", "step1", "step2", "step3", "step4", "step5", "withheld", "connector", "meetings", "on-alert"]) {
       expect(built.relative, name).toContain(`prompts/${name}.md`);
     }
-    for (const name of ["rca-sheet.md", "transfer-sheet.md", "field-card.md"]) expect(built.relative).toContain(`paper/${name}`);
+    for (const name of ["rca-sheet.md", "transfer-sheet.md", "field-card.md", "strata-plan.md"]) expect(built.relative).toContain(`paper/${name}`);
     for (const name of built.relative) expect(name, "text files only").not.toMatch(/\.(db|sqlite3?|zip|png|jpe?g|gif|webp|pdf|xlsx|pyc)$/i);
+  });
+
+  it("lists what round 4 added: notes/, the meeting and alarm prompts, CONNECT.md, the strata sheet, the data-gap samples", () => {
+    const notes = built.relative.filter((name) => name.startsWith("notes/"));
+    expect(notes).toEqual(built.expected["notes.files"]);
+    expect(notes).toHaveLength(built.expected["notes.meetings"] as number);
+    // The explainer's second fact is the transcript count of this zip.
+    expect(workshop.stageExplainer.facts?.[1]).toBe(`${notes.length} ${locale === "de" ? "Transkripte" : "transcripts"}`);
+    expect(kit.setup?.join("\n")).toContain(`${notes.length} ${locale === "de" ? "Transkripte" : "transcripts"}`);
+    const contentOf = (name: string) => kit.contents.find((item) => item.name === name)?.description ?? "";
+    for (const name of ["CONNECT.md", "notes/"]) expect(kit.contents.map((item) => item.name), name).toContain(name);
+    expect(contentOf("prompts/")).toContain("meetings.md");
+    expect(contentOf("prompts/")).toContain("on-alert.md");
+    expect(contentOf("paper/")).toContain("strata-plan.md");
+    // Every file a description names is in the zip, and the counts it states are the zip's.
+    for (const item of kit.contents) {
+      for (const match of item.description.matchAll(/[\w-]+\.(?:md|txt)\b/g)) {
+        expect(built.relative.some((name) => name.endsWith(`/${match[0]}`) || name === match[0]), `${item.name}: ${match[0]}`).toBe(true);
+      }
+    }
+    const sheets = built.relative.filter((name) => name.startsWith("paper/"));
+    expect(contentOf("paper/")).toMatch(locale === "de" ? /^Vier / : /^Four /);
+    expect(sheets).toHaveLength(4);
+    const digests = built.relative.filter((name) => name.startsWith("samples/") && name.endsWith(".html"));
+    expect(contentOf("samples/")).toMatch(locale === "de" ? /^Fünf / : /^Five /);
+    expect(digests).toHaveLength(5);
+    expect(digests.filter((name) => /-(?:missing|stale)\.html$/.test(name))).toHaveLength(2);
+    // The two health samples read as the gap cases the description says.
+    expect(contentOf("samples/")).toMatch(locale === "de" ? /zwei mit Datenlücke/ : /two with a data gap/);
+    expect(built.expected["health.missing.exit"]).toBe(3);
+    expect(built.expected["health.stale.exit"]).toBe(3);
   });
 
   it("counts what the page counts: 12 tables, 5 steps, 3 rules", () => {

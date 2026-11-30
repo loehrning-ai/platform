@@ -85,7 +85,7 @@ test("the two editions must hold the same data and tools", () => {
 
 test("the digest HTML is a table drawing: no script, no web font, no external link, inline CSS only", () => {
   for (const edition of ["en", "de"]) {
-    for (const date of expected.values["digest.sample_dates"]) {
+    for (const date of [...expected.values["digest.sample_dates"], ...expected.values["health.samples"]]) {
       const html = new TextDecoder().decode(base[edition].entries.get(`samples/digest-${date}.html`));
       assert.ok(!/<\s*script|@font-face|<\s*link|<\s*img|https?:\/\//i.test(html), `${edition} ${date}`);
       assert.ok(/<table/.test(html) && /style="/.test(html));
@@ -113,7 +113,7 @@ test("the kit's own checks run on every Python available: 3.9 where the system h
       const version = spawnSync(command, ["--version"], { encoding: "utf8" });
       const run = spawnSync(command, ["-I", "tools/check_kit.py"], { cwd: work, encoding: "utf8", timeout: 120_000 });
       assert.equal(run.status, 0, `${(version.stdout || version.stderr).trim()}\n${run.stdout}\n${run.stderr}`);
-      assert.match(run.stdout, /18 checks passed, 0 failed/);
+      assert.match(run.stdout, /29 checks passed, 0 failed/);
     }
   } finally {
     rmSync(work, { recursive: true, force: true });

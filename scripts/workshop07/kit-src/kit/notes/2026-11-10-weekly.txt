@@ -1,0 +1,36 @@
+Transcript: weekly meeting
+Date: {{notes.wrong_consensus_date|date}}, 09:00
+Attendees by role: MD managing director, LOG logistics, FIN finance, CS customer service, IT technology, MKT marketing
+Created automatically, not corrected. Invented practice data of Sivec Outdoor; roles instead of names.
+
+[00:00:03] MD: Good morning. Straight in: Germany has been clearly weaker since last week. What do we know?
+[00:00:12] MKT: The drop lines up exactly with the checkout deploy. From there it goes down.
+[00:00:18] IT: The deploy only changed the layout. Payments go through cleanly, no errors.
+[00:00:25] MKT: No errors, but maybe people can't find the button any more.
+[00:00:30] FIN: We also cut Meta. That costs orders too.
+[00:00:35] MKT: That was only on Thursday. The drop came before.
+[00:00:39] MD: Customer service, what are you hearing?
+[00:00:42] CS: A few more questions than usual, mostly about delivery. It's like that every November.
+[00:00:48] MD: Any complaints about the new checkout?
+[00:00:51] CS: Not directly. I'd have to look.
+[00:00:54] MD: Logistics?
+[00:00:56] LOG: All quiet on our side. Costs are down, and Austria switched over yesterday too.
+[00:01:03] FIN: You can already see it in the invoices.
+[00:01:06] MD: Good, at least something.
+[00:01:09] IT: What should I check in the checkout?
+[00:01:11] MKT: The clicks in the shipping step. Whether more people drop out there.
+[00:01:16] IT: I can get that by Thursday.
+[00:01:19] FIN: Should we roll the deploy back? It's one click.
+[00:01:23] IT: We can, but then we won't know whether that was it.
+[00:01:27] MD: Leave it in for now. We look at the clicks.
+[00:01:31] CS: By the way, the heating in the warehouse is broken again. Can someone report it?
+[00:01:35] LOG: I will, the company is coming this week anyway.
+[00:01:39] MD: Thanks.
+[00:01:42] MKT: Let me show the curve from the ad account.
+[{{notes.wrong_consensus_line_id}}] MD: {{notes.wrong_consensus_quote_en}}
+[00:05:24] MD: We look at it again next week.
+
+Actions
+- IT: analyse the clicks in the shipping step, by country.
+- CS: find the tickets about the new checkout.
+- LOG: report the warehouse heating.

@@ -134,6 +134,48 @@ export interface Model {
   readonly cron: string;
   readonly prompts: Readonly<Record<"step4" | "setup", string>>;
   readonly instructions: string;
+  /** What the morning check needs: the digest's own rules and the rows per day of every table. */
+  readonly morning: MorningData;
+}
+
+/** The rules of tools/digest.json the morning check uses (the kit's own config, never typed here). */
+export interface DigestRules {
+  readonly flagDayPct: number;
+  readonly flagShort: number;
+  readonly lowDayPct: number;
+  readonly weeks: number;
+  readonly changeWindowDays: number;
+  readonly announceDays: number;
+  readonly volumePct: number;
+  readonly volumeMinRows: number;
+}
+
+/** The data health block of tools/digest.json: the twelve tables in the digest's order and how each is judged. */
+export interface HealthSpec {
+  readonly tables: readonly string[];
+  readonly daily: readonly string[];
+  readonly event: readonly string[];
+  readonly maxAge: Readonly<Record<string, number>>;
+  readonly defaultMaxAge: number;
+  readonly flagNeeds: readonly string[];
+}
+
+export interface MorningData {
+  readonly rules: DigestRules;
+  readonly health: HealthSpec;
+  /** Rows per day of each daily and event table, one entry per day of the series (counted from the CSV files). */
+  readonly tableDays: Readonly<Record<string, readonly number[]>>;
+  /** Rows of each reference table (counted from the CSV files). */
+  readonly tableRows: Readonly<Record<string, number>>;
+  /** The exit codes of --alert-exit (answers/expected.json health.exit.*). */
+  readonly exit: { readonly calm: number; readonly flagged: number; readonly data: number };
+  /** The calm sample morning (health.calm.asof) and the tables the missing sample leaves out (health.missing.tables). */
+  readonly calmDay: string;
+  readonly missingTables: readonly string[];
+  /** prompts/on-alert.md as the zip ships it. */
+  readonly onAlert: string;
+  /** The meeting transcripts in notes/ with the day each meeting took place (answers/expected.json notes.files). */
+  readonly notes: readonly { readonly file: string; readonly date: string }[];
 }
 
 export type Expected = Readonly<Record<string, unknown>>;
@@ -231,6 +273,10 @@ export interface RawKit {
   readonly scheduling: string;
   readonly prompts: Readonly<Record<"step4" | "setup", string>>;
   readonly instructions: string;
+  /** tools/digest.json as text. */
+  readonly digestConfig: string;
+  /** prompts/on-alert.md as text. */
+  readonly onAlert: string;
 }
 
 const addDays = (iso: string, count: number): string => new Date(Date.parse(`${iso}T00:00:00Z`) + count * 86_400_000).toISOString().slice(0, 10);
@@ -363,6 +409,92 @@ export function buildModel(raw: RawKit): Model {
     cron: cronLine(raw.scheduling),
     prompts: raw.prompts,
     instructions: raw.instructions,
+    morning: morningFrom(raw, days),
+  };
+}
+
+const list = (expected: Expected, key: string): readonly string[] => {
+  const value = expected[key];
+  if (!Array.isArray(value) || value.some((entry) => typeof entry !== "string")) throw new Error(`expected.json: ${key} is not a list of strings`);
+  return value as string[];
+};
+
+/** The column a digest.json day expression reads: "date" or "substr(created_at, 1, 10)". */
+export function dayColumn(expression: string): string {
+  const match = /^substr\((\w+), 1, 10\)$/.exec(expression);
+  if (match) return match[1] as string;
+  if (/^\w+$/.test(expression)) return expression;
+  throw new Error(`digest.json: cannot read the day expression ${expression}`);
+}
+
+/** Rows per day of one table, by the column its day expression names; rows outside the series are left out. */
+export function rowsPerDay(days: readonly string[], text: string, column: string): readonly number[] {
+  const index = new Map(days.map((day, position) => [day, position]));
+  const out = days.map(() => 0);
+  for (const row of parseTable(text)) {
+    const at = index.get((row[column] ?? "").slice(0, 10));
+    if (at !== undefined) out[at] = (out[at] ?? 0) + 1;
+  }
+  return out;
+}
+
+export function morningFrom(raw: RawKit, days: readonly string[]): MorningData {
+  const config = JSON.parse(raw.digestConfig) as {
+    rules: Record<string, number>;
+    daily_tables: Record<string, string>;
+    health: { event_tables: Record<string, string>; max_age_days: Record<string, number>; default_max_age_days: number; flag_needs: string[] };
+    tables: Record<string, unknown>;
+  };
+  const rule = (key: string): number => {
+    const value = config.rules[key];
+    if (typeof value !== "number") throw new Error(`digest.json: rules.${key} is not a number`);
+    return value;
+  };
+  const tables = Object.keys(config.tables);
+  const expressions: Record<string, string> = { ...config.daily_tables, ...config.health.event_tables };
+  const file = (table: string): string => {
+    const text = raw.files[table];
+    if (text === undefined) throw new Error(`the kit has no ${table}`);
+    return text;
+  };
+  const tableDays: Record<string, readonly number[]> = {};
+  const tableRows: Record<string, number> = {};
+  for (const table of tables) {
+    const expression = expressions[table];
+    if (expression) tableDays[table] = rowsPerDay(days, file(table), dayColumn(expression));
+    else tableRows[table] = parseTable(file(table)).length;
+  }
+  const notes = list(raw.expected, "notes.files").map((path) => {
+    const date = /(\d{4}-\d{2}-\d{2})/.exec(path)?.[1];
+    if (!date) throw new Error(`notes.files: ${path} carries no date`);
+    return { file: path, date };
+  });
+  return {
+    rules: {
+      flagDayPct: rule("flag_day_pct"),
+      flagShort: rule("flag_orders_short"),
+      lowDayPct: rule("low_day_pct"),
+      weeks: rule("baseline_weeks"),
+      changeWindowDays: rule("change_window_days"),
+      announceDays: rule("announce_days"),
+      volumePct: rule("volume_pct"),
+      volumeMinRows: rule("volume_min_rows"),
+    },
+    health: {
+      tables,
+      daily: Object.keys(config.daily_tables),
+      event: Object.keys(config.health.event_tables),
+      maxAge: config.health.max_age_days,
+      defaultMaxAge: config.health.default_max_age_days,
+      flagNeeds: config.health.flag_needs,
+    },
+    tableDays,
+    tableRows,
+    exit: { calm: num(raw.expected, "health.exit.calm"), flagged: num(raw.expected, "health.exit.flagged"), data: num(raw.expected, "health.exit.data") },
+    calmDay: str(raw.expected, "health.calm.asof"),
+    missingTables: list(raw.expected, "health.missing.tables"),
+    onAlert: raw.onAlert,
+    notes,
   };
 }
 

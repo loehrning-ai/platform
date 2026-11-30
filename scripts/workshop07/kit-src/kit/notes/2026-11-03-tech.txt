@@ -1,0 +1,28 @@
+Transcript: tech check-in
+Date: {{notes.tech_date|date}}, 09:30
+Attendees by role: MD managing director, IT technology, CS customer service
+Created automatically, not corrected. Invented practice data of Sivec Outdoor; roles instead of names.
+
+[00:00:02] MD: Morning. Quickly about the checkout, then I'm off again.
+[00:00:07] IT: The new shipping step is ready. I'll put it live today at {{notes.tech_deploy_time}}.
+[00:00:13] MD: For all countries?
+[00:00:15] IT: Yes, all three at once.
+[00:00:18] CS: What changes for the customers?
+[00:00:20] IT: Only the layout. The shipping options now sit one below the other instead of side by side, in a larger font.
+[00:00:28] CS: And the delivery times?
+[00:00:30] IT: They keep coming from the system as before. I don't touch those.
+[00:00:35] MD: Good. Is there a way back?
+[00:00:38] IT: Yes, one click and the old version is back.
+[00:00:42] CS: On the tablet a button was cut off yesterday.
+[00:00:46] IT: I saw it, it's fixed.
+[00:00:49] CS: Thanks.
+[00:00:51] MD: Will you watch the errors after it goes live?
+[00:00:53] IT: Yes, all day. If the payments go through fine, everything is fine.
+[00:01:01] MD: Okay.
+[00:01:03] CS: Shall we go for lunch together again on Thursday? The place on the corner is open again.
+[00:01:08] IT: Sure.
+[00:01:10] MD: Count me in. Thanks, both of you.
+
+Actions
+- IT: put the shipping step live, {{notes.tech_date|day}} at {{notes.tech_deploy_time}}, and add it to the change log.
+- IT: keep an eye on the errors.

@@ -20,7 +20,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { OUT_DIR, SLUG, deckData } from "./data.mjs";
-import { APPENDIX_IDS, MAIN_TOTAL, SLIDES, esc, renderSlides } from "./slides.mjs";
+import { ACTS, APPENDIX_IDS, MAIN_TOTAL, SLIDES, esc, renderSlides } from "./slides.mjs";
 import { fill } from "./motion.mjs";
 import { loadMeasured, loadTakes, missingTakes } from "./recording.mjs";
 import { plans } from "./views.mjs";
@@ -33,11 +33,11 @@ export const EDITIONS = { de: "slides.html", en: "en/slides.html" };
 const PRESENTERS = { de: "presenter.html", en: "en/presenter.html" };
 const ROOT = { de: "./", en: "../" };
 export const DECK_IDS = { de: SLUG, en: `${SLUG}:en` };
-export const MAIN_SECONDS = 3600;
-export const MAIN_SLIDES = 18;
+export const MAIN_SECONDS = 4500;
+export const MAIN_SLIDES = 24;
 export const NOTES_TOTAL = MAIN_SLIDES + APPENDIX_IDS.length;
 export const MAX_WORDS = { main: 25, window: 60, appendix: 60 };
-/** One edition's page may not grow past this (Workshop 05 is about 200 KB; the digest sample rides in slide 18). */
+/** One edition's page may not grow past this (Workshop 05 is about 200 KB; the digest sample rides in slide 20). */
 export const BYTE_BUDGET = 320_000;
 /** The engine's fx list; glow is hard-coded Mennige and never used here. */
 export const ENGINE_FX = ["fade", "none", "line", "move", "draw", "pop", "fly", "flip", "strike", "type", "blur", "arc", "travel", "dim", "zoom", "grow"];
@@ -54,12 +54,17 @@ export const INTERNAL = ["/Users/", "/private/", "/tmp/", "mavengence", "facilit
 const WORKSHOP = { de: "/workshops/ursachen-mit-ki-finden", en: "/en/workshops/ursachen-mit-ki-finden" };
 /** This deck's own runtime files: source next to this file, target in lib/. */
 const LIB = { "w07-world.js": "w07-world.js", "w07-fx.css": "w07-fx.css", "fonts.css": "fonts.css" };
+/**
+ * The act overlays: workshop-local files written straight into lib/ by the act owners (act 2 data, act 3 notes, act 4 system),
+ * loaded after w07-world.js and w07-fx.css in this order. The build wires them and fails while one is missing.
+ */
+export const OVERLAYS = ["w07-data", "w07-notes", "w07-system"];
 
 const copyAll = () => JSON.parse(readFileSync(path.join(HERE, "deck-copy.json"), "utf8"));
 
-/** The world data the page carries: the series, the strata hatches and every slide's plan. */
-function worldData(d) {
-  return { days: d.series.days, cut: d.series.cut, index: d.series.index, strata: d.strata.map((s) => ({ id: s.id, hatch: s.hatch, top: s.top, bot: s.bot })), plans: d.plans };
+/** The world data the page carries: the series, the strata hatches, every slide's plan and the names of the four acts. */
+function worldData(d, lang) {
+  return { days: d.series.days, cut: d.series.cut, index: d.series.index, strata: d.strata.map((s) => ({ id: s.id, hatch: s.hatch, top: s.top, bot: s.bot })), plans: d.plans, acts: ACTS[lang] };
 }
 
 /** One edition's page; written with "./" paths, moved one folder up for the English edition. */
@@ -85,6 +90,7 @@ export function buildEdition(lang, d = deckData(lang), takes = loadTakes(lang)) 
 <link rel="stylesheet" href="./lib/fonts.css" />
 <link rel="stylesheet" href="./lib/engine.css" />
 <link rel="stylesheet" href="./lib/w07-fx.css" />
+${OVERLAYS.map((name) => `<link rel="stylesheet" href="./lib/${name}.css" />`).join("\n")}
 <script src="./lib/deck-keys.js"></script>
 <script src="./lib/deck-stage.js"></script>
 </head>
@@ -98,9 +104,10 @@ ${sections.join("\n")}
 </deck-stage>
 </main>
 <script type="application/json" id="speaker-notes">${JSON.stringify(notes).replace(/</g, "\\u003c")}</script>
-<script type="application/json" id="w07-world-data">${JSON.stringify(worldData(d)).replace(/</g, "\\u003c")}</script>
+<script type="application/json" id="w07-world-data">${JSON.stringify(worldData(d, lang)).replace(/</g, "\\u003c")}</script>
 <script src="./lib/scenes.js"></script>
 <script src="./lib/w07-world.js"></script>
+${OVERLAYS.map((name) => `<script src="./lib/${name}.js"></script>`).join("\n")}
 </body>
 </html>
 `;
@@ -203,6 +210,12 @@ export function check(lang, html, sections, takes) {
   if (mains.length + appendix.length !== sections.length) fail("a slide has a data-kind other than main or appendix");
   const seconds = mains.reduce((sum, s) => sum + Number(attrOf(s, "data-seconds")), 0);
   if (mains.length !== MAIN_SLIDES || seconds !== MAIN_SECONDS || MAIN_TOTAL !== MAIN_SLIDES) fail(`${mains.length} main slides, ${seconds} s (want ${MAIN_SLIDES} and ${MAIN_SECONDS})`);
+  // acts: every main slide carries data-act, the acts run 1 to 4 in order, each has slides, each has a name
+  const acts = mains.map((s) => Number(attrOf(s, "data-act")));
+  if (acts.some((a, i) => !Number.isInteger(a) || a < 1 || a > ACTS[lang].length || (i && a < acts[i - 1]))) fail(`data-act of the main slides is not 1 to ${ACTS[lang].length} in order: ${acts.join(",")}`);
+  if (new Set(acts).size !== ACTS[lang].length || ACTS[lang].some((name) => !name)) fail("an act has no slide or no name");
+  if (sections.some((s) => attrOf(s, "data-kind") === "appendix" && attrOf(s, "data-act") !== undefined)) fail("an appendix page carries data-act");
+  if (new Set(mains.map((s) => attrOf(s, "data-agenda"))).size !== copyAll()[lang].agenda.length) fail("the agenda blocks of the slides are not the agenda of deck-copy.json");
   const notes = JSON.parse(/<script type="application\/json" id="speaker-notes">([\s\S]*?)<\/script>/.exec(html)[1].replace(/\\u003c/g, "<"));
   notes.forEach((note, i) => {
     if (!/^(\d\d|a\d) · .+\nTime: .+\nSay: .+\nStudents: .+\nCue: .+\nRemember: .+/s.test(note)) fail(`note ${i + 1} lacks the Time, Say, Students, Cue, Remember lines`);
@@ -267,6 +280,11 @@ function main() {
       console.error(`release: no accepted take for ${missing.join(", ")}`);
       process.exit(1);
     }
+  }
+  const lost = OVERLAYS.flatMap((name) => [`${name}.js`, `${name}.css`]).filter((file) => readIfPresent(path.join(OUT_DIR, "lib", file)) === null);
+  if (lost.length) {
+    console.error(`missing overlay files in lib/: ${lost.join(", ")}`);
+    process.exit(1);
   }
   const outputs = [
     ...Object.entries(EDITIONS).map(([lang, file]) => [file, buildEdition(lang)]),

@@ -4,6 +4,8 @@
  *
  *   {{key}}         the value as it is (an ISO date stays ISO; a list is joined with ", ")
  *   {{key|date}}    an ISO date as the edition writes it: DE "2.11.2026", EN "2 November 2026"
+ *   {{key|day}}     an ISO date without the year, as people say it: DE "2.11.", EN "2 November"
+ *   {{key|num}}     a number with the edition's decimal mark: DE "8,90", EN "8.90"
  *   {{line:key}}    the line of that key in answers/expected.json (line 1 is the opening brace)
  *
  * An unknown key is an error, never an empty string.
@@ -15,6 +17,21 @@ export function formatDate(iso, edition) {
   if (!match) throw new Error(`not an ISO date: ${iso}`);
   const [, year, month, day] = match;
   return edition === "de" ? `${Number(day)}.${Number(month)}.${year}` : `${Number(day)} ${MONTHS_EN[Number(month) - 1]} ${year}`;
+}
+
+/** An ISO date without its year, as people say it in a meeting: DE "2.11.", EN "2 November". */
+export function formatDay(iso, edition) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!match) throw new Error(`not an ISO date: ${iso}`);
+  const [, , month, day] = match;
+  return edition === "de" ? `${Number(day)}.${Number(month)}.` : `${Number(day)} ${MONTHS_EN[Number(month) - 1]}`;
+}
+
+/** A number (or a numeric string such as "8.90") with the edition's decimal mark. */
+export function formatNumber(value, edition) {
+  const text = String(value);
+  if (!/^-?\d+(\.\d+)?$/.test(text)) throw new Error(`not a number: ${text}`);
+  return edition === "de" ? text.replace(".", ",") : text;
 }
 
 function plain(value) {
@@ -43,6 +60,8 @@ export function fill(text, { values, lines, edition, file = "?" }) {
     }
     if (!(key in values)) throw new Error(`${file}: {{${raw}}} names a key that is not in expected.json`);
     if (kind === "date") return formatDate(values[key], edition);
+    if (kind === "day") return formatDay(values[key], edition);
+    if (kind === "num") return formatNumber(values[key], edition);
     if (kind === "plain" || kind === "iso") return plain(values[key]);
     throw new Error(`${file}: {{${raw}}} has an unknown format "${kind}"`);
   });

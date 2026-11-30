@@ -36,6 +36,8 @@ Schreib vor der Abfrage auf, was die Daten zeigen müssen, wenn der Verdacht sti
 
 ## Die Regeln des Digest
 
+- Datenlage zuerst: Vor jeder Bewegung prüft der Digest jede der {{health.sources}} Tabellen: Ist sie da, ist ihr letzter Tag mit Zeilen jung genug (gestern; bei den Sendungen, die nur werktags rausgehen, {{health.max_age_shipments_days}} Tage), und liegen bei den Tagestabellen die Zeilen von gestern nahe am Üblichen. Zustand: in Ordnung, spät, dünn oder fehlt. "Frisch" zählt die Tabellen, die da und nicht spät sind.
+- Unsicher: Eine Markierung heißt unsicher, wenn ihr Segment eine Tabelle braucht, die fehlt oder spät ist ({{health.flag_needs}}). Die Betreffzeile trägt den schlimmsten Zustand; mit `--alert-exit` ist der Exit-Code {{health.exit.calm}} alles ruhig, {{health.exit.flagged}} markiert, {{health.exit.data}} Daten fehlen oder spät, {{health.exit.failed}} fehlgeschlagen.
 - Markierung: Eine Kombination aus Land und Gewichtsklasse wird markiert, wenn jeder ihrer letzten {{rules.flag_days}} vollen Tage höchstens {{rules.flag_day_pct}} % ihres Mittels desselben Wochentags erreicht und zusammen mindestens {{rules.flag_orders_short}} Bestellungen fehlen.
 - Menge: Zeilen von gestern gegen das Mittel desselben Wochentags, markiert ab {{rules.volume_pct}} % Abweichung; nur Tabellen mit mindestens {{rules.volume_min_rows}} Zeilen am Tag.
 - Änderungen in der Nähe: für jedes markierte Segment von {{rules.change_window_days}} Tagen vor seinem ersten tiefen Tag bis gestern, aus `change_log` und `courier_services`.

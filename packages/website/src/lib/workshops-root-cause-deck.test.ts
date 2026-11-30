@@ -6,9 +6,9 @@ import { readZipText } from "./zip/read";
 import { ROOT_CAUSE_WORKSHOP } from "./workshops-root-cause";
 
 /**
- * The Workshop 07 deck (both editions): 18 main slides for 60 minutes in the registry's 15 agenda blocks, the real dated
- * case second, three appendix pages outside the arrow path and one note per slide. The ticket T-0372 is on slides 3, 8 and
- * 11 to 15 only. The six live slides each carry the Claude window, the prompt byte for byte as the built zip holds it, the
+ * The Workshop 07 deck (both editions): 24 main slides for 75 minutes in four acts (the case 11, the data 17, the search 28,
+ * the system 19) and the registry's 22 agenda blocks, the real dated case second, three appendix pages outside the arrow path
+ * and one note per slide. The ticket T-0372 is on slides 3, 10 and 13 to 17 only. The six live slides each carry the Claude window, the prompt byte for byte as the built zip holds it, the
  * replay label (a recorded take or "not recorded yet", never a hand-written answer) and the kit line the room checks in
  * answers/expected.json, one at a time. Every press of a main slide shows at most 25 words, a Claude window and an appendix page at most 60;
  * nothing asks the room to vote, raise hands or watch a clock. Built by scripts/workshop07/deck-src/build.mjs, whose
@@ -26,17 +26,26 @@ const recordedTakes = (() => {
   }
 })();
 
-const MAIN_IDS = ["cover", "cloudflare", "sivec", "question", "host", "plan", "sources", "tools", "paper", "setup", "step1", "step2", "step3", "step4", "step5", "limits", "measured", "digest"];
-const LIVE_IDS = ["setup", "step1", "step2", "step3", "step4", "step5"];
+const MAIN_IDS = ["cover", "cloudflare", "sivec", "question", "host", "silos", "shift", "sources", "plan", "tools", "paper", "setup", "step1", "step2", "step3", "step4", "step5", "notes", "limits", "digest", "health", "connect", "loop", "yours"];
+/** The minutes of each main slide, in deck order (4,500 s), and the act each belongs to (1 the case, 2 the data, 3 the search, 4 the system). */
+const MINUTES = [1, 3, 3, 2, 2, 3, 4, 3, 2, 3, 2, 3, 4, 3, 4, 5, 4, 3, 2, 4, 3, 3, 3, 6];
+const ACT_OF = [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4];
+const ACT_MINUTES = [11, 17, 28, 19];
+const ACT_NAMES = { de: ["Der Fall", "Die Daten", "Die Suche", "Das System"], en: ["The case", "The data", "The search", "The system"] } as const;
+/** The live slides: setup, steps 1 to 5 and the meeting notes (the kit's prompts/meetings.md, the chain's last turn). */
+const LIVE_IDS = ["setup", "step1", "step2", "step3", "step4", "step5", "notes"];
 /** The prompt each slide shows, by the kit's prompts/<id>.md. */
-const PROMPT_OF: Record<string, string> = { setup: "setup", step1: "step1", step2: "step2", step3: "step3", step4: "step4", step5: "step5", limits: "withheld" };
-const TICKET_SLIDES = [3, 8, 11, 12, 13, 14, 15];
+const PROMPT_OF: Record<string, string> = { setup: "setup", step1: "step1", step2: "step2", step3: "step3", step4: "step4", step5: "step5", notes: "meetings", limits: "withheld" };
+const TICKET_SLIDES = [3, 10, 13, 14, 15, 16, 17];
 /**
  * The kit lines the room checks on each live slide, one visible at a time: step 3 has none (the room writes box 1 on paper,
- * no query has run yet), step 4 checks strip S3 (the suspect that holds) and then strip S4 (the Pareto segment).
+ * no query has run yet), step 4 checks strip S3 (the suspect that holds) and then strip S4 (the Pareto segment), the notes the
+ * day of the decision (the why field).
  */
-const KIT_LINES: Record<string, number> = { setup: 1, step1: 1, step2: 1, step3: 0, step4: 2, step5: 1 };
-const SCRIPTS = ["deck-keys.js", "deck-stage.js", "scenes.js", "w07-world.js"];
+const KIT_LINES: Record<string, number> = { setup: 1, step1: 1, step2: 1, step3: 0, step4: 2, step5: 1, notes: 1 };
+const SCRIPTS = ["deck-keys.js", "deck-stage.js", "scenes.js", "w07-world.js", "w07-data.js", "w07-notes.js", "w07-system.js"];
+/** The act overlays: workshop-local files, loaded after the engine and the world in this order. */
+const OVERLAY_STYLES = ["w07-fx.css", "w07-data.css", "w07-notes.css", "w07-system.css"];
 
 const EDITIONS = [
   {
@@ -102,15 +111,16 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     return text;
   };
 
-  it("has 18 main slides for 60 minutes, three appendix pages and one note per slide that names its minutes", () => {
+  it("has 24 main slides for 75 minutes, three appendix pages and one note per slide that names its minutes", () => {
     expect(doc.documentElement.lang).toBe(edition.lang);
     expect(doc.documentElement.dataset.deckId).toBe(edition.deckId);
     expect(main.map((section) => section.id)).toEqual(MAIN_IDS);
-    expect(main.reduce((sum, section) => sum + Number(section.getAttribute("data-seconds")), 0)).toBe(3600);
+    expect(main.reduce((sum, section) => sum + Number(section.getAttribute("data-seconds")), 0)).toBe(4500);
+    expect(main.map((section) => Number(section.getAttribute("data-seconds")) / 60)).toEqual(MINUTES);
     expect(sections.filter((section) => section.getAttribute("data-kind") === "appendix").map((section) => section.id)).toEqual(["a1", "a2", "a3"]);
     const notes = JSON.parse(doc.getElementById("speaker-notes")?.textContent ?? "[]") as string[];
     expect(notes).toHaveLength(sections.length);
-    expect(notes).toHaveLength(21);
+    expect(notes).toHaveLength(27);
     notes.forEach((note, i) => {
       for (const line of ["\nTime: ", "\nSay: ", "\nStudents: ", "\nCue: ", "\nRemember: "]) expect(note).toContain(line);
       expect(Number(/\nTime: (\d+) min/.exec(note)?.[1]) * 60).toBe(Number(sections[i].getAttribute("data-seconds")));
@@ -120,6 +130,26 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
   it("loads the shared key contract, the engine runtime and scenes, then the one W07 script", () => {
     const scripts = Array.from(doc.querySelectorAll("script[src]")).map((script) => script.getAttribute("src") ?? "");
     expect(scripts.map((src) => src.split("/").pop())).toEqual(SCRIPTS);
+  });
+
+  it("carries four acts: data-act 1 to 4 in order on every main slide, 11, 17, 28 and 19 minutes, the names in the world data", () => {
+    expect(main.map((section) => Number(section.getAttribute("data-act")))).toEqual(ACT_OF);
+    ACT_MINUTES.forEach((minutes, i) => {
+      const seconds = main.filter((section) => Number(section.getAttribute("data-act")) === i + 1).reduce((sum, section) => sum + Number(section.getAttribute("data-seconds")), 0);
+      expect(seconds / 60, `act ${i + 1}`).toBe(minutes);
+    });
+    expect(sections.filter((section) => section.getAttribute("data-kind") === "appendix").every((section) => !section.hasAttribute("data-act"))).toBe(true);
+    const world = JSON.parse(doc.getElementById("w07-world-data")?.textContent ?? "{}") as { acts?: string[] };
+    expect(world.acts).toEqual([...ACT_NAMES[edition.lang]]);
+    // the page counter names the new total on every main slide
+    main.forEach((section, i) => expect(section.querySelector(".foot__n")?.textContent).toBe(`${String(i + 1).padStart(2, "0")} / 24`));
+  });
+
+  it("marks the meeting notes as a live slide and wires the three act overlays after the engine and the world", () => {
+    expect(byId("notes").classList.contains("slide--live")).toBe(true);
+    const styles = Array.from(doc.querySelectorAll('link[rel="stylesheet"]')).map((link) => (link.getAttribute("href") ?? "").split("/").pop());
+    expect(styles.filter((href) => OVERLAY_STYLES.includes(href ?? ""))).toEqual(OVERLAY_STYLES);
+    for (const file of [...OVERLAY_STYLES.slice(1), "w07-data.js", "w07-notes.js", "w07-system.js"]) expect(readFileSync(resolve(root, "lib", file), "utf8"), file).toMatch(/^\/\* Owner: /);
   });
 
   it("follows the registry agenda block by block, label and minutes", () => {
@@ -142,7 +172,7 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     expect(main[1].id).toBe("cloudflare");
   });
 
-  it("shows the ticket T-0372 on slides 3, 8 and 11 to 15 only", () => {
+  it("shows the ticket T-0372 on slides 3, 10 and 13 to 17 only", () => {
     const withTicket = sections.flatMap((section, i) => ((section.textContent ?? "").includes("T-0372") ? [i + 1] : []));
     expect(withTicket).toEqual(TICKET_SLIDES);
   });

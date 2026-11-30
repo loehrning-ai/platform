@@ -1,0 +1,62 @@
+Transcript: logistics meeting
+Date: {{notes.decision_date|date}}, 10:00
+Attendees by role: MD managing director, LOG logistics, FIN finance, CS customer service
+Created automatically, not corrected. Invented practice data of Sivec Outdoor; roles instead of names.
+
+[00:00:03] MD: Is everyone in? Good. Three topics today: courier, returns, stock for December.
+[00:00:11] LOG: Shall I start with the courier?
+[00:00:12] MD: Yes, please.
+[00:00:14] LOG: The courier sent us a new offer for the heavy parcels. Everything over two kilos.
+[00:00:22] FIN: What does it cost?
+[00:00:24] LOG: In Germany {{courier.de_heavy_cost_after_eur|num}} instead of {{courier.de_heavy_cost_before_eur|num}} euros a parcel.
+[00:00:31] LOG: In Austria {{notes.at_heavy_cost_after_eur|num}} instead of {{notes.at_heavy_cost_before_eur|num}}.
+[00:00:36] FIN: Hang on, let me work that out.
+[00:00:49] FIN: With the volumes of the last four weeks that's about {{notes.planned_saving_eur_per_day}} euros a day. Both countries together.
+[00:00:57] MD: Not bad.
+[00:00:59] CS: Is it the same courier as now?
+[00:01:01] LOG: Yes. Same courier, different tariff. It's called Parcel Saver.
+[00:01:06] MD: And the Netherlands?
+[00:01:08] LOG: There we only renew the contract, same service. Gets a little more expensive.
+[00:01:14] FIN: How much?
+[00:01:15] LOG: {{prediction.nl_cost_change_eur|num}} euros a parcel.
+[00:01:18] FIN: Fine, that doesn't matter.
+[00:01:22] CS: Does the tracking stay the same?
+[00:01:24] LOG: Yes, same links, same mails to the customers.
+[00:01:29] FIN: Do we have to change anything in the shop?
+[00:01:31] LOG: No, that all runs through the portal.
+[00:01:35] FIN: How long is the contract?
+[00:01:37] LOG: One year. Monthly notice after that.
+[00:01:41] CS: Something else quickly: did someone take the charging cable from the small meeting room?
+[00:01:46] LOG: I have it. I'll bring it back later.
+[00:01:49] CS: Thanks.
+[00:01:52] MD: Back to the courier. Is there a catch?
+[00:01:55] LOG: Not that I know of. The parcels still leave from the same warehouse, same pickup.
+[00:02:04] MD: And in December? Can the tariff handle the Christmas rush?
+[00:02:08] LOG: They haven't announced any stop. It worked last year too.
+[00:02:14] FIN: I'd do it. That's money we leave on the table every day.
+[00:02:19] MD: How fast can we do it?
+[00:02:21] LOG: I can set it in the portal today, with a start date. I'd do Austria a week later, so we see Germany first.
+[00:02:30] MD: See what exactly?
+[00:02:32] LOG: Whether the pickup works. Whether anything gets stuck.
+[00:02:36] MD: Okay.
+[00:02:38] LOG: Let me share the offer for a second, then you see the table.
+[00:02:43] MD: Yes, go ahead.
+[00:03:40] MD: Right. So we do it?
+[00:03:43] FIN: Fine by me.
+[00:03:46] MD: And the delivery time?
+[{{notes.decision_line_id}}] LOG: {{notes.decision_quote_en}}
+[00:04:03] MD: Good, let's do it that way.
+[00:04:05] CS: Do we tell the customers anything?
+[00:04:07] LOG: I don't think we need to. It's the same courier.
+[00:04:10] MD: Okay. Next topic, returns.
+[00:04:14] CS: The returns label still has the old warehouse address. A few parcels went back to the sender.
+[00:04:23] LOG: Send me the file, I'll fix it today.
+[00:04:27] MD: And stock for December?
+[00:04:29] LOG: Tents are well stocked. I'll reorder boots this week.
+[00:04:34] MD: Thanks. See you next week.
+
+Actions
+- LOG: switch the courier portal, everything over two kilos: Germany from {{courier.de_heavy_valid_from|day}}, Austria from {{prediction.at_valid_from|day}}.
+- FIN: put the saving into the monthly plan.
+- CS: send the returns label to LOG.
+- LOG: reorder boots.

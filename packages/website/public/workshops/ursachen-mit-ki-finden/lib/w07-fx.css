@@ -29,13 +29,18 @@ u.w07-cause{text-decoration:none;white-space:nowrap;box-shadow:inset 0 -4px 0 va
 .w07-scene--dim .w07-world{opacity:.6}
 .w07-scene--dim::after{content:none}
 .w07-drive{position:absolute;width:0;height:0;overflow:hidden}
+/* the drawing rules every slide and overlay inherits (lib/w07-world.js, top comment, and window.W07):
+   labels on top and knocked out; svg text with a paper halo; icons on a paper plate, lines stop at its edge */
+.slide svg text.fig,.slide svg .w07-halo{paint-order:stroke fill;stroke:var(--paper);stroke-width:8px;stroke-linejoin:round}
+.w07-plated{background:var(--paper);box-shadow:0 0 0 4px var(--paper)}
+.w07-label{position:absolute;left:0;top:0;margin:0;padding:3px 8px;background:var(--w07-ko);font:400 22px/1.15 var(--mono);color:var(--w07-ink);white-space:nowrap}
 .w07-at{position:absolute;left:0;top:0;will-change:transform;white-space:nowrap}
 .w07-lb{margin:0;padding:3px 8px;background:var(--w07-ko);font:400 22px/1.15 var(--mono);color:var(--w07-ink)}
 .w07-lb--seal{padding:6px;line-height:0;background:var(--w07-ink)}
 .w07-seal__g{display:block;width:30px;height:30px;color:var(--paper)}
 .w07-seal__g use{stroke-width:2.2}
 .w07-lb--root{display:flex;flex-direction:column;gap:2px;padding:4px 8px}
-.w07-lb--root span{font:400 22px/1.1 var(--sans)}
+.w07-lb--root span{max-width:116px;font:400 22px/1.1 var(--sans);white-space:normal}
 .w07-lb--root b{font:600 26px/1 var(--mono);color:var(--w07-ink)}
 .w07-lb--win{font-size:20px}
 .w07-plate,.w07-cty{margin:0;padding:3px 8px;background:var(--w07-ko);font:700 28px/1 var(--mono);letter-spacing:.04em}
@@ -72,7 +77,7 @@ u.w07-cause{text-decoration:none;white-space:nowrap;box-shadow:inset 0 -4px 0 va
 .w07-slip--s03 blockquote{font-size:30px;line-height:1.28}
 .w07-at > .w07-slip{position:relative}
 .w07-slip--grey u.w07-cause{box-shadow:inset 0 -4px 0 var(--w07-ink-3)}
-.w07-slip--s11{left:1580px;top:166px}
+.w07-slip--s11{left:1580px;top:232px}
 .w07-slip--s12{left:1600px;top:166px}
 .w07-slip--s13{left:912px;top:170px}
 .w07-slip--s14{left:1630px;top:166px}
@@ -130,6 +135,7 @@ html[data-deck-export] .cf-flick--bad{animation:none;opacity:1}html[data-deck-ex
 .cf-pin,.cf-grow{transform-box:view-box}
 .cf-lead{fill:none;stroke:var(--w07-accent);stroke-width:1}
 .cf-tl{font:400 18px var(--mono);fill:var(--w07-ink);text-anchor:middle}
+.cf-tl--end{text-anchor:end}
 .cf-gap path{fill:none;stroke:var(--w07-ink);stroke-width:1.5}
 .cf-ghost{fill:none;stroke:var(--w07-ink);stroke-width:1.2;stroke-dasharray:6 4}
 .cf-limit{fill:none;stroke:var(--w07-ink);stroke-width:1.5}
@@ -142,7 +148,7 @@ html[data-deck-export] .cf-flick--bad{animation:none;opacity:1}html[data-deck-ex
 .cf-disp{position:absolute;margin:0}
 .cf-disp .w07-disp{font-size:80px}
 .cf-quote{position:absolute;margin:0;max-width:420px;text-align:right;font:400 30px/1.15 var(--sans);font-style:italic}
-.cf-src{position:absolute;left:112px;bottom:22px;margin:0;font-size:18px;color:var(--w07-ink-2)}
+.cf-src{position:absolute;left:112px;bottom:56px;margin:0;font-size:18px;color:var(--w07-ink-2)}
 .slide.cloudflare .hd{max-width:1300px}
 
 /* ── slide 3 to 9 ── */
@@ -174,7 +180,18 @@ html[data-deck-export] .cf-flick--bad{animation:none;opacity:1}html[data-deck-ex
 .w07-sum b{font-weight:700;color:var(--w07-ink)}
 .w07-term{position:absolute;left:112px;top:330px;width:560px;padding:14px 18px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--w07-ink)}
 .w07-term p{margin:0;font-size:20px;line-height:1.5}
-.w07-src{position:absolute;left:112px;bottom:22px;margin:0;font-size:18px;color:var(--w07-ink-2)}
+.w07-src{position:absolute;left:112px;bottom:56px;margin:0;font-size:18px;color:var(--w07-ink-2)}
+.w07-src--col{max-width:780px;line-height:1.35}
+/* the chapter rail (top right, reserved; none on the cover): four 40 px stations with 30 px glyphs on a 72 px pitch, one hairline stopping 4 px short of each; ink only */
+.w07-rail{position:absolute;top:48px;right:64px;width:256px;height:40px;z-index:6;pointer-events:none}
+.w07-rail__line{position:absolute;top:19.25px;height:1.5px;background:var(--w07-ink)}
+.w07-rail__on{position:absolute;left:0;top:0;width:40px;height:40px;background:var(--w07-ink);transform:translateX(calc(var(--a) * var(--pitch)))}
+.w07-rail__st{position:absolute;top:0;width:40px;height:40px;display:grid;place-items:center;background:var(--paper);color:var(--w07-ink-3)}
+.w07-rail__st:nth-of-type(1){left:0}.w07-rail__st:nth-of-type(2){left:72px}.w07-rail__st:nth-of-type(3){left:144px}.w07-rail__st:nth-of-type(4){left:216px}
+.w07-rail__st.is-past{color:var(--w07-ink)}
+.w07-rail__st.is-now{background:transparent;color:var(--paper)}
+.w07-rail--go .w07-rail__st.is-now{color:var(--w07-ink);transition:color .12s}
+.w07-rail__g{display:block;width:30px;height:30px}
 .w07-legend{position:absolute;left:112px;top:250px;margin:0;padding:0;list-style:none;display:grid;gap:8px;width:470px}
 .w07-leg{display:flex;width:max-content;gap:16px;align-items:baseline;font:400 28px/1.25 var(--sans)}
 .w07-leg b{display:inline-grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--w07-ink);font-size:16px}
@@ -310,9 +327,9 @@ html[data-deck-export] .cf-flick--bad{animation:none;opacity:1}html[data-deck-ex
 .w07-lb--on{white-space:nowrap}
 .w07-slip--s15{left:904px;top:auto;bottom:132px;padding:8px 12px}
 .w07-slip--tag figcaption{margin:0}
-.slide.step1 .w07-ticks{max-width:430px}
+.slide.step1 .w07-ticks{max-width:none;flex-wrap:nowrap}
 .w07-card--s14{left:auto;right:64px;bottom:104px}
-.w07-money{left:904px;right:64px;width:auto;bottom:28px;display:flex;align-items:center;gap:28px;padding:10px 16px;font-size:20px}
+.w07-money{left:904px;right:176px;width:auto;bottom:48px;display:flex;align-items:center;gap:28px;padding:10px 16px;font-size:20px}
 .w07-mbar{display:flex;align-items:center;gap:12px;flex:none}
 .w07-mbar:last-child{flex:1}
 .w07-mbar i{height:12px;width:auto}
@@ -336,7 +353,8 @@ html[data-deck-export] .cf-flick--bad{animation:none;opacity:1}html[data-deck-ex
 .w07-ps__boxes{display:flex;gap:10px;align-self:end;height:44px;align-items:flex-end;font-style:normal}
 .w07-ps__boxes b{position:relative;display:grid;place-items:center;width:40px;height:40px;box-shadow:inset 0 0 0 1.5px var(--w07-ink);background:#fff}
 .w07-ps__g{width:24px;height:24px;color:var(--w07-ink-3)}
-.w07-ps__tick{position:absolute;left:4px;top:-6px;width:36px;height:36px;color:var(--w07-ink);fill:none;stroke:currentColor;stroke-width:3.2}
+.w07-ps__gw{display:block;width:24px;height:24px;line-height:0}
+.w07-ps__tick{position:absolute;left:4px;top:2px;width:32px;height:32px;color:var(--w07-ink);fill:none;stroke:currentColor;stroke-width:3.2}
 .w07-ps__tick use{stroke-width:3.2}
 /* with a recorded take: the window takes the height, the sheet folds to one strip */
 .slide .w07-cw.w07-cw--take{height:776px}

@@ -1,0 +1,25 @@
+Transkript: Marketing-Runde
+Datum: {{notes.marketing_date|date}}, 08:45
+Teilnehmende nach Rolle: GF Geschäftsführung, MKT Marketing, FIN Finanzen
+Automatisch erstellt, nicht korrigiert. Erfundene Übungsdaten von Sivec Outdoor; Rollen statt Namen.
+
+[00:00:04] MKT: Ich würde Meta in Deutschland heute zurückfahren. Minus {{notes.meta_budget_cut_pct}} Prozent.
+[00:00:10] FIN: Warum?
+[00:00:11] MKT: Die Kampagnen kosten mehr pro Bestellung als im Oktober. Ich will erst sehen, was die Anzeigen wirklich bringen.
+[00:00:19] GF: Und Google?
+[00:00:21] MKT: Google in Österreich läuft gut, seit wir das Budget dort erhöht haben. Lass ich so.
+[00:00:27] FIN: Meta meldet aber mehr Käufe, als wir Bestellungen haben.
+[00:00:31] MKT: Das ist bei Meta immer so, die zählen anders.
+[00:00:35] GF: Mir ist aufgefallen, dass Deutschland diese Woche schwächer aussieht.
+[00:00:39] MKT: Ja, seit Dienstag. Das könnte der neue Checkout sein. Neue Seiten brauchen oft ein paar Tage.
+[00:00:46] GF: Hm. Behalten wir im Auge.
+[00:00:49] FIN: Wenn wir Meta kürzen, sehen wir dann noch, woran es liegt?
+[00:00:52] MKT: Ich trag es ins Änderungsprotokoll ein, dann wissen wir, ab wann.
+[00:00:56] GF: Gut.
+[00:00:58] MKT: Ach, der Newsletter für die Winterjacken ist fertig. Geht morgen raus.
+[00:01:03] GF: Schick ihn mir vorher kurz.
+[00:01:05] MKT: Mach ich.
+
+Aufgaben
+- MKT: Meta Deutschland minus {{notes.meta_budget_cut_pct}} Prozent, ins Änderungsprotokoll.
+- MKT: Newsletter an GF.

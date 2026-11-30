@@ -59,4 +59,61 @@ Claude Code hat geplante Aufgaben in der Desktop-App. Die Dokumentation sagt am 
 
 ## Geplante Aufgabe in der Cloud
 
-Stand 29.11.2026 sind geplante Cloud-Aufgaben eine Research Preview. Sie laufen auf der Infrastruktur von Anthropic mit einer frischen Kopie eines Repositorys, sehen also keine Datei auf deinem Rechner: Eine Cloud-Aufgabe kann dein `sivec.db` nicht lesen, solange die Daten nicht auf anderem Weg zu ihr kommen. Nimm für dieses Kit cron, launchd oder die Desktop-Aufgabe.
+Stand 29.11.2026 sind geplante Cloud-Aufgaben eine Research Preview. Sie laufen auf der Infrastruktur von Anthropic mit einer frischen Kopie eines Repositorys, sehen also keine Datei auf deinem Rechner: Eine Cloud-Aufgabe kann dein `sivec.db` nicht lesen, solange die Daten nicht auf anderem Weg zu ihr kommen. Nimm für dieses Kit cron, launchd oder die Desktop-Aufgabe. Für eine Firmendatenbank, die ein Connector erreicht, kann auch ein Alarm eine Cloud-Aufgabe starten: per HTTP-POST an den eigenen Endpunkt der Aufgabe mit einem Bearer-Token, wie es die Dokumentation für ein Monitoring-Werkzeug vorschlägt (code.claude.com/docs/en/routines, gelesen 29.11.2026). Dieser Endpunkt läuft unter einem experimentellen Beta-Header, und seine Formate können sich während der Research Preview ändern. Owner von Team und Enterprise können Cloud-Aufgaben für alle abschalten.
+
+## Der Alarm: Exit-Code und Betreffzeile
+
+Mit `--alert-exit` sagt der Exit-Code von `tools/daily_digest.py`, was der Digest gefunden hat, damit jeder Zeitplaner ihn weiterleiten kann:
+
+| Exit-Code | Bedeutung |
+|---|---|
+| {{health.exit.calm}} | alles ruhig: jede Quelle frisch, kein Segment auffällig |
+| {{health.exit.flagged}} | mindestens ein Segment auffällig, die Daten in Ordnung |
+| {{health.exit.data}} | eine Quelle fehlt oder ist spät, oder es gibt heute kein Urteil; das geht vor {{health.exit.flagged}} |
+| {{health.exit.failed}} | der Digest konnte nicht geschrieben oder gesendet werden (keine Datenbank, ein falsches `--as-of`, eine falsche Option, `--send` ohne die fünf Variablen) |
+
+Ohne `--alert-exit` bleibt der Exit-Code {{health.exit.calm}}, sobald der Digest geschrieben ist. Die Betreffzeile trägt den schlimmsten Zustand, die Datenlage zuerst: `samples/digest-{{health.stale.sample}}.eml.txt` nennt {{health.stale.missing}} fehlende und {{health.stale.late}} späte Quelle vor der Abweichung und die Abweichung als unsicher. Unsicher ist eine Abweichung, wenn ihr Segment eine Quelle braucht, die fehlt oder spät ist ({{health.flag_needs}}).
+
+## Bei Alarm an Claude übergeben
+
+Zusammengesetzt aus der Dokumentation von Claude Code und von DBHub (beide gelesen 29.11.2026) und von uns nicht ausgeführt: Lass es einmal von Hand laufen, bevor du es planst. Speichere es als `alarm.sh` in diesem Ordner:
+
+```
+cd /path/to/this/kit || exit 1
+day="$(date +%F)"
+/usr/bin/python3 -I tools/build_db.py > /dev/null || exit 1
+/usr/bin/python3 -I tools/daily_digest.py --as-of "$day" --alert-exit >> outbox/cron.log 2>&1
+code=$?
+if [ "$code" -ge 2 ]; then
+  { cat prompts/on-alert.md; cat "outbox/digest-$day.eml"; } | claude -p --bare --mcp-config sivec-mcp.json --permission-prompts none > "outbox/answer-$day.md"
+fi
+```
+
+und daneben `sivec-mcp.json`:
+
+```
+{
+  "mcpServers": {
+    "sivec": {
+      "command": "npx",
+      "args": ["-y", "@bytebase/dbhub", "--dsn", "sqlite:///./sivec.db"]
+    }
+  }
+}
+```
+
+Dann eine zweite cron-Zeile, statt der ersten:
+
+```
+15 7 * * 1-5 /bin/sh /path/to/this/kit/alarm.sh
+```
+
+Was die Teile tun, wie die Hersteller es schreiben (gelesen 29.11.2026):
+
+- `claude -p` lässt Claude Code ohne Dialog laufen, liest stdin und endet bei Erfolg mit 0 ([headless](https://code.claude.com/docs/en/headless)).
+- `--bare` ist der dokumentierte Modus für Skripte: Nur Server aus `--mcp-config` verbinden sich, die Anmeldung deines Abos wird nicht gelesen, und die Variable `ANTHROPIC_API_KEY` muss in deiner Umgebung gesetzt sein, nie in einer Datei dieses Kits ([headless](https://code.claude.com/docs/en/headless)).
+- `--permission-prompts none` ist für einen Lauf, bei dem niemand zuschaut; es braucht Claude Code `v2.1.259` oder neuer ([headless](https://code.claude.com/docs/en/headless)).
+- DBHub liest SQLite. Schreib den Pfad als `sqlite:///./sivec.db`, drei Schrägstriche und `./`: `sqlite:///sivec.db` meint eine Datei im Wurzelverzeichnis deiner Platte, und ein Pfad, der ins Leere zeigt, legt still eine neue, leere Datenbank an ([DBHub](https://dbhub.ai/config/command-line)). Ein Digest auf einer leeren Datenbank meldete dann jede Quelle als fehlend.
+- Die Datenbank wird jeden Morgen neu aus `data/` gebaut, Claude liest also immer nur eine Kopie.
+
+Dieser Weg braucht deinen Rechner: cron, launchd oder eine Desktop-Aufgabe. Eine Cloud-Aufgabe erreicht kein `sivec.db` auf deinem Rechner (siehe oben).

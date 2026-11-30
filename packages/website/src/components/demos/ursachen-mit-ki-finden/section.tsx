@@ -38,6 +38,14 @@ export interface SectionProps {
   readonly lowDay?: boolean;
   /** Layers whose series the scene draws itself. */
   readonly skip?: readonly StratumId[];
+  /** Morning check: only the days before this index carry data (the morning knows nothing later). */
+  readonly until?: number;
+  /** Morning check: layers whose export is missing, drawn as an empty dashed slot. */
+  readonly missing?: readonly StratumId[];
+  /** Morning check: a word under a layer's name instead of its row count (its data health). */
+  readonly status?: Partial<Readonly<Record<StratumId, string>>>;
+  /** Leave out the axis ticks (the morning strip sits there). */
+  readonly noTicks?: boolean;
   readonly label: string;
   readonly children?: ReactNode;
   readonly className?: string;
@@ -110,7 +118,10 @@ function bandArt(model: Model, id: StratumId): ReactNode {
   }
 }
 
-export function Section({ model, copy, fmt, fill = 1, pick = null, dim = [], terrain = "de", lowDay = false, skip = [], label, children, className }: SectionProps) {
+/** The clip of the morning check: the drawing ends at yesterday's column. */
+const UNTIL_CLIP = "w07-until";
+
+export function Section({ model, copy, fmt, fill = 1, pick = null, dim = [], terrain = "de", lowDay = false, skip = [], until, missing = [], status, noTicks = false, label, children, className }: SectionProps) {
   const { series, facts } = model;
   const count = series.days.length;
   const country = terrain === "de" ? series.orders.DE.total : series.orders.AT.total;
@@ -119,6 +130,9 @@ export function Section({ model, copy, fmt, fill = 1, pick = null, dim = [], ter
   const ridgeY = (value: number) => scaleY(value, 0, ridgeMax, TERRAIN_TOP + 6, TERRAIN_BASE - 2);
   const lowAt = series.days.indexOf(facts.firstLowDay);
   const axis = [0, series.days.indexOf("2026-10-01"), series.days.indexOf("2026-11-01"), count - 1];
+  const clipped = until !== undefined;
+  const clipRight = clipped ? dayX(Math.max(0, until - 1), count) + 1.5 : PLOT_RIGHT;
+  const clip = clipped ? `url(#${UNTIL_CLIP})` : undefined;
   return (
     <svg className={className ? `w07-svg ${className}` : "w07-svg"} viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} role="img" aria-label={label} data-w07-section="" data-terrain={terrain}>
       <defs>
@@ -130,8 +144,13 @@ export function Section({ model, copy, fmt, fill = 1, pick = null, dim = [], ter
         <pattern id="w07-h-terrain" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <path className="w07-hatch" d="M0 0V6" />
         </pattern>
+        {clipped ? (
+          <clipPath id={UNTIL_CLIP}>
+            <rect x={0} y={0} width={clipRight} height={VIEW_H} />
+          </clipPath>
+        ) : null}
       </defs>
-      <g className="w07-terrain" data-w07-terrain="">
+      <g className="w07-terrain" data-w07-terrain="" clipPath={clip}>
         <path className="w07-area" d={areaPath(country, ridgeY, TERRAIN_BASE)} fill="url(#w07-h-terrain)" />
         <path className="w07-ridge" d={linePath(country, ridgeY)} />
         <path className="w07-base" d={`M${PLOT_LEFT} ${TERRAIN_BASE}H${PLOT_RIGHT}`} />
@@ -142,10 +161,20 @@ export function Section({ model, copy, fmt, fill = 1, pick = null, dim = [], ter
         const glyphs = STRATUM_GLYPHS[id];
         const y = bandTop(id);
         return (
-          <g key={id} className="w07-band" data-stratum={id} data-picked={pick === id ? "" : undefined} data-dim={dim.includes(id) ? "" : undefined} style={{ opacity: share === 0 ? 0 : 0.35 + 0.65 * share }}>
-            <rect className="w07-band-face" x={PLOT_LEFT} y={y} width={PLOT_RIGHT - PLOT_LEFT} height={BAND_H} fill={`url(#w07-h-${id})`} />
+          <g
+            key={id}
+            className="w07-band"
+            data-stratum={id}
+            data-picked={pick === id ? "" : undefined}
+            data-dim={dim.includes(id) ? "" : undefined}
+            data-missing={missing.includes(id) ? "" : undefined}
+            style={{ opacity: share === 0 ? 0 : 0.35 + 0.65 * share }}
+          >
+            <g className="w07-band-body" clipPath={clip}>
+              <rect className="w07-band-face" x={PLOT_LEFT} y={y} width={PLOT_RIGHT - PLOT_LEFT} height={BAND_H} fill={`url(#w07-h-${id})`} />
+              {skip.includes(id) ? null : art[id]}
+            </g>
             <rect className="w07-band-edge" x={PLOT_LEFT} y={y} width={PLOT_RIGHT - PLOT_LEFT} height={BAND_H} />
-            {skip.includes(id) ? null : art[id]}
             {glyphs.length === 2 ? (
               <>
                 <GlyphMark id={glyphs[0] as never} x={2} y={y + 4} size={20} />
@@ -159,9 +188,15 @@ export function Section({ model, copy, fmt, fill = 1, pick = null, dim = [], ter
               <text className="w07-t" x={PLOT_LEFT + 9} y={y + 13}>
                 {copy.strata[id]}
               </text>
-              <text className="w07-t w07-t-n" x={PLOT_LEFT + 9} y={y + 23} data-count={model.rows[id]}>
-                {fmt.int(rows)} {copy.rowsUnit}
-              </text>
+              {status?.[id] !== undefined ? (
+                <text className="w07-t w07-t-n" x={PLOT_LEFT + 9} y={y + 23} data-w07-status={id}>
+                  {status[id]}
+                </text>
+              ) : (
+                <text className="w07-t w07-t-n" x={PLOT_LEFT + 9} y={y + 23} data-count={model.rows[id]}>
+                  {fmt.int(rows)} {copy.rowsUnit}
+                </text>
+              )}
             </g>
           </g>
         );
@@ -172,7 +207,7 @@ export function Section({ model, copy, fmt, fill = 1, pick = null, dim = [], ter
       <g className="w07-axis">
         {axis.map((day) => (
           <Fragment key={day}>
-            <path className="w07-tick" d={`M${dayX(day, count)} ${AXIS_Y - 6}V${AXIS_Y}`} />
+            {noTicks ? null : <path className="w07-tick" d={`M${dayX(day, count)} ${AXIS_Y - 6}V${AXIS_Y}`} />}
             <text className="w07-t w07-t-axis" x={dayX(day, count)} y={AXIS_Y + 9} textAnchor={day === 0 ? "start" : day === count - 1 ? "end" : "middle"}>
               {fmt.date(series.days[day] as string)}
             </text>

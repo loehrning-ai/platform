@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DemoDock, DemoGlasStage, revealIfOffscreen, useBeatClock, useBeatGate, useOnRestart } from "@/components/demos/shell";
-import { feldFor, GlasButton, GlasChip, GlasSlider } from "@/components/demos/glas";
+import { feldFor, GlasButton, GlasChip, GlasSlider, GlasToggle } from "@/components/demos/glas";
 import { BEATS, type BeatId } from "@/lib/demo-cases/ursachen-mit-ki-finden/beats";
 import type { W07Copy } from "@/lib/demo-cases/ursachen-mit-ki-finden/copy";
 import { SUSPECTS, type Model, type StratumId, type SuspectId } from "@/lib/demo-cases/ursachen-mit-ki-finden/model";
@@ -10,6 +10,8 @@ import { DigestCard, NotRecorded, TakeHome, type TakeFiles } from "./digest";
 import { DockCaption } from "./dock-caption";
 import { formatter } from "./fmt";
 import { STRATUM_ORDER } from "./geometry";
+import { courierTables, morningRange, morningView, subjectLine } from "./morning";
+import { HandOff, MorningCard, MorningOverlay, segmentName, sliderInset, strataStatus } from "./morning-check";
 import { CoreSample, DrillIdle, JoinReadout, OwnPanel } from "./panels";
 import { AustriaOverlay, DrillOverlay, JoinOverlay, PickOverlay, TimeOverlay } from "./scenes";
 import { Section } from "./section";
@@ -39,6 +41,13 @@ export default function Demo({ copy, model, files, recorded }: { readonly copy: 
   const [opened, setOpened] = useState(false);
   const [sources, setSources] = useState<readonly StratumId[]>([]);
   const [change, setChange] = useState<number | null>(null);
+  const range = useMemo(() => morningRange(model), [model]);
+  const firstMorning = Math.min(range.to, Math.max(range.from, series.days.indexOf(model.morning.calmDay)));
+  const [morningAt, setMorningAt] = useState(firstMorning);
+  const [courierOff, setCourierOff] = useState(false);
+  const [handoff, setHandoff] = useState(false);
+  const [alarmSeen, setAlarmSeen] = useState(false);
+  const handoffRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const shownView = useRef(view);
 
@@ -53,6 +62,10 @@ export default function Demo({ copy, model, files, recorded }: { readonly copy: 
     setOpened(false);
     setSources([]);
     setChange(null);
+    setMorningAt(firstMorning);
+    setCourierOff(false);
+    setHandoff(false);
+    setAlarmSeen(false);
   });
   useEffect(() => {
     if (shownView.current === view) return;
@@ -65,14 +78,29 @@ export default function Demo({ copy, model, files, recorded }: { readonly copy: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const absent = useMemo(() => (courierOff ? courierTables(model) : []), [courierOff, model]);
+  const mornings = useMemo(() => Array.from({ length: range.to - range.from + 1 }, (_, step) => morningView(model, range.from + step, absent)), [absent, model, range]);
+  const today = mornings[morningAt - range.from] ?? mornings[0];
+  const alarmToday = today !== undefined && today.exit !== model.morning.exit.calm;
+  const handoffShown = handoff && alarmToday;
+  useEffect(() => {
+    if (handoff) revealIfOffscreen(handoffRef.current, reduced);
+  }, [handoff, reduced]);
+  const pickMorning = (next: number) => {
+    setMorningAt(next);
+    if ((mornings[next - range.from]?.flagged.length ?? 0) > 0) setAlarmSeen(true);
+  };
+
   const oldDe = model.courier.find((row) => row.country === "DE" && row.band === "over_2kg" && row.to !== "");
   const newDe = model.courier.find((row) => row.country === "DE" && row.band === "over_2kg" && row.to === "");
   const snapped = joinAt === boundary;
   const ownReady = sources.length === 2 && change !== null;
-  useBeatGate(view === "verdacht" ? kept : view === "bohren" ? drilled.size > 0 : view === "verbinden" ? snapped : view === "oesterreich" ? opened : view === "eigene-quellen" ? ownReady : null);
+  useBeatGate(view === "verdacht" ? kept : view === "bohren" ? drilled.size > 0 : view === "verbinden" ? snapped : view === "oesterreich" ? opened : view === "eigene-quellen" ? ownReady : view === "morgen-check" ? alarmSeen : null);
 
   const fill = view === "verdacht" && !reduced ? clock.progress : 1;
   const pins = view === "zeitachse" && !reduced ? Math.min(1, clock.progress * 2) : 1;
+  const pen = view === "morgen-check" && !reduced ? clock.progress : 1;
+  const written = pen < 1 ? range.from + Math.round(pen * (morningAt - range.from)) : morningAt;
   const layerName = layer ? copy.strata[layer] : "";
   const totalRows = STRATUM_ORDER.reduce((sum, id) => sum + model.rows[id], 0);
   const lowDrop = fmt.num(facts.deDropPct, 0);
@@ -112,6 +140,13 @@ export default function Demo({ copy, model, files, recorded }: { readonly copy: 
           : [...copy.austria.captionStart];
       case "eigene-quellen":
         return [...copy.own.caption];
+      case "morgen-check": {
+        const c = copy.morning.caption;
+        const date = fmt.date(today?.asOf ?? model.morning.calmDay);
+        const segments = (today?.flagged ?? []).map((segment) => segmentName(copy, segment)).join(copy.morning.joiner);
+        const lines = handoffShown ? c.handoff : courierOff ? ((today?.flagged.length ?? 0) > 0 ? c.unsure : c.data) : (today?.flagged.length ?? 0) > 0 ? c.flag : !alarmSeen && morningAt === firstMorning ? c.start : c.calm;
+        return lines.map((line) => fmt.t(line, { date, segments, pct: model.morning.rules.flagDayPct, code: today?.exit ?? model.morning.exit.data }));
+      }
       case "digest":
         return copy.digest.caption.map((line) => fmt.t(line, { date: fmt.date(DIGEST_DAY) }));
       case "free":
@@ -291,9 +326,66 @@ export default function Demo({ copy, model, files, recorded }: { readonly copy: 
 
   const dim = view === "eigene-quellen" ? STRATUM_ORDER.filter((id) => !sources.includes(id)) : view === "bohren" && suspect ? STRATUM_ORDER.filter((id) => id !== SUSPECTS.find((entry) => entry.id === suspect)?.stratum) : [];
 
-  const sideNode = view === "digest" ? null : side();
-  const stageBody =
-    view === "digest" ? (
+  const sideNode = view === "digest" ? null : view === "morgen-check" ? true : side();
+  const morningDate = (value: number) => fmt.dateLong(series.days[value] as string);
+  const morningBody =
+    view === "morgen-check" && today ? (
+      <>
+        <div className="w07-main w07-am" data-w07-am="">
+          <div className="w07-am-board">
+            <Section
+              model={model}
+              copy={copy}
+              fmt={fmt}
+              until={morningAt}
+              missing={courierOff ? ["courier"] : []}
+              status={Object.fromEntries(Object.entries(strataStatus(today)).map(([id, status]) => [id, copy.morning.status[status]]))}
+              noTicks
+              label={copy.stageLabel}
+            >
+              <MorningOverlay model={model} views={mornings} at={morningAt} written={written} from={range.from} to={range.to} onPick={pickMorning} />
+            </Section>
+            <div className="w07-slider w07-am-slider" style={sliderInset(model, range.from, range.to)}>
+              <GlasSlider
+                label={copy.morning.sliderLabel}
+                value={morningAt}
+                min={range.from}
+                max={range.to}
+                step={1}
+                bigStep={7}
+                onChange={pickMorning}
+                format={(value) => fmt.t(copy.morning.sliderValue, { date: morningDate(value) })}
+                valueText={(value) => {
+                  const entry = mornings[value - range.from];
+                  return fmt.t(copy.morning.sliderText, { date: morningDate(value), subject: entry ? subjectLine(entry, copy.morning) : "" });
+                }}
+              />
+            </div>
+          </div>
+          <div className="w07-am-toggle">
+            <GlasToggle checked={courierOff} onChange={setCourierOff} label={copy.morning.toggle} description={fmt.t(copy.morning.toggleNote, { tables: courierTables(model).join(copy.morning.joiner) })} />
+          </div>
+        </div>
+        <div className="w07-side w07-am-side">
+          <MorningCard
+            model={model}
+            copy={copy}
+            fmt={fmt}
+            view={today}
+            open={handoffShown}
+            onHandoff={() => {
+              setHandoff(true);
+              setAlarmSeen(true);
+            }}
+          />
+        </div>
+        <div className="w07-am-handoff" ref={handoffRef}>
+          {handoffShown ? <HandOff model={model} copy={copy} view={today} onClose={() => setHandoff(false)} /> : null}
+        </div>
+      </>
+    ) : null;
+  const stageBody = morningBody ??
+    (view === "digest" ? (
       <div className="w07-digest" data-w07-digest="">
         <DigestCard model={model} copy={copy} fmt={fmt} asOf={DIGEST_DAY} />
         <div className="w07-digest-side">
@@ -321,7 +413,7 @@ export default function Demo({ copy, model, files, recorded }: { readonly copy: 
         </div>
         {sideNode ? <div className="w07-side">{sideNode}</div> : null}
       </>
-    );
+    ));
 
   return (
     <div className="w07" data-w07-view={view} ref={stageRef}>

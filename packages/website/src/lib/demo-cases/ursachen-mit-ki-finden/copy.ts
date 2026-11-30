@@ -127,6 +127,47 @@ export interface W07Copy {
     readonly copied: string;
     readonly asOf: string;
   };
+  readonly morning: {
+    readonly sliderLabel: string;
+    readonly sliderValue: string;
+    readonly sliderText: string;
+    readonly toggle: string;
+    readonly toggleNote: string;
+    readonly drag: string;
+    readonly strip: string;
+    readonly subject: Readonly<Record<"calm" | "flag" | "health" | "healthFlag" | "stale" | "noCount", string>>;
+    readonly unsureSuffix: string;
+    readonly parts: Readonly<Record<"missing" | "missingMore" | "late" | "thin", string>>;
+    readonly healthLine: string;
+    readonly healthLineBad: string;
+    readonly tables: Readonly<Record<string, string>>;
+    readonly status: Readonly<Record<"ok" | "late" | "thin" | "missing", string>>;
+    readonly calm: string;
+    readonly flagged: string;
+    readonly uncertainLine: string;
+    readonly staleLine: string;
+    readonly noCountLine: string;
+    readonly flagWord: string;
+    readonly uncertainWord: string;
+    readonly joiner: string;
+    readonly needs: string;
+    readonly nearLow: string;
+    readonly nearMissing: string;
+    readonly announcedMissing: string;
+    readonly sameDay: string;
+    readonly daysAfter: string;
+    readonly daysBefore: string;
+    readonly exit: Readonly<Record<"calm" | "flagged" | "data", string>>;
+    readonly handoff: string;
+    readonly handoffQuiet: string;
+    readonly handoffTitle: string;
+    readonly handoffFrom: string;
+    readonly attached: string;
+    readonly copyPrompt: string;
+    readonly close: string;
+    readonly handoffNote: string;
+    readonly caption: Readonly<Record<"start" | "calm" | "flag" | "unsure" | "data" | "handoff", readonly string[]>>;
+  };
   readonly claude: {
     readonly title: string;
     readonly lead: string;
@@ -305,7 +346,7 @@ const DE: W07Copy = {
     takeTitle: "Das nimmst du mit",
     takeLead: "Alles läuft mit erfundenen Daten auf deinem Rechner.",
     rows: {
-      kit: { button: "Kit laden ({size})", line: "Zwölf Tabellen, fünf Schritte, drei Papierbögen und die Skripte." },
+      kit: { button: "Kit laden ({size})", line: "Zwölf Tabellen, fünf Schritte, die Papierbögen, Besprechungsnotizen und die Skripte." },
       skill: { button: "Skill laden", line: "Der Skill lässt Claude jeden Verdacht erst vorhersagen und dann prüfen." },
       instructions: { button: "Anweisungen kopieren", line: "Drei Regeln für dein Projekt in Claude." },
       prompt: { button: "Prompt für Schritt 4 kopieren", line: "Der Text, den du live gesendet hast, Zeichen für Zeichen aus dem Kit." },
@@ -313,6 +354,74 @@ const DE: W07Copy = {
     },
     copied: "Kopiert",
     asOf: "Stand",
+  },
+  morning: {
+    sliderLabel: "Morgen",
+    sliderValue: "{date}",
+    sliderText: "Morgen des {date}: {subject}",
+    toggle: "Kurier-Export fehlt",
+    toggleNote: "Ohne {tables}, wie mit build_db.py --skip.",
+    drag: "Zieh über die Zeichnung, um den Morgen zu wechseln.",
+    strip: "ein Strich je Morgen",
+    subject: {
+      calm: "Sivec Digest {date}: alles ruhig",
+      flag: "Sivec Digest {date}: {n} Segment(e) auffällig",
+      health: "Sivec Digest {date}: Datenlage: {parts}",
+      healthFlag: "Sivec Digest {date}: Datenlage: {parts}; {n} Segment(e) auffällig{unsure}",
+      stale: "Sivec Digest {date}: keine frischen Daten",
+      noCount: "Sivec Digest {date}: kein Urteil, {tables} fehlt",
+    },
+    unsureSuffix: ", unsicher",
+    parts: { missing: "{n} fehlt", missingMore: "{n} fehlen", late: "{n} spät", thin: "{n} dünn" },
+    healthLine: "Datenlage: {fresh} von {total} Quellen frisch.",
+    healthLineBad: "Datenlage: {fresh} von {total} Quellen frisch; {parts}.",
+    tables: {
+      products: "Shop: Produkte",
+      orders: "Shop: Bestellungen",
+      order_lines: "Shop: Bestellzeilen",
+      web_funnel_daily: "Web: Trichter",
+      meta_ads_daily: "Werbung: Meta",
+      google_ads_daily: "Werbung: Google",
+      payments_hourly: "Zahlungen",
+      stock_daily: "Lager",
+      courier_services: "Kurier: Dienste",
+      shipments: "Kurier: Sendungen",
+      tickets: "Support: Tickets",
+      change_log: "Änderungsprotokoll",
+    },
+    status: { ok: "in Ordnung", late: "spät", thin: "dünn", missing: "fehlt" },
+    calm: "Alles ruhig: kein Segment liegt zwei Tage in Folge bei höchstens {pct} Prozent seines Üblichen.",
+    flagged: "{n} Segment(e) mit Abweichung: zwei Tage in Folge höchstens {pct} Prozent des Üblichen, zusammen mindestens {short} Bestellungen zu wenig.",
+    uncertainLine: "Unsicher: Ohne {tables} sieht der Digest nicht, was sich in der Nähe geändert hat. Erst die Datenlage klären, dann nach der Ursache suchen.",
+    staleLine: "Keine frischen Daten: {missing} von {total} Tagestabellen haben für gestern keine Zeilen. Heute kein Urteil.",
+    noCountLine: "Heute kein Urteil: {tables} fehlt, ohne diese Tabellen zählt der Digest keine Bestellungen.",
+    flagWord: "auffällig",
+    uncertainWord: "unsicher",
+    joiner: " und ",
+    needs: "braucht {tables}",
+    nearLow: "{segment}, erster tiefer Tag {date}",
+    nearMissing: "{table} fehlt: Änderungen aus dieser Tabelle können hier nicht stehen.",
+    announcedMissing: "courier_services fehlt: angekündigte Kurierdienste sind nicht zu sehen.",
+    sameDay: "am selben Tag",
+    daysAfter: "{n} Tag(e) danach",
+    daysBefore: "{n} Tag(e) davor",
+    exit: { calm: "Exit {code}: ruhig", flagged: "Exit {code}: Segment", data: "Exit {code}: Datenlage" },
+    handoff: "An Claude geben",
+    handoffQuiet: "Heute kein Alarm, nichts zu übergeben.",
+    handoffTitle: "An Claude",
+    handoffFrom: "Text aus dem Kit, Zeichen für Zeichen",
+    attached: "Angehängt",
+    copyPrompt: "Prompt kopieren",
+    close: "Schließen",
+    handoffNote: "Hier antwortet keine KI. Gib den Text mit dem Digest und den Notizen in dein Claude-Projekt mit sivec.db.",
+    caption: {
+      start: ["Jeden Morgen schreibt das Skript einen Digest: zuerst die Datenlage, dann die Bewegung je Land und Gewichtsklasse.", "Zieh den Tag nach rechts, bis der Digest anschlägt."],
+      calm: ["Am {date} ist alles ruhig. Kein Segment liegt zwei Tage in Folge bei höchstens {pct} Prozent seines Üblichen.", "Zieh weiter, bis ein Strich hochgeht."],
+      flag: ["Am {date} meldet der Digest {segments}. Die Datenlage ist in Ordnung, also zählt die Meldung.", "Schalte den Kurier-Export ab oder gib den Alarm an Claude."],
+      unsure: ["Ohne Kurier-Export nennt der Digest zuerst die fehlende Quelle. {segments} bleibt gemeldet, aber unsicher.", "Erst die Datenlage klären, dann nach der Ursache suchen."],
+      data: ["Ohne Kurier-Export schlägt der Digest auch an einem ruhigen Morgen an: Die Datenlage selbst ist der Alarm.", "Ein Zeitplan wie cron sieht das am Exit-Code {code}."],
+      handoff: ["Claude bekommt den Digest vom {date}, die Notizen davor und diesen Text aus dem Kit.", "Claude prüft zuerst die Datenlage, geht dann die Schritte der Methode durch und schlägt keine Maßnahme vor."],
+    },
   },
   claude: {
     title: "So sieht es in deinem Claude aus",
@@ -492,7 +601,7 @@ const EN: W07Copy = {
     takeTitle: "What you take with you",
     takeLead: "Everything runs on invented data on your own computer.",
     rows: {
-      kit: { button: "Get the kit ({size})", line: "Twelve tables, five steps, three paper sheets and the scripts." },
+      kit: { button: "Get the kit ({size})", line: "Twelve tables, five steps, the paper sheets, meeting notes and the scripts." },
       skill: { button: "Get the skill", line: "The skill makes Claude predict each suspect first and then test it." },
       instructions: { button: "Copy the instructions", line: "Three rules for your project in Claude." },
       prompt: { button: "Copy the prompt of step 4", line: "The text you sent live, character for character from the kit." },
@@ -500,6 +609,74 @@ const EN: W07Copy = {
     },
     copied: "Copied",
     asOf: "As of",
+  },
+  morning: {
+    sliderLabel: "Morning",
+    sliderValue: "{date}",
+    sliderText: "Morning of {date}: {subject}",
+    toggle: "Courier export missing",
+    toggleNote: "Without {tables}, as with build_db.py --skip.",
+    drag: "Drag across the drawing to change the morning.",
+    strip: "one stroke a morning",
+    subject: {
+      calm: "Sivec Digest {date}: all quiet",
+      flag: "Sivec Digest {date}: {n} segment(s) flagged",
+      health: "Sivec Digest {date}: data health: {parts}",
+      healthFlag: "Sivec Digest {date}: data health: {parts}; {n} segment(s) flagged{unsure}",
+      stale: "Sivec Digest {date}: no fresh data",
+      noCount: "Sivec Digest {date}: no verdict, {tables} missing",
+    },
+    unsureSuffix: ", uncertain",
+    parts: { missing: "{n} missing", missingMore: "{n} missing", late: "{n} late", thin: "{n} thin" },
+    healthLine: "Data health: {fresh} of {total} sources fresh.",
+    healthLineBad: "Data health: {fresh} of {total} sources fresh; {parts}.",
+    tables: {
+      products: "Shop: products",
+      orders: "Shop: orders",
+      order_lines: "Shop: order lines",
+      web_funnel_daily: "Web: funnel",
+      meta_ads_daily: "Ads: Meta",
+      google_ads_daily: "Ads: Google",
+      payments_hourly: "Payments",
+      stock_daily: "Stock",
+      courier_services: "Courier: services",
+      shipments: "Courier: shipments",
+      tickets: "Support: tickets",
+      change_log: "Change log",
+    },
+    status: { ok: "in order", late: "late", thin: "thin", missing: "missing" },
+    calm: "All quiet: no segment sits at or below {pct} percent of its usual for two days in a row.",
+    flagged: "{n} segment(s) moved: two days in a row at {pct} percent or less of the usual, together at least {short} orders short.",
+    uncertainLine: "Uncertain: without {tables} the digest cannot see what changed nearby. Settle the data first, then look for the cause.",
+    staleLine: "No fresh data: {missing} of {total} daily tables have no rows for yesterday. No verdict today.",
+    noCountLine: "No verdict today: {tables} is missing, and without it the digest counts no orders.",
+    flagWord: "flagged",
+    uncertainWord: "uncertain",
+    joiner: " and ",
+    needs: "needs {tables}",
+    nearLow: "{segment}, first low day {date}",
+    nearMissing: "{table} is missing: changes from this table cannot show here.",
+    announcedMissing: "courier_services is missing: announced courier services cannot show.",
+    sameDay: "same day",
+    daysAfter: "{n} day(s) after",
+    daysBefore: "{n} day(s) before",
+    exit: { calm: "Exit {code}: quiet", flagged: "Exit {code}: segment", data: "Exit {code}: data health" },
+    handoff: "Hand to Claude",
+    handoffQuiet: "No alarm today, nothing to hand over.",
+    handoffTitle: "To Claude",
+    handoffFrom: "Text from the kit, character for character",
+    attached: "Attached",
+    copyPrompt: "Copy the prompt",
+    close: "Close",
+    handoffNote: "No AI answers here. Give the text with the digest and the notes to your Claude project with sivec.db.",
+    caption: {
+      start: ["Every morning the script writes a digest: data health first, then the movement per country and weight band.", "Drag the day to the right until the digest raises an alarm."],
+      calm: ["On {date} all is quiet. No segment sits at or below {pct} percent of its usual for two days in a row.", "Keep dragging until a stroke goes up."],
+      flag: ["On {date} the digest flags {segments}. The data health is in order, so the flag counts.", "Switch the courier export off, or hand the alarm to Claude."],
+      unsure: ["Without the courier export the digest names the missing source first. {segments} stays flagged, but uncertain.", "Settle the data first, then look for the cause."],
+      data: ["Without the courier export the digest raises an alarm even on a quiet morning: the data health is the alarm.", "A scheduler such as cron sees it in exit code {code}."],
+      handoff: ["Claude gets the digest of {date}, the notes before it and this text from the kit.", "Claude checks the data health first, then walks the steps of the method and proposes no action."],
+    },
   },
   claude: {
     title: "This is how it looks in your Claude",

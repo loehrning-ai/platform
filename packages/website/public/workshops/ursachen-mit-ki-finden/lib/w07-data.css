@@ -1,0 +1,92 @@
+/* Owner: act 2 (the data, slides 6 to 11). Workshop 07 overlay: the panels that fall into the block and the seam (6), the
+ * prediction, the stack that folds and Claude reading it all (7), the nightly pulse (8), the loop of the plan (9). Scoped to
+ * those slides; the shared fx sheet stays as it is. */
+.slide#silos .hd,.slide#shift .hd,.slide#plan .hd{max-width:1180px}
+
+/* 6 · silos: eight framed screens in a row, each with its own chart and its own verdict */
+.w07-pan{position:absolute;margin:0;box-sizing:border-box;padding:12px 12px 12px 14px;display:flex;flex-direction:column;background:#fff;box-shadow:inset 0 0 0 1.5px var(--w07-ink);z-index:3}
+.w07-pan header{display:flex;align-items:center;gap:6px;font-size:16px;line-height:1;color:var(--w07-ink);white-space:nowrap}
+.w07-pan header .w07-gl{flex:none;width:20px;height:20px}
+.w07-pan__c{display:block;flex:none;width:128px;height:52px;margin-top:auto;fill:none;stroke:var(--w07-ink);stroke-width:1.5;stroke-linejoin:round;overflow:visible}
+.w07-pan__c path{stroke:var(--w07-ink-2);stroke-width:1}
+.w07-pan__row{margin:auto 0 0;max-width:150px;font-size:15px;line-height:1.3;color:var(--w07-ink-2);white-space:normal}
+.w07-pan--quiet{background:var(--w07-top);box-shadow:inset 0 0 0 1px var(--w07-ink-2)}
+.w07-pan--quiet header{color:var(--w07-ink-2)}
+.w07-pan__st{position:absolute;right:12px;bottom:12px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--w07-top);box-shadow:inset 0 0 0 1.5px var(--w07-ink)}
+.w07-pan__st .w07-gl{width:18px;height:18px}
+.w07-fall{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;overflow:visible;z-index:3}
+.w07-fall path[data-k]{fill:none;stroke:var(--w07-ink);stroke-width:1.5;stroke-linejoin:round}
+.w07-fall .w07-seam__h{fill:none;stroke:var(--paper);stroke-width:9;stroke-linejoin:round}
+.w07-fall .w07-seam{fill:none;stroke:var(--w07-ink);stroke-width:3;stroke-dasharray:12 8;stroke-linejoin:round}
+.w07-seamq{position:absolute;margin:0;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--w07-top);box-shadow:inset 0 0 0 1.5px var(--w07-ink);font:700 32px/1 var(--sans);color:var(--w07-ink);z-index:4}
+.w07-stratum--silos{width:max-content;font-size:20px}
+.w07-eight{position:absolute;margin:0;display:flex;align-items:flex-start;gap:28px;z-index:4}
+.w07-eight span{display:grid;justify-items:center;gap:6px}
+.w07-eight b{font:700 104px/.92 var(--sans);letter-spacing:-.035em;color:var(--w07-ink);font-variant-numeric:tabular-nums}
+.w07-eight em{font-style:normal;font-size:18px;color:var(--w07-ink-2)}
+.w07-eight__a{flex:none;width:64px;height:64px;margin-top:16px;color:var(--w07-ink)}
+
+/* 7 · shift: the one prediction across the top; under it then (left) and now (right), two equal columns and one hairline */
+.w07-ask{position:absolute;left:112px;top:250px;margin:0;max-width:960px;font:400 28px/1.25 var(--sans);color:var(--w07-ink)}
+.w07-pred,.w07-reads__l,.w07-loop,.w07-pulse{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;overflow:visible}
+.w07-pred{z-index:2}
+.w07-pred path,.w07-pred polyline{fill:none;stroke:var(--w07-ink);stroke-width:1.5}
+.w07-pred .w07-pred__band{fill:rgba(20,50,60,.08);stroke:none}
+.w07-pred .w07-pred__base{stroke-dasharray:6 6}
+.w07-pred .w07-pred__l{stroke-width:2.5;stroke-linejoin:round}
+.w07-pred__s,.w07-pred__d,.w07-pred__v,.w07-lane{position:absolute;margin:0;font-size:18px;line-height:1.2;color:var(--w07-ink-2);white-space:nowrap}
+.w07-pred__v{font-size:20px;color:var(--w07-ink)}
+.w07-lane{font-size:22px;letter-spacing:.1em;text-transform:uppercase;color:var(--w07-ink)}
+.w07-colrule{position:absolute;display:block;width:1.5px;background:var(--w07-ink-3)}
+/* then: the stack; the frame folds (scaleY from its top), the name rides with it, both grey out (w07-data.js) */
+.w07-stk{position:absolute;margin:0}
+.w07-stk__in{position:absolute;inset:0;display:block}
+.w07-stk__f{position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;background:#fff;box-shadow:inset 0 0 0 2px var(--w07-ink);transform-origin:50% 0}
+.w07-stk__in b{position:absolute;left:16px;right:12px;top:50%;margin-top:-11px;font:400 18px/22px var(--mono);color:var(--w07-ink);white-space:nowrap}
+.w07-tags{position:absolute;margin:0;display:flex;gap:12px;font-size:20px;color:var(--w07-ink);white-space:nowrap}
+.w07-tags span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;background:var(--w07-top);box-shadow:inset 0 0 0 1.5px var(--w07-ink)}
+.w07-tags span.is-off{color:var(--w07-ink-2);background:transparent;box-shadow:inset 0 0 0 1.5px var(--w07-ink-3)}
+.w07-tags .w07-gl{width:20px;height:20px}
+/* the hunt for why: eight separate screens, the ticket and the minutes in one dashed box */
+.w07-hunt{position:absolute;margin:0;box-sizing:border-box;padding:20px 24px 22px;border:2px dashed var(--w07-ink);display:flex;flex-direction:column;justify-content:space-between}
+.w07-hunt p{margin:0}
+.w07-hunt__q{font:400 26px/1 var(--mono);color:var(--w07-ink)}
+.w07-hunt__s{display:grid;grid-template-columns:repeat(4,80px);justify-content:space-between;row-gap:18px}
+.w07-hunt__s i{display:grid;place-items:center;height:62px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--w07-ink-2);color:var(--w07-ink)}
+.w07-hunt__s .w07-gl{width:34px;height:34px}
+.w07-hunt__t{display:flex;gap:36px;font-size:22px;color:var(--w07-ink)}
+.w07-hunt__t span{display:inline-flex;align-items:center;gap:10px}
+.w07-hunt__t .w07-gl{width:32px;height:32px}
+/* now: Claude's window over the block, the pipe from the block's top face, the measured script beside it */
+.slide .w07-cw.w07-cw--shift{left:1008px;top:600px;width:800px;height:240px}
+.w07-cw.w07-cw--shift > .cw-body{height:195px}
+.w07-cw--shift .cw-thread{padding:14px 26px 12px;justify-content:center}
+.w07-cw--shift .w07-tags{position:static;gap:14px;font-size:24px}
+.w07-cw--shift .w07-tags .w07-gl{width:24px;height:24px}
+.w07-reads{display:flex;gap:10px;margin-bottom:8px;font-size:17px;color:#3D3D3A}
+.w07-reads span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:#F5F4ED;box-shadow:0 0 0 1px rgba(31,30,29,.15)}
+.w07-reads .w07-gl{width:18px;height:18px}
+.w07-reads__l path{fill:none;stroke:var(--w07-ink);stroke-width:1.5}
+.w07-reads__l .w07-pipe7{stroke-width:3;stroke-linecap:round}
+.w07-lines{position:absolute;margin:0;display:grid;gap:8px;z-index:3}
+.w07-lines .w07-disp{font-size:96px}
+.w07-lines span{display:grid;gap:2px}
+.w07-lines em{font-style:normal;font-size:18px;line-height:1.2;color:var(--w07-ink-2)}
+
+/* 8 · sources: the nightly pulse */
+.w07-pulse{z-index:3}
+.w07-pulse circle{fill:var(--w07-ink)}
+
+/* 9 · plan: the loop round the block and its five stations */
+.w07-loop{z-index:2}
+.w07-loop path{fill:none;stroke:var(--w07-ink);stroke-width:2;stroke-linecap:round}
+.w07-lstn{position:absolute;display:grid;place-items:center;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:var(--w07-top);box-shadow:inset 0 0 0 1.5px var(--w07-ink);color:var(--w07-ink);z-index:3}
+.w07-lstn .w07-gl{width:30px;height:30px}
+.w07-lstn__n{position:absolute;width:0;height:0;margin:0;z-index:3}
+.w07-lstn__t{position:absolute;left:0;top:0;display:flex;align-items:baseline;gap:10px;font:700 30px/1 var(--sans);color:var(--w07-ink);white-space:nowrap}
+.w07-lstn__t b{font-size:18px;font-weight:400;color:var(--w07-ink-2)}
+.w07-lstn__t--l{transform:translate(-100%,-50%)}
+.w07-lstn__t--r{transform:translateY(-50%)}
+.w07-lstn__t--t{transform:translate(-50%,-100%)}
+.w07-lstn__t--b{transform:translateX(-50%)}
+.w07-tag--plan{position:absolute;left:112px;top:968px}

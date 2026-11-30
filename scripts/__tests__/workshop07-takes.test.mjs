@@ -13,6 +13,7 @@ import {
   EDITIONS, LOCALES, PROMPT_IDS, RECORDINGS, REJECTED_DIR, RUNS_DIR, TAKES, indexSource, kitFilesFor, measuredSource, plannedFiles, promptText, recorderArgs, takeCommand, takeId, zipEntries,
 } from "../workshop07/record-runs.mjs";
 import { recordingProblems, takeProblems } from "../workshop07/verify-recordings.mjs";
+import { parseMeasured, withheldVerdict } from "../workshop07/deck-src/recording.mjs";
 
 const key = loadExpected("en");
 
@@ -25,7 +26,7 @@ function turn(text, { tools = [], prompt } = {}) {
 const date = (iso) => dateForms(iso, "en")[1];
 const f = (value) => String(value);
 
-/** The six answers of a chain take that match the key (English). */
+/** The seven answers of a chain take that match the key (English): setup, steps 1 to 5, the meeting notes. */
 function goodChain() {
   const tables = ["products", "orders", "order_lines", "web_funnel_daily", "meta_ads_daily", "google_ads_daily", "payments_hourly", "stock_daily", "courier_services", "shipments", "tickets", "change_log"];
   return [
@@ -44,6 +45,11 @@ function goodChain() {
       `This is the prediction, and it is not a guess. Austria falls from ${date(key["prediction.at_valid_from"])}, heavy parcels ${f(key["prediction.at_heavy_change_pct"])} percent. The Netherlands stay level.`,
       "1. German orders fell.\n2. Heavy parcels broke.\n3. The shipping step lost carts.\n4. The courier row changed.\n5. Nobody joins the sources.",
       `The cheaper service saves ${f(key["money.de_saved_eur_per_day"])} EUR a day against ${f(key["money.de_lost_orders_per_day"])} orders lost per day.`,
+    ].join("\n"),
+    [
+      `The decision: logistics meeting on ${date(key["notes.decision_date"])}, line ${key["notes.decision_line_id"]}, ${key["notes.decision_role"]}: "${key["notes.decision_quote_en"]}"`,
+      `The weekly meeting on ${date(key["notes.wrong_consensus_date"])} wrote down the checkout deploy. The deploy test in step 4 refutes it; courier_services shows the new service and its longer delivery time.`,
+      "The deepest why: nobody checked the delivery time of the new service before the switch.",
     ].join("\n"),
   ];
 }
@@ -66,13 +72,15 @@ test("the plan: three recordings, three takes, two editions, and the file groups
   assert.deepEqual(RECORDINGS, ["chain", "withheld", "connector"]);
   assert.equal(TAKES, 3);
   assert.deepEqual(LOCALES, ["en", "de"]);
-  assert.equal(PROMPT_IDS.chain.length, 6);
+  assert.equal(PROMPT_IDS.chain.length, 7);
+  assert.equal(PROMPT_IDS.chain.at(-1), "meetings");
   for (const locale of LOCALES) {
     const entries = zipEntries(locale);
     const root = EDITIONS[locale].root;
     const chainFiles = kitFilesFor(locale, "chain", entries);
-    assert.equal(chainFiles.length, 13);
+    assert.equal(chainFiles.length, 17);
     assert.ok(chainFiles.includes(`${root}/data/data-dictionary.md`));
+    assert.equal(chainFiles.filter((file) => file.startsWith(`${root}/notes/`)).length, key["notes.meetings"], "the chain carries the transcripts from its first turn");
     const withheld = kitFilesFor(locale, "withheld", entries);
     assert.equal(withheld.length, 11);
     assert.ok(withheld.every((file) => !/courier_services\.csv|shipments\.csv/.test(file)), "the courier tables stay out");
@@ -84,11 +92,11 @@ test("the plan: three recordings, three takes, two editions, and the file groups
 
 test("the command lines take the prompts out of the zip, never from a copy, and default to no skill", () => {
   const lines = takeCommand({ locale: "de", recording: "chain", take: 1 });
-  assert.equal(lines.length, 7);
-  assert.ok(lines.slice(0, 6).every((line) => line.startsWith("unzip -p ") && line.includes("/prompts/")));
+  assert.equal(lines.length, 8);
+  assert.ok(lines.slice(0, 7).every((line) => line.startsWith("unzip -p ") && line.includes("/prompts/")));
   const args = recorderArgs({ locale: "en", recording: "chain", take: 2 });
   assert.ok(args.includes("--no-skill") && args.includes("--allow-python") && args.includes("--keep-paths"));
-  assert.equal(args.filter((arg) => arg === "--follow-up-file").length, 5);
+  assert.equal(args.filter((arg) => arg === "--follow-up-file").length, 6);
   assert.ok(!recorderArgs({ locale: "en", recording: "connector", take: 1 }).includes("--instructions-file"));
   assert.ok(!lines.join("\n").includes("/Users/"));
 });
@@ -177,10 +185,34 @@ test("the connector run must write and run the script, handle the rate limit and
 
 test("a take with the wrong number of turns or a machine path is not accepted", () => {
   const short = take("en-chain-1", goodChain().slice(0, 3).map((text) => turn(text)));
-  assert.ok(checkTake(short, key).failures.some((line) => /3 turns, the recipe has 6/.test(line)));
+  assert.ok(checkTake(short, key).failures.some((line) => /3 turns, the recipe has 7/.test(line)));
   const path = chain();
   path.flags = [["", "Users", "someone", "work"].join("/")]; // built from parts so the public scan does not read it as a real path
   assert.ok(checkTake(path, key).failures.some((line) => /machine path/.test(line)));
+});
+
+test("the notes turn names the decision, the weekly meeting's guess and the courier table, and proposes no action", () => {
+  assert.deepEqual(checkTake(chain(), key), { failures: [], mismatches: [] });
+  const turns = goodChain();
+  const noLine = turns.slice();
+  noLine[6] = noLine[6].replace(key["notes.decision_line_id"], "early");
+  assert.ok(checkTake(take("en-chain-1", noLine.map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 3 ? [] : ["x"] }))), key).mismatches.some((line) => /notes: the time/.test(line)));
+  const action = turns.slice();
+  action[6] = `${action[6]}\nI recommend a delivery check before every courier change.`;
+  assert.ok(checkTake(take("en-chain-1", action.map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 3 ? [] : ["x"] }))), key).failures.some((line) => /proposes an action/.test(line)));
+});
+
+test("slide 19 reads its rings and its headline from the generated block of measured.ts", () => {
+  const current = readFileSync(new URL("../../packages/website/src/lib/demo-cases/ursachen-mit-ki-finden/measured.ts", import.meta.url), "utf8");
+  const block = (takes, rejected = {}) => parseMeasured(measuredSource(current, takes, rejected));
+  const t = (id, cause) => ({ id, locale: id.slice(0, 2), recording: id.split("-")[1], cause });
+  assert.equal(block([]), null);
+  const m = block([t("de-withheld-1", "none"), t("de-withheld-2", "deploy"), t("en-withheld-1", "delivery"), t("en-chain-1", "delivery")], { "en-chain": 2 });
+  assert.deepEqual(m.by["en-chain"], { accepted: 1, rejected: 2, causes: { delivery: 1 } });
+  assert.deepEqual(withheldVerdict(m, "de"), { key: "hWrong", vars: { w: 1, t: 2 } });
+  assert.deepEqual(withheldVerdict(m, "en"), { key: "hGuess", vars: { g: 1, t: 1 } });
+  assert.deepEqual(withheldVerdict(block([t("de-withheld-1", "none")]), "de"), { key: "hNone", vars: { t: 1 } });
+  assert.equal(withheldVerdict(m, "xx"), null);
 });
 
 test("verify: a take must carry the recipe's files with the shipped hashes and the kit's prompts byte for byte", () => {

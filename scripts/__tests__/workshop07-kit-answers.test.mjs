@@ -96,15 +96,17 @@ test("placeholders: values, dates per edition, lines, and an error for an unknow
 
 test("every placeholder in the kit prose names a key of the answer key", () => {
   for (const dir of ["kit", "kit-de"]) {
-    for (const file of ["START-HERE.md", "METHODS.md", "SCHEDULING.md", "CHANGELOG.md", "answers/ANSWERS.md", "paper/rca-sheet.md", "paper/transfer-sheet.md", "paper/field-card.md", "data/data-dictionary.md", ...PROMPT_FILES]) {
+    for (const file of ["START-HERE.md", "METHODS.md", "SCHEDULING.md", "CHANGELOG.md", "CONNECT.md", "outbox/README.md", "answers/ANSWERS.md", "paper/rca-sheet.md", "paper/transfer-sheet.md", "paper/field-card.md", "paper/strata-plan.md", "data/data-dictionary.md", ...PROMPT_FILES, ...expected.values["notes.files"]]) {
       const body = readFileSync(path.join(HERE, "../workshop07/kit-src", dir, file), "utf8");
       for (const { key } of placeholdersIn(body)) assert.ok(key in expected.values, `${dir}/${file}: {{${key}}}`);
     }
   }
 });
 
-test("both zips hold the same 47 files and the three samples twice (the skill is served by the site, not shipped in the zip)", () => {
-  assert.equal(builds.en.entries.size, 47);
+test("both zips hold the same 59 files, the three samples and the two data health samples twice (the skill is served by the site, not shipped in the zip)", () => {
+  assert.equal(builds.en.entries.size, 59);
+  for (const file of ["CONNECT.md", "paper/strata-plan.md", "prompts/meetings.md", "prompts/on-alert.md", ...expected.values["notes.files"]]) assert.ok(builds.en.entries.has(file), file);
+  for (const id of expected.values["health.samples"]) for (const suffix of [".eml.txt", ".html"]) assert.ok(builds.de.entries.has(`samples/digest-${id}${suffix}`), id);
   assert.deepEqual([...builds.en.entries.keys()], [...builds.de.entries.keys()]);
   assert.ok(![...builds.en.entries.keys()].some((name) => name.startsWith("skill/")));
   for (const date of ["2026-10-20", "2026-11-04", "2026-11-11"]) for (const suffix of [".eml.txt", ".html"]) assert.ok(builds.en.entries.has(`samples/digest-${date}${suffix}`));

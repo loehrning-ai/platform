@@ -117,3 +117,38 @@ The five whys, each with its table and column:
 | --- | --- | --- |
 | Rows the connector fetches | {{connector.rows}} | {{line:connector.rows}} |
 | Rows that differ from the CSV | {{connector.rows_differ}} | {{line:connector.rows_differ}} |
+
+## Data health
+
+The two samples are written on the morning of {{health.main.asof}} from a database without some exports (`--skip`) or with one export stopped (`--stop`). "Fresh, missing, late" shows the fresh count; the line below it in `answers/expected.json` holds the other two.
+
+| What | Value | Line |
+| --- | --- | --- |
+| Sources the digest checks | {{health.sources}} | {{line:health.sources}} |
+| Fresh on the main sample | {{health.main.fresh}} | {{line:health.main.fresh}} |
+| Exit code on the main sample | {{health.main.exit}} | {{line:health.main.exit}} |
+| Sample with two sources left out | {{health.missing.sample}} | {{line:health.missing.sample}} |
+| Its missing tables | {{health.missing.tables}} | {{line:health.missing.tables}} |
+| Its fresh sources | {{health.missing.fresh}} | {{line:health.missing.fresh}} |
+| Its uncertain flag | {{health.missing.uncertain}} | {{line:health.missing.uncertain}} |
+| Its exit code | {{health.missing.exit}} | {{line:health.missing.exit}} |
+| Sample with a stopped export | {{health.stale.sample}} | {{line:health.stale.sample}} |
+| The late table | {{health.stale.late_table}} | {{line:health.stale.late_table}} |
+| Its last day with rows | {{health.stale.last_day}} | {{line:health.stale.last_day}} |
+| Fresh, missing, late | {{health.stale.fresh}} | {{line:health.stale.fresh}} |
+| Its exit code | {{health.stale.exit}} | {{line:health.stale.exit}} |
+
+## The meeting notes
+
+The transcripts explain the human why: the logistics meeting took the delivery time from the provider's label without checking it. Alone they prove nothing; the join of orders and courier services does.
+
+| What | Value | Line |
+| --- | --- | --- |
+| Meeting transcripts | {{notes.meetings}} | {{line:notes.meetings}} |
+| The decision, date | {{notes.decision_date}} | {{line:notes.decision_date}} |
+| The decision, file | {{notes.decision_file}} | {{line:notes.decision_file}} |
+| The decision, line | {{notes.decision_line_id}} | {{line:notes.decision_line_id}} |
+| Days from decision to the switch | {{notes.decision_lead_days}} | {{line:notes.decision_lead_days}} |
+| Planned saving a day, EUR | {{notes.planned_saving_eur_per_day}} | {{line:notes.planned_saving_eur_per_day}} |
+| The wrong consensus, date | {{notes.wrong_consensus_date}} | {{line:notes.wrong_consensus_date}} |
+| The wrong consensus, line | {{notes.wrong_consensus_line_id}} | {{line:notes.wrong_consensus_line_id}} |

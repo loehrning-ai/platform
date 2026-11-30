@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { validateBeatsV4 } from "@/lib/demo-beats";
 import { validateIntro } from "@/lib/demo-intro";
 import { formatter } from "@/components/demos/ursachen-mit-ki-finden/fmt";
+import { getDemoBySlug } from "@/lib/demos";
 import { BEATS, SCENE_MINUTES } from "./beats";
 import { SCENE } from "./claude-runs";
 import { INTRO, SHELL, TAKEHOME_IN_STAGE } from "./intro";
@@ -24,11 +25,11 @@ describe("beats and intro", () => {
     expect(TAKEHOME_IN_STAGE).toBe(true);
   });
 
-  it("run the seven scenes of the case and add up to the eight minutes of the registry", () => {
-    expect(BEATS.map((beat) => beat.id)).toEqual(["verdacht", "zeitachse", "bohren", "verbinden", "oesterreich", "eigene-quellen", "digest"]);
+  it("run the eight scenes of the case and add up to the minutes of the registry", () => {
+    expect(BEATS.map((beat) => beat.id)).toEqual(["verdacht", "zeitachse", "bohren", "verbinden", "oesterreich", "eigene-quellen", "morgen-check", "digest"]);
     expect(BEATS.map((beat) => beat.id)).toEqual(Object.keys(SCENE_MINUTES));
-    expect(Object.values(SCENE_MINUTES).reduce((sum, minutes) => sum + minutes, 0)).toBe(8);
-    expect(BEATS.filter((beat) => beat.kind === "apply").map((beat) => beat.id)).toEqual(["verbinden", "oesterreich"]);
+    expect(Object.values(SCENE_MINUTES).reduce((sum, minutes) => sum + minutes, 0)).toBe(getDemoBySlug("ursachen-mit-ki-finden")?.minutes);
+    expect(BEATS.filter((beat) => beat.kind === "apply").map((beat) => beat.id)).toEqual(["verbinden", "oesterreich", "morgen-check"]);
     for (const beat of BEATS) expect(beat).not.toHaveProperty("kitFile");
   });
 

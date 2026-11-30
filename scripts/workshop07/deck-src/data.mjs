@@ -147,6 +147,89 @@ export function layStrata(rows) {
   return rows.map((n, k) => ({ ...STRATA[k], rows: n, top: Math.round(edges[k] * 10) / 10, bot: k === rows.length - 1 ? -DEPTH : Math.round(edges[k + 1] * 10) / 10 }));
 }
 
+/**
+ * The meeting notes of slide 18, read from the transcripts the key lists (notes.files): per sheet its day, its title line
+ * and its length in lines; the decision line and the weekly meeting's guess with their place in their transcript (share
+ * of its lines). Both quoted lines must stand in their transcript exactly as the key holds them.
+ */
+export function meetingNotes(lang, get) {
+  const en = lang === "en" ? "_en" : "";
+  const sheet = (file) => {
+    const lines = kitFile(lang, file).split("\n").filter((l) => l.trim() !== "");
+    const iso = must(/\d{4}-\d{2}-\d{2}/.exec(file)?.[0], `the date of ${file}`);
+    const title = must(/^(?:Transkript|Transcript): (.+)$/.exec(lines[0])?.[1], `the title line of ${file}`);
+    return { file, iso, day: dayIndex(iso), title, lines: lines.length, text: lines };
+  };
+  const sheets = get("notes.files").map(sheet);
+  if (sheets.length !== get("notes.meetings")) throw new Error(`deck data: ${sheets.length} transcripts, expected.json says ${get("notes.meetings")}`);
+  const quoted = (fileKey, idKey, quoteKey) => {
+    const s = must(sheets.find((x) => x.file === get(fileKey)), fileKey);
+    const id = get(idKey), quote = get(`${quoteKey}${en}`);
+    const row = s.text.findIndex((l) => l.startsWith(`[${id}]`));
+    const line = must(s.text[row], `line ${id} of ${s.file}`);
+    if (!line.endsWith(`: ${quote}`)) throw new Error(`deck data: ${s.file} line ${id} differs from ${quoteKey}${en}`);
+    // the first sentence, cut at a full stop that ends a word (a date like 2.11. never ends the sentence)
+    const first = quote.split(/(?<=[a-zäöüß]\.)\s+/)[0];
+    return { sheet: sheets.indexOf(s), id, iso: s.iso, role: line.slice(id.length + 3, line.indexOf(":", id.length + 3)), quote, first, at: row / (s.lines - 1) };
+  };
+  const decision = quoted("notes.decision_file", "notes.decision_line_id", "notes.decision_quote");
+  if (decision.role !== get("notes.decision_role")) throw new Error(`deck data: the decision line is spoken by ${decision.role}`);
+  const weekly = quoted("notes.wrong_consensus_file", "notes.wrong_consensus_line_id", "notes.wrong_consensus_quote");
+  return { sheets: sheets.map(({ text, ...rest }) => rest), decision, weekly };
+}
+
+/**
+ * Act 4 (slides 20 to 24): the data health of the three samples of 4.11. (main, missing, stale), each line and subject read from
+ * the kit's own e-mail and checked against expected.json; the uncertain row; the exit codes; the kit's CONNECT.md headings; the
+ * notes; the room's strata plan (paper/strata-plan.md). Nothing here is typed: a kit change that breaks a line fails the build.
+ */
+function systemData(lang, get, files) {
+  const flag = get("digest.de_first_flag_asof"), sources = get("health.sources");
+  const mail = (suffix) => must(files[`samples/digest-${flag}${suffix}.eml.txt`], `sample digest ${flag}${suffix}`);
+  const lineOf = (text, re, what) => must(re.exec(text)?.[1], `digest sample: ${what}`);
+  const state = (key, suffix) => {
+    const text = mail(suffix), h = Object.fromEntries(["fresh", "missing", "late", "exit"].map((f) => [f, get(`health.${key}.${f}`)]));
+    const line = lineOf(text, /^((?:Datenlage|Data health): .+)$/m, `${key} data health line`);
+    for (const n of [h.fresh, sources]) if (!line.includes(String(n))) throw new Error(`digest sample ${key}: "${line}" lost ${n}`);
+    return { line, subject: lineOf(text, /^Subject: (.+)$/m, `${key} subject`), fresh: h.fresh, missing: h.missing, late: h.late, exit: h.exit };
+  };
+  const health = { main: state("main", ""), missing: state("missing", "-missing"), stale: state("stale", "-stale") };
+  const html = must(files[`samples/digest-${flag}-missing.html`], "the missing sample's HTML");
+  const grey = html.slice(html.indexOf('<tr bgcolor="#e7edef">'));
+  const greyRow = grey.slice(0, grey.indexOf("</td></tr>\n"));
+  const uncertain = { name: lineOf(greyRow, /<strong>([^<]+)<\/strong>/, "uncertain row"), note: lineOf(greyRow, /<span style="font-size:12px">([^<]+)<\/span>/, "uncertain note"), days: [...greyRow.matchAll(/width:25%">([^<]+)<br>/g)].map((m) => m[1]), bars: [...greyRow.matchAll(/<td width="(\d+)%" bgcolor="#8fa7ae"/g)].map((m) => Number(m[1])), value: lineOf(greyRow, /text-align:right">([^<]+)<br>/, "uncertain value").trim() };
+  if (uncertain.days.length !== 2 || uncertain.bars.length !== 2) throw new Error("digest sample: the uncertain row lost its two days");
+  if (!uncertain.note.includes(get("health.missing.tables")[0])) throw new Error("digest sample: the uncertain row no longer names the missing source");
+  const tables = STRATA.flatMap((s) => s.tables);
+  if (tables.length !== sources) throw new Error(`deck data: ${tables.length} tables in the strata, expected.json says ${sources} sources`);
+  const notes = Object.keys(files).filter((p) => p.startsWith("notes/")).sort();
+  if (notes.length !== get("notes.meetings")) throw new Error(`deck data: ${notes.length} notes, expected.json says ${get("notes.meetings")}`);
+  const connect = must(files["CONNECT.md"], "CONNECT.md").split("\n").filter((l) => l.startsWith("## ")).map((l) => l.slice(3).replace(/^\d\. /, ""));
+  const plan = must(files["paper/strata-plan.md"], "paper/strata-plan.md").split("\n");
+  const cells = (l) => l.split("|").slice(1, -1).map((s) => s.trim());
+  const rowAt = plan.findIndex((l) => l.startsWith("| ") && !l.includes("---"));
+  const lines = plan.filter((l) => l && !l.startsWith("|") && !l.startsWith("#"));
+  const prompt = must(files["prompts/on-alert.md"], "prompts/on-alert.md").split("\n");
+  // the alarm of SCHEDULING.md, quoted: the digest with --alert-exit, the gate, and the search it starts
+  const sched = must(files["SCHEDULING.md"], "SCHEDULING.md");
+  const schedule = { digest: must(/(tools\/daily_digest\.py --as-of "\$day" --alert-exit)/.exec(sched)?.[1], "SCHEDULING.md alert line"), gate: must(/(if \[ "\$code" -ge 2 \])/.exec(sched)?.[1], "SCHEDULING.md gate"), claude: must(/(claude -p --bare --mcp-config [\w.-]+)/.exec(sched)?.[1], "SCHEDULING.md claude line") };
+  return {
+    health,
+    flag,
+    sources,
+    tables,
+    uncertain,
+    missing: get("health.missing.tables"),
+    late: { table: get("health.stale.late_table"), lastDay: get("health.stale.last_day"), stop: get("health.stale.stop") },
+    exit: Object.fromEntries(["calm", "failed", "flagged", "data"].map((f) => [f, get(`health.exit.${f}`)])),
+    notes: notes.map((p) => p.slice(6)),
+    connect,
+    schedule,
+    onAlert: { file: "prompts/on-alert.md", rules: prompt.filter((l) => /^\d\. /.test(l)).map((l) => must(/^\d\. ([^:]+):/.exec(l)?.[1], "on-alert rule")) },
+    plan: { title: must(/^# (.+)$/.exec(plan[0])?.[1], "strata-plan title"), head: cells(plan[rowAt]), example: cells(plan[rowAt + 2]), blanks: plan.filter((l) => l.startsWith("| ______")).length, meetings: must(lines.find((l) => l.startsWith("Sivec:")), "strata-plan meetings line"), monday: lines[lines.length - 1] },
+  };
+}
+
 let cachedKey;
 export function deckData(lang) {
   const key = (cachedKey ??= answerKey());
@@ -155,7 +238,7 @@ export function deckData(lang) {
   const at = (k) => must(line[k], `line of ${k}`);
   const files = kitFiles(lang);
   const prompt = (id) => kitFile(lang, `prompts/${id}.md`).replace(/\n$/, "");
-  const prompts = Object.fromEntries(["setup", "step1", "step2", "step3", "step4", "step5", "withheld", "connector"].map((id) => [id, prompt(id)]));
+  const prompts = Object.fromEntries(["setup", "step1", "step2", "step3", "step4", "step5", "meetings", "withheld", "connector"].map((id) => [id, prompt(id)]));
   const dataFiles = Object.keys(files).filter((p) => p.startsWith("data/")).map((p) => p.slice(5)).sort();
   if (dataFiles.length !== get("kit.data_files")) throw new Error(`deck data: ${dataFiles.length} data files, expected.json says ${get("kit.data_files")}`);
   const tickets = parseCsvObjects(kitFile(lang, "data/tickets.csv"));
@@ -240,7 +323,18 @@ export function deckData(lang) {
     lineFlag: at("digest.de_first_flag_asof"),
     causeSource: get("cause.source"),
     platform: share(get("platform.reported_pct_of_orders")),
+    // slide 18, the meeting notes: the decision, the weekly meeting's guess, the saving it planned
+    decisionDay: day(get("notes.decision_date")),
+    decisionRole: get("notes.decision_role"),
+    decisionLine: get("notes.decision_line_id"),
+    weeklyDay: day(get("notes.wrong_consensus_date")),
+    leadDays: get("notes.decision_lead_days"),
+    plannedSaving: share(get("notes.planned_saving_eur_per_day")),
+    lineWhy: at("notes.decision_date"),
+    meetings: get("notes.meetings"),
+    missingTables: get("health.missing.tables").join(", "),
   };
+  const notes = meetingNotes(lang, get);
   const sheetText = kitFile(lang, "paper/rca-sheet.md");
   const head = (re, what) => must(re.exec(sheetText)?.[1], `rca-sheet: ${what}`);
   const sheet = {
@@ -253,6 +347,7 @@ export function deckData(lang) {
   };
   return {
     lang,
+    system: systemData(lang, get, files),
     sheet,
     dayLabel: (iso) => dayLabel(iso, lang),
     x,
@@ -263,6 +358,7 @@ export function deckData(lang) {
     ticket: { id: ticket.ticket_id, created: ticket.created_at, body: de ? ticket.body : ticket.body_en, days: days(deHeavy) },
     courier: { de: deHeavy, at: atHeavy, nl: nlHeavy },
     changeLog,
+    notes,
     digest,
     series,
     strata: layStrata(STRATA.map(rowsOf)),
@@ -270,5 +366,54 @@ export function deckData(lang) {
     dayOf: dayIndex,
     deployDay: dayIndex(deployDay),
     get,
+    act2: act2Data(lang, get),
+  };
+}
+
+/**
+ * Act 2 (slides 6 to 11): what each source system shows on its own screen, one value per day from the kit's CSV files (the
+ * ads platforms' own purchase counts, sessions, German orders, stock on hand, payment attempts, tickets; the change log as
+ * its days), the German orders over the weight split per day with the same-weekday mean of the four weeks before each day
+ * (the baseline the digest uses), and measured kit facts (the digest script's line count).
+ */
+export function act2Data(lang, get) {
+  const f = kitFiles(lang), n = get("data.days");
+  const rows = (name) => parseCsvObjects(kitFile(lang, `data/${name}.csv`));
+  const daily = (list, dateOf, valueOf = () => 1) => {
+    const out = new Array(n).fill(0);
+    for (const r of list) { const d = dayIndex(dateOf(r)); if (d >= 0 && d < n) out[d] += valueOf(r); }
+    return out;
+  };
+  const weight = Object.fromEntries(rows("products").map((p) => [p.product_id, Number(p.weight_g)]));
+  const orderWeight = new Map();
+  for (const l of rows("order_lines")) orderWeight.set(l.order_id, (orderWeight.get(l.order_id) ?? 0) + Number(l.qty) * weight[l.product_id]);
+  const de = rows("orders").filter((o) => o.country === "DE");
+  const heavy = daily(de.filter((o) => orderWeight.get(o.order_id) > get("rules.weight_split_g")), (o) => o.created_at);
+  const weeks = get("rules.baseline_weeks");
+  // the digest's baseline: the mean of the same weekday in the weeks before the day (null while fewer weeks exist)
+  const base = heavy.map((_, d) => (d < 7 * weeks ? null : Array.from({ length: weeks }, (_, w) => heavy[d - 7 * (w + 1)]).reduce((a, b) => a + b, 0) / weeks));
+  const digestText = must(f["tools/daily_digest.py"], "tools/daily_digest.py");
+  const charts = {
+    ads: daily([...rows("meta_ads_daily"), ...rows("google_ads_daily")], (r) => r.date, (r) => Number(r.purchases_reported ?? r.conversions_reported)),
+    web: daily(rows("web_funnel_daily"), (r) => r.date, (r) => Number(r.sessions)),
+    shop: daily(de, (o) => o.created_at),
+    stock: daily(rows("stock_daily"), (r) => r.date, (r) => Number(r.on_hand)),
+    pay: daily(rows("payments_hourly"), (r) => r.date, (r) => Number(r.attempts)),
+    support: daily(rows("tickets"), (r) => r.created_at),
+  };
+  // the days from the first low day on that a series falls under the digest's rule (below flag_day_pct of its own
+  // same-weekday mean of the weeks before): slide 6 ticks a panel only when its own view raised nothing
+  const fl = dayIndex(get("problem.first_low_day")), pct = get("rules.flag_day_pct") / 100;
+  const meanBefore = (v, d) => Array.from({ length: weeks }, (_, w) => v[d - 7 * (w + 1)]).reduce((a, b) => a + b, 0) / weeks;
+  const flags = (v) => v.map((x, d) => (d >= Math.max(fl, 7 * weeks) && x < pct * meanBefore(v, d) ? d : -1)).filter((d) => d >= 0);
+  return {
+    charts,
+    alarms: Object.fromEntries(Object.entries(charts).map(([k, v]) => [k, flags(v)])),
+    heavyFlags: flags(heavy),
+    logDays: rows("change_log").map((r) => dayIndex(r.changed_at)),
+    heavy,
+    base,
+    isoOf: (i) => new Date(Date.parse(`${FIRST}T00:00:00Z`) + i * 86400000).toISOString().slice(0, 10),
+    digestLines: digestText.split("\n").length - (digestText.endsWith("\n") ? 1 : 0),
   };
 }

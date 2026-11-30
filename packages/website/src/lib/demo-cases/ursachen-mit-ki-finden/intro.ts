@@ -22,7 +22,7 @@ export const INTRO: DemoIntroData = {
     sentences: [
       "Der erfundene Onlineshop Sivec Outdoor aus Skopje verliert seit dem 2.11. Bestellungen aus Deutschland.",
       "Du setzt zuerst einen Verdacht, bohrst durch acht Datenquellen und verbindest zwei davon, bis eine Ursache übrig bleibt.",
-      "Dann sagst du voraus, wann Österreich fällt, und nimmst Kit, Skill und einen Digest für jeden Morgen mit.",
+      "Dann sagst du voraus, wann Österreich fällt, lässt den Morgen-Check durch die Wochen laufen und nimmst Kit und Skill mit.",
       "Das dauert etwa {minutes} Minuten.",
     ],
     start: "Mit dem Verdacht starten",
@@ -37,7 +37,7 @@ export const INTRO: DemoIntroData = {
     sentences: [
       "The invented online shop Sivec Outdoor in Skopje has been losing orders from Germany since 2 November.",
       "You first set a suspect, drill through eight data sources and join two of them until one cause is left.",
-      "Then you call the day Austria must fall, and you take the kit, the skill and a digest for every morning home.",
+      "Then you call the day Austria must fall, run the morning check through the weeks, and take the kit and the skill home.",
       "This takes about {minutes} minutes.",
     ],
     start: "Start with your suspect",

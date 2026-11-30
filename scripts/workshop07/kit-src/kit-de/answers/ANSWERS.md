@@ -117,3 +117,38 @@ Die fünf Warum, je mit Tabelle und Spalte (der Wortlaut in `answers/expected.js
 | --- | --- | --- |
 | Zeilen, die der Connector holt | {{connector.rows}} | {{line:connector.rows}} |
 | Zeilen, die von der CSV abweichen | {{connector.rows_differ}} | {{line:connector.rows_differ}} |
+
+## Datenlage
+
+Die zwei Beispiele entstehen am Morgen des {{health.main.asof|date}} aus einer Datenbank, der Exporte fehlen (`--skip`) oder deren Export gestoppt ist (`--stop`). "Frisch, fehlend, spät" zeigt die Zahl der frischen Quellen; die Zeilen darunter in `answers/expected.json` halten die anderen beiden.
+
+| Was | Wert | Zeile |
+| --- | --- | --- |
+| Quellen, die der Digest prüft | {{health.sources}} | {{line:health.sources}} |
+| Frisch im Hauptbeispiel | {{health.main.fresh}} | {{line:health.main.fresh}} |
+| Exit-Code im Hauptbeispiel | {{health.main.exit}} | {{line:health.main.exit}} |
+| Beispiel mit zwei fehlenden Quellen | {{health.missing.sample}} | {{line:health.missing.sample}} |
+| Die fehlenden Tabellen | {{health.missing.tables}} | {{line:health.missing.tables}} |
+| Frische Quellen dort | {{health.missing.fresh}} | {{line:health.missing.fresh}} |
+| Die unsichere Markierung | {{health.missing.uncertain}} | {{line:health.missing.uncertain}} |
+| Exit-Code dort | {{health.missing.exit}} | {{line:health.missing.exit}} |
+| Beispiel mit gestopptem Export | {{health.stale.sample}} | {{line:health.stale.sample}} |
+| Die späte Tabelle | {{health.stale.late_table}} | {{line:health.stale.late_table}} |
+| Ihr letzter Tag mit Zeilen | {{health.stale.last_day}} | {{line:health.stale.last_day}} |
+| Frisch, fehlend, spät | {{health.stale.fresh}} | {{line:health.stale.fresh}} |
+| Exit-Code dort | {{health.stale.exit}} | {{line:health.stale.exit}} |
+
+## Die Besprechungsnotizen
+
+Die Transkripte erklären das menschliche Warum: Die Logistik-Runde übernahm die Laufzeit aus der Bezeichnung des Anbieters, ohne sie zu prüfen. Allein beweisen sie nichts; das beweist der Join von Bestellungen und Kurierdiensten.
+
+| Was | Wert | Zeile |
+| --- | --- | --- |
+| Besprechungstranskripte | {{notes.meetings}} | {{line:notes.meetings}} |
+| Die Entscheidung, Datum | {{notes.decision_date}} | {{line:notes.decision_date}} |
+| Die Entscheidung, Datei | {{notes.decision_file}} | {{line:notes.decision_file}} |
+| Die Entscheidung, Zeile | {{notes.decision_line_id}} | {{line:notes.decision_line_id}} |
+| Tage von der Entscheidung bis zum Wechsel | {{notes.decision_lead_days}} | {{line:notes.decision_lead_days}} |
+| Geplante Ersparnis am Tag, EUR | {{notes.planned_saving_eur_per_day}} | {{line:notes.planned_saving_eur_per_day}} |
+| Der falsche Konsens, Datum | {{notes.wrong_consensus_date}} | {{line:notes.wrong_consensus_date}} |
+| Der falsche Konsens, Zeile | {{notes.wrong_consensus_line_id}} | {{line:notes.wrong_consensus_line_id}} |

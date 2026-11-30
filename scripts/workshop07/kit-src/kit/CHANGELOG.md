@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-30, data health and meeting notes
+
+- The data and every earlier number are unchanged; everything below is added.
+- `tools/daily_digest.py` opens with data health: each of the {{health.sources}} tables there or missing, its last day, yesterday against the usual. A flag whose segment needs a missing or late table is marked uncertain, and the subject line carries the worst state. `--alert-exit` turns the result into an exit code for a scheduler.
+- `tools/build_db.py` takes `--skip` and `--stop`, so the kit can show a missing or a stopped export without other data. Two new samples come from them.
+- `notes/` holds {{notes.meetings}} invented meeting transcripts, with roles instead of names; `prompts/meetings.md` reads them after step 5, `prompts/on-alert.md` hands an alarm to Claude.
+- New: `CONNECT.md` and `paper/strata-plan.md`. `SCHEDULING.md` has the alarm path; its command for Claude Code is composed from the vendors' documentation and was not run.
+- `tools/check_kit.py` also checks the two new samples, every exit code and the dates of the meeting notes against `courier_services` and `change_log`; the second count checks the new numbers in `answers/expected.json`.
+
 ## 2026-11-29, first edition
 
 - Kit of Workshop 07 (Root Cause Analysis with AI) for the session on 2026-12-10. All data is invented; all code and text were written for this course.

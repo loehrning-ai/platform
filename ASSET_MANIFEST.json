@@ -2303,8 +2303,8 @@
     },
     {
       "path": "packages/website/public/workshops/ursachen-mit-ki-finden/sivec-rca-kit.zip",
-      "sizeBytes": 2000442,
-      "sha256": "ac44de71f4def8661c3eef071ee39155363a4349cc0ee0b294165a213526cfb9",
+      "sizeBytes": 2158052,
+      "sha256": "5c294d010d7f47f3875a5061835bb6111a6feb4cd1938728279669b33e84e271",
       "owner": "Tim L\u00f6hr",
       "source": "Original Root Cause Analysis with AI workshop material (English edition of the Workshop 07 participant kit, invented company data), built by scripts/workshop07/build-kit.mjs, owner-authorized loehrning.ai publication",
       "license": "LicenseRef-Loehrning-Brand",
@@ -2312,8 +2312,8 @@
     },
     {
       "path": "packages/website/public/workshops/ursachen-mit-ki-finden/sivec-rca-kit-de.zip",
-      "sizeBytes": 2005716,
-      "sha256": "9747ee292851ef458aca6559df648f4e4a2b411be7459744941b25816c4f164a",
+      "sizeBytes": 2165778,
+      "sha256": "ded3ba2682091d043397b779b48fb18e85a01ed18f3b6cbfd3b9da36e7e9472b",
       "owner": "Tim L\u00f6hr",
       "source": "Original Root Cause Analysis with AI workshop material (German edition of the Workshop 07 participant kit, invented company data), built by scripts/workshop07/build-kit.mjs, owner-authorized loehrning.ai publication",
       "license": "LicenseRef-Loehrning-Brand",

@@ -16,23 +16,25 @@ const KIT_FILE: Readonly<Record<Locale, string>> = { de: "sivec-rca-kit-de.zip",
  * the checks that tie every figure to them are in scripts/workshop07 (build-kit.mjs, verify-kit.mjs,
  * oracle/); the demo at /demos/ursachen-mit-ki-finden runs the same tables. Sivec Outdoor and every
  * row are invented; the one real case (slide 2) is a dated public report with its source. The agenda
- * follows the deck's 18 main slides in 15 blocks (the detail page does not show it; tests and machine
- * surfaces read it): 60 minutes on the main path plus the two live blocks (the digest at the laptop
- * and the questions) make the 90 minute slot. workshops-root-cause.test.ts holds the registry equal to
- * the built kits; workshops-root-cause-deck.test.ts holds the agenda equal to the deck's labels and
+ * follows the deck's 24 main slides in four acts and 22 blocks (the detail page does not show it; tests and machine
+ * surfaces read it): 75 minutes of content on the main path plus the live block of questions (15) make the 90 minute
+ * slot. The old live-only row for scheduling the digest is act 4 on the main path now. Self-study stays at "about 90"
+ * minutes: the same 75 minutes of content at one's own pace, with the notes below each scene and the five steps typed by
+ * hand (a deck workshop's self-study time is not summed from the agenda). workshops-root-cause.test.ts holds the
+ * registry equal to the built kits; workshops-root-cause-deck.test.ts holds the agenda equal to the deck's labels and
  * minutes, so a slide edit fails there until this array is edited too. Registered in
  * WORKSHOPS_BY_LOCALE with the Gezeit (tide) poster palette.
  */
 
 /** Sizes of the two kit zips, rounded to 0.1 MB (1024 x 1024 bytes): measured by the test against the built zips. */
-const KIT_SIZE_LABEL: Readonly<Record<Locale, string>> = { de: "1,9 MB", en: "1.9 MB" };
+const KIT_SIZE_LABEL: Readonly<Record<Locale, string>> = { de: "2,1 MB", en: "2.1 MB" };
 
 type MaterialFrame = Omit<WorkshopMaterial, "label" | "description" | "sizeLabel">;
 
 /** Both locales list the same materials in the same order; deck and kit are the editions in the page's language. */
 function materialFrames(locale: Locale): readonly MaterialFrame[] {
   return [
-    { href: `${base}/${DECK_FILE[locale]}`, kind: "html", language: locale, role: "deck", phase: "during", minutes: 60, primary: true },
+    { href: `${base}/${DECK_FILE[locale]}`, kind: "html", language: locale, role: "deck", phase: "during", minutes: 75, primary: true },
     { href: `${base}/${KIT_FILE[locale]}`, kind: "zip", language: locale, role: "kit", phase: "after" },
   ];
 }
@@ -58,51 +60,57 @@ export const ROOT_CAUSE_WORKSHOP: Readonly<Record<Locale, Workshop>> = {
     title: "Ursachen mit KI finden",
     eyebrow: "Workshop 07 · Ursachenanalyse",
     summary:
-      "Du findest mit Claude heraus, warum ein erfundener Shop Bestellungen verlor. Acht Quellen in einer Datenbank, jeder Verdacht mit Vorhersage.",
+      "Du findest mit Claude, warum ein erfundener Shop Bestellungen verlor: eine Datenbank, Besprechungstranskripte, ein Morgen-Check mit Alarm.",
     lede:
-      "Drei Wochen lang fehlen Bestellungen aus Deutschland, und jeder hat einen anderen Verdacht. Claude liest zwölf Tabellen auf einmal; du schreibst vorher auf, was die Daten zeigen müssen.",
+      "Drei Wochen lang fehlen Bestellungen aus Deutschland, und jeder hat einen anderen Verdacht. Claude liest Tabellen und Besprechungstranskripte zusammen; du schreibst vorher auf, was die Daten zeigen müssen.",
     description:
-      "Ursachenanalyse an einem erfundenen Onlineshop: Daten aus acht Quellen in einer Datenbank, klassische Methoden, ein Beweis durch Vorhersage und ein täglicher Digest. Kostenlos, mit Kit.",
+      "Ursachenanalyse an einem erfundenen Onlineshop: das Prinzip, früher und heute, acht Quellen in einer Datenbank, Besprechungstranskripte, ein Morgen-Check mit Alarm. Kostenlos, mit Kit.",
     format: "Live-Workshop mit Deck",
     duration: "~90 Minuten",
     accessNote:
       "Alles läuft mit erfundenen Daten, echte Kundendaten sind nicht nötig. Du brauchst Claude in jedem Tarif mit eingeschalteter Codeausführung und Python 3.9 oder neuer; die Kit-Seite zeigt jeden Klick.",
-    outcome: "Eine bewiesene Ursache und ein täglicher Digest",
+    outcome: "Eine bewiesene Ursache und ein Morgen-Check mit Alarm",
     stageExplainer: {
       heading: "Was ist das Kit?",
       body:
-        "Zwölf erfundene Exporte eines Onlineshops: Werbung, Webanalyse, Bestellungen, Lager, Zahlung, Kurier, Support, Änderungen. Du lädst sie in Claude, prüfst fünf Verdächtige in fünf Schritten und startest einen täglichen Digest.",
-      facts: ["12 Tabellen", "5 Schritte", "ca. 90 Min. allein"],
+        "Zwölf erfundene Exporte eines Onlineshops und vier Besprechungstranskripte. Du prüfst mit Claude fünf Verdächtige, liest die Transkripte und baust eine Datenbank. Du gehst mit einer bewiesenen Ursache und einem Morgen-Check, der zuerst die Datenlage meldet.",
+      facts: ["12 Tabellen", "4 Transkripte", "ca. 90 Min. allein"],
     },
     audience: [
-      "Studierende und Berufstätige, vor allem in Nordmazedonien, die in oder für Firmen mit Kundschaft in Deutschland und der EU arbeiten und wissen wollen, warum eine Zahl gefallen ist.",
+      "Studierende und Berufstätige, vor allem in Nordmazedonien, die in oder für Firmen mit Kundschaft in Deutschland und der EU arbeiten und wissen wollen, warum eine Zahl gefallen ist und wie sie das jeden Morgen prüfen.",
     ],
     notForYou: "Du willst echte Kundendaten in Claude laden, oder ein Werkzeug, das Ursachen ohne Prüfung meldet.",
     question: "Was hat die deutschen Bestellungen sinken lassen, und woran hättest du es nach zwei Tagen gemerkt?",
     outcomes: [
-      "Schreib ein Problem in vier Angaben auf (was, wo, seit wann, wie viel) und grenze es mit einer Ist-/Ist-nicht-Tabelle ab.",
-      "Prüfe jeden Verdacht mit einer Vorhersage, die du vor der Abfrage aufschreibst, und erkenne, welche Änderung zu spät kam.",
-      "Vergleiche zwei Quellen über Datum und Segment, bis eine Ursache übrig bleibt, und prüfe sie an zurückgehaltenen Daten.",
-      "Leg fest, was dein täglicher Digest meldet: welches Segment, ab wann, welche Änderung kurz davor.",
+      "Schreib das Symptom in vier Angaben auf (was, wo, seit wann, wie viel) und grenze es mit einer Ist-/Ist-nicht-Tabelle von der Ursache ab.",
+      "Prüfe jeden Verdacht mit einer vorher aufgeschriebenen Vorhersage, vergleiche zwei Quellen, bis eine Ursache bleibt, und bestätige sie an zurückgehaltenen Daten.",
+      "Finde in Besprechungstranskripten die Entscheidung hinter der Ursache und nenne, was ein Modell je Kennzahl früher nicht zeigen konnte: das Warum.",
+      "Setz einen Morgen-Check mit Datenlage auf, lege fest, welcher Alarm die Suche startet, und trag deine Quellen in den Schichtenplan ein.",
     ],
     agenda: [
-      { label: "Titel und ein echter Fall", minutes: 5, activity: "listen" },
+      { label: "Titel und ein echter Fall", minutes: 4, activity: "listen" },
       { label: "Sivec und die Frage", minutes: 5, activity: "write" },
-      { label: "Live mit Claude, der Plan", minutes: 3, activity: "listen" },
-      { label: "Jede Quelle in eine Datenbank", minutes: 4, activity: "listen" },
-      { label: "Acht Werkzeuge", minutes: 5, activity: "listen" },
+      { label: "Live mit Claude", minutes: 2, activity: "listen" },
+      { label: "Acht Systeme, acht Dashboards", minutes: 3, activity: "listen" },
+      { label: "Früher und heute", minutes: 4, activity: "write" },
+      { label: "Jede Quelle in eine Datenbank", minutes: 3, activity: "listen" },
+      { label: "Der tägliche Kreislauf", minutes: 2, activity: "listen" },
+      { label: "Acht Werkzeuge", minutes: 3, activity: "listen" },
       { label: "Auf Papier", minutes: 2, activity: "write" },
       { label: "Die Datenbank laden", minutes: 3, activity: "do" },
       { label: "Schritt 1: Rahmen", minutes: 4, activity: "do" },
-      { label: "Schritt 2: Zeitachse", minutes: 4, activity: "do" },
+      { label: "Schritt 2: Zeitachse", minutes: 3, activity: "do" },
       { label: "Schritt 3: Verdächtige", minutes: 4, activity: "write" },
       { label: "Schritt 4: Test", minutes: 5, activity: "do" },
-      { label: "Schritt 5: Vorhersage", minutes: 6, activity: "write" },
-      { label: "Grenzen", minutes: 4, activity: "listen" },
-      { label: "Gemessen", minutes: 2, activity: "listen" },
-      { label: "Dein Fall, dein Digest", minutes: 4, activity: "write" },
-      { label: "Digest einplanen (Anhang)", minutes: 10, mode: "live", activity: "do" },
-      { label: "Fragen", minutes: 20, mode: "live", activity: "listen" },
+      { label: "Schritt 5: Vorhersage", minutes: 4, activity: "write" },
+      { label: "Die Notizen lesen", minutes: 3, activity: "do" },
+      { label: "Grenzen", minutes: 2, activity: "listen" },
+      { label: "Der Digest", minutes: 4, activity: "write" },
+      { label: "Datenlage zuerst", minutes: 3, activity: "listen" },
+      { label: "Drei Wege zu Claude", minutes: 3, activity: "listen" },
+      { label: "Ein Morgen, Ende zu Ende", minutes: 3, activity: "listen" },
+      { label: "Dein Schichtenplan", minutes: 6, activity: "write" },
+      { label: "Fragen", minutes: 15, mode: "live", activity: "listen" },
     ],
     agendaSource: "deck",
     minutesLive: 90,
@@ -158,7 +166,7 @@ export const ROOT_CAUSE_WORKSHOP: Readonly<Record<Locale, Workshop>> = {
         n: "05",
         title: "Vorhersage prüfen",
         description:
-          "Erst die Vorhersage für Österreich aufschreiben, dann die versiegelten Daten öffnen. Dazu fünf Warum und ein Digest, der jeden Morgen meldet, was sich bewegt hat.",
+          "Erst die Vorhersage für Österreich aufschreiben, dann die versiegelten Daten öffnen. Dazu fünf Warum, die Besprechungstranskripte und ein Digest, der jeden Morgen zuerst die Datenlage meldet.",
         tool: "Claude Desktop",
       },
     ],
@@ -169,7 +177,7 @@ export const ROOT_CAUSE_WORKSHOP: Readonly<Record<Locale, Workshop>> = {
       sector: "Onlineshop für Wander- und Trailausrüstung mit 41 Beschäftigten",
       period: "November 2026",
       narrative:
-        "Sivec Outdoor verkauft Wander- und Trailausrüstung aus Skopje, vor allem nach Deutschland, Österreich und in die Niederlande. Seit dem 2. November sinken die Bestellungen aus Deutschland, und jeder im Büro hat einen anderen Verdacht. Die Inhaberin hat zwölf Tabellen aus acht Quellen und eine Frage.",
+        "Sivec Outdoor verkauft Wander- und Trailausrüstung aus Skopje, vor allem nach Deutschland, Österreich und in die Niederlande. Seit dem 2. November sinken die Bestellungen aus Deutschland, und jeder im Büro hat einen anderen Verdacht. Die Inhaberin hat zwölf Tabellen aus acht Quellen, vier Besprechungstranskripte und eine Frage.",
       metrics: [
         { label: "Quellen", value: "8" },
         { label: "Tabellen", value: "12" },
@@ -181,11 +189,12 @@ export const ROOT_CAUSE_WORKSHOP: Readonly<Record<Locale, Workshop>> = {
       dataLimitations: [
         "Die Firma und jede Zeile sind erfunden.",
         "Im Kit steht die Ursache in den Daten. Echte Fälle brauchen oft Daten, die niemand erfasst hat.",
+        "Ein Transkript zeigt, was jemand entschied, nicht, ob es stimmte. Das zeigen erst die Tabellen.",
       ],
     },
     materials: materials("de", [
-      ["Deck · 18 Folien", `Für den Beamer. ${DECK_KEYS.de}`],
-      ["Sivec-RCA-Kit · .zip", "Zwölf erfundene Tabellen, die Prompts, drei Bögen für Papier, das Digest-Skript und der Lösungsschlüssel. Nur Text, Material teils auf Englisch."],
+      ["Deck · 24 Folien", `Für den Beamer. ${DECK_KEYS.de}`],
+      ["Sivec-RCA-Kit · .zip", "Zwölf erfundene Tabellen, vier Transkripte, die Prompts, vier Bögen für Papier, Digest-Skript, Anschluss-Anleitung und Lösungsschlüssel. Nur Text, Material teils auf Englisch."],
     ]),
     kit: ROOT_CAUSE_KIT.de,
   },
@@ -196,51 +205,57 @@ export const ROOT_CAUSE_WORKSHOP: Readonly<Record<Locale, Workshop>> = {
     title: "Root cause analysis with AI",
     eyebrow: "Workshop 07 · Root cause analysis",
     summary:
-      "You find out with Claude why an invented shop lost orders. Eight sources in one database, every suspect tested by a prediction.",
+      "You find out with Claude why an invented shop lost orders: one database, meeting transcripts, a morning check with an alarm.",
     lede:
-      "For three weeks orders from Germany have been missing, and everyone suspects something else. Claude reads twelve tables at once; you write down first what the data must show.",
+      "For three weeks orders from Germany have been missing, and everyone suspects something else. Claude reads tables and meeting transcripts together; you write down first what the data must show.",
     description:
-      "Root cause analysis on an invented online shop: data from eight sources in one database, classic methods, proof by prediction and a daily digest. Free, with kit.",
+      "Root cause analysis on an invented online shop: the principle, then and now, eight sources in one database, meeting transcripts, a morning check with an alarm. Free, with kit.",
     format: "Live workshop with deck",
     duration: "~90 minutes",
     accessNote:
       "Everything runs on invented data, no real customer data needed. You need Claude on any plan with code execution switched on and Python 3.9 or newer; the kit page shows every click.",
-    outcome: "A proven cause and a daily digest",
+    outcome: "A proven cause and a morning check with an alarm",
     stageExplainer: {
       heading: "What is the kit?",
       body:
-        "Twelve invented exports of an online shop: ads, web analytics, orders, stock, payments, courier, support, changes. You load them into Claude, test five suspects in five steps and start a daily digest.",
-      facts: ["12 tables", "5 steps", "about 90 min alone"],
+        "Twelve invented exports of an online shop and four meeting transcripts. You test five suspects with Claude, read the transcripts and build a database. You leave with a proven cause and a morning check that reports data health first.",
+      facts: ["12 tables", "4 transcripts", "about 90 min alone"],
     },
     audience: [
-      "Students and professionals, mostly in North Macedonia, who work in or for firms with customers in Germany and the EU and want to know why a number fell.",
+      "Students and professionals, mostly in North Macedonia, who work in or for firms with customers in Germany and the EU and want to know why a number fell and how to check it every morning.",
     ],
     notForYou: "You want to load real customer data into Claude, or a tool that reports causes without a check.",
     question: "What made German orders fall, and how would you have seen it after two days?",
     outcomes: [
-      "Write down a problem in four facts (what, where, since when, how much) and narrow it with an is/is-not table.",
-      "Check every suspect with a prediction written before the query, and spot which change came too late.",
-      "Compare two sources by date and segment until one cause is left, and check it on held-back data.",
-      "Set what your daily digest reports: which segment, since when, which change just before.",
+      "Write the symptom in four facts (what, where, since when, how much) and separate it from the cause with an is/is-not table.",
+      "Check every suspect with a prediction written beforehand, compare two sources until one cause is left, and confirm it on held-back data.",
+      "Find the decision behind the cause in meeting transcripts and name what a model per metric could not show before: the why.",
+      "Set up a morning check with a data-health section, set which alarm starts the search, and enter your own sources in the strata plan.",
     ],
     agenda: [
-      { label: "Title and a real case", minutes: 5, activity: "listen" },
+      { label: "Title and a real case", minutes: 4, activity: "listen" },
       { label: "Sivec and the question", minutes: 5, activity: "write" },
-      { label: "Live with Claude, the plan", minutes: 3, activity: "listen" },
-      { label: "Every source into one database", minutes: 4, activity: "listen" },
-      { label: "Eight tools", minutes: 5, activity: "listen" },
+      { label: "Live with Claude", minutes: 2, activity: "listen" },
+      { label: "Eight systems, eight dashboards", minutes: 3, activity: "listen" },
+      { label: "Then and now", minutes: 4, activity: "write" },
+      { label: "Every source into one database", minutes: 3, activity: "listen" },
+      { label: "The daily loop", minutes: 2, activity: "listen" },
+      { label: "Eight tools", minutes: 3, activity: "listen" },
       { label: "On paper", minutes: 2, activity: "write" },
       { label: "Load the database", minutes: 3, activity: "do" },
       { label: "Step 1: Frame", minutes: 4, activity: "do" },
-      { label: "Step 2: Timeline", minutes: 4, activity: "do" },
+      { label: "Step 2: Timeline", minutes: 3, activity: "do" },
       { label: "Step 3: Suspects", minutes: 4, activity: "write" },
       { label: "Step 4: Test", minutes: 5, activity: "do" },
-      { label: "Step 5: Prediction", minutes: 6, activity: "write" },
-      { label: "Limits", minutes: 4, activity: "listen" },
-      { label: "Measured", minutes: 2, activity: "listen" },
-      { label: "Your case, your digest", minutes: 4, activity: "write" },
-      { label: "Schedule the digest (appendix)", minutes: 10, mode: "live", activity: "do" },
-      { label: "Questions", minutes: 20, mode: "live", activity: "listen" },
+      { label: "Step 5: Prediction", minutes: 4, activity: "write" },
+      { label: "Read the meeting notes", minutes: 3, activity: "do" },
+      { label: "Limits", minutes: 2, activity: "listen" },
+      { label: "The digest", minutes: 4, activity: "write" },
+      { label: "Data health first", minutes: 3, activity: "listen" },
+      { label: "Three ways to Claude", minutes: 3, activity: "listen" },
+      { label: "One morning, end to end", minutes: 3, activity: "listen" },
+      { label: "Your strata plan", minutes: 6, activity: "write" },
+      { label: "Questions", minutes: 15, mode: "live", activity: "listen" },
     ],
     agendaSource: "deck",
     minutesLive: 90,
@@ -296,7 +311,7 @@ export const ROOT_CAUSE_WORKSHOP: Readonly<Record<Locale, Workshop>> = {
         n: "05",
         title: "Check the prediction",
         description:
-          "Write the prediction for Austria first, then open the sealed data. Plus five whys and a digest that reports every morning what moved.",
+          "Write the prediction for Austria first, then open the sealed data. Plus five whys, the meeting transcripts and a digest that reports data health first every morning.",
         tool: "Claude Desktop",
       },
     ],
@@ -307,7 +322,7 @@ export const ROOT_CAUSE_WORKSHOP: Readonly<Record<Locale, Workshop>> = {
       sector: "online shop for hiking and trail gear with 41 staff",
       period: "November 2026",
       narrative:
-        "Sivec Outdoor sells hiking and trail gear from Skopje, mostly to Germany, Austria and the Netherlands. Since 2 November orders from Germany have been falling, and everyone in the office suspects something else. The owner has twelve tables from eight sources and one question.",
+        "Sivec Outdoor sells hiking and trail gear from Skopje, mostly to Germany, Austria and the Netherlands. Since 2 November orders from Germany have been falling, and everyone in the office suspects something else. The owner has twelve tables from eight sources, four meeting transcripts and one question.",
       metrics: [
         { label: "Sources", value: "8" },
         { label: "Tables", value: "12" },
@@ -319,11 +334,12 @@ export const ROOT_CAUSE_WORKSHOP: Readonly<Record<Locale, Workshop>> = {
       dataLimitations: [
         "The firm and every row are invented.",
         "In the kit the cause sits in the data. Real cases often need data that nobody recorded.",
+        "A transcript shows what someone decided, not whether it was right. Only the tables show that.",
       ],
     },
     materials: materials("en", [
-      ["Deck · 18 slides", `For the projector. ${DECK_KEYS.en}`],
-      ["Sivec RCA kit · .zip", "Twelve invented tables, the prompts, three sheets for paper, the digest script and the answer key. Text only."],
+      ["Deck · 24 slides", `For the projector. ${DECK_KEYS.en}`],
+      ["Sivec RCA kit · .zip", "Twelve invented tables, four transcripts, the prompts, four sheets for paper, the digest script, the connection guide and the answer key. Text only."],
     ]),
     kit: ROOT_CAUSE_KIT.en,
   },

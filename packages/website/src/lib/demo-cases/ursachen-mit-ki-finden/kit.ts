@@ -46,6 +46,8 @@ export function rawKit(locale: Locale, zip: Uint8Array = readKitZip(locale)): Ra
     scheduling: text("SCHEDULING.md"),
     prompts: { setup: text("prompts/setup.md").trim(), step4: text("prompts/step4.md").trim() },
     instructions: text("project-instructions.md"),
+    digestConfig: text("tools/digest.json"),
+    onAlert: text("prompts/on-alert.md").trim(),
   };
 }
 

@@ -36,6 +36,8 @@ Write what the data must show if the suspect is right and one number that would 
 
 ## The digest rules
 
+- Data health first: before any movement the digest checks each of the {{health.sources}} tables: is it there, is its last day with rows recent enough (yesterday; for shipments, which leave on weekdays only, {{health.max_age_shipments_days}} days), and for the daily tables are yesterday's rows near the usual. Status: in order, late, thin or missing. "Fresh" counts the tables that are there and not late.
+- Uncertain: a flag is marked uncertain when its segment needs a table that is missing or late ({{health.flag_needs}}). The subject line carries the worst state; with `--alert-exit` the exit code is {{health.exit.calm}} all quiet, {{health.exit.flagged}} flagged, {{health.exit.data}} data missing or late, {{health.exit.failed}} failed.
 - Flag: a country and weight band is flagged when each of its last {{rules.flag_days}} full days is at most {{rules.flag_day_pct}} % of its same-weekday mean and together they are at least {{rules.flag_orders_short}} orders short.
 - Volume: yesterday's rows against the same-weekday mean, flagged beyond {{rules.volume_pct}} %; only tables with at least {{rules.volume_min_rows}} rows a day.
 - Nearby changes: for each flagged segment, from {{rules.change_window_days}} days before its first low day to yesterday, from `change_log` and `courier_services`.

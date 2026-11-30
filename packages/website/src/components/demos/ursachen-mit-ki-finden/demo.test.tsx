@@ -169,4 +169,31 @@ describe("W07 demo scenes", () => {
     go("digest");
     expect(recorded.container.querySelector("[data-w07-norecorded]")).toBeNull();
   });
+
+  it("de: the morning check scrubs to the first alarm, names the missing courier export first and hands the kit's prompt to Claude", () => {
+    const model = modelFor("de");
+    const { container } = mount("de");
+    act(() => clock.start());
+    go("morgen-check");
+    const slider = container.querySelector(".w07-am-slider [role='slider']") as HTMLElement;
+    expect(slider.getAttribute("aria-valuetext")).toBe(`Morgen des 20.10.2026: Sivec Digest ${model.morning.calmDay}: alles ruhig`);
+    const card = () => container.querySelector("[data-w07-morning-card]") as HTMLElement;
+    expect(card().getAttribute("data-exit")).toBe("calm");
+    expect(container.querySelector("[data-w07-handoff-open]")?.hasAttribute("disabled")).toBe(true);
+    const target = model.series.days.indexOf(model.facts.flagDe);
+    while (Number(slider.getAttribute("aria-valuenow")) < target) fireEvent.keyDown(slider, { key: "ArrowRight" });
+    expect(card().querySelector("[data-w07-subject]")?.textContent).toBe(`Sivec Digest ${model.facts.flagDe}: 1 Segment(e) auffällig`);
+    expect(card().querySelectorAll("tr[data-flagged]")).toHaveLength(1);
+    expect(container.querySelector("[data-w07-stake]")).not.toBeNull();
+    expect(clock.beatDone).toBe(true);
+    fireEvent.click(container.querySelector(".w07-am-toggle [role='switch']") as HTMLElement);
+    expect(card().getAttribute("data-exit")).toBe("data");
+    expect(card().querySelector("[data-w07-health]")?.textContent).toBe("Datenlage: 10 von 12 Quellen frisch; 2 fehlen.");
+    expect(card().querySelector("[data-w07-bad]")?.textContent).toContain("Kurier: Dienste");
+    expect(card().querySelectorAll("tr[data-unsure]")).toHaveLength(1);
+    expect(container.querySelector('[data-stratum="courier"][data-missing]')).not.toBeNull();
+    fireEvent.click(container.querySelector("[data-w07-handoff-open]") as HTMLElement);
+    expect(container.querySelector("[data-w07-prompt]")?.textContent).toBe(model.morning.onAlert);
+    expect(container.querySelector("[data-w07-handoff]")?.textContent).toContain(`outbox/digest-${model.facts.flagDe}.eml`);
+  });
 });

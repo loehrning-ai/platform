@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Writes the answer key of Workshop 07 and the three sample digests.
+ * Writes the answer key of Workshop 07, the three sample digests and the two data health samples.
  *
  *   node scripts/workshop07/kit-gen/write-expected.mjs            writes kit-gen/expected.json, both kits' answers/expected.json
  *                                                                  and samples/digest-<date>.eml.txt and .html in both kits
@@ -19,6 +19,8 @@ import { assemble, EDITIONS, SRC } from "./assemble.mjs";
 import { formatExpected } from "./expected-io.mjs";
 import { renderAll } from "./generate.mjs";
 import { analyse, SAMPLE_DATES } from "./oracle.mjs";
+import { analyseSystem } from "./oracle-system.mjs";
+import { HEALTH_SAMPLES } from "./plan.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const EXPECTED_PATH = path.join(HERE, "expected.json");
@@ -40,6 +42,18 @@ export function renderSamples() {
         out[edition][`samples/digest-${date}.eml.txt`] = readFileSync(path.join(work, `outbox/digest-${date}.eml`), "utf8");
         out[edition][`samples/digest-${date}.html`] = readFileSync(path.join(work, `outbox/digest-${date}.html`), "utf8");
       }
+      // The data health samples: the same morning, with an export left out (--skip) or stopped (--stop).
+      for (const sample of Object.values(HEALTH_SAMPLES)) {
+        const db = `${sample.id}.db`;
+        const build = ["tools/build_db.py", "--db", db, "--skip", sample.skip.join(",")];
+        if (sample.stop) build.push("--stop", `${sample.stop.table}:${sample.stop.from}`);
+        python(...build);
+        const asof = sample.id.slice(0, 10);
+        const outbox = `outbox-${sample.id}`;
+        python("tools/daily_digest.py", "--db", db, "--as-of", asof, "--outbox", outbox);
+        out[edition][`samples/digest-${sample.id}.eml.txt`] = readFileSync(path.join(work, outbox, `digest-${asof}.eml`), "utf8");
+        out[edition][`samples/digest-${sample.id}.html`] = readFileSync(path.join(work, outbox, `digest-${asof}.html`), "utf8");
+      }
     } finally {
       rmSync(work, { recursive: true, force: true });
     }
@@ -47,12 +61,22 @@ export function renderSamples() {
   return out;
 }
 
-/** The whole answer key: oracle values, then the sample hashes. */
+/**
+ * The whole answer key: oracle values, then the sample hashes, then (round 4, appended so no earlier key changes its
+ * line) the data health and notes keys and the hashes of the two data health samples.
+ */
 export function buildExpected(samples = renderSamples()) {
-  const values = analyse(renderAll());
+  const files = renderAll();
+  const values = analyse(files);
   for (const date of SAMPLE_DATES) {
     for (const edition of Object.keys(EDITIONS)) {
       values[`digest.sample.${date}.sha256_${edition}`] = sha(samples[edition][`samples/digest-${date}.eml.txt`]);
+    }
+  }
+  Object.assign(values, analyseSystem(files, values));
+  for (const sample of Object.values(HEALTH_SAMPLES)) {
+    for (const edition of Object.keys(EDITIONS)) {
+      values[`digest.sample.${sample.id}.sha256_${edition}`] = sha(samples[edition][`samples/digest-${sample.id}.eml.txt`]);
     }
   }
   return values;

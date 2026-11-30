@@ -1,7 +1,7 @@
 /**
  * The recorded takes the Workshop 07 deck replays, and the label every replay carries. One accepted take is one session
  * (claude-recording/v1, prompt_id "chain", file <locale>-chain-<take>.json): the setup prompt is its final_text, steps 1 to 5
- * are its follow_ups in order; the withheld run and the connector run are takes of their own (prompt_id "withheld",
+ * and the meeting notes are its follow_ups in order; the withheld run and the connector run are takes of their own (prompt_id "withheld",
  * "connector"). Takes live next to the demo (src/lib/demo-cases/<slug>/claude-runs/, rejected ones in claude-runs/rejected/,
  * written by scripts/workshop07/record-runs.mjs) and their counts in measured.ts (its generated TAKES and REJECTED block);
  * the deck reads both, never writes them.
@@ -18,8 +18,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const CASE_DIR = path.resolve(HERE, "../../../packages/website/src/lib/demo-cases", SLUG);
 export const RUNS_DIR = path.join(CASE_DIR, "claude-runs");
 export const MEASURED = path.join(CASE_DIR, "measured.ts");
-/** The live prompts in session order: setup is the take's first turn, steps 1 to 5 its follow-ups. */
-export const SESSION = ["setup", "step1", "step2", "step3", "step4", "step5"];
+/** The live prompts in session order: setup is the take's first turn, steps 1 to 5 and the meeting notes its follow-ups. */
+export const SESSION = ["setup", "step1", "step2", "step3", "step4", "step5", "meetings"];
 export const SINGLE = ["withheld", "connector"];
 export const TAKES_PER_STEP = 3;
 
@@ -54,7 +54,7 @@ function check(rec, file) {
   for (const key of ["id", "locale", "prompt_id", "take", "recorded_at", "model", "final_text"]) if (rec[key] === undefined || rec[key] === "") throw new Error(`recording ${file}: no ${key}`);
 }
 
-/** The accepted takes of one edition: { setup, step1..5, withheld, connector }, each { text, label, rec } or { text: null }. */
+/** The accepted takes of one edition: { setup, step1..5, meetings, withheld, connector }, each { text, label, rec } or { text: null }. */
 export function loadTakes(lang) {
   const files = jsonFiles(RUNS_DIR).map((f) => ({ f, rec: readJson(path.join(RUNS_DIR, f)) }));
   files.forEach(({ f, rec }) => check(rec, f));
@@ -79,7 +79,9 @@ export function loadTakes(lang) {
 
 /**
  * The counts of the recording run, read from measured.ts (the demo's file, bound by name): its generated TAKES and REJECTED
- * block. null while nothing is recorded (slide 17 then shows its pre-recording form).
+ * block (record-runs.mjs writes each take as one JSON object). null while nothing is recorded (slide 19 then shows its
+ * rings hollow). by["<locale>-<recording>"]: { accepted, rejected, causes: { <cause>: takes } } (the cause measured.ts's
+ * classifier read in each accepted take; slide 19's headline counts the withheld run's).
  */
 export function loadMeasured() {
   let text;
@@ -89,21 +91,43 @@ export function loadMeasured() {
     if (error.code === "ENOENT") return null;
     throw error;
   }
+  return parseMeasured(text);
+}
+/** loadMeasured on the text of a measured.ts. */
+export function parseMeasured(text) {
   const block = /\/\/ BEGIN GENERATED[^\n]*\n([\s\S]*?)\/\/ END GENERATED/.exec(text)?.[1];
   if (block === undefined) throw new Error("measured.ts: no generated block");
-  const takes = [...block.matchAll(/recording:\s*"(\w+)"/g)].length;
-  const rejectedBy = [...block.matchAll(/"([a-z]{2}-\w+)":\s*(\d+)/g)];
-  const rejected = rejectedBy.reduce((sum, m) => sum + Number(m[2]), 0);
-  if (!takes && !rejected) return null;
-  // per "<locale>-<recording>": the accepted takes (one object literal each) and the rejected count, for slide 17's rings
+  const takesPart = /TAKES[^=]*=\s*(\[[\s\S]*?\]);/.exec(block)?.[1];
+  const rejectedPart = /REJECTED[^=]*=\s*(\{[\s\S]*?\});/.exec(block)?.[1];
+  if (takesPart === undefined || rejectedPart === undefined) throw new Error("measured.ts: the generated block lost TAKES or REJECTED");
+  const takes = JSON.parse(takesPart.replace(/,\s*\]$/, "]"));
+  const rejectedBy = JSON.parse(rejectedPart);
+  const rejected = Object.values(rejectedBy).reduce((sum, n) => sum + Number(n), 0);
+  if (!takes.length && !rejected) return null;
   const by = {};
-  const slot = (key) => (by[key] ??= { accepted: 0, rejected: 0 });
-  for (const [obj] of block.matchAll(/\{[^{}]*\}/g)) {
-    const loc = /locale:\s*"(\w+)"/.exec(obj)?.[1], rec = /recording:\s*"(\w+)"/.exec(obj)?.[1];
-    if (loc && rec) slot(`${loc}-${rec}`).accepted += 1;
+  const slot = (key) => (by[key] ??= { accepted: 0, rejected: 0, causes: {} });
+  for (const take of takes) {
+    if (!take.locale || !take.recording || !take.cause) throw new Error(`measured.ts: take ${JSON.stringify(take)} lacks its locale, recording or cause`);
+    const s = slot(`${take.locale}-${take.recording}`);
+    s.accepted += 1;
+    s.causes[take.cause] = (s.causes[take.cause] ?? 0) + 1;
   }
-  for (const [, key, n] of rejectedBy) slot(key).rejected += Number(n);
-  return { accepted: takes, rejected, by };
+  for (const [key, n] of Object.entries(rejectedBy)) slot(key).rejected += Number(n);
+  return { accepted: takes.length, rejected, by };
+}
+
+/**
+ * Slide 19's headline from the withheld takes of one edition: V1 when a take named a wrong cause, else V2 when one guessed
+ * the delivery promise without its tables, else V3 when every take named none; null before a withheld take exists.
+ */
+export function withheldVerdict(m, lang) {
+  const got = m?.by?.[`${lang}-withheld`];
+  if (!got || !got.accepted) return null;
+  const n = (cause) => got.causes[cause] ?? 0;
+  const wrong = got.accepted - n("delivery") - n("none");
+  if (wrong > 0) return { key: "hWrong", vars: { w: wrong, t: got.accepted } };
+  if (n("delivery") > 0) return { key: "hGuess", vars: { g: n("delivery"), t: got.accepted } };
+  return { key: "hNone", vars: { t: got.accepted } };
 }
 
 /** The ids of every take the release needs and does not have. */

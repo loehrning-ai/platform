@@ -64,7 +64,7 @@ function barePart(text) {
     .replace(/\{\{[^{}]+\}\}/g, " ")
     .replace(/\d{4}-\d{2}-\d{2}/g, " ")
     .replace(/\b\d{1,2}\.\d{1,2}\.\d{4}\b/g, " ")
-    .replace(/\d{1,2}:\d{2}/g, " ")
+    .replace(/\d{1,2}:\d{2}(?::\d{2})?/g, " ")
     .replace(/\b\d+\/\d+\b/g, " ")
     .replace(/https?:\/\/\S+/g, " ")
     .replace(/`[^`]*`/g, " ")
@@ -96,7 +96,7 @@ function pythonScan(name, source) {
 
 function fileMentions(text) {
   const out = new Set();
-  for (const match of text.matchAll(/`((?:data|prompts|answers|tools|paper|samples|outbox|skill)\/[A-Za-z0-9_./<>-]+|START-HERE\.md|SCHEDULING\.md|METHODS\.md|CHANGELOG\.md|project-instructions\.md|sources-2026-11-29\.md)`/g)) out.add(match[1]);
+  for (const match of text.matchAll(/`((?:data|prompts|answers|tools|paper|samples|outbox|skill|notes)\/[A-Za-z0-9_./<>-]*|START-HERE\.md|SCHEDULING\.md|CONNECT\.md|METHODS\.md|CHANGELOG\.md|project-instructions\.md|sources-2026-11-29\.md)`/g)) out.add(match[1]);
   return [...out];
 }
 
@@ -105,6 +105,8 @@ export function verifyKit(builds = Object.keys(KITS).map((edition) => buildKit(e
   const fail = (message) => problems.push(message);
   const { values } = expected;
   const numbers = numbersWithKeys(values);
+  /** Names that must never reach a public file; the list lives only in the environment variable. */
+  const denied = (process.env.PUBLIC_NAME_DENYLIST ?? "").split(",").map((word) => word.trim().toLowerCase()).filter(Boolean);
 
   for (const { edition, entries } of builds) {
     const where = (file) => `${KITS[edition].name}/${file}`;
@@ -143,6 +145,22 @@ export function verifyKit(builds = Object.keys(KITS).map((edition) => buildKit(e
       const eml = entries.get(`samples/digest-${date}.eml.txt`);
       if (!eml || sha(eml) !== values[`digest.sample.${date}.sha256_${edition}`]) fail(`${where(`samples/digest-${date}.eml.txt`)}: sha256 differs from expected.json`);
     }
+    for (const id of values["health.samples"] ?? []) {
+      const eml = entries.get(`samples/digest-${id}.eml.txt`);
+      if (!eml || sha(eml) !== values[`digest.sample.${id}.sha256_${edition}`]) fail(`${where(`samples/digest-${id}.eml.txt`)}: sha256 differs from expected.json`);
+      if (!entries.has(`samples/digest-${id}.html`)) fail(`${where(`samples/digest-${id}.html`)}: missing`);
+    }
+
+    // 3b. the meeting notes: every file the key names, every speaker a role from the header, never a name
+    for (const file of values["notes.files"] ?? []) {
+      const lines = get(file).split("\n");
+      const roles = new Set([...(lines[2] ?? "").matchAll(/\b([A-Z]{2,3}) /g)].map((m) => m[1]));
+      for (const line of lines) {
+        const turn = /^\[(\d\d:\d\d:\d\d)\] ([^:]+):/.exec(line);
+        if (/^\[/.test(line) && !turn) fail(`${where(file)}: a turn without a time stamp and a role: ${line.slice(0, 40)}`);
+        if (turn && !roles.has(turn[2])) fail(`${where(file)}: speaker "${turn[2]}" is not a role of the header`);
+      }
+    }
 
     // 4. START-HERE, prompts, tree
     const startLines = get("START-HERE.md").split("\n").filter((line) => line.trim() !== "");
@@ -171,6 +189,7 @@ export function verifyKit(builds = Object.keys(KITS).map((edition) => buildKit(e
       if (/(?<![\w.:/-])\+\d[\d ()-]{6,}\d/.test(text) || /(?<![\w.-])\(\d{3}\)\s?\d{3}-\d{4}/.test(text) || /(?<![\w.:/-])0\d{2,4}[ /-]\d{5,}/.test(text)) fail(`${where(file)}: holds a phone-like number`);
       if (file !== "sources-2026-11-29.md") for (const name of REAL_NAMES) if (new RegExp(`(?<![\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}])`, "iu").test(text)) fail(`${where(file)}: real name "${name}"`);
       for (const pattern of FORBIDDEN_IN_PUBLIC) if (pattern.test(text)) fail(`${where(file)}: holds ${pattern} (must stay out of a public repository)`);
+      for (const word of denied) if (text.toLowerCase().includes(word)) fail(`${where(file)}: holds a word of PUBLIC_NAME_DENYLIST`);
       if (/[–—]/.test(text)) fail(`${where(file)}: holds an en or em dash`);
       if (file.endsWith(".py")) problems.push(...pythonScan(where(file), text));
       if (file.endsWith(".html") && /<\s*script\b|@font-face|<\s*link\b/i.test(text)) fail(`${where(file)}: the digest HTML must hold no script, web font or link`);
@@ -205,8 +224,9 @@ export function verifyKit(builds = Object.keys(KITS).map((edition) => buildKit(e
         if (!b.entries.get(file) || sha(b.entries.get(file)) !== sha(bytes)) fail(`${file}: differs between the editions (it must not)`);
       }
     }
-    for (const file of [...PROMPT_FILES, "START-HERE.md", "project-instructions.md"]) {
-      const keys = (edition) => placeholdersIn(readFileSync(kitSources(edition).get(file), "utf8")).map((p) => p.raw).sort().join(",");
+    for (const file of [...PROMPT_FILES, "START-HERE.md", "project-instructions.md", ...(values["notes.files"] ?? [])]) {
+      // The transcripts quote a line in the edition's language: notes.x_quote (DE) and notes.x_quote_en (EN) are one placeholder.
+      const keys = (edition) => placeholdersIn(readFileSync(kitSources(edition).get(file), "utf8")).map((p) => p.raw.replace(/_quote_en\b/, "_quote")).sort().join(",");
       if (keys("en") !== keys("de")) fail(`${file}: the editions use different placeholders`);
     }
     const ruleLines = (edition) => decoder.decode(builds.find((x) => x.edition === edition).entries.get("project-instructions.md")).trim().split("\n").length;
