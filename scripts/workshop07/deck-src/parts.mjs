@@ -104,7 +104,7 @@ export function slip(it, d, c, { id = "slip", k = 0, out, zone = "slip", cls = "
 
 /** The kit line: what a step found and its line in the answer key answers/expected.json ("Schritt 1 · Lösung: Zeile 36"). */
 export function kitLine(it, c, { id = "kit", k = 0, out, label, line, zone = "kit" }) {
-  return it({ id, tag: "p", cls: "w07-kit fig", zone, k, out, attrs: `data-kit-line="${line}"`, html: `${glyph("strip", "w07-kit__g")}<span>${esc(label).replace(/ (\d)\b/g, "\u00a0$1")}</span><b>${esc(c.ui.check)} ${esc(c.ui.line)}\u00a0${line}</b>` });
+  return it({ id, tag: "p", cls: "w07-kit fig", zone, k, out, attrs: `data-kit-line="${line}"`, html: `${glyph("strip", "w07-kit__g")}<span>${esc(label).replace(/ (\d)\b/g, "\u00a0$1")}</span><b>${esc(c.ui.check)} ${esc(line).replace(/ (\d)\b/g, "\u00a0$1")}</b>` });
 }
 
 /**
@@ -137,9 +137,21 @@ const ICON = {
 const line = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 const spark = '<svg class="cl-spark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5 13.9 10.1 21.5 12 13.9 13.9 12 21.5 10.1 13.9 2.5 12 10.1 10.1Z"/></svg>';
 
-/** The prompt in the thread, byte for byte as in the kit's prompts/<id>.md; collapsed to `lines` lines on the slide. */
-export function promptBubble(c, id, text) {
-  return `<figure class="cw-user prompt w07-prompt"><pre class="prompt__text prompt-body" id="prompt-${id}" data-prompt="${id}">${esc(text)}</pre></figure>`;
+/**
+ * A kit text in the thread, byte for byte as the zip holds it (build.mjs checks it against the zip), under the chip with its
+ * file name. part "full" is the whole file, "prefix" its first lines (at least 120 characters). chip: false when the window's
+ * own title is the file name already (it then carries data-prompt-file). cls: an extra class for the figure.
+ */
+/** A ticket id or an ISO date never breaks at its hyphen (the text stays the same, so the prompt check still binds it). */
+const noBreak = (html) => html.replace(/\b(T-\d{4}|\d{4}-\d{2}-\d{2})\b/g, '<span class="w07-nw">$1</span>');
+/** The key of the answer under the prompt while no take is recorded: what the answer must hold, from ANSWERS.md, labelled so. */
+export function expectBubble(it, c, text, { k, zone = "exp", id = "exp" }) {
+  return it({ id, tag: "div", cls: "w07-expect expect", zone, k, attrs: 'data-expect=""', html: `<p class="w07-expect__h fig">${esc(c.ui.expect)}</p><p class="w07-expect__t">${esc(text)}</p>` });
+}
+
+export function promptBubble(c, id, { file, text }, { part = "full", chip = true, cls = "" } = {}) {
+  const head = chip ? `<figcaption class="w07-prompt__file prompt-file fig" data-prompt-file>${glyph("file", "w07-prompt__g")}<span>${esc(file)}</span></figcaption>` : "";
+  return `<figure class="cw-user prompt w07-prompt${cls ? ` ${cls}` : ""}">${head}<pre class="prompt__text prompt-body" id="prompt-${id}" data-prompt="${esc(file)}" data-prompt-part="${part}">${noBreak(esc(text))}</pre></figure>`;
 }
 
 /** The answer of a recorded take as rows, or the labelled empty state (never a hand-written answer). */

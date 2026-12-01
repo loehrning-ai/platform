@@ -279,7 +279,7 @@ export const NOTES = {
   /** German days end with a dot ("9.11."), so the German quotes need no second one. */
   quotes: {
     decision: {
-      de: (de, at) => `Der läuft bei denen als Standard, dann passt das mit der Laufzeit. Wir stellen alles über zwei Kilo um: Deutschland ab ${de}, Österreich ab ${at}`,
+      de: (de, at) => `Der läuft bei denen als Standard, dann passt das mit der Lieferzeit. Wir stellen alles über zwei Kilo um: Deutschland ab ${de}, Österreich ab ${at}`,
       en: (de, at) => `It runs as their standard service, so the delivery time will be fine. We move everything over two kilos: Germany from ${de}, Austria from ${at}.`,
     },
     consensus: {

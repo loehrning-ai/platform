@@ -43,7 +43,7 @@ Automatisch erstellt, nicht korrigiert. Erfundene Übungsdaten von Sivec Outdoor
 [00:02:43] GF: Ja, mach.
 [00:03:40] GF: Gut. Dann machen wir das?
 [00:03:43] FIN: Von mir aus ja.
-[00:03:46] GF: Und die Laufzeit?
+[00:03:46] GF: Und die Lieferzeit?
 [{{notes.decision_line_id}}] LOG: {{notes.decision_quote}}
 [00:04:03] GF: Gut, so machen wir es.
 [00:04:05] CS: Sagen wir den Kunden was?

@@ -1,4 +1,4 @@
-I want a morning check for my own business, built like the one in this kit (`tools/daily_digest.py`, the rules in `METHODS.md`). I describe my sources in words only. Do not ask me for data. If I paste data anyway, do not use it and tell me to remove it.
+I want a morning check for my own business, built like the one in this kit (`tools/daily_digest.py`, the rules in the attached `METHODS.md`). I describe my sources in words only. Do not ask me for data. If I paste data anyway, do not use it and tell me to remove it.
 
 Ask me one question at a time and wait for each answer:
 1. Which sources do I have (for example shop, payments, courier, ads, support tickets), and how does each one reach me: as a CSV export, as a report by e-mail, or from a database?

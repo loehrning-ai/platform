@@ -32,9 +32,15 @@ test("every kit says it is invented: the dictionary, START-HERE and the digest h
   }
 });
 
-test("a ninth line in START-HERE fails", () => {
-  const problems = problemsWith("en", "START-HERE.md", (text) => `${text}8. one more line\n`);
-  assert.ok(problems.some((problem) => /START-HERE\.md: 9 lines, at most 8/.test(problem)), problems.join("\n"));
+test("START-HERE fails with a sixteenth line before More, an unnamed file, no More, or a YOUR-DATA.md without the take-home files", () => {
+  const filler = Array.from({ length: 9 }, (_, i) => `Line ${i}.`).join("\n\n");
+  const long = problemsWith("en", "START-HERE.md", (text) => text.replace("\n## More\n", `\n${filler}\n\n## More\n`));
+  assert.ok(long.some((problem) => /START-HERE\.md: 16 lines before More, at most 15/.test(problem)), long.join("\n"));
+  const unnamed = problemsWith("de", "START-HERE.md", (text) => text.replace(/^- `CHANGELOG\.md`.*\n/m, ""));
+  assert.ok(unnamed.some((problem) => /names neither CHANGELOG\.md nor its folder/.test(problem)), unnamed.join("\n"));
+  assert.ok(problemsWith("en", "START-HERE.md", (text) => text.replace("## More", "## Also")).some((problem) => /has no section "More"/.test(problem)));
+  assert.ok(problemsWith("de", "YOUR-DATA.md", (text) => text.replaceAll("`prompts/own-morning-check.md`", "the prompt")).some((problem) => /YOUR-DATA\.md: does not name prompts\/own-morning-check\.md/.test(problem)));
+  assert.ok(problemsWith("en", "project-instructions.md", (text) => text.split("\n").slice(0, 3).join("\n")).some((problem) => /exactly 5 rules/.test(problem)));
 });
 
 test("round 6: a form on paper, --dsn alone, an unpinned DBHub, a Date off the schedule and a missing proof fail", () => {
@@ -130,7 +136,7 @@ test("the kit's own checks run on every Python available: 3.9 where the system h
       const version = spawnSync(command, ["--version"], { encoding: "utf8" });
       const run = spawnSync(command, ["-I", "tools/check_kit.py"], { cwd: work, encoding: "utf8", timeout: 120_000 });
       assert.equal(run.status, 0, `${(version.stdout || version.stderr).trim()}\n${run.stdout}\n${run.stderr}`);
-      assert.match(run.stdout, /29 checks passed, 0 failed/);
+      assert.match(run.stdout, /\b\d+ checks passed, 0 failed/);
     }
   } finally {
     rmSync(work, { recursive: true, force: true });

@@ -1,1 +1,0 @@
-Diese Dateien sind erfundene Exporte von Sivec Outdoor, einem Onlineshop. Lade die {{kit.table_count}} CSV-Dateien mit Python in eine SQLite-Datenbank im Speicher (fehlt sqlite3, nimm das csv-Modul). Gib jede Tabelle mit Zeilenzahl, erstem und letztem Datum aus. Analysiere noch nichts.

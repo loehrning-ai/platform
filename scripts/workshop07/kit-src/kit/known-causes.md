@@ -5,7 +5,7 @@ Claude reads this file first at every alert (`prompts/on-alert.md` and the skill
 Rules:
 - An entry goes in only after a person has confirmed the cause. Claude proposes the entry; the person saves it, or with Claude Code says yes, and only then Claude saves it.
 - Roles, never names. No customer data and no single orders: segments, days and counts only.
-- One entry per confirmed cause. If a cause comes back, add the new day to its entry.
+- One entry per confirmed cause. If a cause comes back, on a new day or in a new segment, add a line `- Again on: <first day of the drop> · <segment>` to its entry.
 - In a Claude project: upload this file to the project knowledge again after every change. Chats in a project share only what is in the project knowledge.
 
 Format of an entry:

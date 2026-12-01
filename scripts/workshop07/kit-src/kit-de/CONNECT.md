@@ -4,6 +4,15 @@ Stand 30.11.2026. Jede Produktangabe unten wurde auf der Seite des Herstellers g
 
 Es gibt zwei Wege, Claude an die Daten zu bringen: Dateien in den Chat oder die Datenbank über MCP, nur lesend. Der Abschnitt „Jeden Morgen per Zeitplan“ zeigt, wie ein Zeitplan den Morgen-Check startet. Daneben stehen die Textquellen (Besprechungstranskripte, Kundentickets, die Änderungsliste), die Claude als Dateien liest.
 
+## Das Kit in Claude Code mit `sivec.db`
+
+Nur Claude Code (ab Pro); für einen Chat in claude.ai oder in Claude Desktop hat das Kit nur die Schritte mit den CSV-Dateien (`START-HERE.md`).
+
+1. Bau im Terminal im Kit-Ordner `sivec.db` mit `python3 tools/build_db.py`.
+2. Verbinde sie nur lesend über DBHub {{claude.dbhub_version}} mit `tools/dbhub.toml`, die `readonly = true` setzt (der Befehl steht unten in Abschnitt 2; braucht Node.js {{claude.node_min}} oder neuer). Nie `--dsn` allein: Diese Verbindung kann schreiben.
+3. Claude Code hat keine Projektanweisungen und kein Projektwissen: Starte es im Kit-Ordner und schick zuerst „Lies project-instructions.md, known-causes.md und data/data-dictionary.md und halte dich daran.“
+4. Dann füg den Text von `prompts/step1.md` ein und mach weiter, wie es `START-HERE.md` sagt. Über MCP nimmt Claude die Tabellen und Sichten von `sivec.db` und lädt nichts (Regel 1 von `project-instructions.md`).
+
 ## 1. Dateien hochladen
 
 So macht es das Kit: Häng die CSV-Dateien aus `data/` an einen Chat, und Claude zählt in seiner Sandbox.
@@ -29,7 +38,7 @@ Für das Kit, nur lesend, im Ordner, in dem `sivec.db` liegt (`python3 tools/bui
 claude mcp add --transport stdio sivec -- npx -y @bytebase/dbhub@{{claude.dbhub_version}} --transport stdio --config "$PWD/tools/dbhub.toml"
 ```
 
-`tools/dbhub.toml` nennt `sivec.db` und setzt `readonly = true` für das Werkzeug `execute_sql`. Deine Shell setzt den Ordner an die Stelle von `$PWD`, so findet die Verbindung die Datei, wo immer Claude Code startet. Auf macOS am 30.11.2026 mit DBHub {{claude.dbhub_version}} geprüft, ohne `claude mcp add`: DBHub startet mit dieser Datei, nennt seine Werkzeuge, beantwortet ein SELECT und verweigert ein INSERT (`sources-2026-11-30.md`).
+`tools/dbhub.toml` nennt `sivec.db` und setzt `readonly = true` für das Werkzeug `execute_sql`. Deine Shell setzt den Ordner an die Stelle von `$PWD`, so ist der Pfad zu `tools/dbhub.toml` absolut. `claude mcp add` legt den Server nur für diesen Ordner an (lokaler Bereich, die Voreinstellung); mit `-s user` gibt es ihn in jedem Ordner. Ein Neubau mit `python3 tools/build_db.py`, während er läuft, ist in Ordnung: Er liest die neuen Tabellen bei seiner nächsten Abfrage. `prompts/connector.md` ist eine Übung für Claude Code: Sie holt eine Quelle aus der Mock-Werbe-API des Kits. Auf macOS am 30.11.2026 mit DBHub {{claude.dbhub_version}} geprüft, ohne `claude mcp add`: DBHub startet mit dieser Datei, nennt seine Werkzeuge, beantwortet ein SELECT und verweigert ein INSERT (`sources-2026-11-30.md`).
 
 Starte DBHub nie mit `--dsn` allein: Dann kann sein `execute_sql` auch schreiben ([DBHub {{claude.dbhub_version}}](https://raw.githubusercontent.com/bytebase/dbhub/v{{claude.dbhub_version}}/README.md), gelesen 30.11.2026). Eine TOML-Datei bringt ihre Datenbank selbst mit, deshalb gehen `--config` und `--dsn` nicht zusammen ([Kommandozeile](https://dbhub.ai/config/command-line), gelesen 30.11.2026). Zwei weitere Fakten aus der DBHub-Dokumentation (dieselben Seiten): Ein relativer Pfad in der TOML-Datei zählt ab ihrem eigenen Ordner, und sind alle Werkzeuge nur lesend, hält ein Pfad, der ins Leere zeigt, DBHub beim Start an, statt eine leere Datenbank anzulegen. In `--dsn` meint `sqlite:///sivec.db` eine Datei im Wurzelverzeichnis deiner Platte; eine Datei neben dir ist `sqlite:///./sivec.db`.
 

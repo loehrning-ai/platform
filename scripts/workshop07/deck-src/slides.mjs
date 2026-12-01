@@ -4,7 +4,8 @@
  * (recording.mjs). The world slides carry an empty SVG that lib/w07-world.js draws from the plan in views.mjs.
  *
  * Counting rule of the words check: an element is visible from its data-step to just before its data-out. Exempt classes:
- * .qd (quote), .prompt-body (kit prompt), .fig (drawing labels and chrome), .out (recorded lines), .focus, .foot.
+ * .qd (quote), .prompt-body (kit prompt), .fig (drawing labels and chrome), .out (recorded lines), .expect (the answer key's
+ * line under a live prompt while no take is recorded), .focus, .foot.
  */
 import { readFileSync } from "node:fs";
 import { build, esc } from "./motion.mjs";
@@ -51,7 +52,7 @@ export const SLIDES = [
   { id: "step4", ms: [1400, 800, 1200, 800, 900, 900], minutes: 5, act: 3, block: 12, body: b.step4, live: true },
   { id: "step5", ms: [600, 1400, 900, 1600, 900], minutes: 4, act: 3, block: 13, body: b.step5, live: true },
   { id: "notes", ms: [1400, 800, 900, 900, 900], minutes: 3, act: 3, block: 14, body: b.notes, live: true },
-  { id: "limits", ms: [1400, 900, 900, 800, 900], minutes: 2, act: 3, block: 15, body: b.limits },
+  { id: "limits", ms: [1400, 900, 900, 800], minutes: 2, act: 3, block: 15, body: b.limits },
   { id: "digest", ms: [1400, 900, 1400, 1200, 700], minutes: 4, act: 4, block: 16, body: c4.digest },
   { id: "health", ms: [1400, 900, 900, 900], minutes: 3, act: 4, block: 17, body: c4.health },
   { id: "schedule", ms: [1500, 1300, 1300, 1600, 1400], minutes: 3, act: 4, block: 18, body: c4.schedule },

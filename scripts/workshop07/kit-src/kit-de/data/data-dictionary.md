@@ -4,7 +4,23 @@ Erfundene Übungsdaten von Sivec Outdoor d.o.o., einem ausgedachten Onlineshop f
 
 {{kit.table_count}} Tabellen, je eine CSV-Datei in `data/`. Jeder Block nennt die Plattform, für die die Tabelle steht, was eine Zeile ist und die Spalten.
 
+Eine leere Zelle bleibt in der CSV leer; `tools/build_db.py` lädt sie in `sivec.db` als NULL. Dazu legt es zwei Sichten an: `v_order_weight` (das Gewicht einer Bestellung: die Summe über ihre Zeilen von qty mal weight_g des Produkts, mit ihrer Klasse) und `v_orders_band_daily` (Bestellungen je Tag, Land und Klasse).
+
 Neben den Tabellen enthält `notes/` {{notes.meetings}} erfundene Besprechungstranskripte als reinen Text: eine Zeile je Wortbeitrag mit Uhrzeit und Rolle, nie mit Namen. Sie sind keine Tabellen. Lies sie als Hinweis darauf, was entschieden wurde, nie als Beweis dafür, was passiert ist.
+
+## Zählregeln
+
+- Lade die CSV-Dateien mit Python in eine SQLite-Datenbank (sqlite3; fehlt es, das csv-Modul). Bist du mit `sivec.db` verbunden, nimm ihre Tabellen und Sichten und lade nichts.
+- Das Übliche eines Tages: das Mittel desselben Wochentags in den {{rules.baseline_weeks}} Wochen davor.
+- Erster Tag des Einbruchs: der erste Tag unter {{rules.low_day_pct}} % seines Üblichen.
+- In Schritt 1 bis 5, vorher und nachher: die Tage vom ersten Tag des Einbruchs bis {{data.last_day}} gegen dieselben Wochentage der {{rules.baseline_weeks}} Wochen vor dem ersten Tag des Einbruchs. Sind die Niederlande der Vergleich, nimm dieselben Tage wie für Deutschland.
+- Gewicht einer Bestellung: die Summe über ihre Zeilen von qty mal weight_g des Produkts (`v_order_weight` in `sivec.db`). Gewichtsklassen: up_to_2kg und over_2kg, getrennt bei {{rules.weight_split_g}} g, wie in courier_services.
+- courier_services: Ein leeres valid_to (NULL in `sivec.db`) heißt, der Tarif gilt noch.
+- Kurier-Tarif einer Bestellung: die Zeile in courier_services für ihr Land und ihre Gewichtsklasse, deren valid_from bis valid_to ihren Tag enthält.
+- Pareto: der Anteil jedes Segments an den Bestellungen, die alle Segmente mit Verlust zusammen verloren haben.
+- Produktgruppe: Eine Bestellung zählt einmal in jeder Gruppe, in der sie eine Zeile hat. Eine Gruppe fällt stark, wenn sie um mehr als {{rules.down_pct|abs}} % fällt, und wenig, wenn sie um höchstens {{rules.level_pct|abs}} % fällt.
+- Urteile: widerlegt, wenn der Verdacht keine der verlorenen Bestellungen erklärt. Klein, wenn es ihn wirklich gab und er Bestellungen gekostet hat, er aber höchstens {{rules.small_share_pct}} % davon erklärt, auch wenn seine Gegenzahl auftaucht; nenn den größten Anteil, den er erklären kann.
+- Ersparnis je Tag: der Unterschied der Kosten je Paket mal die Pakete je Tag nach dem Wechsel. Verlorener Umsatz je Tag: die verlorenen Bestellungen je Tag mal der mittlere Wert einer solchen Bestellung in den {{rules.baseline_weeks}} Wochen vor dem ersten Tag des Einbruchs.
 
 ## products
 
@@ -123,7 +139,7 @@ Plattform: Kurierportal (erfunden). Eine Zeile: ein Kurier-Tarif für ein Land u
 | days_max | versprochene Tage, langsamster Fall |
 | cost_eur | Kosten je Paket für den Shop |
 | valid_from | erster Tag, an dem der Tarif gilt |
-| valid_to | letzter Tag, an dem er galt; leer, solange er gilt |
+| valid_to | letzter Tag, an dem er galt; leer (in sivec.db NULL), solange er gilt |
 
 ## shipments
 
@@ -134,7 +150,7 @@ Plattform: Kurierportal (Pakete) (erfunden). Eine Zeile: eine versandte Bestellu
 | order_id | die Bestellung |
 | service_id | der genutzte Tarif |
 | shipped_on | Tag, an dem das Paket losging |
-| delivered_on | Tag der Ankunft; leer, solange es unterwegs ist |
+| delivered_on | Tag der Ankunft; leer (in sivec.db NULL), solange es unterwegs ist |
 
 ## tickets
 
@@ -159,6 +175,6 @@ Plattform: Änderungsliste (was das Team aufgeschrieben hat) (erfunden). Eine Ze
 | --- | --- |
 | change_id | CH-01 und weiter |
 | changed_at | Datum und Uhrzeit |
-| source | deploy, price_list, meta_ads, google_ads oder payment |
+| source | deploy, price_list, meta_ads, google_ads oder payment; eine Zeile, die du selbst ergänzt, darf eine andere Quelle nennen, etwa courier |
 | scope | DE, AT, NL oder all |
 | text | was sich änderte |

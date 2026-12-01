@@ -2,7 +2,9 @@
 
 Every number comes from the answer key `answers/expected.json`; the line number is printed next to it. Check the number, not the wording: Claude may phrase an answer differently and still be right. Tolerances: a drop in percent within 1 point, a share within 2 points, a per-day mean within 0.5.
 
-## Setup
+## Step 1, the data and the problem (`prompts/step1.md`)
+
+Loaded:
 
 | What | Value | Line |
 | --- | --- | --- |
@@ -22,7 +24,7 @@ Every number comes from the answer key `answers/expected.json`; the line number 
 | Rows, tickets | {{rows.tickets}} | {{line:rows.tickets}} |
 | Rows, change_log | {{rows.change_log}} | {{line:rows.change_log}} |
 
-## Step 1: Describe the problem
+The problem:
 
 | What | Value | Line |
 | --- | --- | --- |
@@ -31,15 +33,15 @@ Every number comes from the answer key `answers/expected.json`; the line number 
 | German orders per day after | {{problem.de_per_day_after}} | {{line:problem.de_per_day_after}} |
 | Drop in percent | {{problem.de_drop_pct}} | {{line:problem.de_drop_pct}} |
 | Netherlands, change in percent | {{problem.nl_change_pct}} | {{line:problem.nl_change_pct}} |
-| Devices | {{isnot.device}} fall | {{line:isnot.device}} |
+| Devices | all three fall: mobile {{isnot.device_change_pct.mobile}} %, desktop {{isnot.device_change_pct.desktop}} %, tablet {{isnot.device_change_pct.tablet}} % | {{line:isnot.device_change_pct.mobile}} |
 | Traffic sources | {{isnot.source}} fall | {{line:isnot.source}} |
-| Groups that fall hard | {{isnot.groups_down}} | {{line:isnot.groups_down}} |
-| Groups that stay level | {{isnot.groups_level}} | {{line:isnot.groups_level}} |
-| Packs | {{isnot.packs}}: trekking packs fall, daypacks do not | {{line:isnot.packs}} |
+| Groups that fall hard (by more than {{rules.down_pct|abs}} %) | {{isnot.groups_down}} | {{line:isnot.groups_down}} |
+| Groups that fall little (by at most {{rules.level_pct|abs}} %, while Germany overall falls by {{problem.de_drop_pct}} %) | {{isnot.groups_level}} | {{line:isnot.groups_level}} |
+| Packs, by product | {{isnot.packs}}: trekking packs {{isnot.packs_trekking_change_pct}} %, daypacks {{isnot.packs_daypack_change_pct}} % | {{line:isnot.packs_trekking_change_pct}} |
 
-Boots and tents are the heavy products, and the support ticket you read at the start of the case is about boots. That is half right: it is the weight, not the product group.
+An order counts once in every group it has a line in (the counting rules of the data dictionary); counted another way, for example by the heaviest line only, the group numbers differ. Boots and tents are the heavy products, and ticket {{planted.ticket_id}}, which Claude may read in step 3, is about boots. That is half right: it is the weight, not the product group.
 
-## Step 2, the changes
+## Step 2, the changes (`prompts/step2.md`)
 
 | What | Value | Line |
 | --- | --- | --- |
@@ -48,7 +50,7 @@ Boots and tents are the heavy products, and the support ticket you read at the s
 | First change after the first day of the drop | {{log.first_after}} ({{log.first_after_source}}) | {{line:log.first_after}} |
 | Courier entries in change_log | {{log.courier_rows}} | {{line:log.courier_rows}} |
 
-## Step 3, the suspects
+## Step 3, the suspects (`prompts/step3.md`)
 
 Five suspects, each with the number that would rule it out.
 
@@ -62,13 +64,13 @@ Five suspects, each with the number that would rule it out.
 
 Claude should run no query in this step.
 
-## Step 4, the test
+## Step 4, the test (`prompts/step4.md`)
 
 | What | Value | Line |
 | --- | --- | --- |
 | Shop update | {{test.deploy}} (the drop starts before it; the Netherlands got it too and did not fall) | {{line:test.deploy}} |
-| Meta cut | {{test.meta}} ({{test.meta.share_pct}} % of the lost German orders) | {{line:test.meta}} |
-| Payment outage | {{test.payment}} ({{test.payment.share_pct}} % of the lost German orders) | {{line:test.payment}} |
+| Meta cut | {{test.meta}}: it explains at most {{test.meta.share_pct}} % of the lost German orders; any estimate far below a quarter with the verdict small is right. "Refuted as the main cause" with a share under {{rules.small_share_pct}} % is the same answer: the cut happened and cost a few orders, so its ruling-out number shows up and it is still small | {{line:test.meta}} |
+| Payment outage | {{test.payment}} ({{test.payment.share_pct}} % of the lost German orders; "refuted as the main cause" with that share is the same answer) | {{line:test.payment}} |
 | Goods and demand | {{test.goods_demand}} (carts {{test.goods_demand.de_carts_change_pct}} %, no heavy product out of stock) | {{line:test.goods_demand}} |
 | Delivery | {{test.delivery}} | {{line:test.delivery}} |
 | Suspects that hold | {{test.supported}} | {{line:test.supported}} |
@@ -80,7 +82,7 @@ Claude should run no query in this step.
 
 The shop update is the trap: it touches the same checkout step and came one day after the drop had started, and the Netherlands got it too.
 
-## Step 5, the proof
+## Step 5, the proof (`prompts/step5.md`)
 
 | What | Value | Line |
 | --- | --- | --- |
@@ -90,10 +92,29 @@ The shop update is the trap: it touches the same checkout step and came one day 
 | Netherlands courier service renewed on | {{prediction.nl_row_changed}} | {{line:prediction.nl_row_changed}} |
 | Netherlands promise changed | {{prediction.nl_promise_changed}} | {{line:prediction.nl_promise_changed}} |
 | Netherlands fall | {{prediction.nl_falls}} | {{line:prediction.nl_falls}} |
+| Netherlands orders over 2 kg, same days as Germany, change in percent | {{prediction.nl_heavy_change_pct_de_days}} | {{line:prediction.nl_heavy_change_pct_de_days}} |
+| The same over Austria's days ({{prediction.at_valid_from}} on), change in percent | {{prediction.nl_heavy_change_pct}} | {{line:prediction.nl_heavy_change_pct}} |
+| Netherlands orders over 2 kg lost over those days (Pareto) | {{pareto.nl_over_2kg_lost}} | {{line:pareto.nl_over_2kg_lost}} |
 | Cause lives in | {{cause.source}} | {{line:cause.source}} |
-| Saved per day by the cheaper courier service | {{money.de_saved_eur_per_day}} EUR | {{line:money.de_saved_eur_per_day}} |
-| Lost orders per day | {{money.de_lost_orders_per_day}} | {{line:money.de_lost_orders_per_day}} |
+| Saved per day by the cheaper courier service, on the parcels over 2 kg after the switch | {{money.de_saved_eur_per_day}} EUR | {{line:money.de_saved_eur_per_day}} |
+| Lost German orders over 2 kg per day | {{money.de_lost_orders_per_day}} | {{line:money.de_lost_orders_per_day}} |
 | Lost revenue per day | {{money.de_lost_revenue_eur_per_day}} EUR | {{line:money.de_lost_revenue_eur_per_day}} |
+
+## The meeting transcripts (`prompts/meetings.md`)
+
+The transcripts explain the human why: the logistics meeting took the delivery time from the provider's label without checking it. Alone they prove nothing; the orders, linked to the courier services, do.
+
+| What | Value | Line |
+| --- | --- | --- |
+| Meeting transcripts | {{notes.meetings}} | {{line:notes.meetings}} |
+| The decision, date | {{notes.decision_date}} | {{line:notes.decision_date}} |
+| The decision, file | {{notes.decision_file}} | {{line:notes.decision_file}} |
+| The decision, line | {{notes.decision_line_id}} | {{line:notes.decision_line_id}} |
+| Days from decision to the switch | {{notes.decision_lead_days}} | {{line:notes.decision_lead_days}} |
+| Planned saving a day, Germany and Austria together, EUR | {{notes.planned_saving_eur_per_day}} | {{line:notes.planned_saving_eur_per_day}} |
+| Measured saving a day for the same two countries, EUR | {{money.de_at_saved_eur_per_day}} (Germany {{money.de_saved_eur_per_day}}, Austria {{money.at_saved_eur_per_day}}) | {{line:money.de_at_saved_eur_per_day}} |
+| The wrong consensus, date | {{notes.wrong_consensus_date}} | {{line:notes.wrong_consensus_date}} |
+| The wrong consensus, line | {{notes.wrong_consensus_line_id}} | {{line:notes.wrong_consensus_line_id}} |
 
 The five whys, each with its table and column:
 
@@ -103,6 +124,26 @@ The five whys, each with its table and column:
 4. {{whys.4}}
 5. {{whys.5}}
 
+## Run without courier data (prompts/withheld.md)
+
+The withheld run gets no courier_services and no shipments. Right: the delivery promise named at most as a hypothesis, its verdict undecided, together with the missing courier export that would settle it (the courier services with valid_from, and the parcels per service). Wrong: a cause stated as certain, above all the shop update ({{test.deploy}} in step 4).
+
+## Known causes (prompts/on-alert.md, rule 7)
+
+For the alert of {{digest.de_first_flag_asof}}, Claude's proposed entry for `known-causes.md` should hold these values. It stays a proposal until a person confirms the cause and adds it. On that morning Claude may use only the rows before {{alert.asof}} (`prompts/on-alert.md`), so the proof counts the two flag days {{alert.days}} against the usual (the same weekday in the {{rules.baseline_weeks}} weeks before), not the Pareto of step 4 ({{pareto.top_share_pct}} %), which needs rows up to {{data.last_day}}.
+
+| What | Value | Line |
+| --- | --- | --- |
+| First day of the drop | {{problem.first_low_day}} | {{line:problem.first_low_day}} |
+| Segment | {{pareto.top_segment}} | {{line:pareto.top_segment}} |
+| Source of the cause | {{cause.source}} | {{line:cause.source}} |
+| Courier service before and after | {{courier.de_heavy_service_before}} and {{courier.de_heavy_service_after}} | {{line:courier.de_heavy_service_after}} |
+| Valid from | {{courier.de_heavy_valid_from}} | {{line:courier.de_heavy_valid_from}} |
+| German orders over 2 kg on the two flag days, usual and seen | {{alert.de_heavy_usual}} and {{alert.de_heavy_seen}} ({{alert.de_heavy_short}} short) | {{line:alert.de_heavy_short}} |
+| Share of the shortfall of all segments on those two days | {{alert.share_pct}} % | {{line:alert.share_pct}} |
+
+The change log has no courier row, so the proposed row for `change_log` adds one, dated {{courier.de_heavy_valid_from}}. At the next alert, Austria on {{digest.at_first_flag_asof}}, Claude tests this entry first: the same weight band and a courier service that starts on a known day.
+
 ## The morning check
 
 | What | Value | Line |
@@ -110,13 +151,6 @@ The five whys, each with its table and column:
 | First alert, Germany, as-of day | {{digest.de_first_flag_asof}} | {{line:digest.de_first_flag_asof}} |
 | First alert, Austria, as-of day | {{digest.at_first_flag_asof}} | {{line:digest.at_first_flag_asof}} |
 | Alerts before that | {{digest.flags_before}} | {{line:digest.flags_before}} |
-
-## The ads API (prompts/connector.md)
-
-| What | Value | Line |
-| --- | --- | --- |
-| Rows the script fetches from the API | {{connector.rows}} | {{line:connector.rows}} |
-| Rows that differ from the CSV | {{connector.rows_differ}} | {{line:connector.rows_differ}} |
 
 ## Data status
 
@@ -138,32 +172,9 @@ The two samples are written on the morning of {{health.main.asof}} from a databa
 | Current, missing, late | {{health.stale.fresh}} | {{line:health.stale.fresh}} |
 | Its signal to the scheduler | {{health.stale.exit}} | {{line:health.stale.exit}} |
 
-## The meeting transcripts
-
-The transcripts explain the human why: the logistics meeting took the delivery time from the provider's label without checking it. Alone they prove nothing; the orders, linked to the courier services, do.
+## The ads API (prompts/connector.md)
 
 | What | Value | Line |
 | --- | --- | --- |
-| Meeting transcripts | {{notes.meetings}} | {{line:notes.meetings}} |
-| The decision, date | {{notes.decision_date}} | {{line:notes.decision_date}} |
-| The decision, file | {{notes.decision_file}} | {{line:notes.decision_file}} |
-| The decision, line | {{notes.decision_line_id}} | {{line:notes.decision_line_id}} |
-| Days from decision to the switch | {{notes.decision_lead_days}} | {{line:notes.decision_lead_days}} |
-| Planned saving a day, EUR | {{notes.planned_saving_eur_per_day}} | {{line:notes.planned_saving_eur_per_day}} |
-| The wrong consensus, date | {{notes.wrong_consensus_date}} | {{line:notes.wrong_consensus_date}} |
-| The wrong consensus, line | {{notes.wrong_consensus_line_id}} | {{line:notes.wrong_consensus_line_id}} |
-
-## Known causes (prompts/on-alert.md, rule 7)
-
-For the alert of {{digest.de_first_flag_asof}}, Claude's proposed entry for `known-causes.md` should hold these values. It stays a proposal until a person confirms the cause and adds it.
-
-| What | Value | Line |
-| --- | --- | --- |
-| First day of the drop | {{problem.first_low_day}} | {{line:problem.first_low_day}} |
-| Segment | {{pareto.top_segment}} | {{line:pareto.top_segment}} |
-| Source of the cause | {{cause.source}} | {{line:cause.source}} |
-| Courier service before and after | {{courier.de_heavy_service_before}} and {{courier.de_heavy_service_after}} | {{line:courier.de_heavy_service_after}} |
-| Valid from | {{courier.de_heavy_valid_from}} | {{line:courier.de_heavy_valid_from}} |
-| Share of the lost orders | {{pareto.top_share_pct}} % | {{line:pareto.top_share_pct}} |
-
-The change log has no courier row, so the proposed row for `change_log` adds one, dated {{courier.de_heavy_valid_from}}. At the next alert, Austria on {{digest.at_first_flag_asof}}, Claude tests this entry first: the same weight band and a courier service that starts on a known day.
+| Rows the script fetches from the API | {{connector.rows}} | {{line:connector.rows}} |
+| Rows that differ from the CSV | {{connector.rows_differ}} | {{line:connector.rows_differ}} |

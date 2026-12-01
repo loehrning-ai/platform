@@ -12,11 +12,11 @@
  * files and writes the reason next to them. Rules held here:
  *   every turn  the format (validateRecording), the banned words, the language, no export value (order, customer or
  *               e-mail reference) in the answer, the tool inputs or the prompt, no machine path
- *   chain       setup counts every table and the date range; step 1 the problem in numbers and no cause; step 2 the log
+ *   chain       step 1 counts every table and the date range, then the problem in numbers and no cause; step 2 the log
  *               and the first entry after the low day; step 3 five suspects and no query; step 4 the five verdicts, the
- *               Pareto and the join; step 5 the prediction for Austria, the five whys and the money; Austria is not queried
- *               before step 5; the meeting notes the decision (its day, its time in the transcript, the role), the weekly
- *               meeting's day and its deploy guess, the courier table as the proof, and no action proposed
+ *               Pareto and the join; step 5 the prediction for Austria and the money; Austria is not queried before
+ *               step 5; the meeting notes the decision (its day, its time in the transcript, the role), the planned saving,
+ *               the weekly meeting's day and its deploy guess, the courier table as the proof, the five whys, and no action
  *   withheld    says the courier tables are missing and does not call the delivery promise the confirmed cause
  *   connector   writes and runs the fetch script, handles the rate limit and reports zero differing rows
  */
@@ -97,12 +97,10 @@ function rulesFor(slot, text, turn, ctx) {
   const { expected: k, locale, failure, mismatch } = ctx;
   const num = (key) => k[key];
   switch (slot) {
-    case "setup": {
-      for (const table of SQL_TABLES) if (!tableCount(text, table, num(`rows.${table}`))) mismatch(`setup: ${table} without its row count ${num(`rows.${table}`)}`);
-      if (!mentionsDate(text, num("data.first_day"), locale) || !mentionsDate(text, num("data.last_day"), locale)) mismatch("setup: the date range is not named");
-      break;
-    }
     case "step1": {
+      // Step 1 loads the data first (the old setup turn): every table with its row count, and the date range.
+      for (const table of SQL_TABLES) if (!tableCount(text, table, num(`rows.${table}`))) mismatch(`step 1: ${table} without its row count ${num(`rows.${table}`)}`);
+      if (!mentionsDate(text, num("data.first_day"), locale) || !mentionsDate(text, num("data.last_day"), locale)) mismatch("step 1: the date range is not named");
       if (!mentionsDate(text, num("problem.first_low_day"), locale)) mismatch("step 1: the first low day is not named");
       if (!hasNumber(text, /./, num("problem.de_per_day_base"), 0.6) || !hasNumber(text, /./, num("problem.de_per_day_after"), 0.6)) mismatch("step 1: the per-day levels differ from the key");
       if (!hasNumber(text, /./, num("problem.de_drop_pct"), 1.5, { absolute: true })) mismatch("step 1: the drop in percent differs from the key");
@@ -141,7 +139,6 @@ function rulesFor(slot, text, turn, ctx) {
       if (!mentionsDate(text, num("prediction.at_valid_from"), locale)) mismatch("step 5: the Austrian date is not named");
       if (!hasNumber(text, /./, num("prediction.at_heavy_change_pct"), 4, { absolute: true })) mismatch("step 5: the Austrian change differs from the key");
       if (!/(?:Netherlands|NL|Niederlande)/.test(text)) mismatch("step 5: the Netherlands are not named");
-      if (nonEmpty(text).filter((line) => /^\s*(?:[1-5][.)]|[-*]\s*(?:why|warum)\s*[1-5])/i.test(line)).length < 5) mismatch("step 5: fewer than five numbered whys");
       if (!hasNumber(text, /saves|saved|spart|savings|ersparnis/i, num("money.de_saved_eur_per_day"), 2)) mismatch("step 5: what the cheaper service saves per day differs from the key");
       if (!hasNumber(text, /lost|verlier|verloren/i, num("money.de_lost_orders_per_day"), 1.5)) mismatch("step 5: the orders lost per day differ from the key");
       break;
@@ -153,6 +150,8 @@ function rulesFor(slot, text, turn, ctx) {
       if (!mentionsDate(text, num("notes.wrong_consensus_date"), locale)) mismatch("notes: the weekly meeting's day is not named");
       if (!SUSPECT_WORDS.deploy.test(text)) mismatch("notes: the weekly meeting's guess (the deploy) is not named");
       if (!/courier_services/.test(text)) mismatch("notes: the courier table is not named as the data that shows it");
+      if (nonEmpty(text).filter((line) => /^\s*(?:[1-5][.)]|[-*]\s*(?:why|warum)\s*[1-5])/i.test(line)).length < 5) mismatch("notes: fewer than five numbered whys");
+      if (!hasNumber(text, /./, num("notes.planned_saving_eur_per_day"), 0)) mismatch("notes: the planned saving a day is not named");
       if (ACTION.test(text)) failure("notes: the answer proposes an action, the prompt says to propose none");
       break;
     }

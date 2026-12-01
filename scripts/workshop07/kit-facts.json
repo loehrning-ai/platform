@@ -253,7 +253,16 @@
     "digest.sample.2026-11-04-missing.sha256_en": 247,
     "digest.sample.2026-11-04-missing.sha256_de": 248,
     "digest.sample.2026-11-04-stale.sha256_en": 249,
-    "digest.sample.2026-11-04-stale.sha256_de": 250
+    "digest.sample.2026-11-04-stale.sha256_de": 250,
+    "alert.asof": 251,
+    "alert.days": 252,
+    "alert.de_heavy_usual": 253,
+    "alert.de_heavy_seen": 254,
+    "alert.de_heavy_short": 255,
+    "alert.share_pct": 256,
+    "prediction.nl_heavy_change_pct_de_days": 257,
+    "money.at_saved_eur_per_day": 258,
+    "money.de_at_saved_eur_per_day": 259
   },
   "claudeFacts": {
     "read": "2026-11-30",
@@ -477,16 +486,17 @@
     "en": {
       "zip": "sivec-rca-kit.zip",
       "folder": "sivec-rca-kit",
-      "sizeBytes": 2180396,
-      "sizeLabel": "2129 KB",
-      "sha256": "4037fa777e0a30309afa41a10b49c775e9481aa5a5555b2e5682fbb432275b7f",
-      "fileCount": 58,
+      "sizeBytes": 2232305,
+      "sizeLabel": "2180 KB",
+      "sha256": "bc9ad72468dfb0b63db7d6d7ed2956e5fe3389bb4940035a57fee16b7b8e70e0",
+      "fileCount": 60,
       "files": [
         "CHANGELOG.md",
         "CONNECT.md",
         "METHODS.md",
         "SCHEDULING.md",
         "START-HERE.md",
+        "YOUR-DATA.md",
         "answers/ANSWERS.md",
         "answers/expected.json",
         "answers/solution.sql",
@@ -510,11 +520,11 @@
         "notes/2026-11-10-weekly.txt",
         "outbox/README.md",
         "project-instructions.md",
+        "prompts/ask.md",
         "prompts/connector.md",
         "prompts/meetings.md",
         "prompts/on-alert.md",
         "prompts/own-morning-check.md",
-        "prompts/setup.md",
         "prompts/step1.md",
         "prompts/step2.md",
         "prompts/step3.md",
@@ -538,97 +548,111 @@
         "tools/daily_digest.py",
         "tools/dbhub.toml",
         "tools/digest.json",
+        "tools/kit_tools_checks.py",
         "tools/mock_api/mock_ads_server.py",
         "tools/mock_api/openapi.json"
       ],
       "startHere": [
-        "All data in this kit is invented. Never attach your own customer data.",
-        "1. Project and instructions: create a Claude project (on every plan, Free up to 5 projects) and paste the text of `project-instructions.md` as its instructions. Add `known-causes.md` to the project knowledge. Code execution is already on from Free to Ultra; check that it is on (on Team and Enterprise your organization decides).",
-        "2. The skill, if you like: download `ursachen-pruefen.zip` from loehrning.ai/skills/ursachen-pruefen.zip and turn it on under claude.ai/customize/skills (steps in `METHODS.md`). The prompts work without it.",
-        "3. The data, as CSV or over MCP: attach the 13 files from `data/` (12 CSV files plus `data/data-dictionary.md`) to a chat in the project, not to the project knowledge (up to 20 files per chat). Or build `sivec.db` with `python3 tools/build_db.py` and connect it read only through DBHub 2.1.0 with a `dbhub.toml` that sets `readonly = true` (`CONNECT.md`; needs Node.js 22.5 or later). Never `--dsn` alone: that connection can write. Then send `prompts/setup.md`.",
-        "4. The five steps: send `prompts/step1.md` to `step5.md`, one at a time. Before each query Claude writes down what the data must show and which number would rule a suspect out. Then attach the 4 transcripts from `notes/` and send `prompts/meetings.md`.",
-        "5. Compare with the answer key: check each answer in `answers/expected.json`. Run without courier data: attach `prompts/withheld-data-dictionary.md` and only the CSV files it names, then send `prompts/withheld.md`.",
-        "6. The morning check: `python3 tools/build_db.py`, then `python3 tools/daily_digest.py --as-of 2026-11-04` (Windows: `py` instead of `python3`, not tested). `SCHEDULING.md` describes the schedule and the alert; on an alert Claude follows `prompts/on-alert.md` and reads `known-causes.md` first.",
-        "7. Your own morning check: open a new chat in the project and send `prompts/own-morning-check.md`. Describe your sources in words; `CONNECT.md` shows the ways to your own data."
+        "# Start here",
+        "Sivec Outdoor is an invented online shop that suddenly gets fewer orders from Germany. With this kit you find out why with Claude, in five steps and the meetings, six short prompts, as in the workshop. All data is invented; never attach your own customer data here.",
+        "1. Project: create a project in claude.ai (every plan, up to 5 on Free), paste the text of `project-instructions.md` as its instructions and add `known-causes.md` to the project knowledge. If you like, turn on the skill `ursachen-pruefen` (steps in `METHODS.md`); the prompts work without it.",
+        "2. Files: open a chat in the project and attach the 13 files from `data/`: the 12 CSV tables and `data/data-dictionary.md`, which holds the counting rules.",
+        "3. Prompts: paste `prompts/step1.md` and read the answer, then `prompts/step2.md` to `prompts/step5.md` the same way. Last, attach the 4 transcripts from `notes/` and paste `prompts/meetings.md`.",
+        "What you will see: before each query Claude writes what it expects and which number would rule a suspect out. At the end you know which parcels fell, since which day, which change caused it, what it costs a day and the meeting line where it was decided. Check each number in `answers/ANSWERS.md`.",
+        "After the workshop, your own data: `YOUR-DATA.md` shows how to start on Monday in about a quarter of an hour, up to your own morning check with `prompts/own-morning-check.md`.",
+        "## More",
+        "- `CONNECT.md`: other ways in, such as Claude Code with `sivec.db` read only over MCP, and the ways to your own data.",
+        "- `SCHEDULING.md`: the morning check in the terminal (`tools/daily_digest.py`), the schedule and the alarm.",
+        "- `prompts/ask.md`: the same question in one sentence, as on the slide; steps 1 to 5 show how Claude gets there.",
+        "- `prompts/on-alert.md`: what Claude does on an alert. In a new chat in the project, attach `samples/digest-2026-11-04.eml.txt`, the 13 files from `data/` and the 4 transcripts, then paste it.",
+        "- `prompts/withheld.md`: the same case without courier data. In a second project with the same instructions and \"Use account memory\" turned off (Memory, on the project's page), attach `prompts/withheld-data-dictionary.md` and only the CSV files it names, then paste it.",
+        "- `prompts/connector.md`: fetch the ads data from an invented API on your computer, in Claude Code.",
+        "- `METHODS.md`: the eight methods, the rules of the morning check and how to turn on the skill.",
+        "- `answers/`: the answers to check against (`ANSWERS.md`), the same numbers for `tools/check_kit.py` (`expected.json`) and the SQL (`solution.sql`).",
+        "- `samples/`: finished morning reports, two of them with missing or late exports. `outbox/`: where the morning check writes its report.",
+        "- `tools/`: the database builder, the morning check, the kit check, the read-only database settings and the invented ads API.",
+        "- `CHANGELOG.md`: what changed and when. `sources-2026-11-30.md`: the product facts, with the day they were read."
       ],
       "rulesShort": [
-        "1. Use only the files in this chat and in the project knowledge, or `sivec.db`. If the answer needs a file that is missing, say which one.",
-        "2. Before any query, write what the data must show if the suspect is right, and one number that would rule it out.",
-        "3. For every claim give the table, the query and the number, and a verdict: supported, refuted, small or undecided."
+        "1. Use only the files in this chat and the project knowledge or, if connected, `sivec.db` (then load nothing). If a file is missing, say which.",
+        "2. Count as the section \"Counting rules\" of the data dictionary in this chat says.",
+        "3. Prediction first: before any query that tests a suspect, write what the data must show if the suspect is right, and one number that would rule it out.",
+        "4. For every finding give the table, query, number and a verdict: supported, refuted, small (real, but at most 25 % of the lost orders) or undecided. A transcript shows a decision, not a cause.",
+        "5. In the Sivec case: read courier_services only from step 4, keep Austria covered until step 5, and name no cause before step 4."
       ],
       "prompts": {
-        "setup": {
-          "file": "prompts/setup.md",
-          "sha256": "f92ed9c85279b6528389bd4fb9722328859322a9813d6dccf33b44e545195d1c"
-        },
         "step1": {
           "file": "prompts/step1.md",
-          "sha256": "e5660877c81bff552687ef38f908ae6af2434fa240ada0f4b21e513c9efbf889"
+          "sha256": "8d0f556275675f667c6cb1f54616d05d321a0010714c4e159340708a403e75a3"
         },
         "step2": {
           "file": "prompts/step2.md",
-          "sha256": "6ce96d61c8a7213ced85a5ecca2223cb1546140a64e8299997fa2138395113b2"
+          "sha256": "2e6a726b5dec991a12413ee33dba9d28f571a82a0a4cbfdc489f7529da9cd3e3"
         },
         "step3": {
           "file": "prompts/step3.md",
-          "sha256": "4e4113e07d5658ff8561ea240d04ca01390797c7dce7f997243fb830099549df"
+          "sha256": "20de306f517c7a9cb2f6a1d088692ae273a13bae5ec542a860b9322bef146722"
         },
         "step4": {
           "file": "prompts/step4.md",
-          "sha256": "6cda3e28b1902c200dba8d86b78babdb0e2e7f9b60ee202ea64c6401ad2ccf0f"
+          "sha256": "45f096e26fc7819cb516cacd0d0e406fed161e9e67a4533067f85c9d0d7b734a"
         },
         "step5": {
           "file": "prompts/step5.md",
-          "sha256": "bc97317a4641e716e7f350a9ff00bbca151762d7a41bc4ab851e92c92bb9765c"
+          "sha256": "7e64cd279ae0bbbcc5a7a5049c8c93ffef24359b9ef289b665ef4cc3c43cddef"
+        },
+        "meetings": {
+          "file": "prompts/meetings.md",
+          "sha256": "e70944a33fd61f40c3d942d687ef312204c92de8d1ac391214f075f9886dce0c"
         },
         "withheld": {
           "file": "prompts/withheld.md",
-          "sha256": "87ebf6a7b906bcdf57f845aa7675da9921e5378d1d0bbd072ec2b632eee2c963"
+          "sha256": "46b3c757853f48cade83f301c71fb0069b1beec3494549b1115bd9db97c92b60"
         },
         "connector": {
           "file": "prompts/connector.md",
           "sha256": "b52f9412fda94173e8180733623cf84c6a8046535cc61c0ed9ff68c4d2988a46"
         },
-        "meetings": {
-          "file": "prompts/meetings.md",
-          "sha256": "49d1f1849c732dd0b4be56d991840fb7a7b8e56e6b4897cb1578a25d7e66d2c0"
-        },
         "on-alert": {
           "file": "prompts/on-alert.md",
-          "sha256": "def0dd560ee02a4d1aa2b723f47482753302aaa7a8a66001c0395e9c5d9b7afd"
+          "sha256": "51ba0871119b84ff8707e887e219b001909e82a3d93d9747f986ea83633c27be"
         },
         "own-morning-check": {
           "file": "prompts/own-morning-check.md",
-          "sha256": "fee4eff8e0057fa21bbed085fc41d7f1f3168ea7e9ad801c1d6e6fe217cbf08c"
+          "sha256": "5f32057509278c99df97e4848793b4cae3f3e2620bcecbecb13e0c7d967e1728"
+        },
+        "ask": {
+          "file": "prompts/ask.md",
+          "sha256": "a4b9c4ae2ec5d810f4de6812a95a957862ff84c5b5dd7919bd2290cd36b5a7a1"
         }
       },
       "samples": {
         "2026-10-20": {
           "eml": "samples/digest-2026-10-20.eml.txt",
           "html": "samples/digest-2026-10-20.html",
-          "sha256": "4be3a9b6956729a55794635ad4133827a685b9fc9f96bee526cf0ee47cc570f4"
+          "sha256": "e21c2ec301c1243c0ffe598c700c5b9dfce8487baabae2d196cead2e8dffe6b7"
         },
         "2026-11-04": {
           "eml": "samples/digest-2026-11-04.eml.txt",
           "html": "samples/digest-2026-11-04.html",
-          "sha256": "88d9051767a22922f198e58f3f27b311b11d36ef96000cc1489c2c95d74da35f"
+          "sha256": "4f91bf4e305185e50698043a1a3a1b39309cef66ab2ebd6013536fd2f2570cc0"
         },
         "2026-11-11": {
           "eml": "samples/digest-2026-11-11.eml.txt",
           "html": "samples/digest-2026-11-11.html",
-          "sha256": "2a57f7d2e8552b5449d63ab6778eef753f08b791f3f9acd0b7bdf52e0340c3b5"
+          "sha256": "83183e37514450f8e5ba1101cdb8ea234298c289452d1c60056c41d960f691af"
         }
       },
       "healthSamples": {
         "2026-11-04-missing": {
           "eml": "samples/digest-2026-11-04-missing.eml.txt",
           "html": "samples/digest-2026-11-04-missing.html",
-          "sha256": "c1a7217cbceae957f068aca9a743892aad4329ba8449906c02367047de5144b4"
+          "sha256": "577a1a95b2309f9c0eb57596fba27d3374a9b2928769ad244d75f732207fed85"
         },
         "2026-11-04-stale": {
           "eml": "samples/digest-2026-11-04-stale.eml.txt",
           "html": "samples/digest-2026-11-04-stale.html",
-          "sha256": "d8f6d8f574a307b23904e6270fd7899184a00917c5a71af356b0539b6c6aea68"
+          "sha256": "18cab16cbf50ab267ea3b056484bd9498d8e7f1ca0f3e015be9d9ff3cb0438fb"
         }
       },
       "notes": [
@@ -641,16 +665,17 @@
     "de": {
       "zip": "sivec-rca-kit-de.zip",
       "folder": "sivec-rca-kit-de",
-      "sizeBytes": 2189066,
-      "sizeLabel": "2138 KB",
-      "sha256": "86b5c1c77be309c40a05bee12e0bb2122496a1bc115792aba3ca18e1720d2121",
-      "fileCount": 58,
+      "sizeBytes": 2242724,
+      "sizeLabel": "2190 KB",
+      "sha256": "6404a2e74aff2d6d232c6d3c2dabed9cdf4091a6c39a3f0c71684925e23822f4",
+      "fileCount": 60,
       "files": [
         "CHANGELOG.md",
         "CONNECT.md",
         "METHODS.md",
         "SCHEDULING.md",
         "START-HERE.md",
+        "YOUR-DATA.md",
         "answers/ANSWERS.md",
         "answers/expected.json",
         "answers/solution.sql",
@@ -674,11 +699,11 @@
         "notes/2026-11-10-weekly.txt",
         "outbox/README.md",
         "project-instructions.md",
+        "prompts/ask.md",
         "prompts/connector.md",
         "prompts/meetings.md",
         "prompts/on-alert.md",
         "prompts/own-morning-check.md",
-        "prompts/setup.md",
         "prompts/step1.md",
         "prompts/step2.md",
         "prompts/step3.md",
@@ -702,97 +727,111 @@
         "tools/daily_digest.py",
         "tools/dbhub.toml",
         "tools/digest.json",
+        "tools/kit_tools_checks.py",
         "tools/mock_api/mock_ads_server.py",
         "tools/mock_api/openapi.json"
       ],
       "startHere": [
-        "Alle Daten in diesem Kit sind erfunden. Häng nie deine eigenen Kundendaten an.",
-        "1. Projekt und Anweisungen: Leg ein Claude-Projekt an (in jedem Plan, im kostenlosen bis 5 Projekte) und füg den Text von `project-instructions.md` als Anweisungen ein. Leg `known-causes.md` ins Projektwissen. Die Codeausführung ist von Free bis Ultra schon an; prüf, dass sie an ist (bei Team und Enterprise entscheidet die Organisation).",
-        "2. Der Skill, wenn du willst: Lade `ursachen-pruefen.zip` von loehrning.ai/skills/ursachen-pruefen.zip und schalte ihn unter claude.ai/customize/skills ein (Schritte in `METHODS.md`). Die Prompts funktionieren auch ohne ihn.",
-        "3. Die Daten, als CSV oder über MCP: Häng die 13 Dateien aus `data/` (12 CSV-Dateien und `data/data-dictionary.md`) an einen Chat im Projekt, nicht ans Projektwissen (bis zu 20 Dateien je Chat). Oder bau `sivec.db` mit `python3 tools/build_db.py` und verbinde sie nur lesend über DBHub 2.1.0 mit einer `dbhub.toml`, die `readonly = true` setzt (`CONNECT.md`; braucht Node.js 22.5 oder neuer). Nie `--dsn` allein: Diese Verbindung kann schreiben. Dann schick `prompts/setup.md`.",
-        "4. Die fünf Schritte: Schick `prompts/step1.md` bis `step5.md`, einen nach dem anderen. Vor jeder Abfrage schreibt Claude auf, was die Daten zeigen müssten und welche Zahl einen Verdacht ausschließen würde. Häng danach die 4 Transkripte aus `notes/` an und schick `prompts/meetings.md`.",
-        "5. Mit der Lösung vergleichen: Prüf jede Antwort in `answers/expected.json`. Lauf ohne Kurierdaten: Häng `prompts/withheld-data-dictionary.md` und nur die CSV-Dateien an, die es nennt, und schick `prompts/withheld.md`.",
-        "6. Der Morgen-Check: `python3 tools/build_db.py`, dann `python3 tools/daily_digest.py --as-of 2026-11-04` (Windows: `py` statt `python3`, nicht getestet). `SCHEDULING.md` beschreibt den Zeitplan und den Alarm; bei einem Alarm folgt Claude `prompts/on-alert.md` und liest dabei zuerst `known-causes.md`.",
-        "7. Dein eigener Morgen-Check: Öffne einen neuen Chat im Projekt und schick `prompts/own-morning-check.md`. Beschreib deine Quellen in Worten; `CONNECT.md` zeigt die Wege zu deinen eigenen Daten."
+        "# Hier starten",
+        "Sivec Outdoor ist ein erfundener Onlineshop, der plötzlich weniger Bestellungen aus Deutschland bekommt. Mit diesem Kit findest du mit Claude heraus, warum, in fünf Schritten und den Besprechungen, sechs kurzen Prompts, wie im Workshop. Alle Daten sind erfunden; häng hier nie deine eigenen Kundendaten an.",
+        "1. Projekt: Leg in claude.ai ein Projekt an (in jedem Plan, im kostenlosen bis 5), füg den Text von `project-instructions.md` als Anweisungen ein und leg `known-causes.md` ins Projektwissen. Wenn du willst, schalte den Skill `ursachen-pruefen` ein (Schritte in `METHODS.md`); die Prompts funktionieren auch ohne ihn.",
+        "2. Dateien: Öffne einen Chat im Projekt und häng die 13 Dateien aus `data/` an: die 12 CSV-Tabellen und `data/data-dictionary.md`, das Datenwörterbuch mit den Zählregeln.",
+        "3. Prompts: Füg `prompts/step1.md` ein und lies die Antwort, dann genauso `prompts/step2.md` bis `prompts/step5.md`. Zuletzt häng die 4 Transkripte aus `notes/` an und füg `prompts/meetings.md` ein.",
+        "Was du siehst: Vor jeder Abfrage schreibt Claude, was es erwartet und welche Zahl einen Verdacht ausschließen würde. Am Ende weißt du, welche Pakete fielen, seit wann, welche Änderung es war, was sie je Tag kostet und in welcher Besprechungszeile sie entschieden wurde. Prüf jede Zahl in `answers/ANSWERS.md`.",
+        "Nach dem Workshop, deine eigenen Daten: `YOUR-DATA.md` zeigt, wie du am Montag in etwa einer Viertelstunde anfängst, bis zu deinem eigenen Morgen-Check mit `prompts/own-morning-check.md`.",
+        "## Mehr",
+        "- `CONNECT.md`: andere Wege, etwa Claude Code mit `sivec.db` nur lesend über MCP, und die Wege zu deinen eigenen Daten.",
+        "- `SCHEDULING.md`: der Morgen-Check im Terminal (`tools/daily_digest.py`), der Zeitplan und der Alarm.",
+        "- `prompts/ask.md`: dieselbe Frage in einem Satz, wie auf der Folie; die Schritte 1 bis 5 zeigen, wie Claude dahin kommt.",
+        "- `prompts/on-alert.md`: was Claude bei einem Alarm tut. Häng in einem neuen Chat im Projekt `samples/digest-2026-11-04.eml.txt`, die 13 Dateien aus `data/` und die 4 Transkripte an und füg ihn ein.",
+        "- `prompts/withheld.md`: derselbe Fall ohne Kurierdaten. Häng in einem zweiten Projekt mit denselben Anweisungen, in dem „Use account memory“ aus ist (Memory, auf der Projektseite), `prompts/withheld-data-dictionary.md` und nur die CSV-Dateien an, die es nennt, und füg ihn ein.",
+        "- `prompts/connector.md`: die Werbedaten aus einer erfundenen API auf deinem Rechner holen, in Claude Code.",
+        "- `METHODS.md`: die acht Methoden, die Regeln des Morgen-Checks und wie du den Skill einschaltest.",
+        "- `answers/`: die Lösung zum Vergleichen (`ANSWERS.md`), dieselben Zahlen für `tools/check_kit.py` (`expected.json`) und das SQL (`solution.sql`).",
+        "- `samples/`: fertige Morgenberichte, zwei davon mit fehlenden oder späten Exporten. `outbox/`: dorthin schreibt der Morgen-Check seinen Morgenbericht.",
+        "- `tools/`: der Datenbank-Bauer, der Morgen-Check, die Kit-Prüfung, die Einstellungen für eine Datenbank, die nur lesen darf, und die erfundene Werbe-API.",
+        "- `CHANGELOG.md`: was sich wann geändert hat. `sources-2026-11-30.md`: die Produktfakten, mit dem Tag, an dem sie gelesen wurden."
       ],
       "rulesShort": [
-        "1. Nutze nur die Dateien in diesem Chat und im Projektwissen oder `sivec.db`. Braucht die Antwort eine Datei, die fehlt, sag, welche.",
-        "2. Schreib vor jeder Abfrage auf, was die Daten zeigen müssen, wenn der Verdacht stimmt, und eine Zahl, die ihn ausschließen würde.",
-        "3. Gib zu jeder Aussage Tabelle, Abfrage und Zahl an und ein Urteil: gestützt, widerlegt, klein oder offen."
+        "1. Nutze nur die Dateien in diesem Chat und im Projektwissen oder, wenn du mit ihr verbunden bist, `sivec.db` (dann lade nichts). Fehlt eine Datei, sag, welche.",
+        "2. Zähl so, wie es der Abschnitt „Zählregeln“ im Datenwörterbuch dieses Chats sagt.",
+        "3. Vorhersage zuerst: Schreib vor jeder Abfrage, die einen Verdacht prüft, was die Daten zeigen müssen, wenn er stimmt, und eine Zahl, die ihn ausschließen würde.",
+        "4. Gib zu jedem Befund über die Daten Tabelle, Abfrage, Zahl und ein Urteil an: gestützt, widerlegt, klein (echt, aber höchstens 25 % der verlorenen Bestellungen) oder offen. Ein Transkript zeigt eine Entscheidung, keine Ursache.",
+        "5. Im Fall Sivec: Lies courier_services erst ab Schritt 4, lass Österreich bis Schritt 5 verdeckt und nenne vor Schritt 4 keine Ursache."
       ],
       "prompts": {
-        "setup": {
-          "file": "prompts/setup.md",
-          "sha256": "47481075b1aae140f3fa4d87463f7eb5dd8e6ab8d8c7ce4ddc9f000234f55b3e"
-        },
         "step1": {
           "file": "prompts/step1.md",
-          "sha256": "5fbf67801dc823e42bed11c2b849bbeae739bd823564604713c3ebda354c8dcc"
+          "sha256": "b3382c0bdbc674e96ee47e8a07561da24293a728fbfa0cf5b4d11f5dff544184"
         },
         "step2": {
           "file": "prompts/step2.md",
-          "sha256": "ee97a03178e7fa010791c6f79d2fa7288e272adc7861ef24fec77c6a36d6bcf4"
+          "sha256": "c3d8eac61fa29f04de2a9a81c4c12950a9277279cbaa1b31e0acd280b35ef600"
         },
         "step3": {
           "file": "prompts/step3.md",
-          "sha256": "32a16e114483ab553d474f026d85abaa6c19a6eecdc47465012d71ca1eaa0cf5"
+          "sha256": "6dd6345f902fe317555159128491f4f29815f4cb63d6d50dc838cf554fdaac56"
         },
         "step4": {
           "file": "prompts/step4.md",
-          "sha256": "a6fe338ab880d6359ca29e202cc406af7467ff9cb18c4bf9ca8afc9b6d5a30db"
+          "sha256": "bf9ad1e809d406e09f0aa6520c30ee7a226b24caec98098f31d4181ffe12cc26"
         },
         "step5": {
           "file": "prompts/step5.md",
-          "sha256": "0e49a06d1caa651b7e16ff0411f3465fb946377ba2ebf7112d60c46a458da74f"
+          "sha256": "1d64a94679d7c8659bfda67e001afcaf7d94ac6823d67c23644e93dcdcd20f83"
+        },
+        "meetings": {
+          "file": "prompts/meetings.md",
+          "sha256": "74d49e7df6d51d378a353f6dd80519b91d4f9f99928f153d60c1b4d292ff71bd"
         },
         "withheld": {
           "file": "prompts/withheld.md",
-          "sha256": "3d009ac712068858ba6b138d3c10d561c75ae1fca8029f069b3f587b72d98129"
+          "sha256": "171abeac28ede7e8933f4c6a3022cedb7a06c3f018775b444a158edce4e358f6"
         },
         "connector": {
           "file": "prompts/connector.md",
           "sha256": "00ab25d714dadc8b8e037a547aaa23d4d06da0960bedad25bb8f35850a775bd7"
         },
-        "meetings": {
-          "file": "prompts/meetings.md",
-          "sha256": "757bf480791cc4bac97a9581d7930900f10f69e3928adb94b447737ee8bdded8"
-        },
         "on-alert": {
           "file": "prompts/on-alert.md",
-          "sha256": "5d5515a189a7d73d7e588a751688dc99bc29af800cd57a7c29ce405d159a8c65"
+          "sha256": "af1e37aebdc546280183934940de7e6337a809866b4dd1b1d9437f1bbac41604"
         },
         "own-morning-check": {
           "file": "prompts/own-morning-check.md",
-          "sha256": "7238031e7aadba73c82ad188b601e746882cad29c5bb1d10a97f660a9600a709"
+          "sha256": "a9acbbe72ccbca33ddab75abbd89325852dff1b0b0a182de7081cce4c0c2720a"
+        },
+        "ask": {
+          "file": "prompts/ask.md",
+          "sha256": "02a3c738c791c49c4d277f3c5b32fa9af68e6074675ed9692460809d1d7beb18"
         }
       },
       "samples": {
         "2026-10-20": {
           "eml": "samples/digest-2026-10-20.eml.txt",
           "html": "samples/digest-2026-10-20.html",
-          "sha256": "4f7ae98a133cd6a2d31c2b32037a4795676cb1c5af4d0ee77796ccc14b71273a"
+          "sha256": "1ca03b53ec1623002a2355368990b91d6e74df5a6a347aacb21944e8dced0830"
         },
         "2026-11-04": {
           "eml": "samples/digest-2026-11-04.eml.txt",
           "html": "samples/digest-2026-11-04.html",
-          "sha256": "6c99f8a5cb3f7ab8825c2f717f3d7e3c91b0d61f52e5cc4102f634571b8cce39"
+          "sha256": "8013067cccdc40ba5506a46d8ee937827dcd95a1350c81383d19205f14169776"
         },
         "2026-11-11": {
           "eml": "samples/digest-2026-11-11.eml.txt",
           "html": "samples/digest-2026-11-11.html",
-          "sha256": "4e2d6f7b6d1479168404200b10e2a2bb31a2e2753accd735bbc23e6be47e9d3e"
+          "sha256": "ba1b2e3ae8444ae58678ca05bffb72195c20bfbf0e8a042135cd501b894e021a"
         }
       },
       "healthSamples": {
         "2026-11-04-missing": {
           "eml": "samples/digest-2026-11-04-missing.eml.txt",
           "html": "samples/digest-2026-11-04-missing.html",
-          "sha256": "f7cdb292085374eca47a92f147a5ae6ed7f28e792ccd3c1c6cadcfab086f8e2c"
+          "sha256": "21e6f0ee239556dea24a478b3da83c2bf69dacf0e0df02ba6cc89851e069e1ad"
         },
         "2026-11-04-stale": {
           "eml": "samples/digest-2026-11-04-stale.eml.txt",
           "html": "samples/digest-2026-11-04-stale.html",
-          "sha256": "74f5ffc419cbabe0012e53b52759e3f3784970c94cc0ce24d526e07d44f8b1ac"
+          "sha256": "246bc60df711e99acc19b35ac0efe5256c43445ef59e43d5cac7053c30a9bfec"
         }
       },
       "notes": [

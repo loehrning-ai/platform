@@ -26,7 +26,8 @@ export function bandMisses(values) {
 export function tryExtra(values) {
   const extra = [];
   const need = (cond, text) => cond || extra.push(text);
-  need(values["isnot.device"] === "both", "isnot.device");
+  // The band set before the search: mobile and desktop fall (the key's word now also looks at the tablet).
+  need(values["isnot.device_change_pct.mobile"] <= -10 && values["isnot.device_change_pct.desktop"] <= -10, "isnot.device");
   need(values["isnot.source"] === "all", "isnot.source");
   need(JSON.stringify(values["isnot.groups_down"]) === JSON.stringify(["boots", "tents"]), `groups_down ${JSON.stringify(values["isnot.groups_down"])}`);
   need(JSON.stringify(values["isnot.groups_level"]) === JSON.stringify(["jackets", "poles", "socks"]), `groups_level ${JSON.stringify(values["isnot.groups_level"])}`);

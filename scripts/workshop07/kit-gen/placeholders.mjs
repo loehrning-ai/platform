@@ -6,6 +6,10 @@
  *   {{key|date}}    an ISO date as the edition writes it: DE "2.11.2026", EN "2 November 2026"
  *   {{key|day}}     an ISO date without the year, as people say it: DE "2.11.", EN "2 November"
  *   {{key|num}}     a number with the edition's decimal mark: DE "8,90", EN "8.90"
+ *   {{key|abs}}     the same without its sign, for prose that already says "fall" or "less": -15 becomes "15"
+ *   {{key|word}}    an answer-key word (a verdict, yes or no, a product group) in the edition's language:
+ *                   DE "widerlegt", EN "refuted"; a word without a German form is an error in the DE edition
+ *   {{key|spell}}   a small count (1 to 12) spelled out: DE "zwei", EN "two"
  *   {{line:key}}    the line of that key in answers/expected.json (line 1 is the opening brace)
  *
  * An unknown key is an error, never an empty string.
@@ -32,6 +36,35 @@ export function formatNumber(value, edition) {
   const text = String(value);
   if (!/^-?\d+(\.\d+)?$/.test(text)) throw new Error(`not a number: ${text}`);
   return edition === "de" ? text.replace(".", ",") : text;
+}
+
+/** The German form of every word the answer key uses as a value; the English edition prints the key's word. */
+export const WORDS_DE = {
+  supported: "gestützt", refuted: "widerlegt", small: "klein", undecided: "offen",
+  true: "ja", false: "nein", split: "geteilt", both: "beide", all: "alle", some: "einige",
+  delivery: "Lieferung", deploy: "Shop-Update", meta: "Meta", payment: "Zahlung", goods_demand: "Ware und Nachfrage",
+  boots: "Stiefel", tents: "Zelte", packs: "Rucksäcke", jackets: "Jacken", poles: "Stöcke", socks: "Socken",
+};
+
+export function formatWord(value, edition) {
+  const words = Array.isArray(value) ? value.map(String) : [String(value)];
+  if (edition !== "de") return words.join(", ");
+  return words.map((word) => {
+    const range = /^(\d+) to (\d+)$/.exec(word);
+    if (range) return `${range[1]} bis ${range[2]}`;
+    if (!(word in WORDS_DE)) throw new Error(`no German word for "${word}"`);
+    return WORDS_DE[word];
+  }).join(", ");
+}
+
+const SPELL = {
+  en: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"],
+  de: ["null", "ein", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"],
+};
+export function formatSpell(value, edition) {
+  const word = SPELL[edition === "de" ? "de" : "en"][Number(value)];
+  if (!Number.isInteger(Number(value)) || word === undefined) throw new Error(`no spelled form for ${value}`);
+  return word;
 }
 
 function plain(value) {
@@ -62,6 +95,9 @@ export function fill(text, { values, lines, edition, file = "?" }) {
     if (kind === "date") return formatDate(values[key], edition);
     if (kind === "day") return formatDay(values[key], edition);
     if (kind === "num") return formatNumber(values[key], edition);
+    if (kind === "abs") return formatNumber(Math.abs(Number(values[key])), edition);
+    if (kind === "word") return formatWord(values[key], edition);
+    if (kind === "spell") return formatSpell(values[key], edition);
     if (kind === "plain" || kind === "iso") return plain(values[key]);
     throw new Error(`${file}: {{${raw}}} has an unknown format "${kind}"`);
   });

@@ -31,6 +31,7 @@ const EDITION = {
 /** The top-level entries of a kit, in the order the page lists them. Round 6 has no paper/ folder. */
 const KIT_TOP = [
   "START-HERE.md",
+  "YOUR-DATA.md",
   "project-instructions.md",
   "known-causes.md",
   "CHANGELOG.md",
@@ -298,9 +299,11 @@ describe.each(["de", "en"] as const)("Workshop 07 kit block against the built %s
     const data = built.relative.filter((name) => name.startsWith("data/"));
     expect(data).toHaveLength(13);
     expect(data.filter((name) => name.endsWith(".csv"))).toHaveLength(12);
-    for (const name of ["setup", "step1", "step2", "step3", "step4", "step5", "withheld", "connector", "meetings", "on-alert"]) {
+    for (const name of ["step1", "step2", "step3", "step4", "step5", "withheld", "connector", "meetings", "on-alert"]) {
       expect(built.relative, name).toContain(`prompts/${name}.md`);
     }
+    // The short kit: loading the data is the first sentence of step 1, so there is no setup prompt.
+    expect(built.relative).not.toContain("prompts/setup.md");
     // Round 6: the file of known causes, the prompt for your own morning check and the read-only DBHub config; no paper/.
     for (const name of ["known-causes.md", "prompts/own-morning-check.md", "tools/dbhub.toml"]) expect(built.relative, name).toContain(name);
     expect(built.relative.filter((name) => name.startsWith("paper/"))).toEqual([]);
@@ -354,7 +357,7 @@ describe.each(["de", "en"] as const)("Workshop 07 kit block against the built %s
     expect(built.expected["health.stale.exit"]).toBe(3);
   });
 
-  it("counts what the page counts: 12 tables, 5 steps, 3 rules", () => {
+  it("counts what the page counts: 12 tables, 5 steps, 5 rules", () => {
     expect(built.expected["kit.table_count"]).toBe(12);
     const rules = built
       .text("project-instructions.md")
@@ -362,18 +365,18 @@ describe.each(["de", "en"] as const)("Workshop 07 kit block against the built %s
       .filter((line) => /^\d+\. /.test(line));
     expect(kit.stats.map((stat) => stat.value)).toEqual(["12", "5", String(rules.length)]);
     expect(kit.steps).toHaveLength(5);
-    expect(kit.stepsHeading).toBe(locale === "de" ? "Fünf Schritte bis zur belegten Ursache" : "Five steps to a proven cause");
+    expect(kit.stepsHeading).toBe(locale === "de" ? "Fünf Schritte und die Besprechungen" : "Five steps and the meetings");
   });
 
-  it("states the three rules word for word from the project instructions of the edition", () => {
+  it("states the five rules word for word from the project instructions of the edition", () => {
     const lines = built
       .text("project-instructions.md")
       .split("\n")
       .filter((line) => /^\d+\. /.test(line))
       .map((line) => line.replace(/^\d+\. /, ""));
     expect(kit.rules).toEqual(lines);
-    expect(kit.rules).toHaveLength(3);
-    expect(kit.rulesShort).toHaveLength(3);
+    expect(kit.rules).toHaveLength(5);
+    expect(kit.rulesShort).toHaveLength(5);
   });
 
   it("prints the dates of the kit's plan exactly as expected.json holds them", () => {
@@ -382,21 +385,22 @@ describe.each(["de", "en"] as const)("Workshop 07 kit block against the built %s
     expect(kit.steps[1]?.line?.result).toBe(date(isoOf(built.expected, "log.first_after")));
     expect(kit.steps[4]?.line?.result).toBe(date(isoOf(built.expected, "prediction.at_first_low_day")));
     expect(isoOf(built.expected, "prediction.at_valid_from")).toBe(isoOf(built.expected, "prediction.at_first_low_day"));
-    expect(kit.setup?.join("\n")).toContain(`--as-of ${isoOf(built.expected, "digest.de_first_flag_asof")}`);
+    // The morning check's day lives in SCHEDULING.md and in START-HERE's line for the alert.
+    expect(built.text("SCHEDULING.md")).toContain(`--as-of ${isoOf(built.expected, "digest.de_first_flag_asof")}`);
+    expect(built.text("START-HERE.md")).toContain(`samples/digest-${isoOf(built.expected, "digest.de_first_flag_asof")}.eml.txt`);
     // The line printed for step 5 is the day the prediction names, and no earlier day is the first low day.
     expect(isoOf(built.expected, "problem.first_low_day") < isoOf(built.expected, "prediction.at_first_low_day")).toBe(true);
   });
 
-  it("gives the page the start file's setup: seven steps, same order, every file it names is in the zip", () => {
+  it("gives the page the start file's setup: three steps, same order, every file it names is in the zip", () => {
     const start = built.text("START-HERE.md");
     const numbered = start.split("\n").filter((line) => /^\d+\. /.test(line));
-    expect(numbered).toHaveLength(7);
-    expect(kit.setup).toHaveLength(7);
-    expect(kit.contents.find((item) => item.name === "START-HERE.md")?.description).toMatch(locale === "de" ? /^Sieben / : /^Seven /);
+    expect(numbered).toHaveLength(3);
+    expect(kit.setup).toHaveLength(3);
+    expect(kit.contents.find((item) => item.name === "START-HERE.md")?.description).toMatch(locale === "de" ? /^Drei Schritte/ : /^Three steps/);
     const joined = (kit.setup ?? []).join("\n");
-    // Order: project and instructions with known causes, the skill, the data as CSV or over MCP, the five steps and
-    // the transcripts, the answer key and the run without courier data, the morning check, your own morning check.
-    const order = ["project-instructions.md", "known-causes.md", "METHODS.md", "data/", "tools/dbhub.toml", "prompts/setup.md", "prompts/step1.md", "prompts/step5.md", "notes/", "prompts/meetings.md", "answers/expected.json", "prompts/withheld.md", "tools/daily_digest.py", "SCHEDULING.md", "prompts/on-alert.md", "prompts/own-morning-check.md", "CONNECT.md"];
+    // Order: the project with its instructions and known causes, the skill, the data, the five steps, the transcripts.
+    const order = ["project-instructions.md", "known-causes.md", "ursachen-pruefen", "METHODS.md", "data/", "prompts/step1.md", "prompts/step2.md", "prompts/step5.md", "notes/", "prompts/meetings.md"];
     let at = -1;
     for (const name of order) {
       const next = joined.indexOf(name, at + 1);
@@ -409,19 +413,18 @@ describe.each(["de", "en"] as const)("Workshop 07 kit block against the built %s
     for (const step of kit.steps) {
       for (const match of step.input.matchAll(/\b(?:[\w-]+\/)+[\w.-]+\.(?:md|csv|py|json)\b/g)) expect(built.relative, match[0]).toContain(match[0]);
     }
-    // Each page step states the figures of its START-HERE step: projects on Free, files per chat, the DBHub and
-    // Node.js versions, the transcripts, the morning check's day.
+    // Each page step says what its START-HERE step says, word for word without the code marks.
     (kit.setup ?? []).forEach((line, index) => {
-      const source = numbered[index] ?? "";
-      for (const figure of source.match(/\b\d+(?:\.\d+)*\b|\d{4}-\d{2}-\d{2}/g) ?? []) {
-        if (/^\d+$/.test(figure) && Number(figure) === index + 1) continue;
-        expect(line, `step ${index + 1} states ${figure} as START-HERE does`).toContain(figure);
-      }
+      expect(line, `step ${index + 1}`).toBe((numbered[index] ?? "").replace(/^\d+\. /, "").replaceAll("`", ""));
     });
-    // Never the writable DBHub route alone; the read-only config is named.
-    expect(numbered[2]).toContain("readonly = true");
-    expect(kit.setup?.[2]).toContain("readonly = true");
+    // The Claude Code route with the read-only DBHub config moved to CONNECT.md; START-HERE points there.
+    expect(start).toContain("`CONNECT.md`");
+    expect(built.text("CONNECT.md")).toContain("readonly = true");
+    // The take-home page is named on the page and in START-HERE.
+    expect(start).toContain("`YOUR-DATA.md`");
+    expect(kit.contents.find((item) => item.name === "YOUR-DATA.md")?.description).toMatch(locale === "de" ? /sechs Schritte/ : /six steps/);
   });
+
 
   it("matches the kit's own five steps: every step prompt exists and the first line of the kit names the step", () => {
     for (const [index, step] of kit.steps.entries()) {

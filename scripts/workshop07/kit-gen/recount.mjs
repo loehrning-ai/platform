@@ -123,7 +123,7 @@ export function recount(dir = KIT) {
   got["problem.nl_change_pct"] = change(is("NL", ""));
 
   for (const device of ["mobile", "desktop", "tablet"]) got[`isnot.device_change_pct.${device}`] = change((o) => o.country === "DE" && o.device === device);
-  got["isnot.device"] = got["isnot.device_change_pct.mobile"] <= -10 && got["isnot.device_change_pct.desktop"] <= -10 ? "both" : "one";
+  got["isnot.device"] = ["mobile", "desktop", "tablet"].every((device) => got[`isnot.device_change_pct.${device}`] <= -10) ? "all" : "some";
   let allSources = true;
   for (const source of ["meta", "google", "organic", "direct", "email"]) {
     got[`isnot.source_change_pct.${source}`] = change((o) => o.country === "DE" && o.source === source);
@@ -296,7 +296,7 @@ export function recount(dir = KIT) {
   got["prediction.nl_cost_change_eur"] = (Number(nlNew.cost_eur) - Number(nlOld.cost_eur)).toFixed(2);
   got["prediction.nl_heavy_change_pct"] = pct(atBase(is("NL", "over_2kg")), atAfter(is("NL", "over_2kg")));
   got["prediction.nl_falls"] = got["prediction.nl_heavy_change_pct"] <= rules.fall_pct;
-  void atOld;
+  got["prediction.nl_heavy_change_pct_de_days"] = change(is("NL", "over_2kg"));
 
   // Money
   let sumTotal = 0;
@@ -307,6 +307,9 @@ export function recount(dir = KIT) {
   got["money.de_lost_orders_per_day"] = r1(heavyBase - heavyAfter);
   got["money.mean_heavy_order_eur"] = Math.round(sumTotal / nHeavy);
   got["money.de_lost_revenue_eur_per_day"] = Math.round((heavyBase - heavyAfter) * (sumTotal / nHeavy));
+  const atSaved = (Number(atOld.cost_eur) - Number(atNew.cost_eur)) * atAfter(is("AT", "over_2kg"));
+  got["money.at_saved_eur_per_day"] = Math.round(atSaved);
+  got["money.de_at_saved_eur_per_day"] = Math.round(saving * heavyAfter + atSaved);
 
   // Digest flags: a different loop order (day by day, then segment)
   const segments = [];
@@ -341,6 +344,25 @@ export function recount(dir = KIT) {
   got["digest.at_first_flag_asof"] = iso(atFirst);
   got["digest.flags_before"] = before;
   for (const date of ["2026-10-20", "2026-11-04", "2026-11-11"]) got[`digest.flagged.${date}`] = flagged(days(date));
+
+  // The alert morning, only rows before it: the flag days, usual against seen, the German heavy share of the shortfall.
+  const flagDays = [];
+  for (let back = rules.flag_days; back >= 1; back -= 1) flagDays.push(deFirst - back);
+  let usual = 0;
+  let seen = 0;
+  let positiveShort = 0;
+  for (const [name, f] of segments) {
+    let short = 0;
+    for (const d of flagDays) short += baseline(f, d) - count(f, d);
+    if (short > 0) positiveShort += short;
+    if (name === "DE over_2kg") for (const d of flagDays) { usual += baseline(f, d); seen += count(f, d); }
+  }
+  got["alert.asof"] = iso(deFirst);
+  got["alert.days"] = flagDays.map(iso);
+  got["alert.de_heavy_usual"] = r1(usual);
+  got["alert.de_heavy_seen"] = seen;
+  got["alert.de_heavy_short"] = r1(usual - seen);
+  got["alert.share_pct"] = r1(((usual - seen) / positiveShort) * 100);
 
   // Side facts
   let tracked = 0;

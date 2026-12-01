@@ -14,7 +14,7 @@ const trackMock = vi.mocked(trackMaterialOpened);
 /**
  * Workshop 07: the detail page and the kit page as they render, in both locales, held against the built zips.
  * The detail page stays lean (the band's one sentence, the explainer, three facts, the provenance line); the kit
- * page names what rounds 4 and 6 added and mirrors the seven steps of the zip's START-HERE.md. Neither page names paper:
+ * page names what rounds 4 and 6 added and mirrors the three steps of the zip's START-HERE.md. Neither page names paper:
  * since round 6 the room takes part by voice, hands or chat, and Claude writes each prediction before it queries.
  */
 
@@ -85,40 +85,35 @@ describe.each(["de", "en"] as const)("Workshop 07 kit page, %s", (locale) => {
     expect(container.textContent ?? "").not.toMatch(PAPER_WORDS);
   });
 
-  it("mirrors START-HERE: seven steps, and the files rounds 4 and 6 added sit on the same step as in the zip", () => {
+  it("mirrors START-HERE: three steps, each naming the same files as in the zip, and the take-home page in the file list", () => {
     const start = startLines(locale);
-    expect(start).toHaveLength(7);
-    expect(kit.setup).toHaveLength(7);
+    expect(start).toHaveLength(3);
+    expect(kit.setup).toHaveLength(3);
     const { container } = render(<KitPage workshop={workshop} locale={locale} />);
     const items = [...container.querySelectorAll("[data-kit-setup-list] > li")].map((li) => li.textContent ?? "");
-    expect(items).toHaveLength(7);
-    const added: ReadonlyArray<readonly [name: string, line: number]> = [
+    expect(items).toHaveLength(3);
+    const named: ReadonlyArray<readonly [name: string, line: number]> = [
+      ["project-instructions.md", 0],
       ["known-causes.md", 0],
-      ["ursachen-pruefen.zip", 1],
-      ["CONNECT.md", 2],
-      ["prompts/setup.md", 2],
-      ["notes/", 3],
-      ["prompts/meetings.md", 3],
-      ["answers/expected.json", 4],
-      ["prompts/withheld.md", 4],
-      ["tools/build_db.py", 5],
-      ["tools/daily_digest.py", 5],
-      ["SCHEDULING.md", 5],
-      ["prompts/on-alert.md", 5],
-      ["known-causes.md", 5],
-      ["prompts/own-morning-check.md", 6],
-      ["CONNECT.md", 6],
+      ["ursachen-pruefen", 0],
+      ["METHODS.md", 0],
+      ["data/", 1],
+      ["prompts/step1.md", 2],
+      ["prompts/step5.md", 2],
+      ["notes/", 2],
+      ["prompts/meetings.md", 2],
     ];
-    for (const [name, line] of added) {
+    for (const [name, line] of named) {
       expect(start[line], `START-HERE line ${line + 1} names ${name}`).toContain(name);
       expect(items[line], `page line ${line + 1} names ${name}`).toContain(name);
     }
-    // The transcript count the page states is the one START-HERE states, and so are the DBHub pin and the read-only switch.
-    expect(start[3]).toMatch(/\b4\b/);
-    expect(items[3]).toMatch(/\b4\b/);
-    for (const needle of ["DBHub 2.1.0", "readonly = true", "--dsn"]) {
-      expect(start[2], needle).toContain(needle);
-      expect(items[2], needle).toContain(needle);
-    }
+    // The counts the page states are the ones START-HERE states: the data files and the transcripts.
+    expect(start[1]).toMatch(/\b13\b/);
+    expect(items[1]).toMatch(/\b13\b/);
+    expect(start[2]).toMatch(/\b4\b/);
+    expect(items[2]).toMatch(/\b4\b/);
+    const contents = container.querySelector("[data-kit-contents]") as HTMLElement;
+    expect(contents).toHaveTextContent("YOUR-DATA.md");
   });
+
 });

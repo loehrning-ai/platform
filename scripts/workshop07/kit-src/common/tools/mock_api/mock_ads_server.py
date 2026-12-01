@@ -8,13 +8,16 @@ It serves data/meta_ads_daily.csv as JSON pages of 200 rows. GET /v1/meta-ads re
 {"rows": [...], "next": "<cursor>" or null}; the next page is GET /v1/meta-ads?cursor=<cursor>.
 Every row is an object with the CSV columns as keys and strings as values. The third request the server
 receives answers 429 with the header Retry-After: 1 and no rows: wait one second and ask again (the same
-request, it is not counted a second time). GET /shutdown stops the server; so do 120 seconds without a request.
-There are no keys and no tokens. The description is in openapi.json next to this file.
+request, it is not counted a second time). GET /shutdown stops the server; so do 120 seconds without a request,
+Ctrl+C and a plain kill (SIGTERM). A stopped server removes its port.txt. There are no keys and no tokens. The
+description is in openapi.json next to this file.
 """
 import argparse
 import csv
 import json
 import os
+import signal
+import socketserver
 import sys
 import threading
 import time
@@ -25,6 +28,17 @@ KIT = os.path.dirname(os.path.dirname(HERE))
 PAGE_SIZE = 200
 IDLE_SECONDS = 120
 RATE_LIMITED_REQUEST = 3
+READY_SECONDS = 30
+
+
+class LocalServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer without the reverse DNS lookup of 127.0.0.1 in server_bind (socket.getfqdn), which takes
+    many seconds behind a VPN or a slow resolver and once made the start miss its deadline."""
+
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self)
+        self.server_name = "127.0.0.1"
+        self.server_port = self.server_address[1]
 
 
 def split_target(target):
@@ -46,13 +60,13 @@ def load_rows(path):
 class State(object):
     """What the handlers share: the rows, a request counter and the time of the last request."""
 
-    def __init__(self, rows, once):
+    def __init__(self, rows, once, stop=None):
         self.rows = rows
         self.once = once
         self.requests = 0
         self.last_request = time.monotonic()
         self.lock = threading.Lock()
-        self.stop = threading.Event()
+        self.stop = stop or threading.Event()
 
     def next_request_number(self):
         with self.lock:
@@ -109,15 +123,20 @@ def make_handler(state):
     return Handler
 
 
-def serve(data_path, port=0, once=False, port_file=None, idle_seconds=IDLE_SECONDS, ready=None):
-    """Run the server until it is told to stop; returns the port it used. `ready` is an optional Event set when it listens."""
-    state = State(load_rows(data_path), once)
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(state))
+def serve(data_path, port=0, once=False, port_file=None, idle_seconds=IDLE_SECONDS, ready=None, stop=None):
+    """Run the server until it is told to stop; returns the port it used. `ready` is an optional Event set when it
+    listens; `stop` an optional Event that stops it (Ctrl+C and SIGTERM set it in main)."""
+    state = State(load_rows(data_path), once, stop)
+    server = LocalServer(("127.0.0.1", port), make_handler(state))
     server.timeout = 0.2
     bound = server.server_address[1]
-    if port_file:
-        with open(port_file, "w", encoding="utf-8") as handle:
-            handle.write("%d\n" % bound)
+    try:
+        if port_file:
+            with open(port_file, "w", encoding="utf-8") as handle:
+                handle.write("%d\n" % bound)
+    except OSError:
+        server.server_close()
+        raise
     if ready is not None:
         ready.set()
     try:
@@ -134,24 +153,59 @@ def serve(data_path, port=0, once=False, port_file=None, idle_seconds=IDLE_SECON
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="An invented ads API on 127.0.0.1.")
+    parser = argparse.ArgumentParser(description="An invented ads API on 127.0.0.1.", allow_abbrev=False)
     parser.add_argument("--data", default=os.path.join(KIT, "data", "meta_ads_daily.csv"))
     parser.add_argument("--port", type=int, default=0, help="0 picks a free port")
     parser.add_argument("--port-file", default=os.path.join(HERE, "port.txt"))
     parser.add_argument("--once", action="store_true", help="stop after the last page has been served")
     args = parser.parse_args(argv)
     ready = threading.Event()
+    stop = threading.Event()
     result = {}
 
     def run():
-        result["port"] = serve(args.data, args.port, args.once, args.port_file, IDLE_SECONDS, ready)
+        try:
+            result["port"] = serve(args.data, args.port, args.once, args.port_file, IDLE_SECONDS, ready, stop)
+        except OSError as error:
+            result["error"] = error
+            ready.set()
 
+    previous = None
+    try:
+        previous = signal.signal(signal.SIGTERM, lambda _number, _frame: stop.set())
+    except (ValueError, AttributeError):
+        pass  # not the main thread, or a system without SIGTERM: Ctrl+C and /shutdown still work
+    try:
+        return run_until_stopped(args, ready, stop, result, run)
+    finally:
+        if previous is not None:
+            signal.signal(signal.SIGTERM, previous)
+
+
+def run_until_stopped(args, ready, stop, result, run):
     worker = threading.Thread(target=run)
     worker.start()
-    ready.wait(5)
+    if not ready.wait(READY_SECONDS):
+        stop.set()
+        worker.join(5)
+        print("mock ads API did not start within %d s" % READY_SECONDS, file=sys.stderr)
+        return 1
+    if "error" in result:
+        worker.join(5)
+        error = result["error"]
+        if args.port and getattr(error, "errno", None) in (48, 98, 10048):
+            print("port %d is in use: leave out --port and a free one is chosen" % args.port, file=sys.stderr)
+        else:
+            print("mock ads API could not start: %s" % (error.strerror or error), file=sys.stderr)
+        return 1
     with open(args.port_file, encoding="utf-8") as handle:
         print("mock ads API on http://127.0.0.1:%s/v1/meta-ads (port also in %s)" % (handle.read().strip(), args.port_file), flush=True)
-    worker.join()
+    try:
+        while worker.is_alive():
+            worker.join(0.5)
+    except KeyboardInterrupt:
+        stop.set()
+        worker.join(5)
     print("mock ads API stopped; start it again before the next fetch")
     return 0
 

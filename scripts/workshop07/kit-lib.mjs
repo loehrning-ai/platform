@@ -24,9 +24,15 @@ export const FACTS_PATH = path.join(HERE, "kit-facts.json");
 export const MANIFEST_PATH = path.join(REPO_ROOT, "ASSET_MANIFEST.json");
 /** Text that holds {{key}} placeholders: every Markdown file and the meeting transcripts in notes/. */
 export const PROSE = /(\.md|^notes\/.*\.txt)$/;
-export const PROMPT_FILES = ["setup", "step1", "step2", "step3", "step4", "step5", "withheld", "connector", "meetings", "on-alert", "own-morning-check"].map((id) => `prompts/${id}.md`);
-/** The prompts whose bytes the deck embeds: they never change (the round 4 additions are meetings and on-alert). */
-export const FROZEN_PROMPT_FILES = PROMPT_FILES.slice(0, 8);
+/** The live chain (step1 to step5, then meetings), then the optional runs. Loading the data is step 1's first sentence. */
+export const LIVE_CHAIN = ["step1", "step2", "step3", "step4", "step5", "meetings"];
+export const PROMPT_FILES = [...LIVE_CHAIN, "withheld", "connector", "on-alert", "own-morning-check", "ask"].map((id) => `prompts/${id}.md`);
+/**
+ * The texts the deck shows word for word (its LIVE_PROMPTS: the project instructions on the setup slide, the six live
+ * prompts, withheld on limits, on-alert on schedule, own-morning-check on yours, ask on now) plus the connector prompt. The kit
+ * test pins their sha256, so an edit fails the kit test and the deck check at once.
+ */
+export const FROZEN_PROMPT_FILES = ["project-instructions.md", ...PROMPT_FILES];
 
 export const KITS = {
   en: { name: "sivec-rca-kit", zip: "sivec-rca-kit.zip", label: "English edition of the Workshop 07 participant kit" },
@@ -82,7 +88,7 @@ export function kitFacts(builds, expected = loadExpected()) {
       sha256: sha256(bytes),
       fileCount: entries.size,
       files: [...entries.keys()],
-      // the header line and the seven steps, without the blank line between them
+      // every non-empty line: the title, the intro, the three steps, what you will see, after the workshop, then "More"
       startHere: text("START-HERE.md").trim().split("\n").filter((line) => line.trim() !== ""),
       rulesShort: text("project-instructions.md").trim().split("\n"),
       prompts: Object.fromEntries(PROMPT_FILES.map((file) => [file.replace(/^prompts\/|\.md$/g, ""), { file, sha256: sha256(entries.get(file)) }])),

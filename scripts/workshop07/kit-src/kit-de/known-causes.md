@@ -5,7 +5,7 @@ Claude liest diese Datei bei jedem Alarm zuerst (`prompts/on-alert.md` und der S
 Regeln:
 - Ein Eintrag kommt erst hinein, wenn ein Mensch die Ursache bestätigt hat. Claude schlägt den Eintrag vor; der Mensch speichert ihn, oder er sagt mit Claude Code Ja, und erst dann speichert Claude ihn.
 - Rollen statt Namen. Keine Kundendaten und keine einzelnen Bestellungen: nur Segmente, Tage und Zahlen.
-- Ein Eintrag je bestätigter Ursache. Kommt eine Ursache wieder, ergänze den neuen Tag in ihrem Eintrag.
+- Ein Eintrag je bestätigter Ursache. Kommt eine Ursache wieder, an einem neuen Tag oder in einem neuen Segment, ergänze in ihrem Eintrag eine Zeile `- Wieder am: <erster Tag des Einbruchs> · <Segment>`.
 - In einem Claude-Projekt: Lade die Datei nach jeder Änderung neu ins Projektwissen. Chats eines Projekts teilen nur, was im Projektwissen liegt.
 
 Format eines Eintrags:

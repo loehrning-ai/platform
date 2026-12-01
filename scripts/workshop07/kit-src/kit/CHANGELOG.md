@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-01, six short prompts and a page for your own data
+
+- The data and the numbers are unchanged; every line in `answers/expected.json` stays where it was. The live prompts are short (about 50 to 75 words each) and each ends on one result. Loading the data is now the first sentence of `prompts/step1.md`; the old setup prompt is gone. The five whys moved from step 5 to `prompts/meetings.md`, which also asks for the planned saving against the measured one.
+- The rules the long prompts carried now sit in two places every chat has: `project-instructions.md` (five rules: prediction first, verdicts, a transcript shows a decision, Austria covered until step 5, no cause before step 4) and the new section "Counting rules" in `data/data-dictionary.md` (the first day of the drop, before and after, order weight, the Pareto, the verdict small, the saving). `prompts/withheld-data-dictionary.md` has the same section without the courier lines.
+- `START-HERE.md` is one page: three steps, what you will see, and "More" with one line per file. The Claude Code route moved to `CONNECT.md`. New: `YOUR-DATA.md`, six steps to start on your own data. `answers/ANSWERS.md` follows the order of the prompts and names each prompt file.
+
+## 2026-12-01, sturdier tools and clearer steps
+
+- The data and the numbers are unchanged. `tools/build_db.py` checks every file as it loads (encoding, separator, columns, dates, numbers, ids twice), names the file and the line in one sentence and leaves the old `sivec.db` as it was; an empty cell is NULL; a running DBHub sees a rebuild. `tools/daily_digest.py` judges no movement on a morning without current data, prints its console in the kit's language, gives {{health.exit.failed}} when `--send` could not send, and names the table that set the as-of day. The mock API starts at once, stops on Ctrl+C and on kill. `tools/check_kit.py` also tries the tools on broken inputs. `SCHEDULING.md`: quoted paths, a log for launchd, and an `alarm.sh` that sets its own PATH, needs `ANTHROPIC_API_KEY`, keeps an answer only when Claude succeeded and takes a day to try it on. START-HERE names the route for each Claude app, a new chat for the run without courier data and for the alert, and `answers/ANSWERS.md`.
+
 ## 2026-11-30, known causes and a read-only database
 
 - The data and the numbers are unchanged. New: `known-causes.md`, which Claude reads first at every alert (`prompts/on-alert.md` gets rule 7, a proposed entry that a person confirms), `prompts/own-morning-check.md` for your own business, and `tools/dbhub.toml`, which connects `sivec.db` read only through DBHub {{claude.dbhub_version}} (tested on 2026-11-30; never `--dsn` alone); the forms to fill in by hand are gone, Claude writes each prediction before it queries; START-HERE has seven steps; the morning report's last line reads "The prediction first, then the query." and its Date header says 07:15, the time of the schedule; the dated facts moved to `sources-2026-11-30.md`.

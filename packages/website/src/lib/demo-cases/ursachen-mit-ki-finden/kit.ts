@@ -44,7 +44,7 @@ export function rawKit(locale: Locale, zip: Uint8Array = readKitZip(locale)): Ra
     files: Object.fromEntries(tables.map((table) => [table, text(`data/${table}.csv`)])),
     digestText: plainPart(text(`samples/${DIGEST_SAMPLE}.eml.txt`)),
     scheduling: text("SCHEDULING.md"),
-    prompts: { setup: text("prompts/setup.md").trim(), step4: text("prompts/step4.md").trim() },
+    prompts: { step1: text("prompts/step1.md").trim(), step4: text("prompts/step4.md").trim() },
     instructions: text("project-instructions.md"),
     digestConfig: text("tools/digest.json"),
     onAlert: text("prompts/on-alert.md").trim(),

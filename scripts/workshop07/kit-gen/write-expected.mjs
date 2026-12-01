@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { assemble, EDITIONS, SRC } from "./assemble.mjs";
 import { formatExpected } from "./expected-io.mjs";
 import { renderAll } from "./generate.mjs";
-import { analyse, SAMPLE_DATES } from "./oracle.mjs";
+import { analyse, analyseLate, SAMPLE_DATES } from "./oracle.mjs";
 import { analyseSystem } from "./oracle-system.mjs";
 import { HEALTH_SAMPLES } from "./plan.mjs";
 
@@ -79,6 +79,8 @@ export function buildExpected(samples = renderSamples()) {
       values[`digest.sample.${sample.id}.sha256_${edition}`] = sha(samples[edition][`samples/digest-${sample.id}.eml.txt`]);
     }
   }
+  // Round 6, appended: the alert morning with only the rows before it, and NL over Germany's days.
+  Object.assign(values, analyseLate(files, values["digest.de_first_flag_asof"]));
   return values;
 }
 

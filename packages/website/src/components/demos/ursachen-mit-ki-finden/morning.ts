@@ -152,7 +152,8 @@ export function morningView(model: Model, at: number, absent: readonly string[] 
   if (noVerdict?.kind !== "tables") {
     const changes = gone.has("change_log") ? [] : log;
     const rows = gone.has("courier_services") ? [] : courier;
-    for (const country of COUNTRIES) {
+    // As tools/daily_digest.py: without yesterday's data there is no movement, no alert and no list of nearby changes.
+    for (const country of noVerdict ? [] : COUNTRIES) {
       for (const band of ["heavy", "light"] as const) {
         const values = series.orders[country][band];
         const seen = [values[at - 2] ?? 0, values[at - 1] ?? 0] as const;
@@ -201,6 +202,8 @@ export function notesBefore(model: Model, asOf: string): readonly string[] {
  */
 export type MorningWords = Pick<W07Copy["morning"], "subject" | "unsureSuffix" | "parts" | "healthLine" | "healthLineBad"> & {
   readonly alerts?: { readonly one: string; readonly many: string };
+  /** The subject when more than one of the counting tables is missing ("fehlen"); the script picks it by count. */
+  readonly noCountMore?: string;
 };
 
 /** The words tools/daily_digest.py writes (its TEXTS), letter for letter; morning.test.ts holds them to the kit's samples. */
@@ -219,6 +222,7 @@ export const KIT_WORDS: Readonly<Record<"de" | "en", MorningWords>> = {
     healthLine: "Datenstand: {fresh} von {total} Tabellen aktuell.",
     healthLineBad: "Datenstand: {fresh} von {total} Tabellen aktuell; {parts}.",
     alerts: { one: "{n} Alarm", many: "{n} Alarme" },
+    noCountMore: "Sivec Morgenbericht {date}: kein Urteil, {tables} fehlen",
   },
   en: {
     subject: {
@@ -234,6 +238,7 @@ export const KIT_WORDS: Readonly<Record<"de" | "en", MorningWords>> = {
     healthLine: "Data status: {fresh} of {total} tables current.",
     healthLineBad: "Data status: {fresh} of {total} tables current; {parts}.",
     alerts: { one: "{n} alert", many: "{n} alerts" },
+    noCountMore: "Sivec morning report {date}: no verdict, {tables} missing",
   },
 };
 
@@ -257,7 +262,7 @@ export function healthLine(view: MorningView, words: MorningWords): string {
 /** The subject line of the morning's e-mail; the date is the ISO day, as in the kit. */
 export function subjectLine(view: MorningView, words: MorningWords): string {
   const date = view.asOf;
-  if (view.noVerdict?.kind === "tables") return fill(words.subject.noCount, { date, tables: view.noVerdict.tables.join(", ") });
+  if (view.noVerdict?.kind === "tables") return fill(view.noVerdict.tables.length > 1 && words.noCountMore ? words.noCountMore : words.subject.noCount, { date, tables: view.noVerdict.tables.join(", ") });
   if (view.noVerdict) return fill(words.subject.stale, { date });
   const parts = healthParts(view, words, true);
   const n = view.flagged.length;

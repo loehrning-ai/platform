@@ -8,7 +8,7 @@
 import { createRequire } from "node:module";
 import { esc, fill } from "./motion.mjs";
 import { kitFile } from "./data.mjs";
-import { RAIL, at, claudeWindow, glyph, head, world } from "./parts.mjs";
+import { RAIL, at, claudeWindow, glyph, head, promptBubble, world } from "./parts.mjs";
 import { CX as GLOBE_CX, CY as GLOBE_CY, R as GLOBE_R, globe } from "./globe.mjs";
 import { HEALTH_PULL, YOURS, screen } from "./views.mjs";
 import { ROLE_GLYPHS } from "./slides-past.mjs";
@@ -204,7 +204,7 @@ export function schedule(it, ctx, d, c) {
   const tick = (k, a) => `<svg class="w07-tick7" viewBox="0 0 24 24" aria-hidden="true"${st(k, "pop", `${a.toFixed(2)},${Math.min(1, a + 0.2).toFixed(2)}`)}><use href="#w07-g-check"/></svg>`;
   const first = `<p class="w07-rules__0"${st(3, "fade", ".5,.62")}>${tick(3, 0.52)}<span>${esc(S.knownFirst)}</span></p>`;
   const rules = Y.onAlert.rules.map((r, i) => `<li${st(3, "fade", `${(0.58 + i * 0.045).toFixed(2)},${(0.72 + i * 0.045).toFixed(2)}`)}>${tick(3, 0.62 + i * 0.045)}<i>${i + 1}</i><span>${esc(r)}</span></li>`).join("");
-  const win = it({ id: "cw", tag: "div", cls: "cw cl-ui w07-lcw s22-cw", zone: "cw", k: 3, out: 4, fx: "fly", win: "0,.35", outWin: "0,.3", attrs: `style="left:${wx}px;top:${wy}px;width:${ww}px;--dy:30px"`, html: `<div class="cw-bar fig"><span class="cw-dots"><b></b><b></b><b></b></span><span class="cw-crumb cw-crumb--now">${esc(Y.onAlert.file)}</span></div><div class="w07-lcw__b out"><p class="w07-att fig">${att.map(([g, x], i) => `<span${st(3, "pop", i ? `${(0.42 + i * 0.05).toFixed(2)},${(0.6 + i * 0.05).toFixed(2)}` : ".42,.52")}>${glyph(g)}${esc(x)}</span>`).join("")}</p>${first}<ol class="w07-rules w07-rules--n fig">${rules}</ol></div>` });
+  const win = it({ id: "cw", tag: "div", cls: "cw cl-ui w07-lcw s22-cw", zone: "cw", k: 3, out: 4, fx: "fly", win: "0,.35", outWin: "0,.3", attrs: `style="left:${wx}px;top:${wy}px;width:${ww}px;--dy:30px"`, html: `<div class="cw-bar fig"><span class="cw-dots"><b></b><b></b><b></b></span><span class="cw-crumb cw-crumb--now" data-prompt-file>${esc(Y.onAlert.file)}</span></div><div class="w07-lcw__b out"><p class="w07-att fig">${att.map(([g, x], i) => `<span${st(3, "pop", i ? `${(0.42 + i * 0.05).toFixed(2)},${(0.6 + i * 0.05).toFixed(2)}` : ".42,.52")}>${glyph(g)}${esc(x)}</span>`).join("")}</p>${first}<ol class="w07-rules w07-rules--n fig" data-prompt="${esc(Y.onAlert.file)}" data-prompt-part="rules">${rules}</ol></div>` });
   // press 4: the finding comes out of the window as a file; a person reads it with a coffee. The cause is the one accent.
   const R = S.report, [rx, ry, rw] = SCH.rep;
   const lines = [R[0], R[1], null, R[4], R[5]];
@@ -262,6 +262,8 @@ export function loop(it, ctx, d, c) {
    ground): the database takes a source, the core drills, the stake is planted. Press 5 the kit prompt card and the room's
    line; Claude opens over the ground with the kit's prompt. Press 6 the window folds back and the cover's globe rises out of
    the ground, its root in the accent down to the courier stratum, the stake's envelope full: this morning's report is in. */
+/** Slide 24: the first lines of prompts/own-morning-check.md the window shows under its file name (up to the questions). */
+const YOURS_LINES = 3;
 const YA = { x0: 112, col: 720, bTop: 252, db: 1000, core: 1440, stake: 1806, obj: 84, s: 0.8, sun: 654, steps: [540, 628, 716], card: 840 };
 const RAIL_AT = (g) => [1600 + RAIL.indexOf(g) * 72 + 20, 68];
 export function yours(it, ctx, d, c) {
@@ -288,7 +290,7 @@ export function yours(it, ctx, d, c) {
   const W = { x: 928, y: 266, w: 928, h: 452 }, fx = YA.x0 + YA.col / 2 - (W.x + W.w / 2), fy = YA.card + 60 - (W.y + W.h / 2);
   // the deck's Claude window (the live slides' chrome) for the room's own project; the thread holds the kit prompt, faded out
   const own = { ...c, ui: { ...c.ui, crumbs: S.project, reply: S.composer } };
-  const bubble = `<figure class="cw-user prompt w07-prompt y24-bubble"><pre class="prompt__text prompt-body" data-kit-file="${esc(P.file)}" data-kit-lines="1-4">${esc(prompt.split("\n").slice(0, 4).join("\n"))}</pre></figure>`;
+  const bubble = promptBubble(c, "own", { file: P.file, text: prompt.split("\n").slice(0, YOURS_LINES).join("\n") }, { part: "prefix", cls: "y24-bubble" });
   const win = claudeWindow(it, own, { id: "win", zone: "win", k: 5, cls: "y24-win", fx: "fly", label: null, thread: bubble, win: ".2,.75", attrs: `data-out="6" data-out-win="0,.45" style="left:${W.x}px;top:${W.y}px;width:${W.w}px;height:${W.h}px;--dx:${Math.round(fx)}px;--dy:${Math.round(fy)}px;--s:.28"` });
   // right: the objects of the three steps fly out of the rail into the ground
   // each box is the glyph's drawn extent (viewBox in glyph units) at the scale of an 84 px glyph, standing on the ground line

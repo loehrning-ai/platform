@@ -1,4 +1,4 @@
-Ich möchte einen Morgen-Check für meinen eigenen Betrieb, gebaut wie der in diesem Kit (`tools/daily_digest.py`, die Regeln in `METHODS.md`). Ich beschreibe meine Quellen nur in Worten. Frag mich nicht nach Daten. Füge ich doch Daten ein, benutze sie nicht und sag mir, dass ich sie entfernen soll.
+Ich möchte einen Morgen-Check für meinen eigenen Betrieb, gebaut wie der in diesem Kit (`tools/daily_digest.py`, die Regeln in der angehängten `METHODS.md`). Ich beschreibe meine Quellen nur in Worten. Frag mich nicht nach Daten. Füge ich doch Daten ein, benutze sie nicht und sag mir, dass ich sie entfernen soll.
 
 Stell mir eine Frage nach der anderen und warte jeweils auf meine Antwort:
 1. Welche Quellen habe ich (zum Beispiel Shop, Zahlungen, Kurier, Werbung, Kundentickets), und wie kommt jede zu mir: als CSV-Export, als Bericht per Mail oder aus einer Datenbank?

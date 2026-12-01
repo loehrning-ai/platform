@@ -454,12 +454,10 @@ export function plans(d) {
         { pull: 1, hole: 1 },
         {},
         { pinAxis: 1, pins: 1, pinRing: 1, trap: 1, lead2: 1 },
-        { drift: 1, lead: 1 },
       ],
-      wins: [null, { pull: [0, 0.8] }, null, { pinAxis: [0, 0.4], pins: [0.2, 0.7], trap: [0.5, 1], lead2: [0.6, 1] }, { drift: [0, 0.9, "lin"], lead: [0.7, 1] }],
-      // the 125 % (slides-b DRIFT_DX right of the block's end) and its leader to the end of the drift line
+      wins: [null, { pull: [0, 0.8] }, null, { pinAxis: [0, 0.4], pins: [0.2, 0.7], trap: [0.5, 1], lead2: [0.6, 1] }],
+      // the ad platform's 125 % left the slide (one point per slide, the withheld run); it stays in note 19
       leads: [
-        { key: "lead", a: { c: "DE", x: X1, hy: 1.25, dx: 70 }, b: { c: "DE", x: xd(81), y: ridgeAt(xd(81)) * (d.get("platform.reported_pct_of_orders") / 100) } },
         // the deploy's label stands on paper over the block, its leader down onto the deploy pin's ring (pinH 46 + r 15)
         { key: "lead2", a: { c: "DE", x: xd(d.deployDay), y: 0, z: 520, sy: LIMITS_ROW }, b: { c: "DE", x: xd(d.deployDay), y: 0, z: 520, dy: -64 } },
       ],
@@ -484,7 +482,7 @@ function systemPlans(d, cam, P) {
   return {
     digest: {
       pins: L.pins, axisDays: L.axisDays, pullPx: L.pullPx, deployDay: L.deployDay, driftShare: L.driftShare,
-      entry: { cam: cam("limits"), seal: 1, pale: 1, pull: 1, hole: 1, pinAxis: 1, pins: 1, pinRing: 1, trap: 1, drift: 1 },
+      entry: { cam: cam("limits"), seal: 1, pale: 1, pull: 1, hole: 1, pinAxis: 1, pins: 1, pinRing: 1, trap: 1, drift: 0 },
       steps: [{ ...stakeEnd, pull: 0, hole: 0, pinAxis: 0, pins: 0, pinRing: 0, trap: 0, drift: 0, pale: 0 }, {}, {}, {}, {}],
       wins: [{ pull: [0, 0.6], hole: [0.3, 0.7], pins: [0, 0.3], pinAxis: [0, 0.3], pinRing: [0, 0.3], trap: [0, 0.3], drift: [0, 0.3] }],
       leads: [],

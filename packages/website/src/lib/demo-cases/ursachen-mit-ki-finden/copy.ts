@@ -355,7 +355,7 @@ const DE: W07Copy = {
     rows: {
       kit: { button: "Kit laden ({size})", line: "Zwölf Tabellen, die Prompts für fünf Schritte, die Datei der bekannten Ursachen, die Besprechungstranskripte und die Skripte." },
       skill: { button: "Skill laden", line: "Mit dem Skill ursachen-pruefen liest Claude zuerst die bekannten Ursachen, schreibt zu jedem Verdacht eine Vorhersage und testet ihn dann." },
-      instructions: { button: "Anweisungen kopieren", line: "Drei Regeln für dein Projekt in Claude." },
+      instructions: { button: "Anweisungen kopieren", line: "Fünf Regeln für dein Projekt in Claude." },
       prompt: { button: "Prompt für Schritt 4 kopieren", line: "Der Prompt für Schritt 4, Zeichen für Zeichen aus dem Kit." },
       cron: { button: "cron-Zeile kopieren", line: "Eine Zeile für crontab, Stand 30.11.2026. Sie startet den Morgen-Check werktags um 07:15, wenn der Rechner wach ist; schläft er, fällt der Lauf aus." },
     },
@@ -615,7 +615,7 @@ const EN: W07Copy = {
     rows: {
       kit: { button: "Get the kit ({size})", line: "Twelve tables, the prompts for five steps, the file of known causes, the meeting transcripts and the scripts." },
       skill: { button: "Get the skill", line: "With the skill ursachen-pruefen, Claude reads the known causes first, writes a prediction for each suspect and then tests it." },
-      instructions: { button: "Copy the instructions", line: "Three rules for your project in Claude." },
+      instructions: { button: "Copy the instructions", line: "Five rules for your project in Claude." },
       prompt: { button: "Copy the prompt of step 4", line: "The prompt for step 4, character for character from the kit." },
       cron: { button: "Copy the cron line", line: "One line for crontab, as of 30 Nov 2026. It starts the morning check at 07:15 on weekdays while the computer is awake; if it sleeps, that run is skipped." },
     },

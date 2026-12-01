@@ -24,15 +24,15 @@ Ordne die verlorenen Bestellungen nach Land und Gewichtsklasse und schau zuerst 
 
 ## 6. Fünf Warum
 
-Frag Warum vom Symptom bis zu einer Ursache, die du ändern kannst. Fünf ist ein Richtwert, keine Regel. Jede Antwort nennt ihre Tabelle und Spalte. Schritt 5. Quelle: lean.org-Lexikon, Taiichi Ohnos Beispiel einer stehenden Maschine (Ohno 1988, S. 17); die Zahl fünf ist nicht der Punkt.
+Frag Warum vom Symptom bis zu einer Ursache, die du ändern kannst. Fünf ist ein Richtwert, keine Regel. Jede Antwort nennt ihre Tabelle und Spalte. Mit den Transkripten, `prompts/meetings.md`. Quelle: lean.org-Lexikon, Taiichi Ohnos Beispiel einer stehenden Maschine (Ohno 1988, S. 17); die Zahl fünf ist nicht der Punkt.
 
 ## 7. Nur Zufall? Zwei Linien, die zusammen steigen, beweisen nichts
 
-Zwei Dinge, die zur selben Zeit passieren, sind noch keine Ursache. Frag dreierlei: Kam die Ursache zuerst, ist der Zusammenhang zwischen Ursache und Wirkung stark, bewegt sich die Wirkung, wenn man die Ursache ändert. Das Shop-Update betrifft denselben Kaufschritt und kam zeitlich nah, aber erst nach dem Beginn des Einbruchs, und die Niederlande bekamen es auch. Schritte 2 und 4. Quelle: Bradford Hill, 1965 (zeitliche Abfolge, Stärke, Experiment); seine Liste ist keine Checkliste.
+Zwei Dinge, die zur selben Zeit passieren, sind noch keine Ursache. Frag dreierlei: Kam die Ursache zuerst, ist der Zusammenhang zwischen Ursache und Wirkung stark, bewegt sich die Wirkung, wenn man die Ursache ändert. Eine Änderung, die dieselbe Stelle betrifft und zeitlich nah kommt, ist die übliche Falle: Prüf, ob sie vor dem ersten Tag des Einbruchs kam und ob ein Segment, das sie auch bekam, gleich blieb. Schritte 2 und 4. Quelle: Bradford Hill, 1965 (zeitliche Abfolge, Stärke, Experiment); seine Liste ist keine Checkliste.
 
 ## 8. Vorhersage zuerst
 
-Bevor Claude abfragt, schreibt es auf, was die Daten zeigen müssen, wenn der Verdacht stimmt, und eine Zahl, die ihn ausschließen würde. Deck danach die Daten auf, die du zurückgehalten hast. Regeln für die Urteile: widerlegt, wenn die Zahl erscheint, die den Verdacht ausschließen würde; gestützt, wenn der Einbruch am Tag der Änderung beginnt und nur die Pakete trifft, die er treffen soll; klein, wenn der Verdacht höchstens {{rules.small_share_pct}} % der verlorenen Bestellungen erklärt; offen, wenn die Daten es nicht sagen können. Schritt 5.
+Bevor Claude abfragt, schreibt es auf, was die Daten zeigen müssen, wenn der Verdacht stimmt, und eine Zahl, die ihn ausschließen würde. Deck danach die Daten auf, die du zurückgehalten hast. Regeln für die Urteile: gestützt, wenn der Einbruch am Tag der Änderung beginnt und nur die Pakete trifft, die er treffen soll; widerlegt, wenn die Zahl erscheint, die den Verdacht ausschließen würde, und er keine der verlorenen Bestellungen erklärt; klein, wenn es die Änderung wirklich gab und sie einige Bestellungen gekostet hat, sie aber höchstens {{rules.small_share_pct}} % davon erklärt, auch wenn ihre Gegenzahl erscheint (dann ist sie als Hauptursache raus, nicht als Ursache); offen, wenn die Daten es nicht sagen können. Schritt 5.
 
 ## Die Regeln des Morgen-Checks
 

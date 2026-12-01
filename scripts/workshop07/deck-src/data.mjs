@@ -420,6 +420,20 @@ function knownCausesOf(text) {
   return { file: "known-causes.md", title, intro, rules, format, entries };
 }
 
+/** The kit files the slides show as prompts, by id: the project's instructions (setup), the live chain, the optional runs. */
+export const PROMPT_FILES = {
+  instructions: "project-instructions.md",
+  step1: "prompts/step1.md",
+  step2: "prompts/step2.md",
+  step3: "prompts/step3.md",
+  step4: "prompts/step4.md",
+  step5: "prompts/step5.md",
+  meetings: "prompts/meetings.md",
+  withheld: "prompts/withheld.md",
+  connector: "prompts/connector.md",
+  ask: "prompts/ask.md",
+};
+
 let cachedKey;
 export function deckData(lang) {
   const key = (cachedKey ??= answerKey());
@@ -427,8 +441,8 @@ export function deckData(lang) {
   const get = (k) => must(x[k], `expected.json ${k}`);
   const at = (k) => must(line[k], `line of ${k}`);
   const files = kitFiles(lang);
-  const prompt = (id) => kitFile(lang, `prompts/${id}.md`).replace(/\n$/, "");
-  const prompts = Object.fromEntries(["setup", "step1", "step2", "step3", "step4", "step5", "meetings", "withheld", "connector"].map((id) => [id, prompt(id)]));
+  // every kit text a slide shows, with the file it comes from: the project's instructions and the prompts, byte for byte
+  const prompts = Object.fromEntries(Object.entries(PROMPT_FILES).map(([id, file]) => [id, { file, text: kitFile(lang, file).replace(/\n$/, "") }]));
   const dataFiles = Object.keys(files).filter((p) => p.startsWith("data/")).map((p) => p.slice(5)).sort();
   if (dataFiles.length !== get("kit.data_files")) throw new Error(`deck data: ${dataFiles.length} data files, expected.json says ${get("kit.data_files")}`);
   const tickets = parseCsvObjects(kitFile(lang, "data/tickets.csv"));
@@ -440,6 +454,7 @@ export function deckData(lang) {
   for (const proof of CLOUDFLARE.proof) if (!sources.includes(proof)) throw new Error(`deck data: the kit's sources file lost "${proof}"`);
   checkPast(sources, kitFile("de", cf.sources));
   if (!sources.includes(`Read ${WAYS_IN_READ}.`)) throw new Error(`deck data: the sources file has no line read on ${WAYS_IN_READ}`);
+  const instructionRules = prompts.instructions.text.split("\n").filter((l) => /^\d+\. /.test(l));
   const stepPrompts = Object.keys(files).filter((p) => /^prompts\/step\d+\.md$/.test(p)).length;
   const weeklyGap = dayIndex(get("notes.wrong_consensus_date")) - dayIndex(get("digest.de_first_flag_asof"));
   if (!(weeklyGap > 0)) throw new Error("deck data: the weekly meeting is not after the first alert");
@@ -495,6 +510,8 @@ export function deckData(lang) {
     atBase: share(get("prediction.at_heavy_per_day_base")),
     atAfter: share(get("prediction.at_heavy_per_day_after")),
     saved: share(get("money.de_saved_eur_per_day")),
+    // the measured saving over the plan's scope (Germany and Austria), so planned and measured compare
+    savedDeAt: share(get("money.de_at_saved_eur_per_day")),
     lost: share(get("money.de_lost_orders_per_day")),
     lostEur: share(get("money.de_lost_revenue_eur_per_day")),
     flagDay: day(get("digest.de_first_flag_asof")),
@@ -558,6 +575,9 @@ export function deckData(lang) {
     schedDays: system.schedule.days,
     stepsWord: countWord(stepPrompts, lang),
     stepsWordCap: capital(countWord(stepPrompts, lang)),
+    // the setup slide: the numbered rules of project-instructions.md, counted from the zip
+    rulesWord: countWord(instructionRules.length, lang),
+    rulesWordCap: capital(countWord(instructionRules.length, lang)),
     // how it was done before (PAST): the read day, the four anchor years, the years since the first, the effort
     pastRead: day(PAST.read, true),
     pastY1: PAST.anchors[0].year,
@@ -607,7 +627,7 @@ export function deckData(lang) {
     claudeFacts: cf,
     // slide 8: the skill's name (kit-facts.json) and the project's instructions as the zip ships them, one per numbered line
     skillName: must(JSON.parse(readFileSync(FACTS_FILE, "utf8")).skill, "kit-facts.json skill"),
-    projectInstructions: kitFile(lang, "project-instructions.md").split("\n").filter((l) => /^\d+\. /.test(l)).map((l) => l.replace(/^\d+\. /, "")),
+    projectInstructions: instructionRules.map((l) => l.replace(/^\d+\. /, "")),
     strata,
     day: (k) => dayIndex(get(k)),
     dayOf: dayIndex,

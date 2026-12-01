@@ -1,6 +1,6 @@
 /**
  * Round 4 of the Workshop 07 kit: data health in the digest, the alarm exit codes, the meeting notes, and the promise
- * that none of it changed what the deck embeds (the eight frozen prompts and the main digest's flagged row).
+ * that none of it changed what the deck embeds (the frozen prompts and instructions, and the main digest's flagged row).
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -15,29 +15,37 @@ const values = expected.values;
 const builds = { en: buildKit("en", expected), de: buildKit("de", expected) };
 const text = (edition, file) => new TextDecoder().decode(builds[edition].entries.get(file));
 
-/** The bytes the deck embeds; a change here breaks the deck's prompt slides. */
+/** The bytes the deck shows word for word (its LIVE_PROMPTS) plus connector and the withheld dictionary; a change here breaks the deck's prompt check. */
 const FROZEN = {
   en: {
-    "prompts/setup.md": "f92ed9c85279b6528389bd4fb9722328859322a9813d6dccf33b44e545195d1c",
-    "prompts/step1.md": "e5660877c81bff552687ef38f908ae6af2434fa240ada0f4b21e513c9efbf889",
-    "prompts/step2.md": "6ce96d61c8a7213ced85a5ecca2223cb1546140a64e8299997fa2138395113b2",
-    "prompts/step3.md": "4e4113e07d5658ff8561ea240d04ca01390797c7dce7f997243fb830099549df",
-    "prompts/step4.md": "6cda3e28b1902c200dba8d86b78babdb0e2e7f9b60ee202ea64c6401ad2ccf0f",
-    "prompts/step5.md": "bc97317a4641e716e7f350a9ff00bbca151762d7a41bc4ab851e92c92bb9765c",
-    "prompts/withheld.md": "87ebf6a7b906bcdf57f845aa7675da9921e5378d1d0bbd072ec2b632eee2c963",
+    "project-instructions.md": "977f315806ef96c2e7898878d2a5804572d7196f009404ecf4dce71ee7dea15c",
+    "prompts/step1.md": "8d0f556275675f667c6cb1f54616d05d321a0010714c4e159340708a403e75a3",
+    "prompts/step2.md": "2e6a726b5dec991a12413ee33dba9d28f571a82a0a4cbfdc489f7529da9cd3e3",
+    "prompts/step3.md": "20de306f517c7a9cb2f6a1d088692ae273a13bae5ec542a860b9322bef146722",
+    "prompts/step4.md": "45f096e26fc7819cb516cacd0d0e406fed161e9e67a4533067f85c9d0d7b734a",
+    "prompts/step5.md": "7e64cd279ae0bbbcc5a7a5049c8c93ffef24359b9ef289b665ef4cc3c43cddef",
+    "prompts/meetings.md": "e70944a33fd61f40c3d942d687ef312204c92de8d1ac391214f075f9886dce0c",
+    "prompts/withheld.md": "46b3c757853f48cade83f301c71fb0069b1beec3494549b1115bd9db97c92b60",
     "prompts/connector.md": "b52f9412fda94173e8180733623cf84c6a8046535cc61c0ed9ff68c4d2988a46",
-    "prompts/withheld-data-dictionary.md": "377a0052ed6296de448fbfa14a98069380489bc689505da92489349728e93cf4",
+    "prompts/on-alert.md": "51ba0871119b84ff8707e887e219b001909e82a3d93d9747f986ea83633c27be",
+    "prompts/own-morning-check.md": "5f32057509278c99df97e4848793b4cae3f3e2620bcecbecb13e0c7d967e1728",
+    "prompts/ask.md": "a4b9c4ae2ec5d810f4de6812a95a957862ff84c5b5dd7919bd2290cd36b5a7a1",
+    "prompts/withheld-data-dictionary.md": "4bcdc01eeb090c304cef205f43b485bd23e6b15a8c9e53656eb070337119ef4e",
   },
   de: {
-    "prompts/setup.md": "47481075b1aae140f3fa4d87463f7eb5dd8e6ab8d8c7ce4ddc9f000234f55b3e",
-    "prompts/step1.md": "5fbf67801dc823e42bed11c2b849bbeae739bd823564604713c3ebda354c8dcc",
-    "prompts/step2.md": "ee97a03178e7fa010791c6f79d2fa7288e272adc7861ef24fec77c6a36d6bcf4",
-    "prompts/step3.md": "32a16e114483ab553d474f026d85abaa6c19a6eecdc47465012d71ca1eaa0cf5",
-    "prompts/step4.md": "a6fe338ab880d6359ca29e202cc406af7467ff9cb18c4bf9ca8afc9b6d5a30db",
-    "prompts/step5.md": "0e49a06d1caa651b7e16ff0411f3465fb946377ba2ebf7112d60c46a458da74f",
-    "prompts/withheld.md": "3d009ac712068858ba6b138d3c10d561c75ae1fca8029f069b3f587b72d98129",
+    "project-instructions.md": "4944a32e6d171f074c6683c3e17361ed22211d8e432ca332d24a31936894a02a",
+    "prompts/step1.md": "b3382c0bdbc674e96ee47e8a07561da24293a728fbfa0cf5b4d11f5dff544184",
+    "prompts/step2.md": "c3d8eac61fa29f04de2a9a81c4c12950a9277279cbaa1b31e0acd280b35ef600",
+    "prompts/step3.md": "6dd6345f902fe317555159128491f4f29815f4cb63d6d50dc838cf554fdaac56",
+    "prompts/step4.md": "bf9ad1e809d406e09f0aa6520c30ee7a226b24caec98098f31d4181ffe12cc26",
+    "prompts/step5.md": "1d64a94679d7c8659bfda67e001afcaf7d94ac6823d67c23644e93dcdcd20f83",
+    "prompts/meetings.md": "74d49e7df6d51d378a353f6dd80519b91d4f9f99928f153d60c1b4d292ff71bd",
+    "prompts/withheld.md": "171abeac28ede7e8933f4c6a3022cedb7a06c3f018775b444a158edce4e358f6",
     "prompts/connector.md": "00ab25d714dadc8b8e037a547aaa23d4d06da0960bedad25bb8f35850a775bd7",
-    "prompts/withheld-data-dictionary.md": "a6a364f4dce15f3501b0136c7b905ffa54f159c291bcd9ce9a8a9adfa218d72d",
+    "prompts/on-alert.md": "af1e37aebdc546280183934940de7e6337a809866b4dd1b1d9437f1bbac41604",
+    "prompts/own-morning-check.md": "a9acbbe72ccbca33ddab75abbd89325852dff1b0b0a182de7081cce4c0c2720a",
+    "prompts/ask.md": "02a3c738c791c49c4d277f3c5b32fa9af68e6074675ed9692460809d1d7beb18",
+    "prompts/withheld-data-dictionary.md": "37d3d1b0eadb373e857b8c27a69b58680fc5960d587d0f65739e5435d3066a14",
   },
 };
 
@@ -72,7 +80,13 @@ test("the new keys come after every earlier key, so no line the kit or the deck 
   const keys = Object.keys(values);
   const firstNew = keys.indexOf("health.sources");
   assert.ok(firstNew > keys.indexOf("digest.sample.2026-11-11.sha256_de"));
-  assert.ok(keys.slice(firstNew).every((key) => /^(health|notes)\.|^digest\.sample\.\d{4}-\d{2}-\d{2}-/.test(key)));
+  assert.ok(keys.slice(firstNew).every((key) => /^(health|notes|alert)\.|^digest\.sample\.\d{4}-\d{2}-\d{2}-|^prediction\.nl_heavy_change_pct_de_days$|^money\.(at|de_at)_saved_eur_per_day$/.test(key)));
+  // Fix round 2 appended its keys after the round 4 block.
+  assert.ok(keys.indexOf("alert.asof") > keys.indexOf("digest.sample.2026-11-04-stale.sha256_de"));
+  // The kit UX round appended the measured saving over the plan's scope (Germany and Austria) last.
+  assert.deepEqual(keys.slice(-2), ["money.at_saved_eur_per_day", "money.de_at_saved_eur_per_day"]);
+  assert.ok(Math.abs(values["money.de_at_saved_eur_per_day"] - values["money.de_saved_eur_per_day"] - values["money.at_saved_eur_per_day"]) <= 1);
+  assert.ok(values["money.de_at_saved_eur_per_day"] < values["notes.planned_saving_eur_per_day"]);
 });
 
 test("the data status comes first in both parts of every morning report, and the alert row the deck parses keeps its shape", () => {

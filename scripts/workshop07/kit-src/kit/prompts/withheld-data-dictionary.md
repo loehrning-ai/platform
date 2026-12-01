@@ -4,6 +4,17 @@ Invented practice data of Sivec Outdoor d.o.o., a made-up online shop for trail 
 
 Ten tables, one CSV file each. Each block names the platform the table stands for, what one row is, and the columns.
 
+## Counting rules
+
+- Load the CSV files into one SQLite database with Python (sqlite3; if it is missing, the csv module).
+- The usual of a day: the mean of the same weekday in the {{rules.baseline_weeks}} weeks before it.
+- First day of the drop: the first day below {{rules.low_day_pct}} % of its usual.
+- Before and after: the days from the first day of the drop to {{data.last_day}}, against the same weekdays of the {{rules.baseline_weeks}} weeks before the first day of the drop. When the Netherlands are the comparison, use the same days as Germany.
+- Weight of an order: the sum over its lines of qty times the product's weight_g. Weight bands: up_to_2kg and over_2kg, split at {{rules.weight_split_g}} g.
+- Pareto: each segment's share of the orders lost by all segments that lost orders.
+- Product group: an order counts once in every group it has a line in. A group falls hard when it falls by more than {{rules.down_pct|abs}} %, and falls little when it falls by at most {{rules.level_pct|abs}} %.
+- Verdicts: refuted when the suspect explains none of the lost orders. Small when it really happened and cost orders but explains at most {{rules.small_share_pct}} % of them, even when its ruling-out number shows up; give the largest share it can explain.
+
 ## products
 
 Platform: Shop (product list) (invented). One row: one product; {{rows.products}} products in six groups.
@@ -130,6 +141,6 @@ Platform: Change log (what the team wrote down) (invented). One row: one change 
 | --- | --- |
 | change_id | CH-01 and on |
 | changed_at | date and time |
-| source | deploy, price_list, meta_ads, google_ads or payment |
+| source | deploy, price_list, meta_ads, google_ads or payment; a row you add yourself may name another source, such as courier |
 | scope | DE, AT, NL or all |
 | text | what changed |

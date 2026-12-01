@@ -104,6 +104,8 @@ u.w07-cause{text-decoration:none;white-space:nowrap;box-shadow:inset 0 -4px 0 va
 .w07-lb--root .w07-lb__rf{display:block;width:196px;margin-top:2px;font:400 13px/1.2 var(--mono);font-style:normal;color:var(--w07-ink-2);white-space:normal;text-wrap:pretty}
 /* the refuting number takes its room only from its press on (before it the plate holds the name alone) */
 .w07-lb--root .w07-lb__rf[data-off]{display:none}
+/* step 3: the one ruling-out number the room has to read is the delivery promise's */
+.w07-lb--root .w07-lb__rf--key{font-weight:600;color:var(--w07-ink)}
 .w07-lb--win{font-size:20px}
 .w07-plate,.w07-cty{margin:0;padding:3px 8px;background:var(--w07-ko);font:700 28px/1 var(--mono);letter-spacing:.04em}
 .w07-dlab,.w07-name{margin:0;padding:2px 6px;background:var(--w07-ko);font:400 18px/1 var(--mono)}
@@ -304,10 +306,22 @@ html[data-deck-export] .cf-flick--bad{animation:none;opacity:1}html[data-deck-ex
 .w07-thread-in{display:flex;justify-content:flex-end}
 .w07-prompt{margin:0;width:620px;padding:16px 20px;border-radius:14px;background:var(--claude-cloud)}
 .w07-prompt .prompt__text{margin:0;max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none;white-space:pre-wrap;font:400 19px/1.45 var(--cw-sans);color:var(--claude-slate)}
-.w07-thread-in--solo .w07-prompt{width:100%;box-sizing:border-box}
-.w07-thread-in--solo .prompt__text{font-size:20px;line-height:1.45}
+.w07-thread-in--solo .w07-prompt{width:100%;max-width:none;box-sizing:border-box}
+/* engine.css sets .cw-user.prompt .prompt__text to 1em of the bubble's .8em: one fixed size for every live prompt instead */
+.w07-prompt.cw-user .prompt__text{font:400 20px/1.45 var(--cw-sans)}
+/* the kit file a prompt comes from, above its text (one size for every live prompt, no shrink to fit: layout-check.mjs) */
+.w07-prompt__file{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:400 16px/1.2 var(--mono);color:#3D3D3A}
+.w07-prompt__g{width:18px;height:18px;flex:none;color:#3D3D3A}
+/* setup: the project's instruction field (no bubble shape, no reply box) */
+.w07-prompt--field{background:#fff;border-radius:10px;box-shadow:0 0 0 1px rgba(31,30,29,.15)}
+.w07-cw--field .cw-comp{display:none}
+.w07-cw--field .cw-main{grid-template-rows:minmax(0,1fr)}
 .w07-ans{margin:0;font:400 20px/1.5 var(--sans);color:var(--claude-slate)}
 .w07-ans p{margin:0 0 8px}
+/* while no take is recorded: what the answer must hold, from answers/ANSWERS.md, labelled as the key (never as Claude's words) */
+.w07-expect{margin:0;padding:2px 0 0 16px;border-left:3px solid var(--w07-ink)}
+.w07-expect__h{margin:0 0 6px;font:400 14px/1.2 var(--mono);color:#5E5D59}
+.w07-expect__t{margin:0;font:500 21px/1.4 var(--sans);color:var(--claude-slate);text-wrap:pretty}
 .cw-comp{margin:0 28px 14px;padding:14px 16px 10px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(31,30,29,.15)}
 .cw-comp__f{margin:0 0 12px;font:400 18px/1 var(--cw-sans);color:#8A8983}
 .cw-comp__t{display:flex;align-items:center;gap:10px;color:#3D3D3A}
@@ -328,7 +342,7 @@ html[data-deck-export] .cf-flick--bad{animation:none;opacity:1}html[data-deck-ex
 .w07-mini-cw{position:absolute;left:112px;top:560px;width:580px;border-radius:14px}
 .w07-mini-cw__b{padding:18px 20px 52px;display:grid;gap:14px;background:var(--claude-ivory);box-sizing:border-box;border-radius:0 0 14px 14px;position:relative}
 .w07-mini-cw .w07-prompt{width:auto}
-.w07-mini-cw .prompt__text{font-size:17px}
+.w07-mini-cw .w07-prompt.cw-user .prompt__text{font-size:18px}
 .w07-mini-cw .w07-rec{left:20px;bottom:16px}
 .w07-slots{position:absolute;left:760px;top:792px;width:1096px;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
 .w07-slots li{display:grid;gap:8px;justify-items:start}

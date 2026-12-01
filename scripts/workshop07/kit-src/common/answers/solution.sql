@@ -1,6 +1,7 @@
 -- The third count of the kit: every block below answers one line of answers/expected.json in plain SQL.
 -- Run by tools/check_kit.py against the database that tools/build_db.py makes. A line "-- key: <name>" starts a block,
--- the block returns one value. Windows: four weeks of the same weekdays before a day; days are YYYY-MM-DD text.
+-- the block returns one value. It needs the views v_order_weight and v_orders_band_daily, which
+-- tools/build_db.py creates; on the bare CSV files, build the database first. Windows: four weeks of the same weekdays before a day; days are YYYY-MM-DD text.
 
 CREATE TEMP VIEW de_day AS
 SELECT day, SUM(orders) AS n FROM v_orders_band_daily WHERE country = 'DE' GROUP BY day;

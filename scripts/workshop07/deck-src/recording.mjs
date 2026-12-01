@@ -1,7 +1,7 @@
 /**
  * The recorded takes the Workshop 07 deck replays, and the label every replay carries. One accepted take is one session
- * (claude-recording/v1, prompt_id "chain", file <locale>-chain-<take>.json): the setup prompt is its final_text, steps 1 to 5
- * and the meeting notes are its follow_ups in order; the withheld run and the connector run are takes of their own (prompt_id "withheld",
+ * (claude-recording/v1, prompt_id "chain", file <locale>-chain-<take>.json): step 1 (which loads the data) is its final_text,
+ * steps 2 to 5 and the meeting notes are its follow_ups in order; the withheld run and the connector run are takes of their own (prompt_id "withheld",
  * "connector"). Takes live next to the demo (src/lib/demo-cases/<slug>/claude-runs/, rejected ones in claude-runs/rejected/,
  * written by scripts/workshop07/record-runs.mjs) and their counts in measured.ts (its generated TAKES and REJECTED block);
  * the deck reads both, never writes them.
@@ -18,8 +18,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const CASE_DIR = path.resolve(HERE, "../../../packages/website/src/lib/demo-cases", SLUG);
 export const RUNS_DIR = path.join(CASE_DIR, "claude-runs");
 export const MEASURED = path.join(CASE_DIR, "measured.ts");
-/** The live prompts in session order: setup is the take's first turn, steps 1 to 5 and the meeting notes its follow-ups. */
-export const SESSION = ["setup", "step1", "step2", "step3", "step4", "step5", "meetings"];
+/** The live prompts in session order (kit-lib.mjs LIVE_CHAIN): step 1 is the take's first turn, steps 2 to 5 and the meeting notes its follow-ups. */
+export const SESSION = ["step1", "step2", "step3", "step4", "step5", "meetings"];
 export const SINGLE = ["withheld", "connector"];
 export const TAKES_PER_STEP = 3;
 
@@ -54,7 +54,7 @@ function check(rec, file) {
   for (const key of ["id", "locale", "prompt_id", "take", "recorded_at", "model", "final_text"]) if (rec[key] === undefined || rec[key] === "") throw new Error(`recording ${file}: no ${key}`);
 }
 
-/** The accepted takes of one edition: { setup, step1..5, meetings, withheld, connector }, each { text, label, rec } or { text: null }. */
+/** The accepted takes of one edition: { step1..5, meetings, withheld, connector }, each { text, label, rec } or { text: null }. */
 export function loadTakes(lang) {
   const files = jsonFiles(RUNS_DIR).map((f) => ({ f, rec: readJson(path.join(RUNS_DIR, f)) }));
   files.forEach(({ f, rec }) => check(rec, f));

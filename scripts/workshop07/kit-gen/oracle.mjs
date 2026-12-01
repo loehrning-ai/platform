@@ -115,7 +115,7 @@ export function analyse(files) {
     deDevice[device] = changeOf((o) => o.country === "DE" && o.device === device);
     put(`isnot.device_change_pct.${device}`, deDevice[device]);
   }
-  put("isnot.device", deDevice.mobile <= -10 && deDevice.desktop <= -10 ? "both" : "one");
+  put("isnot.device", Object.values(deDevice).every((v) => v <= -10) ? "all" : "some");
   const deSource = {};
   for (const source of ["meta", "google", "organic", "direct", "email"]) {
     deSource[source] = changeOf((o) => o.country === "DE" && o.source === source);
@@ -351,5 +351,65 @@ export function analyse(files) {
   for (const field of ["ticket_id", "created_at", "country", "category", "body", "body_en", "customer_email"]) put(`planted.${field}`, plantedTicket[field]);
 
   for (const name of TABLES) put(`hash.${name}`, createHash("sha256").update(files[`${name}.csv`]).digest("hex"));
+  return out;
+}
+
+/**
+ * Keys added after the first release, appended at the end of expected.json so no earlier key moves its line.
+ *
+ *   alert.*   what the alert of digest.de_first_flag_asof shows with only the rows before that morning (the rule of
+ *             prompts/on-alert.md): the two flag days, the usual (mean of the same weekday in the 4 weeks before),
+ *             what came, and the German heavy share of every segment's shortfall. A Claude that keeps to the rule
+ *             can know no other number on that morning; the 21-day Pareto (pareto.*) needs rows up to the last day.
+ *   prediction.nl_heavy_change_pct_de_days   Dutch orders over 2 kg over the same days as Germany (the wording of
+ *             step 5); prediction.nl_heavy_change_pct keeps Austria's window, which the seed bands were set on.
+ *   money.at_saved_eur_per_day, money.de_at_saved_eur_per_day   the measured saving for Austria, and for Germany and
+ *             Austria together: the scope of the meeting's plan (notes.planned_saving_eur_per_day), so the two compare.
+ */
+export function analyseLate(files, asofIso) {
+  const t = load(files);
+  const weight = new Map(t.products.map((p) => [p.product_id, Number(p.weight_g)]));
+  const grams = new Map();
+  for (const line of t.order_lines) grams.set(line.order_id, (grams.get(line.order_id) ?? 0) + weight.get(line.product_id) * Number(line.qty));
+  const counts = new Map();
+  for (const o of t.orders) {
+    const name = `${o.country} ${grams.get(o.order_id) > RULES.weight_split_g ? "over_2kg" : "up_to_2kg"}`;
+    if (!counts.has(name)) counts.set(name, new Map());
+    const day = dayNumber(o.created_at.slice(0, 10));
+    counts.get(name).set(day, (counts.get(name).get(day) ?? 0) + 1);
+  }
+  const at = (name, d) => counts.get(name)?.get(d) ?? 0;
+  const usualOf = (name, d) => mean([1, 2, 3, 4].map((k) => at(name, d - 7 * k)));
+  const asof = dayNumber(asofIso);
+  const flagDays = [asof - 2, asof - 1];
+  const shortOf = (name) => sum(flagDays.map((d) => usualOf(name, d) - at(name, d)));
+  const names = ["DE", "AT", "NL"].flatMap((c) => [`${c} over_2kg`, `${c} up_to_2kg`]);
+  const positive = sum(names.map((name) => Math.max(0, shortOf(name))));
+  const out = {};
+  out["alert.asof"] = asofIso;
+  out["alert.days"] = flagDays.map(isoOf);
+  out["alert.de_heavy_usual"] = round1(sum(flagDays.map((d) => usualOf("DE over_2kg", d))));
+  out["alert.de_heavy_seen"] = sum(flagDays.map((d) => at("DE over_2kg", d)));
+  out["alert.de_heavy_short"] = round1(shortOf("DE over_2kg"));
+  out["alert.share_pct"] = round1((Math.max(0, shortOf("DE over_2kg")) / positive) * 100);
+
+  const dates = t.web_funnel_daily.map((r) => dayNumber(r.date));
+  const lastDay = Math.max(...dates);
+  const de = (d) => at("DE over_2kg", d) + at("DE up_to_2kg", d);
+  let fld = Math.min(...dates) + 7 * RULES.baseline_weeks;
+  while (!(de(fld) < (RULES.low_day_pct / 100) * mean([1, 2, 3, 4].map((k) => de(fld - 7 * k))))) fld += 1;
+  const perDay = (from, to) => sum(Array.from({ length: to - from + 1 }, (_, i) => at("NL over_2kg", from + i))) / (to - from + 1);
+  out["prediction.nl_heavy_change_pct_de_days"] = pctChange(perDay(fld - 7 * RULES.baseline_weeks, fld - 1), perDay(fld, lastDay));
+
+  // the measured saving over the same scope as the logistics meeting's plan (Germany and Austria): each country's cost
+  // difference per parcel over 2 kg times its parcels over 2 kg per day from its own switch to the last day
+  const savedPerDay = (country) => {
+    const rows = t.courier_services.filter((r) => r.country === country && r.weight_band === "over_2kg").sort((a, b) => a.valid_from.localeCompare(b.valid_from));
+    const [old, cur] = rows.slice(-2), from = dayNumber(cur.valid_from);
+    const n = sum(Array.from({ length: lastDay - from + 1 }, (_, i) => at(`${country} over_2kg`, from + i))) / (lastDay - from + 1);
+    return (Number(old.cost_eur) - Number(cur.cost_eur)) * n;
+  };
+  out["money.at_saved_eur_per_day"] = round0(savedPerDay("AT"));
+  out["money.de_at_saved_eur_per_day"] = round0(savedPerDay("DE") + savedPerDay("AT"));
   return out;
 }

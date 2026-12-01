@@ -4,6 +4,17 @@ Erfundene Übungsdaten von Sivec Outdoor d.o.o., einem ausgedachten Onlineshop f
 
 Zehn Tabellen, je eine CSV-Datei. Jeder Block nennt die Plattform, für die die Tabelle steht, was eine Zeile ist und die Spalten.
 
+## Zählregeln
+
+- Lade die CSV-Dateien mit Python in eine SQLite-Datenbank (sqlite3; fehlt es, das csv-Modul).
+- Das Übliche eines Tages: das Mittel desselben Wochentags in den {{rules.baseline_weeks}} Wochen davor.
+- Erster Tag des Einbruchs: der erste Tag unter {{rules.low_day_pct}} % seines Üblichen.
+- Vorher und nachher: die Tage vom ersten Tag des Einbruchs bis {{data.last_day}} gegen dieselben Wochentage der {{rules.baseline_weeks}} Wochen vor dem ersten Tag des Einbruchs. Sind die Niederlande der Vergleich, nimm dieselben Tage wie für Deutschland.
+- Gewicht einer Bestellung: die Summe über ihre Zeilen von qty mal weight_g des Produkts. Gewichtsklassen: up_to_2kg und over_2kg, getrennt bei {{rules.weight_split_g}} g.
+- Pareto: der Anteil jedes Segments an den Bestellungen, die alle Segmente mit Verlust zusammen verloren haben.
+- Produktgruppe: Eine Bestellung zählt einmal in jeder Gruppe, in der sie eine Zeile hat. Eine Gruppe fällt stark, wenn sie um mehr als {{rules.down_pct|abs}} % fällt, und wenig, wenn sie um höchstens {{rules.level_pct|abs}} % fällt.
+- Urteile: widerlegt, wenn der Verdacht keine der verlorenen Bestellungen erklärt. Klein, wenn es ihn wirklich gab und er Bestellungen gekostet hat, er aber höchstens {{rules.small_share_pct}} % davon erklärt, auch wenn seine Gegenzahl auftaucht; nenn den größten Anteil, den er erklären kann.
+
 ## products
 
 Plattform: Shop (Produktliste) (erfunden). Eine Zeile: ein Produkt; {{rows.products}} Produkte in sechs Gruppen.
@@ -130,6 +141,6 @@ Plattform: Änderungsliste (was das Team aufgeschrieben hat) (erfunden). Eine Ze
 | --- | --- |
 | change_id | CH-01 und weiter |
 | changed_at | Datum und Uhrzeit |
-| source | deploy, price_list, meta_ads, google_ads oder payment |
+| source | deploy, price_list, meta_ads, google_ads oder payment; eine Zeile, die du selbst ergänzt, darf eine andere Quelle nennen, etwa courier |
 | scope | DE, AT, NL oder all |
 | text | was sich änderte |

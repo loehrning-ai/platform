@@ -7,7 +7,7 @@
  * Checks, per edition and across both: CSV bytes against the hashes in expected.json; the planted ticket and its
  * place; no courier row in the change log; heavy items always in stock; every prompt equals its source with the
  * placeholders filled and both editions use the same keys; no bare number in prose that has a key; START-HERE has at
- * most eight lines; every file the prose names exists; the forms on paper are gone; known-causes.md and the read-only
+ * most 15 lines before "More" and names every file or its folder; YOUR-DATA.md names the take-home files; every file the prose names exists; the forms on paper are gone; known-causes.md and the read-only
  * DBHub setup (tools/dbhub.toml, a pinned version, never --dsn alone) are there; the sample Date header keeps the time of
  * the schedule; the alarm pipes known-causes.md; the product facts stand in the dated sources file; no binary; no e-mail outside .example and no phone-like number;
  * a denylist of real brand names; no Python newer than 3.9 in the tools; no path or word that must stay out of a public
@@ -32,6 +32,10 @@ const TEXT_EXTENSIONS = new Set([".md", ".csv", ".json", ".py", ".sql", ".txt", 
 /** Real outdoor, courier and shop brands that must not appear in the invented data or prose. */
 export const REAL_NAMES = ["North Face", "Patagonia", "Arc'teryx", "Salomon", "Black Diamond", "Deuter", "Osprey", "Jack Wolfskin", "Fjällräven", "Columbia", "Mammut", "Decathlon", "Lowa", "Meindl", "Hanwag", "Scarpa", "DHL", "FedEx", "DPD", "GLS", "Hermes", "Deutsche Post", "Amazon", "Zalando", "Otto"];
 const UNDATED_ALLOWED = new Set([SOURCES_FILE]);
+/** START-HERE: at most this many non-empty lines before "More" (title, intro, three steps, what you will see, after the workshop). */
+export const START_MAIN_LINES = 15;
+/** project-instructions.md: the five rules every case chat carries (rule 2 points to the Counting rules of the dictionary). */
+export const INSTRUCTION_RULES = 5;
 /** Words of the forms on paper that round 6 removed; the room now takes part by voice, hands or chat. */
 const PAPER_WORDS = /(\bpaper\/|Ursachenbogen|Quellenplan|Regelkarte|rca-sheet|strata-plan|field-card|transfer-sheet|missing-sheet|\bBogen\b|Dein erster Verdacht|schreib auf|write it down)/i;
 /** Files the prose names that exist only after you run the kit. */
@@ -101,7 +105,7 @@ function pythonScan(name, source) {
 
 function fileMentions(text) {
   const out = new Set();
-  for (const match of text.matchAll(/`((?:data|prompts|answers|tools|samples|outbox|skill|notes)\/[A-Za-z0-9_./<>-]*|START-HERE\.md|SCHEDULING\.md|CONNECT\.md|METHODS\.md|CHANGELOG\.md|project-instructions\.md|known-causes\.md|sources-\d{4}-\d{2}-\d{2}\.md)`/g)) out.add(match[1]);
+  for (const match of text.matchAll(/`((?:data|prompts|answers|tools|samples|outbox|skill|notes)\/[A-Za-z0-9_./<>-]*|START-HERE\.md|YOUR-DATA\.md|SCHEDULING\.md|CONNECT\.md|METHODS\.md|CHANGELOG\.md|project-instructions\.md|known-causes\.md|sources-\d{4}-\d{2}-\d{2}\.md)`/g)) out.add(match[1]);
   return [...out];
 }
 
@@ -169,8 +173,19 @@ export function verifyKit(builds = Object.keys(KITS).map((edition) => buildKit(e
     }
 
     // 4. START-HERE, prompts, tree
-    const startLines = get("START-HERE.md").split("\n").filter((line) => line.trim() !== "");
-    if (startLines.length > 8) fail(`${where("START-HERE.md")}: ${startLines.length} lines, at most 8`);
+    const start = get("START-HERE.md");
+    const more = start.search(/^## (More|Mehr)$/m);
+    if (more < 0) fail(`${where("START-HERE.md")}: has no section "More" / "Mehr"`);
+    const mainLines = (more < 0 ? start : start.slice(0, more)).split("\n").filter((line) => line.trim() !== "");
+    if (mainLines.length > START_MAIN_LINES) fail(`${where("START-HERE.md")}: ${mainLines.length} lines before More, at most ${START_MAIN_LINES}`);
+    // Every zip entry is named in START-HERE (a range "`prompts/step2.md` to `prompts/step5.md`" names the steps between),
+    // or its folder is named (`data/`, or any file in it such as `tools/daily_digest.py`); prompts/ files are named one by one.
+    const named = new Set(["START-HERE.md", ...fileMentions(start)]);
+    for (const [, from, to] of start.matchAll(/`prompts\/step(\d)\.md` (?:to|bis) `prompts\/step(\d)\.md`/g)) for (let n = Number(from); n <= Number(to); n += 1) named.add(`prompts/step${n}.md`);
+    const folders = new Set([...named].filter((name) => name.includes("/") && !name.startsWith("prompts/")).map((name) => `${name.split("/")[0]}/`));
+    for (const [file] of entries) if (!named.has(file) && !(file.includes("/") && !file.startsWith("prompts/") && folders.has(`${file.split("/")[0]}/`))) fail(`${where("START-HERE.md")}: names neither ${file} nor its folder`);
+    const yours = get("YOUR-DATA.md");
+    for (const name of ["prompts/own-morning-check.md", "METHODS.md", "known-causes.md", "project-instructions.md"]) if (!yours.includes(`\`${name}\``)) fail(`${where("YOUR-DATA.md")}: does not name ${name}`);
     const sources = kitSources(edition);
     for (const file of PROMPT_FILES) {
       const text = get(file);
@@ -276,7 +291,7 @@ export function verifyKit(builds = Object.keys(KITS).map((edition) => buildKit(e
       if (keys("en") !== keys("de")) fail(`${file}: the editions use different placeholders`);
     }
     const ruleLines = (edition) => decoder.decode(builds.find((x) => x.edition === edition).entries.get("project-instructions.md")).trim().split("\n").length;
-    if (ruleLines("en") !== 3 || ruleLines("de") !== 3) fail("project-instructions.md must hold exactly three rules in each edition");
+    if (ruleLines("en") !== INSTRUCTION_RULES || ruleLines("de") !== INSTRUCTION_RULES) fail(`project-instructions.md must hold exactly ${INSTRUCTION_RULES} rules in each edition`);
   }
   return problems;
 }

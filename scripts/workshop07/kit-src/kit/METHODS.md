@@ -24,15 +24,15 @@ Rank the lost orders by country and weight band and look at the biggest bar firs
 
 ## 6. Five whys
 
-Ask why from the symptom down to a cause you can change. Five is a guide, not a rule. Each answer names its table and column. Step 5. Source: lean.org lexicon, Taiichi Ohno's example of a stopped machine (Ohno 1988, p. 17); five is not the point.
+Ask why from the symptom down to a cause you can change. Five is a guide, not a rule. Each answer names its table and column. With the transcripts, `prompts/meetings.md`. Source: lean.org lexicon, Taiichi Ohno's example of a stopped machine (Ohno 1988, p. 17); five is not the point.
 
 ## 7. Just chance? Two lines rising together prove nothing
 
-Two things that happen at the same time are not yet a cause. Ask three things: did the cause come first, is the link between cause and effect strong, does the effect move when the cause is changed. The shop update touches the same checkout step and came close in time, but only after the drop had started, and the Netherlands got it too. Steps 2 and 4. Source: Bradford Hill, 1965 (temporality, strength, experiment); his list is not a checklist.
+Two things that happen at the same time are not yet a cause. Ask three things: did the cause come first, is the link between cause and effect strong, does the effect move when the cause is changed. A change that touches the same place and comes close in time is the usual trap: check whether it came before the first day of the drop, and whether a segment that got it too stayed level. Steps 2 and 4. Source: Bradford Hill, 1965 (temporality, strength, experiment); his list is not a checklist.
 
 ## 8. Predict first
 
-Before Claude queries, it writes down what the data must show if the suspect is right and one number that would rule it out. Then uncover the data you held back. Rules for the verdicts: refuted when the number that would rule the suspect out shows up; supported when the drop starts on the day of the change and moves only the parcels it should; small when the suspect explains at most {{rules.small_share_pct}} % of the lost orders; undecided when the data cannot say. Step 5.
+Before Claude queries, it writes down what the data must show if the suspect is right and one number that would rule it out. Then uncover the data you held back. Rules for the verdicts: supported when the drop starts on the day of the change and moves only the parcels it should; refuted when the number that would rule the suspect out shows up and the suspect explains none of the lost orders; small when the change really happened and cost some orders but explains at most {{rules.small_share_pct}} % of them, even when its ruling-out number shows up (then it is ruled out as the main cause, not as a cause); undecided when the data cannot say. Step 5.
 
 ## The rules of the morning check
 

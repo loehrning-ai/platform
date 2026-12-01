@@ -291,6 +291,27 @@ export function collectState(opts) {
     }
   }
 
+  /* ── the kit prompts: every [data-prompt] on screen is readable in full (major) ──
+     its font at least PROMPT_MIN_PX canvas px; its text fits its own box, its containers' clip and its Claude window */
+  const PROMPT_MIN_PX = 17;
+  for (const el of slide.querySelectorAll("[data-prompt]")) {
+    if (!shown(el)) continue;
+    const name = el.getAttribute("data-prompt");
+    const box = toBox(el.getBoundingClientRect());
+    const one = { selector: sel(el), text: name, box: rnd(box) };
+    const fs = Number.parseFloat(cs(el).fontSize);
+    if (fs < PROMPT_MIN_PX) add("major", "prompt-too-small", one, null, "the prompt is set at " + fs + " px (min " + PROMPT_MIN_PX + ")");
+    if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) add("major", "prompt-clipped", one, null, "the prompt is larger than its own box (scroll " + el.scrollWidth + " x " + el.scrollHeight + ", box " + el.clientWidth + " x " + el.clientHeight + ")");
+    const clip = clipOf(el);
+    const hang = clip ? LG.overhang(box, clip) : null;
+    if (hang && Math.max(hang.l, hang.t, hang.r, hang.b) > 1) add("major", "prompt-clipped", one, { selector: "clip", text: "", box: rnd(clip) }, "the prompt is cut by its container by " + Math.round(Math.max(hang.l, hang.t, hang.r, hang.b)) + " px");
+    const win = el.closest(".cw");
+    if (win) {
+      const wh = LG.overhang(box, toBox(win.getBoundingClientRect()));
+      if (Math.max(wh.l, wh.t, wh.r, wh.b) > 1) add("major", "prompt-clipped", one, { selector: sel(win), text: "", box: rnd(toBox(win.getBoundingClientRect())) }, "the prompt leaves its Claude window by " + Math.round(Math.max(wh.l, wh.t, wh.r, wh.b)) + " px");
+    }
+  }
+
   /* ── round 5: text inside its frame, inside the margins ──
      (1) a text sits inside its nearest framed ancestor (a border, an inset box-shadow or a background), inset by 4 px;
      (4) a text stays inside x 64..1856 and 8 px from the top and the bottom of the canvas. Both are blockers. */

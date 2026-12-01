@@ -104,7 +104,8 @@ describe.each(["en", "de"] as const)("the %s model against answers/expected.json
   it("reads one cron line, the step 4 prompt and the instructions from the zip", () => {
     expect(model.cron).toMatch(/^\d+ \d+ \* \* \S+ cd .*daily_digest\.py/);
     expect(model.prompts.step4.length).toBeGreaterThan(200);
-    expect(model.prompts.setup).toContain(String(facts.tableCount));
-    expect(model.instructions.split("\n").filter((line) => /^\d\./.test(line))).toHaveLength(3);
+    // Step 1 loads the data (the setup prompt is merged into it) and names the table count.
+    expect(model.prompts.step1).toContain(String(facts.tableCount));
+    expect(model.instructions.split("\n").filter((line) => /^\d\./.test(line))).toHaveLength(5);
   });
 });

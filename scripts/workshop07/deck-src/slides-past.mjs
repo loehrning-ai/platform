@@ -231,6 +231,15 @@ const flyA = (i) => 0.08 + i * 0.035;
 /** Where the composer's chips sit (window units): the grid moved down into the composer. */
 const COMPOSER = { y: 522, chipsY: 370, tall: 358, popBottom: 350 };
 
+/** Slide 8's question is prompts/ask.md byte for byte, and the question slide (5) asks the same words. */
+function askText(d, c) {
+  const text = d.prompts.ask.text;
+  // fill() keeps a count and its noun together with a no-break space; the words are the same
+  if (fill(c.question, d.vars).replace(/\u00a0/g, " ") !== text) throw new Error("now: the question of slide 5 differs from prompts/ask.md");
+  return text;
+}
+/** How many rules of project-instructions.md the project panel of slide 8 has room for. */
+const NOW_RULES = 3;
 /** The Claude window at its design size (1040 x 620), scaled into the laptop screen; every box placed, so flights are known. */
 function claudeWin(d, c, S, { thread: withThread = true } = {}) {
   const t = T(d), U = S.ui, Wn = S.window, csv = d.dataFiles.filter((f) => f.endsWith(".csv")), dict = d.dataFiles.find((f) => f.endsWith(".md"));
@@ -239,14 +248,17 @@ function claudeWin(d, c, S, { thread: withThread = true } = {}) {
   const dy = COMPOSER.chipsY - NOW.grid.y;
   const thread = withThread ? csv.map((f, i) => { const [x, y] = chipAt(i); return chip(f, ` style="left:${x}px;top:${y}px;--dx:-30px;--dy:${dy}px" data-step="4" data-fx="fly" data-ease="out" data-win="${win(0.04 + i * 0.012, 0.42 + i * 0.012)}"`); }).join("") : "";
   const comp = csv.map((f, i) => { const [x, y] = chipAt(i); return chip(f, ` style="left:${x - 30}px;top:${y + dy}px" data-step="2" data-fx="fade" data-win="${win(flyA(i) + 0.46, flyA(i) + 0.54)}" data-out="4" data-out-win="0,.06"`); }).join("");
-  const instr = d.projectInstructions.map((line) => `<li>${esc(line.replace(/`/g, ""))}</li>`).join("");
+  // the panel shows the first rules of project-instructions.md as the zip holds them, then how many more follow (the
+  // setup slide shows them all, verbatim)
+  const shownRules = d.projectInstructions.slice(0, NOW_RULES), rest = d.projectInstructions.length - shownRules.length;
+  const instr = shownRules.map((line) => `<li>${esc(line.replace(/`/g, ""))}</li>`).join("") + (rest > 0 ? `<li class="w07-nx__more">${esc(fill(U.moreRules, { n: rest }))}</li>` : "");
   const tags = S.tags.map((tag, i) => `<span data-step="4" data-fx="pop" data-win="${win(0.62 + i * 0.07, 0.8 + i * 0.07)}">${glyph("check")}${esc(tag)}</span>`).join("");
   const skill = d.skillName;
   return `<div class="w07-nx fig" style="left:${f1(NOW.win.x)}px;top:${f1(NOW.win.y)}px;--s:${NOW.win.s}" data-step="0" data-fx="fade" data-win=".62,.9">
 <div class="w07-nx__bar"><span class="w07-nx__dots"><b></b><b></b><b></b></span><i class="w07-nx__ic">${icon("side")}</i><span class="w07-nx__brand">${SPARK}<b>${esc(c.ui.brand)}</b></span><span class="w07-nx__cr">${icon("folder")}${esc(crA)}</span><span class="w07-nx__cr w07-nx__cr--now">${esc(crB)}</span></div>
 <div class="w07-nx__rail"><i class="is-new">${icon("plus")}</i><i>${icon("chat")}</i><i class="is-on">${icon("folder")}</i></div>
 <div class="w07-nx__thread">${thread}
-<p class="w07-nx__bubble" data-step="4" data-fx="fly" data-ease="out" data-win=".2,.6" style="--dy:${COMPOSER.y + 12 - 224}px"><span class="prompt-body">${esc(fill(c.question, d.vars))}</span></p>
+<p class="w07-nx__bubble" data-step="4" data-fx="fly" data-ease="out" data-win=".2,.6" style="--dy:${COMPOSER.y + 12 - 224}px"><span class="w07-nx__pf prompt-file" data-prompt-file>${esc(d.prompts.ask.file)}</span><span class="prompt-body" data-prompt="${esc(d.prompts.ask.file)}" data-prompt-part="full">${esc(askText(d, c))}</span></p>
 <p class="w07-nx__tool" data-step="4" data-fx="fade" data-win=".5,.7">${glyph("skill", "w07-nx__tg")}<b>${esc(skill)}</b><em>${esc(U.used)}</em></p>
 <p class="w07-nx__tags">${tags}</p>
 <p class="w07-nx__bars" data-step="4" data-fx="fade" data-win=".85,1"><i></i><i></i><i></i></p></div>
@@ -305,7 +317,9 @@ export function nowGhost(d, c) {
   const held = claudeWin(d, c, S, { thread: false });
   const at0 = held.indexOf(enter);
   if (at0 < 0) throw new Error("now: the window's entry changed; sources' ghost of it needs the new attributes");
-  const inner = held.slice(at0 + enter.length).replace(/ data-step="\d+"/g, ' data-step="-1"').replace(/ data-out="\d+"/g, ' data-out="-1"');
+  const inner = held.slice(at0 + enter.length).replace(/ data-step="\d+"/g, ' data-step="-1"').replace(/ data-out="\d+"/g, ' data-out="-1"')
+    // the ghost is a picture of slide 8's window: the prompt check binds the question on slide 8 only
+    .replace(/ data-prompt(?:-part|-file)?(?:="[^"]*")?/g, "");
   const win0 = `${held.slice(0, at0)}${ghostAttrs("0,.35")}>${inner}`;
   const mac = `<div class="w07-ghost"${ghostAttrs("0,.35")}><svg class="w07-mac" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false">${NOW.M.svg}</svg></div>`;
   const csv = d.dataFiles.filter((f) => f.endsWith(".csv"));

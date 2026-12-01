@@ -1,6 +1,6 @@
 /**
  * Counts the visible words of every press state of every slide in a built deck page (the rules of the deck standard:
- * a token counts when it holds a letter or a digit; the classes qd, qd-gloss, prompt-body, fig, out and focus are exempt;
+ * a token counts when it holds a letter or a digit; the classes qd, qd-gloss, prompt-body, fig, out, expect (the answer key line under a prompt) and focus are exempt;
  * the footer counter, scripts, svg and form chrome do not count). An element is visible at press k when its own data-step
  * is at most k and its data-out is above k, and the same holds for every ancestor.
  * Used by the words test and by the build lanes to check a slide against the printed counts of its spec.
@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
 const SKIP = new Set(["script", "style", "svg", "template", "noscript", "title"]);
-const EXEMPT = ["qd", "qd-gloss", "prompt-body", "fig", "out", "focus", "foot"];
+const EXEMPT = ["qd", "qd-gloss", "prompt-body", "prompt-file", "fig", "out", "expect", "focus", "foot"];
 
 /** A small tolerant HTML tree: { tag, attrs, children, text }. */
 export function parseHtml(html) {

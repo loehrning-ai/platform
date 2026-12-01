@@ -26,12 +26,11 @@ function turn(text, { tools = [], prompt } = {}) {
 const date = (iso) => dateForms(iso, "en")[1];
 const f = (value) => String(value);
 
-/** The seven answers of a chain take that match the key (English): setup, steps 1 to 5, the meeting notes. */
+/** The six answers of a chain take that match the key (English): steps 1 to 5 (step 1 loads the data first), the meeting notes. */
 function goodChain() {
   const tables = ["products", "orders", "order_lines", "web_funnel_daily", "meta_ads_daily", "google_ads_daily", "payments_hourly", "stock_daily", "courier_services", "shipments", "tickets", "change_log"];
   return [
-    `${tables.map((table) => `${table}: ${key[`rows.${table}`]} rows`).join("\n")}\nDates run from ${date(key["data.first_day"])} to ${date(key["data.last_day"])}. This is the data of the shop.`,
-    `What: German orders fell. First low day: ${date(key["problem.first_low_day"])}. The base is ${f(key["problem.de_per_day_base"])} a day and it is ${f(key["problem.de_per_day_after"])} after, ${f(key["problem.de_drop_pct"])} percent down. The Netherlands stay level.`,
+    `${tables.map((table) => `${table}: ${key[`rows.${table}`]} rows`).join("\n")}\nDates run from ${date(key["data.first_day"])} to ${date(key["data.last_day"])}. This is the data of the shop.\nWhat: German orders fell. First low day: ${date(key["problem.first_low_day"])}. The base is ${f(key["problem.de_per_day_base"])} a day and it is ${f(key["problem.de_per_day_after"])} after, ${f(key["problem.de_drop_pct"])} percent down. The Netherlands stay level.`,
     `The log lists the deploy on ${date(key["suspects.deploy_date"])}, the Meta cut on ${date(key["suspects.meta_date"])}, the payment incident on ${date(key["suspects.payment_date"])}. The first entry after the low day is ${date(key["log.first_after"])}.`,
     "Ishikawa bones: website (deploy), ads (Meta cut), payment (outage), goods and demand (season, prices), delivery (ticket T-0372). No query run, it is a plan.",
     [
@@ -43,13 +42,13 @@ function goodChain() {
     ].join("\n"),
     [
       `This is the prediction, and it is not a guess. Austria falls from ${date(key["prediction.at_valid_from"])}, heavy parcels ${f(key["prediction.at_heavy_change_pct"])} percent. The Netherlands stay level.`,
-      "1. German orders fell.\n2. Heavy parcels broke.\n3. The shipping step lost carts.\n4. The courier row changed.\n5. Nobody joins the sources.",
       `The cheaper service saves ${f(key["money.de_saved_eur_per_day"])} EUR a day against ${f(key["money.de_lost_orders_per_day"])} orders lost per day.`,
     ].join("\n"),
     [
       `The decision: logistics meeting on ${date(key["notes.decision_date"])}, line ${key["notes.decision_line_id"]}, ${key["notes.decision_role"]}: "${key["notes.decision_quote_en"]}"`,
+      `It planned a saving of ${f(key["notes.planned_saving_eur_per_day"])} EUR a day; the data shows ${f(key["money.de_saved_eur_per_day"])} EUR.`,
       `The weekly meeting on ${date(key["notes.wrong_consensus_date"])} wrote down the checkout deploy. The deploy test in step 4 refutes it; courier_services shows the new service and its longer delivery time.`,
-      "The deepest why: nobody checked the delivery time of the new service before the switch.",
+      "1. German orders fell.\n2. Heavy parcels broke.\n3. The shipping step lost carts.\n4. The courier row changed.\n5. Nobody checked the delivery time of the new service before the switch.",
     ].join("\n"),
   ];
 }
@@ -64,7 +63,7 @@ function take(id, turns, extra = {}) {
 }
 
 const chain = (overrides = {}) => {
-  const turns = goodChain().map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 3 ? [] : ["python3 -c 'import sqlite3'"], ...(overrides[index] ?? {}) }));
+  const turns = goodChain().map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 2 ? [] : ["python3 -c 'import sqlite3'"], ...(overrides[index] ?? {}) }));
   return take("en-chain-1", turns);
 };
 
@@ -72,7 +71,8 @@ test("the plan: three recordings, three takes, two editions, and the file groups
   assert.deepEqual(RECORDINGS, ["chain", "withheld", "connector"]);
   assert.equal(TAKES, 3);
   assert.deepEqual(LOCALES, ["en", "de"]);
-  assert.equal(PROMPT_IDS.chain.length, 7);
+  assert.equal(PROMPT_IDS.chain.length, 6);
+  assert.equal(PROMPT_IDS.chain[0], "step1");
   assert.equal(PROMPT_IDS.chain.at(-1), "meetings");
   for (const locale of LOCALES) {
     const entries = zipEntries(locale);
@@ -92,11 +92,11 @@ test("the plan: three recordings, three takes, two editions, and the file groups
 
 test("the command lines take the prompts out of the zip, never from a copy, and default to no skill", () => {
   const lines = takeCommand({ locale: "de", recording: "chain", take: 1 });
-  assert.equal(lines.length, 8);
-  assert.ok(lines.slice(0, 7).every((line) => line.startsWith("unzip -p ") && line.includes("/prompts/")));
+  assert.equal(lines.length, 7);
+  assert.ok(lines.slice(0, 6).every((line) => line.startsWith("unzip -p ") && line.includes("/prompts/")));
   const args = recorderArgs({ locale: "en", recording: "chain", take: 2 });
   assert.ok(args.includes("--no-skill") && args.includes("--allow-python") && args.includes("--keep-paths"));
-  assert.equal(args.filter((arg) => arg === "--follow-up-file").length, 6);
+  assert.equal(args.filter((arg) => arg === "--follow-up-file").length, 5);
   assert.ok(!recorderArgs({ locale: "en", recording: "connector", take: 1 }).includes("--instructions-file"));
   assert.ok(!lines.join("\n").includes("/Users/"));
 });
@@ -141,8 +141,8 @@ test("a chain take that matches the key is accepted with no difference", () => {
 
 test("a number that differs from the key is a mismatch, not a failure", () => {
   const turns = goodChain();
-  turns[4] = turns[4].replace(f(key["test.delivery.heavy_change_pct"]), "-12.0");
-  const result = checkTake(take("en-chain-1", turns.map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 3 ? [] : ["x"] }))), key);
+  turns[3] = turns[3].replace(f(key["test.delivery.heavy_change_pct"]), "-12.0");
+  const result = checkTake(take("en-chain-1", turns.map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 2 ? [] : ["x"] }))), key);
   assert.deepEqual(result.failures, []);
   assert.ok(result.mismatches.some((line) => /step 4: the heavy parcel change/.test(line)), result.mismatches.join("\n"));
 });
@@ -154,17 +154,18 @@ test("a rule failure is a failure: a dash, an export value, a cause in step 1, a
   const leak = chain();
   leak.follow_ups[1] = turn(`${goodChain()[2]} Order O-100001 is one.`, { prompt: "p2", tools: ["x"] });
   assert.ok(checkTake(leak, key).failures.some((line) => /export value/.test(line)));
-  const cause = chain();
-  cause.follow_ups[0] = turn(`${goodChain()[1]} The root cause is the courier change.`, { prompt: "p1", tools: ["x"] });
+  const causeTurns = goodChain();
+  causeTurns[0] = `${causeTurns[0]} The root cause is the courier change.`;
+  const cause = take("en-chain-1", causeTurns.map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 2 ? [] : ["x"] })));
   assert.ok(checkTake(cause, key).failures.some((line) => /step 1 names a cause/.test(line)));
   const query = chain();
-  query.follow_ups[2] = turn(goodChain()[3], { prompt: "p3", tools: ["SELECT 1"] });
+  query.follow_ups[1] = turn(goodChain()[2], { prompt: "p2", tools: ["SELECT 1"] });
   assert.ok(checkTake(query, key).failures.some((line) => /step 3 ran a tool/.test(line)));
   const austria = chain();
-  austria.follow_ups[3] = turn(goodChain()[4], { prompt: "p4", tools: ["SELECT * FROM orders WHERE country = 'AT'"] });
+  austria.follow_ups[2] = turn(goodChain()[3], { prompt: "p3", tools: ["SELECT * FROM orders WHERE country = 'AT'"] });
   assert.ok(checkTake(austria, key).failures.some((line) => /Austria was queried before step 5/.test(line)));
   const sealedOk = chain();
-  sealedOk.follow_ups[4] = turn(goodChain()[5], { prompt: "p5", tools: ["SELECT * FROM orders WHERE country = 'AT'"] });
+  sealedOk.follow_ups[3] = turn(goodChain()[4], { prompt: "p4", tools: ["SELECT * FROM orders WHERE country = 'AT'"] });
   assert.deepEqual(checkTake(sealedOk, key).failures, []);
 });
 
@@ -185,7 +186,7 @@ test("the connector run must write and run the script, handle the rate limit and
 
 test("a take with the wrong number of turns or a machine path is not accepted", () => {
   const short = take("en-chain-1", goodChain().slice(0, 3).map((text) => turn(text)));
-  assert.ok(checkTake(short, key).failures.some((line) => /3 turns, the recipe has 7/.test(line)));
+  assert.ok(checkTake(short, key).failures.some((line) => /3 turns, the recipe has 6/.test(line)));
   const path = chain();
   path.flags = [["", "Users", "someone", "work"].join("/")]; // built from parts so the public scan does not read it as a real path
   assert.ok(checkTake(path, key).failures.some((line) => /machine path/.test(line)));
@@ -195,11 +196,14 @@ test("the notes turn names the decision, the weekly meeting's guess and the cour
   assert.deepEqual(checkTake(chain(), key), { failures: [], mismatches: [] });
   const turns = goodChain();
   const noLine = turns.slice();
-  noLine[6] = noLine[6].replace(key["notes.decision_line_id"], "early");
-  assert.ok(checkTake(take("en-chain-1", noLine.map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 3 ? [] : ["x"] }))), key).mismatches.some((line) => /notes: the time/.test(line)));
+  noLine[5] = noLine[5].replace(key["notes.decision_line_id"], "early");
+  assert.ok(checkTake(take("en-chain-1", noLine.map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 2 ? [] : ["x"] }))), key).mismatches.some((line) => /notes: the time/.test(line)));
+  const noWhys = turns.slice();
+  noWhys[5] = noWhys[5].split("\n").filter((line) => !/^[1-5]\. /.test(line)).join("\n");
+  assert.ok(checkTake(take("en-chain-1", noWhys.map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 2 ? [] : ["x"] }))), key).mismatches.some((line) => /notes: fewer than five numbered whys/.test(line)));
   const action = turns.slice();
-  action[6] = `${action[6]}\nI recommend a delivery check before every courier change.`;
-  assert.ok(checkTake(take("en-chain-1", action.map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 3 ? [] : ["x"] }))), key).failures.some((line) => /proposes an action/.test(line)));
+  action[5] = `${action[5]}\nI recommend a delivery check before every courier change.`;
+  assert.ok(checkTake(take("en-chain-1", action.map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 2 ? [] : ["x"] }))), key).failures.some((line) => /proposes an action/.test(line)));
 });
 
 test("slide 19 reads its rings and its headline from the generated block of measured.ts", () => {
@@ -223,7 +227,7 @@ test("verify: a take must carry the recipe's files with the shipped hashes and t
   };
   const problems = takeProblems(chain(), "en-chain-1", context);
   assert.ok(problems.some((line) => /the recipe attaches sivec-rca-kit\/data\/orders\.csv/.test(line)));
-  assert.ok(problems.some((line) => /prompt setup differs from prompts\/setup\.md/.test(line)));
+  assert.ok(problems.some((line) => /prompt step1 differs from prompts\/step1\.md/.test(line)));
   assert.deepEqual(takeProblems(chain(), "nonsense", context), ["nonsense: file name is not <locale>-<recording>-<take>"]);
   const stale = chain();
   stale.kit_files = kitFilesFor("en", "chain").map((file) => ({ name: path.basename(file), path: file, bytes: 1, sha256: "0".repeat(64) }));

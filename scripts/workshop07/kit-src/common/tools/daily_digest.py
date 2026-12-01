@@ -25,10 +25,11 @@ subject line carries the worst state: data first, then the alerts.
 --alert-exit (off by default) hands a signal to the scheduler: 0 all quiet, 1 script failed (the
 morning report could not be written or sent), 2 alert (at least one segment, and the data in order), 3 data
 missing (a source missing or late, or no verdict today). Without it the signal is 0 whenever the morning
-report was written.
+report was written (and, with --send, sent); a report that could not be written or sent gives 1 either way.
 
 --send reads only these variable names: DIGEST_SMTP_HOST, DIGEST_SMTP_PORT, DIGEST_SMTP_USER,
-DIGEST_SMTP_PASSWORD, DIGEST_TO. It refuses unless all five are set. It uses STARTTLS, except for a host on
+DIGEST_SMTP_PASSWORD, DIGEST_TO. It refuses unless all five are set (and the port is a whole number); a server
+it cannot reach is one plain line, never a traceback. It uses STARTTLS, except for a host on
 this computer (localhost), and sends from DIGEST_SMTP_USER to DIGEST_TO.
 """
 import argparse
@@ -36,6 +37,7 @@ import datetime
 import html
 import json
 import os
+import re
 import smtplib
 import sqlite3
 import ssl
@@ -77,9 +79,9 @@ TEXTS = {
         "n_thin": "{n} mit wenig Zeilen",
         "subject_calm": "Sivec Morgenbericht {date}: alles ruhig",
         "stale": "Keine aktuellen Daten: {missing} von {total} Tagestabellen haben für gestern keine Zeilen. Heute kein Urteil; exportiere zuerst aktuelle Dateien.",
-        "no_count": "Heute kein Urteil: {tables} fehlt, ohne diese Tabellen zählt der Morgen-Check keine Bestellungen.",
+        "no_count": ("Heute kein Urteil: {tables} fehlt, ohne diese Tabelle zählt der Morgen-Check keine Bestellungen.", "Heute kein Urteil: {tables} fehlen, ohne diese Tabellen zählt der Morgen-Check keine Bestellungen."),
         "subject_stale": "Sivec Morgenbericht {date}: keine aktuellen Daten",
-        "subject_no_count": "Sivec Morgenbericht {date}: kein Urteil, {tables} fehlt",
+        "subject_no_count": ("Sivec Morgenbericht {date}: kein Urteil, {tables} fehlt", "Sivec Morgenbericht {date}: kein Urteil, {tables} fehlen"),
         "subject_flag": "Sivec Morgenbericht {date}: {alerts}",
         "subject_health": "Sivec Morgenbericht {date}: Datenstand: {parts}",
         "subject_health_flag": "Sivec Morgenbericht {date}: Datenstand: {parts}; {alerts}{unsure}",
@@ -95,7 +97,8 @@ TEXTS = {
         "schema_note": "Sind die erwarteten Spalten da?",
         "move_note": "Bestellungen gestern und vorgestern, je Land und Gewichtsklasse, gegen das Übliche.",
         "move_none": "Keine Bewegung berechnet: Dafür braucht der Morgen-Check {tables}.",
-        "near_note": "Änderungen für dasselbe Land oder alle Länder, bis {days} Tage vor dem ersten Tag des Einbruchs. Das ist eine Liste, kein Urteil.",
+        "move_no_verdict": "Heute kein Urteil über die Bewegung: Erst muss der Datenstand oben stimmen.",
+        "near_note": "Änderungen für dasselbe Land oder alle Länder, von {days} Tagen vor dem ersten Tag des Einbruchs bis gestern. Das ist eine Liste, kein Urteil.",
         "near_missing": "{table} fehlt: Änderungen aus dieser Tabelle können hier nicht stehen.",
         "next_note": "Kurier-Tarife, die in den nächsten {days} Tagen gelten.",
         "next_missing": "courier_services fehlt: angekündigte Kurier-Tarife sind nicht zu sehen.",
@@ -126,6 +129,27 @@ TEXTS = {
         "courier": "Kurier",
         "from": "ab",
         "last": "Erst die Vorhersage, dann die Abfrage.",
+        "console": {
+            "wrote": "{path} geschrieben",
+            "no_verdict_tables": "kein Urteil: {tables} fehlt; kein Segment beurteilt",
+            "no_verdict_fresh": "keine aktuellen Daten: {missing} von {total} Tagestabellen haben für {day} keine Zeilen; kein Segment beurteilt",
+            "alerts": "Alarm für {n} Segment(e): {names}",
+            "none": "keines",
+            "uncertain": " (unsicher)",
+            "signal": "Signal an den Zeitplan: {code}",
+            "not_sent": "nicht gesendet (Senden ist standardmäßig aus; gib --send an, nachdem du die Variablen aus SCHEDULING.md gesetzt hast)",
+            "no_db": "keine Datenbank unter {path}: führe zuerst python3 tools/build_db.py aus",
+            "not_db": "{path} ist keine Datenbank des Kits ({reason}): führe python3 tools/build_db.py aus",
+            "bad_asof": "--as-of {value} ist kein Tag: schreib JJJJ-MM-TT, zum Beispiel 2026-11-04",
+            "cannot_write": "{path} lässt sich nicht schreiben ({reason}): entpack das Kit in einen Ordner, in den du schreiben darfst, oder gib --outbox an",
+            "asof_default": "Stichtag {day}: der Tag nach dem letzten Tag von {table}",
+            "asof_outlier": "Prüf {table}: sein letzter Tag {day} liegt {n} Tage nach dem der anderen Tagestabellen ({other})",
+            "no_rows": "keine Tagestabelle mit Zeilen in der Datenbank: führe zuerst python3 tools/build_db.py aus",
+            "send_missing": "nicht gesendet: setz {names} (nur die Namen stehen hier, die Werte gehören nie in eine Datei)",
+            "send_port": "nicht gesendet: DIGEST_SMTP_PORT ist {value}, keine ganze Zahl",
+            "send_failed": "nicht gesendet: {host}:{port} nicht erreicht oder abgelehnt ({reason})",
+            "sent": "gesendet an {to}",
+        },
         "table": {
             "products": "Shop: Produkte", "orders": "Shop: Bestellungen", "order_lines": "Shop: Bestellzeilen", "web_funnel_daily": "Web: Trichter",
             "meta_ads_daily": "Werbung: Meta", "google_ads_daily": "Werbung: Google", "payments_hourly": "Zahlungen", "stock_daily": "Lager",
@@ -147,9 +171,9 @@ TEXTS = {
         "n_thin": "{n} with few rows",
         "subject_calm": "Sivec morning report {date}: all quiet",
         "stale": "No current data: {missing} of {total} daily tables have no rows for yesterday. No verdict today; export current files first.",
-        "no_count": "No verdict today: {tables} is missing, and without it the morning check counts no orders.",
+        "no_count": ("No verdict today: {tables} is missing, and without it the morning check counts no orders.", "No verdict today: {tables} are missing, and without them the morning check counts no orders."),
         "subject_stale": "Sivec morning report {date}: no current data",
-        "subject_no_count": "Sivec morning report {date}: no verdict, {tables} missing",
+        "subject_no_count": ("Sivec morning report {date}: no verdict, {tables} missing", "Sivec morning report {date}: no verdict, {tables} missing"),
         "subject_flag": "Sivec morning report {date}: {alerts}",
         "subject_health": "Sivec morning report {date}: data status: {parts}",
         "subject_health_flag": "Sivec morning report {date}: data status: {parts}; {alerts}{unsure}",
@@ -165,7 +189,8 @@ TEXTS = {
         "schema_note": "Are the expected columns there?",
         "move_note": "Orders yesterday and the day before, per country and weight band, against the usual.",
         "move_none": "No movement counted: the morning check needs {tables} for it.",
-        "near_note": "Changes for the same country or all countries, up to {days} days before the first day of the drop. A list, not a verdict.",
+        "move_no_verdict": "No movement judged today: the data status above comes first.",
+        "near_note": "Changes for the same country or all countries, from {days} days before the first day of the drop to yesterday. A list, not a verdict.",
         "near_missing": "{table} is missing: changes from that table cannot show here.",
         "next_note": "Courier services that start in the next {days} days.",
         "next_missing": "courier_services is missing: announced courier services cannot show.",
@@ -196,6 +221,27 @@ TEXTS = {
         "courier": "courier",
         "from": "from",
         "last": "The prediction first, then the query.",
+        "console": {
+            "wrote": "wrote {path}",
+            "no_verdict_tables": "no verdict: {tables} missing; no segment judged",
+            "no_verdict_fresh": "no current data: {missing} of {total} daily tables have no rows for {day}; no segment judged",
+            "alerts": "alert for {n} segment(s): {names}",
+            "none": "none",
+            "uncertain": " (uncertain)",
+            "signal": "signal to the scheduler: {code}",
+            "not_sent": "not sent (sending is off by default; add --send after setting the variables in SCHEDULING.md)",
+            "no_db": "no database at {path}: run python3 tools/build_db.py first",
+            "not_db": "{path} is not a database of this kit ({reason}): run python3 tools/build_db.py",
+            "bad_asof": "--as-of {value} is not a day: write YYYY-MM-DD, for example 2026-11-04",
+            "cannot_write": "cannot write {path} ({reason}): unzip the kit into a folder you can write to, or pass --outbox",
+            "asof_default": "as-of day {day}: the day after the last day of {table}",
+            "asof_outlier": "check {table}: its last day {day} lies {n} days after that of the other daily tables ({other})",
+            "no_rows": "no daily table with rows in the database: run python3 tools/build_db.py first",
+            "send_missing": "not sent: set {names} (variable names only, never put the values into a file)",
+            "send_port": "not sent: DIGEST_SMTP_PORT is {value}, not a whole number",
+            "send_failed": "not sent: could not reach or was refused by {host}:{port} ({reason})",
+            "sent": "sent to {to}",
+        },
         "table": {
             "products": "Shop: products", "orders": "Shop: orders", "order_lines": "Shop: order lines", "web_funnel_daily": "Web: funnel",
             "meta_ads_daily": "Ads: Meta", "google_ads_daily": "Ads: Google", "payments_hourly": "Payments", "stock_daily": "Stock",
@@ -319,7 +365,8 @@ def collect(connection, config, asof):
         have = [row[1] for row in connection.execute('PRAGMA table_info("%s")' % table)]
         missing = [name for name, _ in columns if name not in have]
         facts["schema"].append({"table": table, "missing": missing, "ok": not missing})
-    if no_verdict(facts) and no_verdict(facts)["kind"] == "tables":
+    reason = no_verdict(facts)
+    if reason and reason["kind"] == "tables":
         return facts
 
     changes = []
@@ -330,13 +377,29 @@ def collect(connection, config, asof):
         courier = connection.execute(
             "SELECT service_id, country, weight_band, service_name, days_min, days_max, cost_eur, valid_from FROM courier_services ORDER BY valid_from, service_id"
         ).fetchall()
+    if reason is None:
+        # No verdict without yesterday's data: then there is no movement, no alert and no list of nearby changes.
+        segments_of(connection, config, facts, by_table, changes, courier)
+    horizon = asof + datetime.timedelta(days=int(rules["announce_days"]))
+    for service_id, c_country, c_band, name, d_min, d_max, cost, valid_from in courier:
+        when = day_of(valid_from)
+        if asof < when <= horizon:
+            facts["announced"].append({"id": service_id, "country": c_country, "band": c_band, "name": name, "days": "%s to %s" % (d_min, d_max), "cost": cost, "date": when})
+    return facts
+
+
+def segments_of(connection, config, facts, by_table, changes, courier):
+    """Movement per country and weight band, the alerts, and the nearby changes of each segment with an alert."""
+    rules = config["rules"]
+    weeks = int(rules["baseline_weeks"])
+    asof, last = facts["asof"], facts["last"]
     needs = config["health"]["flag_needs"]
-    first_order = day_of(connection.execute("SELECT MIN(created_at) FROM orders").fetchone()[0])
+    first_order = day_of(connection.execute("SELECT MIN(created_at) FROM orders WHERE created_at < ?", (asof.isoformat(),)).fetchone()[0])
     history_from = first_order + datetime.timedelta(days=7 * weeks)
 
     for country, band in SEGMENTS:
         counts = {}
-        for key, orders in connection.execute("SELECT day, orders FROM v_orders_band_daily WHERE country = ? AND band = ?", (country, band)):
+        for key, orders in connection.execute("SELECT day, orders FROM v_orders_band_daily WHERE country = ? AND band = ? AND day < ?", (country, band, asof.isoformat())):
             counts[day_of(key)] = orders
         days = [asof - datetime.timedelta(days=2), last]
         if rules["flag_days"] != 2:
@@ -371,13 +434,6 @@ def collect(connection, config, asof):
             items.sort(key=lambda item: (item["date"], item["id"]))
             facts["nearby"].append({"country": country, "band": band, "first_low": start, "items": items})
 
-    horizon = asof + datetime.timedelta(days=int(rules["announce_days"]))
-    for service_id, c_country, c_band, name, d_min, d_max, cost, valid_from in courier:
-        when = day_of(valid_from)
-        if asof < when <= horizon:
-            facts["announced"].append({"id": service_id, "country": c_country, "band": c_band, "name": name, "days": "%s to %s" % (d_min, d_max), "cost": "%.2f" % cost, "date": when})
-    return facts
-
 
 def alert_code(facts):
     """The signal of --alert-exit: 3 data missing or late (or no verdict), 2 a segment flagged, 0 all quiet."""
@@ -394,8 +450,16 @@ def item_text(item, t, lang):
         return "%s (%s)" % (item["text"], item["label"])
     name, d_min, d_max, cost, band = item["service"]
     if lang == "de":
-        return "%s, %s bis %s Tage, %s EUR (%s)" % (name, d_min, d_max, ("%.2f" % cost).replace(".", ","), band_label(band, t))
-    return "%s, %s to %s days, %.2f EUR (%s)" % (name, d_min, d_max, cost, band_label(band, t))
+        return "%s, %s bis %s Tage, %s EUR (%s)" % (name, d_min, d_max, money(cost, lang), band_label(band, t))
+    return "%s, %s to %s days, %s EUR (%s)" % (name, d_min, d_max, money(cost, lang), band_label(band, t))
+
+
+def money(value, lang):
+    """A price as the edition writes it: DE 9,20, EN 9.20; an empty or odd cell stays as it is."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        text = "%.2f" % value
+        return text.replace(".", ",") if lang == "de" else text
+    return "?" if value is None else str(value)
 
 
 def days_text(days, lang):
@@ -439,7 +503,7 @@ def summary(facts, config, lang):
     reason = no_verdict(facts)
     if reason and reason["kind"] == "tables":
         flagged = []
-        lines.append(t["no_count"].format(tables=", ".join(reason["tables"])))
+        lines.append(counted_text(t["no_count"], len(reason["tables"])).format(tables=", ".join(reason["tables"])))
     elif reason:
         flagged = []
         lines.append(t["stale"].format(missing=reason["missing"], total=reason["total"]))
@@ -458,7 +522,7 @@ def subject_of(facts, config, lang):
     date = facts["asof"].isoformat()
     reason = no_verdict(facts)
     if reason and reason["kind"] == "tables":
-        return t["subject_no_count"].format(date=date, tables=", ".join(reason["tables"]))
+        return counted_text(t["subject_no_count"], len(reason["tables"])).format(date=date, tables=", ".join(reason["tables"]))
     if reason:
         return t["subject_stale"].format(date=date)
     flagged = [s for s in facts["segments"] if s["flagged"]]
@@ -475,6 +539,11 @@ def subject_of(facts, config, lang):
 
 def segment_name(segment, t):
     return "%s %s" % (segment["country"], band_label(segment["band"], t))
+
+
+def counted_text(forms, n):
+    """The singular or the plural sentence, by count."""
+    return forms[0 if n == 1 else 1]
 
 
 def counted(forms, n):
@@ -513,6 +582,14 @@ def health_state(item, t):
     return state
 
 
+def move_none(facts, t):
+    """Why the movement section is empty: a table the count needs is missing, or there is no verdict today."""
+    reason = no_verdict(facts)
+    if reason and reason["kind"] == "fresh":
+        return t["move_no_verdict"]
+    return t["move_none"].format(tables=", ".join(COUNT_TABLES))
+
+
 def render_text(facts, config, lang):
     t = TEXTS[lang]
     rules = config["rules"]
@@ -526,7 +603,7 @@ def render_text(facts, config, lang):
     out.append("  " + (t["ok"] if not bad else "; ".join("%s: %s" % (s["table"], t["columns_missing"].format(names=", ".join(s["missing"]))) for s in bad)))
     out += ["", "== %s ==" % t["h_move"], t["move_note"]]
     if not facts["segments"]:
-        out.append("  " + t["move_none"].format(tables=", ".join(COUNT_TABLES)))
+        out.append("  " + move_none(facts, t))
     for segment in facts["segments"]:
         ratios = [segment["seen"][i] / segment["usual"][i] * 100 if segment["usual"][i] else 0 for i in range(2)]
         line = "  %s %-14s %s %3d (%s%%), %s %3d (%s%%), %s %s und %s".replace("und", "/" if lang == "de" else "and") % (
@@ -552,7 +629,7 @@ def render_text(facts, config, lang):
     elif not facts["announced"]:
         out.append("  " + t["none"])
     for item in facts["announced"]:
-        out.append("  %s %s: %s, %s %s, %s %s, %s EUR" % (item["country"], band_label(item["band"], t), item["name"], t["from"], item["date"].isoformat(), days_text(item["days"], lang), "Tage" if lang == "de" else "days", item["cost"]))
+        out.append("  %s %s: %s, %s %s, %s %s, %s EUR" % (item["country"], band_label(item["band"], t), item["name"], t["from"], item["date"].isoformat(), days_text(item["days"], lang), "Tage" if lang == "de" else "days", money(item["cost"], lang)))
     out += ["", t["last"], ""]
     return "\n".join(out)
 
@@ -636,7 +713,7 @@ def render_html(facts, config, lang):
 
     section(t["h_move"], t["move_note"])
     if not facts["segments"]:
-        add("<p style=\"margin:4px 0\">%s</p>" % esc(t["move_none"].format(tables=", ".join(COUNT_TABLES))))
+        add("<p style=\"margin:4px 0\">%s</p>" % esc(move_none(facts, t)))
     add('<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-top:2px solid %s">' % INK)
     for segment in facts["segments"]:
         flag = segment["flagged"]
@@ -650,7 +727,7 @@ def render_html(facts, config, lang):
         add("<tr%s>" % row_bg + cell(name, "width:24%%;color:%s" % (ACCENT if flag and not unsure else INK))
             + cell(esc(t["before"]) + "<br>" + bar(ratios[0] / 1.25, color), "width:25%")
             + cell(esc(t["yesterday"]) + "<br>" + bar(ratios[1] / 1.25, color), "width:25%")
-            + cell("%d / %d %s<br><span style=\"color:#3d5a63;font-size:12px\">%s %s %s %s</span>" % (segment["seen"][1], segment["seen"][0], esc(t["orders_unit"]), esc(t["usual"]), number(segment["usual"][1], lang), esc(t["and"]), number(segment["usual"][0], lang)), "width:26%;text-align:right") + "</tr>")
+            + cell("%d / %d %s<br><span style=\"color:#3d5a63;font-size:12px\">%s %s %s %s</span>" % (segment["seen"][0], segment["seen"][1], esc(t["orders_unit"]), esc(t["usual"]), number(segment["usual"][0], lang), esc(t["and"]), number(segment["usual"][1], lang)), "width:26%;text-align:right") + "</tr>")
     add("</table>")
     end()
 
@@ -679,7 +756,7 @@ def render_html(facts, config, lang):
     elif not facts["announced"]:
         add("<p style=\"margin:4px 0\">%s</p>" % esc(t["none"]))
     for item in facts["announced"]:
-        add('<p style="margin:4px 0">%s %s: %s, %s %s, %s %s, %s EUR</p>' % (esc(item["country"]), esc(band_label(item["band"], t)), esc(item["name"]), esc(t["from"]), item["date"].isoformat(), esc(days_text(item["days"], lang)), "Tage" if lang == "de" else "days", esc(item["cost"])))
+        add('<p style="margin:4px 0">%s %s: %s, %s %s, %s %s, %s EUR</p>' % (esc(item["country"]), esc(band_label(item["band"], t)), esc(item["name"]), esc(t["from"]), item["date"].isoformat(), esc(days_text(item["days"], lang)), "Tage" if lang == "de" else "days", esc(money(item["cost"], lang))))
     end()
     add('<tr><td style="padding:14px 18px;border-top:2px solid %s;font-weight:bold">%s</td></tr>' % (INK, esc(t["last"])))
     add("</table></td></tr></table></body></html>\n")
@@ -718,62 +795,103 @@ def build_message(facts, config, lang, text_part, html_part, sender=FROM_ADDRESS
     return "\n".join(lines)
 
 
-def default_asof(connection, config):
-    """The day after the last day of the daily tables that are in the database."""
+class DigestError(Exception):
+    """Something the morning check cannot use (no database, a file it cannot write); one plain sentence."""
+
+
+def last_days(connection, config):
+    """{daily table: its last day} for the daily tables that are in the database and have rows."""
     present = tables_in(connection)
-    days = []
+    days = {}
     for table, expression in config["daily_tables"].items():
         if table in present:
             value = connection.execute('SELECT MAX(%s) FROM "%s"' % (expression, table)).fetchone()[0]
             if value:
-                days.append(day_of(value))
+                days[table] = day_of(value)
+    return days
+
+
+def default_asof(connection, config, notes=None):
+    """The day after the last day of the daily tables that are in the database.
+
+    `notes` (a list) gets one line on which table set the day, and one more when that table runs far ahead of the
+    others: a single row with a typo year would otherwise move the as-of day by a year without a word."""
+    t = TEXTS.get(config.get("lang"), TEXTS["en"])["console"]
+    days = last_days(connection, config)
     if not days:
-        raise SystemExit("no daily table with rows in the database: run python3 tools/build_db.py first")
-    return max(days) + datetime.timedelta(days=1)
+        raise DigestError(t["no_rows"])
+    table = max(days, key=lambda name: (days[name], name))
+    if notes is not None:
+        notes.append(t["asof_default"].format(day=(days[table] + datetime.timedelta(days=1)).isoformat(), table=table))
+        others = sorted(day for name, day in days.items() if name != table)
+        if others:
+            other = others[len(others) // 2]
+            gap = (days[table] - other).days
+            if gap > 7:
+                notes.append(t["asof_outlier"].format(table=table, day=days[table].isoformat(), n=gap, other=other.isoformat()))
+    return days[table] + datetime.timedelta(days=1)
 
 
-def write_digest(db_path, outbox, asof, lang, config=None):
+def write_digest(db_path, outbox, asof, lang, config=None, notes=None):
     """Write the .eml and the .html for one as-of day; returns (eml path, html path, facts, text part, html part)."""
     config = config or load_config()
-    connection = sqlite3.connect(db_path)
+    t = TEXTS[lang]["console"]
+    try:
+        connection = sqlite3.connect(db_path)
+    except sqlite3.Error as error:
+        raise DigestError(t["not_db"].format(path=db_path, reason=error))
     try:
         if asof is None:
-            asof = default_asof(connection, config)
+            asof = default_asof(connection, config, notes)
         facts = collect(connection, config, asof)
+    except sqlite3.DatabaseError as error:
+        raise DigestError(t["not_db"].format(path=db_path, reason=error))
     finally:
         connection.close()
     text_part = render_text(facts, config, lang)
     html_part = render_html(facts, config, lang)
-    os.makedirs(outbox, exist_ok=True)
     eml_path = os.path.join(outbox, "digest-%s.eml" % asof.isoformat())
     html_path = os.path.join(outbox, "digest-%s.html" % asof.isoformat())
-    with open(eml_path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(build_message(facts, config, lang, text_part, html_part))
-    with open(html_path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(html_part)
+    try:
+        os.makedirs(outbox, exist_ok=True)
+        with open(eml_path, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(build_message(facts, config, lang, text_part, html_part))
+        with open(html_path, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(html_part)
+    except OSError as error:
+        raise DigestError(t["cannot_write"].format(path=outbox, reason=error.strerror or error))
     return eml_path, html_path, facts, text_part, html_part
 
 
-def send(facts, config, lang, text_part, html_part, environment):
-    """Send the digest. Returns 0, or 2 when a variable is missing."""
+def send(facts, config, lang, text_part, html_part, environment, err=None):
+    """Send the digest. Returns 0, or 1 when it was not sent (a variable missing, a bad port, a refused connection)."""
+    t = TEXTS[lang]["console"]
+    err = err or sys.stderr
     missing = [name for name in SEND_VARIABLES if not environment.get(name)]
     if missing:
-        print("not sent: set %s (variable names only, never put the values into a file)" % ", ".join(missing), file=sys.stderr)
-        return 2
+        print(t["send_missing"].format(names=", ".join(missing)), file=err)
+        return EXIT_FAILED
     host = environment["DIGEST_SMTP_HOST"]
-    port = int(environment["DIGEST_SMTP_PORT"])
+    try:
+        port = int(environment["DIGEST_SMTP_PORT"])
+    except ValueError:
+        print(t["send_port"].format(value=environment["DIGEST_SMTP_PORT"]), file=err)
+        return EXIT_FAILED
     user = environment["DIGEST_SMTP_USER"]
     recipient = environment["DIGEST_TO"]
     message = build_message(facts, config, lang, text_part, html_part, sender=user, recipient=recipient)
-    with smtplib.SMTP(host, port, timeout=20) as server:
-        server.ehlo()
-        if host not in ("127.0.0.1", "localhost", "::1"):
-            server.starttls(context=ssl.create_default_context())
+    try:
+        with smtplib.SMTP(host, port, timeout=20) as server:
             server.ehlo()
-        server.login(user, environment["DIGEST_SMTP_PASSWORD"])
-        server.sendmail(user, [recipient], message.encode("utf-8"), mail_options=["BODY=8BITMIME"])
-    print("sent to %s" % recipient)
-    return 0
+            if host not in ("127.0.0.1", "localhost", "::1"):
+                server.starttls(context=ssl.create_default_context())
+                server.ehlo()
+            server.login(user, environment["DIGEST_SMTP_PASSWORD"])
+            server.sendmail(user, [recipient], message.encode("utf-8"), mail_options=["BODY=8BITMIME"])
+    except (OSError, smtplib.SMTPException) as error:
+        print(t["send_failed"].format(host=host, port=port, reason=error), file=err)
+        return EXIT_FAILED
+    return EXIT_CALM
 
 
 class Parser(argparse.ArgumentParser):
@@ -786,48 +904,77 @@ class Parser(argparse.ArgumentParser):
         self.exit(EXIT_FAILED if self.alert else 2, "%s: error: %s\n" % (self.prog, message))
 
 
+def quiet_errors():
+    """A path the terminal cannot print must never turn an alert into "script failed"."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(errors="backslashreplace")
+            except (ValueError, OSError):
+                pass
+
+
+def parse_day(text):
+    """--as-of as a date: exactly YYYY-MM-DD on every Python version (3.11 would also take 20261104)."""
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", text or ""):
+        raise ValueError(text)
+    return datetime.date.fromisoformat(text)
+
+
 def main(argv=None, environment=None):
+    quiet_errors()
     config = load_config()
-    parser = Parser(description="The morning check: write the morning report into the outbox folder.")
-    parser.alert = "--alert-exit" in (sys.argv[1:] if argv is None else argv)
+    raw = sys.argv[1:] if argv is None else argv
+    parser = Parser(description="The morning check: write the morning report into the outbox folder.", allow_abbrev=False)
+    # Any spelling that starts like --alert-exit (--alert, --alert-exit=yes) is a scheduler line: its mistake is a 1, never an alarm.
+    parser.alert = any(arg.startswith("--alert") for arg in raw)
     parser.add_argument("--db", default=os.path.join(KIT, "sivec.db"), help="database made by tools/build_db.py")
     parser.add_argument("--as-of", dest="asof", default=None, help="YYYY-MM-DD, default the day after the last day in the database")
     parser.add_argument("--outbox", default=os.path.join(KIT, "outbox"), help="folder for the .eml and .html")
     parser.add_argument("--lang", default=config.get("lang", "en"), choices=["de", "en"])
     parser.add_argument("--send", action="store_true", help="also send the morning report (off by default)")
     parser.add_argument("--alert-exit", dest="alert_exit", action="store_true", help="signal to the scheduler: 0 all quiet, 1 script failed, 2 alert, 3 data missing")
-    args = parser.parse_args(argv)
-    failed = EXIT_FAILED if args.alert_exit else None
-    if not os.path.exists(args.db):
-        print("no database at %s: run python3 tools/build_db.py first" % args.db, file=sys.stderr)
-        return 1
+    args = parser.parse_args(raw)
+    t = TEXTS[args.lang]["console"]
+    if not os.path.isfile(args.db):
+        print(t["no_db"].format(path=args.db), file=sys.stderr)
+        return EXIT_FAILED
     try:
-        asof = day_of(args.asof) if args.asof else None
+        asof = parse_day(args.asof) if args.asof else None
     except ValueError:
-        print("--as-of %s is not a day: use YYYY-MM-DD" % args.asof, file=sys.stderr)
-        return failed or 2
-    eml_path, html_path, facts, text_part, html_part = write_digest(args.db, args.outbox, asof, args.lang, config)
-    print("wrote %s" % eml_path)
-    print("wrote %s" % html_path)
-    print(health_line(facts, "en"))
+        print(t["bad_asof"].format(value=args.asof), file=sys.stderr)
+        return EXIT_FAILED
+    notes = []
+    try:
+        eml_path, html_path, facts, text_part, html_part = write_digest(args.db, args.outbox, asof, args.lang, config, notes)
+    except DigestError as error:
+        print(str(error), file=sys.stderr)
+        return EXIT_FAILED
+    for line in notes:
+        print(line)
+    print(t["wrote"].format(path=eml_path))
+    print(t["wrote"].format(path=html_path))
+    print(health_line(facts, args.lang))
     reason = no_verdict(facts)
     flagged = [s for s in facts["segments"] if s["flagged"]]
     if reason and reason["kind"] == "tables":
-        print("no verdict: %s missing; no segment judged" % ", ".join(reason["tables"]))
+        print(t["no_verdict_tables"].format(tables=", ".join(reason["tables"])))
     elif reason:
-        print("no current data: %d of %d daily tables have no rows for %s; no segment judged" % (reason["missing"], reason["total"], facts["last"].isoformat()))
+        print(t["no_verdict_fresh"].format(missing=reason["missing"], total=reason["total"], day=facts["last"].isoformat()))
     else:
-        names = ["%s%s" % (segment_name(s, TEXTS["en"]), " (uncertain)" if s["uncertain"] else "") for s in flagged]
-        print("alert for %d segment(s): %s" % (len(flagged), ", ".join(names) or "none"))
+        names = ["%s%s" % (segment_name(s, TEXTS[args.lang]), t["uncertain"] if s["uncertain"] else "") for s in flagged]
+        print(t["alerts"].format(n=len(flagged), names=", ".join(names) or t["none"]))
     code = alert_code(facts) if args.alert_exit else EXIT_CALM
-    if args.alert_exit:
-        print(("Signal an den Zeitplan: %d" if args.lang == "de" else "signal to the scheduler: %d") % code)
     if args.send:
-        sent = send(facts, config, args.lang, text_part, html_part, os.environ if environment is None else environment)
-        if sent != 0:
-            return failed or sent
-        return code
-    print("not sent (sending is off by default; add --send after setting the variables in SCHEDULING.md)")
+        environment = os.environ if environment is None else environment
+        if send(facts, config, args.lang, text_part, html_part, environment) != EXIT_CALM:
+            code = EXIT_FAILED
+        else:
+            print(t["sent"].format(to=environment["DIGEST_TO"]))
+    else:
+        print(t["not_sent"])
+    if args.alert_exit:
+        print(t["signal"].format(code=code))
     return code
 
 

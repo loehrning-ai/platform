@@ -19,7 +19,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { OUT_DIR, SLUG, deckData } from "./data.mjs";
+import { OUT_DIR, SLUG, deckData, kitFile } from "./data.mjs";
 import { ACTS, APPENDIX_IDS, MAIN_TOTAL, SLIDES, actMinutes, esc, renderSlides } from "./slides.mjs";
 import { fill } from "./motion.mjs";
 import { loadMeasured, loadTakes, missingTakes } from "./recording.mjs";
@@ -43,7 +43,7 @@ export const BYTE_BUDGET = 450_000;
 /** The engine's fx list; glow is hard-coded Mennige and never used here. */
 export const ENGINE_FX = ["fade", "none", "line", "move", "draw", "pop", "fly", "flip", "strike", "type", "blur", "arc", "travel", "dim", "zoom", "grow"];
 /** The planted ticket appears on these slides only. */
-export const PLANTED_SLIDES = ["sivec", "tools", "step1", "step2", "step3", "step4", "step5"];
+export const PLANTED_SLIDES = ["sivec", "tools", "step3", "step4", "step5"];
 
 export const BANNED = [
   /[\u2012-\u2015\u2192]/,
@@ -192,7 +192,7 @@ function presenterPage(lang) {
 
 const attrOf = (s, name) => new RegExp(`${name}="([^"]*)"`).exec(s.slice(0, s.indexOf(">")))?.[1];
 const hasClass = (node, name) => (node.attrs?.class ?? "").split(/\s+/).includes(name);
-const EXEMPT = ["qd", "qd-gloss", "prompt-body", "fig", "out", "focus", "foot"];
+const EXEMPT = ["qd", "qd-gloss", "prompt-body", "prompt-file", "fig", "out", "expect", "focus", "foot"];
 /** Counted tokens under a node (exempt classes, svg and scripts skipped), every press at once. */
 function tokensUnder(node) {
   if (node.text !== undefined) return tokensOf(node.text);
@@ -204,6 +204,73 @@ function find(node, test, out = []) {
   if (node.tag && test(node)) out.push(node);
   for (const child of node.children ?? []) find(child, test, out);
   return out;
+}
+
+/**
+ * The kit file each slide shows, word for word from the zip: the one-sentence question on now, the project's instructions on
+ * setup, the six live prompts, the withheld run on limits, the alert prompt's rule names on schedule, the first lines of the own check on yours.
+ */
+export const LIVE_PROMPTS = {
+  now: "prompts/ask.md",
+  setup: "project-instructions.md",
+  step1: "prompts/step1.md",
+  step2: "prompts/step2.md",
+  step3: "prompts/step3.md",
+  step4: "prompts/step4.md",
+  step5: "prompts/step5.md",
+  notes: "prompts/meetings.md",
+  limits: "prompts/withheld.md",
+  schedule: "prompts/on-alert.md",
+  yours: "prompts/own-morning-check.md",
+};
+/** A prefix part shows at least this many characters of its file. */
+export const PROMPT_PREFIX_MIN = 120;
+const unescapeHtml = (t) => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+const textOf = (node) => (node.text !== undefined ? node.text : (node.children ?? []).map(textOf).join(""));
+/** Every [data-prompt] of a page with its slide id, its window (the nearest .cw, else the figure) and its text. */
+function promptsOf(tree) {
+  const out = [];
+  const walk = (node, section, win) => {
+    if (!node.tag) return;
+    const cls = (node.attrs?.class ?? "").split(/\s+/);
+    const sec = node.tag === "section" && cls.includes("slide") ? node.attrs.id : section;
+    const w = cls.includes("cw") || cls.includes("w07-nx") ? node : win;
+    if (node.attrs?.["data-prompt"] !== undefined) out.push({ node, section: sec, win: w });
+    for (const child of node.children ?? []) walk(child, sec, w);
+  };
+  walk(tree, null, null);
+  return out;
+}
+/** The names of the numbered rules of prompts/on-alert.md ("1. Name: ..."). */
+const ruleNames = (text) => text.split("\n").filter((l) => /^\d\. /.test(l)).map((l) => /^\d\. ([^:]+):/.exec(l)?.[1]);
+/**
+ * Fails when a slide's prompt differs from its kit file, shows no file name in its window, or a slide lost or gained a
+ * prompt: the deck can never show a text the participant does not find in the zip.
+ */
+export function checkPrompts(lang, html, file = (name) => kitFile(lang, name)) {
+  const fail = (msg) => { throw new Error(`${lang}: ${msg}`); };
+  const found = promptsOf(parseHtml(html));
+  for (const { node, section, win } of found) {
+    const name = node.attrs["data-prompt"], part = node.attrs["data-prompt-part"];
+    const kit = file(name).replace(/\n$/, "");
+    if (part === "full" || part === "prefix") {
+      const shown = unescapeHtml(textOf(node));
+      const same = part === "full" ? shown === kit : shown.length >= PROMPT_PREFIX_MIN && kit.startsWith(shown);
+      if (!same) fail(`slide ${section} shows a prompt that differs from ${name}`);
+    } else if (part === "rules") {
+      const shown = find(node, (n) => n.tag === "li").map((li) => unescapeHtml(textOf((li.children ?? []).find((n) => n.tag === "span") ?? { text: "" })));
+      if (JSON.stringify(shown) !== JSON.stringify(ruleNames(kit))) fail(`slide ${section} shows a prompt that differs from ${name}`);
+    } else fail(`slide ${section}: data-prompt-part "${part}" is not full, prefix or rules`);
+    const scope = win ?? node;
+    const named = find(scope, (n) => n.attrs?.["data-prompt-file"] !== undefined).some((n) => unescapeHtml(textOf(n)).trim() === name);
+    if (!named) fail(`slide ${section} shows ${name} without its file name`);
+  }
+  for (const [id, name] of Object.entries(LIVE_PROMPTS)) {
+    const here = found.filter((p) => p.section === id).map((p) => p.node.attrs["data-prompt"]);
+    if (here.length !== 1 || here[0] !== name) fail(`slide ${id} lost its prompt ${name}`);
+  }
+  const stray = found.find((p) => !(p.section in LIVE_PROMPTS));
+  if (stray) fail(`slide ${stray.section} shows ${stray.node.attrs["data-prompt"]}, which no slide is bound to`);
 }
 
 export function check(lang, html, sections, takes) {
@@ -265,6 +332,7 @@ export function check(lang, html, sections, takes) {
   for (const needle of INTERNAL) if (html.toLowerCase().includes(needle.toLowerCase())) fail(`internal string ${needle}`);
   const denylist = (process.env.PUBLIC_NAME_DENYLIST ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   for (const name of denylist) if (html.toLowerCase().includes(name)) fail("a denylisted name is in the deck");
+  checkPrompts(lang, html);
   const bytes = Buffer.byteLength(html);
   if (bytes > BYTE_BUDGET) fail(`${bytes} bytes, over the budget of ${BYTE_BUDGET}`);
 }

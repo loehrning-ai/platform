@@ -6,7 +6,7 @@
  */
 import { esc, fill } from "./motion.mjs";
 import { num } from "./data.mjs";
-import { answerRows, at, claudeWindow, glyph, head, kitLine, promptBubble, slip, world } from "./parts.mjs";
+import { answerRows, at, claudeWindow, expectBubble, glyph, head, kitLine, promptBubble, slip, world } from "./parts.mjs";
 import { sealLabel } from "./slides-a.mjs";
 import { HI, STEP1_BIG, screen } from "./views.mjs";
 import { LIMITS_ROW, STEP2_ROW, STEP2_ROW_UP, STEP4_DISP, STEP4_LIGHT, ladder, rootSlots } from "./views.mjs";
@@ -34,21 +34,33 @@ export function knowCard(d, c, id, kit, strip) {
     const L = C.lines[key], text = t(L.text), line = t(L.line);
     if (/\{\w+\}/.test(text + line)) throw new Error(`card ${key}: an unfilled placeholder`);
     // an earlier row's kit line in a right-aligned gutter (the header's chip names the answer key)
-    const chip = i < now ? `<em class="w07-know__k">${esc(c.ui.line)}\u00a0${esc(line)}</em>` : "";
+    const chip = i < now ? `<em class="w07-know__k">${esc(line).replace(/ (\d)\b/g, "\u00a0$1")}</em>` : "";
     return `<li${i === now ? ` class="is-now" data-step="${CARD[key]}" data-fx="type" data-win=".3,1"` : ""}><span>${esc(text)}</span>${chip}</li>`;
   });
   return `<div class="w07-know fig"><header><b>${esc(C.title)}</b><span class="w07-know__kit">${kit}</span></header><ol>${rows.join("")}</ol></div>`;
 }
 
-/** The live layout: window left (prompt from press 1, alone and in full until a take is recorded), world panel right. */
-function live(it, d, c, takes, { sid, steps, prompt, labels, kit, extra = "" }) {
-  const take = takes[prompt];
-  const thread = it({ id: "pr", tag: "div", cls: `w07-thread-in${take.text ? "" : " w07-thread-in--solo"}`, zone: "pr", k: 1, html: promptBubble(c, prompt, d.prompts[prompt]) }) + answerRows(it, take, { k: 2 });
-  return `${claudeWindow(it, c, { thread, label: take.label, cls: `${take.text ? "w07-cw--take" : "w07-cw--solo"}` })}
+/**
+ * The live layout: window left (the kit prompt from press 1 under its file name, alone and in full until a take is
+ * recorded), world panel right. card: the row of "Was wir bisher wissen" this slide fills (the slide's id). The setup slide
+ * shows the project's instructions instead of a prompt: no take, no reply box, the crumbs end in the instructions.
+ */
+function live(it, d, c, takes, { sid, steps, prompt, card, labels, kit, extra = "", expect }) {
+  const field = prompt === "instructions";
+  const take = field ? { text: null, label: null } : takes[prompt];
+  const thread = it({ id: "pr", tag: "div", cls: `w07-thread-in${take.text ? "" : " w07-thread-in--solo"}${field ? " w07-thread-in--field" : ""}`, zone: "pr", k: 1, html: promptBubble(c, prompt, d.prompts[prompt], field ? { cls: "w07-prompt--field" } : {}) }) + (take.text ? answerRows(it, take, { k: 2 }) : expect ? expectBubble(it, c, expectText(d, expect.text), { k: expect.k }) : "");
+  const cw = field ? { ...c, ui: { ...c.ui, crumbs: `${c.ui.crumbs.split(" · ")[0]} · ${c.ui.instructions}` } } : c;
+  return `${claudeWindow(it, cw, { thread, label: take.label, cls: `${take.text ? "w07-cw--take" : "w07-cw--solo"}${field ? " w07-cw--field" : ""}` })}
 ${world(sid, steps, labels, { live: true })}
 <i class="w07-rule-v" aria-hidden="true"></i>
-${knowCard(d, c, prompt, kit, Boolean(take.text))}
+${knowCard(d, c, card, kit, Boolean(take.text))}
 ${extra}`;
+}
+/** The expected answer's line, filled from the answer key (d.vars); an unfilled placeholder fails the build. */
+function expectText(d, text) {
+  const out = fill(text, d.vars);
+  if (/\{\w+\}/.test(out)) throw new Error(`expected answer: an unfilled placeholder in "${text}"`);
+  return out;
 }
 /** A stagger window for item i of n inside [a, b] of a press. */
 const stag = (i, a, step, len) => `${(a + i * step).toFixed(2)},${Math.min(1, a + i * step + len).toFixed(2)}`;
@@ -62,7 +74,7 @@ export function setup(it, ctx, d, c, takes) {
     at(it, { c: "DE", x: X1, y: -368, dy: 36 }, { id: "d1", k: 3, cls: "w07-dlab w07-dlab--lg fig", zone: "d1", ax: 1, ay: 0, win: ".7,1", text: d.vars.lastDay }),
     at(it, { scr: [1856, 898] }, { id: "tot", tag: "p", k: 2, cls: "w07-total", zone: "tot", ax: 1, ay: 0, win: ".8,1", html: `<b class="w07-disp" data-count="0,${total},0" data-step="2" data-fx="none" data-win=".8,1">${num(total, d.lang)}</b><em class="fig">${esc(S.totalCap)}</em>` }),
   ].join("");
-  return { head: hd(it, t(S.h), { kick: S.kicker, intro: S.intro }), stage: live(it, d, c, takes, { sid: "s10", steps: 3, prompt: "setup", labels: col + ends + sealLabel(it, c, 0, undefined, { scr: [904, 204], text: S.seal }), kit: kitLine(it, c, { k: 2, label: S.kit, line: d.vars.lineOrders }) }) };
+  return { head: hd(it, t(S.h), { kick: S.kicker, intro: S.intro }), stage: live(it, d, c, takes, { sid: "s10", steps: 3, prompt: "instructions", card: "setup", labels: col + ends + sealLabel(it, c, 0, undefined, { scr: [904, 204], text: S.seal }), kit: kitLine(it, c, { k: 2, label: S.kit, line: c.ui.sec.s1 }) }) };
 }
 
 /* 13 · step 1, frame: four brackets and the drop with its number in the wedge; the is and is not slices; the slip */
@@ -81,8 +93,8 @@ export function step1(it, ctx, d, c, takes) {
     // the drop sits on paper under the block, its leader up into the wedge it measures
     at(it, { scr: STEP1_BIG }, { id: "big", tag: "p", k: 2, cls: "w07-big w07-big--wedge", zone: "big", ax: 1, ay: 1, win: ".4,1", html: `<b data-count="0,${Math.round(d.get("problem.de_drop_pct"))},0" data-step="2" data-fx="none">${d.vars.drop}</b> %` }),
   ].join("");
-  const extra = slip(it, d, c, { k: 4, cls: "w07-slip--s11", attrs: 'style="--dy:60px"' });
-  return { head: hd(it, t(S.h)), stage: live(it, d, c, takes, { sid: "s11", steps: 4, prompt: "step1", labels, extra: extra + facts, kit: kitLine(it, c, { k: 2, label: S.kit, line: d.vars.lineS1 }) }) };
+  // the ticket comes in on step 3, where the prompt first lets Claude read it
+  return { head: hd(it, t(S.h)), stage: live(it, d, c, takes, { sid: "s11", steps: 4, prompt: "step1", card: "step1", labels, extra: facts, expect: { k: 2, text: S.expect }, kit: kitLine(it, c, { k: 2, label: S.kit, line: c.ui.sec.s1 }) }) };
 }
 
 /* 14 · step 2, timeline: nine changes drop as pins onto the change axis; the window before the first low day stays empty */
@@ -99,8 +111,7 @@ export function step2(it, ctx, d, c, takes) {
     at(it, { c: "DE", x: fl * 15, sy: STEP2_ROW - STEP2_ROW_UP, dx: -6 }, { id: "on", k: 3, cls: "w07-lb fig", zone: "on", ax: 0, ay: 1, win: ".5,1", text: t(S.onset) }),
     at(it, { c: "DE", x: xd(d.deployDay), y: 0, z: 520, sy: STEP2_ROW, dx: 8 }, { id: "dep", k: 3, cls: "w07-lb fig", zone: "dep", ax: 0, ay: 1, win: ".6,1", text: t(S.deploy) }),
   ].join("");
-  const extra = slip(it, d, c, { k: 4, cls: "w07-slip--s12", attrs: 'style="--dy:-60px"' });
-  return { head: hd(it, t(S.h)), stage: live(it, d, c, takes, { sid: "s12", steps: 4, prompt: "step2", labels, extra, kit: kitLine(it, c, { k: 2, label: S.kit, line: d.vars.lineS2 }) }) };
+  return { head: hd(it, t(S.h)), stage: live(it, d, c, takes, { sid: "s12", steps: 4, prompt: "step2", card: "step2", labels, expect: { k: 3, text: S.expect }, kit: kitLine(it, c, { k: 2, label: S.kit, line: c.ui.sec.s2 }) }) };
 }
 
 /* 15 · step 3, suspects: the spine and four bones end inside the strata their suspects live in, each with its glyph */
@@ -109,10 +120,10 @@ export function step3(it, ctx, d, c, takes) {
   const dates = { deploy: d.get("suspects.deploy_date"), meta: d.get("suspects.meta_date"), payment: d.get("suspects.payment_date"), delivery: d.get("courier.de_heavy_valid_from") };
   const slots = rootSlots(roots);
   for (const s of slots) if (!S.refute?.[s.id]) throw new Error(`step3: no refuting number for ${s.id}`);
-  const names = slots.map((s, i) => at(it, { scr: [1644, s.y] }, { id: `r${i}`, tag: "p", k: 2, cls: "w07-lb w07-lb--root", zone: `r${i}`, ax: 0, ay: 0.5, win: `${(0.5 + i * 0.08).toFixed(2)},1`, html: `<span>${esc(S.roots[s.id]).replace(/(\w)-(\w)/g, "$1\u2011$2")}</span>${dates[s.id] ? `<b class="fig" data-step="3" data-fx="fade" data-win="${(i * 0.08).toFixed(2)},${(0.5 + i * 0.08).toFixed(2)}">${esc(d.dayLabel(dates[s.id]))}</b>` : ""}<i class="w07-lb__rf fig" data-step="3" data-fx="fade" data-win="${(0.1 + i * 0.08).toFixed(2)},${(0.6 + i * 0.08).toFixed(2)}">${esc(T(d)(S.refute[s.id]))}</i>` })).join("");
+  const names = slots.map((s, i) => at(it, { scr: [1644, s.y] }, { id: `r${i}`, tag: "p", k: 2, cls: "w07-lb w07-lb--root", zone: `r${i}`, ax: 0, ay: 0.5, win: `${(0.5 + i * 0.08).toFixed(2)},1`, html: `<span>${esc(S.roots[s.id]).replace(/(\w)-(\w)/g, "$1\u2011$2")}</span>${dates[s.id] ? `<b class="fig" data-step="3" data-fx="fade" data-win="${(i * 0.08).toFixed(2)},${(0.5 + i * 0.08).toFixed(2)}">${esc(d.dayLabel(dates[s.id]))}</b>` : ""}<i class="w07-lb__rf${s.id === "delivery" ? " w07-lb__rf--key" : ""} fig" data-step="3" data-fx="fade" data-win="${(0.1 + i * 0.08).toFixed(2)},${(0.6 + i * 0.08).toFixed(2)}">${esc(T(d)(S.refute[s.id]))}</i>` })).join("");
   const chips = roots.map((r, i) => at(it, { tip: r.id }, { id: `g${i}`, tag: "span", k: 2, cls: "w07-chipg w07-chipg--tip", zone: `g${i}`, fx: "pop", ax: 0.5, ay: 0.5, win: `${(0.45 + r.order * 0.1).toFixed(2)},${(0.7 + r.order * 0.1).toFixed(2)}`, html: glyph(d.strata[r.k].glyphs[0]) })).join("");
   const extra = slip(it, d, c, { k: 2, cls: "w07-slip--s13 w07-slip--grey", attrs: 'style="--dy:-60px"' });
-  return { head: hd(it, T(d)(S.h)), stage: live(it, d, c, takes, { sid: "s13", steps: 4, prompt: "step3", labels: names + chips, extra: extra + it({ id: "leg", tag: "p", cls: "w07-leg w07-leg--s13 fig", zone: "leg", k: 2, win: ".2,.7", text: S.legend }) + "", kit: it({ id: "kit", tag: "p", cls: "w07-kit w07-kit--s3 fig", zone: "kit", k: 4, html: `${glyph("strip", "w07-kit__g")}<span>${esc(S.kitLabel).replace(/ (\d)\b/g, "\u00a0$1")}</span><b>${esc(S.kit)}</b>` }) }) };
+  return { head: hd(it, T(d)(S.h)), stage: live(it, d, c, takes, { sid: "s13", steps: 4, prompt: "step3", card: "step3", labels: names + chips, expect: { k: 3, text: S.expect }, extra: extra + it({ id: "leg", tag: "p", cls: "w07-leg w07-leg--s13 fig", zone: "leg", k: 2, win: ".2,.7", text: S.legend }) + "", kit: it({ id: "kit", tag: "p", cls: "w07-kit w07-kit--s3 fig", zone: "kit", k: 4, html: `${glyph("strip", "w07-kit__g")}<span>${esc(S.kitLabel).replace(/ (\d)\b/g, "\u00a0$1")}</span><b>${esc(S.kit)}</b>` }) }) };
 }
 
 /* 16 · step 4, test: five cores rise out of their holes, one in the accent; a Pareto inset; the courier row slides in */
@@ -123,18 +134,24 @@ export function step4(it, ctx, d, c, takes) {
   const max = share(bars[0][0]);
   const pareto = it({ id: "par", tag: "div", cls: "w07-pareto", zone: "par", k: 3, out: 4, html: `<p class="w07-pareto__h"><b data-count="0,${Math.round(d.get("pareto.top_share_pct"))},0" data-step="3" data-fx="none">${d.vars.topShare}</b> % ${esc(S.share)}</p><div class="w07-pareto__bars fig">${bars.map(([key, name], i) => `<span class="w07-bar"><i data-step="3" data-fx="line" data-win="${(0.15 + i * 0.1).toFixed(2)},${(0.7 + i * 0.1).toFixed(2)}" style="width:${Math.max(2, Math.round((share(key) / max) * 100))}%"></i><span>${esc(t(name))}</span></span>`).join("")}</div>` });
   const card = it({ id: "card", tag: "p", cls: "w07-card w07-card--s14", zone: "card", k: 4, fx: "fly", attrs: 'style="--dy:40px"', html: `<span>${esc(t(S.card))}</span><br><span class="w07-card__was fig">${esc(t(S.cardWas))}</span> <u class="w07-cause" data-cause>${esc(d.vars.deDays)}</u>` });
-  const names = P.roots.map((r, i) => at(it, { tip: r.id, sy: P.trayY - P.coreLen - 64 - (i % 2 ? 30 : 0) }, { id: `n${i}`, k: 2, cls: "w07-name fig", zone: `n${i}`, ax: 0.5, ay: 1, win: `${(0.55 + i * 0.08).toFixed(2)},${(0.85 + i * 0.03).toFixed(2)}`, text: S.cores[r.id] })).join("");
+  // each core's mark is its verdict in the answer key (test.<suspect>, views.mjs); a small one carries its share
+  for (const r of P.roots) if (!(r.verdict in MARKS) || !S.key[r.verdict]) throw new Error(`step4: no mark or legend word for the verdict ${r.verdict} of ${r.id}`);
+  const shareOf = (r) => (r.verdict === "small" ? `\u00a0${num(Math.round(d.get(`test.${r.id}.share_pct`)), d.lang)}\u00a0%` : "");
+  const names = P.roots.map((r, i) => at(it, { tip: r.id, sy: P.trayY - P.coreLen - 64 - (i % 2 ? 30 : 0) }, { id: `n${i}`, k: 2, cls: "w07-name fig", zone: `n${i}`, ax: 0.5, ay: 1, win: `${(0.55 + i * 0.08).toFixed(2)},${(0.85 + i * 0.03).toFixed(2)}`, attrs: `data-verdict="${r.verdict}"`, text: `${S.cores[r.id]}${shareOf(r)}` })).join("");
   const labels = [
     names,
     at(it, { scr: STEP4_DISP }, { id: "heavy", tag: "div", k: 4, cls: "w07-pair", zone: "heavy", ax: 0.5, ay: 0, win: ".6,1", html: `<p class="w07-disp"><b>${d.vars.heavyBase}</b>${glyph("right", "w07-pair__a")}<b>${d.vars.heavyAfter}</b></p><p class="fig">${esc(t(S.heavyCap))}</p>` }),
     at(it, { c: "DE", ridge: 80, band: "l", zf: "back", sy: STEP4_LIGHT, dx: -24 }, { id: "light", k: 5, cls: "w07-lb w07-lb--wrap fig", zone: "light", ax: 0, ay: 1, win: ".45,1", text: t(S.light) }),
   ].join("");
-  const kit = `${kitLine(it, c, { id: "kit3", zone: "kit", k: 2, out: 3, label: S.kit3, line: d.vars.lineS3 })}${kitLine(it, c, { id: "kit4", zone: "kit", k: 3, label: S.kit4, line: d.vars.lineS4 })}`;
+  const kit = `${kitLine(it, c, { id: "kit3", zone: "kit", k: 2, out: 3, label: S.kit3, line: c.ui.sec.s4 })}${kitLine(it, c, { id: "kit4", zone: "kit", k: 3, label: S.kit4, line: c.ui.sec.s4 })}`;
   // the legend: one sentence with the cores and the key of their marks (the one red tick shows which suspect holds)
-  const leg = it({ id: "leg", tag: "p", cls: "w07-leg w07-leg--s14 fig", zone: "leg", k: 2, win: ".3,.8", html: `<span>${esc(S.legend)}</span> <span class="w07-leg__key">✓ ${esc(S.key[0])} · ✕ ${esc(S.key[1])} · <i class="w07-leg__bar"></i> ${esc(S.key[2])}</span>` });
+  const leg = it({ id: "leg", tag: "p", cls: "w07-leg w07-leg--s14 fig", zone: "leg", k: 2, win: ".3,.8", html: `<span>${esc(S.legend)}</span> <span class="w07-leg__key">${[...new Set(P.roots.map((r) => r.verdict))].sort((a, b) => Object.keys(MARKS).indexOf(a) - Object.keys(MARKS).indexOf(b)).map((v) => `${MARKS[v]} ${esc(S.key[v])}`).join(" · ")}</span>` });
   const extra = `${pareto}${card}${leg}${slip(it, d, c, { k: 4, out: 5, cls: "w07-slip--s14 w07-slip--grey", attrs: 'style="--dx:120px"' })}`;
-  return { head: hd(it, t(S.h)), stage: live(it, d, c, takes, { sid: "s14", steps: 5, prompt: "step4", labels, kit, extra }) };
+  return { head: hd(it, t(S.h)), stage: live(it, d, c, takes, { sid: "s14", steps: 5, prompt: "step4", card: "step4", labels, kit, extra, expect: { k: 4, text: S.expect } }) };
 }
+
+/** The legend's mark per verdict, as w07-world.js draws it on the core (supported a tick, small a bar, refuted a cross). */
+const MARKS = { supported: "✓", refuted: "✕", small: '<i class="w07-leg__bar"></i>' };
 
 /* 17 · step 5, prediction: the arrow ends in a ring on Austria's 9.11. first, then the data arrives into it and Austria's
    ground sags under the tip; the peak stays on screen, the money lands at its foot in one line (the five whys are in the notes) */
@@ -156,11 +173,11 @@ export function step5(it, ctx, d, c, takes) {
   const saved = d.get("money.de_saved_eur_per_day"), lostEur = d.get("money.de_lost_revenue_eur_per_day");
   const bar = (cls, value, label, i) => `<p class="w07-mbar${cls}"><i data-step="4" data-fx="line" data-win="${stag(i, 0.1, 0.25, 0.6)}" style="width:${Math.max(0.4, (value / lostEur) * 50).toFixed(2)}%"></i><span>${label}</span></p>`;
   const money = it({ id: "money", tag: "div", cls: "w07-money", zone: "money", k: 4, html: `${bar(" w07-mbar--saved", saved, `<b data-count="0,${saved},0" data-step="4" data-fx="none">${d.vars.saved}</b> € ${esc(S.moneySaved)}`, 0)}${bar("", lostEur, `<b data-count="0,${lostEur},0" data-step="4" data-fx="none">${d.vars.lostEur}</b> € ${esc(S.moneyLost)}`, 1)}` });
-  const kit = kitLine(it, c, { k: 2, label: S.kit, line: d.vars.lineAt });
+  const kit = kitLine(it, c, { k: 2, label: S.kit, line: c.ui.sec.s5 });
   const caps = it({ id: "ccap", tag: "p", cls: "w07-ccap fig", zone: "ccap", k: 1, out: 4, text: t(S.cardsCap) });
   const legend = it({ id: "leg", tag: "p", cls: "w07-leg w07-leg--s15 fig", zone: "leg", k: 2, out: 3, win: ".4,1", text: S.legend });
   const tag = slip(it, d, c, { k: 1, out: 4, mode: "tag", cls: "w07-slip--s15 w07-slip--grey", attrs: 'style="--dy:40px"' });
-  return { head: hd(it, t(S.h)), stage: live(it, d, c, takes, { sid: "s15", steps: 4, prompt: "step5", labels, kit, extra: `${caps}${cards}${legend}${money}${tag}` }) };
+  return { head: hd(it, t(S.h)), stage: live(it, d, c, takes, { sid: "s15", steps: 4, prompt: "step5", card: "step5", labels, kit, extra: `${caps}${cards}${legend}${money}${tag}`, expect: { k: 3, text: S.expect } }) };
 }
 /** One courier row on one line: the days in it underlined only where they are the cause (Austria's), never in the accent elsewhere. */
 const cardRow = (text, days) => esc(text).replace(esc(days), `<span class="w07-days">${esc(days)}</span>`);
@@ -330,19 +347,17 @@ export function notes(it, ctx, d, c, takes) {
   const guess = at(it, { scr: [wk.g.corners[0][0] - 14, wk.g.corners[0][1] - NOTES_GAP] }, { id: "guess", tag: "p", k: 4, cls: "w07-lb fig w07-nt__guess", zone: "guess", ax: 0, ay: 1, win: ".3,.7", html: `<span>${esc(wkWho)}:</span><em>${esc(S.weeklyWhy)}</em><b>${esc(wkSaid)}<i data-step="4" data-fx="line" data-win=".6,.95"></i></b>` });
   const sheetsCap = it({ id: "scap", tag: "p", cls: "w07-scap fig", zone: "scap", k: 1, out: 2, win: ".5,1", attrs: `style="left:${Q.x}px;top:${Q.y}px"`, text: t(S.sheetsCap) });
   // the decision's promise against the data, on the last press: what the round planned to save a day (DE and AT, at the
-  // volumes before) and what DE measured since, saved and lost; a ledger on paper right of the quote, the numbers count in
+  // volumes before) against what the same two countries measured since, and what DE lost; a ledger on paper right of the quote, the numbers count in
   const L = S.ledger, n = (key) => d.get(key), cell = (key, at) => `<b class="w07-disp" data-count="0,${n(key)},0" data-count-unit="\u2009€" data-step="4" data-fx="none" data-win="${at}">${num(n(key), d.lang)}\u2009€</b>`;
-  const ledger = it({ id: "led", tag: "div", cls: "w07-ledger fig", zone: "led", k: 4, fx: "pop", win: ".05,.45", attrs: 'style="--origin:left top"', html: `<span class="w07-ledger__h">${esc(L.unit)}</span><span class="w07-ledger__h">${esc(L.saved)}</span><span class="w07-ledger__h">${esc(L.lost)}</span><span>${esc(L.planned)}</span><span class="w07-ledger__n">${cell("notes.planned_saving_eur_per_day", ".15,.6")}</span><span></span><span>${esc(L.measured)}</span><span class="w07-ledger__n">${cell("money.de_saved_eur_per_day", ".3,.75")}</span><span class="w07-ledger__n">${cell("money.de_lost_revenue_eur_per_day", ".4,.95")}</span><em>${esc(L.scope)}</em>` });
-  const kit = kitLine(it, c, { k: 2, label: S.why, line: d.vars.lineWhy });
-  return { head: hd(it, t(S.h)), stage: live(it, d, c, takes, { sid: "s16n", steps: 4, prompt: "meetings", labels: svg + guess, kit, extra: quote + ledger + sheetsCap }) };
+  const ledger = it({ id: "led", tag: "div", cls: "w07-ledger fig", zone: "led", k: 4, fx: "pop", win: ".05,.45", attrs: 'style="--origin:left top"', html: `<span class="w07-ledger__h">${esc(L.unit)}</span><span class="w07-ledger__h">${esc(L.saved)}</span><span class="w07-ledger__h">${esc(L.lost)}</span><span>${esc(L.planned)}</span><span class="w07-ledger__n">${cell("notes.planned_saving_eur_per_day", ".15,.6")}</span><span></span><span>${esc(L.measured)}</span><span class="w07-ledger__n">${cell("money.de_at_saved_eur_per_day", ".3,.75")}</span><span class="w07-ledger__n">${cell("money.de_lost_revenue_eur_per_day", ".4,.95")}</span><em>${esc(L.scope)}</em>` });
+  const kit = kitLine(it, c, { k: 2, label: S.why, line: c.ui.sec.notes });
+  return { head: hd(it, t(S.h)), stage: live(it, d, c, takes, { sid: "s16n", steps: 4, prompt: "meetings", card: "notes", labels: svg + guess, kit, extra: quote + ledger + sheetsCap, expect: { k: 2, text: S.expect } }) };
 }
 /** Slide 18's quote: its box on the canvas (h the height of its two lines, lib/w07-notes.css) and the gap of the day labels over the back edge. */
 const NOTES_QUOTE = { x: 912, y: 200, w: 620, h: 104 };
 const NOTES_GAP = 14;
 
 /* 19 · limits: the courier drawer slides out and leaves its slot empty; the withheld prompt; a false trail stops short */
-/** Slide 16: how far right of the block's end the 125 % sits; its leader starts there (views.mjs, limits). */
-export const DRIFT_DX = 76;
 export function limits(it, ctx, d, c, takes, m) {
   const S = c.s.limits, t = T(d);
   const take = takes.withheld;
@@ -351,13 +366,12 @@ export function limits(it, ctx, d, c, takes, m) {
   const labels = [
     at(it, { c: "DE", x: X1, sk: 3, sf: 1, dx: LIMITS_GONE_DX, dy: 30 }, { id: "gone", tag: "p", k: 1, cls: "w07-lb fig w07-gone", zone: "gone", ax: 0, ay: 0, win: ".7,1", html: gone }),
     at(it, { c: "DE", x: xd(d.deployDay), y: 0, z: 520, sy: LIMITS_ROW, dx: 8 }, { id: "dep", k: 3, cls: "w07-lb fig", zone: "dep", ax: 0, ay: 1, win: ".6,1", html: `${t(c.s.step2.deploy).split(/ (?=\d)/).map((w, i) => (i ? `<br><span class="w07-nw">${esc(w)}</span>` : esc(w))).join("")}<span class="w07-wrong">${esc(S.wrongLead)}</span>` }),
-    at(it, { c: "DE", x: X1, hy: 1.25, dx: DRIFT_DX }, { id: "drift", tag: "div", k: 4, cls: "w07-pair w07-pair--drift", zone: "drift", ax: 0, ay: 1, win: ".6,1", html: `<p class="w07-disp"><b data-count="0,${d.get("platform.reported_pct_of_orders")},0" data-step="4" data-fx="none" data-win=".6,1">${esc(d.vars.platform)}</b> %</p><p class="fig">${esc(t(S.driftCap))}</p>` }),
   ].join("");
-  const panel = it({ id: "wh", tag: "div", cls: "cw cl-ui w07-mini-cw", zone: "wh", k: 2, html: `<div class="cw-bar fig"><span class="cw-dots"><b></b><b></b><b></b></span><span class="cw-crumb cw-crumb--now">prompts/withheld.md</span></div><div class="w07-mini-cw__b">${promptBubble(c, "withheld", d.prompts.withheld)}${take.text ? `<p class="out">${esc(take.text.split("\n")[0])}</p>` : ""}<p class="w07-rec fig" data-rec-label data-rec="${take.text ? "take" : "none"}">${esc(take.label)}</p></div>` });
+  const panel = it({ id: "wh", tag: "div", cls: "cw cl-ui w07-mini-cw", zone: "wh", k: 2, html: `<div class="cw-bar fig"><span class="cw-dots"><b></b><b></b><b></b></span><span class="cw-crumb cw-crumb--now" data-prompt-file>${esc(d.prompts.withheld.file)}</span></div><div class="w07-mini-cw__b">${promptBubble(c, "withheld", d.prompts.withheld, { chip: false })}${take.text ? `<p class="out">${esc(take.text.split("\n")[0])}</p>` : ""}<p class="w07-rec fig" data-rec-label data-rec="${take.text ? "take" : "none"}">${esc(take.label)}</p></div>` });
   // the headline is measured: what the withheld takes of this edition said (V1 wrong cause, V2 a guess, V3 none), else the claim
   const v = withheldVerdict(m, d.lang);
   const h = v ? fill(S[v.key], v.vars) : t(S.h);
-  return { head: hd(it, h, { cls: "headline--full", intro: S.intro }).replace("headline--live", ""), stage: `${world("s16", 4, labels)}${panel}${ringsBand(it, d, c, m, 2)}` };
+  return { head: hd(it, h, { cls: "headline--full", intro: S.intro }).replace("headline--live", ""), stage: `${world("s16", 3, labels)}${panel}${m ? ringsBand(it, d, c, m, 2) : ""}` };
 }
 
 /**
@@ -408,7 +422,7 @@ export function measured(it, ctx, d, c, takes, m) {
   const bin = (key, n) => `<span class="w07-tray"><b data-count="0,${n},0" data-step="3" data-fx="none">${n}</b>${esc(S[key])}</span>`;
   const stage = `${world("s17", 3, points + names + langs)}
 ${m ? it({ id: "bins", tag: "p", cls: "w07-trays", zone: "bins", k: 3, html: `${bin("accepted", m.accepted)}${bin("rejected", m.rejected)}` }) : ""}
-${it({ id: "rec", tag: "p", cls: "w07-rec w07-rec--big fig", zone: "rec", k: 3, attrs: `data-rec="${m ? "take" : "none"}" data-rec-label`, text: takes.setup.label })}`;
+${it({ id: "rec", tag: "p", cls: "w07-rec w07-rec--big fig", zone: "rec", k: 3, attrs: `data-rec="${m ? "take" : "none"}" data-rec-label`, text: takes.step1.label })}`;
   return { head: hd(it, T(d)(S.h)).replace("headline--live", ""), stage };
 }
 

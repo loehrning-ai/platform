@@ -37,10 +37,10 @@ const ACT_MINUTES = [10, 19, 28, 18];
 const ACT_NAMES = { de: ["Der Fall", "Früher und heute", "Die Suche", "Der Morgen-Check"], en: ["The case", "Then and now", "The search", "The morning check"] } as const;
 /** The live slides: setup, steps 1 to 5 and the meeting notes (the kit's prompts/meetings.md, the chain's last turn). */
 const LIVE_IDS = ["setup", "step1", "step2", "step3", "step4", "step5", "notes"];
-/** The prompt each slide shows, by the kit's prompts/<id>.md. */
-const PROMPT_OF: Record<string, string> = { setup: "setup", step1: "step1", step2: "step2", step3: "step3", step4: "step4", step5: "step5", notes: "meetings", limits: "withheld" };
+/** The kit file each slide shows under its file name (build.mjs LIVE_PROMPTS): in full, or (yours) its first lines. */
+const PROMPT_OF: Record<string, string> = { setup: "project-instructions.md", step1: "prompts/step1.md", step2: "prompts/step2.md", step3: "prompts/step3.md", step4: "prompts/step4.md", step5: "prompts/step5.md", notes: "prompts/meetings.md", limits: "prompts/withheld.md", yours: "prompts/own-morning-check.md" };
 /** The planted ticket: sivec, tools and steps 1 to 5 (slides 13 to 17 of the 24 main slides). */
-const TICKET_SLIDES = [4, 10, 13, 14, 15, 16, 17];
+const TICKET_SLIDES = [4, 10, 15, 16, 17];
 /**
  * The answer key lines the room checks on each live slide, one visible at a time: step 3 has none (Claude names the number
  * that would rule out each suspect, and no query has run yet), step 4 checks the suspect that holds and then the Pareto
@@ -60,7 +60,7 @@ const EDITIONS = [
     zipRoot: "sivec-rca-kit-de/",
     none: "",
     rec: /^Aufzeichnung \d{1,2}\.\d{1,2}\.\d{4} · Claude [A-Z][a-z]+ \d+(\.\d+)? · Claude Code im Terminal, gleiche Dateien$/,
-    check: "Lösung: Zeile",
+    check: "Nachprüfen: ANSWERS.md,",
     caseDates: [/18\.11\.2025/, /29\.11\.2026/],
     agenda: ROOT_CAUSE_WORKSHOP.de.agenda,
   },
@@ -72,7 +72,7 @@ const EDITIONS = [
     zipRoot: "sivec-rca-kit/",
     none: "",
     rec: /^Recorded \d{1,2} [A-Z][a-z]{2} \d{4} · Claude [A-Z][a-z]+ \d+(\.\d+)? · Claude Code in the terminal, same files$/,
-    check: "answer key: line",
+    check: "Check: ANSWERS.md,",
     caseDates: [/18 Nov 2025/, /29 Nov 2026/],
     agenda: ROOT_CAUSE_WORKSHOP.en.agenda,
   },
@@ -86,9 +86,9 @@ const PAPER_WORDS = /Papier|\bpaper\b|Ursachenbogen|Quellenplan|Regelkarte|root 
 
 const parse = (file: string) => new DOMParser().parseFromString(readFileSync(resolve(root, file), "utf8"), "text/html");
 
-/* The word rule as build.mjs counts it: a token holds a letter or a digit; quotes, prompts, figures, recorded output and the
+/* The word rule as build.mjs counts it: a token holds a letter or a digit; quotes, prompts, figures, recorded output, the answer-key line in a window and the
  * page counter are exempt; an element shows at press k when its data-step is at most k and its data-out above k. */
-const EXEMPT = ["qd", "qd-gloss", "prompt-body", "fig", "out", "focus", "foot"];
+const EXEMPT = ["qd", "qd-gloss", "prompt-body", "prompt-file", "fig", "out", "expect", "focus", "foot"];
 const SKIP = new Set(["script", "style", "svg", "template", "noscript", "title", "footer"]);
 const tokensOf = (text: string) => text.split(/\s+/).filter((token) => /[\p{L}\p{N}]/u.test(token));
 function visibleTokens(element: Element, step: number, out: string[] = []): string[] {
@@ -191,13 +191,14 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     expect(main[2].id).toBe("cloudflare");
   });
 
-  it("shows the customer ticket (T-0372 in the kit) on slides 4, 10 and 13 to 17 only", () => {
+  it("shows the customer ticket (T-0372 in the kit) on slides 4, 10 and 15 to 17 only: steps 1 and 2 name no suspect yet", () => {
     const withTicket = sections.flatMap((section, i) => (section.querySelector("figure.w07-slip") ? [i + 1] : []));
     expect(withTicket).toEqual(TICKET_SLIDES);
   });
 
-  it("gives every live slide the Claude window, the world and its answer key lines in answers/expected.json, one at a time", () => {
-    const expectedLines = zipText("answers/expected.json").split("\n");
+  it("gives every live slide the Claude window, the world and its answer key section in answers/ANSWERS.md, one at a time", () => {
+    // a section name, not a line number: the answer key's lines move when a key is added, its sections do not
+    const headings = zipText("answers/ANSWERS.md").split("\n").filter((line) => line.startsWith("## "));
     for (const id of LIVE_IDS) {
       const section = byId(id);
       expect(section.querySelectorAll(".w07-cw"), id).toHaveLength(1);
@@ -206,9 +207,9 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
       const kit = Array.from(section.querySelectorAll("[data-kit-line]"));
       expect(kit, id).toHaveLength(KIT_LINES[id]);
       for (const element of kit) {
-        const line = Number(element.getAttribute("data-kit-line"));
-        expect((element.textContent ?? "").replace(/\u00a0/g, " "), id).toContain(`${edition.check} ${line}`);
-        expect(expectedLines[line - 1], `${id}: expected.json line ${line}`).toMatch(/^\s*"[\w.]+": .+,?$/);
+        const name = element.getAttribute("data-kit-line") ?? "";
+        expect((element.textContent ?? "").replace(/\u00a0/g, " "), id).toContain(`${edition.check} ${name}`);
+        expect(headings.some((heading) => heading.toLowerCase().includes(name.toLowerCase())), `${id}: ANSWERS.md has no section ${name}`).toBe(true);
       }
       const steps = Number(section.getAttribute("data-step-total"));
       for (let press = 0; press <= steps; press += 1) {
@@ -218,19 +219,31 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     }
   });
 
-  it("prints every prompt exactly as the built kit's prompts/<id>.md holds it", () => {
+  it("prints every prompt exactly as the built kit holds it, under its file name", () => {
     const shown = Array.from(doc.querySelectorAll("pre[data-prompt]"));
     expect(shown.map((pre) => pre.closest("section")?.id)).toEqual(Object.keys(PROMPT_OF));
     for (const pre of shown) {
-      const id = pre.getAttribute("data-prompt") ?? "";
-      expect(PROMPT_OF[pre.closest("section")?.id ?? ""]).toBe(id);
-      expect(pre.textContent).toBe(zipText(`prompts/${id}.md`).replace(/\n$/, ""));
+      const file = pre.getAttribute("data-prompt") ?? "";
+      const id = pre.closest("section")?.id ?? "";
+      expect(PROMPT_OF[id]).toBe(file);
+      const kit = zipText(file).replace(/\n$/, "");
+      if (pre.getAttribute("data-prompt-part") === "prefix") {
+        expect((pre.textContent ?? "").length, id).toBeGreaterThanOrEqual(120);
+        expect(kit.startsWith(pre.textContent ?? ""), id).toBe(true);
+      } else expect(pre.textContent, id).toBe(kit);
+      const names = Array.from(pre.closest(".cw")?.querySelectorAll("[data-prompt-file]") ?? []).map((el) => (el.textContent ?? "").trim());
+      expect(names, id).toContain(file);
     }
+    // the schedule's alert window names prompts/on-alert.md and lists its rule names in order
+    const rules = byId("schedule").querySelector('[data-prompt="prompts/on-alert.md"]');
+    const names = Array.from(rules?.querySelectorAll("li > span") ?? []).map((el) => el.textContent);
+    expect(names).toEqual(zipText("prompts/on-alert.md").split("\n").filter((l) => /^\d\. /.test(l)).map((l) => /^\d\. ([^:]+):/.exec(l)?.[1]));
   });
 
   it("labels every replay as a dated recording or leaves the label empty while nothing is recorded, and writes no answer by hand", () => {
     const labels = Array.from(doc.querySelectorAll("[data-rec-label]")).map((label) => label.textContent ?? "");
-    expect(labels.length).toBeGreaterThanOrEqual(LIVE_IDS.length + 1);
+    // steps 1 to 5, the notes and the withheld run carry one; the setup slide shows the project's instructions, no turn
+    expect(labels.length).toBeGreaterThanOrEqual(LIVE_IDS.length);
     for (const label of labels) expect(label === edition.none || edition.rec.test(label), label).toBe(true);
     if (recordedTakes === 0) {
       expect(new Set(labels)).toEqual(new Set([edition.none]));

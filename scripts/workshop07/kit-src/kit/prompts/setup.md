@@ -1,1 +1,0 @@
-These files are invented exports of Sivec Outdoor, an online shop. Load the {{kit.table_count}} CSV files into one SQLite database in memory with Python (if sqlite3 is missing, use the csv module). Print every table with its row count and its first and last date. Analyse nothing yet.

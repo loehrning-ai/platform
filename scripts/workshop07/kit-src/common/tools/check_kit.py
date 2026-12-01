@@ -10,10 +10,14 @@ with courier_services and shipments left out, and one whose Meta export stopped)
 morning check with --alert-exit on every case and checks the signal to the scheduler, checks that the meeting
 transcripts in notes/ agree with courier_services and change_log, sends one morning report to a small mail server
 that runs inside this script (127.0.0.1,
-nothing leaves your computer), and starts the mock ads API, reads every page and stops it. It prints one line per
-check and exits with 1 when anything differs.
+nothing leaves your computer), and starts the mock ads API, reads every page and stops it. Last it tries the
+tools on small broken inputs of the kind a real morning brings (a CSV saved again by Excel, a cut-off row, a
+duplicate export, a typo in a date, a mail server that is down, a folder with a space in its name) and checks
+that each one ends with one plain sentence and the old database intact. It prints one line per check and exits
+with 1 when anything differs.
 """
 import contextlib
+import importlib
 import io
 import asyncio
 import datetime
@@ -28,17 +32,33 @@ import tempfile
 import threading
 import time
 
+sys.dont_write_bytecode = True  # no __pycache__ folders inside the kit
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "mock_api"))
 
-import build_db  # noqa: E402
-import daily_digest  # noqa: E402
-import mock_ads_server  # noqa: E402
-
 PASSED = []
 FAILED = []
+MISSING_TOOLS = []  # (file, error) of a tool that would not load; main() reports each in one plain line
+
+
+def load_tool(name, where):
+    """Import one kit tool; a missing or broken file becomes one FAIL line in main(), never a traceback."""
+    try:
+        return importlib.import_module(name)
+    except Exception as error:  # ImportError for a missing file, SyntaxError for a damaged one
+        MISSING_TOOLS.append((where, "%s: %s" % (type(error).__name__, error)))
+        return None
+
+
+build_db = load_tool("build_db", "tools/build_db.py")
+daily_digest = load_tool("daily_digest", "tools/daily_digest.py")
+mock_ads_server = load_tool("mock_ads_server", "tools/mock_api/mock_ads_server.py")
+kit_tools_checks = load_tool("kit_tools_checks", "tools/kit_tools_checks.py")
+
+# The files every check reads besides data/ and samples/; one that is gone is named before the checks run.
+REQUIRED_FILES = ("tools/digest.json", "answers/solution.sql")
 
 
 def record(name, ok, detail=""):
@@ -249,8 +269,16 @@ def check_send(expected, database, work):
     config = daily_digest.load_config()
     asof = daily_digest.day_of(expected["digest.sample_dates"][1])
     _eml, _html, facts, text_part, html_part = daily_digest.write_digest(database, os.path.join(work, "send-outbox"), asof, config["lang"], config)
-    refused = daily_digest.send(facts, config, config["lang"], text_part, html_part, {})
-    record("--send refuses without the five variables (exit 2)", refused == 2)
+    quiet = io.StringIO()
+    refused = daily_digest.send(facts, config, config["lang"], text_part, html_part, {}, err=quiet)
+    record("--send refuses without the five variables (exit 1, one line)", refused == 1 and quiet.getvalue().count("\n") == 1)
+    bad_port = dict.fromkeys(daily_digest.SEND_VARIABLES, "x")
+    record("--send with a port that is not a number: exit 1, no traceback", daily_digest.send(facts, config, config["lang"], text_part, html_part, bad_port, err=io.StringIO()) == 1)
+    closed = socketserver.TCPServer(("127.0.0.1", 0), socketserver.BaseRequestHandler)
+    closed_port = closed.server_address[1]
+    closed.server_close()
+    down = {"DIGEST_SMTP_HOST": "127.0.0.1", "DIGEST_SMTP_PORT": str(closed_port), "DIGEST_SMTP_USER": "a@sivec-demo.example", "DIGEST_SMTP_PASSWORD": "stub-only", "DIGEST_TO": "b@sivec-demo.example"}
+    record("--send to a mail server that is down: exit 1, no traceback", daily_digest.send(facts, config, config["lang"], text_part, html_part, down, err=io.StringIO()) == 1)
     server = socketserver.ThreadingTCPServer(("127.0.0.1", 0), StubSmtp)
     server.received = []
     server.daemon_threads = True
@@ -264,7 +292,8 @@ def check_send(expected, database, work):
             "DIGEST_SMTP_PASSWORD": "stub-only",
             "DIGEST_TO": "owner@sivec-demo.example",
         }
-        code = daily_digest.send(facts, config, config["lang"], text_part, html_part, environment)
+        with contextlib.redirect_stdout(io.StringIO()):  # its "sent to ..." line would read as a real mail
+            code = daily_digest.send(facts, config, config["lang"], text_part, html_part, environment)
     finally:
         server.shutdown()
         server.server_close()
@@ -304,12 +333,18 @@ def fetch_pages(port):
 
 
 def check_mock_api(expected, work):
+    if mock_ads_server is None:
+        return  # main() already printed which file is missing
     port_file = os.path.join(work, "port.txt")
     ready = threading.Event()
     result = {}
     thread = threading.Thread(target=lambda: result.setdefault("port", mock_ads_server.serve(os.path.join(KIT, "data", "meta_ads_daily.csv"), 0, False, port_file, 30, ready)))
     thread.start()
-    ready.wait(5)
+    started = ready.wait(mock_ads_server.READY_SECONDS)
+    record("mock API starts within %d s" % mock_ads_server.READY_SECONDS, started and os.path.exists(port_file))
+    if not started or not os.path.exists(port_file):
+        thread.join(1)
+        return
     with open(port_file, encoding="utf-8") as handle:
         port = int(handle.read().strip())
     try:
@@ -327,25 +362,53 @@ def check_mock_api(expected, work):
     record("mock API stops on /shutdown", not thread.is_alive())
 
 
+def edition_lang():
+    """The kit's language for the summary: tools/digest.json, else the folder name (sivec-rca-kit-de)."""
+    try:
+        return daily_digest.load_config().get("lang")
+    except Exception:  # digest.json missing or damaged, or daily_digest.py itself: that is already a FAIL line
+        return "de" if os.path.basename(KIT).endswith("-de") else "en"
+
+
 def main():
     print("python %s" % sys.version.split()[0])
     if not os.path.exists(os.path.join(KIT, "answers", "expected.json")):
         print("no answers/expected.json here: this check needs the full kit (the blind variant has no answer key)", file=sys.stderr)
         return 2
     expected = load_expected()
+    for where, error in MISSING_TOOLS:
+        record("%s loads" % where, False, "the file is missing or damaged (%s); unzip the kit again" % error)
+    for where in REQUIRED_FILES:
+        if not os.path.exists(os.path.join(KIT, *where.split("/"))):
+            record("%s is there" % where, False, "the file is missing; unzip the kit again")
     work = tempfile.mkdtemp(prefix="sivec-check-")
     database = os.path.join(work, "check.db")
     try:
-        check_database(expected, database)
-        check_sql(expected, database)
-        check_samples(expected, database, work)
-        check_health(expected, database, work)
-        check_notes(expected, database)
-        check_send(expected, database, work)
-        check_mock_api(expected, work)
+        steps = [
+            lambda: check_database(expected, database),
+            lambda: check_sql(expected, database),
+            lambda: check_samples(expected, database, work),
+            lambda: check_health(expected, database, work),
+            lambda: check_notes(expected, database),
+            lambda: check_send(expected, database, work),
+            lambda: check_mock_api(expected, work),
+            lambda: kit_tools_checks and kit_tools_checks.run(record, KIT, work),
+        ]
+        for name, step in zip(["database", "sql", "samples", "health", "notes", "send", "mock API", "broken inputs"], steps):
+            try:
+                step()
+            except Exception as error:  # one broken check must not hide the others
+                record("%s: the check itself stopped" % name, False, "%s: %s" % (type(error).__name__, error))
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    print("%d checks passed, %d failed" % (len(PASSED), len(FAILED)))
+    if edition_lang() == "de":
+        print("%d Prüfungen bestanden, %d fehlgeschlagen" % (len(PASSED), len(FAILED)))
+        if FAILED:
+            print("Bei FAIL: entpack das Kit-Zip frisch und starte diese Prüfung noch einmal; bleibt es, bring die Ausgabe mit.")
+    else:
+        print("%d checks passed, %d failed" % (len(PASSED), len(FAILED)))
+        if FAILED:
+            print("On FAIL: unzip the kit zip again and rerun this check; if it stays, bring this output along.")
     return 1 if FAILED else 0
 
 

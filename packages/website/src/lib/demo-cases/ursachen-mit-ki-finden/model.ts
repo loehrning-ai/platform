@@ -132,7 +132,7 @@ export interface Model {
   readonly digestText: string;
   /** The first cron line of SCHEDULING.md. */
   readonly cron: string;
-  readonly prompts: Readonly<Record<"step4" | "setup", string>>;
+  readonly prompts: Readonly<Record<"step4" | "step1", string>>;
   readonly instructions: string;
   /** What the morning check needs: the digest's own rules and the rows per day of every table. */
   readonly morning: MorningData;
@@ -271,7 +271,7 @@ export interface RawKit {
   readonly files: Readonly<Record<string, string>>;
   readonly digestText: string;
   readonly scheduling: string;
-  readonly prompts: Readonly<Record<"step4" | "setup", string>>;
+  readonly prompts: Readonly<Record<"step4" | "step1", string>>;
   readonly instructions: string;
   /** tools/digest.json as text. */
   readonly digestConfig: string;

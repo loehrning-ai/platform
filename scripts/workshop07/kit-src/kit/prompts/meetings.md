@@ -1,4 +1,1 @@
-1. Read the {{notes.meetings}} transcripts in `notes/`. Find the decision that fits the cause from step 5 in time and content, and quote the line with its date, role and the time in the transcript.
-2. Set out in two columns what the meeting assumed and what the data shows, each data line with its table and column.
-3. Then check the weekly meeting of {{notes.wrong_consensus_date|date}}: what did it conclude, and which query from step 4 shows that it is wrong?
-4. Last, the deepest why: which check was missing when the decision was made? Do not propose an action. A transcript shows what was decided, not what happened.
+Read the {{notes.meetings}} transcripts from notes/ attached here. Quote the line where the cause from step 5 was decided, with date, role and time. What daily saving did that meeting plan, for which countries, and what do you measure for them? Which query from step 4 refutes the weekly meeting of {{notes.wrong_consensus_date|date}}? Then write five whys from "German orders fell" to the missing check, each with its table and column. Propose no action.
