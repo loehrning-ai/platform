@@ -28,6 +28,7 @@ export const DEMO_SLUGS = [
   "esg-berichte-mit-ki",
   "audit-vorbereitung-mit-ki",
   "angebote-mit-ki-vergleichen",
+  "ursachen-mit-ki-finden",
 ] as const;
 
 export type DemoSlug = (typeof DEMO_SLUGS)[number];
@@ -315,6 +316,44 @@ export const demos: readonly Demo[] = [
       tile: {
         hook: "The lowest unit price is the most expensive offer.",
         take: "a comparison basis and a skill that never counts a missing line as 0",
+      },
+    },
+  },
+  {
+    id: "ursachen-mit-ki-finden",
+    slug: "ursachen-mit-ki-finden",
+    workshopSlug: "ursachen-mit-ki-finden",
+    workshopNumber: "07",
+    plakat: "tide",
+    motif: "roots",
+    minutes: 9,
+    illustrative: true,
+    evidenceMode: "rule_based",
+    externalActionMode: "none",
+    courseSlug: "ai-native",
+    lastReviewed: "2026-11-30",
+    title: "Schichten und Bohrung",
+    oneLiner:
+      "Ein erfundener Onlineshop verliert Bestellungen aus Deutschland. Du wählst zuerst deinen Verdacht, testest fünf Verdächtige in den Schichten seiner Daten, verknüpfst zwei Quellen und sagst voraus, wann Österreich fällt.",
+    question: "In welcher Quelle liegt die Ursache?",
+    syntheticDataLabel:
+      "Erfundener Fall aus Workshop 07: Sivec Outdoor, Skopje, 41 Beschäftigte und jede Zeile sind erfunden. Auf dieser Seite läuft keine KI; die Claude-Antwort ist eine Aufzeichnung.",
+    job: "Finde die Quelle, in der die Ursache liegt.",
+    tile: {
+      hook: "Die Ursache steht nicht in der Änderungsliste.",
+      take: "eine Vorhersage, die hält, und ein Morgen-Check, der jeden Tag läuft",
+    },
+    en: {
+      title: "Layers and boreholes",
+      oneLiner:
+        "An invented online shop is losing orders from Germany. You pick your suspect first, test five suspects in the layers of its data, link two sources and predict when Austria will drop.",
+      question: "Which source holds the cause?",
+      syntheticDataLabel:
+        "Invented case from Workshop 07: Sivec Outdoor, Skopje, 41 staff and every row are invented. No AI runs on this page; the Claude answer is a recording.",
+      job: "Find the source that holds the cause.",
+      tile: {
+        hook: "The cause is not in the change log.",
+        take: "a prediction that holds and a morning check that runs every day",
       },
     },
   },

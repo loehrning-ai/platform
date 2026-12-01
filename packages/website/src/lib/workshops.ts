@@ -22,11 +22,12 @@ import { DATA_READINESS_WORKSHOP } from "./workshops-data-readiness";
 import { FORECASTING_KIT } from "./workshops-forecasting-kit";
 import { AUDIT_WORKSHOP } from "./workshops-audit";
 import { OFFERS_WORKSHOP } from "./workshops-offers";
+import { ROOT_CAUSE_WORKSHOP } from "./workshops-root-cause";
 import { ESG_REPORTING_WORKSHOP } from "./workshops-esg-reporting";
 import { DECK_KEYS } from "./deck-keys-copy";
 
-/** Two-digit catalogue number. "06" is the offer comparison workshop (Kraft palette). */
-export type WorkshopNumber = "01" | "02" | "03" | "04" | "05" | "06";
+/** Two-digit catalogue number. "07" is the root cause workshop (Gezeit palette). */
+export type WorkshopNumber = "01" | "02" | "03" | "04" | "05" | "06" | "07";
 
 /** When a learner uses a material: before, during or after the session. */
 export type WorkshopPhase = "before" | "during" | "after";
@@ -391,7 +392,7 @@ const WORKSHOPS_DE: readonly Workshop[] = [
       author: "Tim Löhr",
       reviewedAt: "2026-10-25",
       data: "synthetic",
-      note: "Firma und Zahlen sind erfunden. Die Demo, pruefen.py und der Skill rechnen mit demselben Code und zeigen keine KI-Antworten.",
+      note: "Firma und Zahlen sind erfunden. Die Demo, pruefen.py und der Skill rechnen mit demselben Code. Die Claude-Antworten am Ende der Demo sind aufgezeichnet.",
     },
     steps: [
       {
@@ -501,7 +502,7 @@ const WORKSHOPS_DE: readonly Workshop[] = [
     stageExplainer: {
       heading: "Was ist das Kit?",
       body:
-        "Eine Zip mit Rohdaten und zwei Monatsberichten der erfundenen Firma NORTHWIND, Steckbriefen zum Ausfüllen und einem Skill. Du öffnest sie in Claude Code, legst fest, was gezählt wird, und prüfst eine Zahl bis zur Zeile.",
+        "Eine ZIP-Datei mit Rohdaten und zwei Monatsberichten der erfundenen Firma NORTHWIND, Steckbriefen zum Ausfüllen und einem Skill. Du öffnest sie in Claude Code, legst fest, was gezählt wird, und prüfst eine Zahl bis zur Zeile.",
       facts: ["Nur Textdateien", "5 Schritte", "ca. 60 Min. allein"],
     },
     audience: [
@@ -590,7 +591,7 @@ const WORKSHOPS_DE: readonly Workshop[] = [
       author: "Tim Löhr",
       reviewedAt: "2026-10-25",
       data: "synthetic",
-      note: "NORTHWIND und alle Daten sind erfunden. Die erwarteten Werte in START-HERE.md sind aus den CSV-Dateien des Kits gerechnet.",
+      note: "NORTHWIND und alle Daten sind erfunden. Die erwarteten Werte in START-HERE.md sind aus den CSV-Dateien des Kits gerechnet. Folien auf Englisch.",
     },
     steps: [
       {
@@ -707,7 +708,7 @@ const WORKSHOPS_EN: readonly Workshop[] = [
       heading: "What is the kit?",
       body:
         "104 weeks of sales with the forecast stored at the time, plus costs, four tasks, solutions and a release rule to fill in. Browser, Python or the Claude skill give the same numbers.",
-      facts: ["50 scored weeks", "4 lamps", "about 55 min alone"],
+      facts: ["50 weeks checked", "4 lamps", "about 55 min alone"],
     },
     audience: [
       "Planners who set quantities from a forecast",
@@ -801,7 +802,7 @@ const WORKSHOPS_EN: readonly Workshop[] = [
       author: "Tim Löhr",
       reviewedAt: "2026-10-25",
       data: "synthetic",
-      note: "The company and the numbers are invented. The demo, pruefen.py and the skill run the same code and show no AI answers.",
+      note: "The company and the numbers are invented. The demo, pruefen.py and the skill run the same code. The Claude answers at the end of the demo are recordings.",
     },
     steps: [
       {
@@ -1151,6 +1152,7 @@ export const WORKSHOPS_BY_LOCALE: Readonly<
     ESG_REPORTING_WORKSHOP.de,
     AUDIT_WORKSHOP.de,
     OFFERS_WORKSHOP.de,
+    ROOT_CAUSE_WORKSHOP.de,
   ].map((workshop) => withDemoMaterial(workshop, "de")),
   en: [
     ...WORKSHOPS_EN,
@@ -1158,6 +1160,7 @@ export const WORKSHOPS_BY_LOCALE: Readonly<
     ESG_REPORTING_WORKSHOP.en,
     AUDIT_WORKSHOP.en,
     OFFERS_WORKSHOP.en,
+    ROOT_CAUSE_WORKSHOP.en,
   ].map((workshop) => withDemoMaterial(workshop, "en")),
 };
 

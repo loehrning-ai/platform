@@ -58,6 +58,7 @@
   white-space: nowrap;
 }
 .demo4-chip {
+  position: relative;
   display: inline-flex;
   flex: none;
   min-height: 32px;
@@ -69,6 +70,12 @@
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
+}
+/* 32px to look at, 44px to hit: the bar is 44px high, so the 6px above and below stay inside it. */
+.demo4-chip::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
 @media (hover: hover) and (pointer: fine) {
   .demo4-bar .demo-bar-back:hover,

@@ -690,3 +690,52 @@
   .dt-item.is-playing[data-scene="w06"] [data-t="total-c"],
   .dt-item.is-playing[data-scene="w06"] [data-t="total-a"] { animation-play-state: running; }
 }
+/* w07 */
+.dt-item[data-scene="w07"] { --tile-t: 3400ms; }
+.dt-item[data-scene="w07"] [data-t="ridge"] { stroke-dashoffset: 0; }
+.dt-item[data-scene="w07"] [data-t="before"] { opacity: 1; }
+.dt-item[data-scene="w07"] [data-t="hole"] { stroke-dashoffset: 0; }
+.dt-item[data-scene="w07"] [data-t="root"] { stroke-dashoffset: 0; }
+.dt-item[data-scene="w07"] [data-t="n"] { opacity: 1; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes dt-w07-ridge-dash {
+    0% { stroke-dashoffset: 1; animation-timing-function: linear; }
+    4% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    38% { stroke-dashoffset: 0; animation-timing-function: linear; }
+    100% { stroke-dashoffset: 0; }
+  }
+  @keyframes dt-w07-before-opacity {
+    0% { opacity: 0; animation-timing-function: linear; }
+    30% { opacity: 0; animation-timing-function: linear; }
+    40% { opacity: 1; animation-timing-function: linear; }
+    100% { opacity: 1; }
+  }
+  @keyframes dt-w07-hole-dash {
+    0% { stroke-dashoffset: 1; animation-timing-function: linear; }
+    42% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    72% { stroke-dashoffset: 0; animation-timing-function: linear; }
+    100% { stroke-dashoffset: 0; }
+  }
+  @keyframes dt-w07-root-dash {
+    0% { stroke-dashoffset: 1; animation-timing-function: linear; }
+    70% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1.15); }
+    92% { stroke-dashoffset: 0; animation-timing-function: linear; }
+    100% { stroke-dashoffset: 0; }
+  }
+  @keyframes dt-w07-n-opacity {
+    0% { opacity: 0; animation-timing-function: linear; }
+    82% { opacity: 0; animation-timing-function: linear; }
+    90% { opacity: 1; animation-timing-function: linear; }
+    100% { opacity: 1; }
+  }
+  .dt-item.is-armed[data-scene="w07"] [data-t="ridge"] { animation-name: dt-w07-ridge-dash; }
+  .dt-item.is-armed[data-scene="w07"] [data-t="before"] { animation-name: dt-w07-before-opacity; }
+  .dt-item.is-armed[data-scene="w07"] [data-t="hole"] { animation-name: dt-w07-hole-dash; }
+  .dt-item.is-armed[data-scene="w07"] [data-t="root"] { animation-name: dt-w07-root-dash; }
+  .dt-item.is-armed[data-scene="w07"] [data-t="n"] { animation-name: dt-w07-n-opacity; }
+  .dt-item.is-playing[data-scene="w07"] [data-t="ridge"],
+  .dt-item.is-playing[data-scene="w07"] [data-t="before"],
+  .dt-item.is-playing[data-scene="w07"] [data-t="hole"],
+  .dt-item.is-playing[data-scene="w07"] [data-t="root"],
+  .dt-item.is-playing[data-scene="w07"] [data-t="n"] { animation-play-state: running; }
+}

@@ -1,0 +1,1 @@
+Now test each prediction, Germany against the Netherlands, and give each suspect its verdict. Where is the biggest loss, by country and parcel weight? Then test the suspect that holds: what changed for these parcels on the day the drop began, and how many orders a day did they have before and after?

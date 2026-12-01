@@ -1,0 +1,20 @@
+{
+ "lang": "en",
+ "rules": {"low_day_pct": 85, "baseline_weeks": 4, "change_window_days": 14, "weight_split_g": 2000, "flag_day_pct": 70, "flag_orders_short": 8, "flag_days": 2, "volume_pct": 40, "volume_min_rows": 20, "announce_days": 14, "level_pct": -20, "down_pct": -35, "fall_pct": -15, "small_share_pct": 25},
+ "daily_tables": {"orders": "substr(created_at, 1, 10)", "web_funnel_daily": "date", "meta_ads_daily": "date", "google_ads_daily": "date", "payments_hourly": "date", "stock_daily": "date"},
+ "health": {"event_tables": {"shipments": "shipped_on", "tickets": "substr(created_at, 1, 10)"}, "max_age_days": {"shipments": 3}, "default_max_age_days": 1, "flag_needs": ["orders", "order_lines", "products", "change_log", "courier_services"]},
+ "tables": {
+  "products": [["product_id", "TEXT"], ["name", "TEXT"], ["group", "TEXT"], ["weight_g", "INTEGER"], ["price_eur", "REAL"]],
+  "orders": [["order_id", "TEXT"], ["created_at", "TEXT"], ["country", "TEXT"], ["device", "TEXT"], ["source", "TEXT"], ["total_eur", "REAL"], ["customer_ref", "TEXT"]],
+  "order_lines": [["order_id", "TEXT"], ["product_id", "TEXT"], ["qty", "INTEGER"], ["unit_price_eur", "REAL"]],
+  "web_funnel_daily": [["date", "TEXT"], ["country", "TEXT"], ["device", "TEXT"], ["source", "TEXT"], ["sessions", "INTEGER"], ["carts", "INTEGER"], ["shipping_step", "INTEGER"], ["payment_step", "INTEGER"], ["purchases_tracked", "INTEGER"]],
+  "meta_ads_daily": [["date", "TEXT"], ["campaign", "TEXT"], ["country", "TEXT"], ["spend_eur", "REAL"], ["impressions", "INTEGER"], ["clicks", "INTEGER"], ["purchases_reported", "INTEGER"]],
+  "google_ads_daily": [["date", "TEXT"], ["campaign", "TEXT"], ["country", "TEXT"], ["spend_eur", "REAL"], ["impressions", "INTEGER"], ["clicks", "INTEGER"], ["conversions_reported", "INTEGER"]],
+  "payments_hourly": [["date", "TEXT"], ["hour", "INTEGER"], ["country", "TEXT"], ["attempts", "INTEGER"], ["failed", "INTEGER"]],
+  "stock_daily": [["date", "TEXT"], ["product_id", "TEXT"], ["on_hand", "INTEGER"]],
+  "courier_services": [["service_id", "TEXT"], ["country", "TEXT"], ["weight_band", "TEXT"], ["service_name", "TEXT"], ["days_min", "INTEGER"], ["days_max", "INTEGER"], ["cost_eur", "REAL"], ["valid_from", "TEXT"], ["valid_to", "TEXT"]],
+  "shipments": [["order_id", "TEXT"], ["service_id", "TEXT"], ["shipped_on", "TEXT"], ["delivered_on", "TEXT"]],
+  "tickets": [["ticket_id", "TEXT"], ["created_at", "TEXT"], ["country", "TEXT"], ["category", "TEXT"], ["subject", "TEXT"], ["body", "TEXT"], ["body_en", "TEXT"], ["customer_email", "TEXT"]],
+  "change_log": [["change_id", "TEXT"], ["changed_at", "TEXT"], ["source", "TEXT"], ["scope", "TEXT"], ["text", "TEXT"]]
+ }
+}

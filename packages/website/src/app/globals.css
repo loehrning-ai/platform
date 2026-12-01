@@ -295,8 +295,9 @@
   --tabbar-band-h: calc(var(--tabbar-h) + var(--safe-area-bottom));
 }
 
-/* Poster layer ("Plakat"): five scenes of three colours each, four sampled from
-   the reference posters and Sage from the Workshop 05 deck. Lemons (Ultramarin, Butter, Mennige), IDEA (Kreide,
+/* Poster layer ("Plakat"): seven scenes of three colours each, four sampled from
+   the reference posters, Sage from the Workshop 05 deck, Kraft for Workshop 06
+   and Tide (Nebel, Tiefsee, Koralle) for Workshop 07. Lemons (Ultramarin, Butter, Mennige), IDEA (Kreide,
    Kobalt, Himbeere), Bloom (Sand, Aubergine, Terrakotta), Autumn (Rost,
    Creme, Ocker), Sage (Salbei, Tanne, Bernstein), Kraft (Kraft, Druckschwarz, Mennige) for Workshop 06.
    Mennige stays the one red: the lemons and kraft mid is Mennige.
@@ -328,6 +329,10 @@
   --color-bernstein: #d9a441; /* Sage mid, decoration only: 1.75 on Salbei */
   --color-kraft: #d2b48a; /* Kraft ground (Workshop 06), the brown of a supplier's envelope */
   --color-mennige-dunkel: #82270b; /* Mennige at text size on Kraft: 4.74 */
+  --color-nebel: #d3e0e4; /* Tide ground (Workshop 07), the grey-blue paper of a section drawing */
+  --color-tiefsee: #14323c; /* Tide ink, 10.03 on Nebel, 11.89 on Kalkweiß */
+  --color-koralle: #d44e29; /* Tide mid, shapes only: 3.16 on Nebel, 3.75 on Kalkweiß, 3.17 on Tiefsee */
+  --color-koralle-tief: #9a2f14; /* Koralle at text size: 5.57 on Nebel, 6.61 on Kalkweiß */
 
   /* Scene roles with their paper defaults. A .plakat-* scope redefines them,
      so one component reads correctly on paper and in every scene. Never use
@@ -385,6 +390,8 @@
        sage   B Tanne      -> Bernstein 4.46 (1.98)
        kraft  A Kraft      -> Druckschwarz 9.49 (16.46)
        kraft  B Druckschwarz -> Mennige 3.24 (5.08)
+       tide   A Nebel      -> Koralle 3.16 (3.75)
+       tide   B Tiefsee    -> Koralle 3.17 (3.75)
      Defined twice, like --color-scene-line: on the page root (so a list item
      outside the .plakat scope sees it) and in the .plakat scope. */
   :root:has([data-plakat-page="lemons"]) {
@@ -416,6 +423,11 @@
     --color-scene-line: #121212;
     --color-scene-anti-a: #121212;
     --color-scene-anti-b: #b73a15;
+  }
+  :root:has([data-plakat-page="tide"]) {
+    --color-scene-line: #14323c;
+    --color-scene-anti-a: #d44e29;
+    --color-scene-anti-b: #d44e29;
   }
 
   html {
@@ -830,6 +842,39 @@
     --color-scene-button-text: #fffcf5;
     --color-scene-anti-a: #121212; /* see the anti-colour table above */
     --color-scene-anti-b: #b73a15;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  /* Tide (Workshop 07): Tiefsee on Nebel, 10.03. Koralle is the mid (3.16,
+     shapes only); the button is Koralle tief (Bogen label 7.34), so it never
+     reads as a black block; a meaningful mark takes the ink. The status tones
+     keep their paper values: every one stays above 5 on Nebel. */
+  .plakat-tide,
+  [data-plakat-page="tide"] [data-plakat-band] {
+    --color-background: #d3e0e4;
+    --color-foreground: #14323c; /* 10.03 */
+    --color-muted-foreground: #14323c;
+    --color-muted: #14323c;
+    --color-border: #14323c;
+    --color-track: #a9bec5; /* 1.43, decor */
+    --color-hairline: #a9bec5;
+    --color-card: #d3e0e4;
+    --color-card-hover: #c6d6db; /* Tiefsee on it 9.05 */
+    --color-inset: #cbdadf; /* 9.43 */
+    --color-brand-orange: #14323c;
+    --color-kupfer: #14323c;
+    --color-kupfer-dark: #14323c;
+    --color-scene-ground: #d3e0e4;
+    --color-scene-ink: #14323c;
+    --color-scene-mid: #d44e29; /* 3.16, shapes only */
+    --color-scene-mark: #14323c;
+    --color-scene-accent-text: #9a2f14; /* Koralle tief, 5.57 */
+    --color-scene-line: #14323c;
+    --color-scene-button: #9a2f14; /* Koralle tief fill, Bogen label 7.34 */
+    --color-scene-button-text: #fffcf5;
+    --color-scene-anti-a: #d44e29; /* see the anti-colour table above */
+    --color-scene-anti-b: #d44e29;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }

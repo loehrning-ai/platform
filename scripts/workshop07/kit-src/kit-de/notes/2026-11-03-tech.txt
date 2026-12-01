@@ -1,0 +1,28 @@
+Transkript: Technik-Abstimmung
+Datum: {{notes.tech_date|date}}, 09:30
+Teilnehmende nach Rolle: GF Geschäftsführung, IT Technik, CS Kundenservice
+Automatisch erstellt, nicht korrigiert. Erfundene Übungsdaten von Sivec Outdoor; Rollen statt Namen.
+
+[00:00:02] GF: Morgen. Kurz zum Checkout, dann bin ich wieder weg.
+[00:00:07] IT: Der neue Versand-Schritt ist fertig. Ich spiel ihn heute um {{notes.tech_deploy_time}} ein.
+[00:00:13] GF: Für alle Länder?
+[00:00:15] IT: Ja, alle drei gleichzeitig.
+[00:00:18] CS: Was ändert sich für die Kunden?
+[00:00:20] IT: Nur das Layout. Die Versandarten stehen jetzt untereinander statt nebeneinander, mit größerer Schrift.
+[00:00:28] CS: Und die Lieferzeiten?
+[00:00:30] IT: Die kommen weiter wie bisher aus dem System. Da fasse ich nichts an.
+[00:00:35] GF: Gut. Gibt es einen Weg zurück?
+[00:00:38] IT: Ja, ein Klick, dann ist die alte Version wieder da.
+[00:00:42] CS: Auf dem Tablet war gestern ein Knopf abgeschnitten.
+[00:00:46] IT: Hab ich gesehen, ist behoben.
+[00:00:49] CS: Danke.
+[00:00:51] GF: Schaust du nach dem Einspielen auf die Fehler?
+[00:00:53] IT: Ja, den ganzen Tag. Wenn die Zahlungen gut durchlaufen, ist alles gut.
+[00:01:01] GF: Okay.
+[00:01:03] CS: Gehen wir Donnerstag wieder zusammen essen? Der Laden an der Ecke hat wieder offen.
+[00:01:08] IT: Gern.
+[00:01:10] GF: Ich bin dabei. Danke euch.
+
+Aufgaben
+- IT: Versand-Schritt einspielen, {{notes.tech_date|day}} um {{notes.tech_deploy_time}}, und ins Änderungsprotokoll eintragen.
+- IT: Fehler im Blick behalten.

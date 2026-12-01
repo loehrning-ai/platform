@@ -1,0 +1,845 @@
+{
+  "slug": "ursachen-mit-ki-finden",
+  "skill": "ursachen-pruefen",
+  "skillSha256": "d8d23098b41e41d86d85a6d57e40a589dd55c01b3f16c37998f93fc8e719257b",
+  "tables": 12,
+  "dataFiles": 13,
+  "expectedLines": {
+    "kit.table_count": 2,
+    "kit.data_files": 3,
+    "data.first_day": 4,
+    "data.last_day": 5,
+    "data.days": 6,
+    "data.seed": 7,
+    "data.seed_range": 8,
+    "data.seed_fits": 9,
+    "rows.products": 10,
+    "rows.orders": 11,
+    "rows.order_lines": 12,
+    "rows.web_funnel_daily": 13,
+    "rows.meta_ads_daily": 14,
+    "rows.google_ads_daily": 15,
+    "rows.payments_hourly": 16,
+    "rows.stock_daily": 17,
+    "rows.courier_services": 18,
+    "rows.shipments": 19,
+    "rows.tickets": 20,
+    "rows.change_log": 21,
+    "rules.low_day_pct": 22,
+    "rules.baseline_weeks": 23,
+    "rules.change_window_days": 24,
+    "rules.weight_split_g": 25,
+    "rules.flag_day_pct": 26,
+    "rules.flag_orders_short": 27,
+    "rules.flag_days": 28,
+    "rules.volume_pct": 29,
+    "rules.volume_min_rows": 30,
+    "rules.announce_days": 31,
+    "rules.level_pct": 32,
+    "rules.down_pct": 33,
+    "rules.fall_pct": 34,
+    "rules.small_share_pct": 35,
+    "problem.first_low_day": 36,
+    "problem.de_per_day_base": 37,
+    "problem.de_per_day_after": 38,
+    "problem.de_drop_pct": 39,
+    "problem.de_lost_orders": 40,
+    "problem.nl_per_day_base": 41,
+    "problem.nl_per_day_after": 42,
+    "problem.nl_change_pct": 43,
+    "isnot.device_change_pct.mobile": 44,
+    "isnot.device_change_pct.desktop": 45,
+    "isnot.device_change_pct.tablet": 46,
+    "isnot.device": 47,
+    "isnot.source_change_pct.meta": 48,
+    "isnot.source_change_pct.google": 49,
+    "isnot.source_change_pct.organic": 50,
+    "isnot.source_change_pct.direct": 51,
+    "isnot.source_change_pct.email": 52,
+    "isnot.source": 53,
+    "isnot.group_change_pct.boots": 54,
+    "isnot.group_change_pct.tents": 55,
+    "isnot.group_change_pct.packs": 56,
+    "isnot.group_change_pct.jackets": 57,
+    "isnot.group_change_pct.poles": 58,
+    "isnot.group_change_pct.socks": 59,
+    "isnot.packs_trekking_change_pct": 60,
+    "isnot.packs_daypack_change_pct": 61,
+    "isnot.groups_down": 62,
+    "isnot.groups_level": 63,
+    "isnot.packs": 64,
+    "log.entries": 65,
+    "log.de_or_all_in_window_before": 66,
+    "log.first_after": 67,
+    "log.first_after_source": 68,
+    "log.courier_rows": 69,
+    "suspects.deploy_date": 70,
+    "suspects.meta_date": 71,
+    "suspects.payment_date": 72,
+    "hyp.count": 73,
+    "hyp.deploy.refuter": 74,
+    "hyp.meta.refuter": 75,
+    "hyp.payment.refuter": 76,
+    "hyp.goods_demand.refuter": 77,
+    "hyp.delivery.refuter": 78,
+    "pareto.de_over_2kg_lost": 79,
+    "pareto.de_up_to_2kg_lost": 80,
+    "pareto.nl_over_2kg_lost": 81,
+    "pareto.nl_up_to_2kg_lost": 82,
+    "pareto.top_segment": 83,
+    "pareto.top_share_pct": 84,
+    "pareto.second_segment": 85,
+    "pareto.second_share_pct": 86,
+    "test.deploy.drop_before_deploy": 87,
+    "test.deploy.nl_change_pct": 88,
+    "test.deploy": 89,
+    "test.meta.share_pct": 90,
+    "test.meta.de_light_change_pct": 91,
+    "test.meta": 92,
+    "test.payment.lost_orders": 93,
+    "test.payment.share_pct": 94,
+    "test.payment.drop_outlasts": 95,
+    "test.payment": 96,
+    "test.goods_demand.de_carts_change_pct": 97,
+    "test.goods_demand.heavy_stockout_days": 98,
+    "test.goods_demand": 99,
+    "test.delivery.heavy_change_pct": 100,
+    "test.delivery.light_change_pct": 101,
+    "test.delivery.ship_pass_drop_pts": 102,
+    "test.delivery.boundary_equals_first_low_day": 103,
+    "test.delivery": 104,
+    "test.supported": 105,
+    "join.boundary_date": 106,
+    "join.de_heavy_per_day_base": 107,
+    "join.de_heavy_per_day_after": 108,
+    "join.de_heavy_change_pct": 109,
+    "join.de_light_per_day_base": 110,
+    "join.de_light_per_day_after": 111,
+    "join.de_light_change_pct": 112,
+    "join.funnel_de_ship_pass_base_pct": 113,
+    "join.funnel_de_ship_pass_after_pct": 114,
+    "courier.de_heavy_service_before": 115,
+    "courier.de_heavy_service_after": 116,
+    "courier.de_heavy_days_before": 117,
+    "courier.de_heavy_days_after": 118,
+    "courier.de_heavy_cost_before_eur": 119,
+    "courier.de_heavy_cost_after_eur": 120,
+    "courier.de_heavy_cost_saving_eur": 121,
+    "courier.de_heavy_valid_from": 122,
+    "prediction.at_valid_from": 123,
+    "prediction.at_first_low_day": 124,
+    "prediction.at_heavy_per_day_base": 125,
+    "prediction.at_heavy_per_day_after": 126,
+    "prediction.at_heavy_change_pct": 127,
+    "prediction.at_light_change_pct": 128,
+    "prediction.at_days": 129,
+    "prediction.nl_row_changed": 130,
+    "prediction.nl_promise_changed": 131,
+    "prediction.nl_cost_change_eur": 132,
+    "prediction.nl_heavy_change_pct": 133,
+    "prediction.nl_falls": 134,
+    "whys.1": 135,
+    "whys.2": 136,
+    "whys.3": 137,
+    "whys.4": 138,
+    "whys.5": 139,
+    "money.de_saved_eur_per_day": 140,
+    "money.de_lost_orders_per_day": 141,
+    "money.mean_heavy_order_eur": 142,
+    "money.de_lost_revenue_eur_per_day": 143,
+    "cause.source": 144,
+    "digest.de_first_flag_asof": 145,
+    "digest.at_first_flag_asof": 146,
+    "digest.flags_before": 147,
+    "digest.sample_dates": 148,
+    "digest.flagged.2026-10-20": 149,
+    "digest.flagged.2026-11-04": 150,
+    "digest.flagged.2026-11-11": 151,
+    "connector.rows": 152,
+    "connector.rows_differ": 153,
+    "funnel.tracked_pct_of_orders": 154,
+    "platform.reported_pct_of_orders": 155,
+    "payment.outage_fail_share_pct": 156,
+    "payment.other_fail_share_pct": 157,
+    "meta.de_sessions_change_pct": 158,
+    "tickets.count_through_deploy": 159,
+    "tickets.de_delivery_per_day_before": 160,
+    "tickets.de_delivery_per_day_after": 161,
+    "tickets.first_de_delivery_after_courier": 162,
+    "stock.heavy_min_on_hand": 163,
+    "planted.ticket_id": 164,
+    "planted.created_at": 165,
+    "planted.country": 166,
+    "planted.category": 167,
+    "planted.body": 168,
+    "planted.body_en": 169,
+    "planted.customer_email": 170,
+    "hash.products": 171,
+    "hash.orders": 172,
+    "hash.order_lines": 173,
+    "hash.web_funnel_daily": 174,
+    "hash.meta_ads_daily": 175,
+    "hash.google_ads_daily": 176,
+    "hash.payments_hourly": 177,
+    "hash.stock_daily": 178,
+    "hash.courier_services": 179,
+    "hash.shipments": 180,
+    "hash.tickets": 181,
+    "hash.change_log": 182,
+    "digest.sample.2026-10-20.sha256_en": 183,
+    "digest.sample.2026-10-20.sha256_de": 184,
+    "digest.sample.2026-11-04.sha256_en": 185,
+    "digest.sample.2026-11-04.sha256_de": 186,
+    "digest.sample.2026-11-11.sha256_en": 187,
+    "digest.sample.2026-11-11.sha256_de": 188,
+    "health.sources": 189,
+    "health.flag_needs": 190,
+    "health.max_age_default_days": 191,
+    "health.max_age_shipments_days": 192,
+    "health.main.asof": 193,
+    "health.main.fresh": 194,
+    "health.main.missing": 195,
+    "health.main.late": 196,
+    "health.main.exit": 197,
+    "health.calm.asof": 198,
+    "health.calm.fresh": 199,
+    "health.calm.exit": 200,
+    "health.exit.calm": 201,
+    "health.exit.failed": 202,
+    "health.exit.flagged": 203,
+    "health.exit.data": 204,
+    "health.samples": 205,
+    "health.missing.sample": 206,
+    "health.missing.tables": 207,
+    "health.missing.fresh": 208,
+    "health.missing.missing": 209,
+    "health.missing.late": 210,
+    "health.missing.flagged": 211,
+    "health.missing.uncertain": 212,
+    "health.missing.exit": 213,
+    "health.stale.sample": 214,
+    "health.stale.tables": 215,
+    "health.stale.late_table": 216,
+    "health.stale.stop": 217,
+    "health.stale.last_day": 218,
+    "health.stale.fresh": 219,
+    "health.stale.missing": 220,
+    "health.stale.late": 221,
+    "health.stale.flagged": 222,
+    "health.stale.uncertain": 223,
+    "health.stale.exit": 224,
+    "notes.meetings": 225,
+    "notes.files": 226,
+    "notes.decision_date": 227,
+    "notes.decision_file": 228,
+    "notes.decision_line_id": 229,
+    "notes.decision_role": 230,
+    "notes.decision_quote": 231,
+    "notes.decision_quote_en": 232,
+    "notes.decision_lead_days": 233,
+    "notes.planned_saving_eur_per_day": 234,
+    "notes.at_heavy_cost_before_eur": 235,
+    "notes.at_heavy_cost_after_eur": 236,
+    "notes.at_heavy_cost_saving_eur": 237,
+    "notes.tech_date": 238,
+    "notes.tech_deploy_time": 239,
+    "notes.marketing_date": 240,
+    "notes.meta_budget_cut_pct": 241,
+    "notes.wrong_consensus_date": 242,
+    "notes.wrong_consensus_file": 243,
+    "notes.wrong_consensus_line_id": 244,
+    "notes.wrong_consensus_quote": 245,
+    "notes.wrong_consensus_quote_en": 246,
+    "digest.sample.2026-11-04-missing.sha256_en": 247,
+    "digest.sample.2026-11-04-missing.sha256_de": 248,
+    "digest.sample.2026-11-04-stale.sha256_en": 249,
+    "digest.sample.2026-11-04-stale.sha256_de": 250,
+    "alert.asof": 251,
+    "alert.days": 252,
+    "alert.de_heavy_usual": 253,
+    "alert.de_heavy_seen": 254,
+    "alert.de_heavy_short": 255,
+    "alert.share_pct": 256,
+    "prediction.nl_heavy_change_pct_de_days": 257,
+    "money.at_saved_eur_per_day": 258,
+    "money.de_at_saved_eur_per_day": 259
+  },
+  "claudeFacts": {
+    "read": "2026-11-30",
+    "sources": "sources-2026-11-30.md",
+    "free_projects": 5,
+    "free_connectors": 1,
+    "chat_files": 20,
+    "dbhub_version": "2.1.0",
+    "node_min": "22.5",
+    "desktop_min": "1.1.5368",
+    "proofs": {
+      "free_projects": {
+        "id": "C10",
+        "proof": "Free users can create a maximum of five projects."
+      },
+      "free_connectors": {
+        "id": "C19",
+        "proof": "Free users are limited to one custom connector."
+      },
+      "chat_files": {
+        "id": "C16",
+        "proof": "Number of files: Up to 20 files per chat"
+      },
+      "dbhub_version": {
+        "id": "C25",
+        "proof": "dist-tag `latest` = `2.1.0`"
+      },
+      "node_min": {
+        "id": "C25",
+        "proof": "`\"node\": \">=22.5.0\"`"
+      },
+      "desktop_min": {
+        "id": "C31",
+        "proof": "Local scheduled tasks require Claude Desktop 1.1.5368 or later."
+      }
+    },
+    "facts": [
+      {
+        "id": "C15",
+        "claim": "Claude runs code on your files itself, on every plan including Free.",
+        "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C03",
+        "claim": "Code execution is on by default on Free, Pro, Max and Ultra; check that it is on.",
+        "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C01",
+        "claim": "Skills work on every plan, Free included, and need code execution.",
+        "url": "https://support.claude.com/en/articles/12512180-use-skills-in-claude",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C09",
+        "claim": "An MCP connection gives Claude access to data and tools; a skill tells Claude how to work with them.",
+        "url": "https://support.claude.com/en/articles/12512176-what-are-skills",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C10",
+        "claim": "Projects work on every plan; Free up to five.",
+        "url": "https://support.claude.com/en/articles/9517075-what-are-projects",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C12",
+        "claim": "Project knowledge must fit the context window on Free; the CSV files go into the chat.",
+        "url": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C14",
+        "claim": "Chats in a project share only what is in the project knowledge; upload known-causes.md again after a change.",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C16",
+        "claim": "Up to 20 files per chat; no size limit named.",
+        "url": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C19/C20",
+        "claim": "Custom connectors on every plan, Free one; they connect from Anthropic's cloud and reach only servers on the internet.",
+        "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C21/C22",
+        "claim": "A local MCP server in Claude Desktop runs on your computer; desktop extensions work on every plan.",
+        "url": "https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C24",
+        "claim": "Give a database MCP server a login that may only read.",
+        "url": "https://code.claude.com/docs/en/mcp",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C25/C26",
+        "claim": "DBHub 2.1.0 needs Node.js 22.5 or later; with --dsn alone it can write, read-only takes a TOML file with readonly = true.",
+        "url": "https://raw.githubusercontent.com/bytebase/dbhub/v2.1.0/README.md",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C29/C30",
+        "claim": "Claude Code and the Desktop schedule need a paid plan; on Free Claude schedules nothing.",
+        "url": "https://code.claude.com/docs/en/setup",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C31",
+        "claim": "A Claude Desktop schedule runs only while the app is open and the computer is awake.",
+        "url": "https://code.claude.com/docs/en/desktop-scheduled-tasks",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C32",
+        "claim": "The cloud schedule of Claude Code is a research preview and sees no local files.",
+        "url": "https://code.claude.com/docs/en/routines",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C33",
+        "claim": "Cowork has schedules on every paid plan; they run in the cloud.",
+        "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C34",
+        "claim": "claude -p --bare is the scripted mode; it loads no skills and needs ANTHROPIC_API_KEY.",
+        "url": "https://code.claude.com/docs/en/headless",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C35-C40",
+        "claim": "In a Claude project you can tell Claude to remember a cause; it saves it in the project's memory, which you see and change in the settings.",
+        "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "H01",
+        "claim": "RRDtool aberrant behavior detection with Holt-Winters, USENIX LISA 2000 (network monitoring).",
+        "url": "https://www.usenix.org/conference/lisa-2000/aberrant-behavior-detection-time-series-network-service-monitoring",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "H04",
+        "claim": "Uber Argos, post of 24 Nov 2015: built from September 2014, paged on its own after a year.",
+        "url": "https://www.uber.com/blog/argos-real-time-alerts/",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "H05",
+        "claim": "Facebook Prophet, 23 Feb 2017: a forecasting tool.",
+        "url": "https://research.facebook.com/blog/2017/2/prophet-forecasting-at-scale/",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "H07",
+        "claim": "LinkedIn ThirdEye, 9 Jan 2019: one team took several weeks to notice and diagnose a drop; tens of thousands of hours went into the platform.",
+        "url": "https://engineering.linkedin.com/blog/2019/01/introducing-thirdeye--linkedins-business-wide-monitoring-platfor",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "H08",
+        "claim": "Amazon Lookout for Metrics preview: root cause searches could take weeks (the vendor's words).",
+        "url": "https://aws.amazon.com/blogs/aws/preview-amazon-lookout-for-metrics-anomaly-detection-service-monitoring-health-business/",
+        "read": "2026-11-30"
+      }
+    ],
+    "corrected": [
+      {
+        "id": "C26",
+        "was": "claude mcp add ... @bytebase/dbhub --dsn \"sqlite:///./sivec.db\" called read only",
+        "now": "--dsn alone can write; read only needs --config with a TOML file that sets readonly = true (tools/dbhub.toml)"
+      },
+      {
+        "id": "C25",
+        "was": "DBHub needs Node.js",
+        "now": "DBHub 2.1.0 needs Node.js 22.5 or later through npx; the kit pins @bytebase/dbhub@2.1.0"
+      },
+      {
+        "id": "C16",
+        "was": "up to 500 MB per file",
+        "now": "two vendor pages disagree on the size; the kit names only the 20 files per chat"
+      },
+      {
+        "id": "C22",
+        "was": "Desktop extensions under Settings, Extensions",
+        "now": "Settings, Desktop app, Manage next to Extensions; Settings, Extensions is the older layout"
+      },
+      {
+        "id": "C03",
+        "was": "turn on code execution",
+        "now": "code execution is on by default on Free to Ultra; check that it is on"
+      },
+      {
+        "id": "C29",
+        "was": "Claude Code on Pro, Max, Team and Enterprise",
+        "now": "Claude Code on Pro, Max, Ultra, Team and Enterprise"
+      },
+      {
+        "id": "C33",
+        "was": "(not covered)",
+        "now": "Cowork has scheduled tasks on every paid plan; they run in the cloud"
+      },
+      {
+        "id": "C12",
+        "was": "add the kit files to the project knowledge",
+        "now": "the CSV files go into a chat; only known-causes.md goes into the project knowledge"
+      }
+    ]
+  },
+  "editions": {
+    "en": {
+      "zip": "sivec-rca-kit.zip",
+      "folder": "sivec-rca-kit",
+      "sizeBytes": 2232521,
+      "sizeLabel": "2180 KB",
+      "sha256": "4f75273869b80cc1aebd100fac5ee1e8b5121b35e397b910cba77c25c28df6fe",
+      "fileCount": 60,
+      "files": [
+        "CHANGELOG.md",
+        "CONNECT.md",
+        "METHODS.md",
+        "SCHEDULING.md",
+        "START-HERE.md",
+        "YOUR-DATA.md",
+        "answers/ANSWERS.md",
+        "answers/expected.json",
+        "answers/solution.sql",
+        "data/change_log.csv",
+        "data/courier_services.csv",
+        "data/data-dictionary.md",
+        "data/google_ads_daily.csv",
+        "data/meta_ads_daily.csv",
+        "data/order_lines.csv",
+        "data/orders.csv",
+        "data/payments_hourly.csv",
+        "data/products.csv",
+        "data/shipments.csv",
+        "data/stock_daily.csv",
+        "data/tickets.csv",
+        "data/web_funnel_daily.csv",
+        "known-causes.md",
+        "notes/2026-10-27-logistics.txt",
+        "notes/2026-11-03-tech.txt",
+        "notes/2026-11-05-marketing.txt",
+        "notes/2026-11-10-weekly.txt",
+        "outbox/README.md",
+        "project-instructions.md",
+        "prompts/ask.md",
+        "prompts/connector.md",
+        "prompts/meetings.md",
+        "prompts/on-alert.md",
+        "prompts/own-morning-check.md",
+        "prompts/step1.md",
+        "prompts/step2.md",
+        "prompts/step3.md",
+        "prompts/step4.md",
+        "prompts/step5.md",
+        "prompts/withheld-data-dictionary.md",
+        "prompts/withheld.md",
+        "samples/digest-2026-10-20.eml.txt",
+        "samples/digest-2026-10-20.html",
+        "samples/digest-2026-11-04-missing.eml.txt",
+        "samples/digest-2026-11-04-missing.html",
+        "samples/digest-2026-11-04-stale.eml.txt",
+        "samples/digest-2026-11-04-stale.html",
+        "samples/digest-2026-11-04.eml.txt",
+        "samples/digest-2026-11-04.html",
+        "samples/digest-2026-11-11.eml.txt",
+        "samples/digest-2026-11-11.html",
+        "sources-2026-11-30.md",
+        "tools/build_db.py",
+        "tools/check_kit.py",
+        "tools/daily_digest.py",
+        "tools/dbhub.toml",
+        "tools/digest.json",
+        "tools/kit_tools_checks.py",
+        "tools/mock_api/mock_ads_server.py",
+        "tools/mock_api/openapi.json"
+      ],
+      "startHere": [
+        "# Start here",
+        "Sivec Outdoor is an invented online shop that suddenly gets fewer orders from Germany. With this kit you find out why with Claude, in five steps and the meetings, six short prompts, as in the workshop. All data is invented; never attach your own customer data here.",
+        "1. Project: create a project in claude.ai (every plan, up to 5 on Free), paste the text of `project-instructions.md` as its instructions and add `known-causes.md` to the project knowledge. If you like, turn on the skill `ursachen-pruefen` (steps in `METHODS.md`); the prompts work without it.",
+        "2. Files: open a chat in the project and attach the 13 files from `data/`: the 12 CSV tables and `data/data-dictionary.md`, which holds the counting rules.",
+        "3. Prompts: paste `prompts/step1.md` and read the answer, then `prompts/step2.md` to `prompts/step5.md` the same way. Last, attach the 4 transcripts from `notes/` and paste `prompts/meetings.md`.",
+        "What you will see: before each query Claude writes what it expects and which number would rule a suspect out. At the end you know which parcels fell, since which day, which change caused it, what it costs a day and the meeting line where it was decided. Check each number in `answers/ANSWERS.md`.",
+        "After the workshop, your own data: `YOUR-DATA.md` shows how to start on Monday in about a quarter of an hour, up to your own morning check with `prompts/own-morning-check.md`.",
+        "## More",
+        "- `CONNECT.md`: other ways in, such as Claude Code with `sivec.db` read only over MCP, and the ways to your own data.",
+        "- `SCHEDULING.md`: the morning check in the terminal (`tools/daily_digest.py`), the schedule and the alarm.",
+        "- `prompts/ask.md`: the same question in one sentence, as on the slide; steps 1 to 5 show how Claude gets there.",
+        "- `prompts/on-alert.md`: what Claude does on an alert. In a new chat in the project, attach `samples/digest-2026-11-04.eml.txt`, the 13 files from `data/` and the 4 transcripts, then paste it.",
+        "- `prompts/withheld.md`: the same case without courier data. In a second project with the same instructions and \"Use account memory\" turned off (Memory, on the project's page), attach `prompts/withheld-data-dictionary.md` and only the CSV files it names, then paste it.",
+        "- `prompts/connector.md`: fetch the ads data from an invented API on your computer, in Claude Code.",
+        "- `METHODS.md`: the eight methods, the rules of the morning check and how to turn on the skill.",
+        "- `answers/`: the answers to check against (`ANSWERS.md`), the same numbers for `tools/check_kit.py` (`expected.json`) and the SQL (`solution.sql`).",
+        "- `samples/`: finished morning reports, two of them with missing or late exports. `outbox/`: where the morning check writes its report.",
+        "- `tools/`: the database builder, the morning check, the kit check, the read-only database settings and the invented ads API.",
+        "- `CHANGELOG.md`: what changed and when. `sources-2026-11-30.md`: the product facts, with the day they were read."
+      ],
+      "rulesShort": [
+        "1. Use only the files in this chat and the project knowledge or, if connected, `sivec.db` (then load nothing). If a file is missing, say which.",
+        "2. Count as the section \"Counting rules\" of the data dictionary in this chat says.",
+        "3. Prediction first: before any query that tests a suspect, write what the data must show if the suspect is right, and one number that would rule it out.",
+        "4. For every finding give the table, query, number and a verdict: supported, refuted, small (real, but at most 25 % of the lost orders) or undecided. A transcript shows a decision, not a cause.",
+        "5. In the Sivec case: read courier_services only from step 4, keep Austria covered until step 5, and name no cause before step 4."
+      ],
+      "prompts": {
+        "step1": {
+          "file": "prompts/step1.md",
+          "sha256": "8d0f556275675f667c6cb1f54616d05d321a0010714c4e159340708a403e75a3"
+        },
+        "step2": {
+          "file": "prompts/step2.md",
+          "sha256": "2e6a726b5dec991a12413ee33dba9d28f571a82a0a4cbfdc489f7529da9cd3e3"
+        },
+        "step3": {
+          "file": "prompts/step3.md",
+          "sha256": "20de306f517c7a9cb2f6a1d088692ae273a13bae5ec542a860b9322bef146722"
+        },
+        "step4": {
+          "file": "prompts/step4.md",
+          "sha256": "45f096e26fc7819cb516cacd0d0e406fed161e9e67a4533067f85c9d0d7b734a"
+        },
+        "step5": {
+          "file": "prompts/step5.md",
+          "sha256": "7e64cd279ae0bbbcc5a7a5049c8c93ffef24359b9ef289b665ef4cc3c43cddef"
+        },
+        "meetings": {
+          "file": "prompts/meetings.md",
+          "sha256": "e70944a33fd61f40c3d942d687ef312204c92de8d1ac391214f075f9886dce0c"
+        },
+        "withheld": {
+          "file": "prompts/withheld.md",
+          "sha256": "46b3c757853f48cade83f301c71fb0069b1beec3494549b1115bd9db97c92b60"
+        },
+        "connector": {
+          "file": "prompts/connector.md",
+          "sha256": "b52f9412fda94173e8180733623cf84c6a8046535cc61c0ed9ff68c4d2988a46"
+        },
+        "on-alert": {
+          "file": "prompts/on-alert.md",
+          "sha256": "51ba0871119b84ff8707e887e219b001909e82a3d93d9747f986ea83633c27be"
+        },
+        "own-morning-check": {
+          "file": "prompts/own-morning-check.md",
+          "sha256": "5f32057509278c99df97e4848793b4cae3f3e2620bcecbecb13e0c7d967e1728"
+        },
+        "ask": {
+          "file": "prompts/ask.md",
+          "sha256": "a4b9c4ae2ec5d810f4de6812a95a957862ff84c5b5dd7919bd2290cd36b5a7a1"
+        }
+      },
+      "samples": {
+        "2026-10-20": {
+          "eml": "samples/digest-2026-10-20.eml.txt",
+          "html": "samples/digest-2026-10-20.html",
+          "sha256": "e21c2ec301c1243c0ffe598c700c5b9dfce8487baabae2d196cead2e8dffe6b7"
+        },
+        "2026-11-04": {
+          "eml": "samples/digest-2026-11-04.eml.txt",
+          "html": "samples/digest-2026-11-04.html",
+          "sha256": "4f91bf4e305185e50698043a1a3a1b39309cef66ab2ebd6013536fd2f2570cc0"
+        },
+        "2026-11-11": {
+          "eml": "samples/digest-2026-11-11.eml.txt",
+          "html": "samples/digest-2026-11-11.html",
+          "sha256": "83183e37514450f8e5ba1101cdb8ea234298c289452d1c60056c41d960f691af"
+        }
+      },
+      "healthSamples": {
+        "2026-11-04-missing": {
+          "eml": "samples/digest-2026-11-04-missing.eml.txt",
+          "html": "samples/digest-2026-11-04-missing.html",
+          "sha256": "577a1a95b2309f9c0eb57596fba27d3374a9b2928769ad244d75f732207fed85"
+        },
+        "2026-11-04-stale": {
+          "eml": "samples/digest-2026-11-04-stale.eml.txt",
+          "html": "samples/digest-2026-11-04-stale.html",
+          "sha256": "18cab16cbf50ab267ea3b056484bd9498d8e7f1ca0f3e015be9d9ff3cb0438fb"
+        }
+      },
+      "notes": [
+        "notes/2026-10-27-logistics.txt",
+        "notes/2026-11-03-tech.txt",
+        "notes/2026-11-05-marketing.txt",
+        "notes/2026-11-10-weekly.txt"
+      ]
+    },
+    "de": {
+      "zip": "sivec-rca-kit-de.zip",
+      "folder": "sivec-rca-kit-de",
+      "sizeBytes": 2242940,
+      "sizeLabel": "2190 KB",
+      "sha256": "5736317e7b09279ce1f5cdd2fdf5a03a78250d824f6ed6df7b6e21315140a59a",
+      "fileCount": 60,
+      "files": [
+        "CHANGELOG.md",
+        "CONNECT.md",
+        "METHODS.md",
+        "SCHEDULING.md",
+        "START-HERE.md",
+        "YOUR-DATA.md",
+        "answers/ANSWERS.md",
+        "answers/expected.json",
+        "answers/solution.sql",
+        "data/change_log.csv",
+        "data/courier_services.csv",
+        "data/data-dictionary.md",
+        "data/google_ads_daily.csv",
+        "data/meta_ads_daily.csv",
+        "data/order_lines.csv",
+        "data/orders.csv",
+        "data/payments_hourly.csv",
+        "data/products.csv",
+        "data/shipments.csv",
+        "data/stock_daily.csv",
+        "data/tickets.csv",
+        "data/web_funnel_daily.csv",
+        "known-causes.md",
+        "notes/2026-10-27-logistics.txt",
+        "notes/2026-11-03-tech.txt",
+        "notes/2026-11-05-marketing.txt",
+        "notes/2026-11-10-weekly.txt",
+        "outbox/README.md",
+        "project-instructions.md",
+        "prompts/ask.md",
+        "prompts/connector.md",
+        "prompts/meetings.md",
+        "prompts/on-alert.md",
+        "prompts/own-morning-check.md",
+        "prompts/step1.md",
+        "prompts/step2.md",
+        "prompts/step3.md",
+        "prompts/step4.md",
+        "prompts/step5.md",
+        "prompts/withheld-data-dictionary.md",
+        "prompts/withheld.md",
+        "samples/digest-2026-10-20.eml.txt",
+        "samples/digest-2026-10-20.html",
+        "samples/digest-2026-11-04-missing.eml.txt",
+        "samples/digest-2026-11-04-missing.html",
+        "samples/digest-2026-11-04-stale.eml.txt",
+        "samples/digest-2026-11-04-stale.html",
+        "samples/digest-2026-11-04.eml.txt",
+        "samples/digest-2026-11-04.html",
+        "samples/digest-2026-11-11.eml.txt",
+        "samples/digest-2026-11-11.html",
+        "sources-2026-11-30.md",
+        "tools/build_db.py",
+        "tools/check_kit.py",
+        "tools/daily_digest.py",
+        "tools/dbhub.toml",
+        "tools/digest.json",
+        "tools/kit_tools_checks.py",
+        "tools/mock_api/mock_ads_server.py",
+        "tools/mock_api/openapi.json"
+      ],
+      "startHere": [
+        "# Hier starten",
+        "Sivec Outdoor ist ein erfundener Onlineshop, der plötzlich weniger Bestellungen aus Deutschland bekommt. Mit diesem Kit findest du mit Claude heraus, warum, in fünf Schritten und den Besprechungen, sechs kurzen Prompts, wie im Workshop. Alle Daten sind erfunden; häng hier nie deine eigenen Kundendaten an.",
+        "1. Projekt: Leg in claude.ai ein Projekt an (in jedem Plan, im kostenlosen bis 5), füg den Text von `project-instructions.md` als Anweisungen ein und leg `known-causes.md` ins Projektwissen. Wenn du willst, schalte den Skill `ursachen-pruefen` ein (Schritte in `METHODS.md`); die Prompts funktionieren auch ohne ihn.",
+        "2. Dateien: Öffne einen Chat im Projekt und häng die 13 Dateien aus `data/` an: die 12 CSV-Tabellen und `data/data-dictionary.md`, das Datenwörterbuch mit den Zählregeln.",
+        "3. Prompts: Füg `prompts/step1.md` ein und lies die Antwort, dann genauso `prompts/step2.md` bis `prompts/step5.md`. Zuletzt häng die 4 Transkripte aus `notes/` an und füg `prompts/meetings.md` ein.",
+        "Was du siehst: Vor jeder Abfrage schreibt Claude, was es erwartet und welche Zahl einen Verdacht ausschließen würde. Am Ende weißt du, welche Pakete fielen, seit wann, welche Änderung es war, was sie je Tag kostet und in welcher Besprechungszeile sie entschieden wurde. Prüf jede Zahl in `answers/ANSWERS.md`.",
+        "Nach dem Workshop, deine eigenen Daten: `YOUR-DATA.md` zeigt, wie du am Montag in etwa einer Viertelstunde anfängst, bis zu deinem eigenen Morgen-Check mit `prompts/own-morning-check.md`.",
+        "## Mehr",
+        "- `CONNECT.md`: andere Wege, etwa Claude Code mit `sivec.db` nur lesend über MCP, und die Wege zu deinen eigenen Daten.",
+        "- `SCHEDULING.md`: der Morgen-Check im Terminal (`tools/daily_digest.py`), der Zeitplan und der Alarm.",
+        "- `prompts/ask.md`: dieselbe Frage in einem Satz, wie auf der Folie; die Schritte 1 bis 5 zeigen, wie Claude dahin kommt.",
+        "- `prompts/on-alert.md`: was Claude bei einem Alarm tut. Häng in einem neuen Chat im Projekt `samples/digest-2026-11-04.eml.txt`, die 13 Dateien aus `data/` und die 4 Transkripte an und füg ihn ein.",
+        "- `prompts/withheld.md`: derselbe Fall ohne Kurierdaten. Häng in einem zweiten Projekt mit denselben Anweisungen, in dem „Use account memory“ aus ist (Memory, auf der Projektseite), `prompts/withheld-data-dictionary.md` und nur die CSV-Dateien an, die es nennt, und füg ihn ein.",
+        "- `prompts/connector.md`: die Werbedaten aus einer erfundenen API auf deinem Rechner holen, in Claude Code.",
+        "- `METHODS.md`: die acht Methoden, die Regeln des Morgen-Checks und wie du den Skill einschaltest.",
+        "- `answers/`: die Lösung zum Vergleichen (`ANSWERS.md`), dieselben Zahlen für `tools/check_kit.py` (`expected.json`) und das SQL (`solution.sql`).",
+        "- `samples/`: fertige Morgenberichte, zwei davon mit fehlenden oder späten Exporten. `outbox/`: dorthin schreibt der Morgen-Check seinen Morgenbericht.",
+        "- `tools/`: der Datenbank-Bauer, der Morgen-Check, die Kit-Prüfung, die Einstellungen für eine Datenbank, die nur lesen darf, und die erfundene Werbe-API.",
+        "- `CHANGELOG.md`: was sich wann geändert hat. `sources-2026-11-30.md`: die Produktfakten, mit dem Tag, an dem sie gelesen wurden."
+      ],
+      "rulesShort": [
+        "1. Nutze nur die Dateien in diesem Chat und im Projektwissen oder, wenn du mit ihr verbunden bist, `sivec.db` (dann lade nichts). Fehlt eine Datei, sag, welche.",
+        "2. Zähl so, wie es der Abschnitt „Zählregeln“ im Datenwörterbuch dieses Chats sagt.",
+        "3. Vorhersage zuerst: Schreib vor jeder Abfrage, die einen Verdacht prüft, was die Daten zeigen müssen, wenn er stimmt, und eine Zahl, die ihn ausschließen würde.",
+        "4. Gib zu jedem Befund über die Daten Tabelle, Abfrage, Zahl und ein Urteil an: gestützt, widerlegt, klein (echt, aber höchstens 25 % der verlorenen Bestellungen) oder offen. Ein Transkript zeigt eine Entscheidung, keine Ursache.",
+        "5. Im Fall Sivec: Lies courier_services erst ab Schritt 4, lass Österreich bis Schritt 5 verdeckt und nenne vor Schritt 4 keine Ursache."
+      ],
+      "prompts": {
+        "step1": {
+          "file": "prompts/step1.md",
+          "sha256": "b3382c0bdbc674e96ee47e8a07561da24293a728fbfa0cf5b4d11f5dff544184"
+        },
+        "step2": {
+          "file": "prompts/step2.md",
+          "sha256": "c3d8eac61fa29f04de2a9a81c4c12950a9277279cbaa1b31e0acd280b35ef600"
+        },
+        "step3": {
+          "file": "prompts/step3.md",
+          "sha256": "6dd6345f902fe317555159128491f4f29815f4cb63d6d50dc838cf554fdaac56"
+        },
+        "step4": {
+          "file": "prompts/step4.md",
+          "sha256": "bf9ad1e809d406e09f0aa6520c30ee7a226b24caec98098f31d4181ffe12cc26"
+        },
+        "step5": {
+          "file": "prompts/step5.md",
+          "sha256": "1d64a94679d7c8659bfda67e001afcaf7d94ac6823d67c23644e93dcdcd20f83"
+        },
+        "meetings": {
+          "file": "prompts/meetings.md",
+          "sha256": "74d49e7df6d51d378a353f6dd80519b91d4f9f99928f153d60c1b4d292ff71bd"
+        },
+        "withheld": {
+          "file": "prompts/withheld.md",
+          "sha256": "171abeac28ede7e8933f4c6a3022cedb7a06c3f018775b444a158edce4e358f6"
+        },
+        "connector": {
+          "file": "prompts/connector.md",
+          "sha256": "00ab25d714dadc8b8e037a547aaa23d4d06da0960bedad25bb8f35850a775bd7"
+        },
+        "on-alert": {
+          "file": "prompts/on-alert.md",
+          "sha256": "af1e37aebdc546280183934940de7e6337a809866b4dd1b1d9437f1bbac41604"
+        },
+        "own-morning-check": {
+          "file": "prompts/own-morning-check.md",
+          "sha256": "a9acbbe72ccbca33ddab75abbd89325852dff1b0b0a182de7081cce4c0c2720a"
+        },
+        "ask": {
+          "file": "prompts/ask.md",
+          "sha256": "02a3c738c791c49c4d277f3c5b32fa9af68e6074675ed9692460809d1d7beb18"
+        }
+      },
+      "samples": {
+        "2026-10-20": {
+          "eml": "samples/digest-2026-10-20.eml.txt",
+          "html": "samples/digest-2026-10-20.html",
+          "sha256": "1ca03b53ec1623002a2355368990b91d6e74df5a6a347aacb21944e8dced0830"
+        },
+        "2026-11-04": {
+          "eml": "samples/digest-2026-11-04.eml.txt",
+          "html": "samples/digest-2026-11-04.html",
+          "sha256": "8013067cccdc40ba5506a46d8ee937827dcd95a1350c81383d19205f14169776"
+        },
+        "2026-11-11": {
+          "eml": "samples/digest-2026-11-11.eml.txt",
+          "html": "samples/digest-2026-11-11.html",
+          "sha256": "ba1b2e3ae8444ae58678ca05bffb72195c20bfbf0e8a042135cd501b894e021a"
+        }
+      },
+      "healthSamples": {
+        "2026-11-04-missing": {
+          "eml": "samples/digest-2026-11-04-missing.eml.txt",
+          "html": "samples/digest-2026-11-04-missing.html",
+          "sha256": "21e6f0ee239556dea24a478b3da83c2bf69dacf0e0df02ba6cc89851e069e1ad"
+        },
+        "2026-11-04-stale": {
+          "eml": "samples/digest-2026-11-04-stale.eml.txt",
+          "html": "samples/digest-2026-11-04-stale.html",
+          "sha256": "246bc60df711e99acc19b35ac0efe5256c43445ef59e43d5cac7053c30a9bfec"
+        }
+      },
+      "notes": [
+        "notes/2026-10-27-logistics.txt",
+        "notes/2026-11-03-tech.txt",
+        "notes/2026-11-05-marketing.txt",
+        "notes/2026-11-10-weekly.txt"
+      ]
+    }
+  }
+}

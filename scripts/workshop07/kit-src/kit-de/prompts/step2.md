@@ -1,0 +1,1 @@
+Lies nur die Tabelle change_log. Liste jede Änderung von {{data.first_day}} bis {{data.last_day}}, älteste zuerst, und markiere den ersten Tag des Einbruchs. Welche Änderungen für Deutschland oder alle Länder kamen in den {{rules.change_window_days}} Tagen davor, und welche kam als erste danach? Wenn es keine gibt, sag keine.

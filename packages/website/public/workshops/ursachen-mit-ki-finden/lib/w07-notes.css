@@ -1,0 +1,52 @@
+/* Owner: act 3 (the search, slides 12 to 19, the meeting notes). Workshop 07 overlay: slide 18 draws the four transcripts
+   on the block's top face, the decision line that lifts off as a quote, its accent thread to the seam, the weekly meeting's
+   guess crossed out in ink and the notes' why line; slide 19 the rings strip of the recording plan. Everything here is
+   scoped to those two slides. */
+
+/* 18 · the transcripts: paper sheets on the top face (drawn at build time on the slide's settled camera) */
+.slide.notes .w07-nt{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;pointer-events:none}
+.slide.notes .w07-nt__sheet{fill:var(--w07-top);stroke:var(--w07-ink);stroke-width:1.5;stroke-linejoin:round}
+.slide.notes .w07-nt__row{fill:none;stroke:var(--w07-ink-3);stroke-width:2;stroke-linecap:round}
+.slide.notes .w07-nt__row--q{stroke:var(--w07-ink);stroke-width:3}
+.slide.notes .w07-nt__band{fill:var(--w07-soil);stroke:var(--w07-ink);stroke-width:1.5;stroke-linejoin:round}
+.slide.notes .w07-nt__plate{fill:var(--w07-soil);stroke:none}
+.slide.notes .w07-nt__date{font:500 22px/1 var(--mono);fill:var(--w07-ink)}
+/* the decision's line on the 27.10. sheet, marked in the accent as its quote lifts off (the cause) */
+.slide.notes .w07-nt__mark{fill:none;stroke:var(--w07-accent);stroke-width:5;stroke-linecap:round}
+.slide.notes .w07-nt__thread{fill:none;stroke:var(--w07-accent);stroke-width:4;stroke-linecap:round}
+/* the lifted line: the decision, on paper over the block */
+.slide.notes .w07-nq{position:absolute;margin:0;z-index:3}
+.slide.notes .w07-nq blockquote{box-sizing:border-box;height:104px;margin:0;padding:16px 20px;background:var(--w07-top);box-shadow:inset 0 0 0 1.5px var(--w07-ink);font:700 28px/1.2 var(--sans);letter-spacing:-.005em}
+.slide.notes .w07-nq figcaption{margin-top:8px;font:400 18px/1 var(--mono);color:var(--w07-ink-2)}
+/* the decision's promise against the data (last press): a ledger on paper right of the quote, labels mono, numbers display */
+.slide.notes .w07-ledger{position:absolute;left:1556px;top:148px;width:300px;box-sizing:border-box;margin:0;padding:12px 14px 12px;display:grid;grid-template-columns:auto 1fr 1fr;column-gap:12px;row-gap:6px;align-items:baseline;background:var(--w07-top);box-shadow:inset 0 0 0 1.5px var(--w07-ink);font:400 16px/1.15 var(--mono);color:var(--w07-ink);z-index:3}
+.slide.notes .w07-ledger__h{align-self:end;padding-bottom:6px;border-bottom:1.5px solid var(--w07-ink-3);color:var(--w07-ink-2)}
+.slide.notes .w07-ledger__h:not(:first-child),.slide.notes .w07-ledger__n{text-align:right}
+.slide.notes .w07-ledger__n{white-space:nowrap}
+.slide.notes .w07-ledger .w07-disp{font:700 28px/1 var(--sans);font-variant-numeric:tabular-nums}
+.slide.notes .w07-ledger em{grid-column:1 / -1;margin-top:4px;font:400 13px/1.25 var(--mono);white-space:normal;font-style:normal;color:var(--w07-ink-2)}
+/* the weekly meeting's guess, struck through in ink (never the accent: the guess is not the cause) */
+.slide.notes .w07-nt__guess{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:20px;white-space:nowrap}
+.slide.notes .w07-nt__guess span{color:var(--w07-ink-2)}
+.slide.notes .w07-nt__guess b{position:relative;font-weight:400}
+.slide.notes .w07-nt__guess i{position:absolute;left:-4px;right:-4px;top:50%;height:3px;margin-top:-1px;background:var(--w07-ink)}
+
+/* 19 · the drawer that leaves names its tables (slide 21 finds the same two missing) */
+.slide.limits .w07-gone{display:flex;flex-direction:column;gap:4px;margin:0;max-width:320px;white-space:normal}
+.slide.limits .w07-gone b{font-weight:400;font-size:18px;color:var(--w07-ink-2)}
+/* 19 · the rings strip: the recording plan as a compact band under the drawing, one ring per planned take */
+.slide.limits .w07-rings{position:absolute;left:720px;top:944px;width:1088px;margin:0;font-size:18px;line-height:1;color:var(--w07-ink-2)}
+.slide.limits .w07-rings__h{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;padding-bottom:10px;border-bottom:1.5px solid var(--w07-ink-3)}
+.slide.limits .w07-rings__h b{font-weight:400;color:var(--w07-ink)}
+.slide.limits .w07-rings__key{display:flex;align-items:center;gap:8px}
+.slide.limits .w07-rings__key .w07-ring:not(:first-of-type){margin-left:16px}
+.slide.limits .w07-rings__gs{display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px}
+.slide.limits .w07-rings__g{display:flex;flex-wrap:wrap;align-items:center;column-gap:20px;row-gap:10px}
+.slide.limits .w07-rings__g > b{flex:0 0 100%;font-weight:400;color:var(--w07-ink)}
+.slide.limits .w07-rings__row{display:flex;align-items:center;gap:8px}
+.slide.limits .w07-rings__row em{font-style:normal;width:30px}
+.slide.limits .w07-ring{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--w07-top);box-shadow:inset 0 0 0 2px var(--w07-ink)}
+.slide.limits .w07-ring.is-ok{background:var(--w07-ink)}
+.slide.limits .w07-ring.is-no{background:linear-gradient(45deg,transparent 45%,var(--w07-ink) 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,var(--w07-ink) 45% 55%,transparent 55%),var(--w07-top)}
+/* round 5: the weekly meeting's guess says why it is crossed out */
+.slide.notes .w07-nt__guess em{font-size:16px;font-style:normal;white-space:nowrap;color:var(--w07-ink-2)}

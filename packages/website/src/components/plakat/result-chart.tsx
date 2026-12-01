@@ -39,6 +39,7 @@ const SOLID: Readonly<Record<PlakatKey, string>> = {
   autumn: "bg-rost",
   sage: "bg-tanne",
   kraft: "bg-lab-ink",
+  tide: "bg-tiefsee",
 };
 
 /**
@@ -55,6 +56,7 @@ const ANSWER: Readonly<Record<PlakatKey, string>> = {
   autumn: "border-2 border-rost bg-[repeating-linear-gradient(135deg,var(--color-rost)_0_2px,transparent_2px_6px)]",
   sage: "border-2 border-kupfer-dark bg-[repeating-linear-gradient(135deg,var(--color-kupfer-dark)_0_2px,transparent_2px_6px)]",
   kraft: "border-2 border-mennige-dunkel bg-[repeating-linear-gradient(135deg,var(--color-mennige-dunkel)_0_2px,transparent_2px_6px)]",
+  tide: "border-2 border-koralle-tief bg-[repeating-linear-gradient(135deg,var(--color-koralle-tief)_0_2px,transparent_2px_6px)]",
 };
 
 /** Note text in the chart accent, on Kalkweiß only (4.62 to 5.95:1; never on Beton). */
@@ -65,6 +67,7 @@ const NOTE: Readonly<Record<PlakatKey, string>> = {
   autumn: "text-ocker-tief",
   sage: "text-kupfer-dark",
   kraft: "text-mennige-dunkel",
+  tide: "text-koralle-tief",
 };
 
 /**

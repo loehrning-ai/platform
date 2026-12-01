@@ -27,7 +27,7 @@ interface Props {
 }
 
 /** Workshops that carry the "Neu" meta chip on the hub. */
-const NEW_WORKSHOPS: ReadonlySet<WorkshopNumber> = new Set(["06"]);
+const NEW_WORKSHOPS: ReadonlySet<WorkshopNumber> = new Set(["07"]);
 
 /**
  * The cover-band button is a recommendation, not "the newest": it stays on
@@ -149,7 +149,7 @@ export function WorkshopsContent({ workshops, locale }: Props) {
     ordered[0];
   const withPresenter = index
     .filter((workshop) =>
-      // Every HTML deck opens its presenter view on P (02 to 06 ship presenter.html).
+      // Every HTML deck opens its presenter view on P (02 to 07 ship presenter.html).
       workshop.materials.some(
         (material) =>
           material.role === "presenter" ||
@@ -223,8 +223,8 @@ export function WorkshopsContent({ workshops, locale }: Props) {
 
 /**
  * Catalogue index bars in the hero card, one per workshop in number order,
- * widest first. Four pastel washes of the brand palette (the fifth and sixth
- * bars cycle back to the first two); ink text on each stays above 12:1.
+ * widest first. Four pastel washes of the brand palette (the fifth to seventh
+ * bars cycle back to the first three); ink text on each stays above 12:1.
  */
 const INDEX_WASHES = [
   "bg-brand-pink/70",
@@ -232,7 +232,7 @@ const INDEX_WASHES = [
   "bg-brand-peach/75",
   "bg-brand-acid/80",
 ] as const;
-const INDEX_WIDTHS = ["w-full", "w-[90%]", "w-[81%]", "w-[71%]", "w-[62%]", "w-[52%]"] as const;
+const INDEX_WIDTHS = ["w-full", "w-[90%]", "w-[81%]", "w-[71%]", "w-[62%]", "w-[52%]", "w-[43%]"] as const;
 
 /**
  * The hub header on paper (the reviewed look of 6f2617a): a mono kicker, the
@@ -340,12 +340,12 @@ function HubHero({
                 {String(workshops.length).padStart(2, "0")}
               </strong>
             </div>
-            {/* Jump links to each row. Phones get one row of four numbered
+            {/* Jump links to each row. Phones get numbered
                 squares (44px targets); from sm each bar names its topic. */}
             {index.length > 0 ? (
               <ol
                 data-workshop-catalogue-chips=""
-                className="mt-3 flex flex-wrap gap-2 sm:hidden"
+                className="mt-3 flex flex-wrap gap-x-2 gap-y-1 sm:hidden"
               >
                 {index.map((workshop, position) => (
                   <li key={workshop.slug}>

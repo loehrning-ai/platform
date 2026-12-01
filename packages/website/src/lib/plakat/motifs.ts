@@ -208,6 +208,19 @@ const PORTRAIT_MOTIFS = {
     shape("ink", "M -10 340 L 250 384 L 250 396 L -10 366 Z"),
     shape("ink", "M -10 432 L 250 396 L 250 408 L -10 458 Z"),
   ],
+  // W07 Ursachen finden (tide): a root system under a ground line. An ink
+  // line runs across the poster, a trunk drops from it and splits into three
+  // roots that run off the bottom edge; the right root is mid, the one path
+  // that carries the cause, and ends in a mid node. Starts below y 230 so the
+  // numeral zone stays clear.
+  roots: () => [
+    shape("ink", rect(40, 244, 380, 12)),
+    shape("ink", rect(206, 256, 30, 82)),
+    shape("ink", "M 206 338 L 236 338 L 160 414 L 160 520 L 136 520 L 136 424 Z"),
+    shape("ink", rect(214, 338, 14, 182)),
+    shape("mid", "M 206 338 L 236 338 L 318 408 L 318 520 L 294 520 L 294 420 Z"),
+    shape("mid", circle(306, 452, 22)),
+  ],
   // Grundlagenpfad (lemons), numerals 01 to 04.
   disc: () => [shape("mid", circle(300, 392, 168)), shape("ink", circle(118, 300, 40))],
   pair: () => [shape("ink", circle(176, 402, 118)), shape("mid", circle(330, 402, 118))],
@@ -403,6 +416,7 @@ const STRIP_WINDOWS: Record<MotifId, readonly [top: number, bottom: number]> = {
   leaves: [168, 380],
   ledger: [220, 500],
   converge: [236, 500],
+  roots: [232, 500],
   disc: [212, 500],
   pair: [272, 500],
   ring: [243, 500],

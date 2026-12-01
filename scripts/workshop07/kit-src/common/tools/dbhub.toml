@@ -1,0 +1,18 @@
+# DBHub configuration for this kit: the database sivec.db, read only.
+# Start it as CONNECT.md shows: npx -y @bytebase/dbhub@<version> --transport stdio --config tools/dbhub.toml
+# A relative path counts from the folder of this file, so ../sivec.db is the file that
+# python3 tools/build_db.py writes next to tools/. If sivec.db is missing, DBHub does not start.
+# Never start DBHub with --dsn alone: that connection can also write.
+
+[[sources]]
+id = "sivec"
+dsn = "sqlite:///../sivec.db"
+
+[[tools]]
+name = "execute_sql"
+source = "sivec"
+readonly = true
+
+[[tools]]
+name = "search_objects"
+source = "sivec"

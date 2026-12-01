@@ -1,0 +1,106 @@
+From: digest@sivec-demo.example
+To: owner@sivec-demo.example
+Subject: Sivec morning report 2026-10-20: all quiet
+Date: Tue, 20 Oct 2026 07:15:00 +0100
+Message-ID: <digest-2026-10-20@sivec-demo.example>
+MIME-Version: 1.0
+X-Data: invented
+Content-Type: multipart/alternative; boundary="sivec-digest-2026-10-20"
+
+--sivec-digest-2026-10-20
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Sivec morning report, as of 2026-10-20 (Invented practice data)
+
+Data status: 12 of 12 tables current.
+All quiet: no segment sits at or below 70 percent of its usual for two days in a row.
+
+== Data status ==
+Each table: there or not, its last day with rows, and for the daily tables yesterday's rows against the mean of the same weekday in the four weeks before.
+  Shop: products         24 rows                                      in order
+  Shop: orders           until 2026-10-19, yesterday 134, usual 130.0 in order
+  Shop: order lines      12948 rows                                   in order
+  Web: funnel            until 2026-10-19, yesterday 45, usual 45.0   in order
+  Ads: Meta              until 2026-10-19, yesterday 6, usual 6.0     in order
+  Ads: Google            until 2026-10-19, yesterday 9, usual 9.0     in order
+  Payments               until 2026-10-19, yesterday 72, usual 72.0   in order
+  Stock                  until 2026-10-19, yesterday 24, usual 24.0   in order
+  Courier: services      9 rows                                       in order
+  Courier: shipments     until 2026-10-19, yesterday 439              in order
+  Support: tickets       until 2026-10-19, yesterday 4                in order
+  Change log             9 rows                                       in order
+
+== Schema ==
+Are the expected columns there?
+  in order
+
+== Movement ==
+Orders yesterday and the day before, per country and weight band, against the usual.
+    DE over 2 kg   day before  31 (103%), yesterday  29 (115%), usual 30.0 and 25.2
+    DE up to 2 kg  day before  55 (113%), yesterday  45 (101%), usual 48.5 and 44.5
+    AT over 2 kg   day before  13 (96%), yesterday  13 (108%), usual 13.5 and 12.0
+    AT up to 2 kg  day before  25 (105%), yesterday  19 (93%), usual 23.8 and 20.5
+    NL over 2 kg   day before  13 (121%), yesterday  10 (103%), usual 10.8 and 9.8
+    NL up to 2 kg  day before  22 (107%), yesterday  18 (100%), usual 20.5 and 18.0
+
+== Nearby ==
+Changes for the same country or all countries, from 14 days before the first day of the drop to yesterday. A list, not a verdict.
+  none
+
+== Announced ==
+Courier services that start in the next 14 days.
+  DE over 2 kg: Parcel Saver, from 2026-11-02, 7 to 9 days, 8.90 EUR
+  NL over 2 kg: Parcel Standard, from 2026-11-02, 3 to 4 days, 10.30 EUR
+
+The prediction first, then the query.
+
+--sivec-digest-2026-10-20
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sivec morning report 2026-10-20: all quiet</title></head>
+<body style="margin:0;padding:0;background:#d3e0e4;color:#14323c;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.45">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#d3e0e4"><tr><td align="center" style="padding:16px 8px">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;background:#fffcf5;border:1px solid #14323c;border-collapse:collapse">
+<tr><td style="background:#14323c;color:#fffcf5;padding:14px 18px"><span style="font-size:11px;letter-spacing:1px;text-transform:uppercase">Invented practice data</span><br><span style="font-size:22px;font-weight:bold">Sivec morning report, as of 2026-10-20</span></td></tr>
+<tr><td style="padding:14px 18px;border-left:6px solid #14323c"><strong>Data status: 12 of 12 tables current.</strong><br>All quiet: no segment sits at or below 70 percent of its usual for two days in a row.</td></tr>
+<tr><td style="padding:14px 18px 4px"><span style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#14323c;font-weight:bold">Data status</span><br><span style="color:#3d5a63;font-size:12px">Each table: there or not, its last day with rows, and for the daily tables yesterday&#x27;s rows against the mean of the same weekday in the four weeks before.</span></td></tr><tr><td style="padding:0 18px 6px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-top:2px solid #14323c">
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:28%">Shop: products</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%">&nbsp;</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:30%"><span style="color:#3d5a63;font-size:12px">24 rows</span></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:16%;text-align:right;color:#14323c">in order</td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:28%">Shop: orders</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="82%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="18%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:30%"><span style="color:#3d5a63;font-size:12px">until 2026-10-19, yesterday 134, usual 130.0</span></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:16%;text-align:right;color:#14323c">in order</td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:28%">Shop: order lines</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%">&nbsp;</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:30%"><span style="color:#3d5a63;font-size:12px">12948 rows</span></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:16%;text-align:right;color:#14323c">in order</td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:28%">Web: funnel</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="80%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="20%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:30%"><span style="color:#3d5a63;font-size:12px">until 2026-10-19, yesterday 45, usual 45.0</span></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:16%;text-align:right;color:#14323c">in order</td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:28%">Ads: Meta</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="80%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="20%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:30%"><span style="color:#3d5a63;font-size:12px">until 2026-10-19, yesterday 6, usual 6.0</span></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:16%;text-align:right;color:#14323c">in order</td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:28%">Ads: Google</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="80%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="20%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:30%"><span style="color:#3d5a63;font-size:12px">until 2026-10-19, yesterday 9, usual 9.0</span></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:16%;text-align:right;color:#14323c">in order</td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:28%">Payments</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="80%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="20%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:30%"><span style="color:#3d5a63;font-size:12px">until 2026-10-19, yesterday 72, usual 72.0</span></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:16%;text-align:right;color:#14323c">in order</td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:28%">Stock</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="80%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="20%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:30%"><span style="color:#3d5a63;font-size:12px">until 2026-10-19, yesterday 24, usual 24.0</span></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:16%;text-align:right;color:#14323c">in order</td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:28%">Courier: services</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%">&nbsp;</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:30%"><span style="color:#3d5a63;font-size:12px">9 rows</span></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:16%;text-align:right;color:#14323c">in order</td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:28%">Courier: shipments</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%">&nbsp;</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:30%"><span style="color:#3d5a63;font-size:12px">until 2026-10-19, yesterday 439</span></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:16%;text-align:right;color:#14323c">in order</td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:28%">Support: tickets</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%">&nbsp;</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:30%"><span style="color:#3d5a63;font-size:12px">until 2026-10-19, yesterday 4</span></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:16%;text-align:right;color:#14323c">in order</td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:28%">Change log</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%">&nbsp;</td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:30%"><span style="color:#3d5a63;font-size:12px">9 rows</span></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:16%;text-align:right;color:#14323c">in order</td></tr>
+</table>
+<p style="margin:8px 0 0"><strong>Schema:</strong> in order</p>
+</td></tr>
+<tr><td style="padding:14px 18px 4px"><span style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#14323c;font-weight:bold">Movement</span><br><span style="color:#3d5a63;font-size:12px">Orders yesterday and the day before, per country and weight band, against the usual.</span></td></tr><tr><td style="padding:0 18px 6px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-top:2px solid #14323c">
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:24%;color:#14323c"><strong>DE over 2 kg</strong></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:25%">day before<br><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="83%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="17%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:25%">yesterday<br><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="92%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="8%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%;text-align:right">31 / 29 orders<br><span style="color:#3d5a63;font-size:12px">usual 30.0 and 25.2</span></td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:24%;color:#14323c"><strong>DE up to 2 kg</strong></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:25%">day before<br><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="91%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="9%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:25%">yesterday<br><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="81%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="19%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%;text-align:right">55 / 45 orders<br><span style="color:#3d5a63;font-size:12px">usual 48.5 and 44.5</span></td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:24%;color:#14323c"><strong>AT over 2 kg</strong></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:25%">day before<br><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="77%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="23%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:25%">yesterday<br><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="87%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="13%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%;text-align:right">13 / 13 orders<br><span style="color:#3d5a63;font-size:12px">usual 13.5 and 12.0</span></td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:24%;color:#14323c"><strong>AT up to 2 kg</strong></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:25%">day before<br><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="84%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="16%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:25%">yesterday<br><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="74%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="26%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%;text-align:right">25 / 19 orders<br><span style="color:#3d5a63;font-size:12px">usual 23.8 and 20.5</span></td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:24%;color:#14323c"><strong>NL over 2 kg</strong></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:25%">day before<br><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="97%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="3%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:25%">yesterday<br><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="82%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="18%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%;text-align:right">13 / 10 orders<br><span style="color:#3d5a63;font-size:12px">usual 10.8 and 9.8</span></td></tr>
+<tr><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:24%;color:#14323c"><strong>NL up to 2 kg</strong></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:25%">day before<br><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="86%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="14%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:25%">yesterday<br><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="80%" bgcolor="#8fa7ae" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td><td width="20%" bgcolor="#d3e0e4" style="height:10px;line-height:10px;font-size:1px">&nbsp;</td></tr></table></td><td style="padding:5px 8px;border-bottom:1px solid #b4c6cb;width:26%;text-align:right">22 / 18 orders<br><span style="color:#3d5a63;font-size:12px">usual 20.5 and 18.0</span></td></tr>
+</table>
+</td></tr>
+<tr><td style="padding:14px 18px 4px"><span style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#14323c;font-weight:bold">Nearby</span><br><span style="color:#3d5a63;font-size:12px">Changes for the same country or all countries, from 14 days before the first day of the drop to yesterday. A list, not a verdict.</span></td></tr><tr><td style="padding:0 18px 6px">
+<p style="margin:4px 0">none</p>
+</td></tr>
+<tr><td style="padding:14px 18px 4px"><span style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#14323c;font-weight:bold">Announced</span><br><span style="color:#3d5a63;font-size:12px">Courier services that start in the next 14 days.</span></td></tr><tr><td style="padding:0 18px 6px">
+<p style="margin:4px 0">DE over 2 kg: Parcel Saver, from 2026-11-02, 7 to 9 days, 8.90 EUR</p>
+<p style="margin:4px 0">NL over 2 kg: Parcel Standard, from 2026-11-02, 3 to 4 days, 10.30 EUR</p>
+</td></tr>
+<tr><td style="padding:14px 18px;border-top:2px solid #14323c;font-weight:bold">The prediction first, then the query.</td></tr>
+</table></td></tr></table></body></html>
+
+--sivec-digest-2026-10-20--

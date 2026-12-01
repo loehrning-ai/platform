@@ -51,12 +51,16 @@
     "workshop05-deck:check": "node scripts/workshop05/deck-src/build.mjs --check",
     "workshop06-kit:check": "node scripts/workshop06/build-kit.mjs --check",
     "workshop06-deck:check": "node scripts/workshop06/build-deck.mjs --check",
+    "workshop07-kit:check": "node scripts/workshop07/build-kit.mjs --check",
+    "workshop07-deck:check": "node scripts/workshop07/deck-src/build.mjs --check",
+    "workshop07-freeze:check": "node scripts/workshop07/freeze.mjs",
     "verify": "bun run ci",
     "verify:release": "node scripts/verify-release.mjs",
     "deploy:production": "node scripts/deploy-production.mjs",
     "deploy:preview": "node scripts/deploy-production.mjs --preview"
   },
   "overrides": {
+    "cross-spawn": "7.1.0",
     "postcss": "^8.5.26",
     "postcss-selector-parser": "^6.1.5",
     "fast-uri": "^4.2.3",

@@ -6,7 +6,6 @@ import { ArrowGlyph, cx } from "@/components/werk";
 import { CapsLine, PlakatBand, PosterArt } from "@/components/plakat";
 import { StageExplainer } from "@/components/workshops/stage-explainer";
 import { WorkshopStage } from "@/components/workshops/workshop-stage";
-import { WorkshopObjective } from "@/components/workshops/workshop-objective";
 import { HighlightedText } from "@/components/ui/highlighted-text";
 import { posterTitleFallbackStyle } from "@/lib/plakat/fit";
 import {
@@ -52,6 +51,9 @@ const FALLBACK_SCENE: WorkshopPlakat = { plakat: "lemons", motif: "fan" };
  *   band), Druckschwarz (the scene ink) on it 4.89 and 9.49 where a line's box
  *   runs past the band onto Kraft. Never light words: Bogen on Kraft is 1.93,
  *   and full Mennige leaves the ink at 3.24.
+ * - tide: Koralle at 50% over Nebel (1.82 against the ground), Tiefsee on it
+ *   5.52 and 10.03 where a line's box runs past the band onto Nebel; full
+ *   Koralle would leave the ink at 3.17.
  */
 export const TITLE_HIGHLIGHT: Readonly<
   Record<
@@ -70,7 +72,11 @@ export const TITLE_HIGHLIGHT: Readonly<
   autumn: { colorVar: "--color-scene-mid", opacity: 100, textColorVar: "--color-lab-ink" },
   sage: { colorVar: "--color-scene-mid", opacity: 100 },
   kraft: { colorVar: "--color-scene-mid", opacity: 60 },
+  tide: { colorVar: "--color-scene-mid", opacity: 50 },
 };
+
+/** A head longer than this (characters) sets one size smaller from lg. */
+const LONG_HEAD_MAX = 38;
 
 /** Longest two-word tail that still reads as a short marked phrase. */
 const HIGHLIGHT_PAIR_MAX = 12;
@@ -240,16 +246,21 @@ export function WorkshopDetailContent({ workshop, locale }: Props) {
         // bottom-right corner, bleeding off the band's right and bottom
         // edges. 96px on a phone, 112px from sm, so the cards and the top of
         // the scene share the first phone screen. From lg the poster is the
-        // right art column and the band is at least 19rem high, so the stage
+        // right art column and the band is at least 22rem high, so the stage
         // starts at the same y on every workshop.
         artPhoneLayout="strip"
-        className="[&>[data-plakat-art-phone]]:mt-4 max-sm:[&>[data-plakat-art-phone]]:mt-1.5 max-sm:[&>[data-plakat-art-phone]]:h-[4.75rem] sm:[&>[data-plakat-art-phone]]:h-28 lg:min-h-[19rem]"
+        className="[&>[data-plakat-art-phone]]:mt-4 max-sm:[&>[data-plakat-art-phone]]:mt-1.5 max-sm:[&>[data-plakat-art-phone]]:h-[4.75rem] sm:[&>[data-plakat-art-phone]]:h-28 lg:min-h-[22rem]"
         // The IDEA poster's registration dots belong to the hub and the demos
         // band; on a workshop page they read as stray marks beside the back
         // link, so no workshop band carries them and every band starts at the
         // same 8px on a phone.
         cornerDots={false}
-        contentClassName="max-sm:pt-2 lg:py-8"
+        // From lg the text column also uses the room the 75rem container
+        // leaves beside the poster on a wide screen (the poster sits at the
+        // band's edge, not the container's), so a German title sets on two
+        // lines and every band is as high as the longest case: a two-line
+        // title, a subtitle line and a lede.
+        contentClassName="max-sm:pt-2 lg:py-8 lg:pr-[max(1.5rem,calc(min(36vw,30rem)+3rem-max(0px,(100vw-75rem)/2)))]!"
         art={
           <PosterArt
             plakat={scene.plakat}
@@ -290,7 +301,12 @@ export function WorkshopDetailContent({ workshop, locale }: Props) {
           id="workshop-title"
           // Below 360px the poster step scales with the width (42px, as 50px
           // at 390), so the start button stays above the tab bar at 320x568.
-          className="poster-title mt-2 max-w-[16ch] text-scene-ink min-[380px]:max-sm:[--text-poster:2.5rem] max-[379px]:[--text-poster:min(2.5rem,10vw)] sm:mt-4 sm:max-w-[24ch] sm:[--text-poster:3.5rem] lg:max-w-none lg:[--text-poster:4.5rem]"
+          className={cx(
+            "poster-title mt-2 max-w-[16ch] text-scene-ink min-[380px]:max-sm:[--text-poster:2.5rem] max-[379px]:[--text-poster:min(2.5rem,10vw)] sm:mt-4 sm:max-w-[24ch] sm:[--text-poster:3.5rem] lg:max-w-none",
+            // A long head steps down one size from lg, so it sets on two lines
+            // beside the poster and the band keeps the height of the others.
+            title.head.length > LONG_HEAD_MAX ? "lg:[--text-poster:3.75rem]" : "lg:[--text-poster:4.5rem]",
+          )}
           style={posterTitleFallbackStyle(title.head)}
         >
           {/* Positioned, so a descender paints above the next line's band. */}
@@ -311,20 +327,16 @@ export function WorkshopDetailContent({ workshop, locale }: Props) {
                 className="title-mark box-decoration-slice px-[0.12em]"
               >
                 {heading.highlight}
-                {/* The colon belongs to the marked words, so it never sits
-                    alone on paper after the band. */}
-                {title.subtitle && !heading.tail ? ":" : null}
               </HighlightedText>
               {heading.tail ? ` ${heading.tail}` : null}
             </>
           ) : null}
           {title.subtitle ? (
             <>
-              {/* The colon stays visible (inside the band when the band
-                  ends the head), so the text, the accessible name and the
-                  search snippet all read as the full title. The subtitle
-                  drops to the band's body size. */}
-              {heading.highlight && !heading.tail ? " " : ": "}
+              {/* The colon of "Titel: Untertitel" is read, never drawn: it
+                  stays in the text for the accessible name and the search
+                  snippet, and never sits in the marker band or after it. */}
+              <span className="sr-only">:</span>{" "}
               <span
                 data-title-subtitle=""
                 className="mt-3 block text-[1.0625rem] font-semibold leading-snug tracking-normal max-[359px]:mt-2"
@@ -342,9 +354,6 @@ export function WorkshopDetailContent({ workshop, locale }: Props) {
       <WorkshopStage workshop={workshop} locale={locale} plakat={scene.plakat} />
 
       <StageExplainer workshop={workshop} />
-
-      {/* Lernziel: the sentence the workshop teaches and its three-line card. */}
-      <WorkshopObjective slug={workshop.slug} locale={locale} />
 
       {/* The slim provenance line: who, when, what kind of data, and the one
           real source where there is one. Pad for the phone tab bar. */}

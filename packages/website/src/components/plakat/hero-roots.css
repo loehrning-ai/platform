@@ -1,0 +1,160 @@
+/*
+ * Hero scene "the roots" (Workshop 07, hero-roots-scene.tsx). Base styles = the finished still
+ * frame (the left plate sunk below its dashed outline, four suspect roots, the traced root in the
+ * accent, the node and the seam between stratum 2 and stratum 3, four quiet streams). Every
+ * animation sits under no-preference; only transform, opacity and stroke-dashoffset move. 9 s loop:
+ * the block rises into place once (0 to 0.6 s); the five streams pour in, staggered (0.6 to 1.6 s; each moves
+ * by whole packet steps, so a restart is invisible); the ground over the left third sags (1.4 to
+ * 2.4 s); the suspect roots grow (2.2 to 3.2 s) and four streams fall quiet (3.0 to 3.6 s); one root
+ * is traced in the accent (3.2 to 4.6 s), the node and the seam appear (4.4 to 5.2 s); rest to 8.4 s;
+ * all of it returns (8.4 to 8.9 s). Keyframe percentages are seconds divided by 9 (generated, then kept).
+ */
+.hr-root {
+  overflow: visible;
+  --hr-ink: var(--color-scene-ink);
+  --hr-mid: var(--color-scene-mid);
+  --hr-ground: var(--color-scene-ground);
+  --hr-paper: var(--color-paper);
+}
+.hr-stream { fill: var(--hr-ink); }
+.hr-ring { fill: none; stroke: var(--hr-ink); stroke-width: 2; }
+.hr-stream-2, .hr-stream-3, .hr-stream-4, .hr-stream-5 { opacity: 0.26; }
+.hr-face-top { fill: var(--hr-paper); fill-opacity: 0.5; }
+.hr-face-front { fill: var(--hr-ground); }
+.hr-face-side { fill: var(--hr-ink); fill-opacity: 0.08; stroke: var(--hr-ink); stroke-width: 1.6; stroke-linejoin: miter; }
+.hr-plate-top { fill: var(--hr-paper); stroke: var(--hr-ink); stroke-width: 1.6; stroke-linejoin: miter; }
+.hr-plate-front { fill: var(--hr-paper); fill-opacity: 0.55; stroke: var(--hr-ink); stroke-width: 1.6; stroke-linejoin: miter; }
+.hr-plate-side { fill: var(--hr-ink); fill-opacity: 0.1; stroke: var(--hr-ink); stroke-width: 1.6; stroke-linejoin: miter; }
+.hr-sag { transform: translateY(18px); }
+.hr-ghost { fill: none; stroke: var(--hr-ink); stroke-width: 1.2; stroke-dasharray: 6 4; opacity: 0.75; }
+.hr-band { fill: var(--hr-paper); }
+.hr-band-1 { fill-opacity: 0.12; }
+.hr-band-2 { fill-opacity: 0.1; }
+.hr-band-3 { fill-opacity: 0.09; }
+.hr-band-4 { fill-opacity: 0.07; }
+.hr-hatch { fill: none; stroke: var(--hr-ink); stroke-width: 1; stroke-linecap: butt; opacity: 0.34; }
+.hr-hatch-1 { fill: var(--hr-ink); stroke: none; }
+.hr-join { opacity: 1; }
+.hr-join .hr-hatch { opacity: 0.6; }
+.hr-boundary { fill: none; stroke: var(--hr-ink); stroke-width: 1; opacity: 0.7; }
+.hr-outline { fill: none; stroke: var(--hr-ink); stroke-width: 2.5; stroke-linejoin: miter; }
+.hr-ruler { fill: none; stroke: var(--hr-ink); stroke-width: 1; }
+.hr-tile { fill: var(--hr-paper); stroke: var(--hr-ink); stroke-width: 2; stroke-linejoin: miter; }
+.hr-glyph { fill: none; stroke: var(--hr-ink); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
+.hr-quiet { opacity: 0.3; }
+.hr-suspect { fill: none; stroke: var(--hr-ink); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1 1; opacity: 0.6; }
+.hr-tip { fill: var(--hr-ground); stroke: var(--hr-ink); stroke-width: 1.6; opacity: 0.8; }
+.hr-thread { fill: none; stroke: var(--hr-mid); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 1 1; }
+.hr-seam { fill: none; stroke: var(--hr-mid); stroke-width: 3; stroke-linecap: butt; }
+.hr-node { fill: var(--hr-mid); stroke: var(--hr-ground); stroke-width: 2.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .hr-node, .hr-seam { transform-box: fill-box; transform-origin: center; }
+  .hr-block { animation: hr-assemble 0.6s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+  .hr-stream-1 { animation: hr-stream-1 9s linear infinite; }
+  .hr-stream-2 { animation: hr-stream-2 9s linear infinite; }
+  .hr-stream-3 { animation: hr-stream-3 9s linear infinite; }
+  .hr-stream-4 { animation: hr-stream-4 9s linear infinite; }
+  .hr-stream-5 { animation: hr-stream-5 9s linear infinite; }
+  .hr-sag { animation: hr-sag 9s linear infinite; }
+  .hr-roots { animation: hr-roots 9s linear infinite; }
+  .hr-quiet { animation: hr-quiet 9s linear infinite; }
+  .hr-thread { animation: hr-thread 9s linear infinite; }
+  .hr-node { animation: hr-node 9s linear infinite; }
+  .hr-seam { animation: hr-seam 9s linear infinite; }
+  .hr-join { animation: hr-join 9s linear infinite; }
+  @keyframes hr-assemble {
+    from { transform: translateY(16px) }
+    to { transform: translateY(0) }
+  }
+  @keyframes hr-stream-1 {
+    0%, 6.667% { opacity: 1; transform: translateY(-40px); animation-timing-function: cubic-bezier(0.4, 0, 1, 1) }
+    9.778% { opacity: 1; transform: translateY(0) }
+    9.789% { opacity: 1; transform: translateY(-40px); animation-timing-function: linear }
+    12.456% { opacity: 1; transform: translateY(0) }
+    12.467% { opacity: 1; transform: translateY(-40px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1) }
+    16.133%, 100% { opacity: 1; transform: translateY(0) }
+  }
+  @keyframes hr-stream-2 {
+    0%, 7.111% { opacity: 1; transform: translateY(-40px); animation-timing-function: cubic-bezier(0.4, 0, 1, 1) }
+    10.222% { opacity: 1; transform: translateY(0) }
+    10.233% { opacity: 1; transform: translateY(-40px); animation-timing-function: linear }
+    12.9% { opacity: 1; transform: translateY(0) }
+    12.911% { opacity: 1; transform: translateY(-40px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1) }
+    16.578%, 33.333% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    40%, 93.333% { opacity: 0.26; transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    98.889%, 100% { opacity: 1; transform: translateY(0) }
+  }
+  @keyframes hr-stream-3 {
+    0%, 7.556% { opacity: 1; transform: translateY(-40px); animation-timing-function: cubic-bezier(0.4, 0, 1, 1) }
+    10.667% { opacity: 1; transform: translateY(0) }
+    10.678% { opacity: 1; transform: translateY(-40px); animation-timing-function: linear }
+    13.344% { opacity: 1; transform: translateY(0) }
+    13.356% { opacity: 1; transform: translateY(-40px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1) }
+    17.022%, 33.333% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    40%, 93.333% { opacity: 0.26; transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    98.889%, 100% { opacity: 1; transform: translateY(0) }
+  }
+  @keyframes hr-stream-4 {
+    0%, 8% { opacity: 1; transform: translateY(-40px); animation-timing-function: cubic-bezier(0.4, 0, 1, 1) }
+    11.111% { opacity: 1; transform: translateY(0) }
+    11.122% { opacity: 1; transform: translateY(-40px); animation-timing-function: linear }
+    13.789% { opacity: 1; transform: translateY(0) }
+    13.8% { opacity: 1; transform: translateY(-40px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1) }
+    17.467%, 33.333% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    40%, 93.333% { opacity: 0.26; transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    98.889%, 100% { opacity: 1; transform: translateY(0) }
+  }
+  @keyframes hr-stream-5 {
+    0%, 8.444% { opacity: 1; transform: translateY(-40px); animation-timing-function: cubic-bezier(0.4, 0, 1, 1) }
+    11.556% { opacity: 1; transform: translateY(0) }
+    11.567% { opacity: 1; transform: translateY(-40px); animation-timing-function: linear }
+    14.233% { opacity: 1; transform: translateY(0) }
+    14.244% { opacity: 1; transform: translateY(-40px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1) }
+    17.911%, 33.333% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    40%, 93.333% { opacity: 0.26; transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    98.889%, 100% { opacity: 1; transform: translateY(0) }
+  }
+  @keyframes hr-sag {
+    0%, 15.556% { transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    26.667%, 93.333% { transform: translateY(18px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    98.889%, 100% { transform: translateY(0) }
+  }
+  @keyframes hr-roots {
+    0%, 24.444% { opacity: 0; stroke-dashoffset: 1 }
+    24.456% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1) }
+    35.556%, 93.333% { opacity: 1; stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.4, 0, 1, 1) }
+    98.889%, 100% { opacity: 0; stroke-dashoffset: 0 }
+  }
+  @keyframes hr-quiet {
+    0%, 33.333% { opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    40%, 93.333% { opacity: 0.3; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    98.889%, 100% { opacity: 1 }
+  }
+  @keyframes hr-thread {
+    0%, 35.556% { opacity: 0; stroke-dashoffset: 1 }
+    35.567% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    51.111%, 93.333% { opacity: 1; stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.4, 0, 1, 1) }
+    98.889%, 100% { opacity: 0; stroke-dashoffset: 0 }
+  }
+  @keyframes hr-node {
+    0%, 48.889% { opacity: 1; transform: scale(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1) }
+    54.444%, 93.333% { opacity: 1; transform: scale(1); animation-timing-function: cubic-bezier(0.4, 0, 1, 1) }
+    98.889%, 100% { opacity: 0; transform: scale(1) }
+  }
+  @keyframes hr-seam {
+    0%, 50% { opacity: 1; transform: scaleX(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1) }
+    57.778%, 93.333% { opacity: 1; transform: scaleX(1); animation-timing-function: cubic-bezier(0.4, 0, 1, 1) }
+    98.889%, 100% { opacity: 0; transform: scaleX(1) }
+  }
+  @keyframes hr-join {
+    0%, 52.222% { opacity: 0.56; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    57.778%, 93.333% { opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    98.889%, 100% { opacity: 0.56 }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hr-root, .hr-root * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

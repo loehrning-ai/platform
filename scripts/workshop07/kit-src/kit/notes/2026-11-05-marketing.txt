@@ -1,0 +1,25 @@
+Transcript: marketing meeting
+Date: {{notes.marketing_date|date}}, 08:45
+Attendees by role: MD managing director, MKT marketing, FIN finance
+Created automatically, not corrected. Invented practice data of Sivec Outdoor; roles instead of names.
+
+[00:00:04] MKT: I'd like to scale Meta back in Germany today. Minus {{notes.meta_budget_cut_pct}} percent.
+[00:00:10] FIN: Why?
+[00:00:11] MKT: The campaigns cost more per order than in October. I want to see first what the ads really bring.
+[00:00:19] MD: And Google?
+[00:00:21] MKT: Google in Austria is doing well since we raised the budget there. I'll leave it.
+[00:00:27] FIN: But Meta reports more purchases than we have orders.
+[00:00:31] MKT: That's always the case with Meta, they count differently.
+[00:00:35] MD: I noticed Germany looks weaker this week.
+[00:00:39] MKT: Yes, since Tuesday. That could be the new checkout. New pages often need a few days.
+[00:00:46] MD: Hm. Let's keep an eye on it.
+[00:00:49] FIN: If we cut Meta, will we still see what's behind it?
+[00:00:52] MKT: I'll put it in the change log, then we know from when.
+[00:00:56] MD: Good.
+[00:00:58] MKT: Oh, the newsletter for the winter jackets is ready. Goes out tomorrow.
+[00:01:03] MD: Send it to me first.
+[00:01:05] MKT: Will do.
+
+Actions
+- MKT: Meta Germany minus {{notes.meta_budget_cut_pct}} percent, into the change log.
+- MKT: newsletter to MD.

@@ -1,0 +1,10 @@
+service_id,country,weight_band,service_name,days_min,days_max,cost_eur,valid_from,valid_to
+CS-01,DE,up_to_2kg,Parcel Standard,2,3,6.20,2026-01-01,
+CS-02,DE,over_2kg,Parcel Plus,2,3,11.40,2026-01-01,2026-11-01
+CS-03,DE,over_2kg,Parcel Saver,7,9,8.90,2026-11-02,
+CS-04,AT,up_to_2kg,Parcel Standard,2,4,6.80,2026-01-01,
+CS-05,AT,over_2kg,Parcel Plus,2,3,11.90,2026-01-01,2026-11-08
+CS-06,AT,over_2kg,Parcel Saver,7,9,9.20,2026-11-09,
+CS-07,NL,up_to_2kg,Parcel Standard,3,4,7.10,2026-01-01,
+CS-08,NL,over_2kg,Parcel Standard,3,4,10.10,2026-01-01,2026-11-01
+CS-09,NL,over_2kg,Parcel Standard,3,4,10.30,2026-11-02,

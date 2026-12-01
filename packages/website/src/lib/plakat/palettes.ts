@@ -135,12 +135,26 @@ export const PLAKAT = {
     cornerDots: false,
     chartAccent: "#b73a15", // Mennige, 5.15 on Kalkweiß; hatch mandatory
   },
+  tide: {
+    ground: "#d3e0e4", // Nebel
+    ink: "#14323c", // Tiefsee, 10.03 on Nebel
+    mid: "#d44e29", // Koralle, 3.16 on Nebel, 3.75 on Kalkweiß: shapes only
+    mark: "#14323c", // the ink: Koralle is only 3.16, and the cause stays a shape
+    accentText: "#9a2f14", // Koralle tief, 5.57 on Nebel
+    button: "#9a2f14", // Koralle tief fill (Bogen label 7.34), not the Tiefsee ink (reads black)
+    buttonText: "#fffcf5", // Bogen label, 7.34
+    line: "#14323c", // 11.89 on Kalkweiß
+    numWeight: 700,
+    numRole: "ink",
+    cornerDots: false,
+    chartAccent: "#9a2f14", // Koralle tief, 6.61 on Kalkweiß; hatch mandatory
+  },
 } as const satisfies Record<string, PlakatPalette>;
 
 export type PlakatKey = keyof typeof PLAKAT;
 
 /** The scenes in the series order the owner sent the reference posters in. */
-export const PLAKAT_KEYS = ["lemons", "idea", "bloom", "autumn", "sage", "kraft"] as const satisfies readonly PlakatKey[];
+export const PLAKAT_KEYS = ["lemons", "idea", "bloom", "autumn", "sage", "kraft", "tide"] as const satisfies readonly PlakatKey[];
 
 /**
  * Poster motifs. Geometry lives in `src/lib/plakat/motifs.ts`; ids only here,
@@ -154,6 +168,7 @@ export const MOTIF_IDS = [
   "leaves",
   "ledger",
   "converge",
+  "roots",
   // Grundlagenpfad
   "disc",
   "pair",
@@ -177,8 +192,8 @@ export interface WorkshopPlakat {
 }
 
 /**
- * Locked (Werkzeichnung v2, decision D3): one palette per workshop, six
- * workshops, six palettes, in the series order. The deck, the social card,
+ * Locked (Werkzeichnung v2, decision D3): one palette per workshop, seven
+ * workshops, seven palettes, in the series order. The deck, the social card,
  * the OG image and the static materials read this map and no other.
  */
 export const WORKSHOP_PLAKAT = {
@@ -188,6 +203,7 @@ export const WORKSHOP_PLAKAT = {
   "esg-berichte-mit-ki": { plakat: "autumn", motif: "leaves" },
   "audit-vorbereitung-mit-ki": { plakat: "sage", motif: "ledger" },
   "angebote-mit-ki-vergleichen": { plakat: "kraft", motif: "converge" },
+  "ursachen-mit-ki-finden": { plakat: "tide", motif: "roots" },
 } as const satisfies Record<string, WorkshopPlakat>;
 
 export type WorkshopPlakatSlug = keyof typeof WORKSHOP_PLAKAT;

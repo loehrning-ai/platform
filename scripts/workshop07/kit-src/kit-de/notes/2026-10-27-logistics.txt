@@ -1,0 +1,62 @@
+Transkript: Logistik-Runde
+Datum: {{notes.decision_date|date}}, 10:00
+Teilnehmende nach Rolle: GF Geschäftsführung, LOG Logistik, FIN Finanzen, CS Kundenservice
+Automatisch erstellt, nicht korrigiert. Erfundene Übungsdaten von Sivec Outdoor; Rollen statt Namen.
+
+[00:00:03] GF: Sind alle drin? Gut. Drei Themen heute: Kurier, Retouren, Lager für Dezember.
+[00:00:11] LOG: Fang ich mit dem Kurier an?
+[00:00:12] GF: Ja, bitte.
+[00:00:14] LOG: Der Kurier hat uns ein neues Angebot für die schweren Pakete geschickt. Alles über zwei Kilo.
+[00:00:22] FIN: Was kostet das?
+[00:00:24] LOG: In Deutschland {{courier.de_heavy_cost_after_eur|num}} statt {{courier.de_heavy_cost_before_eur|num}} Euro pro Paket.
+[00:00:31] LOG: In Österreich {{notes.at_heavy_cost_after_eur|num}} statt {{notes.at_heavy_cost_before_eur|num}}.
+[00:00:36] FIN: Moment, ich rechne kurz mit.
+[00:00:49] FIN: Mit den Mengen der letzten vier Wochen sind das rund {{notes.planned_saving_eur_per_day}} Euro am Tag. Beide Länder zusammen.
+[00:00:57] GF: Nicht schlecht.
+[00:00:59] CS: Ist das derselbe Kurier wie jetzt?
+[00:01:01] LOG: Ja. Gleicher Kurier, anderer Tarif. Heißt Parcel Saver.
+[00:01:06] GF: Und die Niederlande?
+[00:01:08] LOG: Da wird nur der Vertrag verlängert, gleicher Dienst. Wird ein bisschen teurer.
+[00:01:14] FIN: Wie viel?
+[00:01:15] LOG: {{prediction.nl_cost_change_eur|num}} Euro pro Paket.
+[00:01:18] FIN: Okay, das ist egal.
+[00:01:22] CS: Bleibt die Sendungsverfolgung gleich?
+[00:01:24] LOG: Ja, gleiche Links, gleiche Mails an die Kunden.
+[00:01:29] FIN: Müssen wir im Shop was ändern?
+[00:01:31] LOG: Nein, das läuft alles übers Portal.
+[00:01:35] FIN: Wie lange läuft der Vertrag?
+[00:01:37] LOG: Ein Jahr. Danach monatlich kündbar.
+[00:01:41] CS: Kurz was anderes: Hat jemand das Ladekabel aus dem kleinen Besprechungsraum mitgenommen?
+[00:01:46] LOG: Liegt bei mir. Bring ich nachher zurück.
+[00:01:49] CS: Danke.
+[00:01:52] GF: Zurück zum Kurier. Gibt es einen Haken?
+[00:01:55] LOG: Nicht, dass ich wüsste. Die Pakete gehen weiter über dasselbe Lager raus, gleiche Abholung.
+[00:02:04] GF: Und im Dezember? Schafft der Tarif das Weihnachtsgeschäft?
+[00:02:08] LOG: Die haben keine Sperre angekündigt. Letztes Jahr lief das auch.
+[00:02:14] FIN: Ich würde es machen. Das ist Geld, das wir jeden Tag liegen lassen.
+[00:02:19] GF: Wie schnell geht das?
+[00:02:21] LOG: Ich kann es im Portal heute einstellen, mit Startdatum. Österreich würde ich eine Woche später machen, dann sehen wir erst Deutschland.
+[00:02:30] GF: Sehen wir was genau?
+[00:02:32] LOG: Ob die Abholung klappt. Ob was liegen bleibt.
+[00:02:36] GF: Okay.
+[00:02:38] LOG: Ich teil mal kurz das Angebot, dann seht ihr die Tabelle.
+[00:02:43] GF: Ja, mach.
+[00:03:40] GF: Gut. Dann machen wir das?
+[00:03:43] FIN: Von mir aus ja.
+[00:03:46] GF: Und die Lieferzeit?
+[{{notes.decision_line_id}}] LOG: {{notes.decision_quote}}
+[00:04:03] GF: Gut, so machen wir es.
+[00:04:05] CS: Sagen wir den Kunden was?
+[00:04:07] LOG: Glaub nicht nötig. Ist ja derselbe Kurier.
+[00:04:10] GF: Okay. Nächstes Thema, Retouren.
+[00:04:14] CS: Auf der Retourenvorlage steht noch die alte Lageradresse. Ein paar Pakete kamen zurück an den Absender.
+[00:04:23] LOG: Schick mir die Datei, ich korrigier das heute.
+[00:04:27] GF: Und das Lager für Dezember?
+[00:04:29] LOG: Zelte sind gut da. Stiefel bestelle ich diese Woche nach.
+[00:04:34] GF: Danke. Bis nächste Woche.
+
+Aufgaben
+- LOG: Kurierportal umstellen, alles über zwei Kilo: Deutschland ab {{courier.de_heavy_valid_from|day}}, Österreich ab {{prediction.at_valid_from|day}}.
+- FIN: Ersparnis in die Monatsplanung.
+- CS: Retourenvorlage an LOG schicken.
+- LOG: Stiefel nachbestellen.

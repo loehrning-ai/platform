@@ -110,6 +110,11 @@ export const GROUPS = {
       root("workshop05-deck:check", "workshop05-deck:check"),
       root("workshop06-kit:check", "workshop06-kit:check"),
       root("workshop06-deck:check", "workshop06-deck:check"),
+      // Prints python3 --version, then runs the kit's own Python checks in an unpacked copy of each zip.
+      root("workshop07-kit:check", "workshop07-kit:check"),
+      root("workshop07-deck:check", "workshop07-deck:check"),
+      // Fails when a change touches an earlier workshop's files; needs origin/main (the static job checks out full history).
+      root("workshop07-freeze:check", "workshop07-freeze:check"),
       site("skills:mirror-check", "skills:mirror-check"),
       site("page-inventory:check", "page-inventory:check"),
       site("english-routes:check", "english-routes:check"),
