@@ -1,7 +1,7 @@
 From: digest@sivec-demo.example
 To: owner@sivec-demo.example
 Subject: Sivec Morgenbericht 2026-10-20: alles ruhig
-Date: Tue, 20 Oct 2026 07:00:00 +0100
+Date: Tue, 20 Oct 2026 07:15:00 +0100
 Message-ID: <digest-2026-10-20@sivec-demo.example>
 MIME-Version: 1.0
 X-Data: invented
@@ -53,7 +53,7 @@ Kurier-Tarife, die in den nächsten 14 Tagen gelten.
   DE über 2 kg: Parcel Saver, ab 2026-11-02, 7 bis 9 Tage, 8.90 EUR
   NL über 2 kg: Parcel Standard, ab 2026-11-02, 3 bis 4 Tage, 10.30 EUR
 
-Schreib eine Vorhersage auf, bevor du abfragst.
+Erst die Vorhersage, dann die Abfrage.
 
 --sivec-digest-2026-10-20
 Content-Type: text/html; charset="utf-8"
@@ -100,7 +100,7 @@ Content-Transfer-Encoding: 8bit
 <p style="margin:4px 0">DE über 2 kg: Parcel Saver, ab 2026-11-02, 7 bis 9 Tage, 8.90 EUR</p>
 <p style="margin:4px 0">NL über 2 kg: Parcel Standard, ab 2026-11-02, 3 bis 4 Tage, 10.30 EUR</p>
 </td></tr>
-<tr><td style="padding:14px 18px;border-top:2px solid #14323c;font-weight:bold">Schreib eine Vorhersage auf, bevor du abfragst.</td></tr>
+<tr><td style="padding:14px 18px;border-top:2px solid #14323c;font-weight:bold">Erst die Vorhersage, dann die Abfrage.</td></tr>
 </table></td></tr></table></body></html>
 
 --sivec-digest-2026-10-20--

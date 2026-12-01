@@ -1,7 +1,7 @@
 /**
  * The W07 beats, the red line of deck, kit and demo, on the case "Sivec Outdoor": the visitor picks the
  * layer where the cause sits and a number that would rule the suspect out, reads the change log and the day
- * the drop began, tests five suspects, slides the new courier service over the orders until the line breaks,
+ * the drop began, tests five suspects, slides the new courier tariff over the orders until the line breaks,
  * calls the day Austria must fall before its data is uncovered, names two sources of their own firm, drags the
  * morning check through the sample period until the morning report shows an alert (and takes the courier data
  * away to see the data status raise one), and takes the morning report and the kit home. Plain data, both
@@ -62,7 +62,7 @@ export const BEATS: readonly Beat[] = [
     label: { de: "Verknüpfen", en: "Link" },
     step: {
       de: "Du schiebst den neuen Kurier-Tarif über die Bestellungen, bis die Linie bricht.",
-      en: "You slide the new courier service over the orders until the line breaks.",
+      en: "You slide the new courier tariff over the orders until the line breaks.",
     },
     nextName: { de: "das Verknüpfen", en: "linking the sources" },
   },

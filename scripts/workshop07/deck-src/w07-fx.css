@@ -39,7 +39,7 @@ body{font-family:var(--sans);color:var(--w07-ink);-webkit-font-smoothing:antiali
 .w07-facts__c--0{border-width:2px 0 0 2px}.w07-facts__c--1{border-width:2px 2px 0 0}.w07-facts__c--2{border-width:0 0 2px 2px}.w07-facts__c--3{border-width:0 2px 2px 0}
 .slide.step5 .w07-lb--on{white-space:normal;max-width:262px}
 .slide.step5 .w07-lb--sealt{max-width:212px}
-.w07-ccap{position:absolute;right:404px;top:178px;max-width:250px;margin:0;text-align:right;font:400 18px/1.3 var(--mono);color:var(--w07-ink-2)}
+.w07-ccap{position:absolute;right:420px;top:178px;max-width:250px;margin:0;text-align:right;font:400 18px/1.3 var(--mono);color:var(--w07-ink-2)}
 .slide.limits .w07-gone{max-width:320px;white-space:normal}
 .slide.limits .w07-lb[data-zone=dep]{max-width:220px;white-space:normal}
 .slide .w07-card--s14{font-size:18px}
@@ -101,6 +101,9 @@ u.w07-cause{text-decoration:none;white-space:nowrap;box-shadow:inset 0 -4px 0 va
 .w07-lb--root{display:flex;flex-direction:column;gap:2px;padding:4px 8px}
 .w07-lb--root span{max-width:116px;font:400 20px/1.1 var(--sans);white-space:normal}
 .w07-lb--root b{font:600 26px/1 var(--mono);color:var(--w07-ink)}
+.w07-lb--root .w07-lb__rf{display:block;width:196px;margin-top:2px;font:400 13px/1.2 var(--mono);font-style:normal;color:var(--w07-ink-2);white-space:normal;text-wrap:pretty}
+/* the refuting number takes its room only from its press on (before it the plate holds the name alone) */
+.w07-lb--root .w07-lb__rf[data-off]{display:none}
 .w07-lb--win{font-size:20px}
 .w07-plate,.w07-cty{margin:0;padding:3px 8px;background:var(--w07-ko);font:700 28px/1 var(--mono);letter-spacing:.04em}
 .w07-dlab,.w07-name{margin:0;padding:2px 6px;background:var(--w07-ko);font:400 18px/1 var(--mono)}
@@ -210,36 +213,10 @@ html[data-deck-export] .cf-flick--bad{animation:none;opacity:1}html[data-deck-ex
 .cf-quote{position:absolute;margin:0;max-width:380px;text-wrap:balance;text-align:right;font:400 30px/1.15 var(--sans);font-style:italic}
 .cf-src{position:absolute;left:112px;bottom:56px;margin:0;font-size:18px;color:var(--w07-ink-2)}
 .slide.cloudflare .hd{max-width:1700px}
-.slide.host .hd{max-width:1500px}
 
 /* ── slide 3 to 9 ── */
 .w07-fgl{width:24px;height:24px;flex:none;color:var(--w07-ink)}
-/* slide 6: the room's sheet (left), the arrow, my MacBook with Claude (right), numbered captions */
-.w07-hs{position:absolute;box-sizing:border-box;padding:26px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--w07-ink),10px 10px 0 rgba(20,50,60,.08);color:var(--w07-ink)}
-.w07-hs header{display:flex;flex-direction:column;gap:8px;height:88px;box-sizing:border-box;padding-bottom:12px;margin-bottom:14px;border-bottom:1.5px solid var(--w07-ink)}
-.w07-hs header b{font:400 21px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
-.w07-hs header span{font:400 15px/1.25 var(--mono);color:var(--w07-ink-2);text-wrap:balance}
-.w07-hs__f{position:relative;display:grid;grid-template-rows:18px 30px;gap:2px;height:60px;box-sizing:border-box;padding:12px 0 0 16px}
-.w07-hs__f em{font:400 15px/18px var(--mono);font-style:normal;color:var(--w07-ink-2);white-space:nowrap}
-.w07-hs__f--now::before{content:"";position:absolute;left:0;top:12px;bottom:0;width:5px;background:var(--w07-ink)}
-.w07-hs__f--now em{color:var(--w07-ink)}
-.w07-hs__line{display:flex;align-items:flex-start;height:30px;background:linear-gradient(transparent 29px,rgba(20,50,60,.6) 29px 30.5px,transparent 30.5px)}
-.w07-hs__hand{display:inline-block;font:400 22px/26px var(--mono);color:var(--w07-ink);white-space:nowrap}
-.w07-hs__boxes{display:flex;gap:8px;align-items:flex-start;height:30px;background:linear-gradient(transparent 29px,rgba(20,50,60,.6) 29px 30.5px,transparent 30.5px)}
-.w07-hs__boxes b{display:grid;place-items:center;width:24px;height:24px;box-shadow:inset 0 0 0 1.5px var(--w07-ink)}
-.w07-hs__g{width:16px;height:16px;color:var(--w07-ink-3)}
-.w07-hs__foot{position:absolute;left:26px;right:26px;bottom:20px;margin:0;padding-top:10px;border-top:1px solid rgba(20,50,60,.3);font:400 15px/1.3 var(--mono);color:var(--w07-ink-2);text-wrap:balance}
-.w07-hs__pen{position:absolute;width:330px;height:80px;pointer-events:none}
-.w07-pen2{display:block;width:330px;height:80px;overflow:visible;transform:rotate(-6deg);transform-origin:10px 40px}
-.w07-pen2 .pen-tip{fill:var(--w07-ink)}
-.w07-pen2 .pen-cone{fill:var(--w07-side);stroke:var(--w07-ink);stroke-width:1.5;stroke-linejoin:round}
-.w07-pen2 .pen-grip,.w07-pen2 .pen-body{fill:#fff;stroke:var(--w07-ink);stroke-width:1.5}
-.w07-pen2 .pen-grip-l{fill:none;stroke:var(--w07-ink-3);stroke-width:1.2}
-.w07-pen2 .pen-clip{fill:none;stroke:var(--w07-ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.w07-pen2 .pen-ring{fill:none;stroke:var(--w07-ink);stroke-width:1.2}
 .w07-mac{position:absolute;inset:0;width:1920px;height:1080px;overflow:visible;pointer-events:none}
-.w07-mac__ar{fill:none;stroke:var(--w07-ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.w07-mac__ar--dot{stroke-dasharray:1 7}
 .mac-lid{fill:var(--w07-top);stroke:var(--w07-ink);stroke-width:1.6}
 .mac-bezel,.mac-notch{fill:var(--w07-ink)}
 .mac-screen{fill:#DCE6E9}
@@ -253,20 +230,6 @@ html[data-deck-export] .cf-flick--bad{animation:none;opacity:1}html[data-deck-ex
 .mac-pad{fill:none;stroke:rgba(20,50,60,.32);stroke-width:1}
 .mac-lip{fill:var(--w07-side);stroke:var(--w07-ink);stroke-width:1.6;stroke-linejoin:round}
 .mac-scoop{fill:var(--w07-side);stroke:var(--w07-ink);stroke-width:1.2;stroke-linejoin:round}
-.slide .w07-cw.w07-cw--mac{border-radius:10px;box-shadow:0 0 0 1px rgba(20,20,19,.16)}
-.slide .w07-cw.w07-cw--mac{display:flex;flex-direction:column}
-.w07-cw.w07-cw--mac > .cw-body{flex:1 1 auto;height:auto;min-height:0}
-.w07-cw--mac .cw-comp{margin:0 20px 16px;padding:12px 12px 8px}
-.w07-hatts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin:0 0 10px}
-.w07-hatt{display:flex;align-items:center;gap:7px;height:34px;padding:0 9px;box-sizing:border-box;border-radius:8px;background:#F5F4ED;box-shadow:0 0 0 1px rgba(31,30,29,.15);font-style:normal;min-width:0}
-.w07-hatt span{font:400 14px/1 var(--mono);color:#3D3D3A;white-space:nowrap;overflow:hidden}
-.w07-hatt__g{width:18px;height:18px;flex:none;color:#3D3D3A}
-.w07-cap{position:absolute;margin:0;display:flex;align-items:center;gap:12px;font:400 22px/1 var(--mono);color:var(--w07-ink);white-space:nowrap}
-.w07-cap span{white-space:normal;line-height:1.2}
-.w07-cap--2{align-items:center}
-.w07-cap--2 span{white-space:nowrap}
-.w07-cap b{flex:none;display:grid;place-items:center;width:34px;height:34px;background:var(--w07-ink);color:var(--paper);font:400 20px/1 var(--mono)}
-.w07-pd{position:absolute;margin:0;display:flex;align-items:center;gap:10px;font:400 20px/1 var(--mono);color:var(--w07-ink);white-space:nowrap}
 .w07-rule{position:absolute;left:112px;top:900px;margin:0;font:700 36px/1.1 var(--sans)}
 .w07-stake{display:flex;align-items:center;gap:8px;margin:0;padding:2px 10px 2px 2px;background:var(--w07-ko)}
 .w07-stake__n{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--w07-ink);background:var(--w07-top);font-size:18px;font-weight:400}
@@ -296,14 +259,10 @@ html[data-deck-export] .cf-flick--bad{animation:none;opacity:1}html[data-deck-ex
 .w07-zone--0{left:708px;top:258px}
 .w07-zone--1{right:1380px;top:398px}
 .w07-zone--2{left:1518px;top:398px}
-.w07-keyfile{position:absolute;right:1088px;top:722px;margin:0;display:flex;align-items:center;gap:8px;font:400 20px/1 var(--mono);color:var(--w07-ink)}
 .slide.plan .hd{max-width:1480px}
-.slide.shift .w07-ask{top:300px}
 .w07-stop{display:flex;align-items:center;gap:10px;margin:0;padding:2px 10px 2px 2px;background:var(--w07-ko);font:700 28px/1 var(--sans)}
 .w07-tag{margin:0;padding:4px 9px;background:var(--w07-top);box-shadow:inset 0 0 0 1px var(--w07-ink);font:400 18px/1 var(--mono);white-space:nowrap}
 .w07-tag--wrap{white-space:normal;max-width:420px;line-height:1.3;text-align:right}
-.w07-tag--s05{position:absolute;font-size:15px;line-height:1.3;white-space:normal;text-wrap:balance;text-align:center}
-.w07-tag--line{white-space:nowrap;text-align:left}
 .w07-count{display:flex;align-items:center;gap:10px;margin:0;padding:2px 8px 2px 2px;background:var(--w07-ko)}
 .w07-count b{font:400 28px/1 var(--mono);font-variant-numeric:tabular-nums}
 .w07-dlab--lg{font-size:24px}
@@ -450,34 +409,30 @@ html[data-deck-export] .cf-flick--bad{animation:none;opacity:1}html[data-deck-ex
 .w07-money b{font-size:28px}
 .w07-slip--s15{left:auto;right:64px;top:280px;bottom:auto}
 
-/* ── round 3: the room's sheet on the live slides (slide 9's paper, one field per step, the kit line on its head) ── */
-.w07-psheet{position:absolute;left:64px;top:768px;width:768px;height:256px;box-sizing:border-box;padding:16px 22px 18px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--w07-ink),10px 10px 0 rgba(20,50,60,.08);z-index:2;color:var(--w07-ink)}
-.w07-psheet header{display:flex;align-items:center;justify-content:space-between;gap:16px;height:36px;margin-bottom:12px}
-.w07-psheet header > b{font:400 18px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
-.slide .w07-psheet .w07-kit{position:static;left:auto;right:auto;bottom:auto;padding:3px 10px 3px 4px;font-size:16px;box-shadow:inset 0 0 0 1px var(--w07-ink)}
-.w07-psheet .w07-kit__g{width:24px;height:24px}
-.w07-ps__grid{display:grid;grid-template-columns:356px 1fr 1fr;grid-template-rows:76px 76px;column-gap:22px;row-gap:14px}
-.w07-ps__c{position:relative;display:grid;grid-template-rows:20px 1fr;gap:4px;padding-left:16px}
-.w07-ps__c em{font:400 15px/20px var(--mono);font-style:normal;color:var(--w07-ink-2);letter-spacing:.04em}
-.w07-ps__now{position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--w07-ink)}
-.w07-ps__pen{display:block;height:44px;align-self:end;background:linear-gradient(transparent 42px,rgba(20,50,60,.6) 42px 43.5px,transparent 43.5px);font:400 24px/40px var(--mono);font-style:normal;white-space:nowrap;overflow:hidden}
-.w07-ps__c--s3{grid-column:1}
-.w07-ps__boxes{display:flex;gap:10px;align-self:end;height:44px;align-items:flex-end;font-style:normal}
-.w07-ps__boxes b{position:relative;display:grid;place-items:center;width:40px;height:40px;box-shadow:inset 0 0 0 1.5px var(--w07-ink);background:#fff}
-.w07-ps__g{width:24px;height:24px;color:var(--w07-ink-3)}
-.w07-ps__gw{display:block;width:24px;height:24px;line-height:0}
-.w07-ps__tick{position:absolute;left:4px;top:2px;width:32px;height:32px;color:var(--w07-ink);fill:none;stroke:currentColor;stroke-width:3.2}
-.w07-ps__tick use{stroke-width:3.2}
-/* with a recorded take: the window takes the height, the sheet folds to one strip */
+/* ── round 6: the card "Was wir bisher wissen" under the Claude window of the six live slides (one row per step, the
+   earlier rows keep their answer key chip; the slide's kit chip stands in the card's head) ── */
+.w07-know{position:absolute;left:64px;top:736px;width:768px;height:290px;box-sizing:border-box;padding:12px 20px 14px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--w07-ink),10px 10px 0 rgba(20,50,60,.08);z-index:2;color:var(--w07-ink)}
+.w07-know header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;min-height:30px;margin-bottom:10px}
+.w07-know header > b{flex:none;padding-top:7px;font:400 15px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.w07-know__kit{display:grid;justify-items:end;min-width:0}
+.slide .w07-know .w07-kit{position:static;grid-area:1 / 1;left:auto;right:auto;bottom:auto;max-width:100%;padding:3px 10px 3px 4px;font-size:14px;line-height:1.2;white-space:normal;box-shadow:inset 0 0 0 1px var(--w07-ink)}
+.slide .w07-know .w07-kit:not(.w07-kit--s3) b{flex:none;white-space:nowrap}
+.slide .w07-know .w07-kit--s3{max-width:470px;align-items:flex-start}
+.w07-know .w07-kit__g{width:24px;height:24px}
+.w07-know ol{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.w07-know li{position:relative;display:grid;grid-template-columns:1fr 84px;gap:12px;align-items:baseline;padding-left:16px;font:400 16px/20px var(--sans);color:var(--w07-ink-2)}
+.w07-know li.is-now{grid-template-columns:1fr;font-size:20px;line-height:25px}
+.w07-know li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;background:var(--w07-ink-3)}
+.w07-know li.is-now{color:var(--w07-ink)}
+.w07-know li.is-now::before{top:0;bottom:0;height:auto;background:var(--w07-ink)}
+.w07-know__k{justify-self:end;font:400 13px/20px var(--mono);font-style:normal;color:var(--w07-ink-2);white-space:nowrap}
+/* the kit chip alone (no card: the meetings slide, or a recorded take that takes the window's height) */
+.w07-kitsolo{position:absolute;left:64px;top:752px;display:grid;z-index:4}
+.w07-kitsolo--take{top:968px}
+.slide .w07-kitsolo > .w07-kit{position:static;grid-area:1 / 1;justify-self:start}
+/* with a recorded take: the window takes the height */
 .slide .w07-cw.w07-cw--take{height:776px}
 .w07-cw--take > .cw-body{height:732px}
-.w07-psheet--strip{top:976px;height:84px;padding:8px 16px}
-.w07-psheet--strip header{display:none}
-.w07-psheet--strip .w07-ps__grid{grid-template-columns:repeat(6,1fr);grid-template-rows:64px;column-gap:10px}
-.w07-psheet--strip .w07-ps__c--s3{grid-column:auto}
-.w07-psheet--strip .w07-ps__boxes b{width:18px;height:28px}
-.w07-psheet header{position:relative}
-.slide .w07-psheet header .w07-kit{position:absolute;right:0;top:3px;max-width:496px;white-space:normal;line-height:1.2}
 .w07-big--wedge{font-size:96px}
 /* round 3 cover: Europe close up, the section as the ground */
 .w07-land{fill:none;stroke:rgba(20,50,60,.55);stroke-width:1.1;stroke-linejoin:round}
@@ -523,12 +478,8 @@ html[data-deck-export] .cf-flick--bad{animation:none;opacity:1}html[data-deck-ex
 .w07-survey.is-no{background:linear-gradient(45deg,transparent 46%,var(--w07-ink) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--w07-ink) 46% 54%,transparent 54%),var(--w07-top)}
 .slide.measured .w07-rec--big{position:absolute;left:112px;top:520px}
 .slide.measured .w07-rec--big[data-rec="none"]{top:430px;max-width:600px;font:700 60px/1.05 var(--sans);letter-spacing:-.02em;color:var(--w07-ink)}
-/* round 3: slide 5's window is compact: title bar, project, the twelve files, the composer */
-.w07-ps__pen{font-size:20px}
 /* round 5: an empty replay label (nothing recorded yet) takes no room and shows nothing */
 .slide .w07-rec:empty{display:none}
-/* round 5: paper names where the answers are, in one line over the sheet */
-.slide .w07-keyfile{left:64px;right:auto;top:716px;max-width:768px;font-size:18px;white-space:nowrap}
 /* round 5: the key of the core marks on step 4 (the open mark is a short bar, as drawn on the core) */
 .slide .w07-leg__key{display:block;margin:6px 0;white-space:nowrap}
 .slide .w07-leg__bar{display:inline-block;width:14px;height:3px;vertical-align:middle;background:var(--w07-ink)}
@@ -539,15 +490,10 @@ html[data-deck-export] .cf-flick--bad{animation:none;opacity:1}html[data-deck-ex
 .slide .w07-mbar i,.slide .w07-mbar:last-child i{flex:none;height:12px}
 .slide .w07-mbar--saved i{width:4px!important}
 .slide .w07-lb--wrap{max-width:150px;white-space:normal}
-/* round 5: the question names each source left of its chip; the host sheet keys its five suspect boxes */
+/* round 5: the question names each source left of its chip */
 .w07-chipg__n{position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);font:400 18px/1 var(--mono);font-style:normal;white-space:nowrap;color:var(--w07-ink)}
-.w07-hs__f.w07-hs__f--key{grid-template-rows:18px 30px 14px;height:76px}
-.w07-hs__key{font:400 12px/14px var(--mono);color:var(--w07-ink-2);white-space:nowrap}
-.slide--live .w07-kit.w07-kit--above{left:64px;right:auto;bottom:auto;top:728px;padding:2px 10px 2px 4px;font-size:15px;white-space:nowrap}
-.w07-kit--above .w07-kit__g{width:24px;height:24px}
 .w07-pt__l{text-wrap:balance}
 /* round 5: setup's head sits 16 px higher so its intro clears the window; its total clears the page chip */
 .slide.setup .hd{bottom:938px}
 .slide.setup .w07-total .w07-disp{font-size:80px}
 .slide .w07-lb--next{max-width:360px;white-space:normal;text-align:right;text-wrap:balance}
-.slide.paper .w07-psheet{left:112px}

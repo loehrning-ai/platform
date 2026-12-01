@@ -6,13 +6,15 @@ import { readZipText } from "./zip/read";
 import { ROOT_CAUSE_WORKSHOP } from "./workshops-root-cause";
 
 /**
- * The Workshop 07 deck (both editions): 25 main slides for 75 minutes in four parts (the case 11, the data 17, the search 28,
- * the morning check 19) and the registry's 22 agenda blocks, the overview second and the real dated case third, three appendix
- * pages outside the arrow path and one note per slide. The ticket T-0372 is on slides 4, 11 and 14 to 18 only. The live slides
- * each carry the Claude window, the prompt byte for byte as the built zip holds it, the replay label (a recorded take or "not
- * recorded yet", never a hand-written answer) and the answer key line the room checks in answers/expected.json, one at a time. Every press of a main slide shows at most 25 words, a Claude window and an appendix page at most 60;
- * nothing asks the room to vote, raise hands or watch a clock. Built by scripts/workshop07/deck-src/build.mjs, whose
- * `--check` holds the same rules on the source side.
+ * The Workshop 07 deck (both editions), round 6: 24 main slides for 75 minutes in four parts (the case 10, then and now 19,
+ * the search 28, the morning check 18) and the registry's 21 agenda blocks, the overview second and the real dated case third,
+ * three appendix pages outside the arrow path and one note per slide. The ticket T-0372 is on slides 4, 10 and 13 to 17 only.
+ * The live slides each carry the Claude window, the prompt byte for byte as the built zip holds it, the replay label (a
+ * recorded take or "not recorded yet", never a hand-written answer) and the answer key line the room checks in
+ * answers/expected.json, one at a time. Every press of a main slide shows at most 25 words, a Claude window and an appendix
+ * page at most 60; nothing asks the room to vote or watch a clock, and nothing hands out paper: the room answers by voice, a
+ * show of hands or the chat. Built by scripts/workshop07/deck-src/build.mjs, whose `--check` holds the same rules on the
+ * source side.
  */
 
 const slug = "ursachen-mit-ki-finden";
@@ -26,21 +28,23 @@ const recordedTakes = (() => {
   }
 })();
 
-const MAIN_IDS = ["cover", "intro", "cloudflare", "sivec", "question", "host", "silos", "shift", "sources", "plan", "tools", "paper", "setup", "step1", "step2", "step3", "step4", "step5", "notes", "limits", "digest", "health", "connect", "loop", "yours"];
-/** The minutes of each main slide, in deck order (4,500 s), and the part each belongs to (1 the case, 2 the data, 3 the search, 4 the morning check). */
-const MINUTES = [1, 1, 3, 3, 2, 1, 3, 4, 3, 2, 3, 2, 3, 4, 3, 4, 5, 4, 3, 2, 4, 3, 3, 3, 6];
-const ACT_OF = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4];
-const ACT_MINUTES = [11, 17, 28, 19];
-const ACT_NAMES = { de: ["Der Fall", "Die Daten", "Die Suche", "Der Morgen-Check"], en: ["The case", "The data", "The search", "The morning check"] } as const;
+/** Round 6 removed host, shift, paper and connect and added past, now and schedule; tools moved before plan. */
+const MAIN_IDS = ["cover", "intro", "cloudflare", "sivec", "question", "silos", "past", "now", "sources", "tools", "plan", "setup", "step1", "step2", "step3", "step4", "step5", "notes", "limits", "digest", "health", "schedule", "loop", "yours"];
+/** The minutes of each main slide, in deck order (4,500 s), and the part each belongs to (1 the case, 2 then and now, 3 the search, 4 the morning check). */
+const MINUTES = [1, 1, 3, 3, 2, 3, 4, 4, 3, 3, 2, 3, 4, 3, 4, 5, 4, 3, 2, 4, 3, 3, 3, 5];
+const ACT_OF = [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4];
+const ACT_MINUTES = [10, 19, 28, 18];
+const ACT_NAMES = { de: ["Der Fall", "Früher und heute", "Die Suche", "Der Morgen-Check"], en: ["The case", "Then and now", "The search", "The morning check"] } as const;
 /** The live slides: setup, steps 1 to 5 and the meeting notes (the kit's prompts/meetings.md, the chain's last turn). */
 const LIVE_IDS = ["setup", "step1", "step2", "step3", "step4", "step5", "notes"];
 /** The prompt each slide shows, by the kit's prompts/<id>.md. */
 const PROMPT_OF: Record<string, string> = { setup: "setup", step1: "step1", step2: "step2", step3: "step3", step4: "step4", step5: "step5", notes: "meetings", limits: "withheld" };
-const TICKET_SLIDES = [4, 11, 14, 15, 16, 17, 18];
+/** The planted ticket: sivec, tools and steps 1 to 5 (slides 13 to 17 of the 24 main slides). */
+const TICKET_SLIDES = [4, 10, 13, 14, 15, 16, 17];
 /**
- * The answer key lines the room checks on each live slide, one visible at a time: step 3 has none (the room writes its suspect
- * on the root cause sheet, no query has run yet), step 4 checks the suspect that holds and then the Pareto segment, the
- * transcripts the day of the decision.
+ * The answer key lines the room checks on each live slide, one visible at a time: step 3 has none (Claude names the number
+ * that would rule out each suspect, and no query has run yet), step 4 checks the suspect that holds and then the Pareto
+ * segment, the transcripts the day of the decision.
  */
 const KIT_LINES: Record<string, number> = { setup: 1, step1: 1, step2: 1, step3: 0, step4: 2, step5: 1, notes: 1 };
 const SCRIPTS = ["deck-keys.js", "deck-stage.js", "scenes.js", "w07-world.js", "w07-data.js", "w07-notes.js", "w07-system.js"];
@@ -73,6 +77,12 @@ const EDITIONS = [
     agenda: ROOT_CAUSE_WORKSHOP.en.agenda,
   },
 ] as const;
+
+/**
+ * The paper of rounds 1 to 5, gone in round 6: no sheet, no pen, no "write it down" for the room, and no paper/ file. Claude
+ * still writes its prediction down; that is Claude's rule, not the room's task.
+ */
+const PAPER_WORDS = /Papier|\bpaper\b|Ursachenbogen|Quellenplan|Regelkarte|root cause sheet|source plan|\bsheets?\b|\bBogen\b|\bStift|\bpen\b|Dein erster Verdacht|Your first suspect|\bschreib (?:es |ihn |sie |deinen \w+ )?auf\b|\bwrite (?:it |them |your \w+ )?down\b/i;
 
 const parse = (file: string) => new DOMParser().parseFromString(readFileSync(resolve(root, file), "utf8"), "text/html");
 
@@ -111,7 +121,7 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     return text;
   };
 
-  it("has 25 main slides for 75 minutes, three appendix pages and one note per slide that names its minutes", () => {
+  it("has 24 main slides for 75 minutes, three appendix pages and one note per slide that names its minutes", () => {
     expect(doc.documentElement.lang).toBe(edition.lang);
     expect(doc.documentElement.dataset.deckId).toBe(edition.deckId);
     expect(main.map((section) => section.id)).toEqual(MAIN_IDS);
@@ -120,7 +130,7 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     expect(sections.filter((section) => section.getAttribute("data-kind") === "appendix").map((section) => section.id)).toEqual(["a1", "a2", "a3"]);
     const notes = JSON.parse(doc.getElementById("speaker-notes")?.textContent ?? "[]") as string[];
     expect(notes).toHaveLength(sections.length);
-    expect(notes).toHaveLength(28);
+    expect(notes).toHaveLength(27);
     // The registry's deck material names the same count of main slides.
     expect(ROOT_CAUSE_WORKSHOP[edition.lang].materials[0]?.label).toBe(`Deck · ${MAIN_IDS.length} ${edition.lang === "de" ? "Folien" : "slides"}`);
     notes.forEach((note, i) => {
@@ -134,7 +144,7 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     expect(scripts.map((src) => src.split("/").pop())).toEqual(SCRIPTS);
   });
 
-  it("carries four parts: data-act 1 to 4 in order on every main slide, 11, 17, 28 and 19 minutes, the names in the world data", () => {
+  it("carries four parts: data-act 1 to 4 in order on every main slide, 10, 19, 28 and 18 minutes, the names in the world data", () => {
     expect(main.map((section) => Number(section.getAttribute("data-act")))).toEqual(ACT_OF);
     ACT_MINUTES.forEach((minutes, i) => {
       const seconds = main.filter((section) => Number(section.getAttribute("data-act")) === i + 1).reduce((sum, section) => sum + Number(section.getAttribute("data-seconds")), 0);
@@ -157,7 +167,7 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     for (const file of [...OVERLAY_STYLES.slice(1), "w07-data.js", "w07-notes.js", "w07-system.js"]) expect(readFileSync(resolve(root, "lib", file), "utf8"), file).toMatch(/^\/\* Owner: /);
   });
 
-  it("follows the registry agenda block by block, label and minutes", () => {
+  it("follows the registry agenda block by block, label and minutes: 21 blocks, act 2 opening on then and now", () => {
     const blocks: { label: string; minutes: number }[] = [];
     for (const section of main) {
       const label = section.getAttribute("data-agenda") ?? "";
@@ -168,6 +178,9 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     }
     const registry = edition.agenda.filter((block) => block.mode !== "live").map((block) => ({ label: block.label, minutes: block.minutes }));
     expect(blocks).toEqual(registry);
+    expect(blocks).toHaveLength(21);
+    expect(byId("past").getAttribute("data-agenda")).toBe(registry[3]?.label);
+    expect(byId("now").getAttribute("data-agenda")).toBe(registry[4]?.label);
   });
 
   it("opens with the overview, then the real case: Cloudflare, dated, with the date it was read", () => {
@@ -178,7 +191,7 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     expect(main[2].id).toBe("cloudflare");
   });
 
-  it("shows the customer ticket (T-0372 in the kit) on slides 4, 11 and 14 to 18 only", () => {
+  it("shows the customer ticket (T-0372 in the kit) on slides 4, 10 and 13 to 17 only", () => {
     const withTicket = sections.flatMap((section, i) => (section.querySelector("figure.w07-slip") ? [i + 1] : []));
     expect(withTicket).toEqual(TICKET_SLIDES);
   });
@@ -234,10 +247,13 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     for (const win of Array.from(doc.querySelectorAll(".w07-cw"))) expect(visibleTokens(win, Number.POSITIVE_INFINITY).length).toBeLessThanOrEqual(60);
   });
 
-  it("never asks the room to vote, raise hands or watch a clock, and keeps the banned words out", () => {
+  it("never asks the room to vote or watch a clock, hands out no paper, and keeps the banned words out", () => {
     const notes = doc.getElementById("speaker-notes")?.textContent ?? "";
     const text = `${sections.map((section) => section.textContent ?? "").join(" ")} ${notes}`;
-    expect(text).not.toMatch(/\b(abstimm\w*|umfrage\w*|handzeichen|hand hoch|hände hoch|vote\w*|voting|poll\w*|hands up|raise (a|your) hand|show of hands|countdown|stoppuhr|stopwatch|timer)\b/i);
+    // A show of hands or a word in the chat is how the room takes part since round 6 (brief 4.1); a vote, a poll or a clock is not.
+    expect(text).not.toMatch(/\b(abstimm\w*|umfrage\w*|vote\w*|voting|poll\w*|countdown|stoppuhr|stopwatch|timer)\b/i);
+    expect(text).not.toMatch(PAPER_WORDS);
+    expect(doc.querySelectorAll(".w07-psheet, [data-sheet], a[href*='paper/']")).toHaveLength(0);
     expect(text).not.toMatch(/\b(konform\w*|compliant|freitag|friday|dringend|urgent|deadline|stempel|stamp\w*|score\w*|punkte)\b/i);
     expect(text).not.toMatch(/[–—]/);
     expect(doc.querySelectorAll("form, input, button[data-vote], [data-poll], [data-vote]")).toHaveLength(0);

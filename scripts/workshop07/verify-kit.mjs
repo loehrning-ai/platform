@@ -7,7 +7,9 @@
  * Checks, per edition and across both: CSV bytes against the hashes in expected.json; the planted ticket and its
  * place; no courier row in the change log; heavy items always in stock; every prompt equals its source with the
  * placeholders filled and both editions use the same keys; no bare number in prose that has a key; START-HERE has at
- * most five lines; every file the prose names exists; no binary; no e-mail outside .example and no phone-like number;
+ * most eight lines; every file the prose names exists; the forms on paper are gone; known-causes.md and the read-only
+ * DBHub setup (tools/dbhub.toml, a pinned version, never --dsn alone) are there; the sample Date header keeps the time of
+ * the schedule; the alarm pipes known-causes.md; the product facts stand in the dated sources file; no binary; no e-mail outside .example and no phone-like number;
  * a denylist of real brand names; no Python newer than 3.9 in the tools; no path or word that must stay out of a public
  * repo; the two editions share their data, tools and answers byte for byte.
  * Not yet checked: that "Sivec" and the invented product names are free of real marks (no public register was compiled).
@@ -19,16 +21,19 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildKit, KITS, loadExpected, PROMPT_FILES, PROSE } from "./kit-lib.mjs";
 import { EDITIONS, kitSources } from "./kit-gen/assemble.mjs";
+import { checkClaudeProofs, claudeValues, SOURCES_FILE } from "./kit-gen/claude-facts.mjs";
 import { parseCsvObjects } from "./kit-gen/csv.mjs";
 import { placeholdersIn } from "./kit-gen/placeholders.mjs";
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-const TEXT_EXTENSIONS = new Set([".md", ".csv", ".json", ".py", ".sql", ".txt", ".html"]);
+const TEXT_EXTENSIONS = new Set([".md", ".csv", ".json", ".py", ".sql", ".txt", ".html", ".toml"]);
 /** Real outdoor, courier and shop brands that must not appear in the invented data or prose. */
 export const REAL_NAMES = ["North Face", "Patagonia", "Arc'teryx", "Salomon", "Black Diamond", "Deuter", "Osprey", "Jack Wolfskin", "Fjällräven", "Columbia", "Mammut", "Decathlon", "Lowa", "Meindl", "Hanwag", "Scarpa", "DHL", "FedEx", "DPD", "GLS", "Hermes", "Deutsche Post", "Amazon", "Zalando", "Otto"];
-const UNDATED_ALLOWED = new Set(["sources-2026-11-29.md"]);
+const UNDATED_ALLOWED = new Set([SOURCES_FILE]);
+/** Words of the forms on paper that round 6 removed; the room now takes part by voice, hands or chat. */
+const PAPER_WORDS = /(\bpaper\/|Ursachenbogen|Quellenplan|Regelkarte|rca-sheet|strata-plan|field-card|transfer-sheet|missing-sheet|\bBogen\b|Dein erster Verdacht|schreib auf|write it down)/i;
 /** Files the prose names that exist only after you run the kit. */
 const GENERATED = [/^tools\/fetch_ads\.py$/, /^data\/meta_ads_daily_fetched\.csv$/, /^sivec\.db$/, /^outbox\/digest-/, /^outbox\/cron\.log$/, /^tools\/mock_api\/port\.txt$/, /^samples\/digest-<date>/, /^outbox\/digest-<date>/];
 const FORBIDDEN_IN_PUBLIC = [
@@ -96,7 +101,7 @@ function pythonScan(name, source) {
 
 function fileMentions(text) {
   const out = new Set();
-  for (const match of text.matchAll(/`((?:data|prompts|answers|tools|paper|samples|outbox|skill|notes)\/[A-Za-z0-9_./<>-]*|START-HERE\.md|SCHEDULING\.md|CONNECT\.md|METHODS\.md|CHANGELOG\.md|project-instructions\.md|sources-2026-11-29\.md)`/g)) out.add(match[1]);
+  for (const match of text.matchAll(/`((?:data|prompts|answers|tools|samples|outbox|skill|notes)\/[A-Za-z0-9_./<>-]*|START-HERE\.md|SCHEDULING\.md|CONNECT\.md|METHODS\.md|CHANGELOG\.md|project-instructions\.md|known-causes\.md|sources-\d{4}-\d{2}-\d{2}\.md)`/g)) out.add(match[1]);
   return [...out];
 }
 
@@ -104,7 +109,8 @@ export function verifyKit(builds = Object.keys(KITS).map((edition) => buildKit(e
   const problems = [];
   const fail = (message) => problems.push(message);
   const { values } = expected;
-  const numbers = numbersWithKeys(values);
+  // The product facts count as keyed numbers too (claude.chat_files ...); the keys of expected.json win a tie.
+  const numbers = new Map([...numbersWithKeys(claudeValues()), ...numbersWithKeys(values)]);
   /** Names that must never reach a public file; the list lives only in the environment variable. */
   const denied = (process.env.PUBLIC_NAME_DENYLIST ?? "").split(",").map((word) => word.trim().toLowerCase()).filter(Boolean);
 
@@ -164,12 +170,50 @@ export function verifyKit(builds = Object.keys(KITS).map((edition) => buildKit(e
 
     // 4. START-HERE, prompts, tree
     const startLines = get("START-HERE.md").split("\n").filter((line) => line.trim() !== "");
-    if (startLines.length > 5) fail(`${where("START-HERE.md")}: ${startLines.length} lines, at most 5`);
+    if (startLines.length > 8) fail(`${where("START-HERE.md")}: ${startLines.length} lines, at most 8`);
     const sources = kitSources(edition);
     for (const file of PROMPT_FILES) {
       const text = get(file);
       if (!text.endsWith("\n") || text.endsWith("\n\n")) fail(`${where(file)}: must end with exactly one newline`);
       if (/\{\{|\}\}/.test(text)) fail(`${where(file)}: an unfilled placeholder is left`);
+    }
+
+    // 4b. round 6: no paper, known causes, the read-only DBHub setup, the schedule's time, the dated product facts
+    for (const [file] of entries) if (file.startsWith("paper/")) fail(`${where(file)}: the forms on paper are gone`);
+    const knownCauses = get("known-causes.md");
+    if (!/^## (Entries|Einträge)$/m.test(knownCauses)) fail(`${where("known-causes.md")}: has no section for the entries`);
+    if (!/known-causes\.md/.test(get("prompts/on-alert.md"))) fail(`${where("prompts/on-alert.md")}: does not read known-causes.md`);
+    const onAlertRules = get("prompts/on-alert.md").split("\n").filter((line) => /^\d\. /.test(line));
+    if (onAlertRules.length !== 7) fail(`${where("prompts/on-alert.md")}: ${onAlertRules.length} rules, it must hold 7`);
+    const toml = get("tools/dbhub.toml");
+    if (!/^readonly = true$/m.test(toml)) fail(`${where("tools/dbhub.toml")}: execute_sql is not set to readonly = true`);
+    if (!/^dsn = "sqlite:\/\/\/\.\.\/sivec\.db"$/m.test(toml)) fail(`${where("tools/dbhub.toml")}: the source is not ../sivec.db next to tools/`);
+    const pin = `@bytebase/dbhub@${claudeValues()["claude.dbhub_version"]}`;
+    for (const file of ["CONNECT.md", "SCHEDULING.md"]) if (!get(file).includes(pin)) fail(`${where(file)}: does not start DBHub pinned as ${pin}`);
+    for (const [file] of entries) {
+      if (!PROSE.test(file) || file === SOURCES_FILE) continue;
+      for (const line of get(file).split("\n")) {
+        if (/(?:npx\s+(?:-y\s+)?|"-y",\s*")@bytebase\/dbhub(?!@\d)/.test(line)) fail(`${where(file)}: starts DBHub without a pinned version: ${line.trim().slice(0, 80)}`);
+        if (/(npx|dbhub)[^\n]*\s--dsn\s/.test(line) && !/--config/.test(line)) fail(`${where(file)}: starts DBHub with --dsn alone, which can write: ${line.trim().slice(0, 80)}`);
+      }
+    }
+    const scheduling = get("SCHEDULING.md");
+    const cron = /^(\d+) (\d+) \* \* \d-\d .*daily_digest\.py/m.exec(scheduling);
+    if (!cron) fail(`${where("SCHEDULING.md")}: no cron line for daily_digest.py`);
+    else {
+      const at = `${cron[2].padStart(2, "0")}:${cron[1].padStart(2, "0")}:00`;
+      for (const date of values["digest.sample_dates"]) {
+        const header = /^Date: .* (\d\d:\d\d:\d\d) [+-]\d{4}$/m.exec(get(`samples/digest-${date}.eml.txt`));
+        if (!header || header[1] !== at) fail(`${where(`samples/digest-${date}.eml.txt`)}: Date ${header ? header[1] : "missing"}, the schedule runs at ${at}`);
+      }
+    }
+    const alarm = scheduling.split("\n").find((line) => /claude -p --bare/.test(line)) ?? "";
+    if (!/cat known-causes\.md/.test(alarm)) fail(`${where("SCHEDULING.md")}: the alarm line does not pipe known-causes.md`);
+    if (!/--allowedTools "mcp__sivec__execute_sql,mcp__sivec__search_objects"/.test(alarm)) fail(`${where("SCHEDULING.md")}: the alarm line does not allow the two DBHub tools`);
+    try {
+      checkClaudeProofs(get(SOURCES_FILE), where(SOURCES_FILE));
+    } catch (error) {
+      fail(error.message);
     }
 
     // 5. every file, one by one
@@ -185,16 +229,18 @@ export function verifyKit(builds = Object.keys(KITS).map((edition) => buildKit(e
       }
       if (text.includes("\0")) fail(`${where(file)}: holds a NUL byte (binary)`);
       if (/\{\{|\}\}/.test(text) && !file.endsWith(".html") && !file.endsWith(".py")) fail(`${where(file)}: an unfilled placeholder is left`);
-      for (const match of text.matchAll(/[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+)/g)) if (!/\.example$/i.test(match[1])) fail(`${where(file)}: e-mail address outside .example: ${match[0]}`);
+      // "dbhub@2.1.0" is a package and its version, not an address
+      for (const match of text.matchAll(/[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+)/g)) if (!/\.example$/i.test(match[1]) && !/^\d+(\.\d+)+$/.test(match[1])) fail(`${where(file)}: e-mail address outside .example: ${match[0]}`);
       if (/(?<![\w.:/-])\+\d[\d ()-]{6,}\d/.test(text) || /(?<![\w.-])\(\d{3}\)\s?\d{3}-\d{4}/.test(text) || /(?<![\w.:/-])0\d{2,4}[ /-]\d{5,}/.test(text)) fail(`${where(file)}: holds a phone-like number`);
-      if (file !== "sources-2026-11-29.md") for (const name of REAL_NAMES) if (new RegExp(`(?<![\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}])`, "iu").test(text)) fail(`${where(file)}: real name "${name}"`);
+      if (file !== SOURCES_FILE) for (const name of REAL_NAMES) if (new RegExp(`(?<![\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}])`, "iu").test(text)) fail(`${where(file)}: real name "${name}"`);
       for (const pattern of FORBIDDEN_IN_PUBLIC) if (pattern.test(text)) fail(`${where(file)}: holds ${pattern} (must stay out of a public repository)`);
       for (const word of denied) if (text.toLowerCase().includes(word)) fail(`${where(file)}: holds a word of PUBLIC_NAME_DENYLIST`);
       if (/[–—]/.test(text)) fail(`${where(file)}: holds an en or em dash`);
       if (file.endsWith(".py")) problems.push(...pythonScan(where(file), text));
       if (file.endsWith(".html") && /<\s*script\b|@font-face|<\s*link\b/i.test(text)) fail(`${where(file)}: the digest HTML must hold no script, web font or link`);
       if (/\.(md|txt)$/.test(file) && /^#{1,6}\s.*\?\s*$/m.test(text)) fail(`${where(file)}: a heading is a question`);
-      if (/(konform|compliant|Freitag|Friday|dringend|Deadline|Countdown|Stempel|\bstamp\b|\bscore\b|Punkte\b|Überraschung|surprise|\bChef\b|\bboss\b)/i.test(text) && PROSE.test(file) && file !== "sources-2026-11-29.md") fail(`${where(file)}: holds a banned word`);
+      if (/(konform|compliant|Freitag|Friday|dringend|Deadline|Countdown|Stempel|\bstamp\b|\bscore\b|Punkte\b|Überraschung|surprise|\bChef\b|\bboss\b)/i.test(text) && PROSE.test(file) && file !== SOURCES_FILE) fail(`${where(file)}: holds a banned word`);
+      if (PROSE.test(file) && file !== SOURCES_FILE && !file.startsWith("notes/") && PAPER_WORDS.test(text)) fail(`${where(file)}: names a form on paper (${text.match(PAPER_WORDS)[0]}); the room takes part by voice, hands or chat`);
       if (/\b(fuer|ueber|koennen|moechte|waehrend)\b/i.test(text) && edition === "de" && PROSE.test(file)) fail(`${where(file)}: ASCII stand-in for an umlaut`);
     }
 

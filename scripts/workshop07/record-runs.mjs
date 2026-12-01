@@ -3,7 +3,7 @@
  * The recording plan of Workshop 07 as code: what is recorded, from which files, the recorder command lines
  * and the generated index of the takes. Everything is read from the shipped zips with `unzip`, never from the
  * kit source tree, so the hashes in a take are the hashes a visitor downloads. No clock and no network. This
- * script records NOTHING: it prints the commands, which need Tim's own Claude login and a separate opt-in.
+ * script records NOTHING: it prints the commands, which need the presenter's own Claude login and a separate opt-in.
  *
  *   node scripts/workshop07/record-runs.mjs                         print the commands of take 1 of every recording and edition
  *   node scripts/workshop07/record-runs.mjs --take 2                only take 2

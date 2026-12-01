@@ -1,7 +1,7 @@
 From: digest@sivec-demo.example
 To: owner@sivec-demo.example
 Subject: Sivec morning report 2026-11-04: 1 alert
-Date: Wed, 04 Nov 2026 07:00:00 +0100
+Date: Wed, 04 Nov 2026 07:15:00 +0100
 Message-ID: <digest-2026-11-04@sivec-demo.example>
 MIME-Version: 1.0
 X-Data: invented
@@ -54,7 +54,7 @@ Changes for the same country or all countries, up to 14 days before the first da
 Courier services that start in the next 14 days.
   AT over 2 kg: Parcel Saver, from 2026-11-09, 7 to 9 days, 9.20 EUR
 
-Write a prediction down before you query.
+The prediction first, then the query.
 
 --sivec-digest-2026-11-04
 Content-Type: text/html; charset="utf-8"
@@ -104,7 +104,7 @@ Content-Transfer-Encoding: 8bit
 <tr><td style="padding:14px 18px 4px"><span style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#14323c;font-weight:bold">Announced</span><br><span style="color:#3d5a63;font-size:12px">Courier services that start in the next 14 days.</span></td></tr><tr><td style="padding:0 18px 6px">
 <p style="margin:4px 0">AT over 2 kg: Parcel Saver, from 2026-11-09, 7 to 9 days, 9.20 EUR</p>
 </td></tr>
-<tr><td style="padding:14px 18px;border-top:2px solid #14323c;font-weight:bold">Write a prediction down before you query.</td></tr>
+<tr><td style="padding:14px 18px;border-top:2px solid #14323c;font-weight:bold">The prediction first, then the query.</td></tr>
 </table></td></tr></table></body></html>
 
 --sivec-digest-2026-11-04--

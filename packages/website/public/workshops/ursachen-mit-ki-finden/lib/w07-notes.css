@@ -1,6 +1,6 @@
 /* Owner: act 3 (the search, slides 12 to 19, the meeting notes). Workshop 07 overlay: slide 18 draws the four transcripts
    on the block's top face, the decision line that lifts off as a quote, its accent thread to the seam, the weekly meeting's
-   guess crossed out in ink and the sheet's why field; slide 19 the rings strip of the recording plan. Everything here is
+   guess crossed out in ink and the notes' why line; slide 19 the rings strip of the recording plan. Everything here is
    scoped to those two slides. */
 
 /* 18 · the transcripts: paper sheets on the top face (drawn at build time on the slide's settled camera) */
@@ -31,18 +31,6 @@
 .slide.notes .w07-nt__guess b{position:relative;font-weight:400}
 .slide.notes .w07-nt__guess i{position:absolute;left:-4px;right:-4px;top:50%;height:3px;margin-top:-1px;background:var(--w07-ink)}
 
-/* 18 · the why field: the sheet keeps its six fields and its place; row 2 makes room for the why at its end */
-/* round 5: four columns that hold every label on one line in DE and EN (the first guess spans two); smaller suspect boxes */
-.slide .w07-psheet--why .w07-ps__grid{grid-template-columns:230px 190px 120px 142px;column-gap:14px}
-.slide .w07-psheet--why .w07-ps__c--f0{grid-column:1 / span 2}
-.slide .w07-psheet--why .w07-ps__c em{white-space:nowrap}
-.slide .w07-psheet--why .w07-ps__boxes{gap:8px}
-.slide .w07-psheet--why .w07-ps__boxes b{width:34px;height:34px}
-.slide .w07-psheet--why .w07-ps__g,.slide .w07-psheet--why .w07-ps__gw{width:22px;height:22px}
-.slide .w07-psheet--why .w07-ps__tick{left:3px;top:3px;width:28px;height:28px}
-.slide .w07-psheet--why.w07-psheet--strip .w07-ps__grid{grid-template-columns:1.7fr .9fr .9fr 1.3fr 1.5fr .9fr 1fr}
-.slide .w07-psheet--why.w07-psheet--strip .w07-ps__c--f0{grid-column:auto}
-
 /* 19 · the drawer that leaves names its tables (slide 21 finds the same two missing) */
 .slide.limits .w07-gone{display:flex;flex-direction:column;gap:4px;margin:0;max-width:320px;white-space:normal}
 .slide.limits .w07-gone b{font-weight:400;font-size:18px;color:var(--w07-ink-2)}
@@ -51,7 +39,7 @@
 .slide.limits .w07-rings__h{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;padding-bottom:10px;border-bottom:1.5px solid var(--w07-ink-3)}
 .slide.limits .w07-rings__h b{font-weight:400;color:var(--w07-ink)}
 .slide.limits .w07-rings__key{display:flex;align-items:center;gap:8px}
-.slide.limits .w07-rings__key .w07-ring:nth-of-type(2){margin-left:16px}
+.slide.limits .w07-rings__key .w07-ring:not(:first-of-type){margin-left:16px}
 .slide.limits .w07-rings__gs{display:grid;grid-template-columns:repeat(3,1fr);column-gap:32px}
 .slide.limits .w07-rings__g{display:flex;flex-wrap:wrap;align-items:center;column-gap:20px;row-gap:10px}
 .slide.limits .w07-rings__g > b{flex:0 0 100%;font-weight:400;color:var(--w07-ink)}

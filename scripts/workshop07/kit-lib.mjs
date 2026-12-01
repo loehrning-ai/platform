@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { inspectZipArchive } from "../../packages/website/scripts/open-source/zip-inspection.mjs";
 import { zipStore } from "../../packages/website/src/lib/zip/store.ts";
 import { EDITIONS, kitSources } from "./kit-gen/assemble.mjs";
+import { checkClaudeProofs, claudeFactsBlock, claudeValues, SOURCES_FILE } from "./kit-gen/claude-facts.mjs";
 import { lineMap } from "./kit-gen/expected-io.mjs";
 import { fill } from "./kit-gen/placeholders.mjs";
 
@@ -23,7 +24,7 @@ export const FACTS_PATH = path.join(HERE, "kit-facts.json");
 export const MANIFEST_PATH = path.join(REPO_ROOT, "ASSET_MANIFEST.json");
 /** Text that holds {{key}} placeholders: every Markdown file and the meeting transcripts in notes/. */
 export const PROSE = /(\.md|^notes\/.*\.txt)$/;
-export const PROMPT_FILES = ["setup", "step1", "step2", "step3", "step4", "step5", "withheld", "connector", "meetings", "on-alert"].map((id) => `prompts/${id}.md`);
+export const PROMPT_FILES = ["setup", "step1", "step2", "step3", "step4", "step5", "withheld", "connector", "meetings", "on-alert", "own-morning-check"].map((id) => `prompts/${id}.md`);
 /** The prompts whose bytes the deck embeds: they never change (the round 4 additions are meetings and on-alert). */
 export const FROZEN_PROMPT_FILES = PROMPT_FILES.slice(0, 8);
 
@@ -43,10 +44,14 @@ export function loadExpected() {
 /** Path inside the kit folder to its final bytes, in byte order: filled prose, everything else as it is. */
 export function kitEntries(edition, expected = loadExpected()) {
   const entries = new Map();
+  const claude = claudeValues();
   for (const [rel, source] of kitSources(edition)) {
     const raw = readFileSync(source);
-    entries.set(rel, PROSE.test(rel) ? new TextEncoder().encode(fill(raw.toString("utf8"), { ...expected, edition, file: `${EDITIONS[edition].dir}/${rel}` })) : new Uint8Array(raw));
+    entries.set(rel, PROSE.test(rel) ? new TextEncoder().encode(fill(raw.toString("utf8"), { ...expected, values: { ...expected.values, ...claude }, edition, file: `${EDITIONS[edition].dir}/${rel}` })) : new Uint8Array(raw));
   }
+  // The product facts ({{claude.*}}) stand in the dated sources file word for word, or the build stops.
+  if (!entries.has(SOURCES_FILE)) throw new Error(`${EDITIONS[edition].dir}: ${SOURCES_FILE} is missing`);
+  checkClaudeProofs(new TextDecoder().decode(entries.get(SOURCES_FILE)), `${EDITIONS[edition].dir}/${SOURCES_FILE}`);
   return new Map([...entries].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 }
 
@@ -66,7 +71,7 @@ function sizeLabel(bytes) {
 
 /** The facts the kit page, the deck and the demo read; every number is derived from the built zips. */
 export function kitFacts(builds, expected = loadExpected()) {
-  const facts = { slug: SLUG, skill: SKILL_NAME, skillSha256: sha256(readFileSync(SKILL_SOURCE)), tables: expected.values["kit.table_count"], dataFiles: expected.values["kit.data_files"], expectedLines: expected.lines, editions: {} };
+  const facts = { slug: SLUG, skill: SKILL_NAME, skillSha256: sha256(readFileSync(SKILL_SOURCE)), tables: expected.values["kit.table_count"], dataFiles: expected.values["kit.data_files"], expectedLines: expected.lines, claudeFacts: claudeFactsBlock(), editions: {} };
   for (const { edition, entries, bytes } of builds) {
     const text = (file) => decode(entries.get(file));
     facts.editions[edition] = {
@@ -77,7 +82,8 @@ export function kitFacts(builds, expected = loadExpected()) {
       sha256: sha256(bytes),
       fileCount: entries.size,
       files: [...entries.keys()],
-      startHere: text("START-HERE.md").trim().split("\n"),
+      // the header line and the seven steps, without the blank line between them
+      startHere: text("START-HERE.md").trim().split("\n").filter((line) => line.trim() !== ""),
       rulesShort: text("project-instructions.md").trim().split("\n"),
       prompts: Object.fromEntries(PROMPT_FILES.map((file) => [file.replace(/^prompts\/|\.md$/g, ""), { file, sha256: sha256(entries.get(file)) }])),
       samples: Object.fromEntries(expected.values["digest.sample_dates"].map((date) => [date, { eml: `samples/digest-${date}.eml.txt`, html: `samples/digest-${date}.html`, sha256: expected.values[`digest.sample.${date}.sha256_${edition}`] }])),

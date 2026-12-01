@@ -20,53 +20,24 @@ const isoOf = (d, day) => new Date(Date.parse(`${d.get("data.first_day")}T00:00:
 const hd = (it, text, o = {}) => head(it, text, { ...o, cls: `headline--live${o.cls ? ` ${o.cls}` : ""}` });
 
 /**
- * The room's sheet on the six live slides: the Ursachenbogen of slide 9 again (same paper, same place on all six), its
- * fields in the kit's order (paper/rca-sheet.md: the first guess, steps 1 to 5, the decision). A field fills in pen at the press its kit
- * line appears; the field of this step carries an ink tab; the kit line itself sits on the sheet's head. Step 3 draws the
- * five suspects as five empty boxes, step 4 ticks the one that holds. With a recorded take the sheet folds to a strip.
+ * The card "Was wir bisher wissen" at the bottom left of the six live slides, where the room's sheet sat in round 5: one row
+ * per step, the earlier rows stay. A row ends in its answer key chip (Lösung: Zeile N) once its slide is past; on its own slide
+ * the row types in at the press its result is on screen, and the slide's kit chip in the card's head points into the kit.
+ * With a recorded take the window is taller and only the kit chip stays, under it.
  */
-const SHEET = {
-  paper: { now: "f0", filled: [], at: { f0: 2 }, why: true },
-  setup: { now: null, filled: ["f0"] },
-  step1: { now: "s1", filled: ["f0"], at: { s1: 2 } },
-  step2: { now: "s2", filled: ["f0", "s1"], at: { s2: 2 } },
-  step3: { now: "s3", filled: ["f0", "s1", "s2"], at: { s3: 2 } },
-  step4: { now: "s3", next: { s4: 3 }, filled: ["f0", "s1", "s2", "s3box"], at: { tick: 2, s4: 3 } },
-  step5: { now: "f2", filled: ["f0", "s1", "s2", "s3box", "tick", "s4"], at: { f2: 2 } },
-  // slide 18 adds the why: the day of the decision, in pen at the press its kit line appears
-  meetings: { now: "why", filled: ["f0", "s1", "s2", "s3box", "tick", "s4", "f2"], at: { why: 2 }, why: true },
-};
-export function roomSheet(d, c, id, kit, strip, enter = { k: 0, fx: "none", attrs: "" }) {
-  const cfg = SHEET[id], t = T(d), S4 = c.s.step4, roots = d.plans.step3?.roots ?? [];
-  const value = { f0: t(c.s.paper.pen0), s1: d.vars.firstLow, s2: d.vars.deploy, s4: t(S4.seg.deHeavy), f2: d.vars.atFrom, why: d.vars.decisionDay };
-  const label = Object.fromEntries(Object.entries(d.sheet.cells).map(([key, cell]) => [key, cell.label]));
-  const when = (key) => (cfg.filled.includes(key) ? 0 : cfg.at?.[key]);
-  const pen = (key) => {
-    const k = when(key);
-    return k === undefined ? '<i class="w07-ps__pen"></i>' : `<i class="w07-ps__pen"><span data-step="${k}" data-fx="${k ? "type" : "none"}"${k ? ' data-win=".35,1"' : ""}>${esc(value[key])}</span></i>`;
-  };
-  // the five suspects, top to bottom as on slide 13; the tick lands on the one that holds
-  const order = ["deploy", "meta", "delivery", "goods_demand", "payment"];
-  const boxK = when("s3box") ?? when("s3"), tickK = when("tick");
-  const boxes = `<i class="w07-ps__boxes">${order.map((rid, i) => {
-    const r = roots.find((x) => x.id === rid), held = d.get("test.supported") === rid;
-    const tick = held && tickK !== undefined ? `<svg class="w07-ps__tick" viewBox="0 0 24 24" aria-hidden="true" data-step="${tickK}" data-fx="${tickK ? "pop" : "none"}"${tickK ? ' data-win=".5,1"' : ""}><use href="#w07-g-check"/></svg>` : "";
-    // the tick takes the glyph's place (the glyph fades out as the pen ticks the box), so nothing is drawn over a glyph
-    const g = glyph(d.strata[r ? r.k : 0].glyphs[0], "w07-ps__g");
-    const icon = !tick ? g : tickK === 0 ? "" : `<i class="w07-ps__gw" data-step="${boxK}" data-fx="none" data-out="${tickK}" data-out-win="0,.45">${g}</i>`;
-    return boxK === undefined ? "" : `<b data-step="${boxK}" data-fx="${boxK ? "pop" : "none"}"${boxK ? ` data-win="${(0.4 + i * 0.08).toFixed(2)},${(0.7 + i * 0.08).toFixed(2)}"` : ""}>${icon}${tick}</b>`;
-  }).join("")}</i>`;
-  // the ink tab of the field this step fills (step 4 hands it from S3 to S4 at the press S4 is checked)
-  const handOver = cfg.next ? Object.values(cfg.next)[0] : undefined;
-  const mark = (key) => {
-    const from = cfg.now === key ? 0 : cfg.next?.[key];
-    if (from === undefined) return "";
-    const out = cfg.now === key ? handOver : undefined;
-    return `<i class="w07-ps__now" data-step="${from}" data-fx="${from ? "fade" : "none"}"${out !== undefined ? ` data-out="${out}" data-out-win="0,.25"` : ""}></i>`;
-  };
-  const cell = (key, body) => `<span class="w07-ps__c w07-ps__c--${key}">${mark(key)}<em>${esc(label[key])}</em>${body}</span>`;
-  const cells = [cell("f0", pen("f0")), cell("s1", pen("s1")), cell("s2", pen("s2")), cell("s3", boxes), cell("s4", pen("s4")), cell("f2", pen("f2")), cfg.why ? cell("why", pen("why")) : ""].join("");
-  return `<div class="w07-psheet fig${strip ? " w07-psheet--strip" : ""}${cfg.why ? " w07-psheet--why" : ""}" data-step="${enter.k}" data-fx="${enter.fx}"${enter.attrs}><header><b>${esc(d.sheet.title)}</b>${kit ?? ""}</header><div class="w07-ps__grid">${cells}</div></div>`;
+const CARD = { setup: 2, step1: 2, step2: 3, step3: 2, step4: 4, step5: 3 };
+const CARD_ORDER = Object.keys(CARD);
+export function knowCard(d, c, id, kit, strip) {
+  if (!(id in CARD) || strip) return kit ? `<div class="w07-kitsolo${strip ? " w07-kitsolo--take" : ""}">${kit}</div>` : "";
+  const C = c.s.card, t = T(d), now = CARD_ORDER.indexOf(id);
+  const rows = CARD_ORDER.slice(0, now + 1).map((key, i) => {
+    const L = C.lines[key], text = t(L.text), line = t(L.line);
+    if (/\{\w+\}/.test(text + line)) throw new Error(`card ${key}: an unfilled placeholder`);
+    // an earlier row's kit line in a right-aligned gutter (the header's chip names the answer key)
+    const chip = i < now ? `<em class="w07-know__k">${esc(c.ui.line)}\u00a0${esc(line)}</em>` : "";
+    return `<li${i === now ? ` class="is-now" data-step="${CARD[key]}" data-fx="type" data-win=".3,1"` : ""}><span>${esc(text)}</span>${chip}</li>`;
+  });
+  return `<div class="w07-know fig"><header><b>${esc(C.title)}</b><span class="w07-know__kit">${kit}</span></header><ol>${rows.join("")}</ol></div>`;
 }
 
 /** The live layout: window left (prompt from press 1, alone and in full until a take is recorded), world panel right. */
@@ -76,7 +47,7 @@ function live(it, d, c, takes, { sid, steps, prompt, labels, kit, extra = "" }) 
   return `${claudeWindow(it, c, { thread, label: take.label, cls: `${take.text ? "w07-cw--take" : "w07-cw--solo"}` })}
 ${world(sid, steps, labels, { live: true })}
 <i class="w07-rule-v" aria-hidden="true"></i>
-${roomSheet(d, c, prompt, kit, Boolean(take.text))}
+${knowCard(d, c, prompt, kit, Boolean(take.text))}
 ${extra}`;
 }
 /** A stagger window for item i of n inside [a, b] of a press. */
@@ -137,10 +108,11 @@ export function step3(it, ctx, d, c, takes) {
   const S = c.s.step3, roots = d.plans.step3.roots;
   const dates = { deploy: d.get("suspects.deploy_date"), meta: d.get("suspects.meta_date"), payment: d.get("suspects.payment_date"), delivery: d.get("courier.de_heavy_valid_from") };
   const slots = rootSlots(roots);
-  const names = slots.map((s, i) => at(it, { scr: [1644, s.y] }, { id: `r${i}`, tag: "p", k: 2, cls: "w07-lb w07-lb--root", zone: `r${i}`, ax: 0, ay: 0.5, win: `${(0.5 + i * 0.08).toFixed(2)},1`, html: `<span>${esc(S.roots[s.id]).replace(/(\w)-(\w)/g, "$1\u2011$2")}</span>${dates[s.id] ? `<b class="fig" data-step="3" data-fx="fade" data-win="${(i * 0.08).toFixed(2)},${(0.5 + i * 0.08).toFixed(2)}">${esc(d.dayLabel(dates[s.id]))}</b>` : ""}` })).join("");
+  for (const s of slots) if (!S.refute?.[s.id]) throw new Error(`step3: no refuting number for ${s.id}`);
+  const names = slots.map((s, i) => at(it, { scr: [1644, s.y] }, { id: `r${i}`, tag: "p", k: 2, cls: "w07-lb w07-lb--root", zone: `r${i}`, ax: 0, ay: 0.5, win: `${(0.5 + i * 0.08).toFixed(2)},1`, html: `<span>${esc(S.roots[s.id]).replace(/(\w)-(\w)/g, "$1\u2011$2")}</span>${dates[s.id] ? `<b class="fig" data-step="3" data-fx="fade" data-win="${(i * 0.08).toFixed(2)},${(0.5 + i * 0.08).toFixed(2)}">${esc(d.dayLabel(dates[s.id]))}</b>` : ""}<i class="w07-lb__rf fig" data-step="3" data-fx="fade" data-win="${(0.1 + i * 0.08).toFixed(2)},${(0.6 + i * 0.08).toFixed(2)}">${esc(T(d)(S.refute[s.id]))}</i>` })).join("");
   const chips = roots.map((r, i) => at(it, { tip: r.id }, { id: `g${i}`, tag: "span", k: 2, cls: "w07-chipg w07-chipg--tip", zone: `g${i}`, fx: "pop", ax: 0.5, ay: 0.5, win: `${(0.45 + r.order * 0.1).toFixed(2)},${(0.7 + r.order * 0.1).toFixed(2)}`, html: glyph(d.strata[r.k].glyphs[0]) })).join("");
   const extra = slip(it, d, c, { k: 2, cls: "w07-slip--s13 w07-slip--grey", attrs: 'style="--dy:-60px"' });
-  return { head: hd(it, T(d)(S.h)), stage: live(it, d, c, takes, { sid: "s13", steps: 4, prompt: "step3", labels: names + chips, extra: extra + it({ id: "leg", tag: "p", cls: "w07-leg w07-leg--s13 fig", zone: "leg", k: 2, win: ".2,.7", text: S.legend }) + it({ id: "kit", tag: "p", cls: "w07-kit w07-kit--above fig", zone: "kit", k: 4, html: `${glyph("strip", "w07-kit__g")}<span>${esc(S.kitLabel).replace(/ (\d)\b/g, "\u00a0$1")}</span><b>${esc(S.kit)}</b>` }), kit: "" }) };
+  return { head: hd(it, T(d)(S.h)), stage: live(it, d, c, takes, { sid: "s13", steps: 4, prompt: "step3", labels: names + chips, extra: extra + it({ id: "leg", tag: "p", cls: "w07-leg w07-leg--s13 fig", zone: "leg", k: 2, win: ".2,.7", text: S.legend }) + "", kit: it({ id: "kit", tag: "p", cls: "w07-kit w07-kit--s3 fig", zone: "kit", k: 4, html: `${glyph("strip", "w07-kit__g")}<span>${esc(S.kitLabel).replace(/ (\d)\b/g, "\u00a0$1")}</span><b>${esc(S.kit)}</b>` }) }) };
 }
 
 /* 16 · step 4, test: five cores rise out of their holes, one in the accent; a Pareto inset; the courier row slides in */
@@ -408,7 +380,8 @@ function ringsBand(it, d, c, m, k) {
     }).join("");
     return `<span class="w07-rings__g"><b>${esc(S.slots[g])}</b>${rows}</span>`;
   }).join("");
-  const key = `<span class="w07-rings__key"><i class="w07-ring is-ok"></i>${esc(S.accepted)}<i class="w07-ring is-no"></i>${esc(S.rejected)}</span>`;
+  // the key names every state a ring can show: planned and not recorded yet (hollow), accepted (ink), rejected (crossed)
+  const key = `<span class="w07-rings__key"><i class="w07-ring"></i>${esc(c.s.limits.notYet)}<i class="w07-ring is-ok"></i>${esc(S.accepted)}<i class="w07-ring is-no"></i>${esc(S.rejected)}</span>`;
   return it({ id: "rings", tag: "div", cls: "w07-rings fig", zone: "rings", k, html: `<p class="w07-rings__h"><b>${esc(fill(c.s.limits.plan, { takes: TAKES_PER_STEP }))}</b>${key}</p><div class="w07-rings__gs">${groups}</div>` });
 }
 

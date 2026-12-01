@@ -263,10 +263,13 @@ export function MorningCard({ model, copy, fmt, view, open, onHandoff }: Base & 
   );
 }
 
-/** The hand-off: the kit's prompts/on-alert.md as the zip ships it, with the morning's digest and the notes before it. */
+/**
+ * The hand-off: the kit's prompts/on-alert.md as the zip ships it, with the morning's digest, the file of known causes the
+ * prompt reads first, and the notes before it (the same files SCHEDULING.md pipes to Claude).
+ */
 export function HandOff({ model, copy, view, onClose }: Omit<Base, "fmt"> & { readonly view: MorningView; readonly onClose: () => void }) {
   const m = copy.morning;
-  const files = [`outbox/digest-${view.asOf}.eml`, ...notesBefore(model, view.asOf)];
+  const files = [`outbox/digest-${view.asOf}.eml`, "known-causes.md", ...notesBefore(model, view.asOf)];
   return (
     <section className="w07-handoff" id="w07-handoff" data-w07-handoff="" aria-label={`${m.handoffTitle}: prompts/on-alert.md`}>
       <header>

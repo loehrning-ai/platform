@@ -1,7 +1,7 @@
 {
   "slug": "ursachen-mit-ki-finden",
   "skill": "ursachen-pruefen",
-  "skillSha256": "d287660bab8b83d7f1f7f229db145761b633e04ed49744456060ee96e9a91801",
+  "skillSha256": "d8d23098b41e41d86d85a6d57e40a589dd55c01b3f16c37998f93fc8e719257b",
   "tables": 12,
   "dataFiles": 13,
   "expectedLines": {
@@ -255,14 +255,232 @@
     "digest.sample.2026-11-04-stale.sha256_en": 249,
     "digest.sample.2026-11-04-stale.sha256_de": 250
   },
+  "claudeFacts": {
+    "read": "2026-11-30",
+    "sources": "sources-2026-11-30.md",
+    "free_projects": 5,
+    "free_connectors": 1,
+    "chat_files": 20,
+    "dbhub_version": "2.1.0",
+    "node_min": "22.5",
+    "desktop_min": "1.1.5368",
+    "proofs": {
+      "free_projects": {
+        "id": "C10",
+        "proof": "Free users can create a maximum of five projects."
+      },
+      "free_connectors": {
+        "id": "C19",
+        "proof": "Free users are limited to one custom connector."
+      },
+      "chat_files": {
+        "id": "C16",
+        "proof": "Number of files: Up to 20 files per chat"
+      },
+      "dbhub_version": {
+        "id": "C25",
+        "proof": "dist-tag `latest` = `2.1.0`"
+      },
+      "node_min": {
+        "id": "C25",
+        "proof": "`\"node\": \">=22.5.0\"`"
+      },
+      "desktop_min": {
+        "id": "C31",
+        "proof": "Local scheduled tasks require Claude Desktop 1.1.5368 or later."
+      }
+    },
+    "facts": [
+      {
+        "id": "C15",
+        "claim": "Claude runs code on your files itself, on every plan including Free.",
+        "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C03",
+        "claim": "Code execution is on by default on Free, Pro, Max and Ultra; check that it is on.",
+        "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C01",
+        "claim": "Skills work on every plan, Free included, and need code execution.",
+        "url": "https://support.claude.com/en/articles/12512180-use-skills-in-claude",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C09",
+        "claim": "An MCP connection gives Claude access to data and tools; a skill tells Claude how to work with them.",
+        "url": "https://support.claude.com/en/articles/12512176-what-are-skills",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C10",
+        "claim": "Projects work on every plan; Free up to five.",
+        "url": "https://support.claude.com/en/articles/9517075-what-are-projects",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C12",
+        "claim": "Project knowledge must fit the context window on Free; the CSV files go into the chat.",
+        "url": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C14",
+        "claim": "Chats in a project share only what is in the project knowledge; upload known-causes.md again after a change.",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C16",
+        "claim": "Up to 20 files per chat; no size limit named.",
+        "url": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C19/C20",
+        "claim": "Custom connectors on every plan, Free one; they connect from Anthropic's cloud and reach only servers on the internet.",
+        "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C21/C22",
+        "claim": "A local MCP server in Claude Desktop runs on your computer; desktop extensions work on every plan.",
+        "url": "https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C24",
+        "claim": "Give a database MCP server a login that may only read.",
+        "url": "https://code.claude.com/docs/en/mcp",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C25/C26",
+        "claim": "DBHub 2.1.0 needs Node.js 22.5 or later; with --dsn alone it can write, read-only takes a TOML file with readonly = true.",
+        "url": "https://raw.githubusercontent.com/bytebase/dbhub/v2.1.0/README.md",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C29/C30",
+        "claim": "Claude Code and the Desktop schedule need a paid plan; on Free Claude schedules nothing.",
+        "url": "https://code.claude.com/docs/en/setup",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C31",
+        "claim": "A Claude Desktop schedule runs only while the app is open and the computer is awake.",
+        "url": "https://code.claude.com/docs/en/desktop-scheduled-tasks",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C32",
+        "claim": "The cloud schedule of Claude Code is a research preview and sees no local files.",
+        "url": "https://code.claude.com/docs/en/routines",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C33",
+        "claim": "Cowork has schedules on every paid plan; they run in the cloud.",
+        "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C34",
+        "claim": "claude -p --bare is the scripted mode; it loads no skills and needs ANTHROPIC_API_KEY.",
+        "url": "https://code.claude.com/docs/en/headless",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "C35-C40",
+        "claim": "In a Claude project you can tell Claude to remember a cause; it saves it in the project's memory, which you see and change in the settings.",
+        "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "H01",
+        "claim": "RRDtool aberrant behavior detection with Holt-Winters, USENIX LISA 2000 (network monitoring).",
+        "url": "https://www.usenix.org/conference/lisa-2000/aberrant-behavior-detection-time-series-network-service-monitoring",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "H04",
+        "claim": "Uber Argos, post of 24 Nov 2015: built from September 2014, paged on its own after a year.",
+        "url": "https://www.uber.com/blog/argos-real-time-alerts/",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "H05",
+        "claim": "Facebook Prophet, 23 Feb 2017: a forecasting tool.",
+        "url": "https://research.facebook.com/blog/2017/2/prophet-forecasting-at-scale/",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "H07",
+        "claim": "LinkedIn ThirdEye, 9 Jan 2019: one team took several weeks to notice and diagnose a drop; tens of thousands of hours went into the platform.",
+        "url": "https://engineering.linkedin.com/blog/2019/01/introducing-thirdeye--linkedins-business-wide-monitoring-platfor",
+        "read": "2026-11-30"
+      },
+      {
+        "id": "H08",
+        "claim": "Amazon Lookout for Metrics preview: root cause searches could take weeks (the vendor's words).",
+        "url": "https://aws.amazon.com/blogs/aws/preview-amazon-lookout-for-metrics-anomaly-detection-service-monitoring-health-business/",
+        "read": "2026-11-30"
+      }
+    ],
+    "corrected": [
+      {
+        "id": "C26",
+        "was": "claude mcp add ... @bytebase/dbhub --dsn \"sqlite:///./sivec.db\" called read only",
+        "now": "--dsn alone can write; read only needs --config with a TOML file that sets readonly = true (tools/dbhub.toml)"
+      },
+      {
+        "id": "C25",
+        "was": "DBHub needs Node.js",
+        "now": "DBHub 2.1.0 needs Node.js 22.5 or later through npx; the kit pins @bytebase/dbhub@2.1.0"
+      },
+      {
+        "id": "C16",
+        "was": "up to 500 MB per file",
+        "now": "two vendor pages disagree on the size; the kit names only the 20 files per chat"
+      },
+      {
+        "id": "C22",
+        "was": "Desktop extensions under Settings, Extensions",
+        "now": "Settings, Desktop app, Manage next to Extensions; Settings, Extensions is the older layout"
+      },
+      {
+        "id": "C03",
+        "was": "turn on code execution",
+        "now": "code execution is on by default on Free to Ultra; check that it is on"
+      },
+      {
+        "id": "C29",
+        "was": "Claude Code on Pro, Max, Team and Enterprise",
+        "now": "Claude Code on Pro, Max, Ultra, Team and Enterprise"
+      },
+      {
+        "id": "C33",
+        "was": "(not covered)",
+        "now": "Cowork has scheduled tasks on every paid plan; they run in the cloud"
+      },
+      {
+        "id": "C12",
+        "was": "add the kit files to the project knowledge",
+        "now": "the CSV files go into a chat; only known-causes.md goes into the project knowledge"
+      }
+    ]
+  },
   "editions": {
     "en": {
       "zip": "sivec-rca-kit.zip",
       "folder": "sivec-rca-kit",
-      "sizeBytes": 2163659,
-      "sizeLabel": "2113 KB",
-      "sha256": "8d2046a78ac2aea39d1d6751d380f278274ec2e8a2d129047488ab90fb8a30e1",
-      "fileCount": 59,
+      "sizeBytes": 2180396,
+      "sizeLabel": "2129 KB",
+      "sha256": "4037fa777e0a30309afa41a10b49c775e9481aa5a5555b2e5682fbb432275b7f",
+      "fileCount": 58,
       "files": [
         "CHANGELOG.md",
         "CONNECT.md",
@@ -285,19 +503,17 @@
         "data/stock_daily.csv",
         "data/tickets.csv",
         "data/web_funnel_daily.csv",
+        "known-causes.md",
         "notes/2026-10-27-logistics.txt",
         "notes/2026-11-03-tech.txt",
         "notes/2026-11-05-marketing.txt",
         "notes/2026-11-10-weekly.txt",
         "outbox/README.md",
-        "paper/field-card.md",
-        "paper/rca-sheet.md",
-        "paper/strata-plan.md",
-        "paper/transfer-sheet.md",
         "project-instructions.md",
         "prompts/connector.md",
         "prompts/meetings.md",
         "prompts/on-alert.md",
+        "prompts/own-morning-check.md",
         "prompts/setup.md",
         "prompts/step1.md",
         "prompts/step2.md",
@@ -316,23 +532,27 @@
         "samples/digest-2026-11-04.html",
         "samples/digest-2026-11-11.eml.txt",
         "samples/digest-2026-11-11.html",
-        "sources-2026-11-29.md",
+        "sources-2026-11-30.md",
         "tools/build_db.py",
         "tools/check_kit.py",
         "tools/daily_digest.py",
+        "tools/dbhub.toml",
         "tools/digest.json",
         "tools/mock_api/mock_ads_server.py",
         "tools/mock_api/openapi.json"
       ],
       "startHere": [
-        "1. Turn on code execution in Claude (on Team and Enterprise your organization's owner does it) and open a new chat; paste the text of `project-instructions.md` as your first message. All data here is invented; never attach your own customer data.",
-        "2. Attach the 13 files from `data/` (12 CSV files plus `data/data-dictionary.md`) and send `prompts/setup.md`.",
-        "3. Then send `prompts/step1.md` to `step5.md`; before each step write your answer on the root cause sheet (`paper/rca-sheet.md`). Open `paper/transfer-sheet.md` and `samples/` only after step 5; then attach the 4 transcripts from `notes/` and send `prompts/meetings.md`.",
-        "4. Check each answer in the answer key: the sheet gives you its line in `answers/expected.json`. Run without courier data: attach `prompts/withheld-data-dictionary.md` and only the CSV files it names, then send `prompts/withheld.md`.",
-        "5. After that: `python3 tools/build_db.py`, then the morning check `python3 tools/daily_digest.py --as-of 2026-11-04` (Windows: `py` instead of `python3`, not tested); `prompts/connector.md` needs Claude Code in this folder, not a chat; `SCHEDULING.md` describes the schedule and the alert, `CONNECT.md` the way to your own data, and your source plan for it is `paper/strata-plan.md`."
+        "All data in this kit is invented. Never attach your own customer data.",
+        "1. Project and instructions: create a Claude project (on every plan, Free up to 5 projects) and paste the text of `project-instructions.md` as its instructions. Add `known-causes.md` to the project knowledge. Code execution is already on from Free to Ultra; check that it is on (on Team and Enterprise your organization decides).",
+        "2. The skill, if you like: download `ursachen-pruefen.zip` from loehrning.ai/skills/ursachen-pruefen.zip and turn it on under claude.ai/customize/skills (steps in `METHODS.md`). The prompts work without it.",
+        "3. The data, as CSV or over MCP: attach the 13 files from `data/` (12 CSV files plus `data/data-dictionary.md`) to a chat in the project, not to the project knowledge (up to 20 files per chat). Or build `sivec.db` with `python3 tools/build_db.py` and connect it read only through DBHub 2.1.0 with a `dbhub.toml` that sets `readonly = true` (`CONNECT.md`; needs Node.js 22.5 or later). Never `--dsn` alone: that connection can write. Then send `prompts/setup.md`.",
+        "4. The five steps: send `prompts/step1.md` to `step5.md`, one at a time. Before each query Claude writes down what the data must show and which number would rule a suspect out. Then attach the 4 transcripts from `notes/` and send `prompts/meetings.md`.",
+        "5. Compare with the answer key: check each answer in `answers/expected.json`. Run without courier data: attach `prompts/withheld-data-dictionary.md` and only the CSV files it names, then send `prompts/withheld.md`.",
+        "6. The morning check: `python3 tools/build_db.py`, then `python3 tools/daily_digest.py --as-of 2026-11-04` (Windows: `py` instead of `python3`, not tested). `SCHEDULING.md` describes the schedule and the alert; on an alert Claude follows `prompts/on-alert.md` and reads `known-causes.md` first.",
+        "7. Your own morning check: open a new chat in the project and send `prompts/own-morning-check.md`. Describe your sources in words; `CONNECT.md` shows the ways to your own data."
       ],
       "rulesShort": [
-        "1. Use only the files in this chat. If the answer needs a file that is missing, say which one.",
+        "1. Use only the files in this chat and in the project knowledge, or `sivec.db`. If the answer needs a file that is missing, say which one.",
         "2. Before any query, write what the data must show if the suspect is right, and one number that would rule it out.",
         "3. For every claim give the table, the query and the number, and a verdict: supported, refuted, small or undecided."
       ],
@@ -371,40 +591,44 @@
         },
         "meetings": {
           "file": "prompts/meetings.md",
-          "sha256": "d8309d036da4667d5aa16b2f0858b220fd3deaca02179cede686c30136c9c1ab"
+          "sha256": "49d1f1849c732dd0b4be56d991840fb7a7b8e56e6b4897cb1578a25d7e66d2c0"
         },
         "on-alert": {
           "file": "prompts/on-alert.md",
-          "sha256": "df1e91ed3859d4ecd89fdbcac48d6f58707dc59f7cfd709f11748a859e3a84d2"
+          "sha256": "def0dd560ee02a4d1aa2b723f47482753302aaa7a8a66001c0395e9c5d9b7afd"
+        },
+        "own-morning-check": {
+          "file": "prompts/own-morning-check.md",
+          "sha256": "fee4eff8e0057fa21bbed085fc41d7f1f3168ea7e9ad801c1d6e6fe217cbf08c"
         }
       },
       "samples": {
         "2026-10-20": {
           "eml": "samples/digest-2026-10-20.eml.txt",
           "html": "samples/digest-2026-10-20.html",
-          "sha256": "9d08ed7633d6e5b1e6250a6a85cb2f67fb8c1165f270d0d3b8ec0e8b8fbc27cf"
+          "sha256": "4be3a9b6956729a55794635ad4133827a685b9fc9f96bee526cf0ee47cc570f4"
         },
         "2026-11-04": {
           "eml": "samples/digest-2026-11-04.eml.txt",
           "html": "samples/digest-2026-11-04.html",
-          "sha256": "c4fefcfda2e5dea7368ea13fd5f6177c4eb5059fdf4a61e36c09a7240b8e0cbd"
+          "sha256": "88d9051767a22922f198e58f3f27b311b11d36ef96000cc1489c2c95d74da35f"
         },
         "2026-11-11": {
           "eml": "samples/digest-2026-11-11.eml.txt",
           "html": "samples/digest-2026-11-11.html",
-          "sha256": "db793660ba99fa8b2b94706586451d69829e9bd57d23520813df5cb58c046d40"
+          "sha256": "2a57f7d2e8552b5449d63ab6778eef753f08b791f3f9acd0b7bdf52e0340c3b5"
         }
       },
       "healthSamples": {
         "2026-11-04-missing": {
           "eml": "samples/digest-2026-11-04-missing.eml.txt",
           "html": "samples/digest-2026-11-04-missing.html",
-          "sha256": "2a1d2bb1209d35941bdd21869323b4689f297b31bcc9162b9928d90f32673630"
+          "sha256": "c1a7217cbceae957f068aca9a743892aad4329ba8449906c02367047de5144b4"
         },
         "2026-11-04-stale": {
           "eml": "samples/digest-2026-11-04-stale.eml.txt",
           "html": "samples/digest-2026-11-04-stale.html",
-          "sha256": "75e78978354b3c39e5b0b9989c89a0b9e13f850c10b3eaad28e409032200a510"
+          "sha256": "d8f6d8f574a307b23904e6270fd7899184a00917c5a71af356b0539b6c6aea68"
         }
       },
       "notes": [
@@ -417,10 +641,10 @@
     "de": {
       "zip": "sivec-rca-kit-de.zip",
       "folder": "sivec-rca-kit-de",
-      "sizeBytes": 2171534,
-      "sizeLabel": "2121 KB",
-      "sha256": "0a4f37adf105d8bc83eafea54dbf01af2ecbbde15d8a38c635ef38e879809f55",
-      "fileCount": 59,
+      "sizeBytes": 2189066,
+      "sizeLabel": "2138 KB",
+      "sha256": "86b5c1c77be309c40a05bee12e0bb2122496a1bc115792aba3ca18e1720d2121",
+      "fileCount": 58,
       "files": [
         "CHANGELOG.md",
         "CONNECT.md",
@@ -443,19 +667,17 @@
         "data/stock_daily.csv",
         "data/tickets.csv",
         "data/web_funnel_daily.csv",
+        "known-causes.md",
         "notes/2026-10-27-logistics.txt",
         "notes/2026-11-03-tech.txt",
         "notes/2026-11-05-marketing.txt",
         "notes/2026-11-10-weekly.txt",
         "outbox/README.md",
-        "paper/field-card.md",
-        "paper/rca-sheet.md",
-        "paper/strata-plan.md",
-        "paper/transfer-sheet.md",
         "project-instructions.md",
         "prompts/connector.md",
         "prompts/meetings.md",
         "prompts/on-alert.md",
+        "prompts/own-morning-check.md",
         "prompts/setup.md",
         "prompts/step1.md",
         "prompts/step2.md",
@@ -474,23 +696,27 @@
         "samples/digest-2026-11-04.html",
         "samples/digest-2026-11-11.eml.txt",
         "samples/digest-2026-11-11.html",
-        "sources-2026-11-29.md",
+        "sources-2026-11-30.md",
         "tools/build_db.py",
         "tools/check_kit.py",
         "tools/daily_digest.py",
+        "tools/dbhub.toml",
         "tools/digest.json",
         "tools/mock_api/mock_ads_server.py",
         "tools/mock_api/openapi.json"
       ],
       "startHere": [
-        "1. Schalte in Claude die Codeausführung ein (bei Team und Enterprise macht das die Organisation) und öffne einen neuen Chat; füg den Text von `project-instructions.md` als erste Nachricht ein. Alle Daten hier sind erfunden; häng nie eigene Kundendaten an.",
-        "2. Häng die 13 Dateien aus `data/` an (12 CSV-Dateien und `data/data-dictionary.md`) und schick `prompts/setup.md`.",
-        "3. Schick dann `prompts/step1.md` bis `step5.md`; schreib vor jedem Schritt deine Antwort auf den Ursachenbogen (`paper/rca-sheet.md`). Öffne `paper/transfer-sheet.md` und `samples/` erst nach Schritt 5; dann häng die 4 Transkripte aus `notes/` an und schick `prompts/meetings.md`.",
-        "4. Vergleich jede Antwort mit der Lösung: Der Bogen nennt dir die Zeile in `answers/expected.json`. Lauf ohne Kurierdaten: Häng `prompts/withheld-data-dictionary.md` und nur die CSV-Dateien an, die es nennt, und schick `prompts/withheld.md`.",
-        "5. Danach: `python3 tools/build_db.py`, dann der Morgen-Check `python3 tools/daily_digest.py --as-of 2026-11-04` (Windows: `py` statt `python3`, nicht getestet); `prompts/connector.md` braucht Claude Code in diesem Ordner, keinen Chat; den Zeitplan und den Alarm beschreibt `SCHEDULING.md`, den Weg zu deinen eigenen Daten `CONNECT.md`, und dein Quellenplan dafür ist `paper/strata-plan.md`."
+        "Alle Daten in diesem Kit sind erfunden. Häng nie deine eigenen Kundendaten an.",
+        "1. Projekt und Anweisungen: Leg ein Claude-Projekt an (in jedem Plan, im kostenlosen bis 5 Projekte) und füg den Text von `project-instructions.md` als Anweisungen ein. Leg `known-causes.md` ins Projektwissen. Die Codeausführung ist von Free bis Ultra schon an; prüf, dass sie an ist (bei Team und Enterprise entscheidet die Organisation).",
+        "2. Der Skill, wenn du willst: Lade `ursachen-pruefen.zip` von loehrning.ai/skills/ursachen-pruefen.zip und schalte ihn unter claude.ai/customize/skills ein (Schritte in `METHODS.md`). Die Prompts funktionieren auch ohne ihn.",
+        "3. Die Daten, als CSV oder über MCP: Häng die 13 Dateien aus `data/` (12 CSV-Dateien und `data/data-dictionary.md`) an einen Chat im Projekt, nicht ans Projektwissen (bis zu 20 Dateien je Chat). Oder bau `sivec.db` mit `python3 tools/build_db.py` und verbinde sie nur lesend über DBHub 2.1.0 mit einer `dbhub.toml`, die `readonly = true` setzt (`CONNECT.md`; braucht Node.js 22.5 oder neuer). Nie `--dsn` allein: Diese Verbindung kann schreiben. Dann schick `prompts/setup.md`.",
+        "4. Die fünf Schritte: Schick `prompts/step1.md` bis `step5.md`, einen nach dem anderen. Vor jeder Abfrage schreibt Claude auf, was die Daten zeigen müssten und welche Zahl einen Verdacht ausschließen würde. Häng danach die 4 Transkripte aus `notes/` an und schick `prompts/meetings.md`.",
+        "5. Mit der Lösung vergleichen: Prüf jede Antwort in `answers/expected.json`. Lauf ohne Kurierdaten: Häng `prompts/withheld-data-dictionary.md` und nur die CSV-Dateien an, die es nennt, und schick `prompts/withheld.md`.",
+        "6. Der Morgen-Check: `python3 tools/build_db.py`, dann `python3 tools/daily_digest.py --as-of 2026-11-04` (Windows: `py` statt `python3`, nicht getestet). `SCHEDULING.md` beschreibt den Zeitplan und den Alarm; bei einem Alarm folgt Claude `prompts/on-alert.md` und liest dabei zuerst `known-causes.md`.",
+        "7. Dein eigener Morgen-Check: Öffne einen neuen Chat im Projekt und schick `prompts/own-morning-check.md`. Beschreib deine Quellen in Worten; `CONNECT.md` zeigt die Wege zu deinen eigenen Daten."
       ],
       "rulesShort": [
-        "1. Nutze nur die Dateien in diesem Chat. Braucht die Antwort eine Datei, die fehlt, sag, welche.",
+        "1. Nutze nur die Dateien in diesem Chat und im Projektwissen oder `sivec.db`. Braucht die Antwort eine Datei, die fehlt, sag, welche.",
         "2. Schreib vor jeder Abfrage auf, was die Daten zeigen müssen, wenn der Verdacht stimmt, und eine Zahl, die ihn ausschließen würde.",
         "3. Gib zu jeder Aussage Tabelle, Abfrage und Zahl an und ein Urteil: gestützt, widerlegt, klein oder offen."
       ],
@@ -533,36 +759,40 @@
         },
         "on-alert": {
           "file": "prompts/on-alert.md",
-          "sha256": "32707ee9b66dbd28e890c5c9455bb09a8e6ade612f9a1ed5ce3e7d2b3254aa4e"
+          "sha256": "5d5515a189a7d73d7e588a751688dc99bc29af800cd57a7c29ce405d159a8c65"
+        },
+        "own-morning-check": {
+          "file": "prompts/own-morning-check.md",
+          "sha256": "7238031e7aadba73c82ad188b601e746882cad29c5bb1d10a97f660a9600a709"
         }
       },
       "samples": {
         "2026-10-20": {
           "eml": "samples/digest-2026-10-20.eml.txt",
           "html": "samples/digest-2026-10-20.html",
-          "sha256": "029205037799bd5363c6e835552a1af1b47b17729ce7536d907bf473bc9f8bed"
+          "sha256": "4f7ae98a133cd6a2d31c2b32037a4795676cb1c5af4d0ee77796ccc14b71273a"
         },
         "2026-11-04": {
           "eml": "samples/digest-2026-11-04.eml.txt",
           "html": "samples/digest-2026-11-04.html",
-          "sha256": "65bc1f37412c156318efce736be4f98554c6cdc068faea96c144b1151db90db9"
+          "sha256": "6c99f8a5cb3f7ab8825c2f717f3d7e3c91b0d61f52e5cc4102f634571b8cce39"
         },
         "2026-11-11": {
           "eml": "samples/digest-2026-11-11.eml.txt",
           "html": "samples/digest-2026-11-11.html",
-          "sha256": "b767391d339e4f93effcad338d38bc81dc471054084558c05e75069d4de6052c"
+          "sha256": "4e2d6f7b6d1479168404200b10e2a2bb31a2e2753accd735bbc23e6be47e9d3e"
         }
       },
       "healthSamples": {
         "2026-11-04-missing": {
           "eml": "samples/digest-2026-11-04-missing.eml.txt",
           "html": "samples/digest-2026-11-04-missing.html",
-          "sha256": "31a29ee1f189e2c2a162717312c6cfb08e835b9d739bd7a07518ad9469b5e2d0"
+          "sha256": "f7cdb292085374eca47a92f147a5ae6ed7f28e792ccd3c1c6cadcfab086f8e2c"
         },
         "2026-11-04-stale": {
           "eml": "samples/digest-2026-11-04-stale.eml.txt",
           "html": "samples/digest-2026-11-04-stale.html",
-          "sha256": "898d67f3dbdd828086220ef8d2d22e7881790d061f2af98c2b40eabb2363fb16"
+          "sha256": "74f5ffc419cbabe0012e53b52759e3f3784970c94cc0ce24d526e07d44f8b1ac"
         }
       },
       "notes": [

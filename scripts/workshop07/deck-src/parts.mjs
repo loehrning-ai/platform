@@ -32,6 +32,14 @@ export const GLYPHS = {
   db: "M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3z M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6 M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3",
   core: "M12 1.5V3.5 M8.5 5c0-.8 1.6-1.5 3.5-1.5s3.5.7 3.5 1.5S13.9 6.5 12 6.5 8.5 5.8 8.5 5z M8.5 5v14.5h7V5 M8.5 10h7 M8.5 14.5h7 M10.5 17l2-2",
   stake: "M12 12v10 M9 22h6 M5 3.5h14v8.5H5z M5 3.5l7 5 7-5",
+  // act 2: the four roles of the data team (past), the one person (now), the alarm bell, the skill (a checklist)
+  eng: "M3 4.5h7v5H3z M14 14.5h7v5h-7z M10 7h4.5v7.5",
+  sci: "M3 20h18 M4 19.5c3.2 0 4.2-12 8-12s4.8 12 8 12 M12 7.5V20",
+  ml: "M4 4h16v6.5H4z M4 13.5h16V20H4z M7 7.2h1.6 M7 16.7h1.6 M12 7.2h5 M12 16.7h5",
+  ana: "M3 4h18v12H3z M9 20.5h6 M12 16v4.5 M6.5 13v-2.5 M10 13V8 M13.5 13v-3.5 M17 13V7",
+  person: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 21c0-4.1 3.4-7 7.5-7s7.5 2.9 7.5 7",
+  bell: "M6.5 16.5v-5a5.5 5.5 0 0 1 11 0v5l1.6 2H4.9z M10 20.5a2 2 0 0 0 4 0 M12 4V6",
+  skill: "M5 2.5h14v19H5z M7.5 7.6l1.3 1.3 2.2-2.4 M12.6 8h3.9 M7.5 12.6l1.3 1.3 2.2-2.4 M12.6 13h3.9 M7.5 17.6l1.3 1.3 2.2-2.4 M12.6 18h3.9",
 };
 
 /** The chapter rail: four act stations (40 px tiles, 30 px glyphs) on a 72 px pitch joined by one hairline (it stops GAP short of each station); the current one
@@ -94,7 +102,7 @@ export function slip(it, d, c, { id = "slip", k = 0, out, zone = "slip", cls = "
   });
 }
 
-/** The kit line: the field of the sheet and the line of the answer key the room checks its paper against ("Schritt 1 · Lösung: Zeile 36"). */
+/** The kit line: what a step found and its line in the answer key answers/expected.json ("Schritt 1 · Lösung: Zeile 36"). */
 export function kitLine(it, c, { id = "kit", k = 0, out, label, line, zone = "kit" }) {
   return it({ id, tag: "p", cls: "w07-kit fig", zone, k, out, attrs: `data-kit-line="${line}"`, html: `${glyph("strip", "w07-kit__g")}<span>${esc(label).replace(/ (\d)\b/g, "\u00a0$1")}</span><b>${esc(c.ui.check)} ${esc(c.ui.line)}\u00a0${line}</b>` });
 }
@@ -103,13 +111,13 @@ export function kitLine(it, c, { id = "kit", k = 0, out, label, line, zone = "ki
  * The headline zone of every slide: an optional kicker over the headline (small mono caps, the part a slide opens, counted),
  * the headline, an optional intro line under it (one plain sentence, counted). All three enter with the headline. A drawing
  * that would meet them moves; the zone never pushes into it (w07-fx.css gives the zone its room per slide).
- * o: cls (headline classes), k, out, fx, zone, kick (kickFig: a caps line that does not count), intro, introK, introWin.
+ * o: cls (headline classes), k, out, fx, win (the headline's window), zone, kick (kickFig: a caps line that does not count), intro, introK, introWin.
  */
 export function head(it, text, o = {}) {
   const k = o.k ?? 0;
   return [
     o.kick ? it({ id: "kick", tag: "p", cls: `w07-kick${o.kickFig ? " fig" : ""}`, zone: "kick", k, fx: "fade", text: o.kick }) : "",
-    it({ id: "h", tag: "h2", cls: `headline${o.cls ? ` ${o.cls}` : ""}`, zone: o.zone ?? "h", k, out: o.out, fx: o.fx ?? "fade", html: esc(text).replace(/[\p{L}\d]+(?:-[\p{L}\d]+)+/gu, (w) => `<span class="w07-nw">${w}</span>`) }),
+    it({ id: "h", tag: "h2", cls: `headline${o.cls ? ` ${o.cls}` : ""}`, zone: o.zone ?? "h", k, out: o.out, fx: o.fx ?? "fade", win: o.win, html: esc(text).replace(/[\p{L}\d]+(?:-[\p{L}\d]+)+/gu, (w) => `<span class="w07-nw">${w}</span>`) }),
     o.intro ? it({ id: "intro", tag: "p", cls: "w07-intro", zone: "intro", k: o.introK ?? k, fx: "fade", win: o.introWin, text: o.intro }) : "",
     // a drawing key under the intro (small mono, not counted): how to read the picture below
     o.fig ? it({ id: "hfig", tag: "p", cls: "w07-hfig fig", zone: "hfig", k: o.introK ?? k, fx: "fade", win: o.introWin, text: o.fig }) : "",

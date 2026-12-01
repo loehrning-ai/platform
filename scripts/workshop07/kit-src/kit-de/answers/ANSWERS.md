@@ -152,3 +152,18 @@ Die Transkripte erklären das menschliche Warum: Die Logistik-Runde übernahm di
 | Geplante Ersparnis am Tag, EUR | {{notes.planned_saving_eur_per_day}} | {{line:notes.planned_saving_eur_per_day}} |
 | Der falsche Konsens, Datum | {{notes.wrong_consensus_date}} | {{line:notes.wrong_consensus_date}} |
 | Der falsche Konsens, Zeile | {{notes.wrong_consensus_line_id}} | {{line:notes.wrong_consensus_line_id}} |
+
+## Bekannte Ursachen (prompts/on-alert.md, Regel 7)
+
+Für den Alarm vom {{digest.de_first_flag_asof}} sollte Claudes vorgeschlagener Eintrag für `known-causes.md` diese Werte enthalten. Er bleibt ein Vorschlag, bis ein Mensch die Ursache bestätigt und einträgt.
+
+| Was | Wert | Zeile |
+| --- | --- | --- |
+| Erster Tag des Einbruchs | {{problem.first_low_day}} | {{line:problem.first_low_day}} |
+| Segment | {{pareto.top_segment}} | {{line:pareto.top_segment}} |
+| Quelle der Ursache | {{cause.source}} | {{line:cause.source}} |
+| Kurier-Tarif vorher und nachher | {{courier.de_heavy_service_before}} und {{courier.de_heavy_service_after}} | {{line:courier.de_heavy_service_after}} |
+| Gültig ab | {{courier.de_heavy_valid_from}} | {{line:courier.de_heavy_valid_from}} |
+| Anteil an den verlorenen Bestellungen | {{pareto.top_share_pct}} % | {{line:pareto.top_share_pct}} |
+
+Die Änderungsliste hat keine Kurier-Zeile, deshalb fügt die vorgeschlagene Zeile für `change_log` eine hinzu, mit dem Datum {{courier.de_heavy_valid_from}}. Beim nächsten Alarm, Österreich am {{digest.at_first_flag_asof}}, prüft Claude diesen Eintrag zuerst: dieselbe Gewichtsklasse und ein Kurier-Tarif, der an einem bekannten Tag beginnt.

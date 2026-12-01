@@ -4,7 +4,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { buildKit, KITS, loadExpected, PROMPT_FILES } from "../workshop07/kit-lib.mjs";
-import { fill, formatDate, placeholdersIn } from "../workshop07/kit-gen/placeholders.mjs";
+import { claudeValues, SOURCES_FILE } from "../workshop07/kit-gen/claude-facts.mjs";
+import { fill, formatDate, formatDay, placeholdersIn } from "../workshop07/kit-gen/placeholders.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const expected = loadExpected();
@@ -45,27 +46,33 @@ test("step 4, step 5 and the connector prompt are in each zip with their numbers
 test("the three rules are word for word what the kit page shows", () => {
   assert.equal(
     text("en", "project-instructions.md"),
-    "1. Use only the files in this chat. If the answer needs a file that is missing, say which one.\n2. Before any query, write what the data must show if the suspect is right, and one number that would rule it out.\n3. For every claim give the table, the query and the number, and a verdict: supported, refuted, small or undecided.\n",
+    "1. Use only the files in this chat and in the project knowledge, or `sivec.db`. If the answer needs a file that is missing, say which one.\n2. Before any query, write what the data must show if the suspect is right, and one number that would rule it out.\n3. For every claim give the table, the query and the number, and a verdict: supported, refuted, small or undecided.\n",
   );
   assert.equal(
     text("de", "project-instructions.md"),
-    "1. Nutze nur die Dateien in diesem Chat. Braucht die Antwort eine Datei, die fehlt, sag, welche.\n2. Schreib vor jeder Abfrage auf, was die Daten zeigen müssen, wenn der Verdacht stimmt, und eine Zahl, die ihn ausschließen würde.\n3. Gib zu jeder Aussage Tabelle, Abfrage und Zahl an und ein Urteil: gestützt, widerlegt, klein oder offen.\n",
+    "1. Nutze nur die Dateien in diesem Chat und im Projektwissen oder `sivec.db`. Braucht die Antwort eine Datei, die fehlt, sag, welche.\n2. Schreib vor jeder Abfrage auf, was die Daten zeigen müssen, wenn der Verdacht stimmt, und eine Zahl, die ihn ausschließen würde.\n3. Gib zu jeder Aussage Tabelle, Abfrage und Zahl an und ein Urteil: gestützt, widerlegt, klein oder offen.\n",
   );
 });
 
-test("START-HERE has five lines, with the numbers from the answer key", () => {
+test("START-HERE has a header and seven steps, with the numbers from the answer key and the dated facts", () => {
+  const claude = claudeValues();
   for (const edition of ["en", "de"]) {
-    const lines = text(edition, "START-HERE.md").trim().split("\n");
-    assert.equal(lines.length, 5);
-    assert.ok(lines[1].includes(`${expected.values["kit.data_files"]}`), "the data file count is filled");
-    assert.ok(lines[4].includes(`--as-of ${expected.values["digest.de_first_flag_asof"]}`));
+    const lines = text(edition, "START-HERE.md").trim().split("\n").filter((line) => line.trim() !== "");
+    assert.equal(lines.length, 8);
+    assert.match(lines[0], edition === "en" ? /^All data in this kit is invented\./ : /^Alle Daten in diesem Kit sind erfunden\./);
+    lines.slice(1).forEach((line, index) => assert.ok(line.startsWith(`${index + 1}. `), `${edition}: step ${index + 1}`));
+    assert.ok(lines[1].includes("`known-causes.md`") && lines[1].includes(`${claude["claude.free_projects"]}`), "step 1: known causes into the project knowledge, Free up to five projects");
+    assert.ok(lines[3].includes(`${expected.values["kit.data_files"]}`), "the data file count is filled");
+    assert.ok(lines[3].includes(`DBHub ${claude["claude.dbhub_version"]}`) && lines[3].includes("`readonly = true`") && lines[3].includes(`${claude["claude.chat_files"]}`));
+    assert.ok(lines[6].includes(`--as-of ${expected.values["digest.de_first_flag_asof"]}`));
+    assert.ok(lines[7].includes("`prompts/own-morning-check.md`"));
   }
 });
 
-test("a line reference on paper points at the key it names", () => {
+test("a line reference in the answers points at the key it names", () => {
   const rows = loadExpected().text.split("\n");
   for (const edition of ["en", "de"]) {
-    for (const file of ["paper/rca-sheet.md", "answers/ANSWERS.md", "paper/transfer-sheet.md"]) {
+    for (const file of ["answers/ANSWERS.md"]) {
       const body = text(edition, file);
       const pairs = [...body.matchAll(/`([a-z0-9_.]+)`,(?: answers\/expected\.json,)? (?:line|Zeile) (\d+)/g)];
       for (const [, key, line] of pairs) assert.ok(rows[Number(line) - 1].startsWith(`  "${key}":`), `${edition} ${file}: ${key} is not on line ${line}`);
@@ -73,18 +80,19 @@ test("a line reference on paper points at the key it names", () => {
   }
 });
 
-test("the root cause sheet sends each field to the line of its key, and names no key", () => {
-  const rows = loadExpected().text.split("\n");
-  for (const [edition, dir] of [["en", "kit"], ["de", "kit-de"]]) {
-    const source = readFileSync(path.join(HERE, "../workshop07/kit-src", dir, "paper/rca-sheet.md"), "utf8");
-    const keys = placeholdersIn(source).filter((p) => p.kind === "line").map((p) => p.key);
-    const body = text(edition, "paper/rca-sheet.md");
-    const lines = [...body.matchAll(/(?:Zeile|line) (\d+)/g)].map((match) => Number(match[1]));
-    assert.ok(keys.length >= 8, `${edition}: one answer-key line per field`);
-    assert.deepEqual(lines.length, keys.length, `${edition}: every line number comes from {{line:key}}`);
-    keys.forEach((key, index) => assert.ok(rows[lines[index] - 1].startsWith(`  "${key}":`), `${edition}: ${key} is not on line ${lines[index]}`));
-    assert.ok(!/`[a-z0-9_]+\.[a-z0-9_.]+`/.test(body), `${edition}: no key name on paper`);
-    assert.equal(body.match(/^## /gm)?.length, 7, `${edition}: a block per step, the first guess and the decision day`);
+test("known-causes.md starts empty; on-alert reads it first and only proposes an entry", () => {
+  for (const edition of ["en", "de"]) {
+    const known = text(edition, "known-causes.md");
+    const entries = known.slice(known.search(/^## (Entries|Einträge)$/m));
+    assert.ok(entries.length > 0 && entries.split("\n").slice(1).every((line) => !line.startsWith("## ")), `${edition}: no entry yet`);
+    assert.ok(entries.includes(formatDay(expected.values["digest.de_first_flag_asof"], edition)), `${edition}: the first entry follows the first alert`);
+    const onAlert = text(edition, "prompts/on-alert.md").split("\n");
+    assert.ok(onAlert[0].includes("`known-causes.md`"));
+    const rules = onAlert.filter((line) => /^\d\. /.test(line));
+    assert.equal(rules.length, 7);
+    assert.match(rules[6], edition === "en" ? /^7\. Propose an entry: .*Save neither/ : /^7\. Eintrag vorschlagen: /);
+    assert.ok(builds[edition].entries.has("tools/dbhub.toml") && builds[edition].entries.has(SOURCES_FILE));
+    assert.ok(![...builds[edition].entries.keys()].some((name) => name.startsWith("paper/")), `${edition}: no forms on paper`);
   }
 });
 
@@ -108,18 +116,18 @@ test("placeholders: values, dates per edition, lines, and an error for an unknow
   assert.deepEqual(placeholdersIn("{{a}} {{line:b}} {{c|date}}").map((p) => p.kind), ["plain", "line", "date"]);
 });
 
-test("every placeholder in the kit prose names a key of the answer key", () => {
+test("every placeholder in the kit prose names a key of the answer key or a dated product fact", () => {
   for (const dir of ["kit", "kit-de"]) {
-    for (const file of ["START-HERE.md", "METHODS.md", "SCHEDULING.md", "CHANGELOG.md", "CONNECT.md", "outbox/README.md", "answers/ANSWERS.md", "paper/rca-sheet.md", "paper/transfer-sheet.md", "paper/field-card.md", "paper/strata-plan.md", "data/data-dictionary.md", ...PROMPT_FILES, ...expected.values["notes.files"]]) {
+    for (const file of ["START-HERE.md", "METHODS.md", "SCHEDULING.md", "CHANGELOG.md", "CONNECT.md", "outbox/README.md", "answers/ANSWERS.md", "known-causes.md", SOURCES_FILE, "data/data-dictionary.md", ...PROMPT_FILES, ...expected.values["notes.files"]]) {
       const body = readFileSync(path.join(HERE, "../workshop07/kit-src", dir, file), "utf8");
-      for (const { key } of placeholdersIn(body)) assert.ok(key in expected.values, `${dir}/${file}: {{${key}}}`);
+      for (const { key } of placeholdersIn(body)) assert.ok(key in expected.values || key in claudeValues(), `${dir}/${file}: {{${key}}}`);
     }
   }
 });
 
-test("both zips hold the same 59 files, the three samples and the two data health samples twice (the skill is served by the site, not shipped in the zip)", () => {
-  assert.equal(builds.en.entries.size, 59);
-  for (const file of ["CONNECT.md", "paper/strata-plan.md", "prompts/meetings.md", "prompts/on-alert.md", ...expected.values["notes.files"]]) assert.ok(builds.en.entries.has(file), file);
+test("both zips hold the same 58 files, the three samples and the two data health samples twice (the skill is served by the site, not shipped in the zip)", () => {
+  assert.equal(builds.en.entries.size, 58);
+  for (const file of ["CONNECT.md", "known-causes.md", "tools/dbhub.toml", SOURCES_FILE, "prompts/meetings.md", "prompts/on-alert.md", "prompts/own-morning-check.md", ...expected.values["notes.files"]]) assert.ok(builds.en.entries.has(file), file);
   for (const id of expected.values["health.samples"]) for (const suffix of [".eml.txt", ".html"]) assert.ok(builds.de.entries.has(`samples/digest-${id}${suffix}`), id);
   assert.deepEqual([...builds.en.entries.keys()], [...builds.de.entries.keys()]);
   assert.ok(![...builds.en.entries.keys()].some((name) => name.startsWith("skill/")));

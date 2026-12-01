@@ -28,24 +28,30 @@ const EDITION = {
   },
 } as const;
 
-/** The top-level entries of a kit, in the order the page lists them. */
+/** The top-level entries of a kit, in the order the page lists them. Round 6 has no paper/ folder. */
 const KIT_TOP = [
   "START-HERE.md",
   "project-instructions.md",
+  "known-causes.md",
   "CHANGELOG.md",
   "METHODS.md",
   "SCHEDULING.md",
   "CONNECT.md",
-  "sources-2026-11-29.md",
+  "sources-2026-11-30.md",
   "data/",
   "notes/",
   "prompts/",
-  "paper/",
   "answers/",
   "tools/",
   "samples/",
   "outbox/",
 ];
+
+/**
+ * The words of the paper sheets round 6 removed: the room takes part by voice, by a show of hands or in the chat, and
+ * Claude writes each prediction before it queries. `paper/` is the folder only (a cited paper's URL may hold "/paper/").
+ */
+const PAPER_WORDS = /Papier|(?<![\w/])paper\/|Ursachenbogen|Quellenplan|Regelkarte|root cause sheet|source plan|rca-sheet|strata-plan|transfer-sheet|field-card|Stift|\bpen and paper\b/i;
 
 function loadKit(locale: "de" | "en") {
   const edition = EDITION[locale];
@@ -88,8 +94,11 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
     expect(de.title).toBe("Ursachen mit KI finden");
     expect(en.question).toBe("What made German orders fall, and how would you have seen it after two days?");
     expect(de.question).toBe("Was hat die deutschen Bestellungen sinken lassen, und woran hättest du es nach zwei Tagen gemerkt?");
-    expect(de.lede).toMatch(/^Drei Wochen lang fehlen Bestellungen aus Deutschland/);
-    expect(en.lede).toMatch(/^For three weeks orders from Germany have been missing/);
+    expect(de.lede).toMatch(/^Seit Wochen fehlen Bestellungen aus Deutschland/);
+    expect(en.lede).toMatch(/^For weeks, orders from Germany have been missing/);
+    // The through-line of round 6: then a data team, today Claude with all sources, without data science skills.
+    expect(de.lede).toMatch(/Früher brauchte .* Datenteam .*Heute verbindest du Claude mit allen Quellen.*ohne Data-Science-Wissen/);
+    expect(en.lede).toMatch(/used to need a data team .*Today you connect Claude to all your sources.*without data science skills/);
     for (const workshop of both) {
       expect(workshop.slug).toBe(slug);
       expect(workshop.number).toBe("07");
@@ -99,9 +108,9 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
       expect(workshop.summary).toMatch(/Claude/);
       expect(workshop.accessNote.split(/(?<=\.)\s+/).length).toBeLessThanOrEqual(2);
       expect(workshop.provenance.data).toBe("synthetic");
-      expect(workshop.provenance.reviewedAt).toBe("2026-11-29");
+      expect(workshop.provenance.reviewedAt).toBe("2026-11-30");
       expect(workshop.provenance.note).toMatch(/Cloudflare/);
-      expect(workshop.provenance.note).toMatch(/29\. November 2026|29 November 2026/);
+      expect(workshop.provenance.note).toMatch(/30\. November 2026|30 November 2026/);
       expect(workshop.caseStudy.companyName).toBe("Sivec Outdoor d.o.o.");
       expect(workshop.caseStudy.isFictional).toBe(true);
       expect(workshop.caseStudy.decisionQuestion).toBe(workshop.question);
@@ -110,7 +119,11 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
       expect(workshop.steps).toHaveLength(5);
       expect(workshop.needs.join(" ")).toContain("Claude");
       expect(workshop.needs.join(" ")).toMatch(/Python 3\.9/);
-      expect(workshop.needs.join(" ")).toMatch(/29\.11\.2026|29 Nov 2026/);
+      expect(workshop.needs.join(" ")).toMatch(/30\.11\.2026|30 Nov 2026/);
+      // A schedule needs a paid plan, from Pro; the free route is cron or launchd (facts read 30.11.2026).
+      expect(workshop.needs.join(" ")).toMatch(/Pro oder höher, sonst cron oder launchd|Pro or higher, otherwise cron or launchd/);
+      // Nothing to write on: no pen, no paper.
+      for (const need of workshop.needs) expect(need).not.toMatch(PAPER_WORDS);
       expect(workshop.notCovered.join(" ")).toMatch(/Rechts|legal/i);
     }
     expect(de.stageExplainer.facts).toEqual(["12 Tabellen", "4 Transkripte", "ca. 90 Min. allein"]);
@@ -123,21 +136,22 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
     expect(de.caseStudy.metrics.map((metric) => metric.value)).toEqual(["8", "12", "5", "5"]);
   });
 
-  it("has the deck's 22 main blocks and one live block: 75 minutes on the main path in four acts, 90 in the room", () => {
+  it("has the deck's 21 main blocks and one live block: 75 minutes on the main path in four acts, 90 in the room", () => {
     for (const workshop of both) {
       expect(workshop.agendaSource).toBe("deck");
-      expect(workshop.agenda).toHaveLength(23);
+      expect(workshop.agenda).toHaveLength(22);
       const main = workshop.agenda.filter((item) => (item.mode ?? "both") === "both");
       const live = workshop.agenda.filter((item) => item.mode === "live");
-      expect(main).toHaveLength(22);
+      expect(main).toHaveLength(21);
       expect(live).toHaveLength(1);
       expect(main.reduce((sum, item) => sum + item.minutes, 0)).toBe(75);
       expect(live.map((item) => item.minutes)).toEqual([15]);
       expect(workshopAgendaMinutes(workshop, "live")).toBe(90);
       expect(workshop.minutesLive).toBe(90);
       expect(workshop.minutesSelfStudy).toBe(90);
-      // No block is a vote, a poll or a clock: the room writes, does or listens.
-      for (const item of workshop.agenda) expect(["listen", "write", "do"]).toContain(item.activity);
+      // No block is a vote, a poll or a clock, and since round 6 nobody writes: the room listens or does (answers out
+      // loud, by a show of hands or in the chat, and follows Claude live).
+      for (const item of workshop.agenda) expect(["listen", "do"]).toContain(item.activity);
       // On the main path the room never listens for more than 12 minutes in a row (the 15-minute live
       // block is the room's own questions, not a talk).
       let run = 0;
@@ -147,13 +161,17 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
         longest = Math.max(longest, run);
       }
       expect(longest).toBeLessThanOrEqual(12);
-      // Four parts of 11, 17, 28 and 19 minutes (the case, the data, the search, the morning check): every part boundary is an agenda boundary.
+      // Four parts of 10, 19, 28 and 18 minutes (the case, then and now, the search, the morning check): every part boundary is an agenda boundary.
       const ends = main.map((_, i) => main.slice(0, i + 1).reduce((sum, item) => sum + item.minutes, 0));
-      for (const boundary of [11, 28, 56, 75]) expect(ends, `act boundary at minute ${boundary}`).toContain(boundary);
+      for (const boundary of [10, 29, 57, 75]) expect(ends, `act boundary at minute ${boundary}`).toContain(boundary);
+      for (const item of workshop.agenda) expect(item.label, item.label).not.toMatch(PAPER_WORDS);
     }
     expect(de.agenda.map((item) => [item.minutes, item.mode, item.activity])).toEqual(en.agenda.map((item) => [item.minutes, item.mode, item.activity]));
-    expect(en.agenda.map((item) => item.label).slice(10, 15)).toEqual(["Step 1: Describe the problem", "Step 2: Check the changes", "Step 3: List the suspects", "Step 4: Test the suspects", "Step 5: A prediction for Austria"]);
-    expect(de.agenda.map((item) => item.label).slice(10, 15)).toEqual(["Schritt 1: Problem beschreiben", "Schritt 2: Änderungen prüfen", "Schritt 3: Verdächtige sammeln", "Schritt 4: Verdächtige testen", "Schritt 5: Vorhersage für Österreich"]);
+    expect(en.agenda.map((item) => item.label).slice(9, 14)).toEqual(["Step 1: Describe the problem", "Step 2: Check the changes", "Step 3: List the suspects", "Step 4: Test the suspects", "Step 5: A prediction for Austria"]);
+    expect(de.agenda.map((item) => item.label).slice(9, 14)).toEqual(["Schritt 1: Problem beschreiben", "Schritt 2: Änderungen prüfen", "Schritt 3: Verdächtige sammeln", "Schritt 4: Verdächtige testen", "Schritt 5: Vorhersage für Österreich"]);
+    // Act 2 opens with then and now: the data team first, then Claude with all sources.
+    expect(en.agenda.map((item) => item.label).slice(2, 5)).toEqual(["Each system on its own", "Then: a data team", "Now: Claude with all sources"]);
+    expect(de.agenda.map((item) => item.label).slice(2, 5)).toEqual(["Jedes System für sich", "Früher: ein Datenteam", "Heute: Claude mit allen Quellen"]);
   });
 
   it("lists the deck first and the kit second, in the page's language", () => {
@@ -175,10 +193,18 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
     }
   });
 
-  it("says what the learner takes home: the principle, the case, the database, the transcripts and the morning check", () => {
+  it("says what the learner takes home: then and now, the sources, the prediction, the transcripts and the morning check that keeps known causes", () => {
     const needles = {
-      de: { summary: [/Datenbank/, /ranskript/, /Morgen-Check/], explainer: [/ranskript/, /Datenbank/, /Morgen-Check/, /Datenstand/], outcomes: [/Problem/, /Vorhersage/, /ranskript/, /Morgen-Check auf, der zuerst den Datenstand prüft/, /Alarm/, /Quellenplan/] },
-      en: { summary: [/database/, /transcript/, /morning check/], explainer: [/transcript/, /database/, /morning check/, /data status/], outcomes: [/problem/, /prediction/, /transcript/, /morning check that looks at the data status first/, /alert/, /source plan/] },
+      de: {
+        summary: [/Datenbank/, /ranskript/, /Morgen-Check/],
+        explainer: [/ranskript/, /Datenbank/, /Morgen-Check/, /Datenstand/],
+        outcomes: [/früher ein Datenteam/, /ohne Data-Science-Kenntnisse/, /Verbinde Claude mit allen Quellen/, /nur lesen/, /Vorhersage/, /ranskript/, /Morgen-Check auf, der zuerst den Datenstand prüft/, /Alarm/, /known-causes\.md/],
+      },
+      en: {
+        summary: [/database/, /transcript/, /morning check/],
+        explainer: [/transcript/, /database/, /morning check/, /data status/],
+        outcomes: [/used to need a data team/, /without data science skills/, /Connect Claude to all your sources/, /may only read/, /prediction/, /transcript/, /morning check that looks at the data status first/, /alert/, /known-causes\.md/],
+      },
     } as const;
     for (const locale of ["de", "en"] as const) {
       const workshop = ROOT_CAUSE_WORKSHOP[locale];
@@ -190,6 +216,7 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
       // Every outcome opens on an observable verb, never on a state of mind, and stays short.
       for (const outcome of workshop.outcomes) expect(outcome.split(/\s+/).length, outcome).toBeLessThanOrEqual(25);
       expect(workshop.outcomes[3], `${locale} fourth outcome sets up the check`).toMatch(locale === "de" ? /^Setz einen Morgen-Check/ : /^Set up a morning check/);
+      for (const outcome of workshop.outcomes) expect(outcome, outcome).not.toMatch(PAPER_WORDS);
     }
     // The detail page stays lean: the explainer holds three facts (the rendered page is pinned in workshop-root-cause-pages.test.tsx).
     for (const workshop of both) expect(workshop.stageExplainer.facts).toHaveLength(3);
@@ -210,7 +237,7 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
       expect(text, String(banned)).not.toMatch(banned);
     }
     for (const workshop of both) expect(workshop.kit?.fictionalNote).toMatch(/Rechts- und keine Logistikberatung|No legal and no logistics advice/);
-    // The round-5 glossary: one plain word per concept. File names (tools/daily_digest.py, paper/strata-plan.md) stay as labels,
+    // The round-5 glossary: one plain word per concept. File names (tools/daily_digest.py, prompts/on-alert.md) stay as labels,
     // so path-like tokens are blanked before the retired words are looked for. Claude's offerings are a plan, never a Tarif.
     const prose = text.replace(/\S*[/_]\S*/g, " ");
     for (const retired of [
@@ -225,10 +252,14 @@ describe("Workshop 07 registry copy (root cause analysis with AI)", () => {
       /Kurier-Tabelle|courier table/i,
       /Tarif/,
       /erster tiefer Tag|tiefen Tag|first low day|\blow day\b/i,
-      /Änderungsprotokoll|Werkzeuge|Kennzahl|Standardbibliothek|standard library/,
+      /Änderungsprotokoll|Werkzeuge|Standardbibliothek|standard library/,
+      // Round 6: the sheets are gone. ("Kennzahl" came back in round 6: "ein Modell je Kennzahl" is the then of then and now.)
+      /Ursachenbogen|Quellenplan|Regelkarte|\bBogen\b|Papier|root cause sheet|source plan|\bsheets?\b|Festhalten/i,
     ]) {
       expect(prose, String(retired)).not.toMatch(retired);
     }
+    // The whole registry, file names included, names no paper word and no paper/ file.
+    expect(text).not.toMatch(PAPER_WORDS);
     const denied = (process.env.PUBLIC_NAME_DENYLIST ?? "").split(",").map((word) => word.trim()).filter(Boolean);
     for (const word of denied) expect(text.toLowerCase()).not.toContain(word.toLowerCase());
   });
@@ -257,7 +288,7 @@ describe.each(["de", "en"] as const)("Workshop 07 kit block against the built %s
     built = loadKit(locale);
   });
 
-  it("holds the kit's top-level entries, the 13 data files, the five step prompts and no binary", () => {
+  it("holds the kit's top-level entries, the 13 data files, the five step prompts, the round-6 files and no binary", () => {
     const top = new Set(
       built.relative.map((name) => (name.includes("/") ? `${name.split("/")[0]}/` : name)),
     );
@@ -270,11 +301,13 @@ describe.each(["de", "en"] as const)("Workshop 07 kit block against the built %s
     for (const name of ["setup", "step1", "step2", "step3", "step4", "step5", "withheld", "connector", "meetings", "on-alert"]) {
       expect(built.relative, name).toContain(`prompts/${name}.md`);
     }
-    for (const name of ["rca-sheet.md", "transfer-sheet.md", "field-card.md", "strata-plan.md"]) expect(built.relative).toContain(`paper/${name}`);
+    // Round 6: the file of known causes, the prompt for your own morning check and the read-only DBHub config; no paper/.
+    for (const name of ["known-causes.md", "prompts/own-morning-check.md", "tools/dbhub.toml"]) expect(built.relative, name).toContain(name);
+    expect(built.relative.filter((name) => name.startsWith("paper/"))).toEqual([]);
     for (const name of built.relative) expect(name, "text files only").not.toMatch(/\.(db|sqlite3?|zip|png|jpe?g|gif|webp|pdf|xlsx|pyc)$/i);
   });
 
-  it("lists what round 4 added: notes/, the meeting and alarm prompts, CONNECT.md, the strata sheet, the data-gap samples", () => {
+  it("lists what rounds 4 and 6 added: notes/, the meeting and alarm prompts, CONNECT.md, known causes, your own morning check, the data-gap samples", () => {
     const notes = built.relative.filter((name) => name.startsWith("notes/"));
     expect(notes).toEqual(built.expected["notes.files"]);
     expect(notes).toHaveLength(built.expected["notes.meetings"] as number);
@@ -285,16 +318,32 @@ describe.each(["de", "en"] as const)("Workshop 07 kit block against the built %s
     for (const name of ["CONNECT.md", "notes/"]) expect(kit.contents.map((item) => item.name), name).toContain(name);
     expect(contentOf("prompts/")).toContain("meetings.md");
     expect(contentOf("prompts/")).toContain("on-alert.md");
-    expect(contentOf("paper/")).toContain("strata-plan.md");
+    expect(contentOf("prompts/")).toContain("own-morning-check.md");
+    expect(contentOf("tools/")).toContain("dbhub.toml");
+    expect(kit.contents.map((item) => item.name)).toContain("known-causes.md");
+    expect(kit.contents.map((item) => item.name)).not.toContain("paper/");
     // Every file a description names is in the zip, and the counts it states are the zip's.
     for (const item of kit.contents) {
       for (const match of item.description.matchAll(/[\w-]+\.(?:md|txt)\b/g)) {
         expect(built.relative.some((name) => name.endsWith(`/${match[0]}`) || name === match[0]), `${item.name}: ${match[0]}`).toBe(true);
       }
     }
-    const sheets = built.relative.filter((name) => name.startsWith("paper/"));
-    expect(contentOf("paper/")).toMatch(locale === "de" ? /^Vier / : /^Four /);
-    expect(sheets).toHaveLength(4);
+    // known-causes.md ships empty of Sivec causes and says that an entry goes in only after a person confirmed the cause:
+    // Claude proposes it, and saves it only after that person's yes (round 6, finding 40); on-alert.md reads it first and
+    // ends by proposing an entry for a person to confirm.
+    const known = built.text("known-causes.md");
+    expect(known).toMatch(locale === "de" ? /^# Bekannte Ursachen\n/ : /^# Known causes\n/);
+    expect(known).toMatch(locale === "de" ? /Ein Eintrag kommt erst hinein, wenn ein Mensch die Ursache bestätigt hat/ : /An entry goes in only after a person has confirmed the cause/);
+    expect(known).toMatch(locale === "de" ? /Claude schlägt den Eintrag vor; der Mensch speichert ihn, oder er sagt mit Claude Code Ja, und erst dann speichert Claude ihn/ : /Claude proposes the entry; the person saves it, or with Claude Code says yes, and only then Claude saves it/);
+    expect(known.trimEnd().split(locale === "de" ? "\n## Einträge\n" : "\n## Entries\n")[1]?.trim()).toMatch(locale === "de" ? /^Noch keine\./ : /^None yet\./);
+    const onAlert = built.text("prompts/on-alert.md");
+    expect(onAlert).toContain("known-causes.md");
+    expect(onAlert.indexOf("known-causes.md")).toBeLessThan(onAlert.indexOf("\n1. "));
+    expect(onAlert.trimEnd().split("\n").at(-1)).toMatch(/^7\. /);
+    // prompts/own-morning-check.md asks for descriptions only, never data.
+    const own = built.text("prompts/own-morning-check.md");
+    expect(own).toMatch(locale === "de" ? /nur in Worten|in Worten/ : /in words only/);
+    expect(own).toContain("known-causes.md");
     const digests = built.relative.filter((name) => name.startsWith("samples/") && name.endsWith(".html"));
     expect(contentOf("samples/")).toMatch(locale === "de" ? /^Fünf / : /^Five /);
     expect(digests).toHaveLength(5);
@@ -338,14 +387,16 @@ describe.each(["de", "en"] as const)("Workshop 07 kit block against the built %s
     expect(isoOf(built.expected, "problem.first_low_day") < isoOf(built.expected, "prediction.at_first_low_day")).toBe(true);
   });
 
-  it("gives the page the start file's setup: five lines, same order, every file it names is in the zip", () => {
+  it("gives the page the start file's setup: seven steps, same order, every file it names is in the zip", () => {
     const start = built.text("START-HERE.md");
     const numbered = start.split("\n").filter((line) => /^\d+\. /.test(line));
-    expect(numbered).toHaveLength(5);
-    expect(kit.setup).toHaveLength(5);
+    expect(numbered).toHaveLength(7);
+    expect(kit.setup).toHaveLength(7);
+    expect(kit.contents.find((item) => item.name === "START-HERE.md")?.description).toMatch(locale === "de" ? /^Sieben / : /^Seven /);
     const joined = (kit.setup ?? []).join("\n");
-    // Order: instructions, data and setup, the five steps and the sheet, the key, the tools and the schedule.
-    const order = ["project-instructions.md", "data/", "prompts/setup.md", "prompts/step1.md", "prompts/step5.md", "paper/rca-sheet.md", "answers/expected.json", "tools/build_db.py", "tools/daily_digest.py", "SCHEDULING.md"];
+    // Order: project and instructions with known causes, the skill, the data as CSV or over MCP, the five steps and
+    // the transcripts, the answer key and the run without courier data, the morning check, your own morning check.
+    const order = ["project-instructions.md", "known-causes.md", "METHODS.md", "data/", "tools/dbhub.toml", "prompts/setup.md", "prompts/step1.md", "prompts/step5.md", "notes/", "prompts/meetings.md", "answers/expected.json", "prompts/withheld.md", "tools/daily_digest.py", "SCHEDULING.md", "prompts/on-alert.md", "prompts/own-morning-check.md", "CONNECT.md"];
     let at = -1;
     for (const name of order) {
       const next = joined.indexOf(name, at + 1);
@@ -358,6 +409,18 @@ describe.each(["de", "en"] as const)("Workshop 07 kit block against the built %s
     for (const step of kit.steps) {
       for (const match of step.input.matchAll(/\b(?:[\w-]+\/)+[\w.-]+\.(?:md|csv|py|json)\b/g)) expect(built.relative, match[0]).toContain(match[0]);
     }
+    // Each page step states the figures of its START-HERE step: projects on Free, files per chat, the DBHub and
+    // Node.js versions, the transcripts, the morning check's day.
+    (kit.setup ?? []).forEach((line, index) => {
+      const source = numbered[index] ?? "";
+      for (const figure of source.match(/\b\d+(?:\.\d+)*\b|\d{4}-\d{2}-\d{2}/g) ?? []) {
+        if (/^\d+$/.test(figure) && Number(figure) === index + 1) continue;
+        expect(line, `step ${index + 1} states ${figure} as START-HERE does`).toContain(figure);
+      }
+    });
+    // Never the writable DBHub route alone; the read-only config is named.
+    expect(numbered[2]).toContain("readonly = true");
+    expect(kit.setup?.[2]).toContain("readonly = true");
   });
 
   it("matches the kit's own five steps: every step prompt exists and the first line of the kit names the step", () => {
@@ -366,6 +429,18 @@ describe.each(["de", "en"] as const)("Workshop 07 kit block against the built %s
       expect(built.text(`prompts/step${index + 1}.md`).trim().length).toBeGreaterThan(40);
       expect(step.input).toContain(`prompts/step${index + 1}.md`);
     }
+  });
+});
+
+describe.each(["de", "en"] as const)("Workshop 07 built %s zip, no paper", (locale) => {
+  it("has no paper/ member and no paper word in any text file, and the kit block names none", () => {
+    const built = loadKit(locale);
+    expect(built.relative.some((name) => name.startsWith("paper/"))).toBe(false);
+    for (const name of built.relative) {
+      expect(name).not.toMatch(PAPER_WORDS);
+      expect(built.text(name), name).not.toMatch(PAPER_WORDS);
+    }
+    expect(strings(ROOT_CAUSE_WORKSHOP[locale].kit).join("\n")).not.toMatch(PAPER_WORDS);
   });
 });
 

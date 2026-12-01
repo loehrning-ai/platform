@@ -1,7 +1,8 @@
 /* Owner: act 4 (the system, slides 20 to 24). Workshop 07 overlay.
- * Slide 24 pulls back into the cover: its placeholder [data-w07-globe] gets a copy of the cover's globe in its final state (the
- * globe in place, the three routes drawn, the root down into the ground, its node set), without the parcels and without the
- * cover's own strata band (the world draws the band itself in the band view). Ids are dropped so nothing is defined twice. */
+ * Slide 24 ends on the cover's globe: its placeholder [data-w07-globe] gets a copy of the cover's globe (the globe in place,
+ * the route ends set), without the parcels, the cover's own strata band and its root (slide 24 draws its own root down into
+ * the courier stratum of its ground). The routes draw again with the rise (w07-system.css drives their dash by --p). Ids are
+ * dropped so nothing is defined twice. */
 (function () {
 	'use strict';
 	function each(root, sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), fn); }
@@ -11,12 +12,12 @@
 		each(document, '[data-w07-globe]', function (host) {
 			if (host.firstChild) return;
 			var g = src.cloneNode(true);
-			each(g, '.w07-dot, .w07-cv-band, defs', function (n) { n.parentNode.removeChild(n); });
+			each(g, '.w07-dot, .w07-cv-band, defs, .w07-root-line, .w07-root-node', function (n) { n.parentNode.removeChild(n); });
 			each(g, '[id]', function (n) { n.removeAttribute('id'); });
 			var turn = g.querySelector('.w07-globe-g');
 			if (turn) turn.removeAttribute('transform');
-			each(g, '.w07-arc, .w07-root-line, .w07-pin', function (n) { n.style.strokeDashoffset = '0'; });
-			each(g, '.w07-root-node', function (n) { n.setAttribute('opacity', '1'); });
+			each(g, '.w07-arc', function (n) { n.style.removeProperty('stroke-dashoffset'); });
+			each(g, '.w07-pin', function (n) { n.style.strokeDashoffset = '0'; });
 			host.appendChild(g);
 		});
 	}

@@ -7,7 +7,7 @@
  *   sivec-rca-kit-de.zip   German edition   (folder sivec-rca-kit-de/)
  *
  * Sources: kit-src/common (the Python tools, the SQL, the mock API description) under kit-src/kit and
- * kit-src/kit-de (data, prose, prompts, paper, samples, digest.json). The skill ursachen-pruefen is not in the zip: the
+ * kit-src/kit-de (data, prose, prompts, samples, digest.json). The skill ursachen-pruefen is not in the zip: the
  * site serves it at /skills/ursachen-pruefen.zip, and its sha256 goes into kit-facts.json. Prose (.md) holds {{key}} placeholders that are filled from
  * kit-gen/expected.json (kit-gen/placeholders.mjs); nothing else is changed.
  *

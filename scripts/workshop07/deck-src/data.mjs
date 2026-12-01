@@ -1,8 +1,10 @@
 /**
  * Every fact the Workshop 07 deck shows, read from the two built kit zips (never from the kit sources): the answer key
  * answers/expected.json and its line numbers, the prompts byte for byte, the planted ticket, the courier rows, the change
- * log, the digest sample of 4.11. and the daily series the world draws (orders per day by country and weight band, a deck
- * only series computed here from the same CSV files). must() fails the build when anything is missing.
+ * log, the digest sample of 4.11., the daily series the world draws (orders per day by country and weight band, a deck
+ * only series computed here from the same CSV files), the wall of every daily series a data team would have modelled, the
+ * dated history (PAST) and the dated Claude facts (kit-facts.json claudeFacts), each checked against the kit's sources
+ * file. must() fails the build when anything is missing.
  *
  * Numbers of the case reach the slides only through `vars` (placeholders in deck-copy.json) or data attributes.
  */
@@ -16,6 +18,12 @@ import { COMPANY } from "../kit-gen/plan.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "../../..");
+/** The facts file build-kit.mjs writes next to the zips; the deck reads only its claudeFacts block. */
+const FACTS_FILE = path.join(HERE, "../kit-facts.json");
+/** The day of the workshop: the date on the title slide and the year {pastYears} counts to. */
+const WORKSHOP_DATE = "2026-12-10";
+/** The day the vendor pages of the ways in (the cost list) were read; every such line of the sources file says so. */
+const WAYS_IN_READ = "2026-11-29";
 export const SLUG = "ursachen-mit-ki-finden";
 export const OUT_DIR = path.join(REPO, "packages/website/public/workshops", SLUG);
 export const ZIPS = { en: { file: "sivec-rca-kit.zip", root: "sivec-rca-kit" }, de: { file: "sivec-rca-kit-de.zip", root: "sivec-rca-kit-de" } };
@@ -71,6 +79,73 @@ export const CLOUDFLARE = {
   proof: ["On 18 November 2025 at 11:20 UTC", "Impact starts.", "Database access control change deployed.", "every five minutes", "doubled in size", "limit is set to 200", "~60 features", "hyper-scale DDoS attack", "All services resolved. Impact ends.", "When the bad file with more than 200 features was propagated to our servers, this limit was hit\" (", "Read 2026-11-30."],
 };
 
+/**
+ * How root causes were found before (slide "past" and its notes): four dated anchors and the effort they took. Every value
+ * stands in one of the ten proof strings, and every proof string stands word for word in the kit's sources file (section
+ * "How it was done before" / "So lief es früher"), so a changed source fails the build.
+ */
+export const PAST = {
+  read: "2026-11-30",
+  anchors: [
+    { id: "H01", year: 2000, what: "RRDtool, Holt-Winters", proof: "14th Systems Administration Conference (LISA 2000)" },
+    { id: "H04", year: 2015, what: "Uber Argos", proof: "November 24, 2015" },
+    { id: "H05", year: 2017, what: "Facebook Prophet", proof: "February 23, 2017" },
+    { id: "H07", year: 2019, what: "LinkedIn ThirdEye", proof: "January 9, 2019" },
+  ],
+  // the notes only: how long it took, each with the words of its quote that carry the value
+  effort: {
+    argosStart: { de: "September 2014", en: "September 2014", shows: "September 2014", proof: "starting in September 2014, we decided to build" },
+    argosAge: { de: "einem Jahr", en: "a year", shows: "one year old", proof: "at one year old, it\u2019s accurate enough to automatically trigger pager alerts" },
+    teHours: { de: "Zehntausenden Stunden", en: "tens of thousands of hours", shows: "tens of thousands of hours", proof: "We spent tens of thousands of hours iterating on use cases, designs, implementation, and algorithms" },
+  },
+  // facts-history section C, word for word (the apostrophe in "it’s" is the page's own)
+  proof: [
+    "Note that this definition treats each time series independently of all others.",
+    "14th Systems Administration Conference (LISA 2000)",
+    "To maintain high computational speed, the outlier detector considers each time series individually.",
+    "starting in September 2014, we decided to build",
+    "at one year old, it\u2019s accurate enough to automatically trigger pager alerts",
+    "Analysts who can produce high quality forecasts are quite rare because forecasting is a specialized data science skill requiring substantial experience.",
+    "We spent tens of thousands of hours iterating on use cases, designs, implementation, and algorithms",
+    "taking several weeks to notice and diagnose a drop in page impressions",
+    "When anomalies are detected, developers, analysts, and business owners can spend weeks trying to identify the root cause of the change.",
+    "Anomaly detection processor detects anomalies for each single time-series.",
+  ],
+};
+
+/** Throws unless PAST holds together and its proofs stand in both editions' sources file (EN also "Read <day>."). */
+export function checkPast(sourcesEn, sourcesDe) {
+  for (const a of PAST.anchors) if (!a.proof.includes(String(a.year))) throw new Error(`deck data: PAST ${a.id} proof does not show ${a.year}`);
+  for (const [k, e] of Object.entries(PAST.effort)) if (!e.proof.includes(e.shows) || !PAST.proof.includes(e.proof)) throw new Error(`deck data: PAST effort ${k} lost its proof`);
+  const section = (text, heading) => {
+    const at = text.indexOf(heading);
+    if (at < 0) throw new Error(`deck data: the sources file lost the section "${heading}"`);
+    const end = text.indexOf("\n## ", at + 3);
+    return text.slice(at, end < 0 ? undefined : end);
+  };
+  const en = section(sourcesEn, "## How it was done before"), de = section(sourcesDe, "## So lief es früher");
+  for (const proof of [...PAST.proof, ...PAST.anchors.map((a) => a.proof)]) {
+    if (!en.includes(proof)) throw new Error(`deck data: the EN sources file lost "${proof}"`);
+    if (!de.includes(proof)) throw new Error(`deck data: the DE sources file lost "${proof}"`);
+  }
+  if (!en.includes(`Read ${PAST.read}.`)) throw new Error(`deck data: the EN history section lost "Read ${PAST.read}."`);
+}
+
+/**
+ * The dated product facts (Claude plans, DBHub) from kit-facts.json, each proof checked against the zip's own sources file,
+ * whose name carries the day the facts were read.
+ */
+export function claudeFacts() {
+  const facts = must(JSON.parse(readFileSync(FACTS_FILE, "utf8")).claudeFacts, "kit-facts.json claudeFacts");
+  for (const key of ["read", "sources", "free_projects", "free_connectors", "chat_files", "dbhub_version", "node_min"]) must(facts[key], `claudeFacts.${key}`);
+  if (facts.sources !== `sources-${facts.read}.md`) throw new Error(`deck data: claudeFacts names ${facts.sources}, read ${facts.read}`);
+  for (const lang of Object.keys(ZIPS)) {
+    const text = kitFile(lang, facts.sources);
+    for (const [key, { proof }] of Object.entries(must(facts.proofs, "claudeFacts.proofs"))) if (!text.includes(proof)) throw new Error(`deck data: ${ZIPS[lang].file} ${facts.sources} lost the proof of ${key}`);
+  }
+  return facts;
+}
+
 /** Minutes from one "HH:MM" to a later one on the same day. */
 const minutesBetween = (from, to) => {
   const at = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return 60 * h + m; };
@@ -83,40 +158,6 @@ const minutesBetween = (from, to) => {
 const WORDS = { de: ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"], en: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"] };
 const countWord = (n, lang) => must(WORDS[lang][n], `the word for ${n}`);
 const capital = (w) => w.charAt(0).toUpperCase() + w.slice(1);
-
-/**
- * The short labels of the deck's sheet cells (copy-final sheet.deckCells), in the order of the seven blocks of
- * paper/rca-sheet.md: the first guess, steps 1 to 5, the day of the decision. Each label must stand in its block's
- * heading, so a reordered or renamed sheet fails the build.
- */
-const SHEET_CELLS = ["f0", "s1", "s2", "s3", "s4", "f2", "why"];
-const SHEET_LABELS = {
-  de: { f0: "Erster Verdacht", s1: "Schritt 1", s2: "Schritt 2", s3: "Schritt 3", s4: "Schritt 4", f2: "Schritt 5", why: "Entscheidung" },
-  en: { f0: "First guess", s1: "Step 1", s2: "Step 2", s3: "Step 3", s4: "Step 4", f2: "Step 5", why: "Decision" },
-};
-
-/**
- * paper/rca-sheet.md as the deck draws it: the title, the intro, and per block (cells f0 to why) its label, its heading,
- * the fields to fill ("Erster Tag des Einbruchs") and the answer-key lines it names ("Zeile 36").
- */
-export function sheetOf(lang, text, transferText) {
-  const title = must(/^# (.+)$/m.exec(text)?.[1], "rca-sheet: title");
-  const parts = text.split(/^## /m);
-  const intro = must(parts[0].split("\n").find((l) => l && !l.startsWith("#")), "rca-sheet: intro");
-  const blocks = parts.slice(1);
-  if (blocks.length !== SHEET_CELLS.length) throw new Error(`deck data: rca-sheet has ${blocks.length} blocks, the deck draws ${SHEET_CELLS.length}`);
-  const cells = Object.fromEntries(SHEET_CELLS.map((id, k) => {
-    const [heading, ...body] = blocks[k].split("\n");
-    const label = SHEET_LABELS[lang][id];
-    if (!heading.toLowerCase().includes(label.toLowerCase())) throw new Error(`deck data: rca-sheet block ${k + 1} "${heading}" is not "${label}"`);
-    const fields = body.filter((l) => l.includes("______")).map((l) => l.replace(/\s*\(.*$/, "").replace(/[:\s]*_{3,}.*$/, "").trim());
-    const lines = [...body.join("\n").matchAll(/(?:Zeile|line) (\d+)/g)].map((m) => Number(m[1]));
-    return [id, { label, heading, fields, lines }];
-  }));
-  const transfer = must(/^# (.+)$/m.exec(transferText)?.[1], "transfer-sheet title");
-  // box0, box1, box2 and strip are the round 4 names, kept until the slides read cells (box1 was step 3's box)
-  return { title, intro, cells, transfer, box0: cells.f0.label, box1: cells.s3.label, box2: cells.f2.label, strip: cells.s1.label };
-}
 
 const FIRST = "2026-09-01";
 const dayIndex = (iso) => Math.round((Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${FIRST}T00:00:00Z`)) / 86400000);
@@ -162,6 +203,76 @@ export function worldSeries(lang, x) {
   }
   const perDay = (c, b, from, to) => { let s = 0; for (let d = from; d <= to; d += 1) s += counts[c][b][d]; return s / (to - from + 1); };
   return { days, first, cut, index, check: { deHeavyBase: perDay("DE", "h", base[0], first - 1), deHeavyAfter: perDay("DE", "h", first, days - 1) } };
+}
+
+const NUM_TYPES = new Set(["INTEGER", "REAL"]);
+const TIME_COLUMNS = new Set(["date", "hour", "created_at"]);
+const COUNTRIES = ["DE", "AT", "NL"];
+
+/**
+ * The wall of slide "past": every daily series a data team would have modelled at Sivec, computed from the built kit zip.
+ * Rule ({series}): for each of the six daily tables of tools/digest.json, every number column, split by every combination
+ * of its key columns that occurs in the data (country, campaign, device, source, product). Orders are an event table: the
+ * count of orders and the sum of total_eur per day, split per country and weight band (rules.weight_split_g), the six
+ * segments the morning check watches. Hour is a time column, not a key. Each series carries its baseline per day: the mean
+ * of the same weekday in the rules.baseline_weeks weeks before (the morning check's "usual"). The hero series (orders, DE,
+ * over the split) must equal act2.heavy day by day.
+ */
+export function wallSeries(lang, d) {
+  const f = kitFiles(lang), cfg = JSON.parse(must(f["tools/digest.json"], "tools/digest.json")), days = d.get("data.days"), weeks = d.get("rules.baseline_weeks");
+  const rows = (t) => parseCsvObjects(must(f[`data/${t}.csv`], `data/${t}.csv`));
+  const groupOf = (t) => must(d.strata.find((s) => s.tables.includes(t)), `the stratum of ${t}`).id;
+  const out = [];
+  const sortKeys = (a, b) => {
+    const ca = COUNTRIES.indexOf(a.country ?? ""), cb = COUNTRIES.indexOf(b.country ?? "");
+    if (ca !== cb) return ca - cb;
+    return JSON.stringify(a).localeCompare(JSON.stringify(b));
+  };
+  for (const table of Object.keys(must(cfg.daily_tables, "digest.json daily_tables"))) {
+    if (table === "orders") continue;
+    const cols = must(cfg.tables[table], `digest.json columns of ${table}`);
+    const nums = cols.filter(([n, ty]) => NUM_TYPES.has(ty) && !TIME_COLUMNS.has(n)).map(([n]) => n);
+    const keys = cols.filter(([n, ty]) => ty === "TEXT" && !TIME_COLUMNS.has(n)).map(([n]) => n);
+    const by = new Map();
+    for (const r of rows(table)) {
+      const id = keys.map((k) => r[k]).join("|");
+      if (!by.has(id)) by.set(id, { key: Object.fromEntries(keys.map((k) => [k, r[k]])), v: nums.map(() => new Array(days).fill(0)) });
+      const s = by.get(id), di = dayIndex(r.date);
+      nums.forEach((n, j) => { s.v[j][di] += Number(r[n]); });
+    }
+    for (const c of [...by.values()].sort((a, b) => sortKeys(a.key, b.key))) nums.forEach((n, j) => out.push({ table, group: groupOf(table), key: c.key, metric: n, v: c.v[j] }));
+  }
+  // orders: count and revenue per country and weight band
+  const weight = Object.fromEntries(rows("products").map((p) => [p.product_id, Number(p.weight_g)]));
+  const ow = new Map();
+  for (const l of rows("order_lines")) ow.set(l.order_id, (ow.get(l.order_id) ?? 0) + Number(l.qty) * weight[l.product_id]);
+  const split = d.get("rules.weight_split_g");
+  const seg = {};
+  for (const c of COUNTRIES) for (const band of ["over_2kg", "up_to_2kg"]) seg[`${c}|${band}`] = { n: new Array(days).fill(0), eur: new Array(days).fill(0) };
+  for (const o of rows("orders")) {
+    const s = seg[`${o.country}|${ow.get(o.order_id) > split ? "over_2kg" : "up_to_2kg"}`], di = dayIndex(o.created_at);
+    s.n[di] += 1;
+    s.eur[di] += Number(o.total_eur);
+  }
+  // the shop row: revenue first, then the order counts; the alarm series (orders, DE, over 2 kg) closes the row, so the free
+  // rest of the row carries its label and the leader to the chart
+  const shop = [];
+  for (const metric of ["total_eur", "orders"]) for (const c of COUNTRIES) for (const band of ["up_to_2kg", "over_2kg"]) shop.push({ table: "orders", group: "shop", key: { country: c, band }, metric, v: seg[`${c}|${band}`][metric === "orders" ? "n" : "eur"] });
+  const isHero = (x) => x.metric === "orders" && x.key.country === "DE" && x.key.band === "over_2kg";
+  shop.push(...shop.splice(shop.findIndex(isHero), 1));
+  // the wall in the order of the strata (ads, web, shop, stock, pay); the shop group sits where the deck's shop stratum is
+  const order = d.strata.map((s) => s.id);
+  const all = [...out, ...shop].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
+  const fl = d.day("problem.first_low_day"), d0 = fl - 7 * weeks, last = days - 1;
+  for (const s of all) {
+    s.base = s.v.map((_, i) => (i < 7 * weeks ? null : Array.from({ length: weeks }, (_, w) => s.v[i - 7 * (w + 1)]).reduce((a, b) => a + b, 0) / weeks));
+    s.win = s.v.slice(d0, last + 1);
+    s.bwin = s.base.slice(d0, last + 1);
+  }
+  const hero = all.findIndex((s) => s.group === "shop" && isHero(s));
+  if (hero < 0 || all[hero].v.join() !== d.act2.heavy.join()) throw new Error("deck data: the wall's hero series differs from act2.heavy");
+  const groups = order.map((id) => ({ id, n: all.filter((s) => s.group === id).length })).filter((g) => g.n > 0);
+  return { all, hero, groups, d0, last, fl };
 }
 
 /** "2026-11-02" as the slides print it: "2.11." / "2 Nov"; with the year "4.11.2026" / "4 Nov 2026". */
@@ -230,9 +341,11 @@ export function meetingNotes(lang, get) {
 }
 
 /**
- * Act 4 (slides 20 to 24): the data health of the three samples of 4.11. (main, missing, stale), each line and subject read from
- * the kit's own e-mail and checked against expected.json; the uncertain row; the exit codes; the kit's CONNECT.md headings; the
- * notes; the room's source plan (paper/strata-plan.md). Nothing here is typed: a kit change that breaks a line fails the build.
+ * Act 4: the data health of the three samples of 4.11. (main, missing, stale), each line and subject read from the kit's own
+ * e-mail and checked against expected.json; the uncertain row; the exit codes; the kit's CONNECT.md headings; the notes; the
+ * schedule (time and weekdays of the cron line, the alarm that pipes known-causes.md); the seven rules of on-alert.md; the
+ * file of known causes and the prompt for one's own morning check. Nothing here is typed: a kit change that breaks a line
+ * fails the build.
  */
 function systemData(lang, get, files) {
   const flag = get("digest.de_first_flag_asof"), sources = get("health.sources");
@@ -256,15 +369,17 @@ function systemData(lang, get, files) {
   const notes = Object.keys(files).filter((p) => p.startsWith("notes/")).sort();
   if (notes.length !== get("notes.meetings")) throw new Error(`deck data: ${notes.length} notes, expected.json says ${get("notes.meetings")}`);
   const connect = must(files["CONNECT.md"], "CONNECT.md").split("\n").filter((l) => l.startsWith("## ")).map((l) => l.slice(3).replace(/^\d\. /, ""));
-  const plan = must(files["paper/strata-plan.md"], "paper/strata-plan.md").split("\n");
-  const cells = (l) => l.split("|").slice(1, -1).map((s) => s.trim());
-  const rowAt = plan.findIndex((l) => l.startsWith("| ") && !l.includes("---"));
-  const lines = plan.filter((l) => l && !l.startsWith("|") && !l.startsWith("#"));
-  const meetingsLine = must(lines.find((l) => /^(?:Besprechungen und Tickets|Meetings and tickets):/.test(l)), "strata-plan meetings heading");
   const prompt = must(files["prompts/on-alert.md"], "prompts/on-alert.md").split("\n");
+  const rules = prompt.filter((l) => /^\d\. /.test(l)).map((l) => must(/^\d\. ([^:]+):/.exec(l)?.[1], "on-alert rule"));
+  if (rules.length !== 7) throw new Error(`deck data: prompts/on-alert.md holds ${rules.length} rules, the deck shows 7`);
+  if (!prompt[0].includes("known-causes.md")) throw new Error("deck data: prompts/on-alert.md no longer reads known-causes.md first");
   // the alarm of SCHEDULING.md, quoted: the digest with --alert-exit, the gate, and the search it starts
   const sched = must(files["SCHEDULING.md"], "SCHEDULING.md");
-  const schedule = { digest: must(/(tools\/daily_digest\.py --as-of "\$day" --alert-exit)/.exec(sched)?.[1], "SCHEDULING.md alert line"), gate: must(/(if \[ "\$code" -ge 2 \])/.exec(sched)?.[1], "SCHEDULING.md gate"), claude: must(/(claude -p --bare --mcp-config [\w.-]+)/.exec(sched)?.[1], "SCHEDULING.md claude line") };
+  const schedule = { digest: must(/(tools\/daily_digest\.py --as-of "\$day" --alert-exit)/.exec(sched)?.[1], "SCHEDULING.md alert line"), gate: must(/(if \[ "\$code" -ge 2 \])/.exec(sched)?.[1], "SCHEDULING.md gate"), claude: must(/(claude -p --bare --mcp-config [\w.-]+)/.exec(sched)?.[1], "SCHEDULING.md claude line"), ...cronOf(sched, lang) };
+  const alarm = must(sched.split("\n").find((l) => l.includes("claude -p --bare")), "SCHEDULING.md alarm line");
+  if (!alarm.includes("cat known-causes.md")) throw new Error("deck data: the alarm of SCHEDULING.md no longer pipes known-causes.md");
+  const signal = Number(must(/-ge (\d+) \]/.exec(schedule.gate)?.[1], "SCHEDULING.md gate number"));
+  if (signal !== get("health.exit.flagged")) throw new Error(`deck data: the gate of SCHEDULING.md wakes at ${signal}, expected.json says ${get("health.exit.flagged")}`);
   return {
     health,
     flag,
@@ -277,9 +392,32 @@ function systemData(lang, get, files) {
     notes: notes.map((p) => p.slice(6)),
     connect,
     schedule,
-    onAlert: { file: "prompts/on-alert.md", rules: prompt.filter((l) => /^\d\. /.test(l)).map((l) => must(/^\d\. ([^:]+):/.exec(l)?.[1], "on-alert rule")) },
-    plan: { title: must(/^# (.+)$/.exec(plan[0])?.[1], "strata-plan title"), intro: lines[0], head: cells(plan[rowAt]), example: cells(plan[rowAt + 2]), blanks: plan.filter((l) => l.startsWith("| ______")).length, meetingsHeading: meetingsLine.slice(0, meetingsLine.indexOf(":") + 1), meetingsQuestion: meetingsLine.slice(meetingsLine.indexOf(":") + 1).trim(), meetings: must(lines.find((l) => l.startsWith("Sivec:")), "strata-plan meetings line"), monday: lines[lines.length - 1] },
+    onAlert: { file: "prompts/on-alert.md", rules },
+    knownCauses: knownCausesOf(must(files["known-causes.md"], "known-causes.md")),
+    ownCheck: { file: "prompts/own-morning-check.md", first: must(files["prompts/own-morning-check.md"], "prompts/own-morning-check.md").split("\n")[0] },
   };
+}
+
+/** The weekday names a cron range is spoken with (cron counts Sunday as 0). */
+const CRON_DAYS = { de: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] };
+/** The time and the weekdays of the morning check's cron line in SCHEDULING.md ("15 7 * * 1-5" is 07:15, Mon to Fri). */
+function cronOf(sched, lang) {
+  const m = must(/^(\d+) (\d+) \* \* (\d)-(\d) .*daily_digest\.py/m.exec(sched), "SCHEDULING.md cron line");
+  const [minute, hour, from, to] = m.slice(1).map(Number);
+  if (!(minute < 60 && hour < 24 && from < to && to < 7)) throw new Error(`deck data: the cron line "${m[0].slice(0, 20)}" is not a time and a weekday range`);
+  return { at: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`, days: `${CRON_DAYS[lang][from]}${lang === "de" ? " bis " : " to "}${CRON_DAYS[lang][to]}` };
+}
+
+/** known-causes.md as the deck shows it: the title, the rules, the head line of the entry format, the entries heading. */
+function knownCausesOf(text) {
+  const lines = text.split("\n");
+  const title = must(/^# (.+)$/.exec(lines[0])?.[1], "known-causes.md title");
+  const intro = must(lines.find((l) => l && !l.startsWith("#")), "known-causes.md intro");
+  const rules = lines.filter((l) => l.startsWith("- ") && !l.includes("<")).map((l) => l.slice(2));
+  const format = lines.filter((l) => /^(## <|- [^<]+: <)/.test(l));
+  const entries = must(lines.find((l) => /^## (Entries|Einträge)$/.test(l)), "known-causes.md entries heading").slice(3);
+  if (rules.length < 3 || format.length < 2) throw new Error("deck data: known-causes.md lost its rules or its format");
+  return { file: "known-causes.md", title, intro, rules, format, entries };
 }
 
 let cachedKey;
@@ -297,8 +435,15 @@ export function deckData(lang) {
   const ticket = must(tickets.find((t) => t.ticket_id === get("planted.ticket_id")), "the planted ticket");
   const courier = parseCsvObjects(kitFile(lang, "data/courier_services.csv"));
   const changeLog = parseCsvObjects(kitFile(lang, "data/change_log.csv"));
-  const sources = kitFile("en", "sources-2026-11-29.md");
+  const cf = claudeFacts();
+  const sources = kitFile("en", cf.sources);
   for (const proof of CLOUDFLARE.proof) if (!sources.includes(proof)) throw new Error(`deck data: the kit's sources file lost "${proof}"`);
+  checkPast(sources, kitFile("de", cf.sources));
+  if (!sources.includes(`Read ${WAYS_IN_READ}.`)) throw new Error(`deck data: the sources file has no line read on ${WAYS_IN_READ}`);
+  const stepPrompts = Object.keys(files).filter((p) => /^prompts\/step\d+\.md$/.test(p)).length;
+  const weeklyGap = dayIndex(get("notes.wrong_consensus_date")) - dayIndex(get("digest.de_first_flag_asof"));
+  if (!(weeklyGap > 0)) throw new Error("deck data: the weekly meeting is not after the first alert");
+  const system = systemData(lang, get, files);
   const digest = kitFile(lang, `samples/digest-${get("digest.de_first_flag_asof")}.html`);
   const series = worldSeries(lang, x);
   if (Math.abs(series.check.deHeavyBase - get("join.de_heavy_per_day_base")) > 0.06 || Math.abs(series.check.deHeavyAfter - get("join.de_heavy_per_day_after")) > 0.06) {
@@ -320,11 +465,13 @@ export function deckData(lang) {
   /** The placeholders deck-copy.json uses ({name}); every value is computed here. */
   const vars = {
     num: "07",
-    date: day("2026-12-10", true),
+    date: day(WORKSHOP_DATE, true),
     people: COMPANY.people,
     city: COMPANY.city,
     tables: get("kit.table_count"),
-    tablesWord: capital(countWord(get("kit.table_count"), lang)),
+    tablesWord: countWord(get("kit.table_count"), lang),
+    tablesWordCap: capital(countWord(get("kit.table_count"), lang)),
+    meetingsWord: countWord(get("notes.meetings"), lang),
     files: get("kit.data_files"),
     sources: STRATA.length,
     drop: share(get("problem.de_drop_pct")),
@@ -373,7 +520,7 @@ export function deckData(lang) {
     cfUsed: CLOUDFLARE.used,
     // minutes from the permissions change (11:05) to the first failures (11:20): the cause came first
     cfGap: minutesBetween(CLOUDFLARE.change, CLOUDFLARE.start),
-    stand: day("2026-11-29", true),
+    stand: day(WAYS_IN_READ, true),
     lineCause: at("cause.source"),
     lineOrders: at("rows.orders"),
     lineS1: at("problem.first_low_day"),
@@ -402,19 +549,47 @@ export function deckData(lang) {
     decisionMinute: get("notes.decision_line_id").replace(/^00:0?/, ""),
     deDaysBefore: days(deBefore),
     service: deHeavy.service_name,
+    // round 6: the wall of the old way ({series} is set below, from the wall), the room's prompts, the schedule
+    ticketRows: get("rows.tickets"),
+    weeklyGap,
+    atFlagDay: day(get("digest.at_first_flag_asof")),
+    sigAlarm: get("health.exit.flagged"),
+    schedAt: system.schedule.at,
+    schedDays: system.schedule.days,
+    stepsWord: countWord(stepPrompts, lang),
+    stepsWordCap: capital(countWord(stepPrompts, lang)),
+    // how it was done before (PAST): the read day, the four anchor years, the years since the first, the effort
+    pastRead: day(PAST.read, true),
+    pastY1: PAST.anchors[0].year,
+    pastY2: PAST.anchors[1].year,
+    pastY3: PAST.anchors[2].year,
+    pastY4: PAST.anchors[3].year,
+    pastYears: Math.floor((Number(WORKSHOP_DATE.slice(0, 4)) - PAST.anchors[0].year) / 10) * 10,
+    argosStart: PAST.effort.argosStart[lang],
+    argosAge: PAST.effort.argosAge[lang],
+    teHours: PAST.effort.teHours[lang],
+    // the dated Claude facts (kit-facts.json claudeFacts, proofs in the sources file)
+    factsRead: day(cf.read, true),
+    freeProjects: cf.free_projects,
+    freeConnectors: cf.free_connectors,
+    chatFiles: cf.chat_files,
+    dbhubVersion: cf.dbhub_version,
+    nodeMin: cf.node_min,
+    sourcesFile: cf.sources,
+    // slide 15: the numbers that would rule a suspect out (the payment outage's day, the fall that counts)
+    paymentDay: day(get("suspects.payment_date")),
+    fallPct: -get("rules.fall_pct"),
+    // slide 23: the change log's next row, the one the confirmed cause adds
+    logId: `CH-${String(changeLog.length + 1).padStart(2, "0")}`,
   };
   const notes = meetingNotes(lang, get);
-  const sheet = sheetOf(lang, kitFile(lang, "paper/rca-sheet.md"), kitFile(lang, "paper/transfer-sheet.md"));
-  // the answer-key lines the deck prints are the lines the paper names, block by block
-  const onSheet = { s1: vars.lineS1, s2: vars.lineS2, why: vars.lineWhy };
-  for (const [id, n] of Object.entries(onSheet)) if (!sheet.cells[id].lines.includes(n)) throw new Error(`deck data: rca-sheet ${id} does not name line ${n}`);
-  for (const n of [vars.lineS3, vars.lineS4]) if (!sheet.cells.s4.lines.includes(n)) throw new Error(`deck data: rca-sheet step 4 does not name line ${n}`);
-  if (!sheet.cells.f2.lines.includes(vars.lineAt) || !sheet.cells.f2.lines.includes(vars.lineNl)) throw new Error("deck data: rca-sheet step 5 lost its lines");
-  if (!sheet.cells.f0.lines.includes(vars.lineCause)) throw new Error("deck data: rca-sheet first guess lost its line");
+  const strata = layStrata(STRATA.map(rowsOf));
+  const act2 = act2Data(lang, get);
+  const wall = wallSeries(lang, { get, strata, day: (k) => dayIndex(get(k)), act2 });
+  vars.series = wall.all.length;
   return {
     lang,
-    system: systemData(lang, get, files),
-    sheet,
+    system,
     dayLabel: (iso) => dayLabel(iso, lang),
     x,
     line,
@@ -427,12 +602,18 @@ export function deckData(lang) {
     notes,
     digest,
     series,
-    strata: layStrata(STRATA.map(rowsOf)),
+    wall,
+    past: PAST,
+    claudeFacts: cf,
+    // slide 8: the skill's name (kit-facts.json) and the project's instructions as the zip ships them, one per numbered line
+    skillName: must(JSON.parse(readFileSync(FACTS_FILE, "utf8")).skill, "kit-facts.json skill"),
+    projectInstructions: kitFile(lang, "project-instructions.md").split("\n").filter((l) => /^\d+\. /.test(l)).map((l) => l.replace(/^\d+\. /, "")),
+    strata,
     day: (k) => dayIndex(get(k)),
     dayOf: dayIndex,
     deployDay: dayIndex(deployDay),
     get,
-    act2: act2Data(lang, get),
+    act2,
   };
 }
 

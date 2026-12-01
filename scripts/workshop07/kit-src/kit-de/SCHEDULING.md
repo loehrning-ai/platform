@@ -1,8 +1,10 @@
 # Jeden Morgen nach Zeitplan
 
-Stand 29.11.2026. Seiten der Anbieter ändern sich; die datierten Fakten stehen in `sources-2026-11-29.md`.
+Stand 30.11.2026. Seiten der Anbieter ändern sich; die datierten Fakten stehen in `sources-2026-11-30.md`.
 
 Der Morgen-Check `tools/daily_digest.py` liest `sivec.db` und schreibt den Morgenbericht als `outbox/digest-<Datum>.eml` und `.html`. Er sendet nichts, solange du nicht `--send` angibst. Der Stichtag ist nie die Uhr deines Rechners: Ohne `--as-of` ist es der Tag nach dem letzten Tag in der Datenbank. Bei eigenen Daten gibst du den Tag selbst an, wie in den Zeilen unten. Die Zeilen unten sind für deine eigenen aktuellen Exporte: Auf den Kit-Daten ergibt ein Tag nach ihrem letzten Tag „keine aktuellen Daten“. Häng nie deinen eigenen Kundenexport an Claude an; der Morgen-Check liest ihn nur auf deinem Rechner.
+
+Zeitpläne in Claude gibt es ab Pro; bei Free plant Claude nichts (claude.com/pricing, gelesen 30.11.2026). Der kostenlose Weg sind cron oder launchd unten: Sie starten den Morgen-Check, der reines Python ist und keinen Claude-Plan braucht. Einen Alarm an Claude übergeben (der letzte Abschnitt) braucht Claude Code mit einem API-Key aus der Claude Console, weil der Modus für Skripte keine Anmeldung eines Plans liest (code.claude.com/docs/en/headless, gelesen 30.11.2026).
 
 ## Bevor du einen Zeitplan einrichtest
 
@@ -55,11 +57,15 @@ Aufgabenplanung mit `python tools\build_db.py` und `python tools\daily_digest.py
 
 ## Zeitplan in Claude Desktop
 
-Claude Code hat in der Desktop-App Zeitpläne, dort „geplante Aufgaben“ genannt. Die Dokumentation sagt am 29.11.2026, eine lokale Aufgabe laufe nur, solange die App offen und der Rechner wach ist ("only fires while the app is open and your computer is awake"); ein Lauf entfällt, wenn der Rechner die Zeit verschläft. Nach dem Aufwachen startet Desktop einen Nachholauf für die zuletzt verpasste Zeit, bis zu 7 Tage zurück. Eine Aufgabe läuft auf deinem Rechner, kann also die beiden Befehle oben in diesem Ordner ausführen. Plan: Claude Code gehört nicht zum kostenlosen Claude-Plan (claude.com/pricing, gelesen 29.11.2026); lokale Aufgaben brauchen Claude Desktop 1.1.5368 oder neuer (code.claude.com/docs/en/desktop-scheduled-tasks, gelesen 29.11.2026).
+Claude Code hat in der Desktop-App Zeitpläne, dort „geplante Aufgaben“ genannt. Sie liegen im Code-Tab und brauchen deshalb einen bezahlten Plan, ab Pro (code.claude.com/docs/en/setup und claude.com/pricing, gelesen 30.11.2026). Die Dokumentation sagt am 30.11.2026, eine lokale Aufgabe laufe nur, solange die App offen und der Rechner wach ist ("only fires while the app is open and your computer is awake"); ein Lauf entfällt, wenn der Rechner die Zeit verschläft. Startet die App oder wacht der Rechner auf, schaut Desktop sieben Tage zurück und startet einen Nachholauf für die zuletzt verpasste Zeit. Eine Aufgabe läuft auf deinem Rechner, kann also die beiden Befehle oben in diesem Ordner ausführen. Lokale Aufgaben brauchen Claude Desktop {{claude.desktop_min}} oder neuer (code.claude.com/docs/en/desktop-scheduled-tasks, gelesen 30.11.2026).
 
-## Zeitplan in der Cloud
+## Cloud-Zeitplan in Claude Code und Zeitpläne in Cowork
 
-Stand 29.11.2026 sind Zeitpläne in der Cloud (dort „geplante Aufgaben“) eine Research Preview. Sie laufen auf der Infrastruktur von Anthropic mit einer neuen Kopie eines Repositorys, sehen also keine Datei auf deinem Rechner: Ein Zeitplan in der Cloud kann dein `sivec.db` nicht lesen, solange die Daten nicht auf anderem Weg dorthin kommen. Nimm für dieses Kit cron, launchd oder den Zeitplan in Claude Desktop. Für eine Firmendatenbank, die eine direkte Verbindung erreicht (`CONNECT.md`, Abschnitt 2), kann auch ein Alarm eine Aufgabe in der Cloud starten: per HTTP-POST an den eigenen Endpunkt der Aufgabe mit einem Bearer-Token, wie es die Dokumentation für ein Monitoring-Werkzeug vorschlägt (code.claude.com/docs/en/routines, gelesen 29.11.2026). Dieser Endpunkt läuft unter einem experimentellen Beta-Header, und seine Formate können sich während der Research Preview ändern. Owner in den Plänen Team und Enterprise können Zeitpläne in der Cloud für alle abschalten.
+Stand 30.11.2026 ist der Cloud-Zeitplan in Claude Code (dort „geplante Aufgaben“) eine Research Preview, ab Pro, und läuft höchstens einmal pro Stunde (code.claude.com/docs/en/routines, gelesen 30.11.2026). Er läuft auf der Infrastruktur von Anthropic mit einer neuen Kopie eines Repositorys, sieht also keine Datei auf deinem Rechner: Er kann dein `sivec.db` nicht lesen, solange die Daten nicht auf anderem Weg dorthin kommen. Für eine Firmendatenbank, die eine direkte Verbindung erreicht (`CONNECT.md`, Abschnitt 2), kann auch ein Alarm eine solche Aufgabe starten: per HTTP-POST an den eigenen Endpunkt der Aufgabe mit einem Bearer-Token, wie es die Dokumentation für Alarmsysteme vorschlägt (dieselbe Seite). Dieser Endpunkt läuft unter einem experimentellen Beta-Header, und seine Formate können sich während der Research Preview ändern. Owner in den Plänen Team und Enterprise können geplante Aufgaben für alle Mitglieder abschalten.
+
+Auch Cowork hat geplante Aufgaben, in jedem bezahlten Plan. Sie laufen in der Cloud, auch wenn dein Rechner schläft, mit deinen Connectoren und den Dateien, die in claude.ai liegen; eine Aufgabe mit einem Ordner auf deinem Rechner läuft nur, solange der Rechner wach und Claude Desktop offen ist (support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork, gelesen 30.11.2026). Auch eine Aufgabe in der Cloud erreicht kein `sivec.db` auf deinem Rechner.
+
+Nimm für dieses Kit cron, launchd oder den Zeitplan in Claude Desktop.
 
 ## Der Alarm: Signal an den Zeitplan und Betreffzeile
 
@@ -76,7 +82,7 @@ Ohne `--alert-exit` bleibt das Signal {{health.exit.calm}}, sobald der Morgenber
 
 ## Bei Alarm an Claude übergeben
 
-Zusammengesetzt aus der Dokumentation von Claude Code und von DBHub (beide gelesen 29.11.2026) und von mir nicht ausgeführt: Lass es einmal von Hand laufen, bevor du es planst. Speichere es als `alarm.sh` in diesem Ordner:
+Zusammengesetzt aus der Dokumentation von Claude Code und von DBHub (beide gelesen 30.11.2026). Auf macOS am 30.11.2026 geprüft: DBHub {{claude.dbhub_version}} mit `tools/dbhub.toml` startet, beantwortet ein SELECT und verweigert ein INSERT. Nicht ausgeführt: das ganze Skript mit `claude -p`; lass es einmal von Hand laufen, bevor du es planst. Speichere es als `alarm.sh` in diesem Ordner:
 
 ```
 cd /path/to/this/kit || exit 1
@@ -85,18 +91,18 @@ day="$(date +%F)"
 /usr/bin/python3 -I tools/daily_digest.py --as-of "$day" --alert-exit >> outbox/cron.log 2>&1
 code=$?
 if [ "$code" -ge 2 ]; then
-  { cat prompts/on-alert.md; cat "outbox/digest-$day.eml"; } | claude -p --bare --mcp-config sivec-mcp.json --permission-prompts none > "outbox/answer-$day.md"
+  { cat prompts/on-alert.md; cat known-causes.md; cat "outbox/digest-$day.eml"; } | claude -p --bare --mcp-config sivec-mcp.json --allowedTools "mcp__sivec__execute_sql,mcp__sivec__search_objects" --permission-prompts none > "outbox/answer-$day.md"
 fi
 ```
 
-und daneben `sivec-mcp.json`:
+und daneben `sivec-mcp.json`, mit dem vollen Pfad dieses Ordners:
 
 ```
 {
   "mcpServers": {
     "sivec": {
       "command": "npx",
-      "args": ["-y", "@bytebase/dbhub", "--dsn", "sqlite:///./sivec.db"]
+      "args": ["-y", "@bytebase/dbhub@{{claude.dbhub_version}}", "--transport", "stdio", "--config", "/path/to/this/kit/tools/dbhub.toml"]
     }
   }
 }
@@ -108,12 +114,15 @@ Dann eine zweite cron-Zeile, statt der ersten:
 15 7 * * 1-5 /bin/sh /path/to/this/kit/alarm.sh
 ```
 
-Was die Teile tun, wie die Hersteller es schreiben (gelesen 29.11.2026):
+cron startet mit einem kleinen `PATH`: Findet es `claude` oder `npx` nicht, schreib ihre vollen Pfade in `alarm.sh` (`command -v claude`, `command -v npx`).
+
+Was die Teile tun, wie die Hersteller es schreiben (gelesen 30.11.2026):
 
 - `claude -p` lässt Claude Code ohne Dialog laufen, liest stdin und endet bei Erfolg mit 0 ([headless](https://code.claude.com/docs/en/headless)).
-- `--bare` ist der dokumentierte Modus für Skripte: Nur Server aus `--mcp-config` verbinden sich, die Anmeldung deines Claude-Plans wird nicht gelesen, und die Variable `ANTHROPIC_API_KEY` muss in deiner Umgebung gesetzt sein, nie in einer Datei dieses Kits ([headless](https://code.claude.com/docs/en/headless)).
-- `--permission-prompts none` ist für einen Lauf, bei dem niemand zuschaut; es braucht Claude Code `v2.1.259` oder neuer ([headless](https://code.claude.com/docs/en/headless)).
-- DBHub liest SQLite. Schreib den Pfad als `sqlite:///./sivec.db`, drei Schrägstriche und `./`: `sqlite:///sivec.db` meint eine Datei im Wurzelverzeichnis deiner Platte, und ein Pfad, der ins Leere zeigt, legt still eine neue, leere Datenbank an ([DBHub](https://dbhub.ai/config/command-line)). Ein Morgen-Check auf einer leeren Datenbank meldete dann jede Tabelle als fehlend.
+- `--bare` ist der dokumentierte Modus für Skripte: Nur Server aus `--mcp-config` verbinden sich, keine Skills und keine Hooks laden, die Anmeldung deines Claude-Plans wird nicht gelesen, und die Variable `ANTHROPIC_API_KEY` muss in deiner Umgebung gesetzt sein, nie in einer Datei dieses Kits ([headless](https://code.claude.com/docs/en/headless)).
+- Weil kein Skill lädt, trägt die Pipe die Reihenfolge der Arbeit (`prompts/on-alert.md`) und die Liste der bestätigten Ursachen (`known-causes.md`) mit dem Morgenbericht mit. Claude liest die Liste zuerst und schlägt am Ende einen Eintrag vor; ein Mensch bestätigt die Ursache und trägt sie ein.
+- `--allowedTools` lässt die zwei Werkzeuge von DBHub ohne Rückfrage laufen; `--permission-prompts none` verweigert alles andere, das fragen würde, für einen Lauf, bei dem niemand zuschaut. Es braucht Claude Code `v2.1.259` oder neuer ([headless](https://code.claude.com/docs/en/headless)).
+- DBHub {{claude.dbhub_version}} braucht Node.js {{claude.node_min}} oder neuer. `tools/dbhub.toml` setzt `readonly = true` und nennt `../sivec.db`, gezählt ab dem Ordner der TOML-Datei; fehlt die Datei, hält DBHub beim Start an, statt eine leere Datenbank anzulegen ([DBHub](https://dbhub.ai/config/toml)). Starte es nie mit `--dsn` allein: Diese Verbindung kann auch schreiben.
 - Die Datenbank wird jeden Morgen neu aus `data/` gebaut, Claude liest also immer nur eine Kopie.
 
 Dieser Weg braucht deinen Rechner: cron, launchd oder einen Zeitplan in Claude Desktop. Ein Zeitplan in der Cloud erreicht kein `sivec.db` auf deinem Rechner (siehe oben).

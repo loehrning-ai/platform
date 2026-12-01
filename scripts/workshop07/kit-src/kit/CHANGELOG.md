@@ -1,8 +1,12 @@
 # Changelog
 
-## 2026-11-30, clearer words and a new root cause sheet
+## 2026-11-30, known causes and a read-only database
 
-- The data and the numbers are unchanged. The root cause sheet (`paper/rca-sheet.md`) now follows the five steps and has a field for the day of the decision, and each field names its line in the answer key; the same words hold everywhere: morning check and morning report, data status, alert, signal to the scheduler, source plan, rules card and sheet for your own case, and the file names stay.
+- The data and the numbers are unchanged. New: `known-causes.md`, which Claude reads first at every alert (`prompts/on-alert.md` gets rule 7, a proposed entry that a person confirms), `prompts/own-morning-check.md` for your own business, and `tools/dbhub.toml`, which connects `sivec.db` read only through DBHub {{claude.dbhub_version}} (tested on 2026-11-30; never `--dsn` alone); the forms to fill in by hand are gone, Claude writes each prediction before it queries; START-HERE has seven steps; the morning report's last line reads "The prediction first, then the query." and its Date header says 07:15, the time of the schedule; the dated facts moved to `sources-2026-11-30.md`.
+
+## 2026-11-30, clearer words
+
+- The data and the numbers are unchanged. The same words hold everywhere: morning check and morning report, data status, alert, signal to the scheduler, and the file names stay.
 
 ## 2026-11-30, data status and meeting transcripts
 
@@ -10,7 +14,7 @@
 - The morning check `tools/daily_digest.py` opens with the data status: each of the {{health.sources}} tables there or missing, its last day, yesterday against the usual. An alert whose segment needs a missing or late table is marked uncertain, and the subject line carries the worst state. `--alert-exit` turns the result into a signal to the scheduler.
 - `tools/build_db.py` takes `--skip` and `--stop`, so the kit can show a missing or a stopped export without other data. Two new samples come from them.
 - `notes/` holds {{notes.meetings}} invented meeting transcripts, with roles instead of names; `prompts/meetings.md` reads them after step 5, `prompts/on-alert.md` hands an alert to Claude.
-- New: `CONNECT.md` and the source plan `paper/strata-plan.md`. `SCHEDULING.md` has the path of an alert; its command for Claude Code is composed from the vendors' documentation and was not run.
+- New: `CONNECT.md`. `SCHEDULING.md` has the path of an alert; its command for Claude Code is composed from the vendors' documentation and was not run.
 - `tools/check_kit.py` also checks the two new samples, every signal to the scheduler and the dates of the meeting transcripts against `courier_services` and `change_log`; the second count checks the new numbers in `answers/expected.json`.
 
 ## 2026-11-29, first edition

@@ -68,7 +68,7 @@ test("the answer key states the data health and the notes the deck and the demo 
   assert.equal(values["notes.tech_date"], values["suspects.deploy_date"]);
 });
 
-test("the new keys come after every earlier key, so no line cited on paper moves", () => {
+test("the new keys come after every earlier key, so no line the kit or the deck cites moves", () => {
   const keys = Object.keys(values);
   const firstNew = keys.indexOf("health.sources");
   assert.ok(firstNew > keys.indexOf("digest.sample.2026-11-11.sha256_de"));

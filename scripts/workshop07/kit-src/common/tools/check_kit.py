@@ -187,7 +187,7 @@ def check_notes(expected, database):
     for rel, text in texts.items():
         roles = set(re.findall(r"\b([A-Z]{2,3}) ", text.splitlines()[2]))
         bad_roles += ["%s: %s" % (rel, code) for code in re.findall(r"^\[\d\d:\d\d:\d\d\] ([A-Z]+):", text, flags=re.M) if code not in roles]
-    record("notes: the decision line and the wrong consensus are where the answer key says, every speaker is a role", found and not bad_roles, ", ".join(bad_roles[:3]))
+    record("notes: the decision line and the wrong consensus are where the answer key says, every person in a transcript is a role", found and not bad_roles, ", ".join(bad_roles[:3]))
     connection = sqlite3.connect(database)
     try:
         decision = datetime.date.fromisoformat(expected["notes.decision_date"])

@@ -4,7 +4,7 @@ Eight methods, in the order the case uses them. Each block says what the method 
 
 ## 1. Problem statement
 
-Write down what dropped, where, since when and by how much, and decide first what you measure. Here it is orders per day, each day against the same weekday of the {{rules.baseline_weeks}} weeks before. Rule: a day is part of the drop when it is below {{rules.low_day_pct}} % of the mean of the same weekday in the {{rules.baseline_weeks}} weeks before. Step 1.
+Describe what dropped, where, since when and by how much, and decide first what you measure. Here it is orders per day, each day against the same weekday of the {{rules.baseline_weeks}} weeks before. Rule: a day is part of the drop when it is below {{rules.low_day_pct}} % of the mean of the same weekday in the {{rules.baseline_weeks}} weeks before. Step 1.
 
 ## 2. Compare
 
@@ -32,7 +32,7 @@ Two things that happen at the same time are not yet a cause. Ask three things: d
 
 ## 8. Predict first
 
-Before you query, write what the data must show if the suspect is right and one number that would rule it out. Then uncover the data you held back. Rules for the verdicts: refuted when the number that would rule the suspect out shows up; supported when the drop starts on the day of the change and moves only the parcels it should; small when the suspect explains at most {{rules.small_share_pct}} % of the lost orders; undecided when the data cannot say. Step 5.
+Before Claude queries, it writes down what the data must show if the suspect is right and one number that would rule it out. Then uncover the data you held back. Rules for the verdicts: refuted when the number that would rule the suspect out shows up; supported when the drop starts on the day of the change and moves only the parcels it should; small when the suspect explains at most {{rules.small_share_pct}} % of the lost orders; undecided when the data cannot say. Step 5.
 
 ## The rules of the morning check
 
@@ -42,11 +42,11 @@ Before you query, write what the data must show if the suspect is right and one 
 - Volume: yesterday's rows against the same-weekday mean, reported beyond {{rules.volume_pct}} %; only tables with at least {{rules.volume_min_rows}} rows a day.
 - Nearby changes: for each segment with an alert, from {{rules.change_window_days}} days before its first day of the drop to yesterday, from `change_log` and `courier_services`.
 - Announced: courier services that start in the next {{rules.announce_days}} days.
-- Last line, always: "Write a prediction down before you query."
+- Last line, always: "The prediction first, then the query."
 
 ## The skill `ursachen-pruefen`
 
-The same rules as a skill for your own case. Download `ursachen-pruefen.zip` from loehrning.ai/skills/ursachen-pruefen.zip; it is not inside this kit. The steps follow.
+The same rules as a skill for your own case. Download `ursachen-pruefen.zip` from loehrning.ai/skills/ursachen-pruefen.zip; it is not inside this kit. When the chat, the project or the folder holds `known-causes.md`, the skill reads it first. The steps follow.
 
 ### claude.ai and the desktop app
 
@@ -74,3 +74,9 @@ With the same claude.ai login, Claude Code (v2.1.273 or later) loads the skills 
 3. Add the kit files to the project knowledge with “+”.
 
 Projects work on every plan, up to five on Free.
+
+### For this kit
+
+- Code execution: on Free, Pro, Max and Ultra it is on already, so check that it is on; on Team and Enterprise your organization decides.
+- Project knowledge: add only `known-causes.md`, again after every change. The CSV files go into a chat in the project, up to {{claude.chat_files}} files per chat, not into the project knowledge: on Free all of the project knowledge must fit into Claude's context window.
+- On Free you have up to {{claude.free_projects}} projects.

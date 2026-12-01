@@ -1,5 +1,5 @@
 /**
- * The Workshop 07 deck as HTML on the shared deck engine: 25 main slides (75 minutes, four acts) and the appendix a1 to a3.
+ * The Workshop 07 deck as HTML on the shared deck engine: 24 main slides (75 minutes, four acts) and the appendix a1 to a3.
  * Every visible word comes from deck-copy.json, every number from data.mjs (d.vars), every answer line from a recording
  * (recording.mjs). The world slides carry an empty SVG that lib/w07-world.js draws from the plan in views.mjs.
  *
@@ -8,26 +8,29 @@
  */
 import { readFileSync } from "node:fs";
 import { build, esc } from "./motion.mjs";
-import { foot, rail } from "./parts.mjs";
+import { foot, head, rail } from "./parts.mjs";
 import * as a from "./slides-a.mjs";
 import * as b from "./slides-b.mjs";
 import * as c4 from "./slides-c.mjs";
+import * as p2 from "./slides-past.mjs";
 
 export { esc };
-export const MAIN_TOTAL = 25;
+export const MAIN_TOTAL = 24;
 export const APPENDIX_IDS = ["a1", "a2", "a3"];
 /** The longest cover entry (one motion, then still). */
 export const COVER_MAX_MS = a.COVER_SECONDS * 1000;
 
-/** The four acts, one link each of the deck's thread; the names are deck-copy.json's ("acts"), for the chapter rail. */
+/** Class names engine.css styles on its own; a slide with such an id gets "slide--<id>" as its class instead. */
+const ENGINE_NAMES = new Set(["now"]);
 const COPY = JSON.parse(readFileSync(new URL("./deck-copy.json", import.meta.url), "utf8"));
 export const ACTS = { de: COPY.de.acts, en: COPY.en.acts };
 
 /**
  * The slides in deck order: id, ms per press (press 0 first), minutes, the act (1 to 4, the chapter rail's station), body, the
- * agenda block it belongs to (index into the registry agenda), live layout. A world slide's entry flight is its press 0
- * (1400 ms). The presses of silos, shift, notes, health, connect, loop and yours are provisional until their owners draw them.
- * Minutes per act: 11, 17, 28, 19 (75 minutes, 4,500 s); the intro slide shows these sums (actMinutes), never typed.
+ * agenda block it belongs to (index into the registry agenda), live layout. A world slide's entry flight is its press 0.
+ * past and now carry the presses of proto-past B and proto-now A; schedule, loop and yours the presses of proto-act4
+ * schedule-A, loop-A and proto-yours A (their bodies are act 4's).
+ * Minutes per act: 10, 19, 28, 18 (75 minutes, 4,500 s); the intro slide shows these sums (actMinutes), never typed.
  */
 export const SLIDES = [
   { id: "cover", ms: [a.COVER_SECONDS * 1000], minutes: 1, act: 1, block: 0, body: a.cover },
@@ -35,26 +38,25 @@ export const SLIDES = [
   { id: "cloudflare", ms: [1400, 700, 700, 800, 900, 900], minutes: 3, act: 1, block: 0, body: a.cloudflare },
   { id: "sivec", ms: [1400, 900, 900, 800, 800], minutes: 3, act: 1, block: 1, body: a.sivec },
   { id: "question", ms: [1400, 800, 1400, 700], minutes: 2, act: 1, block: 1, body: a.question },
-  { id: "host", ms: [600, 800, 1000, 900], minutes: 1, act: 1, block: 2, body: a.host },
-  { id: "silos", ms: [1400, 800, 1600, 900], minutes: 3, act: 2, block: 3, body: a.silos },
-  { id: "shift", ms: [1400, 1000, 1200, 1400], minutes: 4, act: 2, block: 4, body: a.shift },
+  { id: "silos", ms: [1400, 800, 1600, 900], minutes: 3, act: 2, block: 2, body: a.silos },
+  { id: "past", ms: [1400, 1300, 1600, 1200, 1200, 1400, 1600, 1500], minutes: 4, act: 2, block: 3, body: p2.past },
+  { id: "now", ms: [1600, 1200, 1500, 1000, 1500, 900], minutes: 4, act: 2, block: 4, body: p2.now },
   { id: "sources", ms: [1400, 700, 1600, 900, 900], minutes: 3, act: 2, block: 5, body: a.sources },
-  { id: "plan", ms: [1400, 1000, 1000], minutes: 2, act: 2, block: 6, body: a.plan },
-  { id: "tools", ms: [1400, 1000, 1000, 1100, 900], minutes: 3, act: 2, block: 7, body: a.tools },
-  { id: "paper", ms: [600, 800, 900, 700], minutes: 2, act: 2, block: 8, body: a.paper },
-  { id: "setup", ms: [1400, 800, 1200, 800], minutes: 3, act: 3, block: 9, body: b.setup, live: true },
-  { id: "step1", ms: [1400, 800, 900, 900, 900], minutes: 4, act: 3, block: 10, body: b.step1, live: true },
-  { id: "step2", ms: [1400, 800, 900, 800, 800], minutes: 3, act: 3, block: 11, body: b.step2, live: true },
-  { id: "step3", ms: [1400, 800, 1100, 700, 700], minutes: 4, act: 3, block: 12, body: b.step3, live: true },
-  { id: "step4", ms: [1400, 800, 1200, 800, 900, 900], minutes: 5, act: 3, block: 13, body: b.step4, live: true },
-  { id: "step5", ms: [600, 1400, 900, 1600, 900], minutes: 4, act: 3, block: 14, body: b.step5, live: true },
-  { id: "notes", ms: [1400, 800, 900, 900, 900], minutes: 3, act: 3, block: 15, body: b.notes, live: true },
-  { id: "limits", ms: [1400, 900, 900, 800, 900], minutes: 2, act: 3, block: 16, body: b.limits },
-  { id: "digest", ms: [1400, 900, 1400, 700, 700], minutes: 4, act: 4, block: 17, body: c4.digest },
-  { id: "health", ms: [1400, 900, 900, 900], minutes: 3, act: 4, block: 18, body: c4.health },
-  { id: "connect", ms: [1400, 900, 900, 900], minutes: 3, act: 4, block: 19, body: c4.connect },
-  { id: "loop", ms: [1400, 1200, 1200, 1200], minutes: 3, act: 4, block: 20, body: c4.loop },
-  { id: "yours", ms: [1400, 800, 900, 1400], minutes: 6, act: 4, block: 21, body: c4.yours },
+  { id: "tools", ms: [1400, 1000, 1000, 1100, 900], minutes: 3, act: 2, block: 6, body: a.tools },
+  { id: "plan", ms: [1400, 1000, 1000], minutes: 2, act: 2, block: 7, body: a.plan },
+  { id: "setup", ms: [1400, 800, 1200, 800], minutes: 3, act: 3, block: 8, body: b.setup, live: true },
+  { id: "step1", ms: [1400, 800, 900, 900, 900], minutes: 4, act: 3, block: 9, body: b.step1, live: true },
+  { id: "step2", ms: [1400, 800, 900, 800, 800], minutes: 3, act: 3, block: 10, body: b.step2, live: true },
+  { id: "step3", ms: [1400, 800, 1100, 700, 700], minutes: 4, act: 3, block: 11, body: b.step3, live: true },
+  { id: "step4", ms: [1400, 800, 1200, 800, 900, 900], minutes: 5, act: 3, block: 12, body: b.step4, live: true },
+  { id: "step5", ms: [600, 1400, 900, 1600, 900], minutes: 4, act: 3, block: 13, body: b.step5, live: true },
+  { id: "notes", ms: [1400, 800, 900, 900, 900], minutes: 3, act: 3, block: 14, body: b.notes, live: true },
+  { id: "limits", ms: [1400, 900, 900, 800, 900], minutes: 2, act: 3, block: 15, body: b.limits },
+  { id: "digest", ms: [1400, 900, 1400, 1200, 700], minutes: 4, act: 4, block: 16, body: c4.digest },
+  { id: "health", ms: [1400, 900, 900, 900], minutes: 3, act: 4, block: 17, body: c4.health },
+  { id: "schedule", ms: [1500, 1300, 1300, 1600, 1400], minutes: 3, act: 4, block: 18, body: c4.schedule },
+  { id: "loop", ms: [1400, 1500, 1600, 1200], minutes: 3, act: 4, block: 19, body: c4.loop },
+  { id: "yours", ms: [1400, 1500, 1500, 1500, 1500, 1500, 1600], minutes: 5, act: 4, block: 20, body: c4.yours },
   ...APPENDIX_IDS.map((id) => ({ id, ms: [600], minutes: 0, kind: "appendix" })),
 ];
 
@@ -79,7 +81,8 @@ export function renderSlides(c, d, takes, measured) {
       inner = `<header class="hd${r.head ? "" : " hd--empty"}">${r.head}</header>\n<div class="stage">\n${r.stage}\n</div>\n${slide.id === "cover" ? "" : rail(slide.act, c.acts[slide.act - 1])}\n${foot(c, index + 1, MAIN_TOTAL)}`;
     }
     const block = kind === "main" ? ` data-agenda="${esc(c.agenda[slide.block])}" data-act="${slide.act}"` : "";
-    const cls = `${slide.id}${slide.live ? " slide--live" : ""}${kind === "appendix" ? " slide--app" : ""}`;
+    // a slide's class is its id, except where the engine already styles that name (engine.css .now is the hands-on pill)
+    const cls = `${ENGINE_NAMES.has(slide.id) ? `slide--${slide.id}` : slide.id}${slide.live ? " slide--live" : ""}${kind === "appendix" ? " slide--app" : ""}`;
     return `<section class="slide ${cls}" id="${slide.id}" data-kind="${kind}" data-label="${esc(label)}"${block} data-seconds="${slide.minutes * 60}" data-step-total="${steps}" data-step-current="0" data-durations="${slide.ms.join(",")}">
 ${inner}
 </section>`;

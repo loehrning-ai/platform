@@ -1,19 +1,18 @@
 /**
  * Slides 1 to 11, acts 1 and 2 "Der Fall" and "Die Daten": the cover, the real case, the invented shop and its question, the
  * room's setup, the eight systems that fall into one block, then and now on one prediction, the sources, the plan as the
- * daily loop, the eight tools and the paper. Every slide body is a function of (it, ctx, d, c, takes) and returns { head, stage }.
+ * daily loop, the eight tools. Every slide body is a function of (it, ctx, d, c, takes) and returns { head, stage }.
  */
 import { esc, fill } from "./motion.mjs";
-import { GLYPHS as GLYPH_PATHS, RAIL, at, claudeWindow, glyph, head, slip, kitLine, world } from "./parts.mjs";
-import { HI, SILOS, SOURCES_TOTAL, TOOLS_GRID, TOOLS_SLIP, ladder, screen, toolAt } from "./views.mjs";
-import { roomSheet } from "./slides-b.mjs";
+import { GLYPHS as GLYPH_PATHS, RAIL, at, glyph, head, slip, world } from "./parts.mjs";
+import { SILOS, SOURCES_TOTAL, TOOLS_GRID, TOOLS_SLIP, ladder, screen, toolAt } from "./views.mjs";
 import { globe } from "./globe.mjs";
-import { macbook } from "./macbook.mjs";
 import { num } from "./data.mjs";
+import { nowGhost } from "./slides-past.mjs";
 
 const T = (d) => (s) => fill(s, d.vars);
 const hd = (it, text, o = {}) => head(it, text, o);
-const SD = 46, X1 = 83 * 15;
+const X1 = 83 * 15;
 /** The cover's one motion, in seconds (the globe rolls in, the routes draw, the parcels travel, the root drops). */
 export const COVER_SECONDS = 8;
 /** The plate's name at the left end of its terrain, knocked out of what lies behind. */
@@ -40,14 +39,13 @@ export function cover(it, ctx, d, c) {
 const IN = { x0: 112, tile: 136, pitch: 432, y: 352, gap: 14, rule: 800, take: 842, lane: 311 };
 const FOLDER = "M3.5 7.5V18h17V9h-8.5L10 6.5H3.5z M3.5 10.5h17";
 const big = (paths, cls = "w07-it__g") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${paths}" vector-effect="non-scaling-stroke"/></svg>`;
-const SHEET_ICON = `M5 2.5h14v19H5z M7.5 6.5h6${[11, 16].map((y) => ` M7.5 ${y}h3.4M13.1 ${y}h3.4`).join("")}`;
 export function intro(it, ctx, d, c) {
   const S = c.s.intro, t = T(d), xs = [0, 1, 2, 3].map((i) => IN.x0 + i * IN.pitch), cy = IN.y + IN.tile / 2;
   if (S.partCaps.length !== 4 || S.partLines.length !== 4 || S.take.length !== 3) throw new Error("intro: four parts and three things to take home");
   const lines = [0, 1, 2].map((i) => `<path pathLength="1" d="M${xs[i] + IN.tile + IN.gap} ${cy}H${xs[i + 1] - IN.gap}" data-step="0" data-fx="draw" data-win="${(0.25 + i * 0.12).toFixed(2)},${(0.75 + i * 0.08).toFixed(2)}"/>`).join("");
   const tiles = RAIL.map((g, i) => `<div class="w07-it" data-big="${i}" style="left:${xs[i]}px;top:${IN.y}px" data-step="0" data-fx="fade" data-win="0,.5">${i === 0 ? '<i class="w07-it__on" data-step="6" data-fx="fade" data-win=".8,1"></i>' : ""}<span class="w07-it__in" data-step="${i + 1}" data-fx="pop">${big(GLYPH_PATHS[g])}</span></div>`).join("");
-  const parts = c.acts.map((name, i) => it({ id: `pt${i}`, tag: "p", cls: "w07-pt fig", zone: `pt${i}`, k: i + 1, fx: "move", win: ".12,.8", attrs: `style="left:${xs[i]}px;top:${IN.y + IN.tile + 34}px;--dy:14px"`, html: `<span class="w07-pt__n">${esc(t(S.partCaps[i]))}</span><span class="w07-pt__t">${esc(name)}</span><span class="w07-pt__l">${esc(S.partLines[i])}</span>` })).join("");
-  const icons = [FOLDER, SHEET_ICON, GLYPH_PATHS.envelope];
+  const parts = c.acts.map((name, i) => it({ id: `pt${i}`, tag: "p", cls: "w07-pt fig", zone: `pt${i}`, k: i + 1, fx: "move", win: ".12,.8", attrs: `style="left:${xs[i]}px;top:${IN.y + IN.tile + 34}px;--dy:14px"`, html: `<span class="w07-pt__n">${esc(t(S.partCaps[i]))}</span><span class="w07-pt__t">${esc(name)}</span><span class="w07-pt__l">${esc(t(S.partLines[i]))}</span>` })).join("");
+  const icons = [FOLDER, GLYPH_PATHS.skill, GLYPH_PATHS.envelope];
   const take = S.take.map((x, k) => it({ id: `tk${k}`, tag: "p", cls: "w07-tk fig", zone: `tk${k}`, k: 5, fx: "move", win: `${(0.2 + k * 0.1).toFixed(2)},${(0.7 + k * 0.1).toFixed(2)}`, attrs: `style="left:${xs[k + 1]}px;top:${IN.take}px;--dy:14px"`, html: `${big(icons[k], "w07-tk__g")}<span><b>${esc(x.name)}</b>${esc(x.line)}<small>${esc(x.file)}</small></span>` })).join("");
   const stage = `<svg class="w07-it__l" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false" data-lane="${IN.lane}">${lines}</svg>${tiles}${parts}
 ${it({ id: "rule", tag: "i", cls: "w07-it__rule", zone: "rule", k: 5, fx: "fade", win: "0,.4", attrs: `style="left:${IN.x0}px;width:${xs[3] + 400 - IN.x0}px;top:${IN.rule}px"` })}
@@ -141,53 +139,8 @@ export function question(it, ctx, d, c) {
   const stage = `${world("s04", 3, sealLabel(it, c, 2, undefined, { side, dx: -14 }) + chips)}
 ${it({ id: "q", tag: "figure", cls: "w07-q", zone: "q", k: 0, fx: "pop", win: ".35,1", html: `<blockquote>${esc(fill(c.question, d.vars))}</blockquote><figcaption class="fig">${esc(S.who)}</figcaption>` })}
 ${it({ id: "leg", tag: "p", cls: "w07-leg w07-leg--s04 fig", zone: "leg", k: 2, win: ".5,1", text: fill(S.legend, d.vars) })}
-${it({ id: "box0", tag: "p", cls: "w07-box w07-box--s04", zone: "box0", k: 3, html: `<b class="fig">${esc(d.sheet.box0)}</b>${esc(S.box0)}` })}`;
+${it({ id: "box0", tag: "p", cls: "w07-box w07-box--s04", zone: "box0", k: 3, text: S.box0 })}`;
   return { head: "", stage };
-}
-
-/* 6 · live: first the room's root cause sheet (left, step 1: the pen writes the first guess), a dotted arrow, then my laptop
-   (right, step 2): a MacBook with Claude on its screen and the twelve kit files landing in the prompt box; numbered captions
-   say the order. The sheet and the laptop stand on one line. Slide 7's block flies out of the file grid (views.mjs, lap). */
-export const HOST = { sheet: { x: 112, y: 296, w: 440 }, mac: { sw: 800, cx: 1300 }, gap: 40, cap: 24, fact: 760 };
-/** A monospace glyph's advance (JetBrains Mono: 0.6 em), so the pen can stand at the end of the handwritten word. */
-const MONO = 0.6;
-const PEN = `<svg class="w07-pen2" viewBox="-10 -40 330 80" aria-hidden="true" focusable="false"><path class="pen-tip" d="M0 0L13 -3.6V3.6Z"/><path class="pen-cone" d="M13 -3.6L40 -9V9L13 3.6Z"/><path class="pen-grip" d="M40 -9H82V9H40Z"/><path class="pen-grip-l" d="M49 -9V9M58 -9V9M67 -9V9M76 -9V9"/><path class="pen-body" d="M82 -9H226Q236 -9 236 0Q236 9 226 9H82Z"/><path class="pen-clip" d="M172 -9V-13.5H228Q232.5 -13.5 232.5 -10.5"/><path class="pen-ring" d="M204 -9V9"/></svg>`;
-export function host(it, ctx, d, c) {
-  const S = c.s.host, t = T(d), H = HOST;
-  const csv = d.dataFiles.filter((f) => f.endsWith(".csv")).map((f) => f.replace(/\.csv$/, ""));
-  if (csv.length !== d.vars.tables) throw new Error(`host: ${csv.length} files in the kit, ${d.vars.tables} tables`);
-  if (S.sheetFields.length !== Object.keys(d.sheet.cells).length) throw new Error("host: the drawn sheet has one field per block of the kit's sheet");
-  const caption = (text) => { const m = /^(\d) (.+)$/.exec(text); if (!m) throw new Error(`host: caption "${text}" has no number`); return m; };
-  // the sheet: its fields in the kit's order; the first carries the ink tab and the pen's word, step 3 its five suspect boxes
-  const sh = { ...H.sheet, h: Math.round(H.sheet.w * Math.SQRT2) }, bottom = sh.y + sh.h;
-  const roots = d.plans.step3?.roots ?? [];
-  const boxRoots = ["deploy", "meta", "delivery", "goods_demand", "payment"].map((rid) => d.strata[roots.find((x) => x.id === rid)?.k ?? 0]);
-  const boxes = boxRoots.map((s) => `<b>${glyph(s.glyphs[0], "w07-hs__g")}</b>`).join("");
-  const boxKey = `<span class="w07-hs__key">${boxRoots.map((s) => esc(c.strata[s.id])).join(" · ")}</span>`;
-  const word = `<span class="w07-hs__hand" data-step="1" data-fx="type" data-win=".25,.85">${esc(S.pen)}</span>`;
-  const fields = S.sheetFields.map((label, i) => `<div class="w07-hs__f${i === 0 ? " w07-hs__f--now" : ""}${i === 3 ? " w07-hs__f--key" : ""}"><em>${esc(label)}</em>${i === 3 ? `<span class="w07-hs__boxes">${boxes}</span>${boxKey}` : `<span class="w07-hs__line">${i === 0 ? word : ""}</span>`}</div>`).join("");
-  // the pen lies at the end of the word, body up to the right; it rides along as the word is written
-  const HS = { pad: 26, head: 102, top: 12, left: 16, hand: 22 }, ww = S.pen.length * HS.hand * MONO;
-  // the tip at the end of the word, on its baseline (label 18 px, gap 2, the word's baseline about 20 px into its line)
-  const tip = [HS.pad + HS.left + ww + 4, HS.pad + HS.head + HS.top + 18 + 2 + 20];
-  const pen = `<i class="w07-hs__pen" data-step="1" data-fx="move" data-win=".25,.85" data-ease="linear" style="left:${(tip[0] - 10).toFixed(1)}px;top:${tip[1] - 40}px;--dx:${(-ww).toFixed(1)}px">${PEN}</i>`;
-  const sheet = it({ id: "sheet", tag: "div", cls: "w07-hs fig", zone: "sheet", k: 0, fx: "fade", win: ".1,.7", attrs: `style="left:${sh.x}px;top:${sh.y}px;width:${sh.w}px;height:${sh.h}px"`, html: `<header><b>${esc(d.sheet.title)}</b><span>${esc(S.sheetSub)}</span></header><div class="w07-hs__fs">${fields}</div><p class="w07-hs__foot">${esc(S.sheetFoot)}</p>${pen}` });
-  // the MacBook stands on the sheet's bottom line, its deck's front edge ends at mac.right
-  const probe = macbook({ cx: 0, top: 0, sw: H.mac.sw });
-  const M = macbook({ cx: H.mac.cx, top: bottom - probe.base.y1, sw: H.mac.sw });
-  const win = { x: M.S.x0 + 20, y: M.S.y0 + M.mb + 14, w: M.S.x1 - M.S.x0 - 40 };
-  win.h = M.S.y1 - 16 - win.y;
-  const ay = Math.round((M.S.y0 + M.S.y1) / 2), ax0 = sh.x + sh.w + H.gap, ax1 = Math.round(M.L.x0) - H.gap;
-  const draw = `<svg class="w07-mac" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"><path class="w07-mac__ar w07-mac__ar--dot" d="M${ax0} ${ay}H${ax1 - 4}" data-step="2" data-fx="fade" data-win="0,.4"/><path class="w07-mac__ar" d="M${ax1 - 10} ${ay - 9}L${ax1} ${ay}L${ax1 - 10} ${ay + 9}" data-step="2" data-fx="fade" data-win=".35,.5"/><g data-step="2" data-fx="fade" data-win=".3,.8">${M.svg}</g></svg>`;
-  const files = csv.map((f, i) => `<i class="w07-hatt" data-step="3" data-fx="fly" style="--dy:-26px" data-win="${(0.05 + i * 0.04).toFixed(2)},${(0.45 + i * 0.04).toFixed(2)}">${glyph("file", "w07-hatt__g")}<span>${esc(f)}</span></i>`).join("");
-  const cw = claudeWindow(it, c, { id: "win", thread: "", label: null, k: 2, zone: "win", cls: "w07-cw--mac", attach: `<div class="w07-hatts">${files}</div>`, fx: "fade", win: ".45,1", attrs: `style="left:${win.x}px;top:${win.y}px;width:${win.w}px;height:${win.h}px"` });
-  const capY = bottom + H.cap, [, n1, c1] = caption(S.sheet), [, n2, c2] = caption(S.laptop);
-  const cap = (id, k, x, n, text) => it({ id, tag: "p", cls: `w07-cap w07-cap--${n} fig`, zone: id, k, win: k ? ".5,1" : ".3,.8", attrs: `style="left:${Math.round(x)}px;top:${capY}px"`, html: `<b>${n}</b><span>${esc(text)}</span>` });
-  const stage = `${sheet}${draw}${cw}
-${cap("cap1", 0, sh.x, n1, c1)}${cap("cap2", 2, M.base.x0, n2, c2)}
-${it({ id: "pd", tag: "p", cls: "w07-pd fig", zone: "pd", k: 3, fx: "pop", win: ".55,1", attrs: `style="left:${Math.round(M.base.x0 + 34 + 12 + c2.length * 22 * MONO + 40)}px;top:${capY + 7}px"`, html: `${glyph("lock", "w07-fgl")}<span>${esc(S.personal)}</span>` })}
-${it({ id: "fact", tag: "p", cls: "w07-tag w07-tag--s05 w07-tag--line fig", zone: "fact", k: 2, win: ".6,1", attrs: `style="left:${sh.x}px;top:${capY + 54}px"`, text: `${S.fact} · ${t(S.factSrc)}` })}`;
-  return { head: hd(it, t(S.h), { intro: S.intro, cls: "headline--host" }), stage };
 }
 
 /* 6 · silos: eight systems, eight screens of their own; they fall into one block, the seam between two strata stays a question */
@@ -236,84 +189,8 @@ export function silos(it, ctx, d, c) {
   return { head: hd(it, t(S.h), { cls: "headline--a2", kick: S.kicker }), stage: `${world("s6", 3, labels)}${panels}${legend}${seamT}${fall}${seamQ}${disp}` };
 }
 
-/* 7 · shift: then and now on one prediction of the Sivec case. The prediction runs across the top; under it two equal columns
-   split by one hairline. Then (left): a tall stack of pipeline boxes grows and answers only what and when; the why is a hunt
-   across eight separate screens, the ticket and the minutes. Now (right): the stack folds into a compact grey ladder (it stays,
-   so the export still shows then), Claude's window reads the one database, the tickets and the notes and answers all four;
-   the database is the small block under the window, one pipe up into it, the measured script beside it. */
-const SH = {
-  chart: [112, 372, 1408, 156], lane: 548, top: 600, bottom: 998, rule: 960, cols: [112, 1008], colW: 800,
-  // the stack: full on press 2 (h0, gap g0), folded on press 3 (h1, g1), top anchored so the output tags never move
-  box: { x: 112, w: 288, h0: 50, g0: 8, h1: 38, g1: 4 },
-  tags: [436, 606], hunt: [436, 660, 500, 338], win: [1008, 600, 800, 240], disp: [1400, 870], pipeDay: 16,
-};
-export function shift(it, ctx, d, c) {
-  const S = c.s.shift, A = d.act2, weeks = d.get("rules.baseline_weeks"), pct = d.get("rules.flag_day_pct") / 100;
-  const v = { ...d.vars, weeks }, t = (s) => fill(s, v);
-  const fl = d.day("problem.first_low_day"), last = d.get("data.days") - 1, d0 = fl - 7 * weeks;
-  if (A.heavyFlags[0] !== fl) throw new Error("shift: the band no longer breaks on the first low day");
-  // the chart: German orders over the weight split per day, four weeks before the first low day to the last day
-  const [cx, cy, cw, ch] = SH.chart, top = cy + 30, bot = cy + ch - 34, ymax = Math.ceil(Math.max(...A.heavy.slice(d0)) / 10) * 10;
-  const X = (day) => (cx + 8 + ((day - d0) * (cw - 16)) / (last - d0)).toFixed(1), Y = (n) => (bot - (n / ymax) * (bot - top)).toFixed(1);
-  const line = (from, to) => A.heavy.slice(from, to + 1).map((n, i) => `${X(from + i)},${Y(n)}`).join(" ");
-  const days = Array.from({ length: last - d0 + 1 }, (_, i) => d0 + i);
-  const band = `M${days.map((day) => `${X(day)} ${Y(A.base[day])}`).join("L")}L${[...days].reverse().map((day) => `${X(day)} ${Y(pct * A.base[day])}`).join("L")}Z`;
-  const baseL = `M${days.map((day) => `${X(day)} ${Y(A.base[day])}`).join("L")}`;
-  const tick = (day, k, win) => `<path d="M${X(day)} ${bot}v8" data-step="${k}" data-fx="fade"${win ? ` data-win="${win}"` : ""}/>`;
-  const chart = `<svg class="w07-pred" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false">
-<path class="w07-pred__ax" d="M${cx} ${bot}H${cx + cw}" data-step="0" data-fx="fade"/>${tick(d0, 0)}${tick(fl, 1, ".5,1")}${tick(last, 1, ".5,1")}
-<path class="w07-pred__band" d="${band}" data-step="1" data-fx="fade" data-win="0,.5"/><path class="w07-pred__base" d="${baseL}" data-step="1" data-fx="fade" data-win="0,.5"/>
-<polyline class="w07-pred__l" points="${line(d0, fl - 1)}" data-step="0" data-fx="fade" data-win=".3,1"/>
-<polyline class="w07-pred__l" pathLength="1" points="${line(fl - 1, last)}" data-step="1" data-fx="draw" data-win=".4,1"/>
-</svg>`;
-  // day labels under the axis (the first left on its tick, the break centred, the last ending on its tick), value labels at the line
-  const dayLab = (day, k, align, win) => {
-    const x = Number(X(day)), pos = align === "r" ? `right:${(1920 - x).toFixed(1)}px` : align === "c" ? `left:${(x - 40).toFixed(1)}px;width:80px;text-align:center` : `left:${x}px`;
-    return it({ id: `dl${day}`, tag: "p", cls: "w07-pred__d fig", zone: `dl${day}`, k, win, attrs: `style="${pos};top:${bot + 14}px"`, text: d.dayLabel(A.isoOf(day)) });
-  };
-  const valLab = (id, day, n, k, text, win, below = 0) => it({ id, tag: "p", cls: "w07-pred__v fig", zone: id, k, win, attrs: `style="left:${Number(X(day)) + (below ? 14 : 0)}px;top:${Number(Y(n)) + (below || -52)}px"`, text });
-  const ask = it({ id: "ask", tag: "p", cls: "w07-ask qd", zone: "ask", k: 0, text: t(S.ask) });
-  const series = it({ id: "ser", tag: "p", cls: "w07-pred__s fig", zone: "ser", k: 0, attrs: `style="right:${1920 - SH.cols[1] - SH.colW}px;top:${cy - 2}px"`, html: `${esc(t(S.series))}<span data-step="1" data-fx="fade" data-win=".5,1"> · ${esc(S.band)}</span>` });
-  const labs = `${dayLab(d0, 0, "l", ".3,1")}${dayLab(fl, 1, "c", ".5,1")}${dayLab(last, 1, "r", ".5,1")}${valLab("vb", d0 + 3, Math.max(...A.heavy.slice(d0, d0 + 7)), 0, t(S.before), ".5,1")}${(() => {
-    // the after label stands right of the line's end, clear of the axis, centred on the last value (two lines at most)
-    const vx = Number(X(last)) + 16, vw = 1808 - vx;
-    return it({ id: "va", tag: "p", cls: "w07-pred__v fig", zone: "va", k: 1, win: ".7,1", attrs: `style="left:${vx.toFixed(1)}px;width:${vw.toFixed(1)}px;white-space:normal;top:${Number(Y(A.heavy[last])) - 24}px"`, text: t(S.after) });
-  })()}`;
-  // the two columns and the hairline between them; each column names itself
-  const rule = it({ id: "rule", tag: "i", cls: "w07-colrule", zone: "rule", k: 2, fx: "fade", win: "0,.4", attrs: `style="left:${SH.rule}px;top:${SH.lane}px;height:${SH.bottom - SH.lane}px"` });
-  const lane = (id, k, x, text, win) => it({ id, tag: "p", cls: "w07-lane fig", zone: id, k, win, attrs: `style="left:${x}px;top:${SH.lane}px"`, text });
-  // then: the stack grows bottom up on press 2; on press 3 it folds into the grey ladder (lib/w07-data.js plays the fold from
-  // data-y0 / data-y1 and the two heights); the output tags sit beside its top box, which never moves
-  const B = SH.box, n = S.stack.length;
-  const stack = S.stack.map((name, i) => {
-    const up = n - 1 - i, y0 = SH.top + up * (B.h0 + B.g0), y1 = SH.top + up * (B.h1 + B.g1);
-    return it({ id: `stk${i}`, tag: "p", cls: "w07-stk", zone: `stk${i}`, k: 2, fx: "pop", win: `${(i * 0.06).toFixed(2)},${(0.3 + i * 0.06).toFixed(2)}`, attrs: `style="left:${B.x}px;top:${y0}px;width:${B.w}px;height:${B.h0}px"`, html: `<span class="w07-stk__in" data-fold="${i}" data-dy="${y1 - y0}" data-h0="${B.h0}" data-h1="${B.h1}"><i class="w07-stk__f"></i><b class="fig">${esc(name)}</b></span>` });
-  }).join("");
-  const tags = (list, on, k) => list.map((w, i) => `<span${i < on ? "" : ' class="is-off"'}${k ? ` data-step="${k}" data-fx="pop" data-win="${(0.62 + i * 0.07).toFixed(2)},${(0.86 + i * 0.04).toFixed(2)}"` : ""}>${glyph(i < on ? "check" : "dash")}${esc(w)}</span>`).join("");
-  const thenTag = it({ id: "tthen", tag: "p", cls: "w07-tags fig", zone: "tthen", k: 2, win: ".55,1", attrs: `style="left:${SH.tags[0]}px;top:${SH.tags[1]}px"`, html: tags(S.tags, 2) });
-  // the why was a hunt: eight separate screens, the ticket and the minutes, in one dashed box
-  const [hx, hy, hw, hh] = SH.hunt;
-  const screens = d.strata.map((s) => `<i>${glyph(s.glyphs[0])}</i>`).join("");
-  const hunt = it({ id: "hunt", tag: "div", cls: "w07-hunt", zone: "hunt", k: 2, win: ".4,.9", attrs: `style="left:${hx}px;top:${hy}px;width:${hw}px;height:${hh}px"`, html: `<p class="w07-hunt__q fig">${esc(S.why)}</p><p class="w07-hunt__s">${screens}</p><p class="w07-hunt__t fig"><span>${glyph("ticket")}${esc(S.ticket)}</span><span>${glyph("file")}${esc(S.minutes)}</span></p>` });
-  // now: Claude reads the one database, the tickets and the notes together; its answer carries all four
-  const nowTag = `<p class="w07-tags w07-tags--now fig">${tags(S.tags, 4, 3)}</p>`;
-  const reads = S.reads.split(" · ");
-  if (reads.length !== 3) throw new Error("shift: the window reads three things");
-  const attach = `<div class="w07-reads fig">${reads.map((r, i) => { const [word, file] = r.split("|"); return `<span>${glyph(["db", "ticket", "file"][i])}${esc(word)}<small>${esc(file)}</small></span>`; }).join("")}</div>`;
-  const win = claudeWindow(it, c, { id: "cw", thread: nowTag, label: null, k: 3, zone: "cw", cls: "w07-cw--shift", attach, fx: "fly", attrs: 'style="--dy:28px"', win: ".25,.7" });
-  // the database is the block under the window (views.mjs, shiftv): one pipe from its top face up into the window
-  const cam = d.plans.shift.steps[0].cam, pd = d0 + SH.pipeDay, [px, py] = screen(cam, pd * 15 + 7.5, HI * d.series.index.DE.t[pd], 400);
-  const [qx, qy, qw, qh] = SH.win, wb = qy + qh;
-  if (px < qx + 120 || px > qx + 360 || py < wb + 24) throw new Error(`shift: the pipe would not rise from the block into the window (${px}, ${py})`);
-  const lines = it({ id: "lines", tag: "div", cls: "w07-lines", zone: "lines", k: 3, win: ".6,1", attrs: `style="left:${SH.disp[0]}px;top:${SH.disp[1]}px"`, html: `<b class="w07-disp" data-count="0,${A.digestLines},0" data-step="3" data-fx="none" data-win=".6,1">${A.digestLines}</b><span><em class="fig">${esc(S.lines[0])}</em><em class="fig">${esc(S.lines[1])}</em></span>` });
-  const ly = SH.tags[1] + 17;
-  const read = `<svg class="w07-reads__l" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"><path pathLength="1" d="M${B.x + B.w + 4} ${ly}H${SH.tags[0] - 4}" data-step="2" data-fx="draw" data-win=".5,.7"/><path class="w07-pipe7" pathLength="1" d="M${px} ${py - 4}V${wb + 6}" data-step="3" data-fx="draw" data-win=".55,.85"/></svg>`;
-  const stage = `${world("s7", 3, "")}${chart}${ask}${series}${labs}${rule}${lane("lthen", 2, SH.cols[0], S.then)}${stack}${thenTag}${hunt}${lane("lnow", 3, SH.cols[1], S.now, ".2,.6")}${read}${win}${lines}`;
-  return { head: hd(it, t(S.h), { cls: "headline--a2", intro: S.intro }), stage };
-}
-
-/* 9 · the plan: one loop round the block with five stations; three of them run every morning, two on an alarm */
-const LOOP = { c: [1180, 630], r: [600, 312], disc: 30, deg: [180, 252, 324, 36, 108], glyphs: ["down", "check", "envelope", "search", "log"], side: ["l", "t", "r", "r", "b"] };
+/* 11 · the plan: one loop round the block with five stations, each with what runs there; three run every morning, two on an alarm */
+const LOOP = { c: [1180, 630], r: [600, 312], disc: 30, deg: [180, 256, 316, 44, 104], glyphs: ["down", "check", "envelope", "search", "file"], side: ["l", "t", "ru", "r", "b"] };
 const LOOP_WIN = { arcs: [[1, "0,.3"], [1, ".45,.75"], [2, "0,.25"], [2, ".4,.6"], [2, ".75,1"]], stations: [[0, ".7,1"], [1, ".25,.45"], [1, ".7,.9"], [2, ".2,.4"], [2, ".55,.75"]] };
 export function plan(it, ctx, d, c) {
   const S = c.s.plan, rad = (a) => (a * Math.PI) / 180, on = (a) => [LOOP.c[0] + LOOP.r[0] * Math.cos(rad(a)), LOOP.c[1] + LOOP.r[1] * Math.sin(rad(a))];
@@ -328,17 +205,27 @@ export function plan(it, ctx, d, c) {
     return `M${out.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L")}`;
   };
   const arcs = LOOP_WIN.arcs.map(([k, w], i) => `<path pathLength="1" d="${arc(i)}" data-step="${k}" data-fx="draw" data-win="${w}"/>`).join("");
+  // the loop's direction: one arrowhead where the last arc (Merken) reaches Laden, so what is kept feeds the next run
+  const end = arc(4).slice(1).split("L").slice(-2).map((q) => q.split(" ").map(Number)), ang = Math.atan2(end[1][1] - end[0][1], end[1][0] - end[0][0]);
+  const tip = end[1], wing = (s) => [tip[0] - 14 * Math.cos(ang + s * 0.45), tip[1] - 14 * Math.sin(ang + s * 0.45)].map((v) => v.toFixed(1)).join(" ");
+  const head = `<path class="w07-loop__end" d="M${wing(1)}L${tip.map((v) => v.toFixed(1)).join(" ")}L${wing(-1)}" data-step="${LOOP_WIN.arcs[4][0]}" data-fx="fade" data-win=".9,1"/>`;
   const stations = pos.map((p, i) => {
     const [k, w] = LOOP_WIN.stations[i], side = LOOP.side[i], gap = LOOP.disc + 14;
-    const lx = side === "l" ? p[0] - gap : side === "r" ? p[0] + gap : p[0], ly = side === "t" ? p[1] - gap : side === "b" ? p[1] + gap - 8 : p[1];
+    // ru: right of the disc with its subline above the name (Melden, where the next arc leaves down to the right)
+    const lx = side === "l" ? p[0] - gap : side === "r" || side === "ru" ? p[0] + gap : p[0], ly = side === "t" ? p[1] - gap : side === "b" ? p[1] + gap - 8 : p[1];
     return it({ id: `sd${i}`, tag: "i", cls: "w07-lstn", zone: `sd${i}`, k, fx: "pop", win: w, attrs: `style="left:${p[0].toFixed(0)}px;top:${p[1].toFixed(0)}px"`, html: glyph(LOOP.glyphs[i]) })
-      + it({ id: `sn${i}`, tag: "p", cls: "w07-lstn__n", zone: `sn${i}`, k, fx: "fade", win: w, attrs: `style="left:${lx.toFixed(0)}px;top:${ly.toFixed(0)}px"`, html: `<span class="w07-lstn__t w07-lstn__t--${side}">${esc(S.stations[i])}${i === 3 ? `<em class="fig">${esc(S.searchFig)}</em>` : ""}</span>` });
+      + it({ id: `sn${i}`, tag: "p", cls: "w07-lstn__n", zone: `sn${i}`, k, fx: "fade", win: w, attrs: `style="left:${lx.toFixed(0)}px;top:${ly.toFixed(0)}px"`, html: `<span class="w07-lstn__t w07-lstn__t--${side}"><span>${esc(S.stations[i])}</span><em class="fig">${esc(fill(S.stationSubs[i], d.vars))}</em></span>` });
   }).join("");
-  const tag = it({ id: "tag", tag: "p", cls: "w07-tag w07-tag--plan fig", zone: "tag", k: 2, win: ".8,1", text: S.tag });
-  return { head: hd(it, S.h, { cls: "headline--a2" }), stage: `${world("s06", 2)}<svg class="w07-loop" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false">${arcs}</svg>${stations}${tag}` };
+  // the note in two lines, broken where part 4 begins: after the semicolon if there is one (EN), else after the comma (DE)
+  const sep = S.tag.includes("; ") ? "; " : ", ";
+  const cut = S.tag.indexOf(sep) + 1;
+  if (cut < 1) throw new Error("plan: the note lost the clause it breaks after");
+  const tag1 = S.tag.slice(0, cut), tag2 = S.tag.slice(cut + 1);
+  const tag = it({ id: "tag", tag: "p", cls: "w07-tag w07-tag--plan fig", zone: "tag", k: 2, win: ".8,1", html: `${esc(tag1)}<br>${esc(tag2)}` });
+  return { head: hd(it, fill(S.h, d.vars), { cls: "headline--a2" }), stage: `${world("s06", 2)}<svg class="w07-loop" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false">${arcs}${head}</svg>${stations}${tag}` };
 }
 
-/* 8 · every source has a road: the names on a ladder, each road by its way in, streams into the strata, the counts */
+/* 9 · every source has a road: the names on a ladder, each road by its way in, streams into the strata, the counts */
 export function sources(it, ctx, d, c, takes) {
   const S = c.s.sources, t = T(d), P = d.plans.sources, road = P.roadX, rungs = P.ladder;
   const col = d.strata.map((s, k) => at(it, { scr: [112, rungs[k]] }, { id: `s${k}`, tag: "p", k: 1, cls: "w07-stratum", zone: `s${k}`, ax: 0, ay: 0.5, win: `${(k * 0.06).toFixed(2)},${(0.5 + k * 0.06).toFixed(2)}`, html: `${s.glyphs.map((g) => glyph(g)).join("")}<span>${esc(c.strata[s.id])}</span><b class="fig" data-step="2" data-fx="none" data-count="0,${s.rows},0" data-win="${(0.35 + (7 - k) * 0.06).toFixed(2)},${(0.75 + (7 - k) * 0.03).toFixed(2)}">${num(s.rows, d.lang)}</b>` })).join("");
@@ -355,7 +242,9 @@ export function sources(it, ctx, d, c, takes) {
   const sum = at(it, { scr: [SOURCES_TOTAL[0] - 48, SOURCES_TOTAL[1]] }, { id: "tot", tag: "p", k: 2, cls: "w07-total", zone: "tot", ax: 1, ay: 0.5, win: ".7,1", html: `<b class="w07-disp" data-count="0,${total},0" data-step="2" data-fx="none" data-win=".7,1">${num(total, d.lang)}</b><em class="fig">${esc(S.totalCap)}</em>` });
   const rowsCap = at(it, { scr: [SOURCES_TOTAL[0] - 48, rungs[0] - 34] }, { id: "rcap", tag: "p", k: 2, cls: "w07-rcap fig", zone: "rcap", ax: 1, ay: 1, win: ".2,.6", text: S.rowsCap });
   const term = takes.connector.text ? it({ id: "term", tag: "div", cls: "w07-term out", zone: "term", k: 4, html: `<p class="fig">$ python3 tools/fetch_ads.py</p><p class="fig" data-rec="take">${esc(takes.connector.text.split("\n")[0])}</p>` }) : "";
-  const stage = `${world("s07", 4, col + tags + api + depth + sum + rowsCap)}${pulse}
+  // now's laptop and window under the world, its twelve chips over it: the block appears where the chips were (slides-past.mjs)
+  const ghost = nowGhost(d, c);
+  const stage = `${ghost.under}${world("s07", 4, col + tags + api + depth + sum + rowsCap)}${ghost.over}${pulse}
 ${it({ id: "tsum", tag: "p", cls: "w07-sum", zone: "tsum", k: 0, html: `<b>${d.vars.sources}</b> ${esc(S.sourcesWord)} · <b>${d.vars.tables}</b> ${esc(S.tablesWord)}` })}
 ${term}
 ${it({ id: "csrc", tag: "p", cls: "w07-src fig", zone: "csrc", k: 3, text: t(S.costSrc) })}
@@ -370,17 +259,8 @@ export function tools(it, ctx, d, c) {
   const zones = TOOLS_GRID.map(({ k }, g) => it({ id: `z${g}`, tag: "p", cls: `w07-zone w07-zone--${g} fig`, zone: `z${g}`, k, win: "0,.4", text: S.zones[g] })).join("");
   // the planted slip lies on paper under the block, its leader up to the root it belongs to (the depth zone's)
   const slipAt = `<div class="w07-at" data-w07-at='${JSON.stringify({ scr: TOOLS_SLIP })}' data-ax="0.5" data-ay="0" data-w07-focus="4">${slip(it, d, c, { k: 3, mode: "id", cls: "w07-slip--s08 w07-slip--grey", attrs: 'style="--dy:40px"' })}</div>`;
+  // where the methods live: the skill's file, small under the headline (the slide says the skill holds them)
+  const chip = it({ id: "skill", tag: "p", cls: "w07-hfig w07-skillchip fig", zone: "skill", k: 0, win: ".3,.8", html: `${glyph("skill", "w07-fgl")}<span>${esc(S.skillChip)}</span>` });
   const stage = `${world("s08", 4, homes + slipAt)}${zones}`;
-  return { head: hd(it, S.h), stage };
-}
-
-/* 11 · on paper: slide 8's picture moves aside, dimmed; the room's sheet (the same one slides 10 to 15 carry) slides up,
- * box 0 takes the first suspicion, then the kit line of strip S1 lands on its head */
-export function paper(it, ctx, d, c) {
-  const S = c.s.paper, t = T(d);
-  const kit = kitLine(it, c, { k: 3, label: S.kit, line: d.vars.lineS1 });
-  const stage = `${world("s09", 3, "", { cls: "w07-scene--dim" })}
-${roomSheet(d, c, "paper", kit, false, { k: 1, fx: "move", attrs: ' style="--dy:340px"' })}
-${it({ id: "key", tag: "p", cls: "w07-keyfile fig", zone: "key", k: 3, win: ".4,1", html: `${glyph("file", "w07-fgl")}<span>${esc(S.keyFig)}</span>` })}`;
-  return { head: hd(it, t(S.h), { intro: S.intro }), stage };
+  return { head: hd(it, S.h) + chip, stage };
 }

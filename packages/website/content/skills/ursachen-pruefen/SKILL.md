@@ -15,6 +15,8 @@ Use only the files in this chat or project. If the answer needs a file that is m
 
 Data status first (Datenstand zuerst): before you name any cause, check every source the question needs. Is it there, what is its last day with rows, and did yesterday arrive at its usual volume? Say first which source is missing or late. A cause that depends on such a source stays undecided until the export arrives.
 
+Known causes first: if the chat, the project or the folder holds `known-causes.md`, read it before step 1. When an entry matches the segment, the weight band or a change on the same day, test that cause first, as one suspect among the others, and say which entry you tested. A known cause is a suspect, never a verdict.
+
 ## Steps
 
 1. Describe the problem before any cause: what dropped, where, since when and by how much. Define the measure first. Find the first day of the drop yourself: a day clearly below the mean of the same weekday in the four weeks before. Then compare what is affected with what is not: the place where it happens against a place where it does not, by device, traffic source, product group and day. Name no cause yet.
@@ -34,6 +36,8 @@ When the cause is proven, ask why five times from the symptom down to something 
 
 A short answer: the problem description, the verdict per suspect with table, query and number, the Pareto, the proof on held-back data, the five whys, and one line on what to start logging so the next change is not missed. Run the SQL in code; do not do arithmetic in prose.
 
+If exactly one cause is supported, end with a proposed entry for `known-causes.md` in the format at the top of that file, marked as a proposal. Do not save it on your own: a person confirms the cause first and adds the entry and the row in the change log, or says yes and lets you save them.
+
 ## Never
 
 - Name a cause because it is the first one that fits.
@@ -43,3 +47,4 @@ A short answer: the problem description, the verdict per suspect with table, que
 - Treat a number from a platform that reports its own sales as the count of orders.
 - Invent a row, a date or a table that is not in the files.
 - Ask for a password, an API key or a token. The person keeps every key and connects every source themselves.
+- Write to `known-causes.md` without a person's yes.

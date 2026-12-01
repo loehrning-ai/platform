@@ -4,7 +4,7 @@
  * painted right now and returns every collision it finds, in canvas pixels (1920 x 1080), as plain objects.
  *
  * What it sees (objects):  text (every visible text node, grouped by its block, one box per line), icons (small inline svg and
- *   glyph `use`), panels (HTML boxes with a face: the Claude window, the Ursachenbogen sheet, the slip, cards, the page chip),
+ *   glyph `use`), panels (HTML boxes with a face: the Claude window, the card 'Was wir bisher wissen', the slip, cards, the page chip),
  *   rules (thin HTML lines) and strokes (visible svg outlines, sampled along their length every 4 px).
  * How it knows what paints over what: it turns pointer events on for the whole page and asks document.elementsFromPoint at a
  * stroke point inside an object's box; the answer is the real paint order, stacking contexts and z-index included. A stroke
@@ -194,7 +194,7 @@ export function collectState(opts) {
   }
 
   /* ── plates (opaque backing of an object) and panels ── */
-  const PANEL_SEL = ".cw, .w07-psheet, .w07-slip, .w07-env, .w07-card, .w07-post, .w07-q, .w07-pareto, .w07-money, .w07-pair, .w07-mini-cw__b, .w07-lap, .w07-box, .w07-strip, .deck-back";
+  const PANEL_SEL = ".cw, .w07-know, .w07-slip, .w07-env, .w07-card, .w07-post, .w07-q, .w07-pareto, .w07-money, .w07-pair, .w07-mini-cw__b, .w07-lap, .w07-box, .w07-strip, .deck-back";
   const panels = [];
   const panelSet = new Set();
   const boxFace = (el) => {

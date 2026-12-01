@@ -5,6 +5,7 @@ import { BeatClockProvider, useBeatClock, type BeatClock } from "@/components/de
 import { DemoV4Provider } from "@/components/demos/shell/demo-v4-context";
 import { BEATS } from "@/lib/demo-cases/ursachen-mit-ki-finden/beats";
 import { COPY } from "@/lib/demo-cases/ursachen-mit-ki-finden/copy";
+import { INTRO } from "@/lib/demo-cases/ursachen-mit-ki-finden/intro";
 import { modelFor } from "@/lib/demo-cases/ursachen-mit-ki-finden/kit";
 import Demo from "./demo";
 
@@ -25,6 +26,18 @@ function setMotion() {
     addListener: () => {},
     removeListener: () => {},
   })) as unknown as typeof window.matchMedia;
+}
+
+/** Round 6 has no paper anywhere: the room takes part by voice, hands or chat, and Claude writes each prediction. */
+const PAPER_WORDS = /Papier|\bpaper\b|Ursachenbogen|Quellenplan|Regelkarte|\bBogen\b|root cause sheet|source plan|\bsheets?\b|Blätter|Stift/i;
+/** The visitor writes nothing down either: they pick a layer and set a number (Claude may still write its result up). */
+const VISITOR_WRITES = /aufschreiben|schreibst .*auf|write down/i;
+
+function strings(value: unknown, out: string[] = []): string[] {
+  if (typeof value === "string") out.push(value);
+  else if (Array.isArray(value)) for (const inner of value) strings(inner, out);
+  else if (value && typeof value === "object") for (const inner of Object.values(value)) strings(inner, out);
+  return out;
 }
 
 const files = { skill: { href: "/skills/ursachen-pruefen.zip", download: "ursachen-pruefen.zip", size: "3 KB" }, kit: { href: "/kit.zip", download: "kit.zip", size: "2.0 MB" }, shown: ["project-instructions.md"] };
@@ -70,7 +83,16 @@ describe("W07 demo scenes", () => {
         expect(data?.textContent ?? "", beat.id).not.toMatch(/\{\w+\}/);
         expect(container.querySelector("[data-demo-caption]")?.textContent ?? "", beat.id).not.toMatch(/\{\w+\}/);
         expect(`${data?.textContent ?? ""}`, beat.id).not.toMatch(/[–—]/);
+        expect(`${data?.textContent ?? ""}`, beat.id).not.toMatch(PAPER_WORDS);
       }
+    });
+
+    it(`${locale}: names no paper and asks nobody to write anything down, in the copy, the intro or the hand-off`, () => {
+      for (const text of [...strings(COPY[locale]), ...strings(INTRO[locale])]) {
+        expect(text, text).not.toMatch(PAPER_WORDS);
+        expect(text, text).not.toMatch(VISITOR_WRITES);
+      }
+      expect(modelFor(locale).morning.onAlert).not.toMatch(PAPER_WORDS);
     });
   }
 
@@ -195,5 +217,8 @@ describe("W07 demo scenes", () => {
     fireEvent.click(container.querySelector("[data-w07-handoff-open]") as HTMLElement);
     expect(container.querySelector("[data-w07-prompt]")?.textContent).toBe(model.morning.onAlert);
     expect(container.querySelector("[data-w07-handoff]")?.textContent).toContain(`outbox/digest-${model.facts.flagDe}.eml`);
+    // Round 6: Claude reads known-causes.md first, so the hand-off attaches it, and the prompt names it.
+    expect(container.querySelector("[data-w07-handoff]")?.textContent).toContain("known-causes.md");
+    expect(model.morning.onAlert).toContain("known-causes.md");
   });
 });

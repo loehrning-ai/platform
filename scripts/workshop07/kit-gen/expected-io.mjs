@@ -1,6 +1,6 @@
 /**
- * expected.json is a flat object with dotted keys, one key per line, in a stable order, so "Zeile N" on paper
- * and slides is stable. formatExpected writes it; lineOf says on which line a key sits (line 1 is the brace).
+ * expected.json is a flat object with dotted keys, one key per line, in a stable order, so "Zeile N" in
+ * answers/expected.json and on the slides is stable. formatExpected writes it; lineOf says on which line a key sits (line 1 is the brace).
  */
 export function formatExpected(values) {
   const keys = Object.keys(values);

@@ -32,9 +32,23 @@ test("every kit says it is invented: the dictionary, START-HERE and the digest h
   }
 });
 
-test("a sixth line in START-HERE fails", () => {
-  const problems = problemsWith("en", "START-HERE.md", (text) => `${text}6. one more line\n`);
-  assert.ok(problems.some((problem) => /START-HERE\.md: 6 lines, at most 5/.test(problem)), problems.join("\n"));
+test("a ninth line in START-HERE fails", () => {
+  const problems = problemsWith("en", "START-HERE.md", (text) => `${text}8. one more line\n`);
+  assert.ok(problems.some((problem) => /START-HERE\.md: 9 lines, at most 8/.test(problem)), problems.join("\n"));
+});
+
+test("round 6: a form on paper, --dsn alone, an unpinned DBHub, a Date off the schedule and a missing proof fail", () => {
+  const builds = [clone(base.en), clone(base.de)];
+  builds[0].entries.set("paper/rca-sheet.md", encode("# Root cause sheet\n"));
+  assert.ok(verifyKit(builds, expected).some((p) => /paper\/rca-sheet\.md: the forms on paper are gone/.test(p)));
+  assert.ok(problemsWith("en", "METHODS.md", (text) => `${text}\nFill in the Ursachenbogen.\n`).some((p) => /names a form on paper/.test(p)));
+  assert.ok(problemsWith("en", "CONNECT.md", (text) => `${text}\nnpx -y @bytebase/dbhub@2.1.0 --transport stdio --dsn "sqlite:///./sivec.db"\n`).some((p) => /--dsn alone/.test(p)));
+  assert.ok(problemsWith("en", "CONNECT.md", (text) => `${text}\nnpx -y @bytebase/dbhub --transport stdio\n`).some((p) => /without a pinned version/.test(p)));
+  assert.ok(problemsWith("en", "tools/dbhub.toml", (text) => text.replace("readonly = true", "readonly = false")).some((p) => /readonly = true/.test(p)));
+  assert.ok(problemsWith("en", "samples/digest-2026-11-04.eml.txt", (text) => text.replace("07:15:00", "07:00:00")).some((p) => /the schedule runs at 07:15:00/.test(p)));
+  assert.ok(problemsWith("en", "SCHEDULING.md", (text) => text.replace("cat known-causes.md; ", "")).some((p) => /does not pipe known-causes\.md/.test(p)));
+  assert.ok(problemsWith("en", "prompts/on-alert.md", (text) => text.replace(/\n7\. .*\n$/, "\n")).some((p) => /6 rules, it must hold 7/.test(p)));
+  assert.ok(problemsWith("de", "sources-2026-11-30.md", (text) => text.replace("Up to 20 files per chat", "Up to 25 files per chat")).some((p) => /lost the proof of claude\.chat_files/.test(p)));
 });
 
 test("a changed CSV byte fails against its hash", () => {
@@ -54,7 +68,7 @@ test("a bare number that has a key fails, a number inside a placeholder does not
   assert.deepEqual(bareNumbers("flag at 70 percent", numbers), [{ token: "70", key: "rules.flag_day_pct" }]);
   assert.deepEqual(bareNumbers("flag at {{rules.flag_day_pct}} percent, 2026-11-02, 70/30, `70`", numbers), []);
   assert.deepEqual(bareNumbers("it fell to 12,1 a day", numbers), [{ token: "12.1", key: "join.de_heavy_per_day_after" }]);
-  const problems = problemsWith("en", "paper/field-card.md", (text) => text);
+  const problems = problemsWith("en", "known-causes.md", (text) => text);
   assert.deepEqual(problems, []);
 });
 
@@ -74,7 +88,7 @@ test("Python newer than 3.9, a script or font in the digest HTML and a leaked pa
 });
 
 test("a file the prose names that is not in the kit fails", () => {
-  assert.ok(problemsWith("en", "START-HERE.md", (text) => `${text}\nSee \`paper/missing-sheet.md\`.\n`).some((p) => /names paper\/missing-sheet\.md/.test(p)));
+  assert.ok(problemsWith("en", "START-HERE.md", (text) => `${text}\nSee \`prompts/missing.md\`.\n`).some((p) => /names prompts\/missing\.md/.test(p)));
 });
 
 test("the two editions must hold the same data and tools", () => {
@@ -94,9 +108,10 @@ test("the digest HTML is a table drawing: no script, no web font, no external li
   }
   const flagged = new TextDecoder().decode(base.en.entries.get("samples/digest-2026-11-04.html"));
   assert.ok(flagged.includes("#9a2f14"), "the flagged segment uses the accent");
-  assert.ok(flagged.includes("Write a prediction down before you query."));
+  assert.ok(flagged.includes("The prediction first, then the query."));
   const german = new TextDecoder().decode(base.de.entries.get("samples/digest-2026-11-04.eml.txt"));
-  assert.ok(german.includes("Schreib eine Vorhersage auf, bevor du abfragst."));
+  assert.ok(german.includes("Erst die Vorhersage, dann die Abfrage."));
+  assert.match(german, /^Date: Wed, 04 Nov 2026 07:15:00 \+0100$/m);
   assert.match(german, /^Subject: Sivec Morgenbericht 2026-11-04: 1 Alarm$/m);
   const english = new TextDecoder().decode(base.en.entries.get("samples/digest-2026-11-04.eml.txt"));
   assert.match(english, /^Subject: Sivec morning report 2026-11-04: 1 alert$/m);

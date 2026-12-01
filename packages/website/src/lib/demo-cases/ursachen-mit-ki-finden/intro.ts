@@ -21,11 +21,11 @@ export const INTRO: DemoIntroData = {
     ],
     sentences: [
       "Sivec Outdoor ist ein erfundener Onlineshop für Wander- und Outdoor-Ausrüstung, und seit dem 2.11. kommen weniger Bestellungen aus Deutschland.",
-      "Du schreibst zuerst deinen Verdacht auf, testest dann fünf Verdächtige in acht Datenquellen und verknüpfst zwei Quellen, bis eine Ursache bleibt.",
+      "Du wählst zuerst deinen eigenen Verdacht, testest dann fünf Verdächtige in acht Datenquellen und verknüpfst zwei Quellen, bis eine Ursache bleibt.",
       "Danach sagst du voraus, ab wann Österreich fällt, lässt den Morgen-Check über die Wochen laufen und nimmst Kit und Skill mit.",
       "Das dauert etwa {minutes} Minuten.",
     ],
-    start: "Deinen Verdacht aufschreiben",
+    start: "Deinen Verdacht wählen",
     footnote: "Auf dieser Seite läuft keine KI. Die Firma ist erfunden, deine Eingaben bleiben im Browser, und die Claude-Antwort ist eine Aufzeichnung.",
   },
   en: {
@@ -36,11 +36,11 @@ export const INTRO: DemoIntroData = {
     ],
     sentences: [
       "Sivec Outdoor is an invented online shop for hiking and outdoor gear, and since 2 November fewer orders have been coming from Germany.",
-      "You write down your own suspect first, then test five suspects across eight data sources and link two sources until one cause is left.",
+      "You pick your own suspect first, then test five suspects across eight data sources and link two sources until one cause is left.",
       "Then you predict when Austria will drop, run the morning check across the weeks and take the kit and the skill home.",
       "This takes about {minutes} minutes.",
     ],
-    start: "Write down your suspect",
+    start: "Pick your suspect",
     footnote: "No AI runs on this page. The firm is invented, what you choose stays in your browser, and the Claude answer is a recording.",
   },
 };

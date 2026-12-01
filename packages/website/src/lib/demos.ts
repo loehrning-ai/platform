@@ -331,10 +331,10 @@ export const demos: readonly Demo[] = [
     evidenceMode: "rule_based",
     externalActionMode: "none",
     courseSlug: "ai-native",
-    lastReviewed: "2026-11-29",
+    lastReviewed: "2026-11-30",
     title: "Schichten und Bohrung",
     oneLiner:
-      "Ein erfundener Onlineshop verliert Bestellungen aus Deutschland. Du schreibst zuerst deinen Verdacht auf, testest fünf Verdächtige in den Schichten seiner Daten, verknüpfst zwei Quellen und sagst voraus, wann Österreich fällt.",
+      "Ein erfundener Onlineshop verliert Bestellungen aus Deutschland. Du wählst zuerst deinen Verdacht, testest fünf Verdächtige in den Schichten seiner Daten, verknüpfst zwei Quellen und sagst voraus, wann Österreich fällt.",
     question: "In welcher Quelle liegt die Ursache?",
     syntheticDataLabel:
       "Erfundener Fall aus Workshop 07: Sivec Outdoor, Skopje, 41 Beschäftigte und jede Zeile sind erfunden. Auf dieser Seite läuft keine KI; die Claude-Antwort ist eine Aufzeichnung.",
@@ -346,7 +346,7 @@ export const demos: readonly Demo[] = [
     en: {
       title: "Layers and boreholes",
       oneLiner:
-        "An invented online shop is losing orders from Germany. You write down your suspect first, test five suspects in the layers of its data, link two sources and predict when Austria will drop.",
+        "An invented online shop is losing orders from Germany. You pick your suspect first, test five suspects in the layers of its data, link two sources and predict when Austria will drop.",
       question: "Which source holds the cause?",
       syntheticDataLabel:
         "Invented case from Workshop 07: Sivec Outdoor, Skopje, 41 staff and every row are invented. No AI runs on this page; the Claude answer is a recording.",

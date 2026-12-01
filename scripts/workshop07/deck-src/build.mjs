@@ -25,6 +25,7 @@ import { fill } from "./motion.mjs";
 import { loadMeasured, loadTakes, missingTakes } from "./recording.mjs";
 import { plans } from "./views.mjs";
 import { sprite } from "./parts.mjs";
+import { wallData } from "./slides-past.mjs";
 import { countDeck, parseHtml, tokensOf } from "./count-words.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -34,11 +35,11 @@ const PRESENTERS = { de: "presenter.html", en: "en/presenter.html" };
 const ROOT = { de: "./", en: "../" };
 export const DECK_IDS = { de: SLUG, en: `${SLUG}:en` };
 export const MAIN_SECONDS = 4500;
-export const MAIN_SLIDES = 25;
+export const MAIN_SLIDES = 24;
 export const NOTES_TOTAL = MAIN_SLIDES + APPENDIX_IDS.length;
 export const MAX_WORDS = { main: 25, window: 60, appendix: 60 };
 /** One edition's page may not grow past this (Workshop 05 is about 200 KB; the digest sample rides in slide 20). */
-export const BYTE_BUDGET = 320_000;
+export const BYTE_BUDGET = 450_000;
 /** The engine's fx list; glow is hard-coded Mennige and never used here. */
 export const ENGINE_FX = ["fade", "none", "line", "move", "draw", "pop", "fly", "flip", "strike", "type", "blur", "arc", "travel", "dim", "zoom", "grow"];
 /** The planted ticket appears on these slides only. */
@@ -64,7 +65,7 @@ const copyAll = () => JSON.parse(readFileSync(path.join(HERE, "deck-copy.json"),
 
 /** The world data the page carries: the series, the strata hatches, every slide's plan and the names of the four acts. */
 function worldData(d, lang) {
-  return { days: d.series.days, cut: d.series.cut, index: d.series.index, strata: d.strata.map((s) => ({ id: s.id, hatch: s.hatch, top: s.top, bot: s.bot })), plans: d.plans, acts: ACTS[lang] };
+  return { days: d.series.days, cut: d.series.cut, index: d.series.index, strata: d.strata.map((s) => ({ id: s.id, hatch: s.hatch, top: s.top, bot: s.bot })), plans: d.plans, acts: ACTS[lang], wall: wallData(d) };
 }
 
 /** One edition's page; written with "./" paths, moved one folder up for the English edition. */

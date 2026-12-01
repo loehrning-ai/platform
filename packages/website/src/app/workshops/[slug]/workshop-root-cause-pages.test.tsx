@@ -14,7 +14,8 @@ const trackMock = vi.mocked(trackMaterialOpened);
 /**
  * Workshop 07: the detail page and the kit page as they render, in both locales, held against the built zips.
  * The detail page stays lean (the band's one sentence, the explainer, three facts, the provenance line); the kit
- * page names what round 4 added and mirrors the five lines of the zip's START-HERE.md.
+ * page names what rounds 4 and 6 added and mirrors the seven steps of the zip's START-HERE.md. Neither page names paper:
+ * since round 6 the room takes part by voice, hands or chat, and Claude writes each prediction before it queries.
  */
 
 const slug = "ursachen-mit-ki-finden";
@@ -24,6 +25,9 @@ const ZIP = {
 } as const;
 
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
+/** The words of the paper sheets round 6 removed (a cited paper's URL is not page copy, so no exception is needed). */
+const PAPER_WORDS = /Papier|\bpaper\b|Ursachenbogen|Quellenplan|Regelkarte|root cause sheet|source plan|\bsheets?\b|Stift|Bogen\b/i;
 
 /** The numbered lines of the zip's START-HERE.md. */
 function startLines(locale: "de" | "en"): string[] {
@@ -51,6 +55,7 @@ describe.each(["de", "en"] as const)("Workshop 07 detail page, %s", (locale) => 
     expect(facts).toEqual(workshop.stageExplainer.facts);
     expect(container.querySelector("[data-workshop-provenance]")).toHaveTextContent(workshop.provenance.note);
     expect(container.querySelectorAll("details, summary, [aria-expanded]")).toHaveLength(0);
+    expect(container.textContent ?? "").not.toMatch(PAPER_WORDS);
   });
 
   it("stays lean: the copy a reader meets is at most 110 words, the explainer at most 45", () => {
@@ -66,40 +71,54 @@ describe.each(["de", "en"] as const)("Workshop 07 kit page, %s", (locale) => {
   const workshop = getWorkshopBySlug(slug, locale)!;
   const kit = workshop.kit!;
 
-  it("has one h1, the three numbers, five tabs and a file list that names what round 4 added", () => {
+  it("has one h1, the three numbers, five tabs and a file list that names what rounds 4 and 6 added, and no paper", () => {
     const { container } = render(<KitPage workshop={workshop} locale={locale} />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(kit.title);
     expect(screen.getAllByRole("tab")).toHaveLength(5);
     const contents = container.querySelector("[data-kit-contents]") as HTMLElement;
-    for (const needle of ["notes/", "CONNECT.md", "meetings.md", "on-alert.md", "strata-plan.md"]) {
+    for (const needle of ["notes/", "CONNECT.md", "meetings.md", "on-alert.md", "known-causes.md", "own-morning-check.md", "dbhub.toml"]) {
       expect(contents, needle).toHaveTextContent(needle);
     }
+    expect(contents).not.toHaveTextContent("paper/");
     expect(container.querySelectorAll("details, summary, [aria-expanded]")).toHaveLength(0);
+    expect(container.textContent ?? "").not.toMatch(PAPER_WORDS);
   });
 
-  it("mirrors START-HERE: five lines, and the files round 4 added sit on the same line as in the zip", () => {
+  it("mirrors START-HERE: seven steps, and the files rounds 4 and 6 added sit on the same step as in the zip", () => {
     const start = startLines(locale);
-    expect(start).toHaveLength(5);
-    expect(kit.setup).toHaveLength(5);
+    expect(start).toHaveLength(7);
+    expect(kit.setup).toHaveLength(7);
     const { container } = render(<KitPage workshop={workshop} locale={locale} />);
     const items = [...container.querySelectorAll("[data-kit-setup-list] > li")].map((li) => li.textContent ?? "");
-    expect(items).toHaveLength(5);
+    expect(items).toHaveLength(7);
     const added: ReadonlyArray<readonly [name: string, line: number]> = [
-      ["notes/", 2],
-      ["prompts/meetings.md", 2],
-      ["tools/build_db.py", 4],
-      ["tools/daily_digest.py", 4],
-      ["SCHEDULING.md", 4],
-      ["CONNECT.md", 4],
-      ["paper/strata-plan.md", 4],
+      ["known-causes.md", 0],
+      ["ursachen-pruefen.zip", 1],
+      ["CONNECT.md", 2],
+      ["prompts/setup.md", 2],
+      ["notes/", 3],
+      ["prompts/meetings.md", 3],
+      ["answers/expected.json", 4],
+      ["prompts/withheld.md", 4],
+      ["tools/build_db.py", 5],
+      ["tools/daily_digest.py", 5],
+      ["SCHEDULING.md", 5],
+      ["prompts/on-alert.md", 5],
+      ["known-causes.md", 5],
+      ["prompts/own-morning-check.md", 6],
+      ["CONNECT.md", 6],
     ];
     for (const [name, line] of added) {
       expect(start[line], `START-HERE line ${line + 1} names ${name}`).toContain(name);
       expect(items[line], `page line ${line + 1} names ${name}`).toContain(name);
     }
-    // The transcript count the page states is the one START-HERE states.
-    expect(start[2]).toMatch(/\b4\b/);
-    expect(items[2]).toMatch(/\b4\b/);
+    // The transcript count the page states is the one START-HERE states, and so are the DBHub pin and the read-only switch.
+    expect(start[3]).toMatch(/\b4\b/);
+    expect(items[3]).toMatch(/\b4\b/);
+    for (const needle of ["DBHub 2.1.0", "readonly = true", "--dsn"]) {
+      expect(start[2], needle).toContain(needle);
+      expect(items[2], needle).toContain(needle);
+    }
   });
 });

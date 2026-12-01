@@ -71,7 +71,7 @@ const rcaKit = (root: string): TakeHomeKit => ({
     `${root}/data/orders.csv`,
     `${root}/data/change_log.csv`,
     `${root}/data/courier_services.csv`,
-    `${root}/paper/rca-sheet.md`,
+    `${root}/known-causes.md`,
     `${root}/prompts/step4.md`,
     `${root}/tools/daily_digest.py`,
     `${root}/SCHEDULING.md`,
@@ -244,7 +244,7 @@ export const DEMO_TAKEHOME: Readonly<Partial<Record<DemoSlug, TakeHome>>> = {
     skill: { name: "angebote-vergleichen" },
     templates: [{ vorlage: "vergleichsbasis" }, { vorlage: "verhandlungsmail" }],
   },
-  // Workshop 07 "Ursachen prüfen": built by scripts/workshop07/build-kit.mjs; the paper sheets ship inside the kit.
+  // Workshop 07 "Ursachen prüfen": built by scripts/workshop07/build-kit.mjs; the file of known causes ships inside the kit.
   "ursachen-mit-ki-finden": {
     kit: { de: rcaKit(RCA_KIT_DE), en: rcaKit(RCA_KIT) },
     skill: { name: "ursachen-pruefen" },

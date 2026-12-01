@@ -154,10 +154,10 @@ export function analyse(files) {
   put("suspects.meta_date", isoOf(metaRow.day));
   put("suspects.payment_date", isoOf(paymentRow.day));
   put("hyp.count", SUSPECTS.length);
-  put("hyp.deploy.refuter", `NL or light parcels fall on ${isoOf(deployRow.day)}`);
-  put("hyp.meta.refuter", "DE light parcels fall as much as heavy ones");
+  put("hyp.deploy.refuter", `the drop starts before ${isoOf(deployRow.day)} and NL does not fall`);
+  put("hyp.meta.refuter", "DE light parcels fall much less than heavy ones");
   put("hyp.payment.refuter", `the drop lasts beyond ${isoOf(paymentRow.day)}`);
-  put("hyp.goods_demand.refuter", `DE sessions or carts fall by more than ${-RULES.fall_pct} percent, or heavy items are out of stock`);
+  put("hyp.goods_demand.refuter", `DE carts fall by less than ${-RULES.fall_pct} percent and no heavy item is out of stock`);
   put("hyp.delivery.refuter", "DE over-2-kg orders do not change at valid_from");
 
   /* ── Step 4: tests, Pareto, join ─────────────────────────────────────────────────────────────── */

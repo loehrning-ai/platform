@@ -125,7 +125,7 @@ TEXTS = {
         "change": "Änderung",
         "courier": "Kurier",
         "from": "ab",
-        "last": "Schreib eine Vorhersage auf, bevor du abfragst.",
+        "last": "Erst die Vorhersage, dann die Abfrage.",
         "table": {
             "products": "Shop: Produkte", "orders": "Shop: Bestellungen", "order_lines": "Shop: Bestellzeilen", "web_funnel_daily": "Web: Trichter",
             "meta_ads_daily": "Werbung: Meta", "google_ads_daily": "Werbung: Google", "payments_hourly": "Zahlungen", "stock_daily": "Lager",
@@ -195,7 +195,7 @@ TEXTS = {
         "change": "change",
         "courier": "courier",
         "from": "from",
-        "last": "Write a prediction down before you query.",
+        "last": "The prediction first, then the query.",
         "table": {
             "products": "Shop: products", "orders": "Shop: orders", "order_lines": "Shop: order lines", "web_funnel_daily": "Web: funnel",
             "meta_ads_daily": "Ads: Meta", "google_ads_daily": "Ads: Google", "payments_hourly": "Payments", "stock_daily": "Stock",
@@ -688,7 +688,7 @@ def render_html(facts, config, lang):
 
 def build_message(facts, config, lang, text_part, html_part, sender=FROM_ADDRESS, recipient=TO_ADDRESS):
     asof = facts["asof"]
-    stamp = "%s, %02d %s %d 07:00:00 +0100" % (DAY_NAMES[asof.weekday()], asof.day, MONTH_NAMES[asof.month - 1], asof.year)
+    stamp = "%s, %02d %s %d 07:15:00 +0100" % (DAY_NAMES[asof.weekday()], asof.day, MONTH_NAMES[asof.month - 1], asof.year)
     boundary = "sivec-digest-%s" % asof.isoformat()
     lines = [
         "From: %s" % sender,

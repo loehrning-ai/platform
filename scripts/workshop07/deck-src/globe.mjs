@@ -92,6 +92,32 @@ function bend(a, via, b, n = 32) {
 }
 
 /** The eight strata as the section under the globe, hatched like the cut face of the block (ids are data.mjs strata). */
+/**
+ * A route held GAP px clear of another it leaves from (the Austrian route of the German one, both out of Skopje): each point
+ * within GAP of ref moves out along ref's normal, to the side the route bends away to; the clearance ramps up over the first
+ * RAMP px, so the two meet only at the Skopje dot.
+ */
+function apart(pts, ref, gap = 8, ramp = 24) {
+  const nearest = (p) => {
+    let best = { d: Infinity };
+    for (let i = 0; i < ref.length - 1; i += 1) {
+      const a = ref[i], b = ref[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+      const t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0, q = [a[0] + t * dx, a[1] + t * dy];
+      const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+      if (d < best.d) best = { d, q, n: L ? [-dy / Math.sqrt(L), dx / Math.sqrt(L)] : [0, 0] };
+    }
+    return best;
+  };
+  const out = pts.find((p) => nearest(p).d > 2 * gap);
+  if (!out) throw new Error("globe: the route never leaves the one it should keep clear of");
+  const o = nearest(out), side = Math.sign((out[0] - o.q[0]) * o.n[0] + (out[1] - o.q[1]) * o.n[1]) || 1;
+  return pts.map((p, i) => {
+    const along = Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]), want = gap * Math.min(1, along / ramp), m = nearest(p);
+    if (i === 0 || m.d >= want) return p;
+    return [Math.round(m.q[0] + side * m.n[0] * want), Math.round(m.q[1] + side * m.n[1] * want)];
+  });
+}
+
 function band(strata) {
   const defs = strata.map((s) => `<pattern id="w07cv-${s.id}" patternUnits="userSpaceOnUse" width="20" height="20"><rect width="20" height="20" fill="#EEF3F4"/><g fill="none" stroke="currentColor" color="rgba(20,50,60,.42)" stroke-linecap="square">${HATCH[s.hatch]}</g></pattern>`).join("");
   const rows = strata.map((s, k) => `<rect x="${BAND.x0}" y="${BAND.y0 + k * BAND.h}" width="${BAND.x1 - BAND.x0}" height="${BAND.h}" fill="url(#w07cv-${s.id})"/>`).join("");
@@ -108,7 +134,9 @@ export function globe(strata) {
   for (let lon = -10; lon <= 45; lon += 5) grat.push(runs(Array.from({ length: 49 }, (_, i) => [lon, 25 + i]), { min: 4 }));
   for (let lat = 30; lat <= 70; lat += 5) grat.push(runs(Array.from({ length: 81 }, (_, i) => [-20 + i, lat]), { min: 4 }));
   const sk = project(PLACES.skopje);
-  const routes = ["DE", "AT", "NL"].map((c) => (VIA[c] ? bend(PLACES.skopje, VIA[c], PLACES[c]) : route(PLACES.skopje, PLACES[c], LIFT[c])));
+  const [toDE, toAT, toNL] = ["DE", "AT", "NL"].map((c) => (VIA[c] ? bend(PLACES.skopje, VIA[c], PLACES[c]) : route(PLACES.skopje, PLACES[c], LIFT[c])));
+  // the Austrian route leaves Skopje beside the German one, not on it
+  const routes = [toDE, apart(toAT, toDE), toNL];
   const arcs = routes.map((pts, i) => `<path class="w07-arc${i === 0 ? " w07-arc--cause" : ""}" pathLength="1" data-pts='${JSON.stringify(pts)}' d="M${pts.map((q) => q.join(" ")).join("L")}"${i === 0 ? " data-cause" : ""}/>`).join("");
   // the German end node is where the root begins: in the accent, like its route and the root
   const ends = routes.map((pts, i) => `<circle class="w07-end${i === 0 ? " w07-end--cause" : ""}" cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="${i === 0 ? 8 : 6}"${i === 0 ? " data-cause" : ""}/>`).join("");

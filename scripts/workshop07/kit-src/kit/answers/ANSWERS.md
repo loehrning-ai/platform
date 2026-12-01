@@ -152,3 +152,18 @@ The transcripts explain the human why: the logistics meeting took the delivery t
 | Planned saving a day, EUR | {{notes.planned_saving_eur_per_day}} | {{line:notes.planned_saving_eur_per_day}} |
 | The wrong consensus, date | {{notes.wrong_consensus_date}} | {{line:notes.wrong_consensus_date}} |
 | The wrong consensus, line | {{notes.wrong_consensus_line_id}} | {{line:notes.wrong_consensus_line_id}} |
+
+## Known causes (prompts/on-alert.md, rule 7)
+
+For the alert of {{digest.de_first_flag_asof}}, Claude's proposed entry for `known-causes.md` should hold these values. It stays a proposal until a person confirms the cause and adds it.
+
+| What | Value | Line |
+| --- | --- | --- |
+| First day of the drop | {{problem.first_low_day}} | {{line:problem.first_low_day}} |
+| Segment | {{pareto.top_segment}} | {{line:pareto.top_segment}} |
+| Source of the cause | {{cause.source}} | {{line:cause.source}} |
+| Courier service before and after | {{courier.de_heavy_service_before}} and {{courier.de_heavy_service_after}} | {{line:courier.de_heavy_service_after}} |
+| Valid from | {{courier.de_heavy_valid_from}} | {{line:courier.de_heavy_valid_from}} |
+| Share of the lost orders | {{pareto.top_share_pct}} % | {{line:pareto.top_share_pct}} |
+
+The change log has no courier row, so the proposed row for `change_log` adds one, dated {{courier.de_heavy_valid_from}}. At the next alert, Austria on {{digest.at_first_flag_asof}}, Claude tests this entry first: the same weight band and a courier service that starts on a known day.

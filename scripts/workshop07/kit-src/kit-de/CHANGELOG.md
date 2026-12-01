@@ -1,8 +1,12 @@
 # Änderungen am Kit
 
-## 30.11.2026, klarere Wörter und ein neuer Ursachenbogen
+## 30.11.2026, bekannte Ursachen und eine Datenbank, die nur lesen darf
 
-- Daten und Zahlen sind unverändert. Der Ursachenbogen (`paper/rca-sheet.md`) folgt jetzt den fünf Schritten und hat ein Feld für den Tag der Entscheidung, und jedes Feld nennt seine Zeile in der Lösung; überall gelten dieselben Wörter: Morgen-Check und Morgenbericht, Datenstand, Alarm, Signal an den Zeitplan, Quellenplan, Regelkarte und Bogen für deinen eigenen Fall, und die Dateinamen bleiben.
+- Daten und Zahlen sind unverändert. Neu: `known-causes.md`, die Claude bei jedem Alarm zuerst liest (`prompts/on-alert.md` bekommt Regel 7, einen Vorschlag für einen Eintrag, den ein Mensch bestätigt), `prompts/own-morning-check.md` für deinen eigenen Betrieb und `tools/dbhub.toml`, die `sivec.db` über DBHub {{claude.dbhub_version}} nur lesend anschließt (geprüft am 30.11.2026; nie `--dsn` allein); die Vorlagen zum Ausfüllen von Hand sind entfallen, Claude schreibt jede Vorhersage auf, bevor es abfragt; START-HERE hat sieben Schritte; die letzte Zeile des Morgenberichts heißt "Erst die Vorhersage, dann die Abfrage.", und sein Date-Header nennt 07:15, die Zeit des Zeitplans; die datierten Fakten stehen jetzt in `sources-2026-11-30.md`.
+
+## 30.11.2026, klarere Wörter
+
+- Daten und Zahlen sind unverändert. Überall gelten dieselben Wörter: Morgen-Check und Morgenbericht, Datenstand, Alarm, Signal an den Zeitplan, und die Dateinamen bleiben.
 
 ## 30.11.2026, Datenstand und Besprechungstranskripte
 
@@ -10,7 +14,7 @@
 - Der Morgen-Check `tools/daily_digest.py` beginnt mit dem Datenstand: jede der {{health.sources}} Tabellen da oder fehlend, ihr letzter Tag, gestern gegen das Übliche. Ein Alarm, dessen Segment eine fehlende oder zu späte Tabelle braucht, heißt unsicher, und die Betreffzeile trägt den schlimmsten Zustand. `--alert-exit` macht daraus ein Signal an den Zeitplan.
 - `tools/build_db.py` kennt `--skip` und `--stop`, damit das Kit einen fehlenden oder gestoppten Export ohne andere Daten zeigen kann. Zwei neue Beispiele entstehen daraus.
 - `notes/` enthält {{notes.meetings}} erfundene Besprechungstranskripte, mit Rollen statt Namen; `prompts/meetings.md` liest sie nach Schritt 5, `prompts/on-alert.md` übergibt einen Alarm an Claude.
-- Neu: `CONNECT.md` und der Quellenplan `paper/strata-plan.md`. `SCHEDULING.md` beschreibt den Weg eines Alarms; der Befehl für Claude Code ist aus der Dokumentation der Hersteller zusammengesetzt und wurde nicht ausgeführt.
+- Neu: `CONNECT.md`. `SCHEDULING.md` beschreibt den Weg eines Alarms; der Befehl für Claude Code ist aus der Dokumentation der Hersteller zusammengesetzt und wurde nicht ausgeführt.
 - `tools/check_kit.py` prüft auch die zwei neuen Beispiele, jedes Signal an den Zeitplan und die Daten der Besprechungstranskripte gegen `courier_services` und `change_log`; die zweite Zählung prüft die neuen Zahlen in `answers/expected.json`.
 
 ## 29.11.2026, erste Ausgabe

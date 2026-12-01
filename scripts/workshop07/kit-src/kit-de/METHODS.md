@@ -4,7 +4,7 @@ Acht Methoden, in der Reihenfolge, in der der Fall sie nutzt. Jeder Block sagt, 
 
 ## 1. Problem beschreiben
 
-Schreib auf, was fällt, wo, seit wann und wie stark, und leg zuerst fest, was du misst. Hier sind es die Bestellungen je Tag, jeder Tag gegen denselben Wochentag der {{rules.baseline_weeks}} Wochen davor. Regel: Ein Tag gehört zum Einbruch, wenn er unter {{rules.low_day_pct}} % des Mittels desselben Wochentags in den {{rules.baseline_weeks}} Wochen davor liegt. Schritt 1.
+Beschreib, was fällt, wo, seit wann und wie stark, und leg zuerst fest, was du misst. Hier sind es die Bestellungen je Tag, jeder Tag gegen denselben Wochentag der {{rules.baseline_weeks}} Wochen davor. Regel: Ein Tag gehört zum Einbruch, wenn er unter {{rules.low_day_pct}} % des Mittels desselben Wochentags in den {{rules.baseline_weeks}} Wochen davor liegt. Schritt 1.
 
 ## 2. Vergleichen
 
@@ -32,7 +32,7 @@ Zwei Dinge, die zur selben Zeit passieren, sind noch keine Ursache. Frag dreierl
 
 ## 8. Vorhersage zuerst
 
-Schreib vor der Abfrage auf, was die Daten zeigen müssen, wenn der Verdacht stimmt, und eine Zahl, die ihn ausschließen würde. Deck danach die Daten auf, die du zurückgehalten hast. Regeln für die Urteile: widerlegt, wenn die Zahl erscheint, die den Verdacht ausschließen würde; gestützt, wenn der Einbruch am Tag der Änderung beginnt und nur die Pakete trifft, die er treffen soll; klein, wenn der Verdacht höchstens {{rules.small_share_pct}} % der verlorenen Bestellungen erklärt; offen, wenn die Daten es nicht sagen können. Schritt 5.
+Bevor Claude abfragt, schreibt es auf, was die Daten zeigen müssen, wenn der Verdacht stimmt, und eine Zahl, die ihn ausschließen würde. Deck danach die Daten auf, die du zurückgehalten hast. Regeln für die Urteile: widerlegt, wenn die Zahl erscheint, die den Verdacht ausschließen würde; gestützt, wenn der Einbruch am Tag der Änderung beginnt und nur die Pakete trifft, die er treffen soll; klein, wenn der Verdacht höchstens {{rules.small_share_pct}} % der verlorenen Bestellungen erklärt; offen, wenn die Daten es nicht sagen können. Schritt 5.
 
 ## Die Regeln des Morgen-Checks
 
@@ -42,11 +42,11 @@ Schreib vor der Abfrage auf, was die Daten zeigen müssen, wenn der Verdacht sti
 - Menge: Zeilen von gestern gegen das Mittel desselben Wochentags, gemeldet ab {{rules.volume_pct}} % Abweichung; nur Tabellen mit mindestens {{rules.volume_min_rows}} Zeilen am Tag.
 - Änderungen in der Nähe: für jedes Segment mit Alarm von {{rules.change_window_days}} Tagen vor seinem ersten Tag des Einbruchs bis gestern, aus `change_log` und `courier_services`.
 - Angekündigt: Kurier-Tarife, die in den nächsten {{rules.announce_days}} Tagen beginnen.
-- Letzte Zeile, immer: "Schreib eine Vorhersage auf, bevor du abfragst."
+- Letzte Zeile, immer: "Erst die Vorhersage, dann die Abfrage."
 
 ## Der Skill `ursachen-pruefen`
 
-Dieselben Regeln als Skill für deinen eigenen Fall. Lade `ursachen-pruefen.zip` von loehrning.ai/skills/ursachen-pruefen.zip; er liegt nicht in diesem Kit. Die Schritte folgen.
+Dieselben Regeln als Skill für deinen eigenen Fall. Lade `ursachen-pruefen.zip` von loehrning.ai/skills/ursachen-pruefen.zip; er liegt nicht in diesem Kit. Liegt `known-causes.md` im Chat, im Projekt oder im Ordner, liest der Skill sie zuerst. Die Schritte folgen.
 
 ### claude.ai und Desktop-App
 
@@ -74,3 +74,9 @@ Mit demselben claude.ai-Login lädt Claude Code (ab v2.1.273) deine in claude.ai
 3. Die Kit-Dateien über „+“ ins Projektwissen laden.
 
 Projekte gibt es auf jedem Plan, auf Free bis zu fünf.
+
+### Für dieses Kit
+
+- Codeausführung: Bei Free, Pro, Max und Ultra ist sie schon an, prüf also, dass sie an ist; bei Team und Enterprise entscheidet die Organisation.
+- Projektwissen: Lade nur `known-causes.md` hoch, nach jeder Änderung neu. Die CSV-Dateien gehören in einen Chat im Projekt, bis zu {{claude.chat_files}} Dateien je Chat, nicht ins Projektwissen: Bei Free muss das ganze Projektwissen in Claudes Kontextfenster passen.
+- Bei Free hast du bis zu {{claude.free_projects}} Projekte.
