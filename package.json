@@ -60,6 +60,7 @@
     "deploy:preview": "node scripts/deploy-production.mjs --preview"
   },
   "overrides": {
+    "cross-spawn": "7.1.0",
     "postcss": "^8.5.26",
     "postcss-selector-parser": "^6.1.5",
     "fast-uri": "^4.2.3",

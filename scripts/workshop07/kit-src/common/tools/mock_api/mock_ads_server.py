@@ -170,16 +170,18 @@ def main(argv=None):
             result["error"] = error
             ready.set()
 
-    previous = None
-    try:
-        previous = signal.signal(signal.SIGTERM, lambda _number, _frame: stop.set())
-    except (ValueError, AttributeError):
-        pass  # not the main thread, or a system without SIGTERM: Ctrl+C and /shutdown still work
+    # SIGINT too: a process started in the background by a shell inherits "ignore SIGINT", and Python then raises no KeyboardInterrupt.
+    previous = {}
+    for name in ("SIGTERM", "SIGINT"):
+        try:
+            previous[name] = signal.signal(getattr(signal, name), lambda _number, _frame: stop.set())
+        except (ValueError, AttributeError):
+            pass  # not the main thread, or a system without this signal: /shutdown still works
     try:
         return run_until_stopped(args, ready, stop, result, run)
     finally:
-        if previous is not None:
-            signal.signal(signal.SIGTERM, previous)
+        for name, handler in previous.items():
+            signal.signal(getattr(signal, name), handler)
 
 
 def run_until_stopped(args, ready, stop, result, run):
