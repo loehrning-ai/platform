@@ -159,7 +159,12 @@ test("both zips hold the same 51 files: no script that checks, no sample e-mail,
   assert.deepEqual([...builds.en.entries.keys()], [...builds.de.entries.keys()]);
   const names = [...builds.en.entries.keys()];
   assert.deepEqual(names.filter((name) => name.startsWith("tools/")).sort(), ["tools/build_db.py", "tools/dbhub.toml"]);
-  assert.ok(!names.some((name) => /^(skill|samples|outbox)\/|\.(db|sqlite3?|html)$/.test(name)));
+  const excludedFolders = ["skill/", "samples/", "outbox/"];
+  const excludedFormats = [".db", ".sqlite", ".sqlite3", ".html"];
+  assert.ok(!names.some((name) =>
+    excludedFolders.some((folder) => name.startsWith(folder)) ||
+    excludedFormats.some((format) => name.endsWith(format)),
+  ));
   assert.equal(names.filter((name) => name.startsWith("examples/")).length, 3);
   assert.equal(KITS.en.zip, "sivec-rca-kit.zip");
   assert.equal(KITS.de.zip, "sivec-rca-kit-de.zip");
