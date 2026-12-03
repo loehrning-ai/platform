@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Load the twelve CSV files of data/ into one SQLite database.
 
-Invented data of the made-up shop Sivec Outdoor. Python 3.9 or newer, no extra packages.
+Invented data of the made-up shop Sivec Outdoor. Python 3.9 or newer, no extra packages. Run it once before you
+connect the database (START-HERE.md):
 
-    python3 tools/build_db.py                  writes sivec.db next to this folder
+    python3 tools/build_db.py                  writes sivec.db into the kit folder
     python3 tools/build_db.py --db other.db    another file name
 
-It creates one table per CSV file (columns and types from tools/digest.json), loads the rows, adds two views
-and prints the row count of every table:
+It creates one table per CSV file, loads the rows, adds two views, prints the row count of every table and the full
+path of tools/dbhub.toml for claude_desktop_config.json:
 
     v_order_weight(order_id, day, country, weight_g, band)
         the weight of an order is the sum of qty times weight_g of its lines; band is up_to_2kg or over_2kg
@@ -20,20 +21,10 @@ value per column on every line, dates as YYYY-MM-DD, numbers with a decimal poin
 stops the build with one plain sentence that names the file and the line, and the old sivec.db stays as it was.
 The new database is written into the same file, so a program that has it open (DBHub) reads the new tables at its
 next query.
-
-Two options show what the morning check (tools/daily_digest.py) says when data is missing, without changing a
-file in data/:
-
-    --skip courier_services,shipments     leaves these tables out, as if nobody had exported them
-    --stop meta_ads_daily:2026-11-02      leaves out the rows of that table from that day on, as if its export had
-                                          stopped the day before (the day column comes from tools/digest.json)
-
-The two views need orders, order_lines and products; when one of them is left out, so are the views.
 """
 import argparse
 import csv
 import datetime
-import json
 import os
 import re
 import sqlite3
@@ -42,6 +33,23 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.dirname(HERE)
 VIEW_TABLES = ("orders", "order_lines", "products")
+# The columns and types of every table, in the order of the CSV headers.
+TABLES = {
+    "products": [("product_id", "TEXT"), ("name", "TEXT"), ("group", "TEXT"), ("weight_g", "INTEGER"), ("price_eur", "REAL")],
+    "orders": [("order_id", "TEXT"), ("created_at", "TEXT"), ("country", "TEXT"), ("device", "TEXT"), ("source", "TEXT"), ("total_eur", "REAL"), ("customer_ref", "TEXT")],
+    "order_lines": [("order_id", "TEXT"), ("product_id", "TEXT"), ("qty", "INTEGER"), ("unit_price_eur", "REAL")],
+    "web_funnel_daily": [("date", "TEXT"), ("country", "TEXT"), ("device", "TEXT"), ("source", "TEXT"), ("sessions", "INTEGER"), ("carts", "INTEGER"), ("shipping_step", "INTEGER"), ("payment_step", "INTEGER"), ("purchases_tracked", "INTEGER")],
+    "meta_ads_daily": [("date", "TEXT"), ("campaign", "TEXT"), ("country", "TEXT"), ("spend_eur", "REAL"), ("impressions", "INTEGER"), ("clicks", "INTEGER"), ("purchases_reported", "INTEGER")],
+    "google_ads_daily": [("date", "TEXT"), ("campaign", "TEXT"), ("country", "TEXT"), ("spend_eur", "REAL"), ("impressions", "INTEGER"), ("clicks", "INTEGER"), ("conversions_reported", "INTEGER")],
+    "payments_hourly": [("date", "TEXT"), ("hour", "INTEGER"), ("country", "TEXT"), ("attempts", "INTEGER"), ("failed", "INTEGER")],
+    "stock_daily": [("date", "TEXT"), ("product_id", "TEXT"), ("on_hand", "INTEGER")],
+    "courier_services": [("service_id", "TEXT"), ("country", "TEXT"), ("weight_band", "TEXT"), ("service_name", "TEXT"), ("days_min", "INTEGER"), ("days_max", "INTEGER"), ("cost_eur", "REAL"), ("valid_from", "TEXT"), ("valid_to", "TEXT")],
+    "shipments": [("order_id", "TEXT"), ("service_id", "TEXT"), ("shipped_on", "TEXT"), ("delivered_on", "TEXT")],
+    "tickets": [("ticket_id", "TEXT"), ("created_at", "TEXT"), ("country", "TEXT"), ("category", "TEXT"), ("subject", "TEXT"), ("body", "TEXT"), ("body_en", "TEXT"), ("customer_email", "TEXT")],
+    "change_log": [("change_id", "TEXT"), ("changed_at", "TEXT"), ("source", "TEXT"), ("scope", "TEXT"), ("text", "TEXT")],
+}
+# An order weighs more than this many grams: band over_2kg, otherwise up_to_2kg.
+WEIGHT_SPLIT_G = 2000
 # The id of each table that must not appear twice (an export appended twice doubles every count).
 UNIQUE = {"products": "product_id", "orders": "order_id", "tickets": "ticket_id", "change_log": "change_id", "courier_services": "service_id"}
 # Columns that hold a day, and whether a row must fill them.
@@ -51,7 +59,7 @@ NUMBER = {"INTEGER": re.compile(r"^-?\d+$"), "REAL": re.compile(r"^-?\d+(\.\d+)?
 
 TEXTS = {
     "en": {
-        "missing_file": "data/{table}.csv is missing. Take it from the kit zip, or leave the table out with --skip {table}.",
+        "missing_file": "data/{table}.csv is missing. Take it from the kit zip.",
         "not_utf8": "data/{table}.csv is not UTF-8 (Excel's \"CSV (Comma delimited)\" writes another encoding). Save it as \"CSV UTF-8 (Comma delimited)\", or take the original from the kit zip.",
         "empty": "data/{table}.csv is empty. Take the original from the kit zip.",
         "semicolons": "data/{table}.csv uses semicolons (German Excel saves CSV that way). Save it with commas, or take the original from the kit zip.",
@@ -66,13 +74,12 @@ TEXTS = {
         "twice": "data/{table}.csv: {n} {column} value(s) appear more than once, for example {example} (an export appended twice?).",
         "cannot_write": "cannot write {path}: {reason}. Unzip the kit into a folder you can write to (for example Documents), or pass --db.",
         "not_changed": "sivec.db was not changed.",
-        "left_out": "left out (--skip)",
         "rows": "rows",
-        "stopped": "  (rows from {day} on left out, --stop)",
         "wrote": "wrote {path} ({tables} tables, {views} views)",
+        "config": "In claude_desktop_config.json use this path after --config:",
     },
     "de": {
-        "missing_file": "data/{table}.csv fehlt. Nimm die Datei aus dem Kit-Zip, oder lass die Tabelle mit --skip {table} weg.",
+        "missing_file": "data/{table}.csv fehlt. Nimm die Datei aus dem Kit-Zip.",
         "not_utf8": "data/{table}.csv ist nicht UTF-8 (Excel schreibt mit „CSV (Trennzeichen-getrennt)“ eine andere Kodierung). Speichere sie als „CSV UTF-8 (durch Trennzeichen getrennt)“, oder nimm das Original aus dem Kit-Zip.",
         "empty": "data/{table}.csv ist leer. Nimm das Original aus dem Kit-Zip.",
         "semicolons": "data/{table}.csv trennt mit Semikolons (so speichert ein deutsches Excel CSV). Speichere sie mit Kommas, oder nimm das Original aus dem Kit-Zip.",
@@ -87,10 +94,9 @@ TEXTS = {
         "twice": "data/{table}.csv: {n} Wert(e) in {column} stehen mehrfach da, zum Beispiel {example} (ein Export zweimal angehängt?).",
         "cannot_write": "{path} lässt sich nicht schreiben: {reason}. Entpack das Kit in einen Ordner, in den du schreiben darfst (zum Beispiel Dokumente), oder gib --db an.",
         "not_changed": "sivec.db wurde nicht verändert.",
-        "left_out": "weggelassen (--skip)",
         "rows": "Zeilen",
-        "stopped": "  (Zeilen ab {day} weggelassen, --stop)",
         "wrote": "{path} geschrieben ({tables} Tabellen, {views} Sichten)",
+        "config": "In claude_desktop_config.json gehört dieser Pfad hinter --config:",
     },
 }
 
@@ -99,46 +105,17 @@ class KitDataError(Exception):
     """A data file or a target that build_db cannot use; the message is one plain sentence for the reader."""
 
 
-def load_config():
-    with open(os.path.join(HERE, "digest.json"), encoding="utf-8") as handle:
-        return json.load(handle)
+def kit_language():
+    """"de" when this kit folder holds the German data dictionary, else "en"."""
+    try:
+        with open(os.path.join(KIT, "data", "data-dictionary.md"), encoding="utf-8") as handle:
+            return "de" if handle.readline().strip() == "# Datenwörterbuch" else "en"
+    except (OSError, UnicodeDecodeError):
+        return "en"
 
 
-def texts(config):
-    return TEXTS.get(config.get("lang"), TEXTS["en"])
-
-
-def day_columns(config):
-    """{table: SQL expression of its day} for every table that has a day: the daily tables and the event tables."""
-    columns = dict(config["daily_tables"])
-    columns.update(config["health"]["event_tables"])
-    return columns
-
-
-def parse_skip(text, config):
-    """The tables of --skip a,b as a list; an unknown name is an error."""
-    names = [name.strip() for name in (text or "").split(",") if name.strip()]
-    unknown = [name for name in names if name not in config["tables"]]
-    if unknown:
-        raise ValueError("--skip: there is no table %s (the twelve are %s)" % (", ".join(unknown), ", ".join(config["tables"])))
-    return names
-
-
-def parse_stop(values, config):
-    """{table: first day left out} from --stop table:YYYY-MM-DD (the option may come more than once)."""
-    columns = day_columns(config)
-    stops = {}
-    for value in values or []:
-        table, _, day = value.partition(":")
-        if table not in columns:
-            raise ValueError("--stop: %s has no day column (tables with a day: %s)" % (table, ", ".join(columns)))
-        try:
-            if not re.match(r"^\d{4}-\d{2}-\d{2}$", day):
-                raise ValueError(day)
-            stops[table] = datetime.date.fromisoformat(day).isoformat()
-        except ValueError:
-            raise ValueError("--stop %s: write table:YYYY-MM-DD" % value)
-    return stops
+def texts():
+    return TEXTS[kit_language()]
 
 
 def header_problem(header, expected, t):
@@ -207,18 +184,13 @@ def read_rows(data_dir, table, columns, t):
     return rows
 
 
-def load(data_dir, config, skip=(), stops=None):
+def load(data_dir):
     """The whole database in memory, checked; returns (connection, {table: row count})."""
-    t = texts(config)
-    stops = stops or {}
-    columns_of_day = day_columns(config)
-    split = int(config["rules"]["weight_split_g"])
+    t = texts()
     connection = sqlite3.connect(":memory:")
     counts = {}
     try:
-        for table, columns in config["tables"].items():
-            if table in skip:
-                continue
+        for table, columns in TABLES.items():
             rows = read_rows(data_dir, table, columns, t)
             definition = ", ".join('"%s" %s' % (name, kind) for name, kind in columns)
             connection.execute('CREATE TABLE "%s" (%s)' % (table, definition))
@@ -229,22 +201,19 @@ def load(data_dir, config, skip=(), stops=None):
                 twice = connection.execute('SELECT "%s", COUNT(*) FROM "%s" GROUP BY "%s" HAVING COUNT(*) > 1 ORDER BY 1' % (column, table, column)).fetchall()
                 if twice:
                     raise KitDataError(t["twice"].format(table=table, n=len(twice), column=column, example=twice[0][0]))
-            if table in stops:
-                connection.execute('DELETE FROM "%s" WHERE %s >= ?' % (table, columns_of_day[table]), (stops[table],))
             counts[table] = connection.execute('SELECT COUNT(*) FROM "%s"' % table).fetchone()[0]
-        if all(table in counts for table in VIEW_TABLES):
-            connection.execute(
-                "CREATE VIEW v_order_weight AS "
-                "SELECT o.order_id AS order_id, substr(o.created_at, 1, 10) AS day, o.country AS country, "
-                "SUM(l.qty * p.weight_g) AS weight_g, "
-                "CASE WHEN SUM(l.qty * p.weight_g) > %d THEN 'over_2kg' ELSE 'up_to_2kg' END AS band "
-                "FROM orders o JOIN order_lines l ON l.order_id = o.order_id "
-                "JOIN products p ON p.product_id = l.product_id GROUP BY o.order_id" % split
-            )
-            connection.execute(
-                "CREATE VIEW v_orders_band_daily AS "
-                "SELECT day, country, band, COUNT(*) AS orders FROM v_order_weight GROUP BY day, country, band"
-            )
+        connection.execute(
+            "CREATE VIEW v_order_weight AS "
+            "SELECT o.order_id AS order_id, substr(o.created_at, 1, 10) AS day, o.country AS country, "
+            "SUM(l.qty * p.weight_g) AS weight_g, "
+            "CASE WHEN SUM(l.qty * p.weight_g) > %d THEN 'over_2kg' ELSE 'up_to_2kg' END AS band "
+            "FROM orders o JOIN order_lines l ON l.order_id = o.order_id "
+            "JOIN products p ON p.product_id = l.product_id GROUP BY o.order_id" % WEIGHT_SPLIT_G
+        )
+        connection.execute(
+            "CREATE VIEW v_orders_band_daily AS "
+            "SELECT day, country, band, COUNT(*) AS orders FROM v_order_weight GROUP BY day, country, band"
+        )
         connection.commit()
     except BaseException:
         connection.close()
@@ -276,14 +245,13 @@ def install(source, db_path, t):
             raise KitDataError(t["cannot_write"].format(path=db_path, reason=error))
 
 
-def build(data_dir, db_path, config=None, skip=(), stops=None):
+def build(data_dir, db_path):
     """Create db_path from the CSV files in data_dir and return {table: row count} of the tables it made.
 
     Nothing touches db_path until every file has loaded; then the new database replaces the old one in place."""
-    config = config or load_config()
-    connection, counts = load(data_dir, config, skip, stops)
+    connection, counts = load(data_dir)
     try:
-        install(connection, db_path, texts(config))
+        install(connection, db_path, texts())
     finally:
         connection.close()
     return counts
@@ -301,34 +269,22 @@ def quiet_errors():
 
 def main(argv=None):
     quiet_errors()
-    config = load_config()
-    t = texts(config)
+    t = texts()
     parser = argparse.ArgumentParser(description="Load the CSV files of data/ into one SQLite database.", allow_abbrev=False)
     parser.add_argument("--data", default=os.path.join(KIT, "data"), help="folder with the twelve CSV files")
     parser.add_argument("--db", default=os.path.join(KIT, "sivec.db"), help="database file to write")
-    parser.add_argument("--skip", default="", help="tables to leave out, comma separated: an export nobody made")
-    parser.add_argument("--stop", action="append", default=[], help="table:YYYY-MM-DD, rows from that day on are left out: an export that stopped")
     args = parser.parse_args(argv)
     try:
-        skip = parse_skip(args.skip, config)
-        stops = parse_stop(args.stop, config)
-    except ValueError as error:
-        print(error, file=sys.stderr)
-        return 2
-    try:
-        counts = build(args.data, args.db, config, skip, stops)
+        counts = build(args.data, args.db)
     except KitDataError as error:
         print("build_db.py: %s %s" % (error, t["not_changed"]), file=sys.stderr)
         return 1
-    width = max(len(name) for name in config["tables"])
-    for name in config["tables"]:
-        if name not in counts:
-            print("%-*s    %s" % (width, name, t["left_out"]))
-            continue
-        note = t["stopped"].format(day=stops[name]) if name in stops else ""
-        print("%-*s %7d %s%s" % (width, name, counts[name], t["rows"], note))
-    views = 2 if all(table in counts for table in VIEW_TABLES) else 0
-    print(t["wrote"].format(path=args.db, tables=len(counts), views=views))
+    width = max(len(name) for name in TABLES)
+    for name in TABLES:
+        print("%-*s %7d %s" % (width, name, counts[name], t["rows"]))
+    print(t["wrote"].format(path=args.db, tables=len(counts), views=2))
+    print(t["config"])
+    print("    " + os.path.join(HERE, "dbhub.toml"))
     return 0
 
 

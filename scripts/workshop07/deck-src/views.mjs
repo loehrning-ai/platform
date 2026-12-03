@@ -35,7 +35,7 @@ export const SILOS = { x: 112, y: 288, w: 198, h: 148, gap: 16, fall: [0.3, 0.06
 /**
  * Slide 7 (past, proto-past B): the small world block at the lower left (PASTV), the wall of tiles (y0, the tile columns
  * from tx0 to tx1, tile size, row pitch, the gap between groups, the x of the row chips), the card the alarm tile turns
- * into, its plot, the manual search row (objects' x, their top, the "?" at qx).
+ * into, its plot, the investigation row (objects' x, their top, the "?" at qx).
  */
 export const PASTV = { yaw: 10, pitch: 16, hs: 1, box: [112, 800, 500, 952] };
 export const PAST = {
@@ -49,7 +49,7 @@ PAST.wall.px = (PAST.wall.tx1 - PAST.wall.tx0 - PAST.wall.tw) / (PAST.wall.cols 
 /**
  * Slide 8 (now, proto-now A): the MacBook (macbook.mjs), the Claude window scaled into its screen (design size 1040 x 620,
  * its origin and scale), the database cylinder on the left, the two routes, the badge under the laptop, the left column of
- * small print. grid is the box of the twelve file chips in the thread (window units): sources flies its block out of it.
+ * small print. grid is the box of the twelve table chips in the thread (window units): sources flies its block out of it.
  */
 const NOW_MAC = { cx: 1300, top: 270, sw: 900 };
 const NOW_M = macbook(NOW_MAC);
@@ -67,23 +67,6 @@ export const NOW = {
 /** A window point (design units) on the slide. */
 export const nowAt = (x, y) => [NOW.win.x + x * NOW.win.s, NOW.win.y + y * NOW.win.s];
 
-/**
- * Slide 8's three zones: press, tools, the first label's anchor point (baseline; ax the label's x anchor) and the step to
- * the next one. The surface's names sit in a row over the block's bracket, the time axis's right-aligned left of its start,
- * the depth's in a column right of the depth bracket. The leaders start from the same points.
- */
-export const TOOLS_GRID = [
-  { k: 1, tools: [1, 2], scr: [700, 380], step: [420, 0], ax: 0 },
-  { k: 2, tools: [3, 7], scr: [548, 520], step: [0, 100], ax: 1 },
-  { k: 3, tools: [4, 6, 5, 8], scr: [1510, 520], step: [0, 100], ax: 0 },
-];
-/** A tool label's anchor point, offset by o. */
-export const toolAt = (g, n, o = [0, 0]) => {
-  const G = TOOLS_GRID[g];
-  return { scr: [G.scr[0] + n * G.step[0] + o[0], G.scr[1] + n * G.step[1] + o[1]] };
-};
-/** Slide 8's slip under the block: the middle of its top edge. */
-export const TOOLS_SLIP = [1010, 900];
 export const STEP4_DISP = [1096, 892];
 /** Slide 16's "bis 2 kg": on paper right of the cores, under the slip (its bottom), its leader down onto the back ridge. */
 export const STEP4_LIGHT = 300;
@@ -93,8 +76,6 @@ export const STEP1_BIG = [1380, 1000];
 export const STEP2_ROW = 338;
 /** The onset label stands one row higher, so the deploy label fits under it right of the onset line. */
 export const STEP2_ROW_UP = 46;
-/** Slide 19's paper row over the block: the deploy label stands on it (its bottom). */
-export const LIMITS_ROW = 396;
 
 /** Slide 24's split: the rule, the ground line of the flat block and where its strata are cut (above the page counter). */
 export const YOURS = { split: 880, ground: 832, bottom: 1008 };
@@ -111,7 +92,7 @@ const CANVAS = [0, 0, 1920, 1080];
  * the screen point to; clip is the canvas box the view draws in (labels clip with it).
  */
 /**
- * The flat view whose front face covers the twelve file chips of slide 8's thread exactly: as tall as the chip grid (the
+ * The flat view whose front face covers the twelve table chips of slide 8's thread exactly: as tall as the chip grid (the
  * German ridge's top to the block's floor), centred on it; a flat view's box top is its ground line.
  */
 function lapView(d) {
@@ -123,7 +104,7 @@ function views(d) {
   const S = d.strata, fl = d.day("problem.first_low_day"), at0 = d.day("prediction.at_valid_from"), jd = d.day("join.boundary_date");
   const flag = d.day("digest.de_first_flag_asof");
   return {
-    // act 2: the twelve kit files in the Claude window on slide 8's laptop (the flat block slide 9 flies out of), the silos
+    // act 2: the twelve connected tables in the Claude window on slide 8's laptop (the flat block slide 9 flies out of), the silos
     // block under the row of panels, past's small block at the lower left, now's block inside the database cylinder, the
     // plan's loop view (the whole block with room for the loop round it)
     lap: lapView(d),
@@ -137,7 +118,7 @@ function views(d) {
     qfull: { yaw: 8, pitch: 18, hs: 1, box: [940, 330, 1856, 960] },
     high: { yaw: 6, pitch: 18, hs: 1, box: [980, 200, 1856, 1000], crop: { at: [xd(fl), -184, 480], to: [1400, 760], f: 1.4 } },
     face: { yaw: 3, pitch: 8, hs: 1, box: [860, 200, 1856, 1000], crop: { at: [0, -184, 480], to: [900, 730], f: 1.6 } },
-    tools: { yaw: 16, pitch: 14, hs: 1, box: [600, 380, 1420, 880], z: [-130, 610] },
+    tools: { yaw: 14, pitch: 13, hs: 1, box: [382, 303, 1450, 590] },
     under: { yaw: 16, pitch: 6, hs: 1, box: FULL, z: [0, 530], crop: { at: [xd(fl) - 60, -120, 480], to: [1290, 600], f: 1.6 } },
     faceLive: { yaw: 4, pitch: 10, hs: 1, box: [904, 230, 1660, 960], clip: LIVE_CLIP, crop: { at: [X1, -184, 480], to: [1640, 640], f: 1.7 } },
     slices: { yaw: 14, pitch: 30, hs: 1.7, box: [904, 400, 1856, 950], z: [-130, 610], clip: LIVE_CLIP },
@@ -215,8 +196,8 @@ export const ladder = (y0, step) => Array.from({ length: 8 }, (_, k) => Math.rou
 
 /** The strata the wall of slide 7 has tiles of (its daily tables), as a hot list. */
 const dailyHot = (d) => d.wall.groups.map((g) => d.strata.findIndex((s) => s.id === g.id)).join(",");
-/** Tools' last state (every zone drawn): plan's entry. */
-const TOOLS_END = { zoneTop: 1, slice: 1, pinAxis: 1, pins: 1, axisBold: 1, zoneDepth: 1, roots: 1, whys: 1, focus: 9 };
+/** The terrain is the bridge from the three checks to the daily workflow. */
+const TOOLS_END = { slice: 0, pinAxis: 0, axisBold: 1 };
 
 /** Every world slide's plan. Keys of a press state that are not named keep the state of the press before. */
 export function plans(d) {
@@ -234,7 +215,6 @@ export function plans(d) {
   const rungs = ladder(416, 60);
   const streams = d.strata.map((s, k) => ({ k, glyph: s.glyphs[0], delay: (7 - k) * 0.025 }));
   const roadKind = (id) => (id === "ads" ? "roadDot" : id === "shop" || id === "courier" ? "roadInk" : "road");
-  const focus = (n) => ({ focus: n });
   const ridgeAt = (x) => HI * d.series.index.DE.t[Math.min(82, Math.floor(x / DX))];
   const drillTop = Math.min(...roots.map((r) => screen(cam("drill"), r.tip[0], ridgeAt(r.tip[0]), 480)[1]));
   const ring = screen(cam("austria"), xd(at0), HI, 313);
@@ -294,7 +274,7 @@ export function plans(d) {
       wins: [{ cam: [0.3, 0.68], hotOn: [0.3, 0.6], block: [0.7, 0.88] }],
     },
     // slide 9: the whole block inside the loop (the loop and its stations are the slide's own overlay)
-    // slide 11: from tools' last view, its zones fade while the camera pulls back to the whole block inside the loop
+    // slide 11: the evidence core moves from the checks into the daily loop
     plan: {
       entry: { cam: cam("tools"), ...TOOLS_END },
       roots,
@@ -302,7 +282,7 @@ export function plans(d) {
       whyDepths,
       axisDays: [0, fl, 82],
       steps: [{ cam: cam("planLoop"), ...Object.fromEntries(Object.keys(TOOLS_END).map((key) => [key, 0])) }, {}, {}],
-      wins: [{ cam: [0.1, 1], zoneTop: [0, 0.3], slice: [0, 0.4], pinAxis: [0, 0.3], pins: [0, 0.3], axisBold: [0, 0.3], zoneDepth: [0, 0.3], roots: [0, 0.4], whys: [0, 0.3], focus: [0, 0.2] }],
+      wins: [{ cam: [0.1, 1], axisBold: [0, 0.3] }],
     },
     sources: {
       // the block holds in the laptop's file grid while the chips over it leave, then the camera pulls to the face view; the
@@ -321,26 +301,15 @@ export function plans(d) {
     },
     tools: {
       entry: { cam: cam("face"), fill: 1, solid: "2,3", solidOn: 1, pale: 1 },
-      roots,
-      pins,
-      whyDepths,
       axisDays: [0, fl, 82],
-      // one zone per press, each drawn in solid ink: the surface's bracket over the block (and the German plate solid), the
-      // time axis in front of it, the depth bracket beside it; the zones before step back
       steps: [
-        { cam: cam("tools"), focus: 0, solidOn: 0, pale: 0 },
-        { zoneTop: 1, slice: 1, deSolid: 1, ...focus(1) },
-        { pinAxis: 1, pins: 1, axisBold: 1, deSolid: 0, ...focus(2) },
-        { zoneDepth: 1, roots: 1, whys: 1, ...focus(3) },
-        focus(9),
+        { cam: cam("tools"), solidOn: 0, pale: 0 },
+        { deSolid: 1 },
+        { axisBold: 1, deSolid: 0 },
+        {},
+        TOOLS_END,
       ],
-      wins: [{ solidOn: [0, 0.4], pale: [0, 0.4] }, { zoneTop: [0, 0.6], slice: [0.3, 1], deSolid: [0.2, 0.7] }, { pinAxis: [0, 0.5], pins: [0.2, 1], axisBold: [0.4, 0.9], deSolid: [0, 0.4] }, { zoneDepth: [0, 0.6], roots: [0.1, 0.7], whys: [0.4, 1] }],
-      leads: [
-        ...TOOLS_GRID[0].tools.map((i, n) => ({ key: "zoneTop", g: "f1", via: "v", a: toolAt(0, n, [10, -4]), b: { c: "NL", zf: "back", x: X1 * (0.08 + n * 0.5), hy: 1.5, sx: toolAt(0, n, [10, 0]).scr[0] } })),
-        ...TOOLS_GRID[1].tools.map((i, n) => ({ key: "pinAxis", g: "f3", via: "h", a: toolAt(1, n, [-4, -12]), b: { c: "DE", x: 0, y: 0, z: 520 } })),
-        ...TOOLS_GRID[2].tools.map((i, n) => ({ key: "zoneDepth", g: "f4", a: toolAt(2, n, [4, -12]), b: { c: "NL", zf: "back", x: X1, y: 0, dx: 34, sy: toolAt(2, n, [0, -12]).scr[1] } })),
-        { key: "whys", g: "f4", via: "v", a: { scr: [TOOLS_SLIP[0], TOOLS_SLIP[1] - 4] }, b: { tip: "delivery" } },
-      ],
+      wins: [{ solidOn: [0, 0.4], pale: [0, 0.4] }, { deSolid: [0.24, 0.74] }, { axisBold: [0.12, 0.65], deSolid: [0.15, 0.5] }],
     },
     setup: {
       entry: { cam: cam("planLoop") },
@@ -444,23 +413,15 @@ export function plans(d) {
     },
     limits: {
       entry: { cam: cam("notes"), seal: 0, atData: 1, join: 1, facies: 1, solid: "2,3", solidOn: 1, pale: 1 },
-      pins,
-      axisDays: [0, fl, 82],
-      pullPx: 300,
-      deployDay: d.deployDay,
-      driftShare: d.get("platform.reported_pct_of_orders") / 100,
+      pullPx: 256,
       steps: [
         { cam: cam("limits"), split: 0, seal: 1, slice: 0, dimDE: 0, ghost: 0, atData: 0, atSolid: 0, pale: 1 },
         { pull: 1, hole: 1 },
         {},
-        { pinAxis: 1, pins: 1, pinRing: 1, trap: 1, lead2: 1 },
+        {},
       ],
-      wins: [null, { pull: [0, 0.8] }, null, { pinAxis: [0, 0.4], pins: [0.2, 0.7], trap: [0.5, 1], lead2: [0.6, 1] }],
-      // the ad platform's 125 % left the slide (one point per slide, the withheld run); it stays in note 19
-      leads: [
-        // the deploy's label stands on paper over the block, its leader down onto the deploy pin's ring (pinH 46 + r 15)
-        { key: "lead2", a: { c: "DE", x: xd(d.deployDay), y: 0, z: 520, sy: LIMITS_ROW }, b: { c: "DE", x: xd(d.deployDay), y: 0, z: 520, dy: -64 } },
-      ],
+      wins: [null, { pull: [0, 0.8], hole: [.17, .82] }, null, null],
+      leads: [],
     },
     measured: {
       entry: { cam: cam("limits") },
@@ -481,10 +442,10 @@ function systemPlans(d, cam, P) {
   const stakeEnd = { cam: cam("stake"), block: 1, expected: 1 };
   return {
     digest: {
-      pins: L.pins, axisDays: L.axisDays, pullPx: L.pullPx, deployDay: L.deployDay, driftShare: L.driftShare,
-      entry: { cam: cam("limits"), seal: 1, pale: 1, pull: 1, hole: 1, pinAxis: 1, pins: 1, pinRing: 1, trap: 1, drift: 0 },
-      steps: [{ ...stakeEnd, pull: 0, hole: 0, pinAxis: 0, pins: 0, pinRing: 0, trap: 0, drift: 0, pale: 0 }, {}, {}, {}, {}],
-      wins: [{ pull: [0, 0.6], hole: [0.3, 0.7], pins: [0, 0.3], pinAxis: [0, 0.3], pinRing: [0, 0.3], trap: [0, 0.3], drift: [0, 0.3] }],
+      pullPx: L.pullPx,
+      entry: { cam: cam("limits"), seal: 1, pale: 1, pull: 1, hole: 1 },
+      steps: [{ ...stakeEnd, pull: 0, hole: 0, pale: 0 }, {}, {}, {}, {}],
+      wins: [{ pull: [0, 0.6], hole: [0.3, 0.7] }],
       leads: [],
     },
     health: {

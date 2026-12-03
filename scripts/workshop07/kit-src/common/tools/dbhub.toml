@@ -1,8 +1,8 @@
 # DBHub configuration for this kit: the database sivec.db, read only.
-# Start it as CONNECT.md shows: npx -y @bytebase/dbhub@<version> --transport stdio --config tools/dbhub.toml
-# A relative path counts from the folder of this file, so ../sivec.db is the file that
-# python3 tools/build_db.py writes next to tools/. If sivec.db is missing, DBHub does not start.
-# Never start DBHub with --dsn alone: that connection can also write.
+# sivec.db lies next to this folder (python3 tools/build_db.py writes it).
+# Claude Desktop starts DBHub with --config and this file (START-HERE.md); never with --dsn alone, which can write.
+# A relative path counts from the folder of this file, so ../sivec.db is that file.
+# Without sivec.db, DBHub does not start.
 
 [[sources]]
 id = "sivec"

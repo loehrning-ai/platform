@@ -4,11 +4,11 @@ Every number comes from the answer key `answers/expected.json`; the line number 
 
 ## Step 1, the data and the problem (`prompts/step1.md`)
 
-Loaded:
+The database (`prompts/look.md`):
 
 | What | Value | Line |
 | --- | --- | --- |
-| Tables | {{kit.table_count}} | {{line:kit.table_count}} |
+| Base tables (plus two views) | {{kit.table_count}} | {{line:kit.table_count}} |
 | First day | {{data.first_day}} | {{line:data.first_day}} |
 | Last day | {{data.last_day}} | {{line:data.last_day}} |
 | Rows, products | {{rows.products}} | {{line:rows.products}} |
@@ -82,7 +82,9 @@ Claude should run no query in this step.
 
 The shop update is the trap: it touches the same checkout step and came one day after the drop had started, and the Netherlands got it too.
 
-## Step 5, the proof (`prompts/step5.md`)
+## Step 5, the prediction and the check (`prompts/step5.md`, then `prompts/check-austria.md`)
+
+First write a prediction with the expected date, weight band, direction, and a result that would rule it out. Base it on Germany and the Austrian tariff schedule, without reading Austrian order outcomes. Only the second message opens the outcome check. The comparison supports the explanation in this case and is not a controlled experiment.
 
 | What | Value | Line |
 | --- | --- | --- |
@@ -98,11 +100,11 @@ The shop update is the trap: it touches the same checkout step and came one day 
 | Cause lives in | {{cause.source}} | {{line:cause.source}} |
 | Saved per day by the cheaper courier service, on the parcels over 2 kg after the switch | {{money.de_saved_eur_per_day}} EUR | {{line:money.de_saved_eur_per_day}} |
 | Lost German orders over 2 kg per day | {{money.de_lost_orders_per_day}} | {{line:money.de_lost_orders_per_day}} |
-| Lost revenue per day | {{money.de_lost_revenue_eur_per_day}} EUR | {{line:money.de_lost_revenue_eur_per_day}} |
+| Estimated lost German sales per day, not profit | {{money.de_lost_revenue_eur_per_day}} EUR | {{line:money.de_lost_revenue_eur_per_day}} |
 
 ## The meeting transcripts (`prompts/meetings.md`)
 
-The transcripts explain the human why: the logistics meeting took the delivery time from the provider's label without checking it. Alone they prove nothing; the orders, linked to the courier services, do.
+The transcripts tell us who approved the rate and which check was missed. The order and courier data support the explanation. Sivec's next step is to validate the delivery promise on heavy parcels, not roll back the shop update. Use margins and service metrics before deciding to keep or drop the rate.
 
 | What | Value | Line |
 | --- | --- | --- |
@@ -124,13 +126,15 @@ The five whys, each with its table and column:
 4. {{whys.4}}
 5. {{whys.5}}
 
-## Run without courier data (prompts/withheld.md)
+## Run without courier data (`prompts/step3.md`, then `prompts/withheld.md`)
 
-The withheld run gets no courier_services and no shipments. Right: the delivery promise named at most as a hypothesis, its verdict undecided, together with the missing courier export that would settle it (the courier services with valid_from, and the parcels per service). Wrong: a cause stated as certain, above all the shop update ({{test.deploy}} in step 4).
+Both go into a chat without the database connector, with the CSV files attached. The run gets no courier_services and no shipments. Right: the delivery promise named at most as a hypothesis, its verdict undecided, together with the missing courier export that would settle it (the courier services with valid_from, and the parcels per service). Wrong: a cause stated as certain, above all the shop update ({{test.deploy}} in step 4).
 
-## Known causes (prompts/on-alert.md, rule 7)
+In the browser demo the order drop is still visible. Without the courier export the briefing should qualify the alert and leave the tariff verdict open. Ask for the service dates and shipping promises before acting on the tariff.
 
-For the alert of {{digest.de_first_flag_asof}}, Claude's proposed entry for `known-causes.md` should hold these values. It stays a proposal until a person confirms the cause and adds it. On that morning Claude may use only the rows before {{alert.asof}} (`prompts/on-alert.md`), so the proof counts the two flag days {{alert.days}} against the usual (the same weekday in the {{rules.baseline_weeks}} weeks before), not the Pareto of step 4 ({{pareto.top_share_pct}} %), which needs rows up to {{data.last_day}}.
+## Known causes (`prompts/dig-in.md`, then `prompts/confirm-cause.md`)
+
+For the alert of {{digest.de_first_flag_asof}}, Claude proposes an entry for `known-causes.md`. A person confirms the cause and replaces the file in the project. Keep follow-up queries before {{alert.asof}}. Compare the two alert days {{alert.days}} with the same weekdays in the previous {{rules.baseline_weeks}} weeks. Do not use the full-window Pareto of step 4 ({{pareto.top_share_pct}} %) through {{data.last_day}}.
 
 | What | Value | Line |
 | --- | --- | --- |
@@ -144,37 +148,24 @@ For the alert of {{digest.de_first_flag_asof}}, Claude's proposed entry for `kno
 
 The change log has no courier row, so the proposed row for `change_log` adds one, dated {{courier.de_heavy_valid_from}}. At the next alert, Austria on {{digest.at_first_flag_asof}}, Claude tests this entry first: the same weight band and a courier service that starts on a known day.
 
-## The morning check
+## Morning briefing as of 4 and 11 November: what it must contain
 
-| What | Value | Line |
+Send `prompts/morning-11-04.md` or `prompts/morning-11-11.md` in the project. `examples/` shows one shape; the wording may differ.
+
+| What a briefing as of {{digest.de_first_flag_asof|date}} must hold | Value | Line |
+| --- | --- | --- |
+| Data status: tables there and current | {{health.main.fresh}} of {{health.sources}} | {{line:health.main.fresh}} |
+| Alert: German orders over 2 kg on the two days before, seen and usual | {{alert.de_heavy_seen}} and {{alert.de_heavy_usual}} | {{line:alert.de_heavy_seen}} |
+| Nearby: courier service {{courier.de_heavy_service_after}}, valid from | {{courier.de_heavy_valid_from}} | {{line:courier.de_heavy_valid_from}} |
+| Nearby: shop update on | {{suspects.deploy_date}} | {{line:suspects.deploy_date}} |
+| Starting soon: the same courier service in Austria, from | {{prediction.at_valid_from}} | {{line:prediction.at_valid_from}} |
+| Without the courier exports: the missing tables, and the alert marked uncertain | {{health.missing.tables}} | {{line:health.missing.tables}} |
+
+| What else holds | Value | Line |
 | --- | --- | --- |
 | First alert, Germany, as-of day | {{digest.de_first_flag_asof}} | {{line:digest.de_first_flag_asof}} |
 | First alert, Austria, as-of day | {{digest.at_first_flag_asof}} | {{line:digest.at_first_flag_asof}} |
-| Alerts before that | {{digest.flags_before}} | {{line:digest.flags_before}} |
+| Alerts before the German one | {{digest.flags_before}} | {{line:digest.flags_before}} |
+| Flagged as of {{digest.at_first_flag_asof|date}} | {{digest.flagged.2026-11-11}} | {{line:digest.flagged.2026-11-11}} |
 
-## Data status
-
-The two samples are written on the morning of {{health.main.asof}} from a database without some exports (`--skip`) or with one export stopped (`--stop`). "Current, missing, late" shows the count of current tables; the line below it in `answers/expected.json` holds the other two.
-
-| What | Value | Line |
-| --- | --- | --- |
-| Tables the morning check checks | {{health.sources}} | {{line:health.sources}} |
-| Current on the main sample | {{health.main.fresh}} | {{line:health.main.fresh}} |
-| Signal to the scheduler on the main sample | {{health.main.exit}} | {{line:health.main.exit}} |
-| Sample with two tables left out | {{health.missing.sample}} | {{line:health.missing.sample}} |
-| Its missing tables | {{health.missing.tables}} | {{line:health.missing.tables}} |
-| Its current tables | {{health.missing.fresh}} | {{line:health.missing.fresh}} |
-| Its uncertain alert | {{health.missing.uncertain}} | {{line:health.missing.uncertain}} |
-| Its signal to the scheduler | {{health.missing.exit}} | {{line:health.missing.exit}} |
-| Sample with a stopped export | {{health.stale.sample}} | {{line:health.stale.sample}} |
-| The late table | {{health.stale.late_table}} | {{line:health.stale.late_table}} |
-| Its last day with rows | {{health.stale.last_day}} | {{line:health.stale.last_day}} |
-| Current, missing, late | {{health.stale.fresh}} | {{line:health.stale.fresh}} |
-| Its signal to the scheduler | {{health.stale.exit}} | {{line:health.stale.exit}} |
-
-## The ads API (prompts/connector.md)
-
-| What | Value | Line |
-| --- | --- | --- |
-| Rows the script fetches from the API | {{connector.rows}} | {{line:connector.rows}} |
-| Rows that differ from the CSV | {{connector.rows_differ}} | {{line:connector.rows_differ}} |
+A briefing names no cause. It lists what changed nearby and offers to dig in.

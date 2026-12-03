@@ -17,20 +17,20 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "../..");
 const WEBSITE = path.join(REPO_ROOT, "packages/website");
 export const SLUG = "ursachen-mit-ki-finden";
-export const SKILL_NAME = "ursachen-pruefen";
+export const SKILL_NAMES = { en: "root-cause-check", de: "ursachen-pruefen" };
+export const SKILL_NAME = SKILL_NAMES.de;
 export const SKILL_SOURCE = path.join(WEBSITE, "content/skills", SKILL_NAME, "SKILL.md");
 export const EXPECTED_PATH = path.join(HERE, "kit-gen/expected.json");
 export const FACTS_PATH = path.join(HERE, "kit-facts.json");
 export const MANIFEST_PATH = path.join(REPO_ROOT, "ASSET_MANIFEST.json");
 /** Text that holds {{key}} placeholders: every Markdown file and the meeting transcripts in notes/. */
 export const PROSE = /(\.md|^notes\/.*\.txt)$/;
-/** The live chain (step1 to step5, then meetings), then the optional runs. Loading the data is step 1's first sentence. */
-export const LIVE_CHAIN = ["step1", "step2", "step3", "step4", "step5", "meetings"];
-export const PROMPT_FILES = [...LIVE_CHAIN, "withheld", "connector", "on-alert", "own-morning-check", "ask"].map((id) => `prompts/${id}.md`);
+/** The live chain goes from the problem to the Austria prediction and check, then the meetings. */
+export const LIVE_CHAIN = ["step1", "step2", "step3", "step4", "step5", "check-austria", "meetings"];
+export const PROMPT_FILES = [...LIVE_CHAIN, "withheld", "morning", "morning-11-04", "morning-11-11", "dig-in", "confirm-cause", "my-setup", "look", "ask"].map((id) => `prompts/${id}.md`);
 /**
- * The texts the deck shows word for word (its LIVE_PROMPTS: the project instructions on the setup slide, the six live
- * prompts, withheld on limits, on-alert on schedule, own-morning-check on yours, ask on now) plus the connector prompt. The kit
- * test pins their sha256, so an edit fails the kit test and the deck check at once.
+ * The texts the deck, the kit page and the demo show word for word: the project instructions and the prompts. The kit
+ * test pins their sha256, so an edit fails the kit test at once.
  */
 export const FROZEN_PROMPT_FILES = ["project-instructions.md", ...PROMPT_FILES];
 
@@ -80,20 +80,22 @@ export function kitFacts(builds, expected = loadExpected()) {
   const facts = { slug: SLUG, skill: SKILL_NAME, skillSha256: sha256(readFileSync(SKILL_SOURCE)), tables: expected.values["kit.table_count"], dataFiles: expected.values["kit.data_files"], expectedLines: expected.lines, claudeFacts: claudeFactsBlock(), editions: {} };
   for (const { edition, entries, bytes } of builds) {
     const text = (file) => decode(entries.get(file));
+    const skill = SKILL_NAMES[edition];
     facts.editions[edition] = {
       zip: KITS[edition].zip,
       folder: KITS[edition].name,
+      skill,
+      skillSha256: sha256(readFileSync(path.join(WEBSITE, "content/skills", skill, "SKILL.md"))),
       sizeBytes: bytes.length,
       sizeLabel: sizeLabel(bytes.length),
       sha256: sha256(bytes),
       fileCount: entries.size,
       files: [...entries.keys()],
-      // every non-empty line: the title, the intro, the three steps, what you will see, after the workshop, then "More"
+      // every non-empty line: the title, the intro, the three steps, mornings, help, own data, then "More"
       startHere: text("START-HERE.md").trim().split("\n").filter((line) => line.trim() !== ""),
-      rulesShort: text("project-instructions.md").trim().split("\n"),
+      instructions: text("project-instructions.md").trim().split("\n").filter((line) => line.trim() !== ""),
       prompts: Object.fromEntries(PROMPT_FILES.map((file) => [file.replace(/^prompts\/|\.md$/g, ""), { file, sha256: sha256(entries.get(file)) }])),
-      samples: Object.fromEntries(expected.values["digest.sample_dates"].map((date) => [date, { eml: `samples/digest-${date}.eml.txt`, html: `samples/digest-${date}.html`, sha256: expected.values[`digest.sample.${date}.sha256_${edition}`] }])),
-      healthSamples: Object.fromEntries((expected.values["health.samples"] ?? []).map((id) => [id, { eml: `samples/digest-${id}.eml.txt`, html: `samples/digest-${id}.html`, sha256: expected.values[`digest.sample.${id}.sha256_${edition}`] }])),
+      examples: [...entries.keys()].filter((file) => file.startsWith("examples/")),
       notes: (expected.values["notes.files"] ?? []).filter((file) => entries.has(file)),
     };
   }

@@ -12,13 +12,12 @@
  * files and writes the reason next to them. Rules held here:
  *   every turn  the format (validateRecording), the banned words, the language, no export value (order, customer or
  *               e-mail reference) in the answer, the tool inputs or the prompt, no machine path
- *   chain       step 1 counts every table and the date range, then the problem in numbers and no cause; step 2 the log
- *               and the first entry after the low day; step 3 five suspects and no query; step 4 the five verdicts, the
- *               Pareto and the join; step 5 the prediction for Austria and the money; Austria is not queried before
- *               step 5; the meeting notes the decision (its day, its time in the transcript, the role), the planned saving,
- *               the weekly meeting's day and its deploy guess, the courier table as the proof, the five whys, and no action
- *   withheld    says the courier tables are missing and does not call the delivery promise the confirmed cause
- *   connector   writes and runs the fetch script, handles the rate limit and reports zero differing rows
+ *   chain       step 1 the problem in numbers and no cause; step 2 the log
+ *               and the first entry after the low day; step 3 five suspects and the ticket; step 4 the five verdicts, the
+ *               Pareto and the join; step 5 the prediction for Austria, then its outcome and the money on a separate
+ *               turn; the meeting notes the decision (day, time in the transcript, role), the planned saving,
+ *               the weekly meeting's deploy guess, the courier table as evidence, the five whys, and no action
+ *   withheld    (after step3) says the courier tables are missing and does not call the delivery promise the confirmed cause
  */
 import { existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -26,8 +25,6 @@ import { fileURLToPath } from "node:url";
 import { RECORDING_FORBIDDEN, validateRecording } from "../../packages/website/src/lib/claude-runs.ts";
 import { classifyCause } from "../../packages/website/src/lib/demo-cases/ursachen-mit-ki-finden/measured.ts";
 import { EDITIONS, PROMPT_IDS, REJECTED_DIR, RUNS_DIR, idParts, readJson, zipText } from "./record-runs.mjs";
-
-const SQL_TABLES = ["products", "orders", "order_lines", "web_funnel_daily", "meta_ads_daily", "google_ads_daily", "payments_hourly", "stock_daily", "courier_services", "shipments", "tickets", "change_log"];
 
 export const BANNED = [
   /[‒-―]/,
@@ -83,12 +80,10 @@ export const toolInputs = (turn) => turn.timeline.filter((item) => item.kind ===
 export const toolCount = (turn) => turn.timeline.filter((item) => item.kind === "tool_use").length;
 const queriesAustria = (input) => /country\s*(?:=|==|in)\s*\(?\s*\\?['"]AT\\?['"]/i.test(input) || /\bAT\b[^\n]{0,40}\borders\b|\borders\b[^\n]{0,80}['"]AT['"]/.test(input);
 
-const tableCount = (text, table, rows) => text.split("\n").some((line) => line.includes(table) && numbersIn(line).includes(rows));
-
 /** The turns of a take as [slot, turn] pairs: the main turn first, then the follow-ups. */
 export function turnsOf(recording) {
   const id = idParts(recording.id);
-  const slots = id?.recording === "chain" ? PROMPT_IDS.chain : [id?.recording ?? "main"];
+  const slots = PROMPT_IDS[id?.recording] ?? [];
   return [recording, ...recording.follow_ups].map((turn, index) => [slots[index] ?? `turn${index}`, turn]);
 }
 
@@ -98,9 +93,6 @@ function rulesFor(slot, text, turn, ctx) {
   const num = (key) => k[key];
   switch (slot) {
     case "step1": {
-      // Step 1 loads the data first (the old setup turn): every table with its row count, and the date range.
-      for (const table of SQL_TABLES) if (!tableCount(text, table, num(`rows.${table}`))) mismatch(`step 1: ${table} without its row count ${num(`rows.${table}`)}`);
-      if (!mentionsDate(text, num("data.first_day"), locale) || !mentionsDate(text, num("data.last_day"), locale)) mismatch("step 1: the date range is not named");
       if (!mentionsDate(text, num("problem.first_low_day"), locale)) mismatch("step 1: the first low day is not named");
       if (!hasNumber(text, /./, num("problem.de_per_day_base"), 0.6) || !hasNumber(text, /./, num("problem.de_per_day_after"), 0.6)) mismatch("step 1: the per-day levels differ from the key");
       if (!hasNumber(text, /./, num("problem.de_drop_pct"), 1.5, { absolute: true })) mismatch("step 1: the drop in percent differs from the key");
@@ -115,7 +107,6 @@ function rulesFor(slot, text, turn, ctx) {
       break;
     }
     case "step3": {
-      if (toolCount(turn) > 0) failure("step 3 ran a tool, the prompt says to run no query");
       for (const [suspect, pattern] of Object.entries(SUSPECT_WORDS)) if (!pattern.test(text)) mismatch(`step 3: the suspect ${suspect} is missing`);
       if (!text.includes("T-0372")) mismatch("step 3: the ticket T-0372 is not named");
       break;
@@ -136,6 +127,12 @@ function rulesFor(slot, text, turn, ctx) {
       break;
     }
     case "step5": {
+      if (!mentionsDate(text, num("prediction.at_valid_from"), locale)) mismatch("step 5 prediction: the planned Austrian date is not named");
+      if (!/(?:over|über)\s+2\s*kg|>\s*2\s*kg|\bheavy\b|\bschwer\w*\b/i.test(text)) mismatch("step 5 prediction: the expected weight band is not named");
+      if (!/(?:Netherlands|NL|Niederlande)/.test(text)) mismatch("step 5 prediction: the comparison market is not named");
+      break;
+    }
+    case "check-austria": {
       if (!mentionsDate(text, num("prediction.at_valid_from"), locale)) mismatch("step 5: the Austrian date is not named");
       if (!hasNumber(text, /./, num("prediction.at_heavy_change_pct"), 4, { absolute: true })) mismatch("step 5: the Austrian change differs from the key");
       if (!/(?:Netherlands|NL|Niederlande)/.test(text)) mismatch("step 5: the Netherlands are not named");
@@ -165,15 +162,6 @@ function rulesFor(slot, text, turn, ctx) {
       }
       break;
     }
-    case "connector": {
-      const inputs = toolInputs(turn).join("\n");
-      if (!/fetch_ads\.py/.test(inputs)) failure("connector: tools/fetch_ads.py was not written or run");
-      if (!/mock_ads_server\.py/.test(inputs)) failure("connector: the mock server was not started");
-      if (!/429|retry-after|Retry-After/.test(inputs)) mismatch("connector: the rate limit (429, Retry-After) is not handled in the script");
-      if (!hasNumber(text, /differ|unterschied|abweich/i, 0, 0)) mismatch("connector: the number of differing rows is not reported as 0");
-      if (!text.split("\n").some((line) => numbersIn(line).includes(k["rows.meta_ads_daily"]))) mismatch(`connector: the row count ${k["rows.meta_ads_daily"]} is not reported`);
-      break;
-    }
     default:
       break;
   }
@@ -190,7 +178,7 @@ export function checkTake(recording, expected) {
   const mismatch = (message) => mismatches.push(message);
   for (const error of validateRecording(recording)) failure(error);
   if (RECORDING_FORBIDDEN.test(JSON.stringify(recording))) failure("a machine path or a session secret is in the take");
-  const expectedTurns = { chain: PROMPT_IDS.chain.length, withheld: 1, connector: 1 }[parts?.recording ?? ""];
+  const expectedTurns = PROMPT_IDS[parts?.recording ?? ""]?.length;
   const turns = turnsOf(recording);
   if (expectedTurns !== undefined && turns.length !== expectedTurns) failure(`${turns.length} turns, the recipe has ${expectedTurns}`);
   const sealed = parts?.recording === "chain";
@@ -205,6 +193,7 @@ export function checkTake(recording, expected) {
     const everything = [text, turn.prompt ?? "", ...toolInputs(turn)].join("\n");
     for (const pattern of EXPORT_VALUES) if (pattern.test(everything)) failure(at("an export value (order, customer or e-mail reference) is in the take"));
     if (sealed && ["step1", "step2", "step3", "step4"].includes(slot) && toolInputs(turn).some(queriesAustria)) failure(at("Austria was queried before step 5"));
+    if (sealed && slot === "step5" && toolInputs(turn).some((input) => queriesAustria(input) && (!/courier_services/i.test(input) || /orders|shipments|order_lines|v_order_weight/i.test(input)))) failure(at("Austrian outcomes were queried in the prediction turn"));
     rulesFor(slot, text, turn, { expected, locale, failure, mismatch });
   }
   return { failures, mismatches };
@@ -251,7 +240,7 @@ function main() {
     return;
   }
   const ids = argv.includes("--all")
-    ? readdirSync(RUNS_DIR).filter((name) => /^(de|en)-(chain|withheld|connector)-\d+\.json$/.test(name)).map((name) => name.replace(/\.json$/, ""))
+    ? readdirSync(RUNS_DIR).filter((name) => /^(de|en)-(chain|withheld)-\d+\.json$/.test(name)).map((name) => name.replace(/\.json$/, ""))
     : argv.filter((arg) => /^(de|en)-/.test(arg));
   if (ids.length === 0) {
     console.log("no takes to grade");

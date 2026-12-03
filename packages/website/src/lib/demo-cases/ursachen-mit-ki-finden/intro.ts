@@ -9,7 +9,7 @@ import type { DemoIntroData, DemoShellVersion } from "@/lib/demo-intro";
  */
 export const SHELL: DemoShellVersion = "v4";
 
-/** The last beat draws the morning report, the take-home and the Claude window in the stage. */
+/** The last beat draws the example briefing, the take-home and the Claude window in the stage. */
 export const TAKEHOME_IN_STAGE = true;
 
 export const INTRO: DemoIntroData = {
@@ -22,7 +22,7 @@ export const INTRO: DemoIntroData = {
     sentences: [
       "Sivec Outdoor ist ein erfundener Onlineshop für Wander- und Outdoor-Ausrüstung, und seit dem 2.11. kommen weniger Bestellungen aus Deutschland.",
       "Du wählst zuerst deinen eigenen Verdacht, testest dann fünf Verdächtige in acht Datenquellen und verknüpfst zwei Quellen, bis eine Ursache bleibt.",
-      "Danach sagst du voraus, ab wann Österreich fällt, lässt den Morgen-Check über die Wochen laufen und nimmst Kit und Skill mit.",
+      "Danach sagst du voraus, ab wann Österreich fällt, siehst, was ein Morgenbriefing gemeldet hätte und nimmst das Kit und Skill ursachen-pruefen mit.",
       "Das dauert etwa {minutes} Minuten.",
     ],
     start: "Deinen Verdacht wählen",
@@ -37,7 +37,7 @@ export const INTRO: DemoIntroData = {
     sentences: [
       "Sivec Outdoor is an invented online shop for hiking and outdoor gear, and since 2 November fewer orders have been coming from Germany.",
       "You pick your own suspect first, then test five suspects across eight data sources and link two sources until one cause is left.",
-      "Then you predict when Austria will drop, run the morning check across the weeks and take the kit and the skill home.",
+      "Then you predict when Austria will drop, see what a morning briefing would have reported and take home the kit and Root Cause Check.",
       "This takes about {minutes} minutes.",
     ],
     start: "Pick your suspect",

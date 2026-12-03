@@ -5,6 +5,7 @@
  *   {{key}}         the value as it is (an ISO date stays ISO; a list is joined with ", ")
  *   {{key|date}}    an ISO date as the edition writes it: DE "2.11.2026", EN "2 November 2026"
  *   {{key|day}}     an ISO date without the year, as people say it: DE "2.11.", EN "2 November"
+ *   {{key|dayname}} an ISO date without the year, the month spelled out: DE "2. November", EN "2 November"
  *   {{key|num}}     a number with the edition's decimal mark: DE "8,90", EN "8.90"
  *   {{key|abs}}     the same without its sign, for prose that already says "fall" or "less": -15 becomes "15"
  *   {{key|word}}    an answer-key word (a verdict, yes or no, a product group) in the edition's language:
@@ -29,6 +30,16 @@ export function formatDay(iso, edition) {
   if (!match) throw new Error(`not an ISO date: ${iso}`);
   const [, , month, day] = match;
   return edition === "de" ? `${Number(day)}.${Number(month)}.` : `${Number(day)} ${MONTHS_EN[Number(month) - 1]}`;
+}
+
+const MONTHS_DE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+
+/** An ISO date without its year and with the month spelled out, for a sentence a person would type. */
+export function formatDayName(iso, edition) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!match) throw new Error(`not an ISO date: ${iso}`);
+  const [, , month, day] = match;
+  return edition === "de" ? `${Number(day)}. ${MONTHS_DE[Number(month) - 1]}` : `${Number(day)} ${MONTHS_EN[Number(month) - 1]}`;
 }
 
 /** A number (or a numeric string such as "8.90") with the edition's decimal mark. */
@@ -94,6 +105,7 @@ export function fill(text, { values, lines, edition, file = "?" }) {
     if (!(key in values)) throw new Error(`${file}: {{${raw}}} names a key that is not in expected.json`);
     if (kind === "date") return formatDate(values[key], edition);
     if (kind === "day") return formatDay(values[key], edition);
+    if (kind === "dayname") return formatDayName(values[key], edition);
     if (kind === "num") return formatNumber(values[key], edition);
     if (kind === "abs") return formatNumber(Math.abs(Number(values[key])), edition);
     if (kind === "word") return formatWord(values[key], edition);

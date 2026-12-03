@@ -1,7 +1,7 @@
 /**
  * Every number the W07 demo draws equals the answer key of the kit it ships with: the model counts the twelve
  * CSV files of the zip again (its own parser, no code of the kit generator) and meets answers/expected.json,
- * and its digest rule meets the three finished sample digests.
+ * and its alert rule meets the three sample mornings of the answer key.
  */
 import { describe, expect, it, vi } from "vitest";
 
@@ -92,20 +92,20 @@ describe.each(["en", "de"] as const)("the %s model against answers/expected.json
     expect(facts.paretoTop).toBe("DE over_2kg");
   });
 
-  it("flags the same segments as the three finished sample digests", () => {
+  it("flags the same segments as the three sample mornings", () => {
     const flagged = (asOf: string) => movementAsOf(series, asOf).filter((move) => move.flagged).map((move) => `${move.country} ${move.band === "heavy" ? "over_2kg" : "up_to_2kg"}`);
     for (const date of raw.expected["digest.sample_dates"] as string[]) expect(flagged(date), date).toEqual(raw.expected[`digest.flagged.${date}`]);
     expect(flagged(facts.flagDe)).toEqual(["DE over_2kg"]);
     const move = movementAsOf(series, facts.flagDe).find((entry) => entry.country === "DE" && entry.band === "heavy");
     expect([move?.dayBefore, move?.yesterday]).toEqual([12, 13]);
-    expect(model.digestText).toContain("DE");
+    expect(model.example).toContain("DE");
   });
 
-  it("reads one cron line, the step 4 prompt and the instructions from the zip", () => {
-    expect(model.cron).toMatch(/^\d+ \d+ \* \* \S+ cd .*daily_digest\.py/);
-    expect(model.prompts.step4.length).toBeGreaterThan(200);
-    // Step 1 loads the data (the setup prompt is merged into it) and names the table count.
-    expect(model.prompts.step1).toContain(String(facts.tableCount));
-    expect(model.instructions.split("\n").filter((line) => /^\d\./.test(line))).toHaveLength(5);
+  it("reads the briefing sentence, the step prompts, the example briefing and the instructions from the zip", () => {
+    expect(model.briefing).toBe(locale === "de" ? "Wie lief’s gestern? Irgendwas auffällig?" : "How did yesterday go? Anything off?");
+    expect(model.prompts.step1.endsWith("?")).toBe(true);
+    expect(model.prompts.step4.length).toBeGreaterThan(20);
+    expect(model.example).toMatch(locale === "de" ? /^Beispiel: / : /^Example: /);
+    expect(model.instructions.split("\n").filter((line) => line.startsWith("## "))).toHaveLength(5);
   });
 });

@@ -1,0 +1,26 @@
+/* An optional chapter index, deliberately quieter than the signal. */
+#cloudflare .cf-rail:not([data-cf-ready]),#cloudflare .cf-rail[hidden]{display:none}
+#cloudflare .cf-rail{
+  position:absolute;right:var(--cf-rail-right,112px);bottom:var(--cf-rail-bottom,73px);
+  z-index:3;display:flex;align-items:stretch;gap:16px;
+}
+#cloudflare .cf-rail button{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:9px;
+  box-sizing:border-box;min-width:134px;min-height:66px;
+  margin:0;padding:6px 10px;border:0;border-bottom:2px solid var(--w07-ink-3);
+  border-radius:0;appearance:none;background:transparent;color:var(--w07-ink-2);
+  font:500 20px/1.1 var(--sans,system-ui);white-space:nowrap;cursor:pointer;touch-action:manipulation;
+}
+#cloudflare .cf-rail .cf-rail-index{
+  color:inherit;font:500 15px/1 var(--mono,monospace);font-variant-numeric:tabular-nums;
+}
+#cloudflare .cf-rail strong{font-weight:630}
+#cloudflare .cf-rail button[aria-current="step"]{color:var(--w07-ink);border-color:var(--w07-accent)}
+#cloudflare .cf-rail button[aria-current="step"] .cf-rail-index{color:var(--w07-accent)}
+#cloudflare .cf-rail button:hover{background:var(--w07-side);color:var(--w07-ink)}
+#cloudflare .cf-rail button:focus-visible{outline:3px solid var(--w07-accent);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+  #cloudflare .cf-rail button{transition:color .16s ease-out,background-color .16s ease-out,border-color .16s ease-out}
+}
+@media(pointer:coarse){#cloudflare .cf-rail button{min-height:74px}}
+@media print{#cloudflare .cf-rail{display:none!important}}

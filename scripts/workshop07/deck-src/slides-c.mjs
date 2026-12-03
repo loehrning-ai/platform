@@ -7,9 +7,8 @@
  */
 import { createRequire } from "node:module";
 import { esc, fill } from "./motion.mjs";
-import { kitFile } from "./data.mjs";
-import { RAIL, at, claudeWindow, glyph, head, promptBubble, world } from "./parts.mjs";
-import { CX as GLOBE_CX, CY as GLOBE_CY, R as GLOBE_R, globe } from "./globe.mjs";
+import { at, claudeWindow, glyph, head, promptBubble, world } from "./parts.mjs";
+import { globe } from "./globe.mjs";
 import { HEALTH_PULL, YOURS, screen } from "./views.mjs";
 import { ROLE_GLYPHS } from "./slides-past.mjs";
 
@@ -54,9 +53,16 @@ function plainRow(d, c) {
   const r = flaggedRow(d.digest), m = /([\d.,]+)\D+([\d.,]+)/.exec(r.usual);
   if (!m) throw new Error("digest: the sample's usual lost its two values");
   const whole = (x) => String(Math.round(Number(x.replace(",", "."))));
-  return { ...r, usual: fill(c.s.digest.usual, { a: whole(m[1]), b: whole(m[2]) }) };
+  // The reference sample has relative day labels. Anchor them to its dated briefing so a direct link is legible.
+  const flag = Date.parse(d.system.flag + "T00:00:00Z");
+  const days = [2, 1].map((offset) => d.dayLabel(new Date(flag - offset * 86_400_000).toISOString().slice(0, 10)));
+  return { ...r, days, metric: c.s.digest.metric, usual: fill(c.s.digest.usual, { a: whole(m[1]), b: whole(m[2]) }) };
 }
-const rowHtml = (r, cls = "", attrs = "", note = "") => `<div class="w07-drow${cls}"${attrs}><b>${esc(r.name)}</b>${r.days.map((day, i) => `<span><em>${esc(day)}</em><i><s style="width:${r.bars[i]}%"></s></i></span>`).join("")}<span class="w07-drow__v">${value(r.value)}<em>${esc(note || r.usual)}</em></span></div>`;
+function rowHtml(r, press) {
+  const reveal = (fx, win) => press === undefined ? "" : st(press, fx, win);
+  const bars = r.days.map((day, i) => `<span><em>${esc(day)}</em><i><s${reveal("line", stag(i, .65, .11, .20))} style="width:${r.bars[i]}%"></s></i></span>`).join("");
+  return `<div class="w07-drow"><b><small>${esc(r.metric)}</small>${esc(r.name)}</b>${bars}<span class="w07-drow__v"><em${reveal("fade", ".52,.72")}>${esc(r.usual)}</em><span class="w07-drow__actual"${reveal("fade", ".79,.99")}>${value(r.value)}</span></span></div>`;
+}
 /** The flagged value as the kit writes it ("13 / 12 Bestellungen"): the numbers big, the unit on its own small line. */
 function value(v) {
   const m = /^([\d\s/.,]*\d)\s+(\D.*)$/.exec(v);
@@ -67,16 +73,16 @@ function value(v) {
  * The data health line of a card: one cell per table in strata order (a missing table's cell goes dashed at press `gone`, the
  * late one half at press `late`), then the sample's own line; the three lines of the three samples cross-fade in one place.
  */
-function dataLine(d, { gone, late, texts }) {
+function dataLine(d, { gone, late, read, texts }) {
   const Y = d.system;
-  const cells = Y.tables.map((t) => {
+  const cells = Y.tables.map((t, i) => {
     const g = gone !== undefined && Y.missing.includes(t), l = late !== undefined && t === Y.late.table;
-    return `<b>${g ? `<i class="w07-dl__x w07-dl__x--gone"${step(gone, "fade", ".2,.6")}></i>` : l ? `<i class="w07-dl__x w07-dl__x--late"${step(late, "fade", ".5,.9")}></i>` : ""}</b>`;
+    return `<b${read === undefined ? "" : st(read, "fade", stag(i, .34, .035, .10))}>${g ? `<i class="w07-dl__x w07-dl__x--gone"${step(gone, "fade", ".24,.6")}></i>` : l ? `<i class="w07-dl__x w07-dl__x--late"${step(late, "fade", ".5,.9")}></i>` : ""}</b>`;
   }).join("");
-  const lines = texts.map(({ key, k, out }) => `<span${step(k, "fade", ".35,.75", out)}>${esc(Y.health[key].line)}</span>`).join("");
-  return `<p class="w07-dl"><span class="w07-dl__c" aria-hidden="true">${cells}</span><span class="w07-dl__t">${lines}</span></p>`;
+  const lines = texts.map(({ key, k, out }) => `<span${step(k, "fade", read === k ? ".63,.84" : ".35,.75", out)}>${esc(Y.health[key].line)}</span>`).join("");
+  return `<p class="w07-dl" style="margin:0 0 18px;padding:0 0 12px;border-top:0;border-bottom:1px solid var(--w07-soil)"><span class="w07-dl__c" aria-hidden="true">${cells}</span><span class="w07-dl__t">${lines}</span></p>`;
 }
-const cardHead = (S, d, extra = "") => `<header class="fig"><span>${esc(fill(S.digestTitle, d.vars))}</span><span class="w07-toggle"><i></i>${esc(S.send)}</span></header>${extra}`;
+const cardHead = (S, d, c) => `<header class="fig"><span>${esc(fill(S.digestTitle, d.vars))}</span><span>${esc(c.ui.brand)} · Sivec Outdoor</span></header>`;
 
 /**
  * Slide 20's gap: the days from the morning check's first alert to the weekly meeting, one tick per day, counted up in the
@@ -88,12 +94,13 @@ function weeklyGap(it, d, S) {
   if (!(n > 0) || d.dayOf(d.get("notes.wrong_consensus_date")) - flag !== n) throw new Error("digest: the weekly gap lost its days");
   const xs = Array.from({ length: n + 1 }, (_, i) => GAP.x0 + (i * (GAP.x1 - GAP.x0)) / n), y = GAP.axis;
   const ticks = xs.map((x, i) => `<path${step(3, "fade", stag(i, 0.15, 0.7 / n, 0.08))} d="M${x.toFixed(1)} ${y - 12}V${y + 12}"/>`).join("");
-  const ends = [xs[0], xs[n]].map((x) => `<circle cx="${x.toFixed(1)}" cy="${y}" r="7"/>`).join("");
-  const svg = `<svg viewBox="0 0 ${GAP.w} 132" aria-hidden="true" focusable="false"><path class="w07-wg__ax" d="M${xs[0]} ${y}H${xs[n]}"/>${ticks}<path class="w07-wg__br" pathLength="1"${step(3, "draw", ".1,.85")} d="M${xs[0]} ${y - 30}V${y - 40}H${xs[n]}V${y - 30}"/>${ends}</svg>`;
+  const ends = [xs[0], xs[n]].map((x, i) => `<circle cx="${x.toFixed(1)}" cy="${y}" r="7"${step(3, "fade", i ? ".85,1" : "0,.12")}/>`).join("");
+  const scan = `<g${st(3, "fade", ".15,.2", 3, ".85,1")}><circle cx="${xs[n]}" cy="${y}" r="4" style="--dx:${xs[0] - xs[n]}px" data-ease="linear"${st(3, "move", ".15,.85")}/></g>`;
+  const svg = `<svg viewBox="0 0 ${GAP.w} 132" aria-hidden="true" focusable="false"><path class="w07-wg__ax" d="M${xs[0]} ${y}H${xs[n]}"/>${ticks}<path class="w07-wg__br" pathLength="1"${step(3, "draw", ".1,.85")} d="M${xs[0]} ${y - 30}V${y - 40}H${xs[n]}V${y - 30}"/>${scan}${ends}</svg>`;
   const [pre, post] = fill(S.gap, { ...d.vars, weeklyGap: "\u0000" }).split("\u0000");
   const count = `<p class="w07-wg__n"${step(3, "fade", ".1,.4")}>${esc(pre)}<b class="w07-disp" data-step="3" data-fx="none" data-count="0,${n},0" data-ease="linear" data-win=".15,.85">${n}</b>${esc(post)}</p>`;
   // the right end in two lines under its own tick: the meeting's day, then what it took for the reason
-  const labels = `<p class="w07-wg__a">${esc(d.vars.flagDay)}</p><p class="w07-wg__b"${step(3, "fade", ".6,1")}><span>${esc(fill(S.weekly, d.vars))}</span><span>${esc(fill(S.weeklyWhy, d.vars))}</span></p>`;
+  const labels = `<p class="w07-wg__a">${esc(fill(S.alertDay, d.vars))}</p><p class="w07-wg__b"${step(3, "fade", ".84,1")}><span>${esc(fill(S.weekly, d.vars))}</span><span>${esc(fill(S.weeklyWhy, d.vars))}</span></p>`;
   return it({ id: "gap", tag: "div", cls: "w07-wg fig", zone: "gap", k: 3, fx: "fade", win: "0,.2", attrs: `style="left:${GAP.x}px;top:${GAP.y}px;width:${GAP.w}px"`, html: `${svg}${count}${labels}` });
 }
 
@@ -112,31 +119,29 @@ export function digest(it, ctx, d, c) {
   const post = at(it, STAKE, { id: "stk", tag: "div", k: 0, cls: "w07-post", zone: "stk", fx: "grow", ax: 0.5, ay: 1, html: "<i></i>" });
   const strip = at(it, { ...STAKE, dy: -244, dx: -64 }, { id: "strip", tag: "div", k: 1, cls: "w07-strip", zone: "strip", fx: "fade", ax: 1, ay: 1, win: "0,.15", html: `<svg viewBox="0 0 360 64" aria-hidden="true">${ticks}<path class="w07-strip__base" d="M0 56H360"/></svg>${pen}<b class="w07-disp w07-strip__disp" style="left:${(10 + xAt(flag)).toFixed(0)}px">${esc(d.vars.flagDay)}</b><p class="w07-strip__leg fig">${esc(fill(S.legend, { ...d.vars, tickFrom: d.dayLabel(firstIso) }))}</p><p class="w07-strip__leg w07-strip__leg--n fig">${esc(fill(S.flagFig, d.vars))}</p>` });
   const env = at(it, { ...STAKE, dy: -244 }, { id: "envg", tag: "div", k: 2, cls: "w07-envg", zone: "envg", fx: "fly", ax: 0.5, ay: 1, win: "0,.45", attrs: 'style="--dy:236px"', html: glyph("envelope", "w07-envg__g") });
-  const card = it({ id: "env", tag: "div", cls: "w07-env out", zone: "env", k: 2, fx: "fly", win: ".45,1", attrs: 'style="--dx:1270px;--dy:100px;--s:.06"', html: `${cardHead(S, d)}${rowHtml(plainRow(d, c))}${dataLine(d, { texts: [{ key: "main", k: 0 }] })}` });
+  const question = `<div class="w07-thread-in w07-thread-in--solo" data-prompt-context style="margin:0 0 14px">${promptBubble(c, "morning-flag", d.prompts.morningFlag)}</div>`;
+  const card = it({ id: "env", tag: "div", cls: "w07-env out", zone: "env", k: 2, fx: "fly", win: ".23,.53", attrs: 'data-ease="out" style="--dx:1270px;--dy:100px;--s:.06"', html: `${cardHead(S, d, c)}${question}${dataLine(d, { read: 2, texts: [{ key: "main", k: 2 }] })}${rowHtml(plainRow(d, c), 2)}` });
   const cause = it({ id: "cause", tag: "p", cls: "w07-box w07-box--cause", zone: "cause", k: 4, fx: "fly", win: ".3,1", attrs: 'style="--dy:30px"', html: `<b class="fig">${esc(S.cause)}</b><strong>${esc(c.strata.courier)}</strong><code class="fig">${esc(d.vars.causeSource)}</code>` });
-  return { head: hd(it, t(S.h), "", { kick: S.kicker }), stage: `${world("s18", 4, post + strip + env)}${card}${weeklyGap(it, d, S)}${cause}` };
+  return { head: hd(it, t(S.h), "", { kick: S.kicker, fig: S.intro, introWin: ".35,.75" }), stage: `${world("s18", 4, post + strip + env)}${card}${weeklyGap(it, d, S)}${cause}` };
 }
 
-/* 21 · health: the card of 4.11. stays; the courier drawer comes out and the row turns grey (uncertain); the ads stratum's line
-   stops a day short of the morning; the subject line names the worst state first and the exit code is 3 */
+/* 21 · health: expose what is missing or late and what the briefing cannot establish. */
 export function health(it, ctx, d, c) {
   const S = c.s.health, D = c.s.digest, Y = d.system;
   const f = (s) => fill(s, { ...d.vars, lateDay: d.dayLabel(Y.late.lastDay) });
-  const rows = `<div class="w07-rows">${rowHtml(plainRow(d, c), "", step(0, "none", "", 1))}${rowHtml({ ...Y.uncertain, usual: "" }, " w07-drow--grey", step(1, "fade", ".3,.8"), Y.uncertain.note)}</div>`;
   const line = dataLine(d, { gone: 1, late: 2, texts: [{ key: "main", k: 0, out: 1 }, { key: "missing", k: 1, out: 2 }, { key: "stale", k: 2 }] });
-  const subj = `<p class="w07-subj"><span${step(3, "type", "0,.7")}>${esc(Y.health.stale.subject)}</span></p>`;
-  const card = it({ id: "env", tag: "div", cls: "w07-env w07-env--h out", zone: "env", k: 0, fx: "none", html: `${cardHead(D, d, subj)}${rows}${line}` });
+  // The missing courier rows change the explanation only. The observed counts never move, repaint or disappear.
+  const gate = `<div class="w07-evidence-gate" data-health-boundary><div class="w07-bound-observed"><b>${esc(S.observed)}</b><span>${esc(S.orderEvidence)}</span></div><div class="w07-evidence-gate__open w07-bound-open"${step(1, "fade", ".54,.85")}><b>${esc(S.open)}</b><span style="display:grid"><span style="grid-area:1/1"${step(1, "fade", ".68,.95", 3)}>${esc(S.goneLabel)}</span><span style="grid-area:1/1"${step(3, "fade", ".32,.85")}>${esc(S.verdict)}</span></span><i aria-hidden="true"${st(3, "line", ".36,.86")}></i></div></div>`;
+  const card = it({ id: "env", tag: "div", cls: "w07-env w07-env--h out", zone: "env", k: 0, fx: "none", html: `${cardHead(D, d, c)}${line}${rowHtml(plainRow(d, c))}${gate}` });
   // the ads stratum stops short: ink to the end of its last day, open from there to the morning of the digest
   const [g0, g1, g2] = d.plans.health.gap, pt = (q) => `${q[0]} ${q[1]}`;
   const gap = `<svg class="w07-gap" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"><path class="w07-gap__ink" pathLength="1"${step(2, "draw", "0,.5")} d="M${pt(g0)}L${pt(g1)}"/><path class="w07-gap__end"${step(2, "fade", ".45,.6")} d="M${g1[0]} ${g1[1] - 9}V${g1[1] + 9}"/><path class="w07-gap__open"${step(2, "fade", ".5,.85")} d="M${g1[0] + 6} ${g1[1]}L${pt(g2)}"/></svg>`;
-  const codes = [["calm", S.codes.calm], ["failed", S.codes.failed], ["flagged", S.codes.flagged], ["data", S.codes.data]];
-  const exit = it({ id: "exit", tag: "p", cls: "w07-exit fig", zone: "exit", k: 3, fx: "fly", win: ".4,1", attrs: 'style="--dy:24px"', html: `<span>${esc(S.exit)}</span>${codes.map(([key, name]) => `<b${Y.exit[key] === Y.health.stale.exit ? ' class="is-on"' : ""}><i>${Y.exit[key]}</i>${esc(name)}</b>`).join("")}` });
   const labels = [
     at(it, { c: "DE", x: X1, sk: 3, sf: 1, dx: HEALTH_PULL, dy: 12 }, { id: "gone", tag: "p", k: 1, cls: "w07-lb w07-lb--stack fig", zone: "gone", ax: 1, ay: 0, win: ".6,1", html: `<span>${esc(S.goneLabel)}</span><em>${esc(Y.missing.join(", "))}</em>` }),
     // the late table stands right of the block at its own stratum (the ads), its line on the front face ends a day short
     at(it, { c: "NL", x: X1, sk: 0, zf: "back", dx: 16 }, { id: "late", tag: "p", k: 2, cls: "w07-lb w07-lb--stack w07-lb--l fig", zone: "late", ax: 0, ay: 0.5, win: ".55,1", html: `<span>${esc(S.lateLabel)}</span><span>${esc(f(S.until))}</span><em>${esc(Y.late.table)}</em>` }),
   ].join("");
-  return { head: hd(it, S.h, "", { intro: S.intro }), stage: `${world("s19", 3, labels)}${gap}${card}${exit}` };
+  return { head: hd(it, S.h, "", { intro: S.intro, introWin: ".22,.65" }), stage: `${world("s19", 3, labels)}${gap}${card}` };
 }
 
 
@@ -156,23 +161,36 @@ function clock(time, k = 0) {
 }
 /** A coffee mug on its saucer, side view, ink on paper: body, handle, rim, the coffee's surface. */
 const MUG = `<svg class="s22-mug" viewBox="0 0 150 120" aria-hidden="true"><path class="s22-mug__s" d="M8 108h134"/><path class="s22-mug__p" d="M18 108c10 6 104 6 114 0"/><path class="s22-mug__b" d="M30 28h72v56c0 12-8 20-20 20H50c-12 0-20-8-20-20z"/><path class="s22-mug__h" d="M102 42h10c11 0 17 8 17 18s-6 18-17 18h-10"/><path class="s22-mug__h" d="M102 52h8c5 0 8 3 8 8s-3 8-8 8h-8"/><ellipse class="s22-mug__r" cx="66" cy="28" rx="36" ry="6"/><ellipse class="s22-mug__c" cx="66" cy="29" rx="30" ry="3.6"/></svg>`;
-const codesOf = (c) => [["calm", c.s.health.codes.calm], ["failed", c.s.health.codes.failed], ["flagged", c.s.health.codes.flagged], ["data", c.s.health.codes.data]];
 
 /* 22 · schedule: one morning on a time line. Five stations under the block; the clock card with the honest limits; press 1
-   the morning check fills the block, press 2 the signal (2 = alert) and the envelope on the stake, press 3 the envelope flies
+   the briefing fills the block, press 2 the alert and the envelope on the stake, press 3 the envelope flies
    into Claude's window (the alert prompt) and its question runs down to the cause, press 4 the finding next to a coffee. */
 const TRACK = { y: 826, x0: 112, x1: 1808, nx: [112, 476, 840, 1204, 1568], lab: [344, 344, 344, 344, 288] };
 const SCH = { card: [112, 232, 788], cw: [112, 548, 860], rep: [330, 548, 570], mug: [112, 640], qy: 318 };
 export function schedule(it, ctx, d, c) {
   const S = c.s.schedule, Y = d.system, V = { ...d.vars, flagIso: Y.flag }, f = (x) => fill(x, V);
   if (S.stations.length !== TRACK.nx.length || S.details.length !== TRACK.nx.length) throw new Error("schedule: one detail per station");
-  // the track: hairline ahead, ink behind; one node per station, its name (counted) and its detail (fig) under it
-  const segs = TRACK.nx.slice(0, 4).map((x, i) => `<path class="s22-seg" pathLength="1"${st(i + 1, "draw", "0,.45")} d="M${x + 12} ${TRACK.y}H${TRACK.nx[i + 1] - 12}"/>`).join("");
-  const nodes = TRACK.nx.map((x, i) => `<circle class="s22-node" cx="${x}" cy="${TRACK.y}" r="11"/><circle class="s22-dot"${st(i, "pop", i ? ".35,.6" : ".55,.8")} style="--origin:${x}px ${TRACK.y}px" cx="${x}" cy="${TRACK.y}" r="6"/>`).join("");
-  const track = `<svg class="s22-track" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"><path class="s22-base" d="M${TRACK.x0} ${TRACK.y}H${TRACK.x1}"/>${segs}${nodes}</svg>`;
+  // The ink reaches the station when that event happens above it, not one press later.
+  const runs = [[1, 0, 1, .02, .30], [1, 1, 2, .32, .83], [2, 2, 3, .38, .91], [3, 3, 4, .33, .91]];
+  const segs = runs.map(([k, from, to, a, b]) => `<path class="s22-seg" pathLength="1" data-ease="linear"${st(k, "draw", `${a},${b}`)} d="M${TRACK.nx[from] + 12} ${TRACK.y}H${TRACK.nx[to] - 12}"/>`).join("");
+  const nodes = TRACK.nx.map((x, i) => {
+    const [k, , , , end] = runs[i - 1] || [0, 0, 0, 0, .55];
+    return `<circle class="s22-node" cx="${x}" cy="${TRACK.y}" r="11"/><circle class="s22-dot"${st(k, "pop", `${end},${Math.min(1, end + .12).toFixed(2)}`)} style="--origin:${x}px ${TRACK.y}px" cx="${x}" cy="${TRACK.y}" r="6"/>`;
+  }).join("");
+  const pulses = runs.map(([k, from, to, a, b]) => {
+    const cx = TRACK.nx[to] - 12;
+    return `<g${st(k, "fade", `${a},${(a + .05).toFixed(2)}`, k, `${b},${Math.min(1, b + .09).toFixed(2)}`)}><circle class="s22-pulse" cx="${cx}" cy="${TRACK.y}" r="5" data-ease="linear" style="--dx:${TRACK.nx[from] + 12 - cx}px"${st(k, "move", `${a},${b}`)}/></g>`;
+  }).join("");
+  const track = `<svg class="s22-track" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"><path class="s22-base" d="M${TRACK.x0} ${TRACK.y}H${TRACK.x1}"/>${segs}${nodes}${pulses}</svg>`;
   // a quiet morning ends at the signal: the line under it stays from the signal's press on
-  const quiet = (i) => (i === 2 ? `<span class="fig s22-quiet"${st(2, "fade", ".55,.9")}>${esc(f(S.quiet))}</span>` : "");
-  const labels = S.stations.map((n, i) => it({ id: `sn${i}`, tag: "p", cls: "s22-stn", zone: `sn${i}`, k: 0, win: `${(0.3 + i * 0.07).toFixed(2)},${(0.75 + i * 0.05).toFixed(2)}`, attrs: `style="left:${TRACK.nx[i]}px;top:${TRACK.y + 22}px;width:${TRACK.lab[i]}px"`, html: `<b>${esc(n)}</b><span class="fig">${esc(f(S.details[i]))}</span>${quiet(i)}` })).join("");
+  const quiet = (i) => (i === 3 ? `<span class="fig s22-quiet"${st(2, "fade", ".55,.9")}>${esc(f(S.quiet))}</span>` : "");
+  const labels = S.stations.map((n, i) => {
+    const [k, , , , end] = runs[i - 1] || [0, 0, 0, 0, .55];
+    const arrival = `${(end - .04).toFixed(2)},${Math.min(1, end + .12).toFixed(2)}`;
+    // All station names orient the room first. The details come into focus once the pulse reaches a station.
+    const caption = `<span class="fig s22-detail"${st(k, "fade", arrival)}>${i === 4 ? glyph("person") : ""}${esc(f(S.details[i]))}</span>`;
+    return it({ id: `sn${i}`, tag: "p", cls: "s22-stn", zone: `sn${i}`, k: 0, win: `${(0.3 + i * 0.07).toFixed(2)},${(0.75 + i * 0.05).toFixed(2)}`, attrs: `style="left:${TRACK.nx[i]}px;top:${TRACK.y + 22}px;width:${TRACK.lab[i]}px"`, html: `<b>${esc(n)}</b>${caption}${quiet(i)}` });
+  }).join("");
   const morning = it({ id: "mrn", tag: "p", cls: "s22-mrn fig", zone: "mrn", k: 0, win: ".4,.8", attrs: `style="right:${1920 - TRACK.x1}px;top:${TRACK.y - 34}px"`, text: f(S.morning) });
   // the schedule card: the clock, the task, the two dated limits of Claude Desktop, the free route
   const lim = (text, src) => `<span class="s22-limit__r"><span>${esc(f(text))}</span><em>${esc(f(src))}</em></span>`;
@@ -181,13 +199,13 @@ export function schedule(it, ctx, d, c) {
   // press 1: the morning check fills the block and writes its data status under it
   const cells = Array.from({ length: Y.tables.length }, (_, i) => `<b${st(1, "pop", `${(0.1 + i * 0.06).toFixed(2)},${(0.3 + i * 0.06).toFixed(2)}`)}></b>`).join("");
   const dl = it({ id: "dl", tag: "p", cls: "w07-dl s22-dl fig", zone: "dl", k: 1, win: ".05,.3", html: `<span class="w07-dl__c" aria-hidden="true">${cells}</span><span class="w07-dl__t"><span${st(1, "fade", ".75,1")}>${esc(Y.health.main.line)}</span></span>` });
-  // press 2: the signal to the schedule; 2 (alert) is lit; the envelope rises on the stake
-  const sig = it({ id: "sig", tag: "p", cls: "w07-exit s22-sig fig", zone: "sig", k: 2, fx: "fly", win: ".05,.45", attrs: 'style="--dy:20px"', html: codesOf(c).map(([key, name]) => `<b${Y.exit[key] === Y.exit.flagged ? ` class="is-on"${st(2, "none", ".45,.6")}` : ""}><i>${Y.exit[key]}</i>${esc(name)}</b>`).join("") });
+  // A briefing alerts its reader, not a caller of a terminal command.
+  const sig = it({ id: "sig", tag: "p", cls: "w07-exit s22-sig fig", zone: "sig", k: 2, fx: "fly", win: ".05,.45", attrs: 'style="--dy:20px"', html: `<b class="is-on">${esc(S.alert)}</b>` });
   const STAKE_HI = { ...STAKE, dy: -POST - 8 };
   const stake = [
     at(it, STAKE, { id: "stk", tag: "div", k: 1, cls: "w07-post s22-post", zone: "stk", fx: "grow", ax: 0.5, ay: 1, win: "0,.35", html: "<i></i>" }),
     at(it, STAKE_HI, { id: "envg", tag: "div", k: 2, out: 3, cls: "w07-envg w07-envg--s", zone: "envg", fx: "fly", ax: 0.5, ay: 1, win: ".45,.9", outWin: "0,.12", attrs: `style="--dy:${POST}px;--s:.4"`, html: glyph("envelope", "w07-envg__g") }),
-    at(it, { ...STAKE, dy: -POST - 52, dx: -66 }, { id: "envl", tag: "p", k: 2, out: 3, cls: "w07-lb fig", zone: "envl", ax: 1, ay: 0.5, win: ".7,1", outWin: "0,.15", text: f(S.env) }),
+    at(it, { ...STAKE, dy: -POST - 52, dx: -66 }, { id: "envl", tag: "p", k: 2, out: 3, cls: "w07-lb fig", zone: "envl", ax: 1, ay: 0.5, win: ".7,1", outWin: "0,.15", text: S.stations[3] }),
   ].join("");
   // press 3: the envelope flies from the stake into Claude's window; Claude reads it with the alert prompt and the database
   const envAt = point(d, "schedule", 2, STAKE_HI), [wx, wy, ww] = SCH.cw, chip0 = [wx + 207, wy + 66];
@@ -199,16 +217,13 @@ export function schedule(it, ctx, d, c) {
   const qx = wx + ww + 18;
   const q = `<svg class="s22-q" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"><path${st(3, "fade", ".28,.5", 4, "0,.3")} d="M${wx + ww + 8} ${wy + 74}H${qx}V${SCH.qy}H${hp[0]}V${hp[1] - 14}"/></svg>`;
   const qLab = it({ id: "qlab", tag: "p", cls: "w07-lb s22-qlab fig", zone: "qlab", k: 3, out: 4, win: ".45,.65", outWin: "0,.3", attrs: `style="left:${Math.round((qx + hp[0]) / 2)}px;top:${SCH.qy}px"`, text: f(S.query) });
-  // what the alert run reads: the known causes first (the alarm pipes them along), then the digest and the sources
-  const att = [["file", "known-causes.md"], ["envelope", `digest-${Y.flag}.eml`], ["db", "sivec.db"], ["file", `notes/ · ${Y.notes.length}`], ["ticket", "tickets.csv"]];
-  const tick = (k, a) => `<svg class="w07-tick7" viewBox="0 0 24 24" aria-hidden="true"${st(k, "pop", `${a.toFixed(2)},${Math.min(1, a + 0.2).toFixed(2)}`)}><use href="#w07-g-check"/></svg>`;
-  const first = `<p class="w07-rules__0"${st(3, "fade", ".5,.62")}>${tick(3, 0.52)}<span>${esc(S.knownFirst)}</span></p>`;
-  const rules = Y.onAlert.rules.map((r, i) => `<li${st(3, "fade", `${(0.58 + i * 0.045).toFixed(2)},${(0.72 + i * 0.045).toFixed(2)}`)}>${tick(3, 0.62 + i * 0.045)}<i>${i + 1}</i><span>${esc(r)}</span></li>`).join("");
-  const win = it({ id: "cw", tag: "div", cls: "cw cl-ui w07-lcw s22-cw", zone: "cw", k: 3, out: 4, fx: "fly", win: "0,.35", outWin: "0,.3", attrs: `style="left:${wx}px;top:${wy}px;width:${ww}px;--dy:30px"`, html: `<div class="cw-bar fig"><span class="cw-dots"><b></b><b></b><b></b></span><span class="cw-crumb cw-crumb--now" data-prompt-file>${esc(Y.onAlert.file)}</span></div><div class="w07-lcw__b out"><p class="w07-att fig">${att.map(([g, x], i) => `<span${st(3, "pop", i ? `${(0.42 + i * 0.05).toFixed(2)},${(0.6 + i * 0.05).toFixed(2)}` : ".42,.52")}>${glyph(g)}${esc(x)}</span>`).join("")}</p>${first}<ol class="w07-rules w07-rules--n fig" data-prompt="${esc(Y.onAlert.file)}" data-prompt-part="rules">${rules}</ol></div>` });
+  // A casual follow-up in the briefing session; project rules handle where to look.
+  const first = `<p class="w07-att fig"${st(3, "fade", ".5,.75")}><span>${glyph("file")}${esc(S.knownFirst)}</span><span>${glyph("db")}sivec.db</span></p>`;
+  const win = it({ id: "cw", tag: "div", cls: "cw cl-ui w07-lcw s22-cw", zone: "cw", k: 3, out: 4, fx: "fly", win: "0,.35", outWin: "0,.3", attrs: `style="left:${wx}px;top:${wy}px;width:${ww}px;--dy:30px"`, html: `<div class="cw-bar fig"><span class="cw-dots"><b></b><b></b><b></b></span><span class="cw-crumb cw-crumb--now">${esc(c.ui.crumbs.split(" · ")[0])}</span></div><div class="w07-lcw__b w07-thread-in--solo">${promptBubble(c, "dig-in", d.prompts.digIn)}${first}</div>` });
   // press 4: the finding comes out of the window as a file; a person reads it with a coffee. The cause is the one accent.
   const R = S.report, [rx, ry, rw] = SCH.rep;
   const lines = [R[0], R[1], null, R[4], R[5]];
-  const rep = it({ id: "rep", tag: "div", cls: "s22-rep fig", zone: "rep", k: 4, fx: "fly", win: ".15,.6", attrs: `style="left:${rx}px;top:${ry}px;width:${rw}px;--dx:-40px;--dy:-80px;--s:.92"`, html: `<header>${glyph("file")}<span><b>${esc(f(S.reportTitle))}</b><em>${esc(f(S.reportFile))}</em></span></header><ul>${lines.map((x, i) => (x === null ? `<li class="s22-rep__c"${st(4, "type", ".5,.8")}>${esc(f(R[2]))}<u class="w07-cause" data-cause>${esc(f(R[3]))}</u></li>` : `<li${st(4, "type", `${(0.35 + i * 0.08).toFixed(2)},${(0.6 + i * 0.08).toFixed(2)}`)}>${esc(f(x))}</li>`)).join("")}</ul>` });
+  const rep = it({ id: "rep", tag: "div", cls: "s22-rep fig", zone: "rep", k: 4, fx: "fly", win: ".15,.6", attrs: `style="left:${rx}px;top:${ry}px;width:${rw}px;--dx:-26px;--dy:-28px;--s:.97"`, html: `<header>${glyph("file")}<span><b>${esc(f(S.reportTitle))}</b><em>${esc(S.projectReply)}</em></span></header><ul>${lines.map((x, i) => (x === null ? `<li class="s22-rep__c"${st(4, "fade", ".57,.82")}>${esc(f(R[2]))}<u class="w07-cause" data-cause>${esc(f(R[3]))}</u></li>` : `<li${st(4, "fade", stag(i, .37, .12, .15))}>${esc(f(x))}</li>`)).join("")}</ul>` });
   const mug = it({ id: "mug", tag: "div", cls: "s22-mugw", zone: "mug", k: 4, fx: "fly", win: ".5,.95", attrs: `style="left:${SCH.mug[0]}px;top:${SCH.mug[1]}px;--dy:26px"`, html: MUG });
   return { head: hd(it, f(S.h), " headline--a4s"), stage: `${world("s20", 4, stake)}${track}${labels}${morning}${card}${dl}${sig}${q}${qLab}${win}${fly}${rep}${mug}` };
 }
@@ -218,30 +233,31 @@ export function schedule(it, ctx, d, c) {
    the next real alert drops onto the stake, the alert prompt reads the file first and checks the courier stratum first; press 3
    its finding names known cause 1 and proposes to extend it. Claude proposes, a person saves; the database stays read only. */
 const DOC = { x: 112, y: 268, w: 788, ly: 434 };
-const LOOP = { ok: 618, prop: 660, who: 836, memory: 864 };
+const LOOP = { ok: 618, prop: 660, who: 836 };
 export function loop(it, ctx, d, c) {
   const S = c.s.loop, Y = d.system, V = { ...d.vars, flagIso: Y.flag, atFlagIso: d.get("digest.at_first_flag_asof"), logId: d.vars.logId }, f = (x) => fill(x, V);
   // the file as it is on disk: line numbers in the gutter; the entry types in at press 1 (after the confirmation)
   const row = (n, text, attrs = "", cls = "") => `<li class="${cls}"${attrs}><i>${n}</i><span>${esc(text)}</span></li>`;
   const empty = row(3, S.empty, st(0, "none", "", 1, "0,.2"), "l23-dim");
-  const entry = S.entry.map((x, i) => row(3 + i, f(x), st(1, "type", `${(0.42 + i * 0.09).toFixed(2)},${(0.6 + i * 0.09).toFixed(2)}`), i === 0 ? "l23-h2" : "")).join("");
-  const lines = `${row(1, S.title, "", "l23-h1")}${row(2, "")}<div class="l23-slot">${empty}<i class="l23-hl"${st(2, "grow", ".15,.55")}></i><div class="l23-entry">${entry}</div></div>`;
+  const entry = S.entry.map((x, i) => row(3 + i, f(x), st(1, "fade", stag(i, .54, .069, .11)), i === 0 ? "l23-h2" : "")).join("");
+  // The read marker frames the saved finding, then a trace shows where the matching source is checked.
+  const lines = `${row(1, S.title, "", "l23-h1")}${row(2, "")}<div class="l23-slot">${empty}<i class="l23-hl"${st(2, "grow", ".30,.56")}></i><div class="l23-entry" style="position:relative;z-index:1">${entry}</div></div>`;
   const tab = `<header class="l23-tab fig">${glyph("file")}<span>${esc(d.system.knownCauses.file)}</span><b class="l23-read"${st(2, "fly", "0,.3")} style="--dx:30px">${glyph("search")}<span>${esc(f(S.read))}</span></b></header>`;
   const doc = it({ id: "doc", tag: "div", cls: "l23-doc", zone: "doc", k: 0, fx: "fly", win: ".3,.8", attrs: `style="left:${DOC.x}px;top:${DOC.y}px;width:${DOC.w}px;--dy:30px"`, html: `${tab}<ol class="l23-lines fig">${lines}</ol>` });
   // press 2: from the entry's source line straight into the courier stratum, along it to the spine
   const bl = point(d, "loop", 2, { c: "DE", x: 0, sk: 3 }), sp = point(d, "loop", 2, { c: "DE", x: xd(d.series.cut.DE), sk: 3 });
-  const path = `<svg class="l23-q" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"><path${st(2, "fade", ".45,.7")} d="M${DOC.x + DOC.w + 8} ${DOC.ly}L${bl[0] - 6} ${bl[1]}L${sp[0] - 14} ${sp[1]}"/></svg>`;
+  const route = `M${DOC.x + DOC.w + 8} ${DOC.ly}L${bl[0] - 6} ${bl[1]}L${sp[0] - 14} ${sp[1]}`;
+  const path = `<svg class="l23-q" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"><path${st(2, "fade", ".45,.7")} d="${route}"/><g${st(2, "fade", ".41,.45", 2, ".8,1")}><path class="l23-q__read" pathLength="1"${st(2, "draw", ".41,.8")} d="${route}"/></g></svg>`;
   const qLab = it({ id: "qlab", tag: "p", cls: "w07-lb l23-qlab fig", zone: "qlab", k: 2, win: ".6,.85", attrs: `style="left:${DOC.x + DOC.w + 14}px;top:${DOC.ly - 44}px"`, text: f(S.check) });
   // the proposal at the end of slide 22's finding, confirmed by a person in press 1; who saves it, in plain words
   const P = S.prop;
   const prop = it({ id: "prop", tag: "div", cls: "l23-prop fig", zone: "prop", k: 0, out: 3, fx: "fly", win: ".45,.95", outWin: "0,.3", attrs: `style="top:${LOOP.prop}px;--dy:24px"`, html: `<header>${glyph("file")}<span>${esc(f(P[0]))}</span></header><p>${esc(f(P[1]))}</p><p class="l23-prop__e">${esc(f(P[2]))}</p>` });
   const ok = it({ id: "ok", tag: "p", cls: "l23-ok fig", zone: "ok", k: 1, out: 3, fx: "pop", win: "0,.3", outWin: "0,.3", attrs: `style="top:${LOOP.ok}px"`, html: `${glyph("check", "l23-ok__g")}<b>${esc(f(S.ok))}</b><span>${esc(f(S.okFig))}</span>` });
   const who = it({ id: "who", tag: "p", cls: "l23-who fig", zone: "who", k: 1, out: 3, win: ".55,.9", outWin: "0,.3", attrs: `style="top:${LOOP.who}px"`, text: f(S.who) });
-  // press 1: two copies leave the proposal: one into the file (typed there), one into the change list (the bottom stratum)
+  // Move the confirmed entry to the project file only. Logistics owns the source record; the connector cannot write.
   const logAnchor = { c: "DE", x: xd(d.dayOf(d.get("courier.de_heavy_valid_from"))), y: -368, dy: 14 };
-  const logAt = point(d, "loop", 1, logAnchor), propAt = [520, LOOP.prop + 60], docAt = [430, DOC.y + 110];
+  const propAt = [520, LOOP.prop + 60], docAt = [430, DOC.y + 110];
   const fly1 = it({ id: "f1", tag: "p", cls: "l23-chip fig", zone: "f1", k: 1, out: 1, fx: "arc", win: ".25,.55", outWin: ".52,.6", attrs: `style="left:${docAt[0]}px;top:${docAt[1]}px;--dx:${propAt[0] - docAt[0]}px;--dy:${propAt[1] - docAt[1]}px;--lift:60px"`, html: `<span>${esc(f(P[2]))}</span>` });
-  const fly2 = it({ id: "f2", tag: "p", cls: "l23-chip fig", zone: "f2", k: 1, out: 1, fx: "arc", win: ".25,.6", outWin: ".58,.66", attrs: `style="left:${logAt[0] - 150}px;top:${logAt[1]}px;--dx:${propAt[0] - logAt[0] + 150}px;--dy:${propAt[1] - logAt[1]}px;--lift:90px"`, html: `<span>${esc(f(S.log[1]))}</span>` });
   const labels = [
     at(it, STAKE, { id: "stk", tag: "div", k: 0, cls: "w07-post s22-post", zone: "stk", fx: "none", ax: 0.5, ay: 1, html: "<i></i>" }),
     at(it, logAnchor, { id: "log", tag: "p", k: 1, cls: "w07-lb w07-lb--stack l23-log fig", zone: "log", ax: 0.7, ay: 0, win: ".6,.9", html: `<span>${esc(f(S.log[0]))}</span><em>${esc(f(S.log[1]))}</em>` }),
@@ -253,87 +269,73 @@ export function loop(it, ctx, d, c) {
   // press 3: the finding of the next alert names the known cause; it takes the proposal's place; the dated second way under it
   const R2 = S.rep2;
   const rep2 = it({ id: "rep2", tag: "div", cls: "l23-prop l23-rep2 fig", zone: "rep2", k: 3, fx: "fly", win: ".3,.85", attrs: `style="top:${LOOP.prop}px;--dy:24px"`, html: `<header>${glyph("file")}<span>${esc(f(R2[0]))}</span></header><p class="l23-prop__e">${esc(f(R2[1]))}</p><p>${esc(f(R2[2]))}</p><p>${esc(f(R2[3]))}</p>` });
-  const memory = it({ id: "mem", tag: "p", cls: "l23-mem fig", zone: "mem", k: 3, win: ".55,1", attrs: `style="top:${LOOP.memory}px"`, html: `<span>${esc(f(S.memory))}</span><em>${esc(f(S.memorySrc))}</em>` });
-  return { head: hd(it, f(S.h), " headline--a4s", { intro: f(S.intro) }), stage: `${world("s21", 3, labels)}${path}${qLab}${doc}${prop}${ok}${who}${fly1}${fly2}${rep2}${memory}` };
+  return { head: hd(it, f(S.h), " headline--a4s", { intro: f(S.intro) }), stage: `${world("s21", 3, labels)}${path}${qLab}${doc}${prop}${ok}${who}${fly1}${rep2}` };
 }
 
-/* 24 · yours: the bracket of slide 7 closes. Left: the data team's badges, small and grey; you, dark, and a small Claude window;
-   then three steps, each a glyph of the rail that flies into the ground on the right (the block of slide 23 lies flat as the
-   ground): the database takes a source, the core drills, the stake is planted. Press 5 the kit prompt card and the room's
-   line; Claude opens over the ground with the kit's prompt. Press 6 the window folds back and the cover's globe rises out of
-   the ground, its root in the accent down to the courier stratum, the stake's envelope full: this morning's report is in. */
-/** Slide 24: the first lines of prompts/own-morning-check.md the window shows under its file name (up to the questions). */
-const YOURS_LINES = 3;
+/* 24 · yours: the data team's badges give way to one project with three parts. Each part appears in the project and
+   travels to the diagram. The setup prompt is a worked example, not a live response. The globe and a two-check handoff
+   close the workshop after the example recedes. */
 const YA = { x0: 112, col: 720, bTop: 252, db: 1000, core: 1440, stake: 1806, obj: 84, s: 0.8, sun: 654, steps: [540, 628, 716], card: 840 };
-const RAIL_AT = (g) => [1600 + RAIL.indexOf(g) * 72 + 20, 68];
+const PROJECT_AT = (i) => [690 + i * 52, 423];
 export function yours(it, ctx, d, c) {
-  const S = c.s.yours, P = d.system.ownCheck, cam = d.plans.yours.steps[0].cam, G = YOURS.ground;
+  const S = c.s.yours, P = d.prompts.mySetup, cam = d.plans.yours.steps[0].cam, G = YOURS.ground;
   const sy = (k, f = 0.5) => screen(cam, 0, d.strata[k].top + (d.strata[k].bot - d.strata[k].top) * f, 480)[1];
   const kOf = (id) => d.strata.findIndex((x) => x.id === id);
   if (Math.abs(screen(cam, 0, 0, 480)[1] - G) > 1) throw new Error("yours: the flat view lost its ground line");
-  const prompt = kitFile(d.lang, P.file).replace(/\n$/, "");
-  if (prompt.split("\n")[0] !== P.first) throw new Error(`yours: ${P.file} does not open with its first line`);
   // left: the team (grey, small), the divider, you (dark) and the small Claude window with three empty slots
   const team = S.roles.map((name, i) => `<div class="w07-bd w07-bd--s fig" style="left:${YA.x0}px;top:${YA.bTop + i * 54}px"><span class="w07-bd__t">${glyph(ROLE_GLYPHS[i], "w07-bd__g")}</span><span class="w07-bd__x"><b>${esc(name)}</b></span></div>`).join("");
   const then = it({ id: "team", tag: "div", cls: "y24-team", zone: "team", k: 0, fx: "fade", win: ".2,.7", html: `${team}<p class="y24-cap fig" style="left:${YA.x0}px">${esc(S.then)}</p>` });
   const div = it({ id: "div", tag: "i", cls: "y24-div", zone: "div", k: 1, fx: "grow", win: "0,.4" });
   const you = it({ id: "you", tag: "div", cls: "w07-bd w07-bd--you fig", zone: "you", k: 1, fx: "fly", win: ".15,.55", attrs: 'style="left:392px;top:252px;--dy:-40px"', html: `<span class="w07-bd__t is-on">${glyph("person", "w07-bd__g")}</span><span class="w07-bd__x"><b>${esc(S.you)}</b><em>${esc(S.youSub)}</em></span>` });
   const STEP_G = ["db", "skill", "stake"];
-  const slots = STEP_G.map((g, i) => `<span class="y24-slot"><span class="y24-slot__g"${st(i + 2, "pop", ".75,1")}>${glyph(g)}</span></span>`).join("");
+  const slots = STEP_G.map((g, i) => `<span class="y24-slot"><span class="y24-slot__g"${st(i + 2, "pop", ".12,.38")}>${glyph(g)}</span></span>`).join("");
   const mini = it({ id: "mini", tag: "div", cls: "cw cl-ui y24-mini", zone: "mini", k: 1, fx: "fly", win: ".35,.8", attrs: 'style="--dy:30px"', html: `<div class="cw-bar fig"><span class="cw-dots" aria-hidden="true"><b></b><b></b><b></b></span><span class="cw-crumb cw-crumb--now">${esc(c.ui.brand ?? "Claude")}</span></div><div class="y24-mini__b"><p class="y24-mini__p fig">${glyph("file")}<span>${esc(S.project)}</span></p><p class="y24-slots" aria-hidden="true">${slots}</p></div>` });
   const now = it({ id: "now", tag: "p", cls: "y24-cap fig", zone: "now", k: 1, win: ".5,.9", attrs: 'style="left:392px"', text: S.now });
   // the three steps (names counted, lines fig), one per press
   const steps = S.steps.map((name, i) => it({ id: `st${i}`, tag: "div", cls: "y24-st", zone: `st${i}`, k: i + 2, fx: "fly", win: "0,.45", attrs: `style="left:${YA.x0}px;top:${YA.steps[i]}px;--dy:24px"`, html: `<span class="y24-st__t">${glyph(STEP_G[i])}</span><span class="y24-st__x"><b><span class="fig">${i + 1}</span> ${esc(name)}</b><em class="fig">${esc(S.stepLines[i])}</em></span>` })).join("");
-  // press 5: the kit prompt card; the room's line; Claude over the ground with the kit's prompt (byte for byte)
-  const pc = it({ id: "pc", tag: "div", cls: "y24-pc fig", zone: "pc", k: 5, fx: "fly", win: "0,.4", attrs: `style="left:${YA.x0}px;top:${YA.card}px;width:${YA.col}px;--dy:30px"`, html: `<p class="y24-pc__f">${glyph("file")}<span>${esc(S.prompt)}</span></p><p class="y24-pc__b">${esc(S.promptCap)}</p><p class="y24-pc__l">${glyph("lock")}<span>${esc(S.lock)}</span></p>` });
+  // Press 5: the kit prompt (byte for byte). Press 6: the two checks that come before scheduling.
+  const pc = it({ id: "pc", tag: "div", cls: "y24-pc fig", zone: "pc", k: 5, out: 6, fx: "fly", win: "0,.4", attrs: `style="left:${YA.x0}px;top:${YA.card}px;width:${YA.col}px;--dy:30px"`, html: `<p class="y24-pc__f">${glyph("file")}<span>${esc(S.prompt)}</span></p><p class="y24-pc__b">${esc(S.promptCap)}</p><p class="y24-pc__l">${glyph("lock")}<span>${esc(S.lock)}</span></p>` });
+  const handoff = it({ id: "handoff", tag: "div", cls: "y24-pc y24-handoff fig", zone: "pc", k: 6, fx: "fly", win: ".35,.72", attrs: `data-ease="out" style="left:${YA.x0}px;top:${YA.card}px;width:${YA.col}px;--dy:16px"`, html: `<p class="y24-pc__f">${glyph("file")}<span>YOUR-DATA.md</span></p><p class="y24-pc__b"><b>${esc(S.checkTitle)}</b></p><p class="y24-pc__l"${st(6, "fade", ".53,.78")}>${glyph("search")}<span>${esc(S.checkLine)}</span></p><p class="y24-pc__l"${st(6, "fade", ".72,1")}>${glyph("dash")}<span>${esc(S.checkGap)}</span></p>` });
   const room = it({ id: "room", tag: "p", cls: "y24-room", zone: "room", k: 5, out: 6, win: ".1,.45", attrs: 'style="left:928px;top:198px"', text: S.room });
-  const W = { x: 928, y: 266, w: 928, h: 452 }, fx = YA.x0 + YA.col / 2 - (W.x + W.w / 2), fy = YA.card + 60 - (W.y + W.h / 2);
-  // the deck's Claude window (the live slides' chrome) for the room's own project; the thread holds the kit prompt, faded out
-  const own = { ...c, ui: { ...c.ui, crumbs: S.project, reply: S.composer } };
-  const bubble = promptBubble(c, "own", { file: P.file, text: prompt.split("\n").slice(0, YOURS_LINES).join("\n") }, { part: "prefix", cls: "y24-bubble" });
-  const win = claudeWindow(it, own, { id: "win", zone: "win", k: 5, cls: "y24-win", fx: "fly", label: null, thread: bubble, win: ".2,.75", attrs: `data-out="6" data-out-win="0,.45" style="left:${W.x}px;top:${W.y}px;width:${W.w}px;height:${W.h}px;--dx:${Math.round(fx)}px;--dy:${Math.round(fy)}px;--s:.28"` });
-  // right: the objects of the three steps fly out of the rail into the ground
+  const W = { x: 928, y: 266, w: 928, h: 296 };
+  // Keep the example on its own side of the divider, including during its entry and exit.
+  const own = { ...c, ui: { ...c.ui, crumbs: S.project } };
+  const bubble = promptBubble(c, "own", P, { cls: "y24-bubble" });
+  const win = claudeWindow(it, own, { id: "win", zone: "win", k: 5, cls: "y24-win", fx: "fly", label: null, thread: bubble, win: ".2,.66", attrs: `data-out="6" data-out-win="0,.32" data-ease="out" style="left:${W.x}px;top:${W.y}px;width:${W.w}px;height:${W.h}px;--dy:24px;--s:.96"` });
+  // Right: each installed project part travels from its slot into the ground.
   // each box is the glyph's drawn extent (viewBox in glyph units) at the scale of an 84 px glyph, standing on the ground line
   const o = YA.obj, sc = o / 24, shop = sy(kOf("shop")), bottom = YOURS.bottom;
   const OB = [
     { g: "db", x: YA.db, k: 2, vb: [4, 2, 16, 20] },
-    { g: "core", x: YA.core, k: 3, vb: [7.5, 0.75, 9, 19.5] },
+    { g: STEP_G[1], x: YA.core, k: 3, vb: [4, 1.5, 16, 21] },
     { g: "stake", x: YA.stake, k: 4, vb: [4, 2.75, 16, 20] },
   ].map((b) => ({ ...b, w: b.vb[2] * sc, h: b.vb[3] * sc, y: G - 1 - b.vb[3] * sc }));
-  // the cover's globe in this slide's units (scaled by YA.s about x 1400, its foot on the ground line) and its disc
-  const gx = (x) => Math.round(1400 + YA.s * (x - 1400)), gy = (y) => Math.round(G + YA.s * (y - 820));
-  const disc = { x: gx(GLOBE_CX), y: gy(GLOBE_CY), r: GLOBE_R * YA.s };
-  const corners = (x, y, w, h) => [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map(([px, py]) => Math.hypot(px - disc.x, py - disc.y));
-  const onFace = (x, y, w, h) => corners(x, y, w, h).every((r) => r < disc.r - 2);
-  const onEdge = (x, y, w, h) => { const r = corners(x, y, w, h); return Math.min(...r) < disc.r && Math.max(...r) > disc.r; };
-  for (const b of OB) b.face = onFace(b.x - b.w / 2, b.y, b.w, b.h);
+  // A continuous atlas ends above the instrument row, so no map edge runs through an icon.
+  const mapFoot = G - 96;
+  const gx = (x) => Math.round(1400 + YA.s * (x - 1400)), gy = (y) => Math.round(mapFoot + YA.s * (y - 820));
   const objs = OB.map((b, i) => {
-    const [rx, ry] = RAIL_AT(b.g), cy = b.y + b.h / 2;
-    return it({ id: `o${i}`, tag: "div", cls: `y24-obj${b.face ? " y24-obj--face" : ""}`, zone: `o${i}`, k: b.k, fx: "arc", win: "0,.55", attrs: `style="left:${(b.x - b.w / 2).toFixed(1)}px;top:${b.y.toFixed(1)}px;width:${b.w.toFixed(1)}px;height:${b.h.toFixed(1)}px;--dx:${Math.round(rx - b.x)}px;--dy:${Math.round(ry - cy)}px;--s:${(40 / o).toFixed(2)};--lift:120px"`, html: `<svg class="y24-obj__g" viewBox="${b.vb.join(" ")}" aria-hidden="true" focusable="false"><use href="#w07-g-${b.g}" x="0" y="0" width="24" height="24"/></svg>` });
+    const [rx, ry] = PROJECT_AT(i), cy = b.y + b.h / 2;
+    return it({ id: `o${i}`, tag: "div", cls: "y24-obj", zone: `o${i}`, k: b.k, fx: "arc", win: ".27,.72", attrs: `data-ease="out" style="left:${(b.x - b.w / 2).toFixed(1)}px;top:${b.y.toFixed(1)}px;width:${b.w.toFixed(1)}px;height:${b.h.toFixed(1)}px;--dx:${Math.round(rx - b.x)}px;--dy:${Math.round(ry - cy)}px;--s:.38;--lift:92px"`, html: `<svg class="y24-obj__g" viewBox="${b.vb.join(" ")}" aria-hidden="true" focusable="false"><use href="#w07-g-${b.g}" x="0" y="0" width="24" height="24"/></svg>` });
   }).join("");
-  const tags = OB.map((b, i) => it({ id: `tg${i}`, tag: "p", cls: "y24-tag fig", zone: `tg${i}`, k: b.k, fx: "pop", win: ".55,.8", attrs: `style="left:${b.x - o / 2 - 40}px;top:${G - 46}px"`, text: String(i + 1) })).join("");
+  const tags = OB.map((b, i) => it({ id: `tg${i}`, tag: "p", cls: "y24-tag y24-tag--label fig", zone: `tg${i}`, k: b.k, fx: "fade", win: ".76,.97", attrs: `style="left:${b.x - o / 2 - 40}px;top:${G + 31}px"`, text: S.instrumentLabels[i] })).join("");
   const ticks = d.strata.slice(1).map((x) => sy(d.strata.indexOf(x), 0)).filter((y) => y < bottom - 4).map((y) => `M${YA.core - 8} ${y}h16`).join("");
-  const halo = '<defs><filter id="y24-halo" x="-25%" y="-25%" width="150%" height="125%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/><feFlood style="flood-color:var(--w07-top)"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
-  const ground = `<svg class="y24-g" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false">${halo}<path class="y24-pipe" pathLength="1"${st(2, "draw", ".55,.8")} d="M${YA.db} ${G}V${shop}"/><path class="y24-hole" pathLength="1"${st(3, "draw", ".55,.9")} d="M${YA.core} ${G}V${bottom - 3}"/><path class="y24-hole__t"${st(3, "fade", ".8,1")} d="${ticks}"/><path class="y24-pipe" pathLength="1"${st(4, "draw", ".5,.75")} d="M${YA.stake} ${G - 2}V${G + 16}"/></svg>`;
+  const halo = '<defs><filter id="y24-halo" x="-25%" y="-25%" width="150%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/><feFlood style="flood-color:var(--w07-top)"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+  const routeY = G - 117;
+  const route = OB.slice(1).map((b, i) => {
+    const a = OB[i], end = b.y - 8, mid = b.x - 15;
+    return `<g${st(b.k, "fade", ".67,.76", 6, "0,.36")}><path class="y24-guide" pathLength="1"${st(b.k, "draw", ".67,.96")} d="M${a.x} ${a.y - 8}V${routeY}H${mid}Q${b.x} ${routeY} ${b.x} ${routeY + 15}V${end - 7}"/><path class="y24-guide" pathLength="1"${st(b.k, "draw", ".93,1")} d="M${b.x - 5} ${end - 12}l5 6 5-6"/></g>`;
+  }).join("");
+  const ground = `<svg class="y24-g" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false">${halo}${route}<path class="y24-pipe" pathLength="1"${st(2, "draw", ".67,.91")} d="M${YA.db} ${G}V${shop}"/><path class="y24-hole" pathLength="1"${st(3, "draw", ".67,.96")} d="M${YA.core} ${G}V${bottom - 3}"/><path class="y24-hole__t"${st(3, "fade", ".86,1")} d="${ticks}"/><path class="y24-pipe" pathLength="1"${st(4, "draw", ".67,.91")} d="M${YA.stake} ${G - 2}V${G + 16}"/></svg>`;
   // press 6: the cover's globe rises out of the ground (a clone of the cover's, w07-system.js), its root in the accent
   const g = globe(d.strata), de = /w07-root-line" pathLength="1" d="M(\d+) (\d+)V(\d+)"/.exec(g.svg);
   if (!de) throw new Error("yours: the cover globe lost its root line");
   const rx = gx(+de[1]), ry = gy(+de[2]), rootEnd = Math.round(sy(kOf("courier")));
-  // the sky ends at the ground line. The three objects stand in front of the globe with a halo in its face colour (the
-  // y24-halo filter in the ground's svg); one that stands wholly on the globe's face is knocked out of the sky, tight to its
-  // drawn box and above the ground, and backed in the face colour (y24-obj--face), so no map line runs through it and no plate
-  // shows. The tags are boxes of the face colour; a tag on the globe's outline is knocked out the same way, so the outline stops
-  // at the box instead of running under it.
-  const tagBox = (b) => [b.x - o / 2 - 40, G - 46, 28, 28];
-  const tight = ([x, y, w, h], m) => `M${(x - m).toFixed(1)} ${(y - m).toFixed(1)}H${(x + w + m).toFixed(1)}V${Math.min(y + h + m, G - 4).toFixed(1)}H${(x - m).toFixed(1)}Z`;
-  const holes = OB.map(tagBox).filter((q) => onEdge(...q)).map((q) => tight(q, 3)).concat(OB.filter((b) => b.face).map((b) => tight([b.x - b.w / 2, b.y, b.w, b.h], 0))).join("");
-  const sky = `clip-path:path(evenodd,'M${YOURS.split + 2} 110H1920V${G}H${YOURS.split + 2}Z${holes}')`;
-  const sun = `<div class="y24-sky" aria-hidden="true" style="${sky}"><div class="y24-sun"${st(6, "none", ".05,.75")} style="--rise:${YA.sun}px"><div class="y24-sun__in" data-w07-globe style="--gt:translate(${Math.round(1400 * (1 - YA.s))}px,${Math.round(G - 820 * YA.s)}px) scale(${YA.s})"></div></div></div>`;
+  // Fade the last few pixels of the atlas into the blank instrument margin.
+  const sky = `clip-path:inset(110px 0 ${1080 - mapFoot}px ${YOURS.split + 2}px);mask-image:linear-gradient(to bottom,#000 ${mapFoot - 22}px,transparent ${mapFoot}px)`;
+  const sun = `<div class="y24-sky" aria-hidden="true" style="${sky}"><div class="y24-sun"${st(6, "none", ".24,.84")} style="--rise:${YA.sun}px"><div class="y24-sun__in" data-w07-globe style="--gt:translate(${Math.round(1400 * (1 - YA.s))}px,${Math.round(mapFoot - 820 * YA.s)}px) scale(${YA.s})"></div></div></div>`;
   const root = `<svg class="y24-root" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"><path class="w07-cause-line" pathLength="1"${st(6, "draw", ".6,.92")} d="M${rx} ${ry}V${rootEnd - 8}"/><circle class="w07-cause-dot"${st(6, "pop", ".88,1")} style="--origin:${rx}px ${rootEnd}px" cx="${rx}" cy="${rootEnd}" r="7"/></svg>`;
   const sk = [gx(g.skopje[0]), gy(g.skopje[1])];
   const city = it({ id: "city", tag: "p", cls: "y24-city fig", zone: "city", k: 6, win: ".85,1", attrs: `style="left:${sk[0] + 14}px;top:${sk[1] - 13}px"`, text: d.vars.city });
-  // the full mailbox: its head in ink with the envelope's flap knocked out in the face colour (w07-system.css)
-  const mail = it({ id: "mail", tag: "i", cls: "y24-mail", zone: "mail", k: 6, fx: "pop", win: ".8,1", attrs: `style="left:${(OB[2].x - OB[2].w / 2 + (5 - OB[2].vb[0]) * sc).toFixed(1)}px;top:${(OB[2].y + (3.5 - OB[2].vb[1]) * sc).toFixed(1)}px;width:${(14 * sc).toFixed(1)}px;height:${(8.5 * sc).toFixed(1)}px"` });
   const split = it({ id: "split", tag: "i", cls: "y24-split", zone: "split", k: 0, fx: "grow", win: ".1,.6", attrs: `style="left:${YOURS.split - 1}px"` });
-  return { head: hd(it, S.h, " headline--a4y"), stage: `${world("s22", 6)}${split}${sun}${ground}${root}${objs}${mail}${tags}${city}${then}${div}${you}${mini}${now}${steps}${pc}${room}${win}` };
+  return { head: hd(it, S.h, " headline--a4y"), stage: `${world("s22", 6)}${split}${sun}${ground}${root}${objs}${tags}${city}${then}${div}${you}${mini}${now}${steps}${pc}${handoff}${room}${win}` };
 }

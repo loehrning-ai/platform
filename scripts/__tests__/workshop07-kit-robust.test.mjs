@@ -1,49 +1,13 @@
 /**
- * Fix round 2 of the Workshop 07 kit: tools/check_kit.py on a kit with files gone, and the answer key's numbers for
- * the alert morning (only rows before it) and for the Netherlands over Germany's days.
+ * The answer key's numbers for the alert morning (only rows before it) and for the Netherlands over Germany's days.
  */
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { test } from "node:test";
 import { fill } from "../workshop07/kit-gen/placeholders.mjs";
-import { buildKit, KITS, loadExpected } from "../workshop07/kit-lib.mjs";
+import { buildKit, loadExpected } from "../workshop07/kit-lib.mjs";
 
 const expected = loadExpected();
 const values = expected.values;
-
-/** Writes one built edition into a fresh folder named as the zip's top folder; returns that folder. */
-function unpack(edition) {
-  const root = mkdtempSync(path.join(os.tmpdir(), `w07-robust-${edition}-`));
-  const kit = path.join(root, KITS[edition].name);
-  for (const [file, bytes] of buildKit(edition, expected).entries) {
-    mkdirSync(path.dirname(path.join(kit, file)), { recursive: true });
-    writeFileSync(path.join(kit, file), bytes);
-  }
-  return { root, kit };
-}
-
-test("check_kit.py names a missing digest.json and a missing mock API in plain lines and still prints its summary", { timeout: 240_000 }, () => {
-  for (const edition of ["en", "de"]) {
-    const { root, kit } = unpack(edition);
-    try {
-      rmSync(path.join(kit, "tools/digest.json"));
-      rmSync(path.join(kit, "tools/mock_api"), { recursive: true });
-      const run = spawnSync("python3", ["-I", "tools/check_kit.py"], { cwd: kit, encoding: "utf8", timeout: 200_000 });
-      const out = `${run.stdout}\n${run.stderr}`;
-      assert.equal(run.status, 1, out);
-      assert.doesNotMatch(out, /Traceback/, out);
-      assert.match(out, /FAIL {2}tools\/digest\.json is there {2}the file is missing; unzip the kit again/);
-      assert.match(out, /FAIL {2}tools\/mock_api\/mock_ads_server\.py loads {2}the file is missing or damaged/);
-      assert.match(out, edition === "de" ? /\d+ Prüfungen bestanden, \d+ fehlgeschlagen/ : /\d+ checks passed, \d+ failed/);
-      assert.doesNotMatch(out, /sent to owner@/);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  }
-});
 
 test("the alert morning keeps to the rows before it: 2 flag days, usual against seen, share of the shortfall", () => {
   assert.equal(values["alert.asof"], values["digest.de_first_flag_asof"]);

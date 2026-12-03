@@ -1,1 +1,1 @@
-Read only change_log. List every change from {{data.first_day}} to {{data.last_day}}, oldest first, and mark the first day of the drop. Which changes for Germany or for all countries came in the {{rules.change_window_days}} days before it, and which came first after it? If there are none, say none.
+What changed around then?

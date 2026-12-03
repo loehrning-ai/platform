@@ -27,10 +27,10 @@ export const GLYPHS = {
   down: "M12 4.5v14 M6.5 13l5.5 5.5 5.5-5.5",
   right: "M4.5 12h14 M13 6.5l5.5 5.5-5.5 5.5",
   strip: "M3 7h18v10H3l1.6-1.7L3 13.6l1.6-1.6L3 10.4l1.6-1.7z M8 10.5h9 M8 13.5h6",
-  // the chapter rail's four stations: the ticket slip, a database cylinder, a borehole core, the stake with its envelope
+  // The chapter stations: ticket, database, a closer look at the drop, and the briefing envelope.
   ticket: "M5 4h14v16H5z M8 8h5 M8 12h8 M8 16h6",
   db: "M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3z M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6 M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3",
-  core: "M12 1.5V3.5 M8.5 5c0-.8 1.6-1.5 3.5-1.5s3.5.7 3.5 1.5S13.9 6.5 12 6.5 8.5 5.8 8.5 5z M8.5 5v14.5h7V5 M8.5 10h7 M8.5 14.5h7 M10.5 17l2-2",
+  investigate: "M18 10.5a7.25 7.25 0 1 1-14.5 0 7.25 7.25 0 1 1 14.5 0z M16 15.75l4.75 4.75 M6.75 9h3l2.25 3.5h2.75",
   stake: "M12 12v10 M9 22h6 M5 3.5h14v8.5H5z M5 3.5l7 5 7-5",
   // act 2: the four roles of the data team (past), the one person (now), the alarm bell, the skill (a checklist)
   eng: "M3 4.5h7v5H3z M14 14.5h7v5h-7z M10 7h4.5v7.5",
@@ -42,15 +42,15 @@ export const GLYPHS = {
   skill: "M5 2.5h14v19H5z M7.5 7.6l1.3 1.3 2.2-2.4 M12.6 8h3.9 M7.5 12.6l1.3 1.3 2.2-2.4 M12.6 13h3.9 M7.5 17.6l1.3 1.3 2.2-2.4 M12.6 18h3.9",
 };
 
-/** The chapter rail: four act stations (40 px tiles, 30 px glyphs) on a 72 px pitch joined by one hairline (it stops GAP short of each station); the current one
- *  is the ink tile (it travels from the act before when the act changes, w07-world.js reads RAIL_PITCH from --pitch), passed ones ink outlines, coming ones
- *  grey. A drawing: no words. The cover has none (no act has begun yet). */
-export const RAIL = ["ticket", "db", "core", "stake"];
+/** A section map with native fragment links. The ink tile still travels between acts on a normal
+ * advance in w07-world.js. On a direct link, the caption explains where in the story the slide sits. */
+export const RAIL = ["ticket", "db", "investigate", "stake"];
 export const RAIL_PITCH = 72;
 const RAIL_TILE = 40;
-export function rail(act, name) {
-  const st = RAIL.map((g, i) => `<span class="w07-rail__st${i + 1 < act ? " is-past" : i + 1 === act ? " is-now" : ""}">${glyph(g, "w07-rail__g")}</span>`).join("");
-  return `<div class="w07-rail fig" data-act="${act}" role="img" aria-label="${esc(name)}" style="--a:${act - 1};--pitch:${RAIL_PITCH}px">${[0, 1, 2].map((i) => `<i class="w07-rail__line" style="left:${i * RAIL_PITCH + RAIL_TILE + 4}px;width:${RAIL_PITCH - RAIL_TILE - 8}px"></i>`).join("")}<b class="w07-rail__on"></b>${st}</div>`;
+export function rail(act, labels, ids, name) {
+  const captions = labels.map((caption, i) => `${String(i + 1).padStart(2, "0")} · ${caption}`);
+  const st = RAIL.map((g, i) => `<a class="w07-rail__st${i + 1 < act ? " is-past" : i + 1 === act ? " is-now" : ""}" href="#${ids[i]}/0" aria-label="${esc(captions[i])}"${i + 1 === act ? ' aria-current="location"' : ""}>${glyph(g, "w07-rail__g")}<span class="w07-rail__hint" aria-hidden="true">${esc(captions[i])}</span></a>`).join("");
+  return `<nav class="w07-rail fig" data-act="${act}" aria-label="${esc(name)}" style="--a:${act - 1};--pitch:${RAIL_PITCH}px">${[0, 1, 2].map((i) => `<i class="w07-rail__line" style="left:${i * RAIL_PITCH + RAIL_TILE + 4}px;width:${RAIL_PITCH - RAIL_TILE - 8}px" aria-hidden="true"></i>`).join("")}<b class="w07-rail__on" aria-hidden="true"></b>${st}<span class="w07-rail__caption" aria-hidden="true">${esc(captions[act - 1])}</span></nav>`;
 }
 
 export function sprite() {
@@ -59,6 +59,11 @@ export function sprite() {
   return `<svg class="w07-sprite" aria-hidden="true" focusable="false" width="0" height="0">${sym.join("")}</svg>`;
 }
 export const glyph = (id, cls = "w07-gl") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#w07-g-${id}"/></svg>`;
+
+/** Shared, non-localized co-brand wordmark in the top gutter. */
+export function signature() {
+  return '<div class="w07-signature fig"><b>loehrning.ai</b> <span>×</span> <b>Brainster</b></div>';
+}
 
 /** The page counter only (the standard): "NN / 18", or "Anhang A1". */
 export function foot(c, n, total) {
@@ -145,8 +150,8 @@ const spark = '<svg class="cl-spark" viewBox="0 0 24 24" aria-hidden="true" focu
 /** A ticket id or an ISO date never breaks at its hyphen (the text stays the same, so the prompt check still binds it). */
 const noBreak = (html) => html.replace(/\b(T-\d{4}|\d{4}-\d{2}-\d{2})\b/g, '<span class="w07-nw">$1</span>');
 /** The key of the answer under the prompt while no take is recorded: what the answer must hold, from ANSWERS.md, labelled so. */
-export function expectBubble(it, c, text, { k, zone = "exp", id = "exp" }) {
-  return it({ id, tag: "div", cls: "w07-expect expect", zone, k, attrs: 'data-expect=""', html: `<p class="w07-expect__h fig">${esc(c.ui.expect)}</p><p class="w07-expect__t">${esc(text)}</p>` });
+export function expectBubble(it, c, text, { k, zone = "exp", id = "exp", win }) {
+  return it({ id, tag: "div", cls: "w07-expect expect", zone, k, win, attrs: 'data-expect=""', html: `<p class="w07-expect__h fig">${esc(c.ui.expect)}</p><p class="w07-expect__t">${esc(text)}</p>` });
 }
 
 export function promptBubble(c, id, { file, text }, { part = "full", chip = true, cls = "" } = {}) {

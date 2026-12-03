@@ -20,38 +20,33 @@ test("an order's weight counts qty, in the counting rules of both dictionaries a
   }
 });
 
-test("SCHEDULING quotes the kit path and logs every scheduled run; alarm.sh needs the key and keeps only a good answer", () => {
+test("the Project briefing prompt is short and a local scheduled task uses the same rules and prompt without a script", () => {
   for (const edition of ["en", "de"]) {
     const doc = text(edition, "SCHEDULING.md");
-    assert.match(doc, /^15 7 \* \* 1-5 cd "\/path\/to\/this\/kit" && .*build_db\.py >> outbox\/cron\.log 2>&1 && /m, edition);
-    assert.match(doc, /^15 7 \* \* 1-5 \/bin\/sh "\/path\/to\/this\/kit\/alarm\.sh"$/m, edition);
-    assert.match(doc, /<key>StandardOutPath<\/key><string>\/path\/to\/this\/kit\/outbox\/cron\.log<\/string>/, edition);
-    assert.match(doc, /^day="\$\{1:-\$\(date \+%F\)\}"$/m, edition);
-    assert.match(doc, /if \[ -z "\$ANTHROPIC_API_KEY" \]/, edition);
-    assert.match(doc, /sed '\/\^Content-Type: text\\\/html\/,\$d'/, edition);
-    assert.match(doc, /^exit "\$code"$/m, edition);
-    assert.doesNotMatch(doc, /cd \/path\/to\/this\/kit /, edition);
+    for (const needle of ["`sivec-briefing`", "`prompts/morning.md`", "`prompts/morning-11-04.md`", "`prompts/dig-in.md`", "`prompts/confirm-cause.md`", "`project-instructions.md`", "Run now", "07:15", "1.1.5368", "@bytebase/dbhub@2.1.0"]) assert.ok(doc.includes(needle), `${edition}: ${needle}`);
+    assert.match(doc, /Only on this computer/);
+    assert.match(doc, edition === "en" ? /fresh local Code session/ : /eigene lokale Sitzung im Code-Tab/);
+    assert.match(doc, edition === "en" ? /does not inherit the chat or its uploads/ : /ohne den Projekt-Chat oder seine Anhänge/);
+    assert.match(doc, edition === "en" ? /> Read project-instructions\.md for our morning rules\./ : /> Lies project-instructions\.md für unsere Briefing-Regeln\./);
+    assert.match(doc, edition === "en" ? /Verify it read the instructions and queried `sivec`/ : /Anweisungen gelesen und `sivec` abgefragt/);
+    assert.match(doc, edition === "en" ? /yesterday's data is unavailable/ : /die Daten von gestern fehlen/);
+    assert.doesNotMatch(doc, /```|ANTHROPIC_API_KEY|\.sh\b|daily_digest\.py/, edition);
+    assert.doesNotMatch(text(edition, "prompts/morning.md"), /CSV|project-instructions|\.md|sivec/i);
+    const instructions = text(edition, "project-instructions.md");
+    assert.match(instructions, edition === "en" ? /If the connection fails, say so and stop\. Do not use CSV/ : /Klappt die Verbindung nicht, sag das und hör auf\. Nimm keine CSV/);
+    assert.ok(![...builds[edition].entries.keys()].some((name) => /(?:^|\/)daily_digest\.py$/.test(name)));
   }
 });
 
-test("START-HERE names the route per Claude app, a second project without account memory for the withheld run, and the answer sheet", () => {
+test("CONNECT names the database route first, the Claude Code route and the CSV route for one question", () => {
   for (const edition of ["en", "de"]) {
-    const start = text(edition, "START-HERE.md");
     const connect = text(edition, "CONNECT.md");
-    assert.match(start, /Claude Code/);
-    assert.match(start, /answers\/ANSWERS\.md/);
-    assert.match(start, edition === "de" ? /füg den Text von `project-instructions\.md` als Anweisungen ein/ : /paste the text of `project-instructions\.md` as its instructions/);
-    assert.match(start, edition === "de" ? /^- `prompts\/withheld\.md`: .*zweiten Projekt mit denselben Anweisungen, in dem „Use account memory“ aus ist/m : /^- `prompts\/withheld\.md`: .*second project with the same instructions and "Use account memory" turned off/m);
-    assert.match(connect, edition === "de" ? /^Nur Claude Code \(ab Pro\)/m : /^Claude Code only \(from Pro\)/m);
-    assert.match(connect, edition === "de" ? /Lies project-instructions\.md, known-causes\.md und data\/data-dictionary\.md/ : /Read project-instructions\.md, known-causes\.md and data\/data-dictionary\.md/);
-    assert.match(connect, /`prompts\/step1\.md`/);
-    assert.doesNotMatch(start, /Claude Code oder Claude Desktop|Claude Code or Claude Desktop/);
-    assert.match(start, /samples\/digest-2026-11-04\.eml\.txt/);
-    assert.match(text(edition, "YOUR-DATA.md"), /attach `METHODS\.md`|Häng in einem neuen Chat `METHODS\.md` an/);
-    const scheduling = text(edition, "SCHEDULING.md");
-    assert.match(scheduling, edition === "de" ? /Im Terminal in diesem Ordner \(Mac: `cd ` tippen/ : /In a terminal in this folder \(Mac: type `cd `/);
-    assert.match(scheduling, /`python3 tools\/build_db\.py`/);
-    assert.match(scheduling, /`python3 tools\/daily_digest\.py --as-of 2026-11-04`/);
+    assert.match(connect, /^## 1\. Claude Desktop/m);
+    assert.match(connect, /`python3 tools\/build_db\.py`/);
+    assert.match(connect, /readonly = true/);
+    assert.match(connect, /claude mcp add --transport stdio sivec -- npx -y @bytebase\/dbhub@2\.1\.0 --transport stdio --config "\$PWD\/tools\/dbhub\.toml"/);
+    assert.match(connect, /`project-instructions\.md`, `known-causes\.md`/);
+    assert.match(connect, /^## 3\. CSV/m);
   }
 });
 

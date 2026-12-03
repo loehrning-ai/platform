@@ -1,1 +1,1 @@
-What made German orders fall, and how would you have seen it after {{rules.flag_days|spell}} days?
+Why are we getting fewer orders from Germany?

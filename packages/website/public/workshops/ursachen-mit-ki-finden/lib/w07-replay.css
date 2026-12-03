@@ -1,0 +1,35 @@
+/* Presenter-only controls. Same ink, paper and type as the deck, no permanent overlay in the PDF. */
+.w07-replay-toolbar[hidden],.w07-replay-controls[hidden]{display:none}
+.w07-replay-toolbar{position:fixed;inset:auto auto max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:35;display:grid;gap:5px;color:var(--w07-ink,#14323c);font:400 12px/1.2 var(--mono,monospace);max-width:calc(100vw - 20px)}
+.w07-replay-toolbar button,.w07-replay-close{appearance:none;cursor:pointer;border:1px solid currentColor;color:inherit;background:#f4f7f7;padding:6px 8px;font:inherit}
+.w07-replay-toolbar button:focus-visible,.w07-replay button:focus-visible{outline:2px solid #a63b24;outline-offset:3px}
+.w07-replay-open{justify-self:start;opacity:.76}
+.w07-replay-open:hover,.w07-replay-open:focus-visible{opacity:1}
+.w07-replay-toolbar kbd{font:inherit;border:1px solid currentColor;padding:0 3px;opacity:.74}
+.w07-replay-controls{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:5px 6px;background:#eef3f4;border:1px solid currentColor;box-shadow:4px 4px 0 #14323c24}
+.w07-replay-controls b{padding:0 5px}
+.w07-replay-controls button[aria-pressed=true]{background:#14323c;color:#f4f7f7}
+.w07-replay{box-sizing:border-box;width:min(690px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:clamp(16px,3vw,34px);border:1px solid #14323c;background:#eef3f4;color:#14323c;box-shadow:10px 10px 0 #0b1a2170;font:400 16px/1.35 var(--sans,system-ui);color-scheme:light}
+.w07-replay::backdrop{background:#132c36b3}
+.w07-replay-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid #14323c;padding-bottom:16px}
+.w07-replay-head h2{margin:0 0 5px;font:650 clamp(22px,4vw,33px)/1.05 var(--sans,system-ui);letter-spacing:-.03em}
+.w07-replay-head p{margin:0;color:#43616b}
+.w07-replay-close{font:400 12px/1.2 var(--mono,monospace)}
+.w07-replay ol{margin:0;padding:0;list-style:none}
+.w07-replay-row{display:grid;grid-template-columns:24px minmax(120px,1fr) minmax(206px,1.7fr);align-items:center;width:100%;min-height:51px;gap:10px;text-align:start;background:transparent;border:0;border-bottom:1px solid #14323c35;padding:10px 5px;cursor:pointer;color:inherit;font:inherit}
+.w07-replay-row:hover:not(:disabled){background:#dce8e9}
+.w07-replay-row:disabled{cursor:default;color:#536e76}
+.w07-replay-no,.w07-replay-unreached,.w07-replay-states{font:400 12px/1.25 var(--mono,monospace)}
+.w07-replay-name{font-weight:650}
+.w07-replay-states{display:flex;align-items:center;gap:9px;min-width:0}
+.w07-replay-connector{flex:1;min-width:12px;max-width:28px;border-top:1px solid #a63b24}
+.w07-replay-unreached,.w07-replay-row:disabled .w07-replay-states{display:none}
+.w07-replay-row:disabled .w07-replay-unreached{display:block}
+@media (prefers-reduced-motion:no-preference){
+  .w07-replay[open]{animation:w07-replay-in .2s ease-out both}
+  .w07-replay-row:not(:disabled) .w07-replay-connector{transform:scaleX(.72);transform-origin:left;transition:transform .16s ease-out}
+  .w07-replay-row:hover .w07-replay-connector,.w07-replay-row:focus-visible .w07-replay-connector{transform:scaleX(1)}
+}
+@keyframes w07-replay-in{from{opacity:.6;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media (max-width:510px){.w07-replay-row{grid-template-columns:20px minmax(0,1fr);gap:3px 8px}.w07-replay-states,.w07-replay-unreached{grid-column:2}.w07-replay-controls b{width:100%}}
+@media print{.w07-replay-toolbar,.w07-replay{display:none!important}}

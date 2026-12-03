@@ -138,7 +138,6 @@
 .w07-nrl__g{width:26px;height:26px;flex:none}
 .w07-nrl i{font:400 15px/1 var(--mono);font-style:normal;padding:4px 6px 3px;box-shadow:inset 0 0 0 1px var(--w07-ink-3);color:var(--w07-ink-2)}
 .w07-nrs{position:absolute;margin:0;font:400 16px/1.2 var(--mono);color:var(--w07-ink-2);white-space:nowrap}
-.w07-nor{position:absolute;margin:0;transform:translate(-50%,-50%);padding:2px 10px;background:var(--paper);font:400 22px/24px var(--sans);color:var(--w07-ink-2)}
 .w07-ncol{position:absolute;margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .w07-ncol p{white-space:normal}
 .w07-npd{margin:0;display:flex;align-items:flex-start;gap:10px;font:400 16px/1.35 var(--mono);color:var(--w07-ink)}
@@ -168,17 +167,19 @@
 .w07-nx__rail i.is-on{background:rgba(31,30,29,.07)}.w07-nx__rail i.is-new{border-radius:50%;background:#E8E6DC}
 .w07-nx__thread{position:absolute;left:0;top:0;width:1040px;height:620px}
 .w07-nx__att{position:absolute;display:flex;align-items:center;gap:6px;width:194px;height:32px;box-sizing:border-box;padding:0 10px 0 8px;border-radius:8px;background:#F5F4ED;box-shadow:0 0 0 1px rgba(31,30,29,.15);font-style:normal;z-index:2}
-.w07-nx__att span{font:400 12.4px/1 var(--mono);color:#3D3D3A;white-space:nowrap;overflow:hidden}
+.w07-nx__att span{font:400 12.4px/1 var(--mono);color:#3D3D3A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .w07-nx__attg{width:18px;height:18px;flex:none;color:#3D3D3A}
-.w07-nx__bubble{position:absolute;right:324px;top:224px;max-width:572px;padding:12px 16px;border-radius:14px;background:#E8E6DC;font:400 17px/1.45 var(--nx-sans);color:#141413}
+.w07-nx__att--db{border-radius:5px;background:#EEF3F3;box-shadow:0 0 0 1px #CCD9D9}
+.w07-nx__att--db span{font-size:13.5px;color:var(--w07-ink)}
+.w07-nx__att--db .w07-nx__attg{color:var(--w07-ink-2)}
+.w07-nx__bubble{position:absolute;right:324px;top:224px;max-width:572px;padding:12px 16px;border-radius:14px;background:#E8E6DC;font:500 22px/1.28 var(--nx-sans);color:#141413}
 .w07-nx__pf{display:block;margin:0 0 4px;font:400 12px/1.2 var(--mono);color:#5E5D59}
-.w07-nx__tool{position:absolute;left:78px;top:316px;display:flex;align-items:center;gap:8px;font:400 15px/1 var(--nx-sans);color:#3D3D3A;white-space:nowrap}
+.w07-nx__tool{position:absolute;left:78px;top:332px;display:flex;align-items:center;gap:8px;font:400 15px/1 var(--nx-sans);color:#3D3D3A;white-space:nowrap}
 .w07-nx__tool b{font-weight:600}.w07-nx__tool em{font-style:normal;color:#8A8983}
 .w07-nx__tg{width:18px;height:18px;color:#696862}
-.w07-nx__tags{position:absolute;left:78px;top:346px;display:flex;gap:10px;font:400 19px/1 var(--mono);color:var(--w07-ink);white-space:nowrap}
+.w07-nx__tags{position:absolute;left:78px;top:366px;display:flex;gap:10px;font:400 19px/1 var(--mono);color:var(--w07-ink);white-space:nowrap}
 .w07-nx__tags span{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 7px;background:var(--w07-top);box-shadow:inset 0 0 0 1.5px var(--w07-ink)}
 .w07-nx__tags .w07-gl{width:20px;height:20px}
-.w07-nx__bars{position:absolute;left:78px;top:394px;width:600px;display:flex;flex-direction:column;gap:9px}.w07-nx__bars i{display:block;height:11px;border-radius:6px;background:rgba(31,30,29,.1);width:88%}.w07-nx__bars i:nth-child(2){width:72%}.w07-nx__bars i:nth-child(3){width:80%}
 .w07-nx__compbg{position:absolute;left:74px;top:512px;width:644px;height:92px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(31,30,29,.15),0 2px 6px rgba(31,30,29,.05)}
 .w07-nx__compbg--tall{top:358px;height:246px;z-index:1}
 .w07-nx__phold{position:absolute;left:88px;top:524px;font:400 17px/1.2 var(--nx-sans);color:#8A8983;z-index:2}
@@ -189,27 +190,26 @@
 .w07-nx__pillg{width:16px;height:16px}
 .w07-nx__send{margin-left:auto;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#E8E6DC;color:#8A8983}.w07-nx__send svg{width:16px;height:16px}
 .w07-nx__pop{position:absolute;left:104px;top:196px;width:440px;box-sizing:border-box;padding:8px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(31,30,29,.15),0 14px 28px -12px rgba(20,20,19,.3);z-index:4}
-.w07-nx__ph{margin:6px 10px 4px!important;font:500 13px/1 var(--nx-sans);color:#8A8983}
-.w07-nx__pr{display:flex;align-items:center;gap:10px;height:42px;padding:0 10px;border-radius:9px;font:400 16px/1 var(--nx-sans);color:#3D3D3A;white-space:nowrap}
-.w07-nx__pr span{display:flex;flex-direction:column;gap:4px;min-width:0}
-.w07-nx__pr b{font-weight:500;color:#141413}.w07-nx__pr span em{font-size:12.5px;font-style:normal;color:#8A8983}
-.w07-nx__pr > em{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:14px;color:#8A8983}
+.w07-nx__ph{margin:6px 10px 4px!important;font:600 14px/1 var(--nx-sans);color:#65655D}
+.w07-nx__pr{display:flex;align-items:center;gap:10px;height:42px;padding:0 10px;border-radius:9px;font:400 18px/1 var(--nx-sans);color:#3D3D3A;white-space:nowrap}
+.w07-nx__pr > span:not(.w07-nx__tgl){display:flex;flex-direction:column;gap:4px;min-width:0}
+.w07-nx__pr b{font-weight:600;color:#141413}.w07-nx__pr span em{font-size:14px;font-style:normal;color:#65655D}
+.w07-nx__pr > em{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:14px;color:#65655D}
 .w07-nx__pr--skill{height:50px}
 .w07-nx__pg{width:20px;height:20px;flex:none}.w07-nx__pl{width:15px;height:15px}
 .w07-nx__mcp{font:400 12px/1 var(--mono);font-style:normal;padding:3px 5px 2px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(31,30,29,.25);color:#696862}
-.w07-nx__tgl{position:relative;margin-left:auto;width:36px;height:20px;border-radius:10px;background:#D6D3C9;flex:none}
-/* on = an ink track and a paper knob: the slide keeps its one accent for the cause */
-.w07-nx__tglon{position:absolute;inset:0;border-radius:10px;background:var(--w07-ink)}
-.w07-nx__knob{position:absolute;left:18px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--w07-top);box-shadow:0 1px 2px rgba(0,0,0,.2)}
-.slide .w07-nx__knob[data-step]{opacity:1}
+/* The demo control only translates in x. Both paint layers read its step's --p, not the popover's --dx / --dy. */
+.w07-nx__tgl{--nx-track-width:52px;--nx-thumb-size:20px;--nx-thumb-inset:3px;position:relative;margin-left:auto;width:var(--nx-track-width);height:calc(var(--nx-thumb-size) + 2 * var(--nx-thumb-inset));border-radius:999px;background:#E2E7E3;box-shadow:inset 0 0 0 1px #B4BFBA;flex:none}
+.w07-nx__tgl::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--w07-ink);opacity:var(--p,0)}
+.w07-nx__tgl::after{content:"";position:absolute;left:var(--nx-thumb-inset);top:var(--nx-thumb-inset);width:var(--nx-thumb-size);height:var(--nx-thumb-size);border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(20,50,60,.16),0 1px 2px rgba(20,50,60,.2);transform:translateX(calc((var(--nx-track-width) - var(--nx-thumb-size) - 2 * var(--nx-thumb-inset)) * var(--p,0)))}
 .w07-nx__panel{position:absolute;left:740px;top:44px;width:300px;height:576px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:18px 18px 0;border-left:1px solid rgba(31,30,29,.08);background:#F5F4ED;overflow:hidden}
 .w07-nx__pk{font:500 13px/1 var(--nx-sans);color:#8A8983;text-transform:uppercase;letter-spacing:.06em}
 .w07-nx__pn{margin:0 0 8px!important;font:400 22px/1.1 ui-serif,Charter,Georgia,serif;color:#141413}
 .w07-nx__pkh{margin-top:6px!important;font:600 14px/1 var(--nx-sans);color:#3D3D3A}
 .w07-nx__box{position:relative;min-height:60px;padding:10px 12px;border-radius:10px;background:#fff;box-shadow:0 0 0 1px rgba(31,30,29,.13)}
 .w07-nx__empty{position:absolute;left:12px;top:12px;font:400 14px/1.3 var(--nx-sans);color:#8A8983}
-.w07-nx__box ol{margin:0;padding-left:18px;font:400 13px/1.38 var(--nx-sans);color:#3D3D3A}.w07-nx__box li+li{margin-top:5px}
-.w07-nx__box li.w07-nx__more{list-style:none;color:#8A8983}
+.w07-nx__box ol{margin:0;padding-left:22px;font:500 16px/1.25 var(--nx-sans);color:#3D3D3A}.w07-nx__box li+li{margin-top:7px}
+.w07-nx__box li::marker{color:var(--w07-ink-2);font-family:var(--mono);font-size:13px}
 .w07-nx__file,.w07-nx__row{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 8px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px rgba(31,30,29,.13);font:400 13px/1 var(--mono);color:#3D3D3A;width:max-content;max-width:100%;box-sizing:border-box;white-space:nowrap}
 
 /* 8 · sources: the nightly pulse */

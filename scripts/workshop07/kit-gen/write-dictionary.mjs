@@ -3,8 +3,8 @@
  * Writes data/data-dictionary.md and prompts/withheld-data-dictionary.md of both editions from one table spec,
  * so the columns can never drift from the CSV headers (generate.mjs HEADERS). The withheld dictionary is the
  * same text without the two courier tables: a team that never exported courier data would not document it. Both
- * carry the section "Counting rules" ("Zählregeln") that project-instructions.md rule 2 points to; the withheld
- * copy leaves out the courier lines, the database lines and the saving.
+ * carry the section "Counting rules" ("Zählregeln"); the withheld copy leaves out the courier lines, the database
+ * lines and the saving.
  *
  *   node scripts/workshop07/kit-gen/write-dictionary.mjs           writes the four files
  *   node scripts/workshop07/kit-gen/write-dictionary.mjs --check   writes nothing, exits 1 when one differs
@@ -41,10 +41,10 @@ const SPEC = {
     counting: [
       "## Counting rules",
       "",
-      "- Load the CSV files into one SQLite database with Python (sqlite3; if it is missing, the csv module). Connected to `sivec.db`, use its tables and views and load nothing.",
+      "- Read the database through the connector `sivec`, its tables and views, and load nothing. With CSV files attached instead, use only those.",
       "- The usual of a day: the mean of the same weekday in the {{rules.baseline_weeks}} weeks before it.",
       "- First day of the drop: the first day below {{rules.low_day_pct}} % of its usual.",
-      "- In steps 1 to 5, before and after: the days from the first day of the drop to {{data.last_day}}, against the same weekdays of the {{rules.baseline_weeks}} weeks before the first day of the drop. When the Netherlands are the comparison, use the same days as Germany.",
+      "- Before and after: the days from the first day of the drop to {{data.last_day}}, against the same weekdays of the {{rules.baseline_weeks}} weeks before the first day of the drop. When the Netherlands are the comparison, use the same days as Germany.",
       "- Weight of an order: the sum over its lines of qty times the product's weight_g (`v_order_weight` in `sivec.db`). Weight bands: up_to_2kg and over_2kg, split at {{rules.weight_split_g}} g, as in courier_services.",
       "- courier_services: an empty valid_to (NULL in `sivec.db`) means the service still applies.",
       "- Courier service of an order: the courier_services row of its country and weight band whose valid_from to valid_to holds the order's day.",
@@ -56,7 +56,6 @@ const SPEC = {
     withheldCounting: [
       "## Counting rules",
       "",
-      "- Load the CSV files into one SQLite database with Python (sqlite3; if it is missing, the csv module).",
       "- The usual of a day: the mean of the same weekday in the {{rules.baseline_weeks}} weeks before it.",
       "- First day of the drop: the first day below {{rules.low_day_pct}} % of its usual.",
       "- Before and after: the days from the first day of the drop to {{data.last_day}}, against the same weekdays of the {{rules.baseline_weeks}} weeks before the first day of the drop. When the Netherlands are the comparison, use the same days as Germany.",
@@ -103,10 +102,10 @@ const SPEC = {
     counting: [
       "## Zählregeln",
       "",
-      "- Lade die CSV-Dateien mit Python in eine SQLite-Datenbank (sqlite3; fehlt es, das csv-Modul). Bist du mit `sivec.db` verbunden, nimm ihre Tabellen und Sichten und lade nichts.",
+      "- Lies die Datenbank über den Connector `sivec`, ihre Tabellen und Sichten, und lade nichts. Sind stattdessen CSV-Dateien angehängt, nimm nur diese.",
       "- Das Übliche eines Tages: das Mittel desselben Wochentags in den {{rules.baseline_weeks}} Wochen davor.",
       "- Erster Tag des Einbruchs: der erste Tag unter {{rules.low_day_pct}} % seines Üblichen.",
-      "- In Schritt 1 bis 5, vorher und nachher: die Tage vom ersten Tag des Einbruchs bis {{data.last_day}} gegen dieselben Wochentage der {{rules.baseline_weeks}} Wochen vor dem ersten Tag des Einbruchs. Sind die Niederlande der Vergleich, nimm dieselben Tage wie für Deutschland.",
+      "- Vorher und nachher: die Tage vom ersten Tag des Einbruchs bis {{data.last_day}} gegen dieselben Wochentage der {{rules.baseline_weeks}} Wochen vor dem ersten Tag des Einbruchs. Sind die Niederlande der Vergleich, nimm dieselben Tage wie für Deutschland.",
       "- Gewicht einer Bestellung: die Summe über ihre Zeilen von qty mal weight_g des Produkts (`v_order_weight` in `sivec.db`). Gewichtsklassen: up_to_2kg und over_2kg, getrennt bei {{rules.weight_split_g}} g, wie in courier_services.",
       "- courier_services: Ein leeres valid_to (NULL in `sivec.db`) heißt, der Tarif gilt noch.",
       "- Kurier-Tarif einer Bestellung: die Zeile in courier_services für ihr Land und ihre Gewichtsklasse, deren valid_from bis valid_to ihren Tag enthält.",
@@ -118,7 +117,6 @@ const SPEC = {
     withheldCounting: [
       "## Zählregeln",
       "",
-      "- Lade die CSV-Dateien mit Python in eine SQLite-Datenbank (sqlite3; fehlt es, das csv-Modul).",
       "- Das Übliche eines Tages: das Mittel desselben Wochentags in den {{rules.baseline_weeks}} Wochen davor.",
       "- Erster Tag des Einbruchs: der erste Tag unter {{rules.low_day_pct}} % seines Üblichen.",
       "- Vorher und nachher: die Tage vom ersten Tag des Einbruchs bis {{data.last_day}} gegen dieselben Wochentage der {{rules.baseline_weeks}} Wochen vor dem ersten Tag des Einbruchs. Sind die Niederlande der Vergleich, nimm dieselben Tage wie für Deutschland.",

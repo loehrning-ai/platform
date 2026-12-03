@@ -1,6 +1,6 @@
 /**
- * Puts one edition of the kit together on disk: kit-src/<edition> (prose, data, digest.json) over kit-src/common
- * (the Python tools and the SQL). Used by write-expected.mjs and the tests to run the Python tools on the real files.
+ * Puts one edition of the kit together on disk: kit-src/<edition> (prose and data) over kit-src/common (the tools
+ * and the solution SQL). Used by write-expected.mjs and the tests to run the Python tools on the real files.
  */
 import { cpSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";

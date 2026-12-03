@@ -51,6 +51,25 @@ test("changing, deleting or adding under an earlier workshop's root is a violati
   assert.deepEqual(violationsOf([{ status: "M", path: `${WEB}/src/lib/demo-cases/esg-berichte-mit-ki/check.ts` }]), [`${WEB}/src/lib/demo-cases/esg-berichte-mit-ki/check.ts`]);
 });
 
+test("after the merge, workshop 07's own paths stay editable while every other workshop stays frozen", () => {
+  const own = [
+    "scripts/workshop07/build-kit.mjs",
+    "scripts/__tests__/workshop07-oracle.test.mjs",
+    `${WEB}/public/workshops/ursachen-mit-ki-finden/slides.html`,
+    `${WEB}/content/skills/ursachen-pruefen/SKILL.md`,
+    `${WEB}/content/skills/root-cause-check/SKILL.md`,
+    `${WEB}/src/components/demos/ursachen-mit-ki-finden/index.tsx`,
+    `${WEB}/src/lib/demo-cases/ursachen-mit-ki-finden/copy.ts`,
+    `${WEB}/src/lib/workshops-root-cause.ts`,
+    `${WEB}/src/lib/workshops-root-cause-kit.ts`,
+    `${WEB}/src/lib/workshops-root-cause-deck.test.ts`,
+    `${WEB}/src/components/plakat/hero-roots-scene.tsx`,
+  ];
+  const others = ["scripts/workshop06/build-kit.mjs", `${WEB}/src/lib/workshops-audit.ts`, `${WEB}/public/workshops/esg-berichte-mit-ki/kit.zip`];
+  const result = classify({ changes: [...own, ...others].map((file) => ({ status: "M", path: file })), baseFiles: [...BASE_FILES, ...own] });
+  assert.deepEqual(result.violations.map((violation) => violation.path), others);
+});
+
 test("file sets freeze existing files only: vorlagen, registry modules, scenes and earlier tests", () => {
   assert.deepEqual(violationsOf([{ status: "M", path: `${WEB}/content/vorlagen/esg-checkliste.md` }]), [`${WEB}/content/vorlagen/esg-checkliste.md`]);
   assert.deepEqual(violationsOf([{ status: "A", path: `${WEB}/content/vorlagen/ursachen-bogen.md` }]), []);
@@ -67,6 +86,7 @@ test("the new workshop's own files and the shared wiring pass; the wiring is pri
     { status: "A", path: "scripts/workshop07/build-kit.mjs" },
     { status: "A", path: `${WEB}/public/workshops/ursachen-mit-ki-finden/sivec-rca-kit.zip` },
     { status: "A", path: `${WEB}/content/skills/ursachen-pruefen/SKILL.md` },
+    { status: "A", path: `${WEB}/content/skills/root-cause-check/SKILL.md` },
     { status: "M", path: "ASSET_MANIFEST.json" },
     { status: "M", path: "package.json" },
     { status: "M", path: `${WEB}/src/lib/workshops.ts` },

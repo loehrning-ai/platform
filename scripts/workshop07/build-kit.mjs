@@ -6,9 +6,9 @@
  *   sivec-rca-kit.zip      English edition  (folder sivec-rca-kit/)
  *   sivec-rca-kit-de.zip   German edition   (folder sivec-rca-kit-de/)
  *
- * Sources: kit-src/common (the Python tools, the SQL, the mock API description) under kit-src/kit and
- * kit-src/kit-de (data, prose, prompts, samples, digest.json). The skill ursachen-pruefen is not in the zip: the
- * site serves it at /skills/ursachen-pruefen.zip, and its sha256 goes into kit-facts.json. Prose (.md) holds {{key}} placeholders that are filled from
+ * The shared tools and SQL in kit-src/common are overlaid with kit-src/kit or kit-src/kit-de. Each locale's
+ * skill ships separately at /skills/root-cause-check.zip (EN) or /skills/ursachen-pruefen.zip (DE). Its sha256
+ * goes into that edition's kit-facts.json entry. Prose (.md) holds {{key}} placeholders filled from
  * kit-gen/expected.json (kit-gen/placeholders.mjs); nothing else is changed.
  *
  * The archives are written with the site's one zip writer (STORE, CRC-32, 1980-01-01, UTF-8 names), entries in

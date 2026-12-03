@@ -2,7 +2,7 @@
  * Slides 7 and 8, act 2 "Früher und heute": past (proto-past B, "aus der Datenbank gebaut") and now (proto-now A). past builds
  * the wall of model tiles out of the small world block: pipes from its daily strata, one tile per series of the kit
  * (lib/w07-data.js draws the tiles at load from the compact wall data the page carries), the role badges in a column, the
- * alarm tile that turns over into the band chart, the manual search. now starts from past's last state: the tiles fly back
+ * alarm tile that turns over into the band chart, the scattered evidence. now starts from past's last state: the tiles fly back
  * down the pipes, the block flies into the database cylinder, the four badges fold into one; then the Claude project, the
  * skill, the two ways to the data and the four tags. Every word from deck-copy.json, every number from data.mjs.
  */
@@ -63,7 +63,7 @@ const STEPS = 35;
  * whose daily mean is under QUIET_MEAN.
  */
 export function wallData(d) {
-  const W = d.wall, pct = d.get("rules.flag_day_pct") / 100;
+  const W = d.wall, pct = d.get("rules.low_day_pct") / 100;
   const q = (v, lo, hi) => Math.max(0, Math.min(STEPS, Math.round(((v - lo) / (hi - lo)) * STEPS))).toString(36);
   const z = [], quiet = [];
   const series = W.all.map((s, i) => {
@@ -107,11 +107,15 @@ const frameOf = (lay) => ({ x: PAST.wall.headX - 16, y: PAST.wall.y0 - 48, w: 18
 const dash = (lay, g) => { const fr = frameOf(lay); return `<div class="w07-pdash" style="left:${fr.x}px;top:${fr.y}px;width:${fr.w}px;height:${fr.h}px"${st(g, 4, "fade", "0,.5")}><i class="w07-pbell"${g ? "" : " data-bell"}>${glyph("bell")}</i></div>`; };
 /** The band chart of the alarm series on the card: the band, the dashed usual value, the line, three days, before and after. */
 function chart(d, S, t, g) {
-  const W = d.wall, s = W.all[W.hero], C = PAST.card, [x, y, w, h] = PAST.plot, pct = d.get("rules.flag_day_pct") / 100;
+  const W = d.wall, s = W.all[W.hero], C = PAST.card, [x, y, w, h] = PAST.plot, pct = d.get("rules.low_day_pct") / 100;
   const ym = ymaxOf(s), P = plotOf(s, w, h, ym, pct, 0), n = s.win.length, X = (i) => x + (i * w) / (n - 1), Y = (v) => y + h - (v / ym) * h;
   const iFl = W.fl - W.d0, iLast = n - 1, k = 6, w0 = ".82,1";
   const ax = `<path class="w07-pch__ax" d="M${x} ${y + h}H${x + w}M${f1(X(0))} ${y + h}v8M${f1(X(iFl))} ${y + h}v8M${f1(X(iLast))} ${y + h}v8"/>`;
-  const plot = `<svg class="w07-pch" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"${st(g, k, "fade", w0)}>${ax}<g transform="translate(${x} ${y})"><path class="w07-pch__b" d="${P.band}"/><path class="w07-pch__e" d="${P.base}"/><path class="w07-pch__l" d="${P.line}"/></g></svg>`;
+  // Pin the first low day on the monitored metric, without assigning it a
+  // cause: ink for the observation, no accent for a hypothesis.
+  const onsetX = f1(X(iFl)), onsetY = f1(Y(s.win[iFl]));
+  const onset = `<path d="M${onsetX} ${y + h}V${onsetY}" pathLength="1" fill="none" stroke="var(--w07-ink-2)" stroke-width="1.4"${st(g, k, "draw", ".82,.96")}/><circle cx="${onsetX}" cy="${onsetY}" r="3.5" fill="var(--w07-top)" stroke="var(--w07-ink)" stroke-width="1.6"${st(g, k, "fade", ".94,1")}/>`;
+  const plot = `<svg class="w07-pch" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"${st(g, k, "fade", ".78,.92")}>${ax}<g transform="translate(${x} ${y})"><path class="w07-pch__b" d="${P.band}"/><path class="w07-pch__e" d="${P.base}"/><path class="w07-pch__l" pathLength="1" d="${P.line}"${st(g, k, "draw", ".84,.98")}/></g>${onset}</svg>`;
   const day = (i, al) => {
     const px = X(i), pos = al === "r" ? `right:${f1(1920 - px)}px` : al === "c" ? `left:${f1(px - 60)}px;width:120px;text-align:center` : `left:${f1(px)}px`;
     return `<p class="w07-pch__d" style="${pos};top:${y + h + 14}px">${esc(d.dayLabel(d.act2.isoOf(W.d0 + i)))}</p>`;
@@ -124,7 +128,7 @@ function chart(d, S, t, g) {
   const tags = `<div class="w07-ptags fig" style="left:${x}px;top:${C.y + C.h - 76}px">${S.tags.map((tag, i) => `<span class="w07-ptag${i < 2 ? "" : " is-off"}"${st(g, k, "pop", win(0.84 + i * 0.04, 0.96 + i * 0.04))}><b>${glyph(i < 2 ? "check" : "dash")}${esc(tag)}</b><em>${esc(S.tagState[i])}</em></span>`).join("")}</div>`;
   return plot + labels + tags;
 }
-/** The search by hand: the question, three piles drawn as what they are, a dotted trail over them to "?", LinkedIn's weeks. */
+/** Evidence spread across three sources, with a dotted route to the diagnosis and LinkedIn's documented example. */
 function hunt(d, S, t, g) {
   const H = PAST.hunt, [x0, x1, x2] = H.xs, y = H.objY, m = Number(d.vars.meetings), n = Number(d.vars.logEntries);
   const tickets = { x: x0, y, w: 120, h: 86, svg: [2, 1, 0].map((j) => `<g transform="translate(${j * 9} ${j * 7})"><rect x="1" y="1" width="96" height="62" class="w07-pobj__p"/><path d="M10 14h40 M10 28h66 M10 38h58 M10 48h44" class="w07-pobj__t${j === 0 ? "" : " w07-pobj__t--b"}"/></g>`).join("") };
@@ -132,8 +136,8 @@ function hunt(d, S, t, g) {
   const log = { x: x2, y, w: 114, h: 86, svg: `<rect x="1" y="1" width="110" height="82" class="w07-pobj__p"/><path d="M8 12H104" class="w07-pobj__t"/><path d="${Array.from({ length: n }, (_, j) => `M8 ${20 + j * 6.4}H104`).join(" ")}" class="w07-pobj__t w07-pobj__t--b"/><path d="M38 8V80" class="w07-pobj__t w07-pobj__t--b"/>` };
   const objs = [tickets, sheets, log];
   if (sheets.x + sheets.w > x2 - 40 || tickets.x + tickets.w > x1 - 40) throw new Error("past: the piles of the search touch");
-  const svg = objs.map((o) => `<svg class="w07-pobj" viewBox="0 0 ${o.w} ${o.h}" style="left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px" aria-hidden="true" focusable="false">${o.svg}</svg>`).join("");
-  const labs = S.hunt.map((text, j) => `<p class="w07-phl" style="left:${H.xs[j]}px;top:${y + 98}px">${esc(t(text))}</p>`).join("");
+  const svg = objs.map((o, j) => `<svg class="w07-pobj" viewBox="0 0 ${o.w} ${o.h}" style="left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px;--dy:8px" aria-hidden="true" focusable="false"${st(g, 7, "move", win(.15 + j * .19, .45 + j * .17))}>${o.svg}</svg>`).join("");
+  const labs = S.hunt.map((text, j) => `<p class="w07-phl" style="left:${H.xs[j]}px;top:${y + 98}px"${st(g, 7, "fade", win(.27 + j * .19, .55 + j * .17))}>${esc(t(text))}</p>`).join("");
   // the trail: from under the question over each pile in an arch clear of its corners, to the "?" (Catmull-Rom as Béziers)
   const P = [];
   for (const b of objs) P.push([b.x - 20, b.y + b.h * 0.42], [b.x - 6, b.y - 12], [b.x + b.w / 2, b.y - 22], [b.x + b.w + 6, b.y - 12], [b.x + b.w + 20, b.y + b.h * 0.42]);
@@ -165,11 +169,11 @@ const teamCap = (S, g) => `<p class="w07-pteam fig" style="left:${PAST.badges.x}
 const source = (t, S, g) => `<p class="w07-psrc fig"${st(g, 0, "fade", ".3,.8")}>${esc(t(S.src))}</p>`;
 /** The alarm tile, small, as its card starts (ink side): its band and line in the tile's own box. */
 function heroTile(d) {
-  const W = d.wall, s = W.all[W.hero], G = PAST.wall, P = plotOf(s, G.tw, G.th, ymaxOf(s), d.get("rules.flag_day_pct") / 100);
+  const W = d.wall, s = W.all[W.hero], G = PAST.wall, P = plotOf(s, G.tw, G.th, ymaxOf(s), d.get("rules.low_day_pct") / 100);
   return `<svg viewBox="0 0 ${G.tw} ${G.th}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="w07-tl__b" d="${P.band}"/><path class="w07-tl__l" d="${P.line}"/></svg>`;
 }
 
-/* 7 · past: the block, its pipes, the wall of {series} models, the team that built it, the alarm, the search by hand */
+/* 7 · past: the block, its pipes, the wall of {series} monitored metrics, the mixed system, the alarm and the evidence */
 export function past(it, ctx, d, c) {
   const S = c.s.past, t = T(d), W = d.wall, cam = d.plans.past.steps[0].cam;
   const lay = wallLayout(W), hero = lay.tiles.find((q) => q.i === W.hero), fr = frameOf(lay), C = PAST.card;
@@ -179,7 +183,7 @@ export function past(it, ctx, d, c) {
   const sweep = `<div class="w07-psweep" data-sweep style="top:${fr.y + 40}px;height:${lay.bottom - fr.y - 32}px"><i></i></div>`;
   const card = `<div class="w07-pcard" data-card data-from="${[hero.x, hero.y, hero.w, hero.h].map(f1).join(",")}" data-to="${[C.x, C.y, C.w, C.h].join(",")}" data-plot="${PAST.plot.join(",")}" data-k="6">${heroTile(d)}</div>`;
   // the line under the headline says what to look at: how to read a tile (press 2, the drawing's key, small mono like every
-  // key under a headline), what the model reported (6), what it did not (7)
+  // key under a headline), what the alert reported (6), what still needed evidence (7)
   const slot3 = `<div class="w07-slot">${it({ id: "intro", tag: "p", cls: "w07-hfig fig", zone: "intro", k: 2, win: ".3,.9", out: 6, outWin: ".5,.7", text: S.intro })}${it({ id: "ww", tag: "p", cls: "w07-intro", zone: "ww", k: 6, win: ".78,1", out: 7, outWin: "0,.25", text: S.whatWhen })}${it({ id: "why", tag: "p", cls: "w07-intro", zone: "why", k: 7, win: ".3,.8", text: S.whyLine })}</div>`;
   const stage = `${world("s7", 7, "")}${dbLabel(S)}<svg class="w07-plines" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false">${pipes(d, lay, cam)}</svg>
 ${dash(lay)}<div class="w07-wall" data-wall="past" aria-hidden="true"><svg class="w07-wall__s" viewBox="0 0 1920 1080" focusable="false"></svg></div>${heads(d, lay)}${slot}${alarm}${sweep}
@@ -221,60 +225,51 @@ const ICON = {
 };
 const icon = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${ICON[id]}"/></svg>`;
 const SPARK = '<svg class="w07-nx__spark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5 13.9 10.1 21.5 12 13.9 13.9 12 21.5 10.1 13.9 2.5 12 10.1 10.1Z"/></svg>';
-/** A switch: off grey, on blue (the knob slides at press k). */
-const toggle = (k) => `<span class="w07-nx__tgl"><i class="w07-nx__tglon" data-step="${k}" data-fx="fade" data-win=".35,.7"></i><i class="w07-nx__knob" data-step="${k}" data-fx="move" data-keep data-win=".35,.7" style="--dx:-16px"></i></span>`;
-/** The chip grid of the twelve CSV files at (x, y) in window units. */
+/** The animated mock controls paint the track and thumb from the same step progress, independent of popover motion. */
+const toggle = (k) => `<span class="w07-nx__tgl" aria-hidden="true" data-step="${k}" data-fx="none" data-keep data-win=".35,.7"></span>`;
+/** The chip grid in window units, reused as the origin of the database block on the next slide. */
 const chipAt = (i) => [NOW.grid.x + (i % NOW.grid.cols) * (NOW.grid.cw + NOW.grid.gap), NOW.grid.y + Math.floor(i / NOW.grid.cols) * (NOW.grid.ch + NOW.grid.gap)];
-const chip = (f, attrs = "") => `<i class="w07-nx__att"${attrs}>${glyph("file", "w07-nx__attg")}<span>${esc(f)}</span></i>`;
+const chip = (f, attrs = "", kind = "file") => `<i class="w07-nx__att w07-nx__att--${kind}"${attrs}>${glyph(kind, "w07-nx__attg")}<span>${esc(f)}</span></i>`;
+const dbTables = (d) => [...d.system.tables].sort();
 /** When file i leaves the database on press 2 (its copy lands in the composer half a press later, where the chip appears). */
 const flyA = (i) => 0.08 + i * 0.035;
 /** Where the composer's chips sit (window units): the grid moved down into the composer. */
-const COMPOSER = { y: 522, chipsY: 370, tall: 358, popBottom: 350 };
+const COMPOSER = { y: 522, chipsY: 370 };
 
-/** Slide 8's question is prompts/ask.md byte for byte, and the question slide (5) asks the same words. */
-function askText(d, c) {
-  const text = d.prompts.ask.text;
-  // fill() keeps a count and its noun together with a no-break space; the words are the same
-  if (fill(c.question, d.vars).replace(/\u00a0/g, " ") !== text) throw new Error("now: the question of slide 5 differs from prompts/ask.md");
-  return text;
-}
-/** How many rules of project-instructions.md the project panel of slide 8 has room for. */
-const NOW_RULES = 3;
 /** The Claude window at its design size (1040 x 620), scaled into the laptop screen; every box placed, so flights are known. */
 function claudeWin(d, c, S, { thread: withThread = true } = {}) {
   const t = T(d), U = S.ui, Wn = S.window, csv = d.dataFiles.filter((f) => f.endsWith(".csv")), dict = d.dataFiles.find((f) => f.endsWith(".md"));
-  if (csv.length !== NOW.grid.cols * NOW.grid.rows) throw new Error(`now: ${csv.length} csv files for a ${NOW.grid.cols} x ${NOW.grid.rows} grid`);
+  const tables = dbTables(d), area = NOW.grid.cols * NOW.grid.rows;
+  if (csv.length !== area || tables.length !== area || tables.some((name) => !csv.includes(`${name}.csv`))) throw new Error(`now: the ${NOW.grid.cols} x ${NOW.grid.rows} table grid no longer matches the kit`);
   const [crA, crB] = c.ui.crumbs.split(" · ");
   const dy = COMPOSER.chipsY - NOW.grid.y;
-  const thread = withThread ? csv.map((f, i) => { const [x, y] = chipAt(i); return chip(f, ` style="left:${x}px;top:${y}px;--dx:-30px;--dy:${dy}px" data-step="4" data-fx="fly" data-ease="out" data-win="${win(0.04 + i * 0.012, 0.42 + i * 0.012)}"`); }).join("") : "";
-  const comp = csv.map((f, i) => { const [x, y] = chipAt(i); return chip(f, ` style="left:${x - 30}px;top:${y + dy}px" data-step="2" data-fx="fade" data-win="${win(flyA(i) + 0.46, flyA(i) + 0.54)}" data-out="4" data-out-win="0,.06"`); }).join("");
-  // the panel shows the first rules of project-instructions.md as the zip holds them, then how many more follow (the
-  // setup slide shows them all, verbatim)
-  const shownRules = d.projectInstructions.slice(0, NOW_RULES), rest = d.projectInstructions.length - shownRules.length;
-  const instr = shownRules.map((line) => `<li>${esc(line.replace(/`/g, ""))}</li>`).join("") + (rest > 0 ? `<li class="w07-nx__more">${esc(fill(U.moreRules, { n: rest }))}</li>` : "");
+  // The database and CSV are different routes. Close the attachment preview before the DB turns on, then show tables.
+  const thread = withThread ? tables.map((name, i) => { const [x, y] = chipAt(i); return chip(name, ` style="left:${x}px;top:${y}px" data-step="4" data-fx="fade" data-win="${win(0.43 + i * 0.015, 0.67 + i * 0.015)}"`, "db"); }).join("") : "";
+  const comp = csv.map((f, i) => { const [x, y] = chipAt(i); return chip(f, ` style="left:${x - 30}px;top:${y + dy}px" data-step="2" data-fx="fade" data-win="${win(flyA(i) + 0.46, flyA(i) + 0.54)}" data-out="3" data-out-win="0,.22"`); }).join("");
+  // Use the kit's five section titles, without shrinking whole paragraphs to fit a projected thumbnail.
+  const instr = d.projectInstructions.map(({ title }) => `<li>${esc(title)}</li>`).join("");
   const tags = S.tags.map((tag, i) => `<span data-step="4" data-fx="pop" data-win="${win(0.62 + i * 0.07, 0.8 + i * 0.07)}">${glyph("check")}${esc(tag)}</span>`).join("");
-  const skill = d.skillName;
+  const skill = d.skillName, ask = d.prompts.ask;
   return `<div class="w07-nx fig" style="left:${f1(NOW.win.x)}px;top:${f1(NOW.win.y)}px;--s:${NOW.win.s}" data-step="0" data-fx="fade" data-win=".62,.9">
 <div class="w07-nx__bar"><span class="w07-nx__dots"><b></b><b></b><b></b></span><i class="w07-nx__ic">${icon("side")}</i><span class="w07-nx__brand">${SPARK}<b>${esc(c.ui.brand)}</b></span><span class="w07-nx__cr">${icon("folder")}${esc(crA)}</span><span class="w07-nx__cr w07-nx__cr--now">${esc(crB)}</span></div>
 <div class="w07-nx__rail"><i class="is-new">${icon("plus")}</i><i>${icon("chat")}</i><i class="is-on">${icon("folder")}</i></div>
 <div class="w07-nx__thread">${thread}
-<p class="w07-nx__bubble" data-step="4" data-fx="fly" data-ease="out" data-win=".2,.6" style="--dy:${COMPOSER.y + 12 - 224}px"><span class="w07-nx__pf prompt-file" data-prompt-file>${esc(d.prompts.ask.file)}</span><span class="prompt-body" data-prompt="${esc(d.prompts.ask.file)}" data-prompt-part="full">${esc(askText(d, c))}</span></p>
+<p class="w07-nx__bubble" data-step="4" data-fx="fly" data-ease="out" data-win=".2,.6" style="--dy:${COMPOSER.y + 12 - 224}px"><span class="w07-nx__pf prompt-file" data-prompt-file>${esc(ask.file)}</span><span class="prompt-body" data-prompt="${esc(ask.file)}" data-prompt-part="full">${esc(ask.text)}</span></p>
 <p class="w07-nx__tool" data-step="4" data-fx="fade" data-win=".5,.7">${glyph("skill", "w07-nx__tg")}<b>${esc(skill)}</b><em>${esc(U.used)}</em></p>
-<p class="w07-nx__tags">${tags}</p>
-<p class="w07-nx__bars" data-step="4" data-fx="fade" data-win=".85,1"><i></i><i></i><i></i></p></div>
+<p class="w07-nx__tags">${tags}</p></div>
 <div class="w07-nx__pop" data-step="1" data-fx="move" data-win="0,.3" data-out="4" data-out-win="0,.2" style="--dy:10px">
 <p class="w07-nx__ph">${esc(U.skills)}</p>
 <p class="w07-nx__pr w07-nx__pr--skill">${glyph("skill", "w07-nx__pg")}<span><b>${esc(skill)}</b><em>${esc(Wn.skillLine)}</em></span>${toggle(1)}</p>
 <p class="w07-nx__ph">${esc(U.conns)}</p>
 <p class="w07-nx__pr">${glyph("db", "w07-nx__pg")}<span><b>sivec.db</b></span><em>${glyph("lock", "w07-nx__pl")}${esc(U.ro)}</em><i class="w07-nx__mcp">${esc(S.mcpTag)}</i>${toggle(3)}</p></div>
-<i class="w07-nx__compbg"></i><i class="w07-nx__compbg w07-nx__compbg--tall" data-step="2" data-fx="fade" data-win=".5,.7" data-out="4" data-out-win="0,.15"></i>
+<i class="w07-nx__compbg"></i><i class="w07-nx__compbg w07-nx__compbg--tall" data-step="2" data-fx="fade" data-win=".5,.7" data-out="3" data-out-win="0,.25"></i>
 ${comp}
 <p class="w07-nx__phold">${esc(c.ui.reply)}</p>
 <p class="w07-nx__tools"><i>${icon("plus")}</i><i class="is-on">${icon("tools")}</i><span class="w07-nx__pill" data-step="4" data-fx="pop" data-win=".3,.6">${glyph("skill", "w07-nx__pillg")}${esc(skill)}</span><span class="w07-nx__pill" data-step="4" data-fx="pop" data-win=".36,.66">${glyph("db", "w07-nx__pillg")}sivec.db</span><b class="w07-nx__send">${icon("send")}</b></p>
 <div class="w07-nx__panel">
 <p class="w07-nx__pk">${esc(U.project)}</p><p class="w07-nx__pn">${esc(Wn.project)}</p>
 <p class="w07-nx__pkh">${esc(Wn.instr)}</p><div class="w07-nx__box"><p class="w07-nx__empty" data-step="0" data-fx="none" data-out="1" data-out-win="0,.2">${esc(U.empty)}</p><ol data-step="1" data-fx="fade" data-win=".15,.6">${instr}</ol></div>
-<p class="w07-nx__pkh">${esc(U.files)}</p><p class="w07-nx__file">${glyph("file", "w07-nx__attg")}<span>${esc(dict)}</span></p>
+<p class="w07-nx__pkh">${esc(U.files)}</p><p class="w07-nx__file">${glyph("file", "w07-nx__attg")}<span>${esc(dict)}</span></p><p class="w07-nx__file">${glyph("file", "w07-nx__attg")}<span>${esc(d.system.knownCauses.file)}</span></p>
 <p class="w07-nx__pkh">${esc(U.skills)}</p><p class="w07-nx__row" data-step="1" data-fx="fade" data-win=".5,.9">${glyph("skill", "w07-nx__attg")}<span>${esc(Wn.skill)}</span></p>
 <p class="w07-nx__pkh">${esc(U.conns)}</p><p class="w07-nx__row" data-step="3" data-fx="fade" data-win=".4,.9">${glyph("db", "w07-nx__attg")}<span>${esc(t(Wn.db))}</span></p>
 </div></div>`;
@@ -309,8 +304,8 @@ const BADGE_W = 340;
 /**
  * sources' copy of now's last state (no presses of its own), in two layers round sources' world: under it the laptop and the
  * Claude window, every part held at its end (data-step -1; what had left by now's last press stays gone, data-out -1), leaving
- * over 0 to .35; over it the twelve chips of the thread, which leave over .12 to .3, so the flat block (the lap view, the
- * same box) shows through where they were before the camera pulls away.
+ * over 0 to .35; over it the twelve table chips, which leave over .12 to .3, so the flat block (the lap view, the
+ * same box) shows through where the connected tables were before the camera pulls away.
  */
 export function nowGhost(d, c) {
   const S = c.s.now, enter = ' data-step="0" data-fx="fade" data-win=".62,.9">';
@@ -322,8 +317,7 @@ export function nowGhost(d, c) {
     .replace(/ data-prompt(?:-part|-file)?(?:="[^"]*")?/g, "");
   const win0 = `${held.slice(0, at0)}${ghostAttrs("0,.35")}>${inner}`;
   const mac = `<div class="w07-ghost"${ghostAttrs("0,.35")}><svg class="w07-mac" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false">${NOW.M.svg}</svg></div>`;
-  const csv = d.dataFiles.filter((f) => f.endsWith(".csv"));
-  const chips = `<div class="w07-nx w07-nx--bare fig" style="left:${f1(NOW.win.x)}px;top:${f1(NOW.win.y)}px;--s:${NOW.win.s}"${ghostAttrs(".12,.3")}><div class="w07-nx__thread">${csv.map((f, i) => { const [x, y] = chipAt(i); return chip(f, ` style="left:${x}px;top:${y}px"`); }).join("")}</div></div>`;
+  const chips = `<div class="w07-nx w07-nx--bare fig" style="left:${f1(NOW.win.x)}px;top:${f1(NOW.win.y)}px;--s:${NOW.win.s}"${ghostAttrs(".12,.3")}><div class="w07-nx__thread">${dbTables(d).map((name, i) => { const [x, y] = chipAt(i); return chip(name, ` style="left:${x}px;top:${y}px"`, "db"); }).join("")}</div></div>`;
   return { under: `<div class="w07-sghost" aria-hidden="true">${mac}${win0}</div>`, over: `<div class="w07-sghost w07-sghost--over" aria-hidden="true">${chips}</div>` };
 }
 
@@ -333,7 +327,14 @@ export function now(it, ctx, d, c) {
   const db = NOW.db, dbR = db.cx + db.w / 2, cy = db.top + db.h / 2;
   // the routes: the database (read only, over MCP) at press 3, the files into the chat (dotted) at press 2
   const arrow = (y, k, w) => `<path class="w07-nr__end" d="M${R.x1 - 10} ${y - 7}L${R.x1} ${y}L${R.x1 - 10} ${y + 7}" data-step="${k}" data-fx="fade" data-win="${w}"/>`;
-  const routes = `<svg class="w07-nr" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"><path class="w07-nr__db" pathLength="1" d="M${R.x0} ${R.yDb}H${R.x1}" data-step="3" data-fx="draw" data-win="0,.55"/>${arrow(R.yDb, 3, ".45,.6")}<path class="w07-nr__f" d="M${R.x0} ${R.yF}H${R.x1 - 4}" data-step="2" data-fx="fade" data-win="0,.3"/>${arrow(R.yF, 2, ".2,.35")}</svg>`;
+  // At the question the open cursor asks the database for a read; the filled
+  // cursor brings data back. Unlike the preceding CSV flight no attachment
+  // moves into the composer. Table chips appear only after the read returns.
+  const read = (request) => {
+    const [x0, x1] = request ? [R.x1 - 12, R.x0] : [R.x0, R.x1 - 12];
+    return `<circle data-read="${request ? "request" : "result"}" cx="0" cy="0" r="5.5" fill="${request ? "var(--paper)" : "var(--w07-ink)"}" stroke="var(--w07-ink)" stroke-width="2" data-step="4" data-fx="none" data-win="${request ? ".04,.21" : ".21,.42"}" data-ease="linear" style="transform-box:fill-box;offset-path:path('M${x0} ${R.yDb}H${x1}');offset-anchor:center;offset-distance:calc(var(--p,1) * 100%);opacity:calc(4 * var(--p,1) * (1 - var(--p,1)))"/>`;
+  };
+  const routes = `<svg class="w07-nr" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"><path class="w07-nr__db" pathLength="1" d="M${R.x0} ${R.yDb}H${R.x1}" data-step="3" data-fx="draw" data-win="0,.55"/>${arrow(R.yDb, 3, ".45,.6")}<path class="w07-nr__f" d="M${R.x0} ${R.yF}H${R.x1 - 4}" data-step="2" data-fx="fade" data-win="0,.3"/>${arrow(R.yF, 2, ".2,.35")}${read(true)}${read(false)}</svg>`;
   const lab = (id, k, y, glyphId, text, tag, w) => it({ id, tag: "p", cls: "w07-nrl", zone: id, k, win: w, attrs: `style="left:${R.x0}px;top:${y}px"`, html: `${glyph(glyphId, "w07-nrl__g")}<span>${esc(text)}</span><i class="fig">${esc(tag)}</i>` });
   const sub = (id, k, y, text, w) => it({ id, tag: "p", cls: "w07-nrs fig", zone: id, k, win: w, attrs: `style="left:${R.x0}px;top:${y}px"`, text });
   // the files fly out of the database along the dotted route into the composer (copies in slide units; the window's own
@@ -355,8 +356,7 @@ ${world("s8", 5, "")}${cylinder(d)}
 <svg class="w07-mac w07-mac--now" viewBox="0 0 1920 1080" aria-hidden="true" focusable="false"><g data-step="0" data-fx="move" data-win=".42,.8" style="--dy:24px">${M.svg}</g></svg>
 ${claudeWin(d, c, S)}${routes}${flyers}
 ${lab("rdb", 3, R.yDb - 44, "db", S.viaDb, S.mcpTag, ".3,.7")}${sub("rdbs", 3, R.yDb + 12, t(S.viaDbSub), ".45,.85")}
-${it({ id: "or", tag: "p", cls: "w07-nor", zone: "or", k: 3, win: ".2,.6", attrs: `style="left:${(R.x0 + R.x1) / 2}px;top:${(R.yDb + R.yF) / 2 - 2}px"`, text: S.or })}
-${lab("rf", 2, R.yF + 12, "file", S.viaFiles, S.csvTag, ".75,.95")}${sub("rfs", 2, R.yF + 50, t(S.viaFilesSub), ".8,1")}
+${lab("rf", 2, R.yF + 12, "file", S.viaFiles, S.csvTag, ".75,.95")}
 <div class="w07-ncol fig" style="left:${col.x}px;top:${db.top + db.h + db.ry + 62}px;width:${col.w}px">
 <p class="w07-npd" data-step="2" data-fx="fade" data-win=".7,1">${glyph("lock", "w07-npd__g")}<span>${esc(S.pd)}</span></p>
 <p class="w07-nmcp" data-step="3" data-fx="fade" data-win=".55,.95">${esc(S.mcp)}</p>

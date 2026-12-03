@@ -1,1 +1,1 @@
-Prüf jetzt jede Vorhersage, Deutschland gegen die Niederlande, und gib jedem Verdacht sein Urteil. Wo liegt der größte Verlust, nach Land und Paketgewicht? Prüf dann den Verdacht, der hält: Was änderte sich für diese Pakete an dem Tag, an dem der Einbruch begann, und wie viele Bestellungen je Tag hatten sie vorher und nachher?
+Dann prüf das. Was bleibt übrig?

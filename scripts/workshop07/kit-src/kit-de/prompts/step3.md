@@ -1,1 +1,1 @@
-Hier sind fünf Verdächtige: das Shop-Update vom {{suspects.deploy_date}}, die Kürzung des Meta-Budgets vom {{suspects.meta_date}}, der Zahlungsausfall vom {{suspects.payment_date}}, Saison und Preise, und das Lieferversprechen (Ticket {{planted.ticket_id}} in tickets, das darfst du lesen). Ordne sie in ein Ishikawa-Diagramm, eine Gräte je Verdacht. Schreib zu jedem, was die Daten zeigen müssen, welche Tabelle und Spalte, und die Zahl, die ihn ausschließen würde. Führe keine Abfrage aus.
+Wie schließen wir die Verdächtigen aus?

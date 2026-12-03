@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * The independent second count of Workshop 07. It shares NOTHING with oracle.mjs, generate.mjs and plan.mjs
- * except the CSV parser (csv.mjs): it reads the twelve CSV files and the rules in tools/digest.json, counts
+ * except the CSV parser (csv.mjs): it reads the twelve CSV files and the rules in briefing/digest.en.json, counts
  * with plain loops and compares every number with expected.json.
  *
  *   node scripts/workshop07/kit-gen/recount.mjs     exits 1 when a number differs
@@ -13,6 +13,8 @@ import { parseCsv } from "./csv.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const KIT = path.resolve(HERE, "../kit-src/kit");
+/** The thresholds and day columns of the internal briefing generator. */
+const CONFIG = path.join(HERE, "briefing/digest.en.json");
 
 function days(text) {
   const [y, m, d] = text.slice(0, 10).split("-").map(Number);
@@ -42,7 +44,7 @@ function rows(dir, name) {
 
 /** Counts every key of expected.json that depends on the data; returns {key: value}. */
 export function recount(dir = KIT) {
-  const rules = JSON.parse(readFileSync(path.join(dir, "tools/digest.json"), "utf8")).rules;
+  const rules = JSON.parse(readFileSync(CONFIG, "utf8")).rules;
   const got = {};
   const weights = {};
   const groupOf = {};
@@ -410,12 +412,12 @@ export function recount(dir = KIT) {
 }
 
 /**
- * Round 4, counted again: the data health of the digest (from tools/digest.json, with plain loops over the CSV
+ * Round 4, counted again: the data health of the briefing (from briefing/digest.en.json, with plain loops over the CSV
  * files) and the meeting notes (their file names and their source text against courier_services and change_log).
  * Which tables a health sample leaves out is an input, so it comes from expected.json; every count is made here.
  */
 function recountSystem(dir, got, { orders, flagged, deFirst }) {
-  const config = JSON.parse(readFileSync(path.join(dir, "tools/digest.json"), "utf8"));
+  const config = JSON.parse(readFileSync(CONFIG, "utf8"));
   const input = JSON.parse(readFileSync(path.join(dir, "answers/expected.json"), "utf8"));
   const names = Object.keys(config.tables);
   const dayColumn = (table) => {
@@ -469,7 +471,7 @@ function recountSystem(dir, got, { orders, flagged, deFirst }) {
     const noVerdict = ["orders", "order_lines", "products"].some((table) => status[table] === "missing") || dailyGone.includes("orders") || dailyGone.length * 2 > Object.keys(config.daily_tables).length;
     const hits = noVerdict ? [] : flagged(asof);
     const unsure = config.health.flag_needs.some((table) => bad.includes(table)) ? hits : [];
-    return { fresh: names.length - bad.length, missing: count("missing"), late: count("late"), tables: names.filter((t) => status[t] === "missing"), hits, unsure, exit: noVerdict || bad.length ? 3 : hits.length ? 2 : 0 };
+    return { fresh: names.length - bad.length, missing: count("missing"), late: count("late"), tables: names.filter((t) => status[t] === "missing"), hits, unsure };
   }
   got["health.sources"] = names.length;
   got["health.flag_needs"] = config.health.flag_needs;
@@ -480,11 +482,9 @@ function recountSystem(dir, got, { orders, flagged, deFirst }) {
   got["health.main.fresh"] = main.fresh;
   got["health.main.missing"] = main.missing;
   got["health.main.late"] = main.late;
-  got["health.main.exit"] = main.exit;
   const calmDay = days(input["health.calm.asof"]);
   const calm = health(calmDay, [], null);
   got["health.calm.fresh"] = calm.fresh;
-  got["health.calm.exit"] = calm.exit;
   for (const name of ["missing", "stale"]) {
     const stop = input[`health.${name}.stop`] ? { table: input[`health.${name}.late_table`], from: input[`health.${name}.stop`] } : null;
     const h = health(deFirst, input[`health.${name}.tables`], stop);
@@ -494,7 +494,6 @@ function recountSystem(dir, got, { orders, flagged, deFirst }) {
     got[`health.${name}.tables`] = h.tables;
     got[`health.${name}.flagged`] = h.hits;
     got[`health.${name}.uncertain`] = h.unsure;
-    got[`health.${name}.exit`] = h.exit;
     if (stop) {
       let kept = "";
       for (const row of rows(dir, stop.table)) if (row.date < stop.from && row.date > kept) kept = row.date;

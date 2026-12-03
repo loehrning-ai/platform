@@ -1,1 +1,1 @@
-Load the {{kit.table_count}} CSV files into one SQLite database with Python and list each table with its row count and its first and last day. Then describe the problem: orders from Germany fell. What dropped, since when and by how much? Compare Germany with the Netherlands by device, traffic source, product group, product and day.
+What's going on with our orders in Germany?

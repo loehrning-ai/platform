@@ -6,7 +6,7 @@
  */
 
 export type CauseId = "delivery" | "deploy" | "meta" | "payment" | "goods_demand" | "none";
-export type RecordingId = "chain" | "withheld" | "connector";
+export type RecordingId = "chain" | "withheld";
 export type LocaleId = "de" | "en";
 
 export interface MeasuredTake {
@@ -48,7 +48,7 @@ export interface Measure {
   readonly byRecording: Readonly<Record<RecordingId, { readonly accepted: number; readonly rejected: number }>>;
 }
 
-const RECORDINGS: readonly RecordingId[] = ["chain", "withheld", "connector"];
+const RECORDINGS: readonly RecordingId[] = ["chain", "withheld"];
 
 /** Counts the takes by recording and by the cause they named. `rejected` is the count per "<locale>-<recording>". */
 export function measure(takes: readonly MeasuredTake[], rejected: Readonly<Record<string, number>>): Measure {

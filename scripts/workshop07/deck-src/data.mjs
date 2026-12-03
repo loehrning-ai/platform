@@ -1,10 +1,12 @@
 /**
- * Every fact the Workshop 07 deck shows, read from the two built kit zips (never from the kit sources): the answer key
- * answers/expected.json and its line numbers, the prompts byte for byte, the planted ticket, the courier rows, the change
- * log, the digest sample of 4.11., the daily series the world draws (orders per day by country and weight band, a deck
+ * Every fact the Workshop 07 deck shows, read from the two built kit zips: the answer key answers/expected.json and its
+ * line numbers, the prompts byte for byte, the planted ticket, the courier rows, the change log, the example briefings, the
+ * daily series the world draws (orders per day by country and weight band, a deck
  * only series computed here from the same CSV files), the wall of every daily series a data team would have modelled, the
  * dated history (PAST) and the dated Claude facts (kit-facts.json claudeFacts), each checked against the kit's sources
- * file. must() fails the build when anything is missing.
+ * file. Two things come from the kit's own sources in kit-gen/briefing (they are not learner files): the table and column
+ * configuration of the briefing rules and the reference sheets of the sample days, both cross-checked against the zip.
+ * must() fails the build when anything is missing.
  *
  * Numbers of the case reach the slides only through `vars` (placeholders in deck-copy.json) or data attributes.
  */
@@ -20,6 +22,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "../../..");
 /** The facts file build-kit.mjs writes next to the zips; the deck reads only its claudeFacts block. */
 const FACTS_FILE = path.join(HERE, "../kit-facts.json");
+/** The kit's internal briefing configuration (digest.<lang>.json) and its reference sheets (reference/<lang>/). */
+const BRIEFING_DIR = path.join(HERE, "../kit-gen/briefing");
 /** The day of the workshop: the date on the title slide and the year {pastYears} counts to. */
 const WORKSHOP_DATE = "2026-12-10";
 /** The day the vendor pages of the ways in (the cost list) were read; every such line of the sources file says so. */
@@ -209,17 +213,28 @@ const NUM_TYPES = new Set(["INTEGER", "REAL"]);
 const TIME_COLUMNS = new Set(["date", "hour", "created_at"]);
 const COUNTRIES = ["DE", "AT", "NL"];
 
+/** The tables, their columns and the daily tables of the briefing rules; every column list must equal its CSV header. */
+function briefingConfig(lang) {
+  const cfg = JSON.parse(readFileSync(path.join(BRIEFING_DIR, `digest.${lang}.json`), "utf8"));
+  for (const [table, cols] of Object.entries(must(cfg.tables, `digest.${lang}.json tables`))) {
+    const head = kitFile(lang, `data/${table}.csv`).split("\n")[0].trim();
+    const want = cols.map(([name]) => name).join(",");
+    if (head !== want) throw new Error(`deck data: data/${table}.csv has the columns ${head}, the briefing configuration ${want}`);
+  }
+  return cfg;
+}
+
 /**
  * The wall of slide "past": every daily series a data team would have modelled at Sivec, computed from the built kit zip.
- * Rule ({series}): for each of the six daily tables of tools/digest.json, every number column, split by every combination
+ * Rule ({series}): for each of the six daily tables of the briefing configuration, every number column, split by every combination
  * of its key columns that occurs in the data (country, campaign, device, source, product). Orders are an event table: the
  * count of orders and the sum of total_eur per day, split per country and weight band (rules.weight_split_g), the six
- * segments the morning check watches. Hour is a time column, not a key. Each series carries its baseline per day: the mean
- * of the same weekday in the rules.baseline_weeks weeks before (the morning check's "usual"). The hero series (orders, DE,
- * over the split) must equal act2.heavy day by day.
+ * segments the morning briefing watches. Hour is a time column, not a key. Each series carries its baseline per day: the mean
+ * of the same weekday in the rules.baseline_weeks weeks before. Spotlight Germany's total order count, already
+ * introduced in the case. Keep the affected weight band for the later investigation.
  */
 export function wallSeries(lang, d) {
-  const f = kitFiles(lang), cfg = JSON.parse(must(f["tools/digest.json"], "tools/digest.json")), days = d.get("data.days"), weeks = d.get("rules.baseline_weeks");
+  const f = kitFiles(lang), cfg = briefingConfig(lang), days = d.get("data.days"), weeks = d.get("rules.baseline_weeks");
   const rows = (t) => parseCsvObjects(must(f[`data/${t}.csv`], `data/${t}.csv`));
   const groupOf = (t) => must(d.strata.find((s) => s.tables.includes(t)), `the stratum of ${t}`).id;
   const out = [];
@@ -254,12 +269,17 @@ export function wallSeries(lang, d) {
     s.n[di] += 1;
     s.eur[di] += Number(o.total_eur);
   }
-  // the shop row: revenue first, then the order counts; the alarm series (orders, DE, over 2 kg) closes the row, so the free
-  // rest of the row carries its label and the leader to the chart
+  // The overall German count closes the row, leaving room for the leader to the alert chart.
   const shop = [];
   for (const metric of ["total_eur", "orders"]) for (const c of COUNTRIES) for (const band of ["up_to_2kg", "over_2kg"]) shop.push({ table: "orders", group: "shop", key: { country: c, band }, metric, v: seg[`${c}|${band}`][metric === "orders" ? "n" : "eur"] });
-  const isHero = (x) => x.metric === "orders" && x.key.country === "DE" && x.key.band === "over_2kg";
-  shop.push(...shop.splice(shop.findIndex(isHero), 1));
+  const heavy = seg["DE|over_2kg"].n;
+  const light = seg["DE|up_to_2kg"].n;
+  if (heavy.join() !== d.act2.heavy.join()) throw new Error("deck data: the wall's German heavy series differs from act2.heavy");
+  const spotlight = shop.findIndex((s) => s.metric === "orders" && s.key.country === "DE" && s.key.band === "over_2kg");
+  if (spotlight < 0) throw new Error("deck data: missing the slot for the German alert series");
+  shop.splice(spotlight, 1);
+  const alarm = { table: "orders", group: "shop", key: { country: "DE", band: "all" }, metric: "orders", v: heavy.map((n, i) => n + light[i]) };
+  shop.push(alarm);
   // the wall in the order of the strata (ads, web, shop, stock, pay); the shop group sits where the deck's shop stratum is
   const order = d.strata.map((s) => s.id);
   const all = [...out, ...shop].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
@@ -269,8 +289,7 @@ export function wallSeries(lang, d) {
     s.win = s.v.slice(d0, last + 1);
     s.bwin = s.base.slice(d0, last + 1);
   }
-  const hero = all.findIndex((s) => s.group === "shop" && isHero(s));
-  if (hero < 0 || all[hero].v.join() !== d.act2.heavy.join()) throw new Error("deck data: the wall's hero series differs from act2.heavy");
+  const hero = all.indexOf(alarm);
   const groups = order.map((id) => ({ id, n: all.filter((s) => s.group === id).length })).filter((g) => g.n > 0);
   return { all, hero, groups, d0, last, fl };
 }
@@ -341,45 +360,34 @@ export function meetingNotes(lang, get) {
 }
 
 /**
- * Act 4: the data health of the three samples of 4.11. (main, missing, stale), each line and subject read from the kit's own
- * e-mail and checked against expected.json; the uncertain row; the exit codes; the kit's CONNECT.md headings; the notes; the
- * schedule (time and weekdays of the cron line, the alarm that pipes known-causes.md); the seven rules of on-alert.md; the
- * file of known causes and the prompt for one's own morning check. Nothing here is typed: a kit change that breaks a line
- * fails the build.
+ * Act 4: the data health of the three samples of 4.11. (main, missing, stale), each line read from the kit's reference
+ * sheet and checked against expected.json; the uncertain row; the example briefing of the zip; the scheduled task of
+ * SCHEDULING.md (time, weekdays, name); the file of known causes; the prompt for one's own setup. Nothing here is typed:
+ * a kit change that breaks a line fails the build.
  */
 function systemData(lang, get, files) {
   const flag = get("digest.de_first_flag_asof"), sources = get("health.sources");
-  const mail = (suffix) => must(files[`samples/digest-${flag}${suffix}.eml.txt`], `sample digest ${flag}${suffix}`);
-  const lineOf = (text, re, what) => must(re.exec(text)?.[1], `digest sample: ${what}`);
+  const lineOf = (text, re, what) => must(re.exec(text)?.[1], `reference sheet: ${what}`);
   const state = (key, suffix) => {
-    const text = mail(suffix), h = Object.fromEntries(["fresh", "missing", "late", "exit"].map((f) => [f, get(`health.${key}.${f}`)]));
+    const text = referenceSheet(lang, `digest-${flag}${suffix}.eml.txt`), h = Object.fromEntries(["fresh", "missing", "late"].map((f) => [f, get(`health.${key}.${f}`)]));
     const line = lineOf(text, /^((?:Datenstand|Data status): .+)$/m, `${key} data status line`);
-    for (const n of [h.fresh, sources]) if (!line.includes(String(n))) throw new Error(`digest sample ${key}: "${line}" lost ${n}`);
-    return { line, subject: lineOf(text, /^Subject: (.+)$/m, `${key} subject`), fresh: h.fresh, missing: h.missing, late: h.late, exit: h.exit };
+    for (const n of [h.fresh, sources]) if (!line.includes(String(n))) throw new Error(`reference sheet ${key}: "${line}" lost ${n}`);
+    return { line, fresh: h.fresh, missing: h.missing, late: h.late };
   };
   const health = { main: state("main", ""), missing: state("missing", "-missing"), stale: state("stale", "-stale") };
-  const html = must(files[`samples/digest-${flag}-missing.html`], "the missing sample's HTML");
+  const html = referenceSheet(lang, `digest-${flag}-missing.html`);
   const grey = html.slice(html.indexOf('<tr bgcolor="#e7edef">'));
   const greyRow = grey.slice(0, grey.indexOf("</td></tr>\n"));
   const uncertain = { name: lineOf(greyRow, /<strong>([^<]+)<\/strong>/, "uncertain row"), note: lineOf(greyRow, /<span style="font-size:12px">([^<]+)<\/span>/, "uncertain note"), days: [...greyRow.matchAll(/width:25%">([^<]+)<br>/g)].map((m) => m[1]), bars: [...greyRow.matchAll(/<td width="(\d+)%" bgcolor="#8fa7ae"/g)].map((m) => Number(m[1])), value: lineOf(greyRow, /text-align:right">([^<]+)<br>/, "uncertain value").trim() };
-  if (uncertain.days.length !== 2 || uncertain.bars.length !== 2) throw new Error("digest sample: the uncertain row lost its two days");
-  if (!uncertain.note.includes(get("health.missing.tables")[0])) throw new Error("digest sample: the uncertain row no longer names the missing source");
+  if (uncertain.days.length !== 2 || uncertain.bars.length !== 2) throw new Error("reference sheet: the uncertain row lost its two days");
+  if (!uncertain.note.includes(get("health.missing.tables")[0])) throw new Error("reference sheet: the uncertain row no longer names the missing source");
   const tables = STRATA.flatMap((s) => s.tables);
   if (tables.length !== sources) throw new Error(`deck data: ${tables.length} tables in the strata, expected.json says ${sources} sources`);
   const notes = Object.keys(files).filter((p) => p.startsWith("notes/")).sort();
   if (notes.length !== get("notes.meetings")) throw new Error(`deck data: ${notes.length} notes, expected.json says ${get("notes.meetings")}`);
-  const connect = must(files["CONNECT.md"], "CONNECT.md").split("\n").filter((l) => l.startsWith("## ")).map((l) => l.slice(3).replace(/^\d\. /, ""));
-  const prompt = must(files["prompts/on-alert.md"], "prompts/on-alert.md").split("\n");
-  const rules = prompt.filter((l) => /^\d\. /.test(l)).map((l) => must(/^\d\. ([^:]+):/.exec(l)?.[1], "on-alert rule"));
-  if (rules.length !== 7) throw new Error(`deck data: prompts/on-alert.md holds ${rules.length} rules, the deck shows 7`);
-  if (!prompt[0].includes("known-causes.md")) throw new Error("deck data: prompts/on-alert.md no longer reads known-causes.md first");
-  // the alarm of SCHEDULING.md, quoted: the digest with --alert-exit, the gate, and the search it starts
-  const sched = must(files["SCHEDULING.md"], "SCHEDULING.md");
-  const schedule = { digest: must(/(tools\/daily_digest\.py --as-of "\$day" --alert-exit)/.exec(sched)?.[1], "SCHEDULING.md alert line"), gate: must(/(if \[ "\$code" -ge 2 \])/.exec(sched)?.[1], "SCHEDULING.md gate"), claude: must(/(claude -p --bare --mcp-config [\w.-]+)/.exec(sched)?.[1], "SCHEDULING.md claude line"), ...cronOf(sched, lang) };
-  const alarm = must(sched.split("\n").find((l) => l.includes("claude -p --bare")), "SCHEDULING.md alarm line");
-  if (!alarm.includes("cat known-causes.md")) throw new Error("deck data: the alarm of SCHEDULING.md no longer pipes known-causes.md");
-  const signal = Number(must(/-ge (\d+) \]/.exec(schedule.gate)?.[1], "SCHEDULING.md gate number"));
-  if (signal !== get("health.exit.flagged")) throw new Error(`deck data: the gate of SCHEDULING.md wakes at ${signal}, expected.json says ${get("health.exit.flagged")}`);
+  // the zip's own example of the alert morning carries the same data status and the missing tables
+  const example = must(files[`examples/briefing-${flag}-missing.md`], "the example briefing with missing data");
+  for (const table of get("health.missing.tables")) if (!example.includes(table)) throw new Error(`deck data: the example briefing no longer names ${table}`);
   return {
     health,
     flag,
@@ -388,24 +396,33 @@ function systemData(lang, get, files) {
     uncertain,
     missing: get("health.missing.tables"),
     late: { table: get("health.stale.late_table"), lastDay: get("health.stale.last_day"), stop: get("health.stale.stop") },
-    exit: Object.fromEntries(["calm", "failed", "flagged", "data"].map((f) => [f, get(`health.exit.${f}`)])),
     notes: notes.map((p) => p.slice(6)),
-    connect,
-    schedule,
-    onAlert: { file: "prompts/on-alert.md", rules },
+    schedule: scheduledTask(must(files["SCHEDULING.md"], "SCHEDULING.md"), lang),
     knownCauses: knownCausesOf(must(files["known-causes.md"], "known-causes.md")),
-    ownCheck: { file: "prompts/own-morning-check.md", first: must(files["prompts/own-morning-check.md"], "prompts/own-morning-check.md").split("\n")[0] },
   };
 }
 
-/** The weekday names a cron range is spoken with (cron counts Sunday as 0). */
-const CRON_DAYS = { de: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] };
-/** The time and the weekdays of the morning check's cron line in SCHEDULING.md ("15 7 * * 1-5" is 07:15, Mon to Fri). */
-function cronOf(sched, lang) {
-  const m = must(/^(\d+) (\d+) \* \* (\d)-(\d) .*daily_digest\.py/m.exec(sched), "SCHEDULING.md cron line");
-  const [minute, hour, from, to] = m.slice(1).map(Number);
-  if (!(minute < 60 && hour < 24 && from < to && to < 7)) throw new Error(`deck data: the cron line "${m[0].slice(0, 20)}" is not a time and a weekday range`);
-  return { at: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`, days: `${CRON_DAYS[lang][from]}${lang === "de" ? " bis " : " to "}${CRON_DAYS[lang][to]}` };
+/** The reference sheet of a sample day, the briefing rules' own rendering of it (kit-gen/briefing/reference). */
+export const referenceSheet = (lang, name) => readFileSync(path.join(BRIEFING_DIR, "reference", lang, name), "utf8");
+
+const WEEKDAYS = { de: "Mo bis Fr", en: "Mon to Fri" };
+/** The scheduled task as SCHEDULING.md sets it up: weekdays at a time, in the Code tab, sending prompts/morning.md. */
+function scheduledTask(sched, lang) {
+  const at = must(/^\d\. Weekdays, (?:um|at) (\d\d:\d\d)\./m.exec(sched)?.[1], "SCHEDULING.md weekdays line");
+  const name = must(/Name: `([\w-]+)`/.exec(sched)?.[1], "SCHEDULING.md task name");
+  if (!sched.includes("`prompts/morning.md`")) throw new Error("deck data: SCHEDULING.md no longer sends prompts/morning.md");
+  return { at, days: WEEKDAYS[lang], name };
+}
+
+/** project-instructions.md as its sections: every "## " heading with its "- " bullets, byte for byte. */
+export function instructionSections(text) {
+  const sections = [];
+  for (const line of text.split("\n")) {
+    if (line.startsWith("## ")) sections.push({ title: line.slice(3), bullets: [] });
+    else if (line.startsWith("- ")) must(sections.at(-1), "a section before the first bullet").bullets.push(line.slice(2));
+  }
+  if (sections.length !== 5 || sections.some((s) => s.bullets.length === 0)) throw new Error(`deck data: project-instructions.md holds ${sections.length} sections, the deck shows 5`);
+  return sections;
 }
 
 /** known-causes.md as the deck shows it: the title, the rules, the head line of the entry format, the entries heading. */
@@ -420,7 +437,7 @@ function knownCausesOf(text) {
   return { file: "known-causes.md", title, intro, rules, format, entries };
 }
 
-/** The kit files the slides show as prompts, by id: the project's instructions (setup), the live chain, the optional runs. */
+/** The kit files the slides show as prompts, by id: the project's instructions, the live chain, the briefing, the setup. */
 export const PROMPT_FILES = {
   instructions: "project-instructions.md",
   step1: "prompts/step1.md",
@@ -428,10 +445,17 @@ export const PROMPT_FILES = {
   step3: "prompts/step3.md",
   step4: "prompts/step4.md",
   step5: "prompts/step5.md",
+  "check-austria": "prompts/check-austria.md",
   meetings: "prompts/meetings.md",
   withheld: "prompts/withheld.md",
-  connector: "prompts/connector.md",
   ask: "prompts/ask.md",
+  look: "prompts/look.md",
+  morning: "prompts/morning.md",
+  morningFlag: "prompts/morning-11-04.md",
+  morningNext: "prompts/morning-11-11.md",
+  digIn: "prompts/dig-in.md",
+  confirm: "prompts/confirm-cause.md",
+  mySetup: "prompts/my-setup.md",
 };
 
 let cachedKey;
@@ -454,12 +478,12 @@ export function deckData(lang) {
   for (const proof of CLOUDFLARE.proof) if (!sources.includes(proof)) throw new Error(`deck data: the kit's sources file lost "${proof}"`);
   checkPast(sources, kitFile("de", cf.sources));
   if (!sources.includes(`Read ${WAYS_IN_READ}.`)) throw new Error(`deck data: the sources file has no line read on ${WAYS_IN_READ}`);
-  const instructionRules = prompts.instructions.text.split("\n").filter((l) => /^\d+\. /.test(l));
+  const instructions = instructionSections(prompts.instructions.text);
   const stepPrompts = Object.keys(files).filter((p) => /^prompts\/step\d+\.md$/.test(p)).length;
   const weeklyGap = dayIndex(get("notes.wrong_consensus_date")) - dayIndex(get("digest.de_first_flag_asof"));
   if (!(weeklyGap > 0)) throw new Error("deck data: the weekly meeting is not after the first alert");
   const system = systemData(lang, get, files);
-  const digest = kitFile(lang, `samples/digest-${get("digest.de_first_flag_asof")}.html`);
+  const digest = referenceSheet(lang, `digest-${get("digest.de_first_flag_asof")}.html`);
   const series = worldSeries(lang, x);
   if (Math.abs(series.check.deHeavyBase - get("join.de_heavy_per_day_base")) > 0.06 || Math.abs(series.check.deHeavyAfter - get("join.de_heavy_per_day_after")) > 0.06) {
     throw new Error(`deck data: the world series (${series.check.deHeavyBase.toFixed(2)} to ${series.check.deHeavyAfter.toFixed(2)}) differ from the key`);
@@ -484,6 +508,7 @@ export function deckData(lang) {
     people: COMPANY.people,
     city: COMPANY.city,
     tables: get("kit.table_count"),
+    orders: num(get("rows.orders"), lang),
     tablesWord: countWord(get("kit.table_count"), lang),
     tablesWordCap: capital(countWord(get("kit.table_count"), lang)),
     meetingsWord: countWord(get("notes.meetings"), lang),
@@ -497,6 +522,8 @@ export function deckData(lang) {
     ticketDay: day(ticket.created_at, true),
     ticketDayShort: day(ticket.created_at),
     deploy: day(deployDay),
+    deBase: share(get("problem.de_per_day_base")),
+    deAfter: share(get("problem.de_per_day_after")),
     heavyBase: share(get("join.de_heavy_per_day_base")),
     heavyAfter: share(get("join.de_heavy_per_day_after")),
     kg: get("rules.weight_split_g") / 1000,
@@ -566,18 +593,14 @@ export function deckData(lang) {
     decisionMinute: get("notes.decision_line_id").replace(/^00:0?/, ""),
     deDaysBefore: days(deBefore),
     service: deHeavy.service_name,
-    // round 6: the wall of the old way ({series} is set below, from the wall), the room's prompts, the schedule
+    // the wall of the old way ({series} is set below, from the wall), the schedule
     ticketRows: get("rows.tickets"),
     weeklyGap,
     atFlagDay: day(get("digest.at_first_flag_asof")),
-    sigAlarm: get("health.exit.flagged"),
     schedAt: system.schedule.at,
     schedDays: system.schedule.days,
     stepsWord: countWord(stepPrompts, lang),
     stepsWordCap: capital(countWord(stepPrompts, lang)),
-    // the setup slide: the numbered rules of project-instructions.md, counted from the zip
-    rulesWord: countWord(instructionRules.length, lang),
-    rulesWordCap: capital(countWord(instructionRules.length, lang)),
     // how it was done before (PAST): the read day, the four anchor years, the years since the first, the effort
     pastRead: day(PAST.read, true),
     pastY1: PAST.anchors[0].year,
@@ -625,9 +648,9 @@ export function deckData(lang) {
     wall,
     past: PAST,
     claudeFacts: cf,
-    // slide 8: the skill's name (kit-facts.json) and the project's instructions as the zip ships them, one per numbered line
+    // slides 8 and 12: the skill's name (kit-facts.json) and the project's instructions as the zip ships them, by section
     skillName: must(JSON.parse(readFileSync(FACTS_FILE, "utf8")).skill, "kit-facts.json skill"),
-    projectInstructions: instructionRules.map((l) => l.replace(/^\d+\. /, "")),
+    projectInstructions: instructions,
     strata,
     day: (k) => dayIndex(get(k)),
     dayOf: dayIndex,
@@ -641,10 +664,10 @@ export function deckData(lang) {
  * Act 2 (slides 6 to 11): what each source system shows on its own screen, one value per day from the kit's CSV files (the
  * ads platforms' own purchase counts, sessions, German orders, stock on hand, payment attempts, tickets; the change log as
  * its days), the German orders over the weight split per day with the same-weekday mean of the four weeks before each day
- * (the baseline the digest uses), and measured kit facts (the digest script's line count).
+ * (the baseline the briefing uses).
  */
 export function act2Data(lang, get) {
-  const f = kitFiles(lang), n = get("data.days");
+  const n = get("data.days");
   const rows = (name) => parseCsvObjects(kitFile(lang, `data/${name}.csv`));
   const daily = (list, dateOf, valueOf = () => 1) => {
     const out = new Array(n).fill(0);
@@ -657,9 +680,8 @@ export function act2Data(lang, get) {
   const de = rows("orders").filter((o) => o.country === "DE");
   const heavy = daily(de.filter((o) => orderWeight.get(o.order_id) > get("rules.weight_split_g")), (o) => o.created_at);
   const weeks = get("rules.baseline_weeks");
-  // the digest's baseline: the mean of the same weekday in the weeks before the day (null while fewer weeks exist)
+  // the briefing's baseline: the mean of the same weekday in the weeks before the day (null while fewer weeks exist)
   const base = heavy.map((_, d) => (d < 7 * weeks ? null : Array.from({ length: weeks }, (_, w) => heavy[d - 7 * (w + 1)]).reduce((a, b) => a + b, 0) / weeks));
-  const digestText = must(f["tools/daily_digest.py"], "tools/daily_digest.py");
   const charts = {
     ads: daily([...rows("meta_ads_daily"), ...rows("google_ads_daily")], (r) => r.date, (r) => Number(r.purchases_reported ?? r.conversions_reported)),
     web: daily(rows("web_funnel_daily"), (r) => r.date, (r) => Number(r.sessions)),
@@ -668,7 +690,7 @@ export function act2Data(lang, get) {
     pay: daily(rows("payments_hourly"), (r) => r.date, (r) => Number(r.attempts)),
     support: daily(rows("tickets"), (r) => r.created_at),
   };
-  // the days from the first low day on that a series falls under the digest's rule (below flag_day_pct of its own
+  // the days from the first low day on that a series falls under the briefing's rule (below flag_day_pct of its own
   // same-weekday mean of the weeks before): slide 6 ticks a panel only when its own view raised nothing
   const fl = dayIndex(get("problem.first_low_day")), pct = get("rules.flag_day_pct") / 100;
   const meanBefore = (v, d) => Array.from({ length: weeks }, (_, w) => v[d - 7 * (w + 1)]).reduce((a, b) => a + b, 0) / weeks;
@@ -681,6 +703,5 @@ export function act2Data(lang, get) {
     heavy,
     base,
     isoOf: (i) => new Date(Date.parse(`${FIRST}T00:00:00Z`) + i * 86400000).toISOString().slice(0, 10),
-    digestLines: digestText.split("\n").length - (digestText.endsWith("\n") ? 1 : 0),
   };
 }

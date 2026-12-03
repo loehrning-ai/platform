@@ -8,7 +8,7 @@ Geladen:
 
 | Was | Wert | Zeile |
 | --- | --- | --- |
-| Tabellen | {{kit.table_count}} | {{line:kit.table_count}} |
+| Basistabellen (zusätzlich zwei Views) | {{kit.table_count}} | {{line:kit.table_count}} |
 | Erster Tag | {{data.first_day}} | {{line:data.first_day}} |
 | Letzter Tag | {{data.last_day}} | {{line:data.last_day}} |
 | Zeilen, products | {{rows.products}} | {{line:rows.products}} |
@@ -82,7 +82,9 @@ Claude soll in diesem Schritt keine Abfrage ausführen.
 
 Das Shop-Update ist die Falle: Es betrifft denselben Kaufschritt und kam einen Tag nach dem Beginn des Einbruchs, und die Niederlande bekamen es auch.
 
-## Schritt 5, der Beweis (`prompts/step5.md`)
+## Schritt 5, Vorhersage und Prüfung (`prompts/step5.md`, dann `prompts/check-austria.md`)
+
+Halte Datum, Gewichtsklasse, erwartete Richtung und ein Ergebnis fest, das die Vorhersage widerlegen würde. Nimm dafür das deutsche Muster und den österreichischen Tarifplan, keine österreichischen Bestellungen. Erst mit der zweiten Frage beginnt die Prüfung. Der Vergleich stützt die Erklärung in diesem Fall und ist kein kontrollierter Versuch.
 
 | Was | Wert | Zeile |
 | --- | --- | --- |
@@ -98,11 +100,11 @@ Das Shop-Update ist die Falle: Es betrifft denselben Kaufschritt und kam einen T
 | Die Ursache liegt in | {{cause.source}} | {{line:cause.source}} |
 | Gespart je Tag durch den günstigeren Kurier-Tarif, bei den Paketen über 2 kg nach dem Wechsel | {{money.de_saved_eur_per_day}} EUR | {{line:money.de_saved_eur_per_day}} |
 | Verlorene deutsche Bestellungen über 2 kg je Tag | {{money.de_lost_orders_per_day|num}} | {{line:money.de_lost_orders_per_day}} |
-| Verlorener Umsatz je Tag | {{money.de_lost_revenue_eur_per_day}} EUR | {{line:money.de_lost_revenue_eur_per_day}} |
+| Geschätzter entgangener Umsatz pro Tag in Deutschland, kein Gewinn | {{money.de_lost_revenue_eur_per_day}} EUR | {{line:money.de_lost_revenue_eur_per_day}} |
 
 ## Die Besprechungstranskripte (`prompts/meetings.md`)
 
-Die Transkripte erklären das menschliche Warum: Die Logistik-Runde übernahm die Lieferzeit aus der Bezeichnung des Anbieters, ohne sie zu prüfen. Allein beweisen sie nichts; das beweisen die Bestellungen, verknüpft mit den Kurier-Tarifen.
+Die Transkripte zeigen, wer den Tarif beschloss und welche Prüfung fehlte. Bestell- und Kurierdaten stützen die Erklärung. Sivec prüft jetzt das Lieferversprechen für schwere Pakete, statt das Shop-Update zurückzunehmen. Über den Tarif entscheidet das Team erst mit Marge und Service-Daten.
 
 | Was | Wert | Zeile |
 | --- | --- | --- |
@@ -122,15 +124,17 @@ Die fünf Warum, je mit Tabelle und Spalte (die englische Fassung steht in `answ
 2. Seit dem {{courier.de_heavy_valid_from|date}} zeigt der Versand-Schritt für sie {{courier.de_heavy_days_after|word}} Tage statt {{courier.de_heavy_days_before|word}} (courier_services.days_min, days_max; Support-Ticket {{planted.ticket_id}}).
 3. Der Kurier-Tarif für Pakete über 2 kg wurde auf den günstigeren umgestellt, {{courier.de_heavy_cost_saving_eur|num}} EUR weniger je Paket (courier_services.cost_eur, valid_from).
 4. Der Wechsel steht in keinem Änderungsprotokoll, nur im Kurier-Portal (change_log hat keine Kurier-Zeile).
-5. Niemand legt jeden Morgen Lieferanten- und Vertragsdaten neben die Bestellungen (es gibt keinen solchen Check; der Morgen-Check ist die Abhilfe).
+5. Niemand legt jeden Morgen Lieferanten- und Vertragsdaten neben die Bestellungen (es gibt keinen solchen Check; das Morgenbriefing ist die Abhilfe).
 
-## Lauf ohne Kurierdaten (prompts/withheld.md)
+## Lauf ohne Kurierdaten (`prompts/step3.md`, dann `prompts/withheld.md`)
 
-Der Lauf ohne Kurierdaten bekommt kein courier_services und kein shipments. Richtig: Das Lieferversprechen höchstens als Vermutung, sein Urteil offen, zusammen mit dem fehlenden Kurier-Export, der es klären würde (die Kurier-Tarife mit valid_from und die Pakete je Tarif). Falsch: eine Ursache, als sicher genannt, vor allem das Shop-Update ({{test.deploy|word}} in Schritt 4).
+Beide gehen in einen Chat ohne den Datenbank-Connector, mit den CSV-Dateien als Anhang. Der Lauf bekommt kein courier_services und kein shipments. Richtig: Das Lieferversprechen höchstens als Vermutung, sein Urteil offen, zusammen mit dem fehlenden Kurier-Export, der es klären würde (die Kurier-Tarife mit valid_from und die Pakete je Tarif). Falsch: eine Ursache, als sicher genannt, vor allem das Shop-Update ({{test.deploy|word}} in Schritt 4).
 
-## Bekannte Ursachen (prompts/on-alert.md, Regel 7)
+Im Browser-Demo ist der Rückgang noch sichtbar. Ohne Kurier-Export sollte das Briefing den Alarm einschränken und das Urteil über den Tarif offenlassen. Frag nach den Gültigkeitsdaten und Lieferversprechen, bevor du über den Tarif entscheidest.
 
-Für den Alarm vom {{digest.de_first_flag_asof}} sollte Claudes vorgeschlagener Eintrag für `known-causes.md` diese Werte enthalten. Er bleibt ein Vorschlag, bis ein Mensch die Ursache bestätigt und einträgt. An diesem Morgen darf Claude nur die Zeilen vor dem {{alert.asof|date}} nutzen (`prompts/on-alert.md`). Deshalb zählt der Beweis die zwei Alarmtage gegen das Übliche (derselbe Wochentag in den {{rules.baseline_weeks}} Wochen davor), nicht das Pareto aus Schritt 4 ({{pareto.top_share_pct|num}} %), das Zeilen bis zum {{data.last_day|date}} braucht.
+## Bekannte Ursachen (`prompts/dig-in.md`, dann `prompts/confirm-cause.md`)
+
+Für den Alarm vom {{digest.de_first_flag_asof}} schlägt Claude einen Eintrag für `known-causes.md` vor. Ein Mensch bestätigt die Ursache und ersetzt die Datei im Projekt. Auch bei Nachfragen zählen nur Zeilen vor dem {{alert.asof|date}}. Vergleiche die beiden Alarmtage mit denselben Wochentagen der {{rules.baseline_weeks}} Wochen davor. Das Pareto aus Schritt 4 ({{pareto.top_share_pct|num}} %) nutzt den ganzen Zeitraum bis zum {{data.last_day|date}} und gehört nicht in diese Abfrage.
 
 | Was | Wert | Zeile |
 | --- | --- | --- |
@@ -144,37 +148,24 @@ Für den Alarm vom {{digest.de_first_flag_asof}} sollte Claudes vorgeschlagener 
 
 Die Änderungsliste hat keine Kurier-Zeile, deshalb fügt die vorgeschlagene Zeile für `change_log` eine hinzu, mit dem Datum {{courier.de_heavy_valid_from}}. Beim nächsten Alarm, Österreich am {{digest.at_first_flag_asof}}, prüft Claude diesen Eintrag zuerst: dieselbe Gewichtsklasse und ein Kurier-Tarif, der an einem bekannten Tag beginnt.
 
-## Der Morgen-Check
+## Morgenbriefing, Stand 4. und 11. November: was drinstehen muss
 
-| Was | Wert | Zeile |
+Schick `prompts/morning-11-04.md` oder `prompts/morning-11-11.md` im Projekt. `examples/` zeigt eine mögliche Form; der Wortlaut darf abweichen.
+
+| Was ein Briefing mit Stand {{digest.de_first_flag_asof|date}} enthalten muss | Wert | Zeile |
+| --- | --- | --- |
+| Datenstand: Tabellen da und aktuell | {{health.main.fresh}} von {{health.sources}} | {{line:health.main.fresh}} |
+| Alarm: deutsche Bestellungen über 2 kg an den zwei Tagen davor, gekommen und üblich | {{alert.de_heavy_seen}} und {{alert.de_heavy_usual|num}} | {{line:alert.de_heavy_seen}} |
+| In der Nähe: Kurier-Tarif {{courier.de_heavy_service_after}}, gültig ab | {{courier.de_heavy_valid_from}} | {{line:courier.de_heavy_valid_from}} |
+| In der Nähe: Shop-Update am | {{suspects.deploy_date}} | {{line:suspects.deploy_date}} |
+| Startet bald: derselbe Kurier-Tarif in Österreich, ab | {{prediction.at_valid_from}} | {{line:prediction.at_valid_from}} |
+| Ohne die Kurier-Exporte: die fehlenden Tabellen, und der Alarm als unsicher | {{health.missing.tables}} | {{line:health.missing.tables}} |
+
+| Was sonst gilt | Wert | Zeile |
 | --- | --- | --- |
 | Erster Alarm, Deutschland, Stichtag | {{digest.de_first_flag_asof}} | {{line:digest.de_first_flag_asof}} |
 | Erster Alarm, Österreich, Stichtag | {{digest.at_first_flag_asof}} | {{line:digest.at_first_flag_asof}} |
-| Alarme davor | {{digest.flags_before}} | {{line:digest.flags_before}} |
+| Alarme vor dem deutschen | {{digest.flags_before}} | {{line:digest.flags_before}} |
+| Gemeldet mit Stand {{digest.at_first_flag_asof|date}} | {{digest.flagged.2026-11-11}} | {{line:digest.flagged.2026-11-11}} |
 
-## Datenstand
-
-Die zwei Beispiele entstehen am Morgen des {{health.main.asof|date}} aus einer Datenbank, der Exporte fehlen (`--skip`) oder deren Export gestoppt ist (`--stop`). "Aktuell, fehlend, zu spät" zeigt die Zahl der aktuellen Tabellen; die Zeilen darunter in `answers/expected.json` halten die anderen beiden.
-
-| Was | Wert | Zeile |
-| --- | --- | --- |
-| Tabellen, die der Morgen-Check prüft | {{health.sources}} | {{line:health.sources}} |
-| Aktuell im Hauptbeispiel | {{health.main.fresh}} | {{line:health.main.fresh}} |
-| Signal an den Zeitplan im Hauptbeispiel | {{health.main.exit}} | {{line:health.main.exit}} |
-| Beispiel mit zwei fehlenden Tabellen | {{health.missing.sample}} | {{line:health.missing.sample}} |
-| Die fehlenden Tabellen | {{health.missing.tables}} | {{line:health.missing.tables}} |
-| Aktuelle Tabellen dort | {{health.missing.fresh}} | {{line:health.missing.fresh}} |
-| Der unsichere Alarm | {{health.missing.uncertain}} | {{line:health.missing.uncertain}} |
-| Signal an den Zeitplan dort | {{health.missing.exit}} | {{line:health.missing.exit}} |
-| Beispiel mit gestopptem Export | {{health.stale.sample}} | {{line:health.stale.sample}} |
-| Die späte Tabelle | {{health.stale.late_table}} | {{line:health.stale.late_table}} |
-| Ihr letzter Tag mit Zeilen | {{health.stale.last_day}} | {{line:health.stale.last_day}} |
-| Aktuell, fehlend, zu spät | {{health.stale.fresh}} | {{line:health.stale.fresh}} |
-| Signal an den Zeitplan dort | {{health.stale.exit}} | {{line:health.stale.exit}} |
-
-## Die Werbe-API (prompts/connector.md)
-
-| Was | Wert | Zeile |
-| --- | --- | --- |
-| Zeilen, die das Skript von der API holt | {{connector.rows}} | {{line:connector.rows}} |
-| Zeilen, die von der CSV abweichen | {{connector.rows_differ}} | {{line:connector.rows_differ}} |
+Ein Briefing nennt keine Ursache. Es listet, was sich in der Nähe geändert hat, und bietet an, nachzugehen.

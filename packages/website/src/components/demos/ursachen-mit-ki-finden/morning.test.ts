@@ -1,32 +1,79 @@
 /**
- * The morning check against the kit it ships with: for the five finished sample morning reports of each edition
- * (calm, one German alert, two alerts, missing courier data, a stopped Meta export) the browser's count gives the
- * same subject line, data status line, alerts, nearby dates and announced rows as tools/daily_digest.py wrote into
- * the zip, and the same counts and signals to the scheduler (exit codes) as answers/expected.json. The words are
- * KIT_WORDS, the script's own; the demo copy shows the same words when it uses them.
+ * The morning briefing the demo counts, against the repository's reference reports of each edition
+ * (scripts/workshop07/kit-gen/briefing/reference/: calm, one German alert, two alerts, missing courier data, a stopped
+ * Meta export): the same subject line, data status line, alerts, nearby dates and announced rows, and the same table
+ * counts as answers/expected.json. The words are the reference reports' own; the demo shows its own subjects.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { KIT_ZIPS, modelFor, plainPart, rawKit, readKitZip } from "@/lib/demo-cases/ursachen-mit-ki-finden/kit";
+import { KIT_ZIPS, modelFor, rawKit, readKitZip } from "@/lib/demo-cases/ursachen-mit-ki-finden/kit";
 import type { Model } from "@/lib/demo-cases/ursachen-mit-ki-finden/model";
 import { readZipText } from "@/lib/zip/read";
-import { courierTables, healthLine, KIT_WORDS, morningRange, morningView, notesBefore, subjectLine, type MorningView } from "./morning";
+import { courierTables, healthLine, morningRange, morningView, notesBefore, subjectLine, type MorningView, type MorningWords } from "./morning";
+
+const REFERENCE = path.resolve(process.cwd(), "..", "..", "scripts", "workshop07", "kit-gen", "briefing", "reference");
+
+/** The text/plain part of a reference .eml file. */
+function plainPart(eml: string): string {
+  const start = eml.indexOf('Content-Type: text/plain; charset="utf-8"');
+  if (start < 0) throw new Error("the reference e-mail has no text part");
+  const body = eml.slice(eml.indexOf("\n\n", start) + 2);
+  const end = body.indexOf("\n--sivec-digest-");
+  return (end < 0 ? body : body.slice(0, end)).trim();
+}
+
+/** The words of the reference reports (kit-gen/briefing/daily_digest.py TEXTS), letter for letter. */
+const REPORT_WORDS: Readonly<Record<"de" | "en", MorningWords>> = {
+  de: {
+    subject: {
+      calm: "Sivec Morgenbericht {date}: alles ruhig",
+      flag: "Sivec Morgenbericht {date}: {alerts}",
+      health: "Sivec Morgenbericht {date}: Datenstand: {parts}",
+      healthFlag: "Sivec Morgenbericht {date}: Datenstand: {parts}; {alerts}{unsure}",
+      stale: "Sivec Morgenbericht {date}: keine aktuellen Daten",
+      noCount: "Sivec Morgenbericht {date}: kein Urteil, {tables} fehlt",
+    },
+    unsureSuffix: ", unsicher",
+    parts: { missing: "{n} fehlt", missingMore: "{n} fehlen", late: "{n} zu spät", thin: "{n} mit wenig Zeilen" },
+    healthLine: "Datenstand: {fresh} von {total} Tabellen aktuell.",
+    healthLineBad: "Datenstand: {fresh} von {total} Tabellen aktuell; {parts}.",
+    alerts: { one: "{n} Alarm", many: "{n} Alarme" },
+    noCountMore: "Sivec Morgenbericht {date}: kein Urteil, {tables} fehlen",
+  },
+  en: {
+    subject: {
+      calm: "Sivec morning report {date}: all quiet",
+      flag: "Sivec morning report {date}: {alerts}",
+      health: "Sivec morning report {date}: data status: {parts}",
+      healthFlag: "Sivec morning report {date}: data status: {parts}; {alerts}{unsure}",
+      stale: "Sivec morning report {date}: no current data",
+      noCount: "Sivec morning report {date}: no verdict, {tables} missing",
+    },
+    unsureSuffix: ", uncertain",
+    parts: { missing: "{n} missing", missingMore: "{n} missing", late: "{n} late", thin: "{n} with few rows" },
+    healthLine: "Data status: {fresh} of {total} tables current.",
+    healthLineBad: "Data status: {fresh} of {total} tables current; {parts}.",
+    alerts: { one: "{n} alert", many: "{n} alerts" },
+    noCountMore: "Sivec morning report {date}: no verdict, {tables} missing",
+  },
+};
 
 /** The orders table's label in the data status section of the samples (TEXTS[lang]["table"]["orders"] in the script). */
 const ORDERS_LABEL = { de: "Shop: Bestellungen", en: "Shop: orders" } as const;
 
-describe.each(["de", "en"] as const)("the %s morning check against the kit's sample morning reports", (locale) => {
+describe.each(["de", "en"] as const)("the %s morning briefing against the reference reports", (locale) => {
   const zip = readKitZip(locale);
   const raw = rawKit(locale, zip);
   const model = modelFor(locale);
-  const words = KIT_WORDS[locale];
+  const words = REPORT_WORDS[locale];
   const expected = raw.expected;
   const at = (iso: string) => model.series.days.indexOf(iso);
   const sample = (name: string) => {
-    const eml = readZipText(zip, `${KIT_ZIPS[locale].root}/samples/digest-${name}.eml.txt`);
-    if (eml === null) throw new Error(`no sample ${name}`);
+    const eml = readFileSync(path.join(REFERENCE, locale, `digest-${name}.eml.txt`), "utf8").replace(/\r\n/g, "\n");
     const subject = /^Subject: (.*)$/m.exec(eml)?.[1] ?? "";
     const text = plainPart(eml);
     const section = (title: string) => {
@@ -52,9 +99,9 @@ describe.each(["de", "en"] as const)("the %s morning check against the kit's sam
 
   it("holds the main and the calm morning to the health keys", () => {
     const main = morningView(model, at(expected["health.main.asof"] as string));
-    expect([main.counts.fresh, main.counts.missing, main.counts.late, main.exit]).toEqual([expected["health.main.fresh"], expected["health.main.missing"], expected["health.main.late"], expected["health.main.exit"]]);
+    expect([main.counts.fresh, main.counts.missing, main.counts.late, main.state]).toEqual([expected["health.main.fresh"], expected["health.main.missing"], expected["health.main.late"], "flagged"]);
     const calm = morningView(model, at(expected["health.calm.asof"] as string));
-    expect([calm.counts.fresh, calm.exit]).toEqual([expected["health.calm.fresh"], expected["health.calm.exit"]]);
+    expect([calm.counts.fresh, calm.state]).toEqual([expected["health.calm.fresh"], "calm"]);
     expect(model.morning.calmDay).toBe(expected["health.calm.asof"]);
   });
 
@@ -85,7 +132,7 @@ describe.each(["de", "en"] as const)("the %s morning check against the kit's sam
     expect(subjectLine(view, words)).toBe(subject);
     expect(text.split("\n")[2]).toBe(healthLine(view, words));
     expect(view.troubled).toEqual(expected["health.missing.tables"]);
-    expect([view.counts.fresh, view.counts.missing, view.counts.late, view.exit]).toEqual([expected["health.missing.fresh"], expected["health.missing.missing"], expected["health.missing.late"], expected["health.missing.exit"]]);
+    expect([view.counts.fresh, view.counts.missing, view.counts.late, view.state]).toEqual([expected["health.missing.fresh"], expected["health.missing.missing"], expected["health.missing.late"], "data"]);
     expect(label(view)).toEqual(expected["health.missing.flagged"]);
     expect(view.flagged.filter((segment) => segment.uncertain.length > 0).map((segment) => `${segment.country} over_2kg`)).toEqual(expected["health.missing.uncertain"]);
     expect(view.unsure).toEqual(["courier_services"]);
@@ -100,7 +147,7 @@ describe.each(["de", "en"] as const)("the %s morning check against the kit's sam
     const view = morningView(stopped, at(expected["health.main.asof"] as string), courierTables(model));
     const { subject } = sample(expected["health.stale.sample"] as string);
     expect(subjectLine(view, words)).toBe(subject);
-    expect([view.counts.fresh, view.counts.missing, view.counts.late, view.exit]).toEqual([expected["health.stale.fresh"], expected["health.stale.missing"], expected["health.stale.late"], expected["health.stale.exit"]]);
+    expect([view.counts.fresh, view.counts.missing, view.counts.late, view.state]).toEqual([expected["health.stale.fresh"], expected["health.stale.missing"], expected["health.stale.late"], "data"]);
     expect(model.series.days[view.health.find((item) => item.table === late)?.last ?? -1]).toBe(expected["health.stale.last_day"]);
   });
 
@@ -110,15 +157,22 @@ describe.each(["de", "en"] as const)("the %s morning check against the kit's sam
     expect(views.find((view) => view.flagged.some((s) => s.country === "DE"))?.asOf).toBe(model.facts.flagDe);
     expect(views.find((view) => view.flagged.some((s) => s.country === "AT"))?.asOf).toBe(model.facts.flagAt);
     expect(views.every((view) => view.counts.missing === 0)).toBe(true);
-    expect(views.filter((view) => view.exit === model.morning.exit.calm).length).toBeGreaterThan(0);
+    expect(views.filter((view) => view.state === "calm").length).toBeGreaterThan(0);
     for (const view of views) expect(subjectLine(view, words), view.asOf).not.toMatch(/\{\w+\}/);
   });
 
-  it("hands Claude the kit's on-alert prompt byte for byte and the notes dated before the morning", () => {
-    expect(model.morning.onAlert).toBe((readZipText(zip, `${KIT_ZIPS[locale].root}/prompts/on-alert.md`) ?? "").trim());
-    expect(model.morning.onAlert).not.toMatch(/\{\{/);
+  it("digs in with the kit's prompt byte for byte and the notes dated before the morning", () => {
+    expect(model.morning.digIn).toBe((readZipText(zip, `${KIT_ZIPS[locale].root}/prompts/dig-in.md`) ?? "").trim());
+    expect(model.briefing).toBe((readZipText(zip, `${KIT_ZIPS[locale].root}/prompts/morning.md`) ?? "").trim());
+    expect(model.morning.digIn).not.toMatch(/\{\{/);
     expect(model.morning.notes.map((note) => note.file)).toEqual(expected["notes.files"]);
     for (const note of model.morning.notes) expect(readZipText(zip, `${KIT_ZIPS[locale].root}/${note.file}`), note.file).not.toBeNull();
     expect(notesBefore(model, model.facts.flagDe)).toEqual((expected["notes.files"] as string[]).filter((file) => file < `notes/${model.facts.flagDe}`));
+  });
+
+  it("counts the twelve tables the way answers/expected.json names them", () => {
+    expect(model.morning.health.tables).toHaveLength(expected["health.sources"] as number);
+    expect(model.morning.health.flagNeeds).toEqual(expected["health.flag_needs"]);
+    expect(Object.keys(model.morning.tableDays).length + Object.keys(model.morning.tableRows).length).toBe(expected["health.sources"]);
   });
 });

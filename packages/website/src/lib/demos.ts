@@ -331,7 +331,7 @@ export const demos: readonly Demo[] = [
     evidenceMode: "rule_based",
     externalActionMode: "none",
     courseSlug: "ai-native",
-    lastReviewed: "2026-11-30",
+    lastReviewed: "2026-12-02",
     title: "Schichten und Bohrung",
     oneLiner:
       "Ein erfundener Onlineshop verliert Bestellungen aus Deutschland. Du wählst zuerst deinen Verdacht, testest fünf Verdächtige in den Schichten seiner Daten, verknüpfst zwei Quellen und sagst voraus, wann Österreich fällt.",
@@ -341,7 +341,7 @@ export const demos: readonly Demo[] = [
     job: "Finde die Quelle, in der die Ursache liegt.",
     tile: {
       hook: "Die Ursache steht nicht in der Änderungsliste.",
-      take: "eine Vorhersage, die hält, und ein Morgen-Check, der jeden Tag läuft",
+      take: "eine Vorhersage, die hält, und ein Morgenbriefing",
     },
     en: {
       title: "Layers and boreholes",
@@ -353,7 +353,7 @@ export const demos: readonly Demo[] = [
       job: "Find the source that holds the cause.",
       tile: {
         hook: "The cause is not in the change log.",
-        take: "a prediction that holds and a morning check that runs every day",
+        take: "a prediction that holds and a morning briefing",
       },
     },
   },

@@ -35,6 +35,7 @@ export const RULES = {
   down_pct: -35,
   fall_pct: -15,
   small_share_pct: 25,
+  briefing_max_lines: 12,
 };
 
 export const COMPANY = {
@@ -205,7 +206,7 @@ export const WHYS = [
   "Since 2026-11-02 the shipping step shows 7 to 9 days for them instead of 2 to 3 (courier_services.days_min, days_max; support ticket T-0372).",
   "The courier service for parcels over 2 kg was switched to the cheaper tariff, 2.50 EUR less per parcel (courier_services.cost_eur, valid_from).",
   "The switch is in no change log, only in the courier portal (change_log has no courier row).",
-  "Nobody puts supplier and contract data next to the orders every morning (no check exists; the morning check is the fix).",
+  "Nobody puts supplier and contract data next to the orders every morning (no check exists; the morning briefing is the fix).",
 ];
 
 /* ── Ticket text (invented; DE for DE and AT, English for NL) ─────────────────────────────────────── */
@@ -246,7 +247,7 @@ export const TICKET_CATEGORY_WEIGHT = {
 
 /* ── The daily system (round 4, additive: no data file changes) ───────────────────────────────────── */
 
-/** How the digest judges its data before any movement (tools/digest.json "health"; the daily tables are the six of RULES' digest). */
+/** How a briefing judges its data before any movement (kit-gen/briefing/digest.*.json "health"; the daily tables are six). */
 export const HEALTH = {
   event_tables: { shipments: "shipped_on", tickets: "created_at" },
   max_age_days: { shipments: 3 },

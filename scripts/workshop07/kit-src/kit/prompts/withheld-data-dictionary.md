@@ -6,7 +6,6 @@ Ten tables, one CSV file each. Each block names the platform the table stands fo
 
 ## Counting rules
 
-- Load the CSV files into one SQLite database with Python (sqlite3; if it is missing, the csv module).
 - The usual of a day: the mean of the same weekday in the {{rules.baseline_weeks}} weeks before it.
 - First day of the drop: the first day below {{rules.low_day_pct}} % of its usual.
 - Before and after: the days from the first day of the drop to {{data.last_day}}, against the same weekdays of the {{rules.baseline_weeks}} weeks before the first day of the drop. When the Netherlands are the comparison, use the same days as Germany.
