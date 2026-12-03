@@ -1,6 +1,6 @@
 # Methods
 
-Eight methods, in the order the case uses them. Each block says what the method does, the rule this kit applies and the step where you meet it. The numbers of the rules also sit in `tools/digest.json`; the morning check (`tools/daily_digest.py`) uses the same ones.
+Eight methods, in the order the case uses them. Each block says what the method does, the rule this kit applies and the step where you meet it. The same numbers stand in `project-instructions.md`.
 
 ## 1. Problem statement
 
@@ -12,7 +12,7 @@ Put side by side where the problem happens (affected) and where it could happen 
 
 ## 3. Changes
 
-List every change with its date, from the change log and from every table that has a valid-from date, a price or a contract. A cause must come before its effect. Rule: look {{rules.change_window_days}} days before the first day of the drop. Step 2. Source: the US Department of Energy lists change analysis in DOE-STD-1197-2024.
+Start with the team's change log. In step 2, review the {{rules.change_window_days}} days before the first day of the drop and find the first logged change after it. A cause cannot start after its effect. The log is not complete. When you test the suspects in step 4, check the relevant dated source records too, including the courier tables you left closed in step 2. Source: the US Department of Energy lists change analysis in DOE-STD-1197-2024.
 
 ## 4. Ishikawa
 
@@ -34,19 +34,19 @@ Two things that happen at the same time are not yet a cause. Ask three things: d
 
 Before Claude queries, it writes down what the data must show if the suspect is right and one number that would rule it out. Then uncover the data you held back. Rules for the verdicts: supported when the drop starts on the day of the change and moves only the parcels it should; refuted when the number that would rule the suspect out shows up and the suspect explains none of the lost orders; small when the change really happened and cost some orders but explains at most {{rules.small_share_pct}} % of them, even when its ruling-out number shows up (then it is ruled out as the main cause, not as a cause); undecided when the data cannot say. Step 5.
 
-## The rules of the morning check
+## Rules of the morning briefing
 
-- Data status first: before the morning check counts any movement, it checks each of the {{health.sources}} tables: is it there, is its last day with rows recent enough (yesterday; for shipments, which leave on weekdays only, {{health.max_age_shipments_days}} days), and for the daily tables are yesterday's rows near the usual. Status: in order, late, few rows or missing. "Current" counts the tables that are there and not late.
-- Uncertain: an alert is marked uncertain when its segment needs a table that is missing or late ({{health.flag_needs}}). The subject line carries the worst state. With `--alert-exit` the morning check hands a signal to the scheduler: {{health.exit.calm}} all quiet, {{health.exit.failed}} script failed, {{health.exit.flagged}} alert, {{health.exit.data}} data missing.
-- Alert: a country and weight band gets an alert when each of its last {{rules.flag_days}} full days is at most {{rules.flag_day_pct}} % of its same-weekday mean and together they are at least {{rules.flag_orders_short}} orders short.
-- Volume: yesterday's rows against the same-weekday mean, reported beyond {{rules.volume_pct}} %; only tables with at least {{rules.volume_min_rows}} rows a day.
-- Nearby changes: for each segment with an alert, from {{rules.change_window_days}} days before its first day of the drop to yesterday, from `change_log` and `courier_services`.
-- Announced: courier services that start in the next {{rules.announce_days}} days.
-- Last line, always: "The prediction first, then the query."
+This is the section "Morning briefing" of `project-instructions.md`.
 
-## The skill `ursachen-pruefen`
+- Use only rows dated before the briefing day. If I give a date, brief as of that morning. If the database ends before yesterday, say so first and judge nothing.
+- Data status first: is every table there and current? Daily tables end yesterday; shipments may be {{health.max_age_shipments_days}} days old. A daily table with {{rules.volume_min_rows}} rows or more a day that is more than {{rules.volume_pct}} % off usual is a problem.
+- Alert: a country and weight band at {{rules.flag_day_pct}} % of usual or less on each of the last two days, together at least {{rules.flag_orders_short}} orders short.
+- With an alert: known causes first, then changes of the last {{rules.change_window_days}} days (change_log and courier services) for that country or all, and courier services starting in the next {{rules.announce_days}} days. A list, not a verdict. If a table you need is missing, mark the alert uncertain.
+- At most {{rules.briefing_max_lines}} lines. All quiet: the data status and one line.
 
-The same rules as a skill for your own case. Download `ursachen-pruefen.zip` from loehrning.ai/skills/ursachen-pruefen.zip; it is not inside this kit. When the chat, the project or the folder holds `known-causes.md`, the skill reads it first. The steps follow.
+## Root Cause Check
+
+Use the Root Cause Check skill to run the same method on your own case. Download `root-cause-check.zip` from loehrning.ai/skills/root-cause-check.zip. When the chat, project or folder holds `known-causes.md`, the skill reads it first. Your project instructions take precedence.
 
 ### claude.ai and the desktop app
 
@@ -59,11 +59,11 @@ On Team and Enterprise an admin can turn user skills off.
 
 ### Claude Code
 
-For all projects: `unzip ursachen-pruefen.zip -d ~/.claude/skills/`
+For all projects: `unzip root-cause-check.zip -d ~/.claude/skills/`
 
-For this repository only: `unzip ursachen-pruefen.zip -d .claude/skills/`
+For this repository only: `unzip root-cause-check.zip -d .claude/skills/`
 
-SKILL.md then sits in skills/ursachen-pruefen/ (global or in the repository). Type /ursachen-pruefen or just ask.
+SKILL.md then sits in skills/root-cause-check/ (global or in the repository). Type /root-cause-check or just ask.
 
 With the same claude.ai login, Claude Code (v2.1.273 or later) loads the skills you turned on in claude.ai by itself; do not unzip them there a second time. With an API key or Bedrock: unzip.
 
@@ -77,6 +77,4 @@ Projects work on every plan, up to five on Free.
 
 ### For this kit
 
-- Code execution: on Free, Pro, Max and Ultra it is on already, so check that it is on; on Team and Enterprise your organization decides.
-- Project knowledge: add only `known-causes.md`, again after every change. The CSV files go into a chat in the project, up to {{claude.chat_files}} files per chat, not into the project knowledge: on Free all of the project knowledge must fit into Claude's context window.
-- On Free you have up to {{claude.free_projects}} projects.
+Name the project “Sivec Outdoor”. The instructions are the text of `project-instructions.md`. Project knowledge holds only `data/data-dictionary.md` and `known-causes.md`, the second again after every change. Free allows up to {{claude.free_projects}} projects. Claude reads the database through the connector of `START-HERE.md`. For one question without a database, the CSV files go into the chat, up to {{claude.chat_files}} files, not into the project knowledge.

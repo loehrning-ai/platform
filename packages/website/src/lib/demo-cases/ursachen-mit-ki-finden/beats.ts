@@ -3,8 +3,8 @@
  * layer where the cause sits and a number that would rule the suspect out, reads the change log and the day
  * the drop began, tests five suspects, slides the new courier tariff over the orders until the line breaks,
  * calls the day Austria must fall before its data is uncovered, names two sources of their own firm, drags the
- * morning check through the sample period until the morning report shows an alert (and takes the courier data
- * away to see the data status raise one), and takes the morning report and the kit home. Plain data, both
+ * morning briefing through the sample period until a briefing shows an alert (and takes the courier data
+ * away to see the data status raise one), and takes an example briefing and the kit home. Plain data, both
  * languages, importable from client code. The kit ships in two editions with the same data paths, so the
  * beats name no single kitFile.
  */
@@ -89,20 +89,20 @@ export const BEATS: readonly Beat[] = [
     id: "morgen-check",
     kind: "apply",
     seconds: PEN_SECONDS,
-    label: { de: "Morgen-Check", en: "Morning check" },
+    label: { de: "Morgenbriefing", en: "Morning briefing" },
     step: {
-      de: "Du ziehst den Tag über die Morgen, siehst, wann der Morgenbericht einen Alarm meldet, und gibst den Alarm an Claude.",
-      en: "You drag the day across the mornings, see when the morning report shows an alert, and hand the alert to Claude.",
+      de: "Du ziehst den Tag über die Morgen, siehst, wann ein Briefing einen Alarm meldet, und gehst dem Alarm nach.",
+      en: "You drag the day across the mornings, see when a briefing shows an alert, and dig into it.",
     },
-    nextName: { de: "der Morgen-Check", en: "the morning check" },
+    nextName: { de: "das Morgenbriefing", en: "the morning briefing" },
   },
   {
     id: "digest",
     kind: "takehome",
     seconds: ENVELOPE_SECONDS,
-    label: { de: "Morgenbericht", en: "Morning report" },
-    step: { de: "Du siehst den Morgenbericht vom 4.11. und nimmst das Kit und die cron-Zeile mit.", en: "You see the morning report of 4 Nov and take the kit and the cron line home." },
-    nextName: { de: "der Morgenbericht", en: "the morning report" },
+    label: { de: "Beispielbriefing", en: "Example briefing" },
+    step: { de: "Du siehst ein Beispiel-Briefing vom 4.11. und nimmst das Kit und den Briefing-Satz mit.", en: "You see an example briefing of 4 Nov and take the kit and the briefing sentence home." },
+    nextName: { de: "das Beispiel-Briefing", en: "the example briefing" },
   },
 ];
 

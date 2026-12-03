@@ -128,17 +128,17 @@ export interface Model {
   readonly courier: readonly CourierRow[];
   readonly drill: Readonly<Record<SuspectId, DrillResult>>;
   readonly refuters: Readonly<Record<SuspectId, string>>;
-  /** The digest of 4 Nov as a text for the take-home: plain part of the sample e-mail. */
-  readonly digestText: string;
-  /** The first cron line of SCHEDULING.md. */
-  readonly cron: string;
+  /** The kit's example briefing of 4 Nov. */
+  readonly example: string;
+  /** prompts/morning.md: the everyday question for the Claude Project. */
+  readonly briefing: string;
   readonly prompts: Readonly<Record<"step4" | "step1", string>>;
   readonly instructions: string;
-  /** What the morning check needs: the digest's own rules and the rows per day of every table. */
+  /** What the morning briefing counts: the kit's rules and the rows per day of every table. */
   readonly morning: MorningData;
 }
 
-/** The rules of tools/digest.json the morning check uses (the kit's own config, never typed here). */
+/** The rules the morning briefing counts by (answers/expected.json rules.*, never typed here). */
 export interface DigestRules {
   readonly flagDayPct: number;
   readonly flagShort: number;
@@ -150,7 +150,7 @@ export interface DigestRules {
   readonly volumeMinRows: number;
 }
 
-/** The data health block of tools/digest.json: the twelve tables in the digest's order and how each is judged. */
+/** The data status: the twelve tables in the order the briefing names them and how each is judged. */
 export interface HealthSpec {
   readonly tables: readonly string[];
   readonly daily: readonly string[];
@@ -167,13 +167,11 @@ export interface MorningData {
   readonly tableDays: Readonly<Record<string, readonly number[]>>;
   /** Rows of each reference table (counted from the CSV files). */
   readonly tableRows: Readonly<Record<string, number>>;
-  /** The exit codes of --alert-exit (answers/expected.json health.exit.*). */
-  readonly exit: { readonly calm: number; readonly flagged: number; readonly data: number };
   /** The calm sample morning (health.calm.asof) and the tables the missing sample leaves out (health.missing.tables). */
   readonly calmDay: string;
   readonly missingTables: readonly string[];
-  /** prompts/on-alert.md as the zip ships it. */
-  readonly onAlert: string;
+  /** prompts/dig-in.md as the zip ships it: what you send after an alert. */
+  readonly digIn: string;
   /** The meeting transcripts in notes/ with the day each meeting took place (answers/expected.json notes.files). */
   readonly notes: readonly { readonly file: string; readonly date: string }[];
 }
@@ -269,14 +267,12 @@ export function refutersFrom(expected: Expected): Readonly<Record<SuspectId, str
 export interface RawKit {
   readonly expected: Expected;
   readonly files: Readonly<Record<string, string>>;
-  readonly digestText: string;
-  readonly scheduling: string;
+  readonly example: string;
+  readonly briefing: string;
   readonly prompts: Readonly<Record<"step4" | "step1", string>>;
   readonly instructions: string;
-  /** tools/digest.json as text. */
-  readonly digestConfig: string;
-  /** prompts/on-alert.md as text. */
-  readonly onAlert: string;
+  /** prompts/dig-in.md as text. */
+  readonly digIn: string;
 }
 
 const addDays = (iso: string, count: number): string => new Date(Date.parse(`${iso}T00:00:00Z`) + count * 86_400_000).toISOString().slice(0, 10);
@@ -379,13 +375,6 @@ export function courierRows(text: string): readonly CourierRow[] {
   }));
 }
 
-/** The first cron line of SCHEDULING.md (a line that starts with the five time fields). */
-export function cronLine(scheduling: string): string {
-  const line = scheduling.split("\n").find((entry) => /^\d+ \d+ \* \* \S+ cd /.test(entry));
-  if (!line) throw new Error("SCHEDULING.md has no cron line");
-  return line;
-}
-
 /** The sum of the row counts of the tables of each layer, from the answer key. */
 export function rowsFrom(expected: Expected): Readonly<Record<StratumId, number>> {
   const out = {} as Record<StratumId, number>;
@@ -405,8 +394,8 @@ export function buildModel(raw: RawKit): Model {
     courier: courierRows(raw.files.courier_services as string),
     drill: drillFrom(raw.expected),
     refuters: refutersFrom(raw.expected),
-    digestText: raw.digestText,
-    cron: cronLine(raw.scheduling),
+    example: raw.example,
+    briefing: raw.briefing,
     prompts: raw.prompts,
     instructions: raw.instructions,
     morning: morningFrom(raw, days),
@@ -419,13 +408,11 @@ const list = (expected: Expected, key: string): readonly string[] => {
   return value as string[];
 };
 
-/** The column a digest.json day expression reads: "date" or "substr(created_at, 1, 10)". */
-export function dayColumn(expression: string): string {
-  const match = /^substr\((\w+), 1, 10\)$/.exec(expression);
-  if (match) return match[1] as string;
-  if (/^\w+$/.test(expression)) return expression;
-  throw new Error(`digest.json: cannot read the day expression ${expression}`);
-}
+/** The twelve tables in the order the briefing names them. */
+export const BRIEFING_TABLES = ["products", "orders", "order_lines", "web_funnel_daily", "meta_ads_daily", "google_ads_daily", "payments_hourly", "stock_daily", "courier_services", "shipments", "tickets", "change_log"] as const;
+/** Tables with rows every day, and tables with rows when something happens, each with the column that holds the day. */
+const DAILY: Readonly<Record<string, string>> = { orders: "created_at", web_funnel_daily: "date", meta_ads_daily: "date", google_ads_daily: "date", payments_hourly: "date", stock_daily: "date" };
+const EVENT: Readonly<Record<string, string>> = { shipments: "shipped_on", tickets: "created_at" };
 
 /** Rows per day of one table, by the column its day expression names; rows outside the series are left out. */
 export function rowsPerDay(days: readonly string[], text: string, column: string): readonly number[] {
@@ -439,19 +426,8 @@ export function rowsPerDay(days: readonly string[], text: string, column: string
 }
 
 export function morningFrom(raw: RawKit, days: readonly string[]): MorningData {
-  const config = JSON.parse(raw.digestConfig) as {
-    rules: Record<string, number>;
-    daily_tables: Record<string, string>;
-    health: { event_tables: Record<string, string>; max_age_days: Record<string, number>; default_max_age_days: number; flag_needs: string[] };
-    tables: Record<string, unknown>;
-  };
-  const rule = (key: string): number => {
-    const value = config.rules[key];
-    if (typeof value !== "number") throw new Error(`digest.json: rules.${key} is not a number`);
-    return value;
-  };
-  const tables = Object.keys(config.tables);
-  const expressions: Record<string, string> = { ...config.daily_tables, ...config.health.event_tables };
+  const rule = (key: string): number => num(raw.expected, `rules.${key}`);
+  const columns: Readonly<Record<string, string>> = { ...DAILY, ...EVENT };
   const file = (table: string): string => {
     const text = raw.files[table];
     if (text === undefined) throw new Error(`the kit has no ${table}`);
@@ -459,9 +435,9 @@ export function morningFrom(raw: RawKit, days: readonly string[]): MorningData {
   };
   const tableDays: Record<string, readonly number[]> = {};
   const tableRows: Record<string, number> = {};
-  for (const table of tables) {
-    const expression = expressions[table];
-    if (expression) tableDays[table] = rowsPerDay(days, file(table), dayColumn(expression));
+  for (const table of BRIEFING_TABLES) {
+    const column = columns[table];
+    if (column) tableDays[table] = rowsPerDay(days, file(table), column);
     else tableRows[table] = parseTable(file(table)).length;
   }
   const notes = list(raw.expected, "notes.files").map((path) => {
@@ -481,24 +457,23 @@ export function morningFrom(raw: RawKit, days: readonly string[]): MorningData {
       volumeMinRows: rule("volume_min_rows"),
     },
     health: {
-      tables,
-      daily: Object.keys(config.daily_tables),
-      event: Object.keys(config.health.event_tables),
-      maxAge: config.health.max_age_days,
-      defaultMaxAge: config.health.default_max_age_days,
-      flagNeeds: config.health.flag_needs,
+      tables: BRIEFING_TABLES,
+      daily: Object.keys(DAILY),
+      event: Object.keys(EVENT),
+      maxAge: { shipments: num(raw.expected, "health.max_age_shipments_days") },
+      defaultMaxAge: num(raw.expected, "health.max_age_default_days"),
+      flagNeeds: list(raw.expected, "health.flag_needs"),
     },
     tableDays,
     tableRows,
-    exit: { calm: num(raw.expected, "health.exit.calm"), flagged: num(raw.expected, "health.exit.flagged"), data: num(raw.expected, "health.exit.data") },
     calmDay: str(raw.expected, "health.calm.asof"),
     missingTables: list(raw.expected, "health.missing.tables"),
-    onAlert: raw.onAlert,
+    digIn: raw.digIn,
     notes,
   };
 }
 
-/* The digest's own rule, counted on the series (METHODS.md): the last two full days of a segment are each at most
+/* The alert rule, counted on the series (METHODS.md): the last two full days of a segment are each at most
  * flag_day_pct of their same-weekday mean of the four weeks before, and together at least flag_orders_short short. */
 
 export interface SegmentMove {

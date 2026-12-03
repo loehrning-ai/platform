@@ -1,1 +1,1 @@
-Lies die {{notes.meetings}} Transkripte aus notes/ im Anhang. Zitier die Zeile, in der die Ursache aus Schritt 5 entschieden wurde, mit Datum, Rolle und Uhrzeit. Welche Ersparnis je Tag plante diese Runde, für welche Länder, und was misst du für sie? Welche Abfrage aus Schritt 4 widerlegt die Wochenrunde vom {{notes.wrong_consensus_date|date}}? Dann schreib fünf Warum von „Die Bestellungen aus Deutschland fielen“ bis zur Prüfung, die fehlte, jedes mit Tabelle und Spalte. Schlag keine Maßnahme vor.
+Wer hat das entschieden und warum?

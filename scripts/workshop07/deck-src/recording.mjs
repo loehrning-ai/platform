@@ -1,8 +1,8 @@
 /**
  * The recorded takes the Workshop 07 deck replays, and the label every replay carries. One accepted take is one session
  * (claude-recording/v1, prompt_id "chain", file <locale>-chain-<take>.json): step 1 (which loads the data) is its final_text,
- * steps 2 to 5 and the meeting notes are its follow_ups in order; the withheld run and the connector run are takes of their own (prompt_id "withheld",
- * "connector"). Takes live next to the demo (src/lib/demo-cases/<slug>/claude-runs/, rejected ones in claude-runs/rejected/,
+ * steps 2 to 5 and the meeting notes are its follow_ups in order; the withheld run is a take of its own (prompt_id "withheld":
+ * step 3 first, the question without the courier tables as its follow-up, whose answer the deck replays). Takes live next to the demo (src/lib/demo-cases/<slug>/claude-runs/, rejected ones in claude-runs/rejected/,
  * written by scripts/workshop07/record-runs.mjs) and their counts in measured.ts (its generated TAKES and REJECTED block);
  * the deck reads both, never writes them.
  *
@@ -13,14 +13,15 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SLUG } from "./data.mjs";
+import { LIVE_CHAIN } from "../kit-lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const CASE_DIR = path.resolve(HERE, "../../../packages/website/src/lib/demo-cases", SLUG);
 export const RUNS_DIR = path.join(CASE_DIR, "claude-runs");
 export const MEASURED = path.join(CASE_DIR, "measured.ts");
 /** The live prompts in session order (kit-lib.mjs LIVE_CHAIN): step 1 is the take's first turn, steps 2 to 5 and the meeting notes its follow-ups. */
-export const SESSION = ["step1", "step2", "step3", "step4", "step5", "meetings"];
-export const SINGLE = ["withheld", "connector"];
+export const SESSION = LIVE_CHAIN;
+export const SINGLE = ["withheld"];
 export const TAKES_PER_STEP = 3;
 
 const LABEL = {
@@ -54,7 +55,7 @@ function check(rec, file) {
   for (const key of ["id", "locale", "prompt_id", "take", "recorded_at", "model", "final_text"]) if (rec[key] === undefined || rec[key] === "") throw new Error(`recording ${file}: no ${key}`);
 }
 
-/** The accepted takes of one edition: { step1..5, meetings, withheld, connector }, each { text, label, rec } or { text: null }. */
+/** The accepted takes of one edition: { step1..5, meetings, withheld }, each { text, label, rec } or { text: null }. */
 export function loadTakes(lang) {
   const files = jsonFiles(RUNS_DIR).map((f) => ({ f, rec: readJson(path.join(RUNS_DIR, f)) }));
   files.forEach(({ f, rec }) => check(rec, f));
@@ -72,7 +73,9 @@ export function loadTakes(lang) {
   });
   for (const id of SINGLE) {
     const rec = pick(id);
-    out[id] = rec ? { text: rec.final_text, label: LABEL[lang].rec(dateOf(rec.recorded_at, lang), modelName(rec.model)), rec } : none;
+    // the answer of the last turn: the withheld run sends step 3 first and the withheld question after it
+    const last = rec?.follow_ups?.at(-1);
+    out[id] = rec ? { text: last ? last.final_text ?? last.text : rec.final_text, label: LABEL[lang].rec(dateOf(rec.recorded_at, lang), modelName(rec.model)), rec } : none;
   }
   return out;
 }

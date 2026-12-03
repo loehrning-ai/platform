@@ -18,11 +18,11 @@ import type { Locale } from "@/lib/i18n/locale";
 import Demo from "./demo";
 import type { TakeFiles } from "./digest";
 
-const skillName = "ursachen-pruefen";
-
 function filesFor(locale: Locale): TakeFiles {
-  const kit = takeHomeFor(SLUG)?.kit[locale];
-  if (!kit) throw new Error(`${SLUG}: no take-home kit for ${locale}`);
+  const takeHome = takeHomeFor(SLUG);
+  if (!takeHome) throw new Error(`${SLUG}: no take-home kit for ${locale}`);
+  const kit = takeHome.kit[locale];
+  const skillName = takeHome.skill.locales?.[locale] ?? takeHome.skill.name;
   const document = readFileSync(path.join(process.cwd(), "content/skills", skillName, "SKILL.md"), "utf8");
   const kilobytes = Math.max(1, Math.round(skillZip(skillName, document).length / 1024));
   const megabytes = statSync(path.join(process.cwd(), "public", kit.href)).size / (1024 * 1024);

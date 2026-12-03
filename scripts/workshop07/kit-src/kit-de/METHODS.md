@@ -1,6 +1,6 @@
 # Methoden
 
-Acht Methoden, in der Reihenfolge, in der der Fall sie nutzt. Jeder Block sagt, was die Methode tut, welche Regel dieses Kit anwendet und in welchem Schritt du ihr begegnest. Die Zahlen der Regeln stehen auch in `tools/digest.json`; der Morgen-Check (`tools/daily_digest.py`) nutzt dieselben.
+Acht Methoden, in der Reihenfolge, in der der Fall sie nutzt. Jeder Block sagt, was die Methode tut, welche Regel dieses Kit anwendet und in welchem Schritt du ihr begegnest. Dieselben Zahlen stehen in `project-instructions.md`.
 
 ## 1. Problem beschreiben
 
@@ -12,7 +12,7 @@ Stell nebeneinander, wo das Problem auftritt (betroffen) und wo es auftreten kö
 
 ## 3. Änderungen
 
-Liste jede Änderung mit Datum, aus der Änderungsliste und aus jeder Tabelle, die ein Gültig-ab-Datum, einen Preis oder einen Vertrag hat. Eine Ursache muss vor ihrer Wirkung kommen. Regel: Schau {{rules.change_window_days}} Tage vor den ersten Tag des Einbruchs. Schritt 2. Quelle: Das US-Energieministerium führt die Änderungsanalyse in DOE-STD-1197-2024.
+Starte mit der Änderungsliste des Teams. In Schritt 2 prüfst du die {{rules.change_window_days}} Tage vor dem Einbruch und suchst den ersten Eintrag danach. Eine Ursache kann nicht nach ihrer Wirkung beginnen. Die Liste ist nicht vollständig. Wenn du in Schritt 4 die Verdächtigen prüfst, nimm auch die passenden datierten Quelldaten dazu. Die Kurierdaten bleiben bis dahin zu. Quelle: Das US-Energieministerium führt die Änderungsanalyse in DOE-STD-1197-2024.
 
 ## 4. Ishikawa
 
@@ -34,19 +34,19 @@ Zwei Dinge, die zur selben Zeit passieren, sind noch keine Ursache. Frag dreierl
 
 Bevor Claude abfragt, schreibt es auf, was die Daten zeigen müssen, wenn der Verdacht stimmt, und eine Zahl, die ihn ausschließen würde. Deck danach die Daten auf, die du zurückgehalten hast. Regeln für die Urteile: gestützt, wenn der Einbruch am Tag der Änderung beginnt und nur die Pakete trifft, die er treffen soll; widerlegt, wenn die Zahl erscheint, die den Verdacht ausschließen würde, und er keine der verlorenen Bestellungen erklärt; klein, wenn es die Änderung wirklich gab und sie einige Bestellungen gekostet hat, sie aber höchstens {{rules.small_share_pct}} % davon erklärt, auch wenn ihre Gegenzahl erscheint (dann ist sie als Hauptursache raus, nicht als Ursache); offen, wenn die Daten es nicht sagen können. Schritt 5.
 
-## Die Regeln des Morgen-Checks
+## Die Regeln des Morgenbriefings
 
-- Datenstand zuerst: Bevor der Morgen-Check Bewegungen zählt, prüft er jede der {{health.sources}} Tabellen: Ist sie da, ist ihr letzter Tag mit Zeilen aktuell genug (gestern; bei den Sendungen, die nur werktags rausgehen, {{health.max_age_shipments_days}} Tage), und liegen bei den Tagestabellen die Zeilen von gestern nahe am Üblichen. Zustand: in Ordnung, zu spät, wenig Zeilen oder fehlt. "Aktuell" zählt die Tabellen, die da und nicht zu spät sind.
-- Unsicher: Ein Alarm heißt unsicher, wenn sein Segment eine Tabelle braucht, die fehlt oder zu spät ist ({{health.flag_needs}}). Die Betreffzeile trägt den schlimmsten Zustand. Mit `--alert-exit` gibt der Morgen-Check ein Signal an den Zeitplan: {{health.exit.calm}} alles ruhig, {{health.exit.failed}} Skript-Fehler, {{health.exit.flagged}} Alarm, {{health.exit.data}} Daten fehlen.
-- Alarm: Eine Kombination aus Land und Gewichtsklasse bekommt einen Alarm, wenn jeder ihrer letzten {{rules.flag_days}} vollen Tage höchstens {{rules.flag_day_pct}} % ihres Mittels desselben Wochentags erreicht und zusammen mindestens {{rules.flag_orders_short}} Bestellungen fehlen.
-- Menge: Zeilen von gestern gegen das Mittel desselben Wochentags, gemeldet ab {{rules.volume_pct}} % Abweichung; nur Tabellen mit mindestens {{rules.volume_min_rows}} Zeilen am Tag.
-- Änderungen in der Nähe: für jedes Segment mit Alarm von {{rules.change_window_days}} Tagen vor seinem ersten Tag des Einbruchs bis gestern, aus `change_log` und `courier_services`.
-- Angekündigt: Kurier-Tarife, die in den nächsten {{rules.announce_days}} Tagen beginnen.
-- Letzte Zeile, immer: "Erst die Vorhersage, dann die Abfrage."
+Das ist der Abschnitt „Morgenbriefing“ aus `project-instructions.md`.
 
-## Der Skill `ursachen-pruefen`
+- Nimm nur Zeilen von vor dem Tag des Briefings. Nenne ich ein Datum, gilt der Stand jenes Morgens. Endet die Datenbank vor gestern, sag das zuerst und urteile nicht.
+- Datenstand zuerst: Ist jede Tabelle da und aktuell? Tägliche Tabellen reichen bis gestern; shipments darf {{health.max_age_shipments_days}} Tage alt sein. Eine tägliche Tabelle mit mindestens {{rules.volume_min_rows}} Zeilen am Tag, die mehr als {{rules.volume_pct}} % vom Üblichen abweicht, ist ein Problem.
+- Alarm: Land und Gewichtsklasse an jedem der letzten zwei Tage bei höchstens {{rules.flag_day_pct}} % des Üblichen, zusammen mindestens {{rules.flag_orders_short}} Bestellungen zu wenig.
+- Bei Alarm: zuerst bekannte Ursachen, dann Änderungen der letzten {{rules.change_window_days}} Tage (change_log und Kurier-Tarife) für das Land oder alle, und Kurier-Tarife, die in den nächsten {{rules.announce_days}} Tagen starten. Eine Liste, kein Urteil. Fehlt eine nötige Tabelle, ist der Alarm unsicher.
+- Höchstens {{rules.briefing_max_lines}} Zeilen. Alles ruhig: Datenstand und eine Zeile.
 
-Dieselben Regeln als Skill für deinen eigenen Fall. Lade `ursachen-pruefen.zip` von loehrning.ai/skills/ursachen-pruefen.zip; er liegt nicht in diesem Kit. Liegt `known-causes.md` im Chat, im Projekt oder im Ordner, liest der Skill sie zuerst. Die Schritte folgen.
+## Skill ursachen-pruefen
+
+Skill ursachen-pruefen trägt dieselbe Methode in deinen eigenen Fall. Lade `ursachen-pruefen.zip` von loehrning.ai/skills/ursachen-pruefen.zip; die Datei liegt nicht in diesem Kit. Liegt `known-causes.md` im Chat, im Projekt oder im Ordner, liest Skill ursachen-pruefen sie zuerst. Die Anweisungen des Projekts gehen vor.
 
 ### claude.ai und Desktop-App
 
@@ -77,6 +77,4 @@ Projekte gibt es auf jedem Plan, auf Free bis zu fünf.
 
 ### Für dieses Kit
 
-- Codeausführung: Bei Free, Pro, Max und Ultra ist sie schon an, prüf also, dass sie an ist; bei Team und Enterprise entscheidet die Organisation.
-- Projektwissen: Lade nur `known-causes.md` hoch, nach jeder Änderung neu. Die CSV-Dateien gehören in einen Chat im Projekt, bis zu {{claude.chat_files}} Dateien je Chat, nicht ins Projektwissen: Bei Free muss das ganze Projektwissen in Claudes Kontextfenster passen.
-- Bei Free hast du bis zu {{claude.free_projects}} Projekte.
+Nenn das Projekt „Sivec Outdoor“. Die Anweisungen sind der Text von `project-instructions.md`. Ins Projektwissen gehören nur `data/data-dictionary.md` und `known-causes.md`, die zweite nach jeder Änderung neu. Bei Free hast du bis zu {{claude.free_projects}} Projekte. Die Datenbank liest Claude über den Connector aus `START-HERE.md`. Für eine einzelne Frage ohne Datenbank gehören die CSV-Dateien in den Chat, bis zu {{claude.chat_files}} Dateien, nicht ins Projektwissen.

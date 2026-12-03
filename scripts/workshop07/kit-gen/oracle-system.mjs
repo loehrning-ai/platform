@@ -19,7 +19,6 @@ const DAILY = {
 };
 const EVENT = { shipments: (r) => r.shipped_on, tickets: (r) => r.created_at.slice(0, 10) };
 const COUNT_TABLES = ["orders", "order_lines", "products"];
-export const EXIT = { calm: 0, failed: 1, flagged: 2, data: 3 };
 
 /** The status of each of the twelve tables on the morning of `asofIso`, after leaving out `skip` and the rows from `stop`. */
 export function healthAt(t, asofIso, { skip = [], stop = null } = {}) {
@@ -70,8 +69,7 @@ export function healthAt(t, asofIso, { skip = [], stop = null } = {}) {
 function judged(health, flagged) {
   const troubled = [...health.missing, ...health.late];
   const uncertain = HEALTH.flag_needs.some((table) => troubled.includes(table)) ? flagged : [];
-  const exit = health.noVerdict || troubled.length ? EXIT.data : flagged.length ? EXIT.flagged : EXIT.calm;
-  return { uncertain, exit };
+  return { uncertain };
 }
 
 export function analyseSystem(files, values) {
@@ -81,7 +79,7 @@ export function analyseSystem(files, values) {
     out[key] = value;
   };
 
-  /* ── Data health: the first section of every digest ─────────────────────────────────────────────── */
+  /* ── Data health: the first section of every briefing ─────────────────────────────────────────────── */
   const main = values["digest.de_first_flag_asof"];
   const [calm] = values["digest.sample_dates"];
   const mainHealth = healthAt(t, main);
@@ -94,21 +92,15 @@ export function analyseSystem(files, values) {
   put("health.main.fresh", mainHealth.fresh);
   put("health.main.missing", mainHealth.missing.length);
   put("health.main.late", mainHealth.late.length);
-  put("health.main.exit", judged(mainHealth, values[`digest.flagged.${main}`]).exit);
   put("health.calm.asof", calm);
   put("health.calm.fresh", calmHealth.fresh);
-  put("health.calm.exit", judged(calmHealth, values[`digest.flagged.${calm}`]).exit);
-  put("health.exit.calm", EXIT.calm);
-  put("health.exit.failed", EXIT.failed);
-  put("health.exit.flagged", EXIT.flagged);
-  put("health.exit.data", EXIT.data);
   put("health.samples", Object.values(HEALTH_SAMPLES).map((sample) => sample.id));
   for (const [name, sample] of Object.entries(HEALTH_SAMPLES)) {
     if (!sample.id.startsWith(`${main}-`)) throw new Error(`health sample ${sample.id} is not written on ${main}`);
     if ([...sample.skip, sample.stop?.table].some((table) => COUNT_TABLES.includes(table))) throw new Error(`health sample ${sample.id} touches a table the count needs`);
     const health = healthAt(t, main, sample);
     const flagged = values[`digest.flagged.${main}`];
-    const { uncertain, exit } = judged(health, flagged);
+    const { uncertain } = judged(health, flagged);
     put(`health.${name}.sample`, sample.id);
     put(`health.${name}.tables`, health.missing);
     if (sample.stop) {
@@ -122,7 +114,6 @@ export function analyseSystem(files, values) {
     put(`health.${name}.late`, health.late.length);
     put(`health.${name}.flagged`, flagged);
     put(`health.${name}.uncertain`, uncertain);
-    put(`health.${name}.exit`, exit);
   }
 
   /* ── The meeting notes ─────────────────────────────────────────────────────────────────────────── */

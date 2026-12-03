@@ -7,9 +7,8 @@ import type { StratumId, SuspectId, Verdict } from "./model";
  * client from the model, so no number is typed here: every figure comes from answers/expected.json through
  * kit.ts. The business files of the kit are English in both editions; only this page's prose follows the
  * visitor's language. index.tsx hands exactly one pack to the browser. The words follow the workshop's
- * glossary (Morgen-Check, Morgenbericht, Datenstand, Alarm, Änderungsliste, Shop-Update, Kurier-Tarif,
- * Kurierdaten, Transkripte, verdeckt / aufdecken); the morning report's own lines are the ones
- * tools/daily_digest.py writes (morning.ts KIT_WORDS).
+ * glossary (Morgenbriefing, Briefing, Datenstand, Alarm, Änderungsliste, Shop-Update, Kurier-Tarif,
+ * Kurierdaten, Transkripte, verdeckt / aufdecken)
  */
 
 interface SuspectCopy {
@@ -121,12 +120,12 @@ export interface W07Copy {
     readonly announcedTitle: string;
     readonly announcedLine: string;
     readonly lastLine: string;
-    readonly sendOff: string;
-    readonly sendNote: string;
+    /** The line over prompts/morning.md in the example briefing. */
+    readonly sentence: string;
     readonly caption: readonly string[];
     readonly takeTitle: string;
     readonly takeLead: string;
-    readonly rows: Readonly<Record<"kit" | "skill" | "instructions" | "prompt" | "cron", { readonly button: string; readonly line: string }>>;
+    readonly rows: Readonly<Record<"kit" | "skill" | "instructions" | "prompt" | "briefing", { readonly button: string; readonly line: string }>>;
     readonly copied: string;
     readonly asOf: string;
   };
@@ -139,7 +138,7 @@ export interface W07Copy {
     readonly drag: string;
     readonly strip: string;
     readonly subject: Readonly<Record<"calm" | "flag" | "health" | "healthFlag" | "stale" | "noCount", string>>;
-    /** "1 Alarm" and "2 Alarme" for a subject that says {alerts}, as tools/daily_digest.py writes them. */
+    /** "1 Alarm" and "2 Alarme" for a subject that says {alerts}. */
     readonly alerts: { readonly one: string; readonly many: string };
     /** "1 Segment" and "2 Segmente" for a summary that says {segments}. */
     readonly segments: { readonly one: string; readonly many: string };
@@ -164,7 +163,8 @@ export interface W07Copy {
     readonly sameDay: string;
     readonly daysAfter: string;
     readonly daysBefore: string;
-    readonly exit: Readonly<Record<"calm" | "flagged" | "data", string>>;
+    /** The chip that marks the card as an illustration. */
+    readonly example: string;
     readonly handoff: string;
     readonly handoffQuiet: string;
     readonly handoffTitle: string;
@@ -221,13 +221,13 @@ const DE: W07Copy = {
     pinLabel: "Shop-Update {date}",
     noCourier: "kein Eintrag in der Änderungsliste",
     dropLabel: "{drop} %",
-    legend: "Jeder Strich in der untersten Schicht ist ein Eintrag in der Änderungsliste.",
+    legend: "Ganz unten stehen die Einträge der Änderungsliste an ihrem Tag.",
   },
   bohren: {
     lead: "Tippe einen Verdächtigen an, um ihn zu testen.",
     group: "Verdächtigen wählen",
     captionStart: [
-      "Jeder Test bohrt in die Schicht, in der sich der Verdächtige zeigen müsste. Der Bohrkern daneben zeigt das Urteil.",
+      "Jeder Test bohrt in die Schicht, in der sich der Verdächtige zeigen müsste, und daneben steht das Urteil.",
       "Tippe einen Verdächtigen an. Gebohrt wird an seinem Datum.",
     ],
     suspects: {
@@ -326,8 +326,8 @@ const DE: W07Copy = {
     ],
   },
   digest: {
-    lead: "Der Morgenbericht vom {date}",
-    subject: "Sivec Morgenbericht, Stand {date}",
+    lead: "Beispiel: Morgenbriefing vom {date}",
+    subject: "Beispiel: Morgenbriefing, Stand {date}",
     invented: "Erfundene Übungsdaten",
     summary: "Alarm für {segments}: zwei Tage in Folge höchstens {pct} Prozent des Üblichen, zusammen mindestens {short} Bestellungen zu wenig.",
     tableTitle: "Bewegung",
@@ -344,20 +344,19 @@ const DE: W07Copy = {
     announcedTitle: "Angekündigt",
     announcedLine: "{country} über 2 kg: {service} ab {date}, {days} Tage, {cost} EUR",
     lastLine: "Erst die Vorhersage, dann die Abfrage.",
-    sendOff: "Versand per E-Mail: aus",
-    sendNote: "Der Morgenbericht liegt als Datei im Ordner outbox. Für den Versand per E-Mail brauchst du eine eigene Einstellung.",
+    sentence: "So fragst du in deinem Claude-Projekt mit verbundener Datenbank.",
     caption: [
-      "Jeden Morgen zählt der Morgen-Check die Bestellungen je Land und Gewichtsklasse. Er meldet einen Alarm, wenn eine Zahl zwei Tage in Folge bei höchstens {pct} Prozent des Üblichen liegt.",
-      "Am {date} meldet er deutsche Pakete über 2 kg. Der neue Kurier-Tarif steht schon im Morgenbericht, bevor jemand eine Abfrage schreibt.",
+      "Jeden Morgen zählt das Briefing die Bestellungen je Land und Gewichtsklasse. Alarm heißt: zwei Tage in Folge höchstens {pct} Prozent des Üblichen.",
+      "Am {date} trifft er deutsche Pakete über 2 kg. Der neue Kurier-Tarif steht schon daneben, bevor jemand fragt.",
     ],
     takeTitle: "Das nimmst du mit",
-    takeLead: "Alles läuft mit erfundenen Daten auf deinem Rechner.",
+    takeLead: "Alle Daten sind erfunden.",
     rows: {
-      kit: { button: "Kit laden ({size})", line: "Zwölf Tabellen, die Prompts für fünf Schritte, die Datei der bekannten Ursachen, die Besprechungstranskripte und die Skripte." },
-      skill: { button: "Skill laden", line: "Mit dem Skill ursachen-pruefen liest Claude zuerst die bekannten Ursachen, schreibt zu jedem Verdacht eine Vorhersage und testet ihn dann." },
-      instructions: { button: "Anweisungen kopieren", line: "Fünf Regeln für dein Projekt in Claude." },
+      kit: { button: "Kit laden ({size})", line: "Zwölf Tabellen, die Projektanweisungen, kurze Prompts, bekannte Ursachen und Beispiel-Briefings." },
+      skill: { button: "Skill ursachen-pruefen laden", line: "Mit Skill ursachen-pruefen liest Claude zuerst die bekannten Ursachen, schreibt zu jedem Verdacht eine Vorhersage und testet ihn dann." },
+      instructions: { button: "Anweisungen kopieren", line: "So erklärst du deinem Projekt in Claude das Geschäft, in fünf Abschnitten." },
       prompt: { button: "Prompt für Schritt 4 kopieren", line: "Der Prompt für Schritt 4, Zeichen für Zeichen aus dem Kit." },
-      cron: { button: "cron-Zeile kopieren", line: "Eine Zeile für crontab, Stand 30.11.2026. Sie startet den Morgen-Check werktags um 07:15, wenn der Rechner wach ist; schläft er, fällt der Lauf aus." },
+      briefing: { button: "Briefing-Satz kopieren", line: "Frag im Projekt. Wenn du das Briefing einplanst, braucht Claude dieselben Regeln und aktuelle Daten aus der Datenbank." },
     },
     copied: "Kopiert",
     asOf: "Stand",
@@ -367,16 +366,16 @@ const DE: W07Copy = {
     sliderValue: "{date}",
     sliderText: "Morgen des {date}: {subject}",
     toggle: "Kurierdaten fehlen",
-    toggleNote: "Ohne die Tabellen {tables}, wie mit build_db.py --skip.",
+    toggleNote: "Ohne die Tabellen {tables}.",
     drag: "Zieh über die Zeichnung, um den Morgen zu wechseln.",
     strip: "ein Strich je Morgen",
     subject: {
-      calm: "Sivec Morgenbericht {date}: alles ruhig",
-      flag: "Sivec Morgenbericht {date}: {alerts}",
-      health: "Sivec Morgenbericht {date}: Datenstand: {parts}",
-      healthFlag: "Sivec Morgenbericht {date}: Datenstand: {parts}; {alerts}{unsure}",
-      stale: "Sivec Morgenbericht {date}: keine aktuellen Daten",
-      noCount: "Sivec Morgenbericht {date}: kein Urteil, {tables} fehlt",
+      calm: "Briefing {date}: alles ruhig",
+      flag: "Briefing {date}: {alerts}",
+      health: "Briefing {date}: Datenstand: {parts}",
+      healthFlag: "Briefing {date}: Datenstand: {parts}; {alerts}{unsure}",
+      stale: "Briefing {date}: keine aktuellen Daten",
+      noCount: "Briefing {date}: kein Urteil, {tables} fehlt",
     },
     alerts: { one: "{n} Alarm", many: "{n} Alarme" },
     segments: { one: "{n} Segment", many: "{n} Segmente" },
@@ -401,9 +400,9 @@ const DE: W07Copy = {
     status: { ok: "in Ordnung", late: "zu spät", thin: "wenig Zeilen", missing: "fehlt" },
     calm: "Alles ruhig: kein Segment liegt zwei Tage in Folge bei höchstens {pct} Prozent seines Üblichen.",
     flagged: "Alarm für {segments}: zwei Tage in Folge höchstens {pct} Prozent des Üblichen, zusammen mindestens {short} Bestellungen zu wenig.",
-    uncertainLine: "Unsicher: Ohne {tables} sieht der Morgen-Check nicht, was sich in der Nähe geändert hat. Kläre zuerst den Datenstand, dann such nach der Ursache.",
-    staleLine: "Keine aktuellen Daten: {missing} von {total} Tagestabellen haben für gestern keine Zeilen. Heute kein Urteil; exportiere zuerst aktuelle Dateien.",
-    noCountLine: "Heute kein Urteil: {tables} fehlt, ohne diese Tabellen zählt der Morgen-Check keine Bestellungen.",
+    uncertainLine: "Unsicher: Ohne {tables} sieht das Briefing nicht, was sich in der Nähe geändert hat. Kläre zuerst den Datenstand, dann such nach der Ursache.",
+    staleLine: "Keine aktuellen Daten: {missing} von {total} Tagestabellen haben für gestern keine Zeilen. Heute kein Urteil; lade zuerst aktuelle Daten.",
+    noCountLine: "Heute kein Urteil: {tables} fehlt, ohne diese Tabellen zählt das Briefing keine Bestellungen.",
     flagWord: "Alarm",
     uncertainWord: "unsicher",
     joiner: " und ",
@@ -414,25 +413,22 @@ const DE: W07Copy = {
     sameDay: "am selben Tag",
     daysAfter: "{n} Tag(e) danach",
     daysBefore: "{n} Tag(e) davor",
-    exit: { calm: "Signal {code}: alles ruhig", flagged: "Signal {code}: Alarm", data: "Signal {code}: Daten fehlen" },
-    handoff: "An Claude geben",
-    handoffQuiet: "Heute kein Alarm, nichts zu übergeben.",
+    example: "Beispiel: Morgenbriefing",
+    handoff: "Dem Alarm nachgehen",
+    handoffQuiet: "Heute kein Alarm, nichts nachzugehen.",
     handoffTitle: "An Claude",
     handoffFrom: "Text aus dem Kit, Zeichen für Zeichen",
     attached: "Angehängt",
     copyPrompt: "Prompt kopieren",
     close: "Schließen",
-    handoffNote: "Hier antwortet keine KI. Gib den Text mit dem Morgenbericht, den Transkripten und known-causes.md in dein Claude-Projekt mit sivec.db.",
+    handoffNote: "Hier antwortet keine KI. START-HERE.md zeigt, wie du Claude mit der Datenbank verbindest.",
     caption: {
-      start: [
-        "Jeden Morgen schreibt der Morgen-Check einen Morgenbericht. Er prüft zuerst den Datenstand und zählt dann die Bestellungen je Land und Gewichtsklasse.",
-        "Zieh den Tag nach rechts, bis der Morgenbericht einen Alarm meldet.",
-      ],
+      start: ["Jeden Morgen ein Briefing: erst der Datenstand, dann die Bestellungen je Land und Gewichtsklasse.", "Zieh den Tag nach rechts, bis das Briefing einen Alarm meldet."],
       calm: ["Am {date} ist alles ruhig. Kein Segment liegt zwei Tage in Folge bei höchstens {pct} Prozent seines Üblichen.", "Zieh weiter, bis ein Strich hochgeht."],
-      flag: ["Am {date} meldet der Morgen-Check einen Alarm für {segments}. Der Datenstand ist in Ordnung, also kannst du dem Alarm trauen.", "Nimm die Kurierdaten heraus oder gib den Alarm an Claude."],
-      unsure: ["Ohne Kurierdaten nennt der Morgenbericht zuerst die fehlenden Tabellen. Der Alarm für {segments} bleibt, aber er ist unsicher.", "Kläre zuerst den Datenstand, dann such nach der Ursache."],
-      data: ["Ohne Kurierdaten meldet der Morgen-Check auch an einem ruhigen Morgen ein Problem, weil Daten fehlen.", "Ein Zeitplan wie cron bekommt dann das Signal {code}: Daten fehlen."],
-      handoff: ["Claude bekommt den Morgenbericht vom {date}, die Transkripte von davor, known-causes.md und diesen Text aus dem Kit.", "Claude liest zuerst die bekannten Ursachen, prüft den Datenstand und geht die Schritte der Suche durch. Am Ende schlägt Claude einen Eintrag vor, den ein Mensch bestätigt."],
+      flag: ["Am {date} meldet das Briefing einen Alarm für {segments}. Der Datenstand ist in Ordnung, also kannst du dem Alarm trauen.", "Nimm die Kurierdaten heraus oder geh dem Alarm nach."],
+      unsure: ["Ohne Kurierdaten nennt das Briefing zuerst die fehlenden Tabellen. Der Alarm für {segments} bleibt, aber er ist unsicher.", "Kläre zuerst den Datenstand, dann such nach der Ursache."],
+      data: ["Ohne Kurierdaten meldet das Briefing auch an einem ruhigen Morgen, dass Daten fehlen."],
+      handoff: ["Nach dem Briefing vom {date} schickst du im selben Chat diesen Satz. Dazu kommen die Transkripte von davor.", "Claude liest die bekannten Ursachen und geht die Schritte der Suche durch. Ein Eintrag kommt erst dazu, wenn ein Mensch die Ursache bestätigt."],
     },
   },
   claude: {
@@ -481,13 +477,13 @@ const EN: W07Copy = {
     pinLabel: "shop update {date}",
     noCourier: "no entry in the change log",
     dropLabel: "{drop} %",
-    legend: "Each stroke in the bottom layer is one entry in the change log.",
+    legend: "The bottom layer shows the change log entries on their days.",
   },
   bohren: {
     lead: "Tap a suspect to test it.",
     group: "Pick a suspect",
     captionStart: [
-      "Each test drills into the layer where the suspect would have to show. The core beside it shows the verdict.",
+      "Each test drills into the layer where the suspect would have to show, and the verdict appears beside it.",
       "Tap a suspect. The drill goes down at its date.",
     ],
     suspects: {
@@ -586,8 +582,8 @@ const EN: W07Copy = {
     ],
   },
   digest: {
-    lead: "The morning report of {date}",
-    subject: "Sivec morning report, as of {date}",
+    lead: "Example: morning briefing of {date}",
+    subject: "Example: morning briefing as of {date}",
     invented: "Invented practice data",
     summary: "Alert for {segments}: two days in a row at {pct} percent or less of the usual, together at least {short} orders short.",
     tableTitle: "Movement",
@@ -604,20 +600,19 @@ const EN: W07Copy = {
     announcedTitle: "Announced",
     announcedLine: "{country} over 2 kg: {service} from {date}, {days} days, {cost} EUR",
     lastLine: "The prediction first, then the query.",
-    sendOff: "Sending by e-mail: off",
-    sendNote: "The morning report lands as a file in the folder outbox. Sending it by e-mail needs a setting of its own.",
+    sentence: "Ask this in your Claude Project with the database connected.",
     caption: [
-      "Every morning the morning check counts orders per country and weight band. It reports an alert when a number sits at {pct} percent of its usual or less for two days in a row.",
-      "On {date} it reports German parcels over 2 kg. The new courier tariff is already in the morning report before anyone writes a query.",
+      "Every morning the briefing counts orders per country and weight band. An alert means two days in a row at {pct} percent of the usual or less.",
+      "On {date} it hits German parcels over 2 kg. The new courier tariff already stands next to it before anyone asks.",
     ],
     takeTitle: "What you take with you",
-    takeLead: "Everything runs on invented data on your own computer.",
+    takeLead: "All data is invented.",
     rows: {
-      kit: { button: "Get the kit ({size})", line: "Twelve tables, the prompts for five steps, the file of known causes, the meeting transcripts and the scripts." },
-      skill: { button: "Get the skill", line: "With the skill ursachen-pruefen, Claude reads the known causes first, writes a prediction for each suspect and then tests it." },
-      instructions: { button: "Copy the instructions", line: "Five rules for your project in Claude." },
+      kit: { button: "Get the kit ({size})", line: "Twelve tables, the project instructions, short prompts, known causes and example briefings." },
+      skill: { button: "Get Root Cause Check", line: "Root Cause Check tells Claude to review known causes, say what would rule each suspect out, then test it." },
+      instructions: { button: "Copy the instructions", line: "How you explain the business to your project in Claude, in five sections." },
       prompt: { button: "Copy the prompt of step 4", line: "The prompt for step 4, character for character from the kit." },
-      cron: { button: "Copy the cron line", line: "One line for crontab, as of 30 Nov 2026. It starts the morning check at 07:15 on weekdays while the computer is awake; if it sleeps, that run is skipped." },
+      briefing: { button: "Copy the briefing sentence", line: "Ask in the project. If you schedule it, Claude needs the same rules and fresh data from the database." },
     },
     copied: "Copied",
     asOf: "As of",
@@ -627,16 +622,16 @@ const EN: W07Copy = {
     sliderValue: "{date}",
     sliderText: "Morning of {date}: {subject}",
     toggle: "Courier data missing",
-    toggleNote: "Without the tables {tables}, as with build_db.py --skip.",
+    toggleNote: "Without the tables {tables}.",
     drag: "Drag across the drawing to change the morning.",
     strip: "one stroke a morning",
     subject: {
-      calm: "Sivec morning report {date}: all quiet",
-      flag: "Sivec morning report {date}: {alerts}",
-      health: "Sivec morning report {date}: data status: {parts}",
-      healthFlag: "Sivec morning report {date}: data status: {parts}; {alerts}{unsure}",
-      stale: "Sivec morning report {date}: no current data",
-      noCount: "Sivec morning report {date}: no verdict, {tables} missing",
+      calm: "Briefing {date}: all quiet",
+      flag: "Briefing {date}: {alerts}",
+      health: "Briefing {date}: data status: {parts}",
+      healthFlag: "Briefing {date}: data status: {parts}; {alerts}{unsure}",
+      stale: "Briefing {date}: no current data",
+      noCount: "Briefing {date}: no verdict, {tables} missing",
     },
     alerts: { one: "{n} alert", many: "{n} alerts" },
     segments: { one: "{n} segment", many: "{n} segments" },
@@ -661,9 +656,9 @@ const EN: W07Copy = {
     status: { ok: "in order", late: "late", thin: "few rows", missing: "missing" },
     calm: "All quiet: no segment sits at or below {pct} percent of its usual for two days in a row.",
     flagged: "Alert for {segments}: two days in a row at {pct} percent or less of the usual, together at least {short} orders short.",
-    uncertainLine: "Uncertain: without {tables} the morning check cannot see what changed nearby. Settle the data status first, then look for the cause.",
-    staleLine: "No current data: {missing} of {total} daily tables have no rows for yesterday. No verdict today; export current files first.",
-    noCountLine: "No verdict today: {tables} is missing, and without it the morning check counts no orders.",
+    uncertainLine: "Uncertain: without {tables} the briefing cannot see what changed nearby. Settle the data status first, then look for the cause.",
+    staleLine: "No current data: {missing} of {total} daily tables have no rows for yesterday. No verdict today; load current data first.",
+    noCountLine: "No verdict today: {tables} is missing, and without it the briefing counts no orders.",
     flagWord: "alert",
     uncertainWord: "uncertain",
     joiner: " and ",
@@ -674,25 +669,22 @@ const EN: W07Copy = {
     sameDay: "same day",
     daysAfter: "{n} day(s) after",
     daysBefore: "{n} day(s) before",
-    exit: { calm: "Signal {code}: all quiet", flagged: "Signal {code}: alert", data: "Signal {code}: data missing" },
-    handoff: "Hand to Claude",
-    handoffQuiet: "No alert today, nothing to hand over.",
+    example: "Example: morning briefing",
+    handoff: "Dig into the alert",
+    handoffQuiet: "No alert today, nothing to dig into.",
     handoffTitle: "To Claude",
     handoffFrom: "Text from the kit, character for character",
     attached: "Attached",
     copyPrompt: "Copy the prompt",
     close: "Close",
-    handoffNote: "No AI answers here. Give the text with the morning report, the transcripts and known-causes.md to your Claude project with sivec.db.",
+    handoffNote: "No AI answers here. START-HERE.md shows how to connect Claude to the database.",
     caption: {
-      start: [
-        "Every morning the morning check writes a morning report. It checks the data status first, then counts the orders per country and weight band.",
-        "Drag the day to the right until the morning report shows an alert.",
-      ],
+      start: ["A briefing every morning: the data status first, then the orders per country and weight band.", "Drag the day to the right until the briefing shows an alert."],
       calm: ["On {date} all is quiet. No segment sits at or below {pct} percent of its usual for two days in a row.", "Keep dragging until a stroke goes up."],
-      flag: ["On {date} the morning check reports an alert for {segments}. The data status is in order, so you can trust the alert.", "Take the courier data out, or hand the alert to Claude."],
-      unsure: ["Without the courier data the morning report names the missing tables first. The alert for {segments} stays, but it is uncertain.", "Settle the data status first, then look for the cause."],
-      data: ["Without the courier data the morning check reports a problem even on a quiet morning, because data is missing.", "A scheduler such as cron then gets the signal {code}: data missing."],
-      handoff: ["Claude gets the morning report of {date}, the transcripts from before it, known-causes.md and this text from the kit.", "Claude reads the known causes first, checks the data status and works through the steps of the search. At the end Claude proposes an entry that a person confirms."],
+      flag: ["On {date} the briefing reports an alert for {segments}. The data status is in order, so you can trust the alert.", "Take the courier data out, or dig into the alert."],
+      unsure: ["Without the courier data the briefing names the missing tables first. The alert for {segments} stays, but it is uncertain.", "Settle the data status first, then look for the cause."],
+      data: ["Without the courier data the briefing says that data is missing, even on a quiet morning."],
+      handoff: ["After the briefing of {date} you send this sentence in the same chat. The transcripts from before it come along.", "Claude reads the known causes and works through the steps of the search. An entry is added only after a person has confirmed the cause."],
     },
   },
   claude: {

@@ -1,1 +1,1 @@
-Lade die {{kit.table_count}} CSV-Dateien mit Python in eine SQLite-Datenbank und gib jede Tabelle mit Zeilenzahl, erstem und letztem Tag aus. Dann beschreib das Problem: Die Bestellungen aus Deutschland sind gefallen. Was fällt, seit wann und wie stark? Vergleiche Deutschland mit den Niederlanden nach Gerät, Quelle, Produktgruppe, Produkt und Tag.
+Was ist mit unseren Bestellungen aus Deutschland los?

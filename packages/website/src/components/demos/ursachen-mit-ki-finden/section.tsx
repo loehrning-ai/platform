@@ -38,11 +38,11 @@ export interface SectionProps {
   readonly lowDay?: boolean;
   /** Layers whose series the scene draws itself. */
   readonly skip?: readonly StratumId[];
-  /** Morning check: only the days before this index carry data (the morning knows nothing later). */
+  /** Morning briefing: only the days before this index carry data (the morning knows nothing later). */
   readonly until?: number;
-  /** Morning check: layers whose export is missing, drawn as an empty dashed slot. */
+  /** Morning briefing: layers whose export is missing, drawn as an empty dashed slot. */
   readonly missing?: readonly StratumId[];
-  /** Morning check: a word under a layer's name instead of its row count (its data health). */
+  /** Morning briefing: a word under a layer's name instead of its row count (its data health). */
   readonly status?: Partial<Readonly<Record<StratumId, string>>>;
   /** Leave out the axis ticks (the morning strip sits there). */
   readonly noTicks?: boolean;
@@ -118,7 +118,7 @@ function bandArt(model: Model, id: StratumId): ReactNode {
   }
 }
 
-/** The clip of the morning check: the drawing ends at yesterday's column. */
+/** The clip of the morning briefing: the drawing ends at yesterday's column. */
 const UNTIL_CLIP = "w07-until";
 
 export function Section({ model, copy, fmt, fill = 1, pick = null, dim = [], terrain = "de", lowDay = false, skip = [], until, missing = [], status, noTicks = false, label, children, className }: SectionProps) {

@@ -73,7 +73,9 @@ export default function Demo({ copy, model, files, recorded }: { readonly copy: 
     revealIfOffscreen(stageRef.current, reduced);
   }, [reduced, view]);
   useEffect(() => {
-    const index = window.location.hash === "#mitnehmen" ? BEATS.findIndex((beat) => beat.id === "digest") : -1;
+    const hash = window.location.hash;
+    const target = hash === "#mitnehmen" ? "digest" : hash === "#morgen-check" ? "morgen-check" : null;
+    const index = BEATS.findIndex((beat) => beat.id === target);
     if (index >= 0) clock.seek(index, "load");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -81,7 +83,7 @@ export default function Demo({ copy, model, files, recorded }: { readonly copy: 
   const absent = useMemo(() => (courierOff ? courierTables(model) : []), [courierOff, model]);
   const mornings = useMemo(() => Array.from({ length: range.to - range.from + 1 }, (_, step) => morningView(model, range.from + step, absent)), [absent, model, range]);
   const today = mornings[morningAt - range.from] ?? mornings[0];
-  const alarmToday = today !== undefined && today.exit !== model.morning.exit.calm;
+  const alarmToday = today !== undefined && today.state !== "calm";
   const handoffShown = handoff && alarmToday;
   useEffect(() => {
     if (handoff) revealIfOffscreen(handoffRef.current, reduced);
@@ -145,7 +147,7 @@ export default function Demo({ copy, model, files, recorded }: { readonly copy: 
         const date = fmt.date(today?.asOf ?? model.morning.calmDay);
         const segments = (today?.flagged ?? []).map((segment) => segmentName(copy, segment)).join(copy.morning.joiner);
         const lines = handoffShown ? c.handoff : courierOff ? ((today?.flagged.length ?? 0) > 0 ? c.unsure : c.data) : (today?.flagged.length ?? 0) > 0 ? c.flag : !alarmSeen && morningAt === firstMorning ? c.start : c.calm;
-        return lines.map((line) => fmt.t(line, { date, segments, pct: model.morning.rules.flagDayPct, code: today?.exit ?? model.morning.exit.data }));
+        return lines.map((line) => fmt.t(line, { date, segments, pct: model.morning.rules.flagDayPct }));
       }
       case "digest":
         return copy.digest.caption.map((line) => fmt.t(line, { date: fmt.date(DIGEST_DAY), pct: model.morning.rules.flagDayPct }));

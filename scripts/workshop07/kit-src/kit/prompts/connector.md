@@ -1,2 +1,0 @@
-Run this in Claude Code (or the code tab of Claude Desktop) opened in this kit folder, not in a chat: the API listens only on your own computer.
-tools/mock_api/ is an invented ads API that runs only on this computer. Start it with python3 tools/mock_api/mock_ads_server.py, read tools/mock_api/openapi.json, and write tools/fetch_ads.py in Python with no extra packages: it pages through every result and writes data/meta_ads_daily_fetched.csv with the same columns as data/meta_ads_daily.csv. Run it, then compare both files row by row and print the number of rows that differ.

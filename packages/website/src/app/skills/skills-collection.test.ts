@@ -38,6 +38,7 @@ const PUBLISHED_SKILLS = [
   "kennzahlen-steckbrief",
   "loehrning-plattform",
   "prognose-pruefen",
+  "root-cause-check",
   "ursachen-pruefen",
   "workshop-arbeiten",
 ] as const;
@@ -104,8 +105,8 @@ describe("the authored collection", () => {
       expect(document).not.toContain("Nachweisprobe");
       return;
     }
-    if (name === "ursachen-pruefen") {
-      // English body in both kit editions (Workshop 07); it answers in the person's language and names the German terms.
+    if (name === "ursachen-pruefen" || name === "root-cause-check") {
+      // The Workshop 07 downloads share the method and respond in the person's language.
       expect(document).toContain("\n## Steps\n");
       expect(document).toContain("Answer in the language of the person.");
       expect(document).not.toContain("\n## English\n");
@@ -119,6 +120,14 @@ describe("the authored collection", () => {
     expect(document).toContain("\n## English\n");
     // German is the platform's first language; the English section mirrors it.
     expect(document).toMatch(/\b(?:du|dir|dich|deine[nmrs]?)\b/i);
+  });
+
+  it("uses the same Workshop 07 method in the two named skill downloads", async () => {
+    const method = (document: string) => document.replace(/^---\n[\s\S]*?\n---\n\n# .+\n/, "");
+    const de = await readAuthored("ursachen-pruefen");
+    const en = await readAuthored("root-cause-check");
+    expect(en).toContain("\n# Root Cause Check\n");
+    expect(method(en)).toBe(method(de));
   });
 
   it.each(PUBLISHED_SKILLS)("%s uses no em dash and no en dash", async (name) => {

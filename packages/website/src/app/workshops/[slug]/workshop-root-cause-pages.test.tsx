@@ -14,8 +14,8 @@ const trackMock = vi.mocked(trackMaterialOpened);
 /**
  * Workshop 07: the detail page and the kit page as they render, in both locales, held against the built zips.
  * The detail page stays lean (the band's one sentence, the explainer, three facts, the provenance line); the kit
- * page names what rounds 4 and 6 added and mirrors the three steps of the zip's START-HERE.md. Neither page names paper:
- * since round 6 the room takes part by voice, hands or chat, and Claude writes each prediction before it queries.
+ * page names the database route and the briefing and mirrors the three steps of the zip's START-HERE.md. Neither page
+ * names paper: Claude writes each prediction before it queries.
  */
 
 const slug = "ursachen-mit-ki-finden";
@@ -29,12 +29,12 @@ const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
 /** The words of the paper sheets round 6 removed (a cited paper's URL is not page copy, so no exception is needed). */
 const PAPER_WORDS = /Papier|\bpaper\b|Ursachenbogen|Quellenplan|Regelkarte|root cause sheet|source plan|\bsheets?\b|Stift|Bogen\b/i;
 
-/** The numbered lines of the zip's START-HERE.md. */
+/** The three numbered "## " steps of the zip's START-HERE.md, each with its text. */
 function startLines(locale: "de" | "en"): string[] {
   const bytes = new Uint8Array(readFileSync(ZIP[locale].file));
   const text = readZipText(bytes, `${ZIP[locale].root}START-HERE.md`);
   expect(text, `${locale}: START-HERE.md is in the zip`).not.toBeNull();
-  return (text as string).split("\n").filter((line) => /^\d+\. /.test(line));
+  return (text as string).split(/^## /m).filter((part) => /^\d\. /.test(part));
 }
 
 afterEach(() => {
@@ -71,15 +71,16 @@ describe.each(["de", "en"] as const)("Workshop 07 kit page, %s", (locale) => {
   const workshop = getWorkshopBySlug(slug, locale)!;
   const kit = workshop.kit!;
 
-  it("has one h1, the three numbers, five tabs and a file list that names what rounds 4 and 6 added, and no paper", () => {
+  it("has one h1, the three numbers, five tabs and a file list that names the database route and the briefing, and no paper", () => {
     const { container } = render(<KitPage workshop={workshop} locale={locale} />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(kit.title);
     expect(screen.getAllByRole("tab")).toHaveLength(5);
     const contents = container.querySelector("[data-kit-contents]") as HTMLElement;
-    for (const needle of ["notes/", "CONNECT.md", "meetings.md", "on-alert.md", "known-causes.md", "own-morning-check.md", "dbhub.toml"]) {
+    for (const needle of ["notes/", "CONNECT.md", "SCHEDULING.md", "morning.md", "my-setup.md", "known-causes.md", "examples/", "dbhub.toml"]) {
       expect(contents, needle).toHaveTextContent(needle);
     }
+    expect(contents).not.toHaveTextContent(/on-alert|samples\/|outbox/);
     expect(contents).not.toHaveTextContent("paper/");
     expect(container.querySelectorAll("details, summary, [aria-expanded]")).toHaveLength(0);
     expect(container.textContent ?? "").not.toMatch(PAPER_WORDS);
@@ -93,23 +94,23 @@ describe.each(["de", "en"] as const)("Workshop 07 kit page, %s", (locale) => {
     const items = [...container.querySelectorAll("[data-kit-setup-list] > li")].map((li) => li.textContent ?? "");
     expect(items).toHaveLength(3);
     const named: ReadonlyArray<readonly [name: string, line: number]> = [
-      ["project-instructions.md", 0],
-      ["known-causes.md", 0],
-      ["ursachen-pruefen", 0],
-      ["METHODS.md", 0],
-      ["data/", 1],
+      ["tools/build_db.py", 0],
+      ["project-instructions.md", 1],
+      ["data/data-dictionary.md", 1],
+      ["known-causes.md", 1],
+      [locale === "de" ? "Skill ursachen-pruefen" : "Root Cause Check", 1],
+      ["METHODS.md", 1],
+      ["prompts/look.md", 2],
       ["prompts/step1.md", 2],
       ["prompts/step5.md", 2],
-      ["notes/", 2],
       ["prompts/meetings.md", 2],
+      ["notes/", 2],
     ];
     for (const [name, line] of named) {
-      expect(start[line], `START-HERE line ${line + 1} names ${name}`).toContain(name);
+      expect(start[line]?.replaceAll("`", ""), `START-HERE step ${line + 1} names ${name}`).toContain(name);
       expect(items[line], `page line ${line + 1} names ${name}`).toContain(name);
     }
-    // The counts the page states are the ones START-HERE states: the data files and the transcripts.
-    expect(start[1]).toMatch(/\b13\b/);
-    expect(items[1]).toMatch(/\b13\b/);
+    // The count of transcripts the page states is the one START-HERE states.
     expect(start[2]).toMatch(/\b4\b/);
     expect(items[2]).toMatch(/\b4\b/);
     const contents = container.querySelector("[data-kit-contents]") as HTMLElement;

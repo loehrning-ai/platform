@@ -1,1 +1,1 @@
-Wenn der Kurierwechsel Deutschland erklärt, was müssen Österreich und die Niederlande zeigen? Lies nur courier_services für beide und schreib deine Vorhersage: ab welchem Tag, welche Pakete, wie viel. Dann deck Österreich auf: Bestellungen je Tag nach Gewichtsklasse für Österreich und die Niederlande. Hielt sie? Zuletzt: Was spart der günstigere Kurier-Tarif je Tag, gegen die Bestellungen und den Umsatz über 2 kg, die Deutschland je Tag verliert?
+Was würdest du in Österreich erwarten?

@@ -246,7 +246,7 @@ describe("<WorkshopsContent>", () => {
     expect(rows[2].querySelector("p:not([data-workshop-meta]) > .whitespace-nowrap")).toBeNull();
     expect(within(rows[1]).getByText(/Angebote auf einer Basis/).tagName).toBe("P");
     expect(rows[1].querySelector("p:not([data-workshop-meta]) > .whitespace-nowrap")).toBeNull();
-    expect(within(rows[0]).getByText(/warum ein erfundener Shop Bestellungen verlor/).tagName).toBe("P");
+    expect(within(rows[0]).getByText(/Weniger Bestellungen, fünf Verdächtige/).tagName).toBe("P");
     expect(rows[0].querySelector("p:not([data-workshop-meta]) > .whitespace-nowrap")).toBeNull();
     expect(
       screen.getByRole("link", { name: "Mit Workshop 03 beginnen" }),

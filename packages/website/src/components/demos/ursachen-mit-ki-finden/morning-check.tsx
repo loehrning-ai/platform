@@ -11,8 +11,8 @@ import { healthLine, notesBefore, subjectLine, type MorningView, type TableStatu
 import { CopyAction } from "./panels";
 
 /**
- * The morning check (scene 7): the stake's pen writes one stroke per morning along the foot of the section, the
- * layers carry data only up to yesterday, and the digest card beside it is the e-mail of that morning, counted
+ * The morning briefing (scene 7): the stake's pen writes one stroke per morning along the foot of the section, the
+ * layers carry data only up to yesterday, and the card beside it is an example briefing of that morning, counted
  * by morning.ts from the kit's rows. No accent here: a flag is a symptom, not the cause, so it is ink; an uncertain
  * flag is grey. The drawing takes a drag as a pointer shortcut; the slider under it is the real control.
  */
@@ -94,7 +94,7 @@ export function MorningOverlay({
           if (day > written) return null;
           const up = entry.flagged.length > 0;
           const top = STRIP_Y - (up ? STROKE_FLAG : STROKE_CALM);
-          const state = entry.exit === model.morning.exit.calm ? "calm" : up ? (entry.unsure.length > 0 ? "unsure" : "flag") : "data";
+          const state = entry.state === "calm" ? "calm" : up ? (entry.unsure.length > 0 ? "unsure" : "flag") : "data";
           return (
             <g key={day} className="w07-am-mark" data-state={state} data-now={day === at ? "" : undefined}>
               <path d={`M${dayX(day, count)} ${STRIP_Y}V${top}`} />
@@ -149,13 +149,12 @@ export function sliderInset(model: Model, from: number, to: number): { readonly 
 
 const pct = (value: number, usual: number): string => `${Math.round(usual === 0 ? 100 : (100 * value) / usual)}`;
 
-/** The morning report: subject, data status first, the movement table, nearby and announced, the hand-off. */
+/** The example briefing: subject, data status first, the movement table, nearby and announced, then digging in. */
 export function MorningCard({ model, copy, fmt, view, open, onHandoff }: Base & { readonly view: MorningView; readonly open: boolean; readonly onHandoff: () => void }) {
   const m = copy.morning;
   const d = copy.digest;
   const { rules } = model.morning;
-  const alarm = view.exit !== model.morning.exit.calm;
-  const exitKind = view.exit === model.morning.exit.data ? "data" : view.exit === model.morning.exit.flagged ? "flagged" : "calm";
+  const alarm = view.state !== "calm";
   const bad = view.health.filter((item) => item.status !== "ok");
   const missingTables = (["change_log", "courier_services"] as const).filter((table) => view.health.find((item) => item.table === table)?.present === false);
   const summary = view.noVerdict?.kind === "tables"
@@ -167,12 +166,12 @@ export function MorningCard({ model, copy, fmt, view, open, onHandoff }: Base & 
         : fmt.t(m.calm, { pct: rules.flagDayPct });
   const offset = (days: number) => (days === 0 ? m.sameDay : days > 0 ? fmt.t(m.daysAfter, { n: days }) : fmt.t(m.daysBefore, { n: -days }));
   return (
-    <article className="w07-mail w07-am-card" data-w07-morning-card="" data-exit={exitKind} aria-label={subjectLine(view, m)}>
+    <article className="w07-mail w07-am-card" data-w07-morning-card="" data-state={view.state} aria-label={subjectLine(view, m)}>
       <header>
         <p className="w07-mail-subject" data-w07-subject="">
           {subjectLine(view, m)}
         </p>
-        <GlasChip kind="status">{fmt.t(m.exit[exitKind], { code: view.exit })}</GlasChip>
+        <GlasChip kind="status">{m.example}</GlasChip>
       </header>
       <p className="w07-am-health" data-w07-health="" data-bad={bad.length > 0 ? "" : undefined}>
         {healthLine(view, m)}
@@ -264,17 +263,17 @@ export function MorningCard({ model, copy, fmt, view, open, onHandoff }: Base & 
 }
 
 /**
- * The hand-off: the kit's prompts/on-alert.md as the zip ships it, with the morning's digest, the file of known causes the
- * prompt reads first, and the notes before it (the same files SCHEDULING.md pipes to Claude).
+ * Digging in: the kit's prompts/dig-in.md as the zip ships it, with the file of known causes the project holds and the
+ * transcripts from before the morning.
  */
 export function HandOff({ model, copy, view, onClose }: Omit<Base, "fmt"> & { readonly view: MorningView; readonly onClose: () => void }) {
   const m = copy.morning;
-  const files = [`outbox/digest-${view.asOf}.eml`, "known-causes.md", ...notesBefore(model, view.asOf)];
+  const files = ["known-causes.md", ...notesBefore(model, view.asOf)];
   return (
-    <section className="w07-handoff" id="w07-handoff" data-w07-handoff="" aria-label={`${m.handoffTitle}: prompts/on-alert.md`}>
+    <section className="w07-handoff" id="w07-handoff" data-w07-handoff="" aria-label={`${m.handoffTitle}: prompts/dig-in.md`}>
       <header>
         <h3>
-          {m.handoffTitle} <code>prompts/on-alert.md</code>
+          {m.handoffTitle} <code>prompts/dig-in.md</code>
         </h3>
         <span className="w07-hint">{m.handoffFrom}</span>
       </header>
@@ -287,10 +286,10 @@ export function HandOff({ model, copy, view, onClose }: Omit<Base, "fmt"> & { re
         ))}
       </p>
       <pre className="w07-handoff-text" data-w07-prompt="">
-        {model.morning.onAlert}
+        {model.morning.digIn}
       </pre>
       <p className="w07-actions">
-        <CopyAction text={model.morning.onAlert} label={m.copyPrompt} done={copy.digest.copied} />
+        <CopyAction text={model.morning.digIn} label={m.copyPrompt} done={copy.digest.copied} />
         <GlasButton variant="plain" size="compact" onClick={onClose} data-w07-handoff-close="">
           {m.close}
         </GlasButton>

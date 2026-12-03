@@ -1,5 +1,5 @@
 /**
- * Slide 6's laptop, drawn: a MacBook seen from the front, slightly from above. A 16:10 screen in a thin ink bezel with the
+ * Slide 8's laptop, drawn: a MacBook seen from the front, slightly from above. A 16:10 screen in a thin ink bezel with the
  * camera notch and a word-free menu bar, the hinge, the flat deck (its back edge as wide as the lid, its front a tenth wider)
  * with a front lip, the thumb scoop and faint keyboard and trackpad. Ink hairlines on paper; the classes live in w07-fx.css.
  * Returns the svg group and the boxes the slide places things by: L the lid, S the screen, mb the menu bar's height, base

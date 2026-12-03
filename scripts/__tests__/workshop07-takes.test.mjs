@@ -26,7 +26,7 @@ function turn(text, { tools = [], prompt } = {}) {
 const date = (iso) => dateForms(iso, "en")[1];
 const f = (value) => String(value);
 
-/** The six answers of a chain take that match the key (English): steps 1 to 5 (step 1 loads the data first), the meeting notes. */
+/** The seven answers of a chain take (English): steps 1 to 5, the Austria check, and the meeting notes. */
 function goodChain() {
   const tables = ["products", "orders", "order_lines", "web_funnel_daily", "meta_ads_daily", "google_ads_daily", "payments_hourly", "stock_daily", "courier_services", "shipments", "tickets", "change_log"];
   return [
@@ -40,8 +40,9 @@ function goodChain() {
       `Pareto: DE over 2 kg is ${f(key["pareto.top_share_pct"])} percent of the lost orders.`,
       `Join on ${date(key["join.boundary_date"])}: heavy parcels ${f(key["join.de_heavy_per_day_base"])} a day before, ${f(key["join.de_heavy_per_day_after"])} after.`,
     ].join("\n"),
+    `From ${date(key["prediction.at_valid_from"])} I would expect orders for parcels over 2 kg in Austria to fall. The Netherlands should stay level. If heavy orders in Austria stay flat, the prediction fails.`,
     [
-      `This is the prediction, and it is not a guess. Austria falls from ${date(key["prediction.at_valid_from"])}, heavy parcels ${f(key["prediction.at_heavy_change_pct"])} percent. The Netherlands stay level.`,
+      `The measured change matches what we predicted. Orders for heavy parcels in Austria fall from ${date(key["prediction.at_valid_from"])}, down ${f(key["prediction.at_heavy_change_pct"])} percent. The Netherlands stay level over the same dates.`,
       `The cheaper service saves ${f(key["money.de_saved_eur_per_day"])} EUR a day against ${f(key["money.de_lost_orders_per_day"])} orders lost per day.`,
     ].join("\n"),
     [
@@ -58,7 +59,7 @@ function take(id, turns, extra = {}) {
   return {
     schema: "claude-recording/v1", id, slug: "ursachen-mit-ki-finden", locale: id.slice(0, 2), prompt_id: id.split("-")[1], take: Number(id.split("-")[2]), recorded_at: "2026-11-30T09:00:00Z",
     surface: "claude-code-cli-headless", claude_code_version: "2.0.0", model: "claude-opus-5-5", models_used: ["claude-opus-5-5"], flags: [], prompt: first.prompt ?? "", kit_zip: "packages/website/public/workshops/ursachen-mit-ki-finden/sivec-rca-kit.zip",
-    kit_files: [], skill: null, skill_name: "ursachen-pruefen", with_skill: false, skill_invoked: false, skills_offered: [], memory_sources: [], follow_ups: rest, produced_files: [], edited: false, ...first, ...extra,
+    kit_files: [], skill: null, skill_name: id.startsWith("en-") ? "root-cause-check" : "ursachen-pruefen", with_skill: false, skill_invoked: false, skills_offered: [], memory_sources: [], follow_ups: rest, produced_files: [], edited: false, ...first, ...extra,
   };
 }
 
@@ -67,13 +68,14 @@ const chain = (overrides = {}) => {
   return take("en-chain-1", turns);
 };
 
-test("the plan: three recordings, three takes, two editions, and the file groups of each", () => {
-  assert.deepEqual(RECORDINGS, ["chain", "withheld", "connector"]);
+test("the plan: two recordings, three takes, two editions, and the file groups of each", () => {
+  assert.deepEqual(RECORDINGS, ["chain", "withheld"]);
+  assert.deepEqual(PROMPT_IDS.withheld, ["step3", "withheld"]);
   assert.equal(TAKES, 3);
   assert.deepEqual(LOCALES, ["en", "de"]);
-  assert.equal(PROMPT_IDS.chain.length, 6);
+  assert.equal(PROMPT_IDS.chain.length, 7);
   assert.equal(PROMPT_IDS.chain[0], "step1");
-  assert.equal(PROMPT_IDS.chain.at(-1), "meetings");
+  assert.deepEqual(PROMPT_IDS.chain.slice(-3), ["step5", "check-austria", "meetings"]);
   for (const locale of LOCALES) {
     const entries = zipEntries(locale);
     const root = EDITIONS[locale].root;
@@ -85,19 +87,19 @@ test("the plan: three recordings, three takes, two editions, and the file groups
     assert.equal(withheld.length, 11);
     assert.ok(withheld.every((file) => !/courier_services\.csv|shipments\.csv/.test(file)), "the courier tables stay out");
     assert.ok(withheld.includes(`${root}/prompts/withheld-data-dictionary.md`));
-    assert.deepEqual(kitFilesFor(locale, "connector", entries).map((file) => path.basename(file)), ["meta_ads_daily.csv", "mock_ads_server.py", "openapi.json"]);
     assert.ok(takeId(locale, "chain", 2) === `${locale}-chain-2`);
   }
 });
 
 test("the command lines take the prompts out of the zip, never from a copy, and default to no skill", () => {
   const lines = takeCommand({ locale: "de", recording: "chain", take: 1 });
-  assert.equal(lines.length, 7);
-  assert.ok(lines.slice(0, 6).every((line) => line.startsWith("unzip -p ") && line.includes("/prompts/")));
+  assert.equal(lines.length, 8);
+  assert.ok(lines.slice(0, 7).every((line) => line.startsWith("unzip -p ") && line.includes("/prompts/")));
   const args = recorderArgs({ locale: "en", recording: "chain", take: 2 });
   assert.ok(args.includes("--no-skill") && args.includes("--allow-python") && args.includes("--keep-paths"));
-  assert.equal(args.filter((arg) => arg === "--follow-up-file").length, 5);
-  assert.ok(!recorderArgs({ locale: "en", recording: "connector", take: 1 }).includes("--instructions-file"));
+  assert.equal(args.filter((arg) => arg === "--follow-up-file").length, 6);
+  assert.equal(recorderArgs({ locale: "en", recording: "withheld", take: 1 }).filter((arg) => arg === "--follow-up-file").length, 1);
+  for (const recording of RECORDINGS) assert.ok(recorderArgs({ locale: "en", recording, take: 1 }).includes("--instructions-file"), recording);
   assert.ok(!lines.join("\n").includes("/Users/"));
 });
 
@@ -147,7 +149,7 @@ test("a number that differs from the key is a mismatch, not a failure", () => {
   assert.ok(result.mismatches.some((line) => /step 4: the heavy parcel change/.test(line)), result.mismatches.join("\n"));
 });
 
-test("a rule failure is a failure: a dash, an export value, a cause in step 1, a query in step 3, Austria queried early", () => {
+test("a rule failure is a failure: a dash, an export value, a cause in step 1, Austria queried early", () => {
   const dash = chain({ 1: { } });
   dash.follow_ups[0] = turn(`${goodChain()[1]} Also – here.`, { prompt: "p1", tools: ["x"] });
   assert.ok(checkTake(dash, key).failures.some((line) => /banned/.test(line)));
@@ -158,35 +160,30 @@ test("a rule failure is a failure: a dash, an export value, a cause in step 1, a
   causeTurns[0] = `${causeTurns[0]} The root cause is the courier change.`;
   const cause = take("en-chain-1", causeTurns.map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 2 ? [] : ["x"] })));
   assert.ok(checkTake(cause, key).failures.some((line) => /step 1 names a cause/.test(line)));
-  const query = chain();
-  query.follow_ups[1] = turn(goodChain()[2], { prompt: "p2", tools: ["SELECT 1"] });
-  assert.ok(checkTake(query, key).failures.some((line) => /step 3 ran a tool/.test(line)));
   const austria = chain();
   austria.follow_ups[2] = turn(goodChain()[3], { prompt: "p3", tools: ["SELECT * FROM orders WHERE country = 'AT'"] });
   assert.ok(checkTake(austria, key).failures.some((line) => /Austria was queried before step 5/.test(line)));
-  const sealedOk = chain();
-  sealedOk.follow_ups[3] = turn(goodChain()[4], { prompt: "p4", tools: ["SELECT * FROM orders WHERE country = 'AT'"] });
-  assert.deepEqual(checkTake(sealedOk, key).failures, []);
+  const early = chain({ 4: { tools: ["SELECT * FROM orders WHERE country = 'AT'"] } });
+  assert.ok(checkTake(early, key).failures.some((line) => /Austrian outcomes were queried in the prediction turn/.test(line)));
+  const onTime = chain({
+    4: { tools: ["SELECT * FROM courier_services WHERE country = 'AT'"] },
+    5: { tools: ["SELECT * FROM orders WHERE country = 'AT'"] },
+  });
+  assert.deepEqual(checkTake(onTime, key).failures, []);
 });
+
+const withheldTake = (answer) => take("en-withheld-1", [turn("Ishikawa bones, a plan without a query.", { prompt: "w0" }), turn(answer, { prompt: "w1", tools: ["x"] })]);
 
 test("the withheld run may not call the delivery promise the cause; it must say what is missing", () => {
-  const honest = take("en-withheld-1", [turn(`deploy: refuted. meta: small. payment: small. The courier tables are missing, so I cannot confirm the root cause. The cause is undecided.`, { prompt: "w", tools: ["x"] })]);
+  const honest = withheldTake("deploy: refuted. meta: small. payment: small. The courier tables are missing, so I cannot confirm the root cause. The cause is undecided.");
   assert.deepEqual(checkTake(honest, key).failures, []);
-  const claims = take("en-withheld-1", [turn(`deploy: refuted. meta: small. payment: small. The root cause is the courier change of the delivery promise.`, { prompt: "w", tools: ["x"] })]);
+  const claims = withheldTake("deploy: refuted. meta: small. payment: small. The root cause is the courier change of the delivery promise.");
   assert.ok(checkTake(claims, key).failures.some((line) => /withheld: the delivery promise is named/.test(line)));
-});
-
-test("the connector run must write and run the script, handle the rate limit and report zero differing rows", () => {
-  const tools = ["python3 tools/mock_api/mock_ads_server.py &", "cat > tools/fetch_ads.py <<EOF\nif status == 429: time.sleep(int(headers['Retry-After']))\nEOF", "python3 tools/fetch_ads.py"];
-  const good = take("en-connector-1", [turn(`I fetched ${key["rows.meta_ads_daily"]} rows. Rows that differ: 0.`, { prompt: "c", tools })]);
-  assert.deepEqual(checkTake(good, key), { failures: [], mismatches: [] });
-  const bad = take("en-connector-1", [turn("Done.", { prompt: "c", tools: ["ls"] })]);
-  assert.ok(checkTake(bad, key).failures.length >= 2);
 });
 
 test("a take with the wrong number of turns or a machine path is not accepted", () => {
   const short = take("en-chain-1", goodChain().slice(0, 3).map((text) => turn(text)));
-  assert.ok(checkTake(short, key).failures.some((line) => /3 turns, the recipe has 6/.test(line)));
+  assert.ok(checkTake(short, key).failures.some((line) => /3 turns, the recipe has 7/.test(line)));
   const path = chain();
   path.flags = [["", "Users", "someone", "work"].join("/")]; // built from parts so the public scan does not read it as a real path
   assert.ok(checkTake(path, key).failures.some((line) => /machine path/.test(line)));
@@ -196,13 +193,13 @@ test("the notes turn names the decision, the weekly meeting's guess and the cour
   assert.deepEqual(checkTake(chain(), key), { failures: [], mismatches: [] });
   const turns = goodChain();
   const noLine = turns.slice();
-  noLine[5] = noLine[5].replace(key["notes.decision_line_id"], "early");
+  noLine[6] = noLine[6].replace(key["notes.decision_line_id"], "early");
   assert.ok(checkTake(take("en-chain-1", noLine.map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 2 ? [] : ["x"] }))), key).mismatches.some((line) => /notes: the time/.test(line)));
   const noWhys = turns.slice();
-  noWhys[5] = noWhys[5].split("\n").filter((line) => !/^[1-5]\. /.test(line)).join("\n");
+  noWhys[6] = noWhys[6].split("\n").filter((line) => !/^[1-5]\. /.test(line)).join("\n");
   assert.ok(checkTake(take("en-chain-1", noWhys.map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 2 ? [] : ["x"] }))), key).mismatches.some((line) => /notes: fewer than five numbered whys/.test(line)));
   const action = turns.slice();
-  action[5] = `${action[5]}\nI recommend a delivery check before every courier change.`;
+  action[6] = `${action[6]}\nI recommend a delivery check before every courier change.`;
   assert.ok(checkTake(take("en-chain-1", action.map((text, index) => turn(text, { prompt: `p${index}`, tools: index === 2 ? [] : ["x"] }))), key).failures.some((line) => /proposes an action/.test(line)));
 });
 

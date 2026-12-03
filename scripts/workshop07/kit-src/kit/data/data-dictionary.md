@@ -10,10 +10,10 @@ Next to the tables, `notes/` holds {{notes.meetings}} invented meeting transcrip
 
 ## Counting rules
 
-- Load the CSV files into one SQLite database with Python (sqlite3; if it is missing, the csv module). Connected to `sivec.db`, use its tables and views and load nothing.
+- Read the database through the connector `sivec`, its tables and views, and load nothing. With CSV files attached instead, use only those.
 - The usual of a day: the mean of the same weekday in the {{rules.baseline_weeks}} weeks before it.
 - First day of the drop: the first day below {{rules.low_day_pct}} % of its usual.
-- In steps 1 to 5, before and after: the days from the first day of the drop to {{data.last_day}}, against the same weekdays of the {{rules.baseline_weeks}} weeks before the first day of the drop. When the Netherlands are the comparison, use the same days as Germany.
+- Before and after: the days from the first day of the drop to {{data.last_day}}, against the same weekdays of the {{rules.baseline_weeks}} weeks before the first day of the drop. When the Netherlands are the comparison, use the same days as Germany.
 - Weight of an order: the sum over its lines of qty times the product's weight_g (`v_order_weight` in `sivec.db`). Weight bands: up_to_2kg and over_2kg, split at {{rules.weight_split_g}} g, as in courier_services.
 - courier_services: an empty valid_to (NULL in `sivec.db`) means the service still applies.
 - Courier service of an order: the courier_services row of its country and weight band whose valid_from to valid_to holds the order's day.

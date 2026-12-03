@@ -6,14 +6,14 @@ import { readZipText } from "./zip/read";
 import { ROOT_CAUSE_WORKSHOP } from "./workshops-root-cause";
 
 /**
- * The Workshop 07 deck (both editions), round 6: 24 main slides for 75 minutes in four parts (the case 10, then and now 19,
- * the search 28, the morning check 18) and the registry's 21 agenda blocks, the overview second and the real dated case third,
+ * The Workshop 07 deck (both editions), round 6: 25 main slides for 75 minutes in four parts (the case 10, then and now 19,
+ * the search 28, the morning briefing 18) and the registry's 21 agenda blocks, the overview second and the real dated case third,
  * three appendix pages outside the arrow path and one note per slide. The ticket T-0372 is on slides 4, 10 and 13 to 17 only.
  * The live slides each carry the Claude window, the prompt byte for byte as the built zip holds it, the replay label (a
  * recorded take or "not recorded yet", never a hand-written answer) and the answer key line the room checks in
  * answers/expected.json, one at a time. Every press of a main slide shows at most 25 words, a Claude window and an appendix
- * page at most 60; nothing asks the room to vote or watch a clock, and nothing hands out paper: the room answers by voice, a
- * show of hands or the chat. Built by scripts/workshop07/deck-src/build.mjs, whose `--check` holds the same rules on the
+ * page at most 60. The presenter walks through the case while the room follows. Built by
+ * scripts/workshop07/deck-src/build.mjs, whose `--check` holds the same rules on the
  * source side.
  */
 
@@ -29,17 +29,21 @@ const recordedTakes = (() => {
 })();
 
 /** Round 6 removed host, shift, paper and connect and added past, now and schedule; tools moved before plan. */
-const MAIN_IDS = ["cover", "intro", "cloudflare", "sivec", "question", "silos", "past", "now", "sources", "tools", "plan", "setup", "step1", "step2", "step3", "step4", "step5", "notes", "limits", "digest", "health", "schedule", "loop", "yours"];
+const MAIN_IDS = ["cover", "intro", "cloudflare", "sivec", "question", "silos", "past", "now", "sources", "tools", "plan", "setup", "step1", "step2", "step3", "step4", "step5", "notes", "limits", "digest", "health", "schedule", "loop", "yours", "closing"];
 /** The minutes of each main slide, in deck order (4,500 s), and the part each belongs to (1 the case, 2 then and now, 3 the search, 4 the morning check). */
-const MINUTES = [1, 1, 3, 3, 2, 3, 4, 4, 3, 3, 2, 3, 4, 3, 4, 5, 4, 3, 2, 4, 3, 3, 3, 5];
-const ACT_OF = [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4];
+const MINUTES = [1, 1, 3, 3, 2, 3, 4, 4, 3, 3, 2, 3, 4, 3, 4, 5, 4, 3, 2, 4, 3, 3, 3, 5, 0];
+const ACT_OF = [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4];
 const ACT_MINUTES = [10, 19, 28, 18];
-const ACT_NAMES = { de: ["Der Fall", "Früher und heute", "Die Suche", "Der Morgen-Check"], en: ["The case", "Then and now", "The search", "The morning check"] } as const;
+const ACT_NAMES = { de: ["Der Fall", "Früher und heute", "Die Suche", "Das Morgenbriefing"], en: ["The case", "Then and now", "The search", "The morning briefing"] } as const;
 /** The live slides: setup, steps 1 to 5 and the meeting notes (the kit's prompts/meetings.md, the chain's last turn). */
 const LIVE_IDS = ["setup", "step1", "step2", "step3", "step4", "step5", "notes"];
-/** The kit file each slide shows under its file name (build.mjs LIVE_PROMPTS): in full, or (yours) its first lines. */
-const PROMPT_OF: Record<string, string> = { setup: "project-instructions.md", step1: "prompts/step1.md", step2: "prompts/step2.md", step3: "prompts/step3.md", step4: "prompts/step4.md", step5: "prompts/step5.md", notes: "prompts/meetings.md", limits: "prompts/withheld.md", yours: "prompts/own-morning-check.md" };
-/** The planted ticket: sivec, tools and steps 1 to 5 (slides 13 to 17 of the 24 main slides). */
+/** Copyable chat text, distinct from the project and scheduler setup. */
+const PROMPT_OF: Record<string, string | readonly string[]> = {
+  now: "prompts/ask.md", plan: "prompts/morning.md", setup: "prompts/look.md", step1: "prompts/step1.md", step2: "prompts/step2.md",
+  step3: "prompts/step3.md", step4: "prompts/step4.md", step5: ["prompts/step5.md", "prompts/check-austria.md"], notes: "prompts/meetings.md",
+  limits: "prompts/withheld.md", digest: "prompts/morning-11-04.md", schedule: "prompts/dig-in.md", yours: "prompts/my-setup.md",
+};
+/** The planted ticket: sivec, tools and steps 1 to 5 (slides 13 to 17 of the 25 main slides). */
 const TICKET_SLIDES = [4, 10, 15, 16, 17];
 /**
  * The answer key lines the room checks on each live slide, one visible at a time: step 3 has none (Claude names the number
@@ -47,7 +51,7 @@ const TICKET_SLIDES = [4, 10, 15, 16, 17];
  * segment, the transcripts the day of the decision.
  */
 const KIT_LINES: Record<string, number> = { setup: 1, step1: 1, step2: 1, step3: 0, step4: 2, step5: 1, notes: 1 };
-const SCRIPTS = ["deck-keys.js", "deck-stage.js", "scenes.js", "w07-world.js", "w07-data.js", "w07-notes.js", "w07-system.js"];
+const SCRIPTS = ["deck-keys.js", "deck-stage.js", "scenes.js", "w07-world.js", "w07-replay.js", "w07-cloudflare-controls.js", "w07-data.js", "w07-notes.js", "w07-system.js"];
 /** The act overlays: workshop-local files, loaded after the engine and the world in this order. */
 const OVERLAY_STYLES = ["w07-fx.css", "w07-data.css", "w07-notes.css", "w07-system.css"];
 
@@ -121,7 +125,7 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     return text;
   };
 
-  it("has 24 main slides for 75 minutes, three appendix pages and one note per slide that names its minutes", () => {
+  it("has 25 main slides for 75 minutes, three appendix pages and one note per slide that names its minutes", () => {
     expect(doc.documentElement.lang).toBe(edition.lang);
     expect(doc.documentElement.dataset.deckId).toBe(edition.deckId);
     expect(main.map((section) => section.id)).toEqual(MAIN_IDS);
@@ -130,7 +134,7 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     expect(sections.filter((section) => section.getAttribute("data-kind") === "appendix").map((section) => section.id)).toEqual(["a1", "a2", "a3"]);
     const notes = JSON.parse(doc.getElementById("speaker-notes")?.textContent ?? "[]") as string[];
     expect(notes).toHaveLength(sections.length);
-    expect(notes).toHaveLength(27);
+    expect(notes).toHaveLength(28);
     // The registry's deck material names the same count of main slides.
     expect(ROOT_CAUSE_WORKSHOP[edition.lang].materials[0]?.label).toBe(`Deck · ${MAIN_IDS.length} ${edition.lang === "de" ? "Folien" : "slides"}`);
     notes.forEach((note, i) => {
@@ -139,7 +143,21 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     });
   });
 
-  it("loads the shared key contract, the engine runtime and scenes, then the one W07 script", () => {
+  it("adds the co-brand to every page and the take-home close after the timed workshop", () => {
+    for (const section of sections) {
+      expect(section.querySelector(".w07-signature")?.textContent).toBe("loehrning.ai × Brainster");
+    }
+    expect(main.at(-1)?.id).toBe("closing");
+    expect(byId("closing").getAttribute("data-seconds")).toBe("0");
+    const links = Array.from(byId("closing").querySelectorAll(".stage a[href]"), (link) => link.getAttribute("href"));
+    const path = "/workshops/ursachen-mit-ki-finden";
+    expect(links).toEqual([
+      `https://loehrning.ai${edition.lang === "en" ? "/en" : ""}${path}`,
+      `https://loehrning.ai${path}/sivec-rca-kit${edition.lang === "de" ? "-de" : ""}.zip`,
+    ]);
+  });
+
+  it("loads the shared key contract, the engine runtime and scenes, before the workshop-local programs", () => {
     const scripts = Array.from(doc.querySelectorAll("script[src]")).map((script) => script.getAttribute("src") ?? "");
     expect(scripts.map((src) => src.split("/").pop())).toEqual(SCRIPTS);
   });
@@ -167,6 +185,13 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     for (const file of [...OVERLAY_STYLES.slice(1), "w07-data.js", "w07-notes.js", "w07-system.js"]) expect(readFileSync(resolve(root, "lib", file), "utf8"), file).toMatch(/^\/\* Owner: /);
   });
 
+  it("carries the same investigation glyph from the overview into the search chapter rail", () => {
+    const symbol = doc.querySelector("#w07-g-investigate path")?.getAttribute("d");
+    expect(symbol).toBeTruthy();
+    expect(byId("intro").querySelector('[data-big="2"] svg path')?.getAttribute("d")).toBe(symbol);
+    expect(byId("setup").querySelector(".w07-rail .is-now use")?.getAttribute("href")).toBe("#w07-g-investigate");
+  });
+
   it("follows the registry agenda block by block, label and minutes: 21 blocks, act 2 opening on then and now", () => {
     const blocks: { label: string; minutes: number }[] = [];
     for (const section of main) {
@@ -189,6 +214,17 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     for (const date of edition.caseDates) expect(text).toMatch(date);
     expect(main[1].id).toBe("intro");
     expect(main[2].id).toBe("cloudflare");
+  });
+
+  it("keeps the real case to three beats and gates the finding and recovery", () => {
+    const slide = byId("cloudflare");
+    expect(slide.getAttribute("data-step-total")).toBe("2");
+    expect(Array.from(slide.querySelectorAll(".cf-rail button")).map((button) => button.getAttribute("data-cf-chapter"))).toEqual(["0", "1", "2"]);
+    expect(slide.querySelector(".cf-hypotheses")?.getAttribute("data-step")).toBe("1");
+    expect(slide.querySelector(".cf-hypotheses")?.getAttribute("data-out")).toBe("2");
+    expect(slide.querySelector('[data-id="finding"]')?.getAttribute("data-step")).toBe("2");
+    expect(slide.querySelector("#cf-tail-reveal rect")?.getAttribute("data-step")).toBe("2");
+    expect(slide.querySelector("input, .cf-probe")).toBeNull();
   });
 
   it("shows the customer ticket (T-0372 in the kit) on slides 4, 10 and 15 to 17 only: steps 1 and 2 name no suspect yet", () => {
@@ -220,24 +256,20 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
   });
 
   it("prints every prompt exactly as the built kit holds it, under its file name", () => {
-    const shown = Array.from(doc.querySelectorAll("pre[data-prompt]"));
-    expect(shown.map((pre) => pre.closest("section")?.id)).toEqual(Object.keys(PROMPT_OF));
-    for (const pre of shown) {
-      const file = pre.getAttribute("data-prompt") ?? "";
-      const id = pre.closest("section")?.id ?? "";
-      expect(PROMPT_OF[id]).toBe(file);
+    const shown = Array.from(doc.querySelectorAll("[data-prompt]"));
+    const expected = Object.entries(PROMPT_OF).flatMap(([id, files]) => [files].flat().map((file) => [id, file]));
+    expect(shown.map((prompt) => [prompt.closest("section")?.id, prompt.getAttribute("data-prompt")])).toEqual(expected);
+    for (const prompt of shown) {
+      const file = prompt.getAttribute("data-prompt") ?? "";
+      const id = prompt.closest("section")?.id ?? "";
       const kit = zipText(file).replace(/\n$/, "");
-      if (pre.getAttribute("data-prompt-part") === "prefix") {
-        expect((pre.textContent ?? "").length, id).toBeGreaterThanOrEqual(120);
-        expect(kit.startsWith(pre.textContent ?? ""), id).toBe(true);
-      } else expect(pre.textContent, id).toBe(kit);
-      const names = Array.from(pre.closest(".cw")?.querySelectorAll("[data-prompt-file]") ?? []).map((el) => (el.textContent ?? "").trim());
+      expect(kit.trim().split(/\s+/).length, `${id} chat prompt`).toBeLessThanOrEqual(20);
+      expect(prompt.getAttribute("data-prompt-part"), id).toBe("full");
+      expect(prompt.textContent, id).toBe(kit);
+      const scope = prompt.closest(".cw, .w07-nx, [data-prompt-context]") ?? prompt.closest(".w07-prompt");
+      const names = Array.from(scope?.querySelectorAll("[data-prompt-file]") ?? []).map((el) => (el.textContent ?? "").trim());
       expect(names, id).toContain(file);
     }
-    // the schedule's alert window names prompts/on-alert.md and lists its rule names in order
-    const rules = byId("schedule").querySelector('[data-prompt="prompts/on-alert.md"]');
-    const names = Array.from(rules?.querySelectorAll("li > span") ?? []).map((el) => el.textContent);
-    expect(names).toEqual(zipText("prompts/on-alert.md").split("\n").filter((l) => /^\d\. /.test(l)).map((l) => /^\d\. ([^:]+):/.exec(l)?.[1]));
   });
 
   it("labels every replay as a dated recording or leaves the label empty while nothing is recorded, and writes no answer by hand", () => {
@@ -260,11 +292,12 @@ describe.each(EDITIONS)("W07 deck, $lang edition", (edition) => {
     for (const win of Array.from(doc.querySelectorAll(".w07-cw"))) expect(visibleTokens(win, Number.POSITIVE_INFINITY).length).toBeLessThanOrEqual(60);
   });
 
-  it("never asks the room to vote or watch a clock, hands out no paper, and keeps the banned words out", () => {
+  it("leaves the room out of the performance and keeps the retired Python briefing out of the deck", () => {
     const notes = doc.getElementById("speaker-notes")?.textContent ?? "";
     const text = `${sections.map((section) => section.textContent ?? "").join(" ")} ${notes}`;
-    // A show of hands or a word in the chat is how the room takes part since round 6 (brief 4.1); a vote, a poll or a clock is not.
     expect(text).not.toMatch(/\b(abstimm\w*|umfrage\w*|vote\w*|voting|poll\w*|countdown|stoppuhr|stopwatch|timer)\b/i);
+    expect(text).not.toMatch(/\b(sag (?:sie |es )?laut|say (?:it |them )?out loud|handzeichen|show of hands|hands up|daily_digest\.py|prompts\/on-alert\.md)\b/i);
+    for (const activity of notes.matchAll(/Students: ([^\\\n]+)/g)) expect(activity[1]).toMatch(/^(?:Zuhören|Listen)\./);
     expect(text).not.toMatch(PAPER_WORDS);
     expect(doc.querySelectorAll(".w07-psheet, [data-sheet], a[href*='paper/']")).toHaveLength(0);
     expect(text).not.toMatch(/\b(konform\w*|compliant|freitag|friday|dringend|urgent|deadline|stempel|stamp\w*|score\w*|punkte)\b/i);

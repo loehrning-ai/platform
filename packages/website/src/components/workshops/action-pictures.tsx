@@ -161,12 +161,13 @@ const FACES = {
       <path d="M4 70H14" className="ac-line" />
     </>
   ),
-  /** Strata: three layers cut through by one root, the accent line (Workshop 07). */
-  strata: (
+  /** The deck's magnifier and falling order line (Workshop 07). */
+  magnifier: (
     <>
       <rect x="0" y="48" width="18" height="28" className="ac-shape" />
-      <path d="M0 56H18M0 64H18M0 72H18" className="ac-hair" />
-      <path d="M9 48V66" className="ac-line" />
+      <circle cx="8" cy="59" r="5" className="ac-hair" />
+      <path d="M5 58H7L9 61H11" className="ac-hair" />
+      <path d="M11.5 62.5L15 66" className="ac-line" />
     </>
   ),
 } as const;
@@ -180,7 +181,7 @@ const KIT_FACES: Readonly<Record<string, readonly [Face, Face, Face, Face]>> = {
   "esg-berichte-mit-ki": ["question", "leaf", "table", "key"],
   "audit-vorbereitung-mit-ki": ["light", "sheet", "question", "key"],
   "angebote-mit-ki-vergleichen": ["sheet", "basis", "table", "key"],
-  "ursachen-mit-ki-finden": ["strata", "table", "question", "key"],
+  "ursachen-mit-ki-finden": ["magnifier", "table", "question", "key"],
 };
 
 const GENERIC_FACES = ["sheet", "table", "folded", "key"] as const;

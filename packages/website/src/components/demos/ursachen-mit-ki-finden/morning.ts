@@ -3,11 +3,12 @@ import type { CourierRow, Country, LogRow, Model } from "@/lib/demo-cases/ursach
 import { COUNTRIES, sameWeekdayMean } from "@/lib/demo-cases/ursachen-mit-ki-finden/model";
 
 /**
- * The morning check: what tools/daily_digest.py writes for one as-of morning, counted again in the browser from the
- * rows per day the model carries (no row of the kit, only counts). The rules come from the kit's tools/digest.json
- * through the model; morning.test.ts holds every morning to the kit's finished sample morning reports. A table the
- * visitor takes out (the courier data) is treated as absent from the database, as build_db.py --skip leaves it.
- * Pure functions: no DOM, no clock.
+ * The morning briefing of one as-of morning, counted in the browser from the rows per day the model carries (no row of
+ * the kit, only counts): data status first, then the alerts, what changed nearby and what starts soon. The rules come
+ * from the kit's answers/expected.json through the model; morning.test.ts holds every morning to the repository's
+ * reference reports (scripts/workshop07/kit-gen/briefing/reference/). A table the visitor takes out (the courier data)
+ * is treated as absent from the database. An illustration of what to expect, not Claude's answer. Pure functions: no
+ * DOM, no clock.
  */
 
 export type TableStatus = "ok" | "late" | "thin" | "missing";
@@ -63,25 +64,25 @@ export interface MorningView {
   readonly at: number;
   readonly health: readonly HealthItem[];
   readonly counts: HealthCounts;
-  /** Missing or late tables, in the digest's order: the data side of the alarm. */
+  /** Missing or late tables, in the briefing's order: the data side of the alarm. */
   readonly troubled: readonly string[];
   readonly noVerdict: NoVerdict;
   readonly segments: readonly MorningSegment[];
   readonly flagged: readonly MorningSegment[];
-  /** The tables the flagged segments need that are missing or late, in the digest's order. */
+  /** The tables the flagged segments need that are missing or late, in the briefing's order. */
   readonly unsure: readonly string[];
   readonly near: readonly NearBlock[];
   readonly announced: readonly CourierRow[];
-  /** The exit code of --alert-exit for this morning. */
-  readonly exit: number;
+  /** Data missing or no verdict, else an alert, else all quiet. */
+  readonly state: "calm" | "flagged" | "data";
 }
 
-/** The tables the digest needs to count any order (COUNT_TABLES in daily_digest.py). */
+/** The tables the briefing needs to count any order. */
 export const COUNT_TABLES = ["orders", "order_lines", "products"] as const;
 
 const BAND: Readonly<Record<"heavy" | "light", "over_2kg" | "up_to_2kg">> = { heavy: "over_2kg", light: "up_to_2kg" };
 
-/** The first and last morning the scrubber offers: the digest needs four weeks of history before the day before yesterday. */
+/** The first and last morning the scrubber offers: the count needs four weeks of history before the day before yesterday. */
 export function morningRange(model: Model): { readonly from: number; readonly to: number } {
   const orders = model.morning.tableDays.orders ?? [];
   const first = Math.max(0, orders.findIndex((rows) => rows > 0));
@@ -135,7 +136,7 @@ function noVerdictOf(model: Model, health: readonly HealthItem[]): NoVerdict {
 const dayOf = (model: Model, at: number): string => model.series.days[at] ?? "";
 const addDays = (iso: string, count: number): string => new Date(Date.parse(`${iso}T00:00:00Z`) + count * 86_400_000).toISOString().slice(0, 10);
 
-/** The digest of one morning (day index `at`), with the tables in `absent` left out of the database. */
+/** The briefing of one morning (day index `at`), with the tables in `absent` left out of the database. */
 export function morningView(model: Model, at: number, absent: readonly string[] = []): MorningView {
   const { series, morning, log, courier } = model;
   const { rules, health: spec } = morning;
@@ -152,7 +153,7 @@ export function morningView(model: Model, at: number, absent: readonly string[] 
   if (noVerdict?.kind !== "tables") {
     const changes = gone.has("change_log") ? [] : log;
     const rows = gone.has("courier_services") ? [] : courier;
-    // As tools/daily_digest.py: without yesterday's data there is no movement, no alert and no list of nearby changes.
+    // Without yesterday's data there is no movement, no alert and no list of nearby changes.
     for (const country of noVerdict ? [] : COUNTRIES) {
       for (const band of ["heavy", "light"] as const) {
         const values = series.orders[country][band];
@@ -182,19 +183,19 @@ export function morningView(model: Model, at: number, absent: readonly string[] 
   }
   const flagged = noVerdict ? [] : segments.filter((segment) => segment.flagged);
   const unsure = spec.tables.filter((table) => flagged.some((segment) => segment.uncertain.includes(table)));
-  const exit = noVerdict || troubled.length > 0 ? morning.exit.data : flagged.length > 0 ? morning.exit.flagged : morning.exit.calm;
-  return { asOf, at, health, counts, troubled, noVerdict, segments, flagged, unsure, near, announced, exit };
+  const state = noVerdict || troubled.length > 0 ? "data" : flagged.length > 0 ? "flagged" : "calm";
+  return { asOf, at, health, counts, troubled, noVerdict, segments, flagged, unsure, near, announced, state };
 }
 
-/** The courier tables the toggle takes out: the two tables of the kit's missing sample (health.missing.tables). */
+/** The courier tables the toggle takes out (answers/expected.json health.missing.tables). */
 export const courierTables = (model: Model): readonly string[] => model.morning.missingTables;
 
-/** The transcripts in notes/ dated before the morning: the meetings the on-alert prompt may read. */
+/** The transcripts in notes/ dated before the morning: the meetings Claude may read when it digs in. */
 export function notesBefore(model: Model, asOf: string): readonly string[] {
   return model.morning.notes.filter((note) => note.date < asOf).map((note) => note.file);
 }
 
-/* The words of the morning report for one morning, the way tools/daily_digest.py puts them together (subject, data status line). */
+/* The words of one morning's data status line and subject, filled from the demo copy. */
 
 /**
  * `alerts` gives the count of alerts its singular and plural ("1 Alarm", "2 Alarme") for a subject that says {alerts};
@@ -204,42 +205,6 @@ export type MorningWords = Pick<W07Copy["morning"], "subject" | "unsureSuffix" |
   readonly alerts?: { readonly one: string; readonly many: string };
   /** The subject when more than one of the counting tables is missing ("fehlen"); the script picks it by count. */
   readonly noCountMore?: string;
-};
-
-/** The words tools/daily_digest.py writes (its TEXTS), letter for letter; morning.test.ts holds them to the kit's samples. */
-export const KIT_WORDS: Readonly<Record<"de" | "en", MorningWords>> = {
-  de: {
-    subject: {
-      calm: "Sivec Morgenbericht {date}: alles ruhig",
-      flag: "Sivec Morgenbericht {date}: {alerts}",
-      health: "Sivec Morgenbericht {date}: Datenstand: {parts}",
-      healthFlag: "Sivec Morgenbericht {date}: Datenstand: {parts}; {alerts}{unsure}",
-      stale: "Sivec Morgenbericht {date}: keine aktuellen Daten",
-      noCount: "Sivec Morgenbericht {date}: kein Urteil, {tables} fehlt",
-    },
-    unsureSuffix: ", unsicher",
-    parts: { missing: "{n} fehlt", missingMore: "{n} fehlen", late: "{n} zu spät", thin: "{n} mit wenig Zeilen" },
-    healthLine: "Datenstand: {fresh} von {total} Tabellen aktuell.",
-    healthLineBad: "Datenstand: {fresh} von {total} Tabellen aktuell; {parts}.",
-    alerts: { one: "{n} Alarm", many: "{n} Alarme" },
-    noCountMore: "Sivec Morgenbericht {date}: kein Urteil, {tables} fehlen",
-  },
-  en: {
-    subject: {
-      calm: "Sivec morning report {date}: all quiet",
-      flag: "Sivec morning report {date}: {alerts}",
-      health: "Sivec morning report {date}: data status: {parts}",
-      healthFlag: "Sivec morning report {date}: data status: {parts}; {alerts}{unsure}",
-      stale: "Sivec morning report {date}: no current data",
-      noCount: "Sivec morning report {date}: no verdict, {tables} missing",
-    },
-    unsureSuffix: ", uncertain",
-    parts: { missing: "{n} missing", missingMore: "{n} missing", late: "{n} late", thin: "{n} with few rows" },
-    healthLine: "Data status: {fresh} of {total} tables current.",
-    healthLineBad: "Data status: {fresh} of {total} tables current; {parts}.",
-    alerts: { one: "{n} alert", many: "{n} alerts" },
-    noCountMore: "Sivec morning report {date}: no verdict, {tables} missing",
-  },
 };
 
 const fill = (text: string, values: Readonly<Record<string, string | number>>): string => text.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
@@ -259,7 +224,7 @@ export function healthLine(view: MorningView, words: MorningWords): string {
   return fill(parts ? words.healthLineBad : words.healthLine, { fresh: view.counts.fresh, total: view.counts.total, parts });
 }
 
-/** The subject line of the morning's e-mail; the date is the ISO day, as in the kit. */
+/** The subject line of the morning's briefing; the date is the ISO day, as in the kit. */
 export function subjectLine(view: MorningView, words: MorningWords): string {
   const date = view.asOf;
   if (view.noVerdict?.kind === "tables") return fill(view.noVerdict.tables.length > 1 && words.noCountMore ? words.noCountMore : words.subject.noCount, { date, tables: view.noVerdict.tables.join(", ") });

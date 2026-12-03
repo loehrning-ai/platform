@@ -27,6 +27,7 @@ import { plans } from "./views.mjs";
 import { sprite } from "./parts.mjs";
 import { wallData } from "./slides-past.mjs";
 import { countDeck, parseHtml, tokensOf } from "./count-words.mjs";
+import { replayMarkup } from "./replay.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "../../..");
@@ -35,7 +36,7 @@ const PRESENTERS = { de: "presenter.html", en: "en/presenter.html" };
 const ROOT = { de: "./", en: "../" };
 export const DECK_IDS = { de: SLUG, en: `${SLUG}:en` };
 export const MAIN_SECONDS = 4500;
-export const MAIN_SLIDES = 24;
+export const MAIN_SLIDES = 25;
 export const NOTES_TOTAL = MAIN_SLIDES + APPENDIX_IDS.length;
 export const MAX_WORDS = { main: 25, window: 60, appendix: 60 };
 /** One edition's page may not grow past this (Workshop 05 is about 200 KB; the digest sample rides in slide 20). */
@@ -54,7 +55,7 @@ export const BANNED = [
 export const INTERNAL = ["/Users/", "/private/", "/tmp/", "mavengence", "facilitator/", "CLAUDE.md", "plans/", "scratchpad"];
 const WORKSHOP = { de: "/workshops/ursachen-mit-ki-finden", en: "/en/workshops/ursachen-mit-ki-finden" };
 /** This deck's own runtime files: source next to this file, target in lib/. */
-const LIB = { "w07-world.js": "w07-world.js", "w07-fx.css": "w07-fx.css", "fonts.css": "fonts.css" };
+const LIB = { "w07-world.js": "w07-world.js", "w07-fx.css": "w07-fx.css", "fonts.css": "fonts.css", "w07-replay.js": "w07-replay.js", "w07-replay.css": "w07-replay.css", "w07-cloudflare-controls.js": "w07-cloudflare-controls.js", "w07-cloudflare-controls.css": "w07-cloudflare-controls.css" };
 /**
  * The act overlays: workshop-local files written straight into lib/ by the act owners (act 2 data, act 3 notes, act 4 system),
  * loaded after w07-world.js and w07-fx.css in this order. The build wires them and fails while one is missing.
@@ -93,23 +94,28 @@ export function buildEdition(lang, d = deckData(lang), takes = loadTakes(lang)) 
 <link rel="stylesheet" href="./lib/fonts.css" />
 <link rel="stylesheet" href="./lib/engine.css" />
 <link rel="stylesheet" href="./lib/w07-fx.css" />
+<link rel="stylesheet" href="./lib/w07-replay.css" />
+<link rel="stylesheet" href="./lib/w07-cloudflare-controls.css" />
 ${OVERLAYS.map((name) => `<link rel="stylesheet" href="./lib/${name}.css" />`).join("\n")}
 <script src="./lib/deck-keys.js"></script>
 <script src="./lib/deck-stage.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#deck">${esc(c.skip)}</a>
-<a class="deck-back" href="${WORKSHOP[lang]}" aria-label="${esc(c.backLabel)}">${esc(c.back)}</a>
+<a class="deck-back w07-back" href="${WORKSHOP[lang]}" aria-label="${esc(c.backLabel)}" title="${esc(c.backLabel)}">${esc(c.back)}</a>
 ${sprite()}
 <main aria-label="${esc(c.mainLabel)}">
 <deck-stage id="deck" data-rotate-href="${WORKSHOP[lang]}" data-rotate-label="${esc(c.rotateLabel)}">
 ${sections.join("\n")}
 </deck-stage>
 </main>
+${replayMarkup(lang, SLIDES)}
 <script type="application/json" id="speaker-notes">${JSON.stringify(notes).replace(/</g, "\\u003c")}</script>
 <script type="application/json" id="w07-world-data">${JSON.stringify(worldData(d, lang)).replace(/</g, "\\u003c")}</script>
 <script src="./lib/scenes.js"></script>
 <script src="./lib/w07-world.js"></script>
+<script src="./lib/w07-replay.js"></script>
+<script src="./lib/w07-cloudflare-controls.js"></script>
 ${OVERLAYS.map((name) => `<script src="./lib/${name}.js"></script>`).join("\n")}
 </body>
 </html>
@@ -123,13 +129,13 @@ const PRESENTER_COPY = {
     title: "Referentenansicht · Ursachen mit KI finden · loehrning.ai", back: "Zurück zur Workshop-Seite", pos: "Folie 00 / 00",
     conn: "Nicht verbunden: Deck öffnen und P drücken", wait: "Warte auf das Deck", side: "Zeit und nächste Folie", slide: "Diese Folie",
     session: "Sitzung", next: "Nächste Folie", prev: "Zurück", forward: "Weiter", reset: "Von vorn (r)", timers: "Zeit neu starten",
-    jump: "Springen zu", keys: "Pfeiltasten: Schritt. r oder Shift+R: Anfang. Esc: Anhang verlassen. Im Deck öffnet P diese Ansicht.",
+    jump: "Springen zu", keys: "Pfeiltasten: Schritt. r oder Shift+R: Anfang. Esc: Anhang verlassen. Im Deck öffnet P diese Ansicht und E den Rückblick.",
   },
   en: {
     title: "Presenter view · Root cause analysis with AI · loehrning.ai", back: "Back to the workshop page", pos: "Slide 00 / 00",
     conn: "Not connected: open the deck and press P", wait: "Waiting for the deck", side: "Time and next slide", slide: "This slide",
     session: "Session", next: "Next slide", prev: "Back", forward: "Next", reset: "From the start (r)", timers: "Restart timers",
-    jump: "Jump to", keys: "Arrow keys: step. r or Shift+R: start. Esc: leave the appendix. In the deck, P opens this view.",
+    jump: "Jump to", keys: "Arrow keys: step. r or Shift+R: start. Esc: leave the appendix. In the deck, P opens this view and E opens evidence replay.",
   },
 };
 
@@ -207,42 +213,40 @@ function find(node, test, out = []) {
 }
 
 /**
- * The kit file each slide shows, word for word from the zip: the one-sentence question on now, the project's instructions on
- * setup, the six live prompts, the withheld run on limits, the alert prompt's rule names on schedule, the first lines of the own check on yours.
+ * The exact chat text each slide shows. Project instructions live in setup, outside the copy-paste prompts.
  */
 export const LIVE_PROMPTS = {
   now: "prompts/ask.md",
-  setup: "project-instructions.md",
+  plan: "prompts/morning.md",
+  setup: "prompts/look.md",
   step1: "prompts/step1.md",
   step2: "prompts/step2.md",
   step3: "prompts/step3.md",
   step4: "prompts/step4.md",
-  step5: "prompts/step5.md",
+  step5: ["prompts/step5.md", "prompts/check-austria.md"],
   notes: "prompts/meetings.md",
   limits: "prompts/withheld.md",
-  schedule: "prompts/on-alert.md",
-  yours: "prompts/own-morning-check.md",
+  digest: "prompts/morning-11-04.md",
+  schedule: "prompts/dig-in.md",
+  yours: "prompts/my-setup.md",
 };
-/** A prefix part shows at least this many characters of its file. */
-export const PROMPT_PREFIX_MIN = 120;
 const unescapeHtml = (t) => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 const textOf = (node) => (node.text !== undefined ? node.text : (node.children ?? []).map(textOf).join(""));
-/** Every [data-prompt] of a page with its slide id, its window (the nearest .cw, else the figure) and its text. */
+/** Every [data-prompt] with its slide id and local file-label scope. */
 function promptsOf(tree) {
   const out = [];
   const walk = (node, section, win) => {
     if (!node.tag) return;
     const cls = (node.attrs?.class ?? "").split(/\s+/);
     const sec = node.tag === "section" && cls.includes("slide") ? node.attrs.id : section;
-    const w = cls.includes("cw") || cls.includes("w07-nx") ? node : win;
+    const isWindow = cls.includes("cw") || cls.includes("w07-nx") || node.attrs?.["data-prompt-context"] !== undefined;
+    const w = isWindow || (!win && cls.includes("w07-prompt")) ? node : win;
     if (node.attrs?.["data-prompt"] !== undefined) out.push({ node, section: sec, win: w });
     for (const child of node.children ?? []) walk(child, sec, w);
   };
   walk(tree, null, null);
   return out;
 }
-/** The names of the numbered rules of prompts/on-alert.md ("1. Name: ..."). */
-const ruleNames = (text) => text.split("\n").filter((l) => /^\d\. /.test(l)).map((l) => /^\d\. ([^:]+):/.exec(l)?.[1]);
 /**
  * Fails when a slide's prompt differs from its kit file, shows no file name in its window, or a slide lost or gained a
  * prompt: the deck can never show a text the participant does not find in the zip.
@@ -253,21 +257,14 @@ export function checkPrompts(lang, html, file = (name) => kitFile(lang, name)) {
   for (const { node, section, win } of found) {
     const name = node.attrs["data-prompt"], part = node.attrs["data-prompt-part"];
     const kit = file(name).replace(/\n$/, "");
-    if (part === "full" || part === "prefix") {
-      const shown = unescapeHtml(textOf(node));
-      const same = part === "full" ? shown === kit : shown.length >= PROMPT_PREFIX_MIN && kit.startsWith(shown);
-      if (!same) fail(`slide ${section} shows a prompt that differs from ${name}`);
-    } else if (part === "rules") {
-      const shown = find(node, (n) => n.tag === "li").map((li) => unescapeHtml(textOf((li.children ?? []).find((n) => n.tag === "span") ?? { text: "" })));
-      if (JSON.stringify(shown) !== JSON.stringify(ruleNames(kit))) fail(`slide ${section} shows a prompt that differs from ${name}`);
-    } else fail(`slide ${section}: data-prompt-part "${part}" is not full, prefix or rules`);
+    if (part !== "full" || unescapeHtml(textOf(node)) !== kit) fail(`slide ${section} does not show the full prompt from ${name}`);
     const scope = win ?? node;
     const named = find(scope, (n) => n.attrs?.["data-prompt-file"] !== undefined).some((n) => unescapeHtml(textOf(n)).trim() === name);
     if (!named) fail(`slide ${section} shows ${name} without its file name`);
   }
-  for (const [id, name] of Object.entries(LIVE_PROMPTS)) {
+  for (const [id, names] of Object.entries(LIVE_PROMPTS)) {
     const here = found.filter((p) => p.section === id).map((p) => p.node.attrs["data-prompt"]);
-    if (here.length !== 1 || here[0] !== name) fail(`slide ${id} lost its prompt ${name}`);
+    if (JSON.stringify(here) !== JSON.stringify([names].flat())) fail(`slide ${id} lost or reordered its prompt(s): ${names}`);
   }
   const stray = found.find((p) => !(p.section in LIVE_PROMPTS));
   if (stray) fail(`slide ${stray.section} shows ${stray.node.attrs["data-prompt"]}, which no slide is bound to`);

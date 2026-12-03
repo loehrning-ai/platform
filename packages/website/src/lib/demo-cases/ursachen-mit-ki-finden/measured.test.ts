@@ -31,7 +31,6 @@ describe("measure", () => {
     expect(result.named.none).toBe(1);
     expect(result.byRecording.chain).toEqual({ accepted: 2, rejected: 2 });
     expect(result.byRecording.withheld).toEqual({ accepted: 1, rejected: 1 });
-    expect(result.byRecording.connector).toEqual({ accepted: 0, rejected: 0 });
   });
 
   it("holds the generated block (empty until a take exists) in the shape the scripts write", () => {

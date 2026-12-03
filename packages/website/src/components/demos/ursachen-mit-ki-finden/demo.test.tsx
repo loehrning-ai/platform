@@ -87,12 +87,13 @@ describe("W07 demo scenes", () => {
       }
     });
 
-    it(`${locale}: names no paper and asks nobody to write anything down, in the copy, the intro or the hand-off`, () => {
+    it(`${locale}: names no paper and asks nobody to write anything down, in the copy, the intro or the prompts`, () => {
       for (const text of [...strings(COPY[locale]), ...strings(INTRO[locale])]) {
         expect(text, text).not.toMatch(PAPER_WORDS);
         expect(text, text).not.toMatch(VISITOR_WRITES);
       }
-      expect(modelFor(locale).morning.onAlert).not.toMatch(PAPER_WORDS);
+      expect(modelFor(locale).morning.digIn).not.toMatch(PAPER_WORDS);
+      expect(modelFor(locale).briefing).not.toMatch(PAPER_WORDS);
     });
   }
 
@@ -176,13 +177,15 @@ describe("W07 demo scenes", () => {
     expect(container.querySelector("[data-w07-count]")?.textContent).toBe("2 von 2 Quellen, 1 von 1 Änderung");
   });
 
-  it("de: the last scene shows the morning report of 4 Nov, the take-home and the not-recorded panel until a take exists", () => {
+  it("de: the last scene shows an example briefing of 4 Nov with the briefing sentence, the take-home and the not-recorded panel until a take exists", () => {
     const { container } = mount("de");
     act(() => clock.start());
     go("digest");
     const mail = container.querySelector("[data-w07-mail]");
     expect(mail?.querySelectorAll("tr[data-flagged]")).toHaveLength(1);
     expect(mail?.textContent).toContain("Parcel Saver");
+    expect(mail?.getAttribute("aria-label")).toContain("Beispiel: Morgenbriefing");
+    expect(mail?.querySelector("[data-w07-briefing]")?.textContent).toBe(modelFor("de").briefing);
     expect(container.querySelectorAll("[data-w07-take]")).toHaveLength(5);
     expect(container.querySelector("[data-w07-norecorded]")).not.toBeNull();
     cleanup();
@@ -192,33 +195,33 @@ describe("W07 demo scenes", () => {
     expect(recorded.container.querySelector("[data-w07-norecorded]")).toBeNull();
   });
 
-  it("de: the morning check scrubs to the first alert, names the missing courier data first and hands the kit's prompt to Claude", () => {
+  it("de: the morning briefing scrubs to the first alert, names the missing courier data first and shows the kit's prompt for digging in", () => {
     const model = modelFor("de");
     const { container } = mount("de");
     act(() => clock.start());
     go("morgen-check");
     const slider = container.querySelector(".w07-am-slider [role='slider']") as HTMLElement;
-    expect(slider.getAttribute("aria-valuetext")).toBe(`Morgen des 20.10.2026: Sivec Morgenbericht ${model.morning.calmDay}: alles ruhig`);
+    expect(slider.getAttribute("aria-valuetext")).toBe(`Morgen des 20.10.2026: Briefing ${model.morning.calmDay}: alles ruhig`);
     const card = () => container.querySelector("[data-w07-morning-card]") as HTMLElement;
-    expect(card().getAttribute("data-exit")).toBe("calm");
+    expect(card().getAttribute("data-state")).toBe("calm");
+    expect(card().textContent).toContain("Beispiel: Morgenbriefing");
     expect(container.querySelector("[data-w07-handoff-open]")?.hasAttribute("disabled")).toBe(true);
     const target = model.series.days.indexOf(model.facts.flagDe);
     while (Number(slider.getAttribute("aria-valuenow")) < target) fireEvent.keyDown(slider, { key: "ArrowRight" });
-    expect(card().querySelector("[data-w07-subject]")?.textContent).toBe(`Sivec Morgenbericht ${model.facts.flagDe}: 1 Alarm`);
+    expect(card().querySelector("[data-w07-subject]")?.textContent).toBe(`Briefing ${model.facts.flagDe}: 1 Alarm`);
     expect(card().querySelectorAll("tr[data-flagged]")).toHaveLength(1);
     expect(container.querySelector("[data-w07-stake]")).not.toBeNull();
     expect(clock.beatDone).toBe(true);
     fireEvent.click(container.querySelector(".w07-am-toggle [role='switch']") as HTMLElement);
-    expect(card().getAttribute("data-exit")).toBe("data");
+    expect(card().getAttribute("data-state")).toBe("data");
     expect(card().querySelector("[data-w07-health]")?.textContent).toBe("Datenstand: 10 von 12 Tabellen aktuell; 2 fehlen.");
     expect(card().querySelector("[data-w07-bad]")?.textContent).toContain("Kurier: Tarife");
     expect(card().querySelectorAll("tr[data-unsure]")).toHaveLength(1);
     expect(container.querySelector('[data-stratum="courier"][data-missing]')).not.toBeNull();
     fireEvent.click(container.querySelector("[data-w07-handoff-open]") as HTMLElement);
-    expect(container.querySelector("[data-w07-prompt]")?.textContent).toBe(model.morning.onAlert);
-    expect(container.querySelector("[data-w07-handoff]")?.textContent).toContain(`outbox/digest-${model.facts.flagDe}.eml`);
-    // Round 6: Claude reads known-causes.md first, so the hand-off attaches it, and the prompt names it.
+    expect(container.querySelector("[data-w07-prompt]")?.textContent).toBe(model.morning.digIn);
+    expect(container.querySelector("[data-w07-handoff]")?.textContent).toContain("prompts/dig-in.md");
+    // Claude reads the known causes of the project, so the panel lists the file.
     expect(container.querySelector("[data-w07-handoff]")?.textContent).toContain("known-causes.md");
-    expect(model.morning.onAlert).toContain("known-causes.md");
   });
 });

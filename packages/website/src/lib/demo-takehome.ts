@@ -73,7 +73,7 @@ const rcaKit = (root: string): TakeHomeKit => ({
     `${root}/data/courier_services.csv`,
     `${root}/known-causes.md`,
     `${root}/prompts/step4.md`,
-    `${root}/tools/daily_digest.py`,
+    `${root}/prompts/morning.md`,
     `${root}/SCHEDULING.md`,
     `${root}/project-instructions.md`,
   ],
@@ -247,7 +247,7 @@ export const DEMO_TAKEHOME: Readonly<Partial<Record<DemoSlug, TakeHome>>> = {
   // Workshop 07 "Ursachen prüfen": built by scripts/workshop07/build-kit.mjs; the file of known causes ships inside the kit.
   "ursachen-mit-ki-finden": {
     kit: { de: rcaKit(RCA_KIT_DE), en: rcaKit(RCA_KIT) },
-    skill: { name: "ursachen-pruefen" },
+    skill: { name: "ursachen-pruefen", locales: { en: "root-cause-check" } },
     templates: [],
   },
 };

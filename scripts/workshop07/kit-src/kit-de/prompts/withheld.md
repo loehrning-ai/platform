@@ -1,1 +1,1 @@
-Das sind erfundene Exporte von Sivec Outdoor ohne die Kurierdaten. Lade sie mit Python in SQLite. Die Bestellungen aus Deutschland fielen ab {{problem.first_low_day}}. Prüfe fünf Verdächtige, Deutschland gegen die Niederlande: das Shop-Update, die Kürzung des Meta-Budgets, den Zahlungsausfall, Saison und Preise, das Lieferversprechen. Gib zu jedem Abfrage, Zahl und Urteil. Dann nenne die Grundursache und sag, wie sicher du dir bist.
+Diesmal ohne Kurierdaten: Warum sind die deutschen Bestellungen gefallen? Dieselben fünf Verdächtigen.

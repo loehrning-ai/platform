@@ -1,1 +1,1 @@
-Here are five suspects: the shop update of {{suspects.deploy_date}}, the Meta budget cut of {{suspects.meta_date}}, the payment outage of {{suspects.payment_date}}, season and prices, and the delivery promise (ticket {{planted.ticket_id}} in tickets, which you may read). Put them on an Ishikawa diagram, one bone each. For each, write what the data must show, the table and column, and the number that would rule it out. Run no query.
+How would we rule out our suspects?

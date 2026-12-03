@@ -6,7 +6,6 @@ Zehn Tabellen, je eine CSV-Datei. Jeder Block nennt die Plattform, für die die 
 
 ## Zählregeln
 
-- Lade die CSV-Dateien mit Python in eine SQLite-Datenbank (sqlite3; fehlt es, das csv-Modul).
 - Das Übliche eines Tages: das Mittel desselben Wochentags in den {{rules.baseline_weeks}} Wochen davor.
 - Erster Tag des Einbruchs: der erste Tag unter {{rules.low_day_pct}} % seines Üblichen.
 - Vorher und nachher: die Tage vom ersten Tag des Einbruchs bis {{data.last_day}} gegen dieselben Wochentage der {{rules.baseline_weeks}} Wochen vor dem ersten Tag des Einbruchs. Sind die Niederlande der Vergleich, nimm dieselben Tage wie für Deutschland.

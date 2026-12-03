@@ -13,7 +13,7 @@ export interface TakeFiles {
 
 const pct = (value: number): string => `${Math.round(value)}`;
 
-/** The morning report e-mail as a small section drawing: the movement table, what sits nearby, what is announced. */
+/** An example briefing as a small section drawing: the movement table, what sits nearby, what is announced. */
 export function DigestCard({ model, copy, fmt, asOf }: Base & { readonly asOf: string }) {
   const d = copy.digest;
   const view = digestView(model, asOf);
@@ -66,12 +66,15 @@ export function DigestCard({ model, copy, fmt, asOf }: Base & { readonly asOf: s
         ))}
       </ul>
       <p className="w07-mail-foot">{d.lastLine}</p>
-      <p className="w07-mail-foot">{d.sendOff}</p>
+      <p className="w07-mail-foot">{d.sentence}</p>
+      <pre className="w07-handoff-text" data-w07-briefing="">
+        {model.briefing}
+      </pre>
     </article>
   );
 }
 
-/** The take-home rows: kit, skill, instructions, the step 4 prompt, the cron line. */
+/** The take-home rows: kit, skill, instructions, the step 4 prompt, the briefing sentence. */
 export function TakeHome({ model, copy, fmt, files }: Base & { readonly files: TakeFiles }) {
   const d = copy.digest;
   const row = (id: keyof typeof d.rows, action: React.ReactNode) => (
@@ -99,7 +102,7 @@ export function TakeHome({ model, copy, fmt, files }: Base & { readonly files: T
         )}
         {row("instructions", <CopyAction text={model.instructions} label={d.rows.instructions.button} done={d.copied} />)}
         {row("prompt", <CopyAction text={model.prompts.step4} label={d.rows.prompt.button} done={d.copied} />)}
-        {row("cron", <CopyAction text={model.cron} label={d.rows.cron.button} done={d.copied} />)}
+        {row("briefing", <CopyAction text={model.briefing} label={d.rows.briefing.button} done={d.copied} />)}
       </ul>
       <p className="w07-chips">
         {files.shown.map((name) => (

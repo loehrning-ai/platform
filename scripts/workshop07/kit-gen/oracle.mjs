@@ -322,8 +322,6 @@ export function analyse(files) {
   put("digest.flags_before", flagsBefore);
   put("digest.sample_dates", SAMPLE_DATES);
   for (const date of SAMPLE_DATES) put(`digest.flagged.${date}`, flaggedAt(dayNumber(date)));
-  put("connector.rows", t.meta_ads_daily.length);
-  put("connector.rows_differ", 0);
 
   /* ── Side facts the kit and the deck print ──────────────────────────────────────────────────── */
   const trackedSum = sum(t.web_funnel_daily.map((r) => Number(r.purchases_tracked)));

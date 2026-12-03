@@ -10,10 +10,10 @@ Neben den Tabellen enthält `notes/` {{notes.meetings}} erfundene Besprechungstr
 
 ## Zählregeln
 
-- Lade die CSV-Dateien mit Python in eine SQLite-Datenbank (sqlite3; fehlt es, das csv-Modul). Bist du mit `sivec.db` verbunden, nimm ihre Tabellen und Sichten und lade nichts.
+- Lies die Datenbank über den Connector `sivec`, ihre Tabellen und Sichten, und lade nichts. Sind stattdessen CSV-Dateien angehängt, nimm nur diese.
 - Das Übliche eines Tages: das Mittel desselben Wochentags in den {{rules.baseline_weeks}} Wochen davor.
 - Erster Tag des Einbruchs: der erste Tag unter {{rules.low_day_pct}} % seines Üblichen.
-- In Schritt 1 bis 5, vorher und nachher: die Tage vom ersten Tag des Einbruchs bis {{data.last_day}} gegen dieselben Wochentage der {{rules.baseline_weeks}} Wochen vor dem ersten Tag des Einbruchs. Sind die Niederlande der Vergleich, nimm dieselben Tage wie für Deutschland.
+- Vorher und nachher: die Tage vom ersten Tag des Einbruchs bis {{data.last_day}} gegen dieselben Wochentage der {{rules.baseline_weeks}} Wochen vor dem ersten Tag des Einbruchs. Sind die Niederlande der Vergleich, nimm dieselben Tage wie für Deutschland.
 - Gewicht einer Bestellung: die Summe über ihre Zeilen von qty mal weight_g des Produkts (`v_order_weight` in `sivec.db`). Gewichtsklassen: up_to_2kg und over_2kg, getrennt bei {{rules.weight_split_g}} g, wie in courier_services.
 - courier_services: Ein leeres valid_to (NULL in `sivec.db`) heißt, der Tarif gilt noch.
 - Kurier-Tarif einer Bestellung: die Zeile in courier_services für ihr Land und ihre Gewichtsklasse, deren valid_from bis valid_to ihren Tag enthält.

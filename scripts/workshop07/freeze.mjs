@@ -5,6 +5,9 @@
  *
  *   node scripts/workshop07/freeze.mjs          exits 1 and lists every violation; exits 2 when the merge base is unknown
  *
+ * This is workshop 07's guard, so workshop 07's own paths are not "earlier", also after it has been merged and shows
+ * up in the merge base (OWN below). Everything of every other workshop stays frozen.
+ *
  * Path based, never hash pins. It asks git for `git merge-base HEAD origin/main` and fails loudly when it cannot
  * (a shallow clone without origin/main would otherwise pass silently). The changes are the tracked files that differ
  * from the merge base, in the working tree as well as in commits, plus every untracked file that is not ignored.
@@ -26,6 +29,20 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const WEB = "packages/website";
+const SLUG = "ursachen-mit-ki-finden";
+
+/** What workshop 07 itself owns; exact roots and files, nothing wider. */
+export const OWN = [
+  /^scripts\/workshop07\//,
+  new RegExp(`^${WEB}/public/workshops/${SLUG}/`),
+  new RegExp(`^${WEB}/src/components/demos/${SLUG}/`),
+  new RegExp(`^${WEB}/src/lib/demo-cases/${SLUG}/`),
+  new RegExp(`^${WEB}/content/skills/(?:ursachen-pruefen|root-cause-check)/`),
+  new RegExp(`^${WEB}/src/lib/workshops-root-cause(?:-kit|-deck)?(?:\\.test)?\\.ts$`),
+  new RegExp(`^${WEB}/src/components/plakat/hero-roots(?:-scene(?:\\.test)?\\.tsx|\\.css)$`),
+  /^scripts\/__tests__\/workshop07-[^/]+$/,
+];
+const isOwn = (file) => OWN.some((pattern) => pattern.test(file));
 
 /** The root directories that belong to earlier workshops, from the files that exist at the merge base. */
 export function frozenRoots(baseFiles) {
@@ -80,6 +97,7 @@ export function classify({ changes, baseFiles }) {
   const violations = [];
   const shared = [];
   for (const { status, path: file } of changes) {
+    if (isOwn(file)) continue;
     if (SHARED_WIRING.includes(file)) {
       shared.push(file);
       continue;

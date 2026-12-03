@@ -48,18 +48,19 @@ describe("DEMO_TAKEHOME", () => {
     "%s points at real files that say the same thing as the page",
     (slug, entry) => {
       if (!entry) return;
-      const skill = path.join(process.cwd(), "content/skills", entry.skill.name, "SKILL.md");
-      expect(existsSync(skill), `${slug}: skill ${entry.skill.name}`).toBe(true);
       for (const { vorlage } of entry.templates) {
         expect(VORLAGEN.find((item) => item.slug === vorlage)?.kind, `${slug}: ${vorlage}`).toBe("template");
       }
       for (const locale of ["de", "en"] as const) {
+        const skill = entry.skill.locales?.[locale] ?? entry.skill.name;
+        const document = path.join(process.cwd(), "content/skills", skill, "SKILL.md");
+        expect(existsSync(document), `${slug} (${locale}): skill ${skill}`).toBe(true);
         const kit = entry.kit[locale];
         const zip = new Uint8Array(readFileSync(path.join(process.cwd(), "public", kit.href)));
         expect(readZipText(zip, kit.instructions), `${kit.href}: ${kit.instructions}`).not.toBeNull();
         const install = readZipText(zip, kit.installDoc) ?? "";
         expect(install, `${kit.href}: ${kit.installDoc} embeds claudeUiMarkdown(${locale})`).toContain(
-          claudeUiMarkdown(locale, entry.skill.locales?.[locale] ?? entry.skill.name),
+          claudeUiMarkdown(locale, skill),
         );
         for (const file of kit.shown) expect(readZipText(zip, file), `${kit.href}: ${file}`).not.toBeNull();
       }

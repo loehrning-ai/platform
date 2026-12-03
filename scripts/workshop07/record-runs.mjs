@@ -12,8 +12,8 @@
  *   node scripts/workshop07/record-runs.mjs --write-index           write claude-runs/index.ts and the generated block of measured.ts
  *   node scripts/workshop07/record-runs.mjs --check-index           write nothing, exit 1 when either differs
  *
- * The plan: three recordings (the chain of five steps and the meeting notes in one session, the run with the
- * courier tables withheld, the connector run), three takes each, two editions: eighteen sessions, run one at a time. The
+ * The plan: two recordings (the chain of five steps and the meeting notes in one session, and the run with the courier
+ * tables withheld, which sends step3 first), three takes each, two editions: twelve sessions, run one at a time. The
  * chain's workspace holds the data and the four transcripts of notes/ from its first turn (a session cannot get a file
  * later), exactly the files answers/expected.json lists under notes.files. A take is never
  * edited. A rejected take moves to claude-runs/rejected/ with a one-line reason in <id>.reason.txt and is counted.
@@ -24,6 +24,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { classifyCause } from "../../packages/website/src/lib/demo-cases/ursachen-mit-ki-finden/measured.ts";
+import { LIVE_CHAIN, SKILL_NAMES } from "./kit-lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(HERE, "../..");
@@ -36,12 +37,13 @@ export const REJECTED_DIR = path.join(RUNS_DIR, "rejected");
 export const INDEX_PATH = path.join(RUNS_DIR, "index.ts");
 export const MEASURED_PATH = path.join(LIB_DIR, "measured.ts");
 export const LOCALES = ["en", "de"];
-export const RECORDINGS = ["chain", "withheld", "connector"];
+export const RECORDINGS = ["chain", "withheld"];
 export const TAKES = 3;
-/** The prompt files of each recording, in turn order: the first is the prompt (step 1 loads the data), the others are follow-ups. */
-export const PROMPT_IDS = { chain: ["step1", "step2", "step3", "step4", "step5", "meetings"], withheld: ["withheld"], connector: ["connector"] };
-/** The turn of a chain take whose answer names the cause (step 5): the notes turn after it quotes the weekly meeting's wrong guess. */
-export const CAUSE_TURN = { chain: "step5" };
+/** The prompt files of each recording, in turn order: the first is the prompt, the others are follow-ups. The withheld
+ * question ("same five suspects") follows step3. The files are attached, so this is the CSV route of the kit. */
+export const PROMPT_IDS = { chain: LIVE_CHAIN, withheld: ["step3", "withheld"] };
+/** Classify the check, not the pre-result prediction or the later transcript's incorrect guess. */
+export const CAUSE_TURN = { chain: "check-austria" };
 /** The two tables the withheld run does not get (the dictionary of that run does not list them either). */
 export const WITHHELD_TABLES = ["courier_services", "shipments"];
 
@@ -50,7 +52,6 @@ export const EDITIONS = {
   de: { zip: "sivec-rca-kit-de.zip", root: "sivec-rca-kit-de" },
 };
 const INSTRUCTIONS = "project-instructions.md";
-const CONNECTOR_FILES = ["data/meta_ads_daily.csv", "tools/mock_api/mock_ads_server.py", "tools/mock_api/openapi.json"];
 const WITHHELD_DICTIONARY = "prompts/withheld-data-dictionary.md";
 
 export const zipPath = (locale) => path.join(PUBLIC_DIR, EDITIONS[locale].zip);
@@ -91,8 +92,7 @@ export function kitFilesFor(locale, recording, entries = zipEntries(locale), not
   else if (recording === "withheld") {
     // The ten tables the withheld dictionary lists, plus that dictionary; the courier tables stay out.
     wanted = [...data.filter((name) => name.endsWith(".csv") && !WITHHELD_TABLES.some((table) => name.endsWith(`/${table}.csv`))), `${root}/${WITHHELD_DICTIONARY}`];
-  } else if (recording === "connector") wanted = CONNECTOR_FILES.map((file) => `${root}/${file}`);
-  else throw new Error(`unknown recording ${recording}`);
+  } else throw new Error(`unknown recording ${recording}`);
   for (const entry of wanted) if (!entries.includes(entry)) throw new Error(`${EDITIONS[locale].zip} has no ${entry}`);
   if (recording === "chain" && data.filter((name) => name.endsWith(".csv")).length !== 12) throw new Error(`${EDITIONS[locale].zip}: data/ holds ${data.length} files, the chain recipe expects 12 CSV files and the dictionary`);
   if (recording === "withheld" && wanted.filter((name) => name.endsWith(".csv")).length !== 10) throw new Error(`${EDITIONS[locale].zip}: the withheld run expects ten CSV files`);
@@ -107,8 +107,8 @@ export function recorderArgs({ locale, recording, take, promptDir = "$RAW", rawD
   const prompts = PROMPT_IDS[recording].map((id) => `${promptDir}/prompt-${locale}-${id}.txt`);
   const args = ["--slug", SLUG, "--locale", locale, "--prompt-id", recording, "--take", String(take), "--id", takeId(locale, recording, take), "--kit-zip", zipPathRelative(locale)];
   for (const file of kitFilesFor(locale, recording, entries)) args.push("--kit-file", file);
-  if (recording !== "connector") args.push("--instructions-file", `${EDITIONS[locale].root}/${INSTRUCTIONS}`);
-  args.push("--keep-paths", "--skill", SKILL, "--no-skill", "--allow-python", "--allow-write", "--preflight", "--prompt-file", prompts[0]);
+  args.push("--instructions-file", `${EDITIONS[locale].root}/${INSTRUCTIONS}`);
+  args.push("--keep-paths", "--skill", SKILL_NAMES[locale], "--no-skill", "--allow-python", "--allow-write", "--preflight", "--prompt-file", prompts[0]);
   for (const followUp of prompts.slice(1)) args.push("--follow-up-file", followUp);
   if (model) args.push("--model", model);
   args.push("--raw-dir", rawDir);
@@ -129,22 +129,25 @@ export function takeCommand({ locale, recording, take, model, dryRun = false, en
 /* ---- the generated index ---- */
 
 export const LABELS = {
-  de: { chain: "Die ganze Kette", withheld: "Ohne die Kurier-Tabellen", connector: "Mit der Werbe-Schnittstelle" },
-  en: { chain: "The whole chain", withheld: "Without the courier tables", connector: "With the ads connector" },
+  de: { chain: "Die ganze Kette", withheld: "Ohne die Kurier-Tabellen" },
+  en: { chain: "The whole chain", withheld: "Without the courier tables" },
 };
-export const FOLLOW_UP_LABELS = { de: "Nachfragen: Schritt 2 bis 5, dann die Notizen", en: "Follow-ups: step 2 to 5, then the meeting notes" };
+export const FOLLOW_UP_LABELS = {
+  chain: { de: "Nachfragen: Schritt 2 bis 5, dann die Notizen", en: "Follow-ups: step 2 to 5, then the meeting notes" },
+  withheld: { de: "Nachfrage: ohne Kurierdaten", en: "Follow-up: without courier data" },
+};
 
 /** The takes in a runs folder: {id, file} sorted by id. Rejected takes live one level down. */
 export function takeFiles(dir) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
-    .filter((name) => /^(de|en)-(chain|withheld|connector)-\d+\.json$/.test(name))
+    .filter((name) => /^(de|en)-(chain|withheld)-\d+\.json$/.test(name))
     .sort()
     .map((name) => ({ id: name.replace(/\.json$/, ""), file: path.join(dir, name) }));
 }
 
 export const idParts = (id) => {
-  const match = /^(de|en)-(chain|withheld|connector)-(\d+)$/.exec(id);
+  const match = /^(de|en)-(chain|withheld)-(\d+)$/.exec(id);
   return match ? { locale: match[1], recording: match[2], take: Number(match[3]) } : null;
 };
 
@@ -161,8 +164,8 @@ const camel = (id) => id.replace(/-(\w)/g, (_, char) => char.toUpperCase());
 /** The text of claude-runs/index.ts for the accepted takes (ids) and the rejected ones: null scene when there is no accepted take. */
 export function indexSource(accepted, rejected) {
   const header = `/**
- * The Claude scene of W07: recorded runs of Claude Code on the kit's files, three recordings per edition: the chain
- * of five steps and the meeting notes in one session, the run with the courier tables withheld and the connector run. Each is
+ * The Claude scene of W07: recorded runs of Claude Code on the kit's files, two recordings per edition: the chain
+ * of five steps and the meeting notes in one session, and the run with the courier tables withheld. Each is
  * byte for byte the same prompt in every take; the default is without the skill (the skill is recorded only on a
  * separate opt-in). GENERATED by \`node scripts/workshop07/record-runs.mjs --write-index\` from the takes in this
  * folder; never edit a take or this file by hand. Takes set aside stay in rejected/ with their reason and are counted.
@@ -191,7 +194,7 @@ export const SCENE: ClaudeSceneData | null = null;
         `      withSkill: [],`,
         `      withoutSkill: ${JSON.stringify(ids)},`,
       ];
-      if (recording === "chain") lines.push(`      followUpLabel: ${JSON.stringify(FOLLOW_UP_LABELS[locale])},`);
+      lines.push(`      followUpLabel: ${JSON.stringify(FOLLOW_UP_LABELS[recording][locale])},`);
       if (set.length > 0) {
         lines.push(`      rejected: ${set.length},`);
         if (reasons.length > 0) lines.push(`      rejectedReason: ${JSON.stringify(reasons.join("; "))},`);
@@ -284,7 +287,7 @@ function main() {
     if (!LOCALES.includes(locale)) throw new Error(`--locale is en or de`);
     const entries = zipEntries(locale);
     for (const recording of recordings) {
-      if (!RECORDINGS.includes(recording)) throw new Error(`--recording is chain, withheld or connector`);
+      if (!RECORDINGS.includes(recording)) throw new Error(`--recording is chain or withheld`);
       console.log(`# ${locale} ${recording} take ${take}`);
       for (const line of takeCommand({ locale, recording, take, model: get("--model"), dryRun: argv.includes("--dry-run"), entries })) console.log(line);
     }
