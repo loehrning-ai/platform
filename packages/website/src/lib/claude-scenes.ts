@@ -1,5 +1,5 @@
 /**
- * The Claude scenes of all seven demos, for the page. Each entry lives in the
+ * The Claude scenes of all eight demos, for the page. Each entry lives in the
  * demo's own folder (src/lib/demo-cases/<slug>/claude-runs/index.ts) together
  * with its recordings; this file only collects them.
  */
@@ -12,6 +12,7 @@ import { SCENE as w03 } from "@/lib/demo-cases/datenbereitschaft-fuer-ki/claude-
 import { SCENE as w05 } from "@/lib/demo-cases/audit-vorbereitung-mit-ki/claude-runs";
 import { SCENE as w06 } from "@/lib/demo-cases/angebote-mit-ki-vergleichen/claude-runs";
 import { SCENE as w07 } from "@/lib/demo-cases/ursachen-mit-ki-finden/claude-runs";
+import { SCENE as w08 } from "@/lib/demo-cases/apps-mit-claude-ausliefern/claude-runs";
 
 export const CLAUDE_SCENES: Readonly<Record<DemoSlug, ClaudeSceneData | null>> = {
   "ki-prognosen-einschaetzen": w01,
@@ -22,4 +23,5 @@ export const CLAUDE_SCENES: Readonly<Record<DemoSlug, ClaudeSceneData | null>> =
   "audit-vorbereitung-mit-ki": w05,
   "angebote-mit-ki-vergleichen": w06,
   "ursachen-mit-ki-finden": w07,
+  "apps-mit-claude-ausliefern": w08,
 };

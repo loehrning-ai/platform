@@ -295,9 +295,10 @@
   --tabbar-band-h: calc(var(--tabbar-h) + var(--safe-area-bottom));
 }
 
-/* Poster layer ("Plakat"): seven scenes of three colours each, four sampled from
-   the reference posters, Sage from the Workshop 05 deck, Kraft for Workshop 06
-   and Tide (Nebel, Tiefsee, Koralle) for Workshop 07. Lemons (Ultramarin, Butter, Mennige), IDEA (Kreide,
+/* Poster layer ("Plakat"): eight scenes of three colours each, four sampled from
+   the reference posters, Sage from the Workshop 05 deck, Kraft for Workshop 06,
+   Tide (Nebel, Tiefsee, Koralle) for Workshop 07 and Beacon (Flieder, Tinte,
+   Safran) for Workshop 08. Lemons (Ultramarin, Butter, Mennige), IDEA (Kreide,
    Kobalt, Himbeere), Bloom (Sand, Aubergine, Terrakotta), Autumn (Rost,
    Creme, Ocker), Sage (Salbei, Tanne, Bernstein), Kraft (Kraft, Druckschwarz, Mennige) for Workshop 06.
    Mennige stays the one red: the lemons and kraft mid is Mennige.
@@ -333,6 +334,10 @@
   --color-tiefsee: #14323c; /* Tide ink, 10.03 on Nebel, 11.89 on Kalkweiß */
   --color-koralle: #d44e29; /* Tide mid, shapes only: 3.16 on Nebel, 3.75 on Kalkweiß, 3.17 on Tiefsee */
   --color-koralle-tief: #9a2f14; /* Koralle at text size: 5.57 on Nebel, 6.61 on Kalkweiß */
+  --color-flieder: #ddd7ec; /* Beacon ground (Workshop 08), the light lilac of a signal lamp's glass */
+  --color-tinte: #2a2160; /* Beacon ink, 10.11 on Flieder, 12.59 on Kalkweiß */
+  --color-safran: #e0b21e; /* Beacon mid, shapes only: 1.42 on Flieder, 7.11 on Tinte */
+  --color-ziegel-tief: #8a2b12; /* Beacon text accent: 6.16 on Flieder, 7.68 on Kalkweiß */
 
   /* Scene roles with their paper defaults. A .plakat-* scope redefines them,
      so one component reads correctly on paper and in every scene. Never use
@@ -392,6 +397,8 @@
        kraft  B Druckschwarz -> Mennige 3.24 (5.08)
        tide   A Nebel      -> Koralle 3.16 (3.75)
        tide   B Tiefsee    -> Koralle 3.17 (3.75)
+       beacon A Flieder    -> Mennige 4.13, red vs violet 117 deg (5.08)
+       beacon B Tinte      -> Safran 7.11, yellow vs indigo 157 deg (1.75)
      Defined twice, like --color-scene-line: on the page root (so a list item
      outside the .plakat scope sees it) and in the .plakat scope. */
   :root:has([data-plakat-page="lemons"]) {
@@ -428,6 +435,11 @@
     --color-scene-line: #14323c;
     --color-scene-anti-a: #d44e29;
     --color-scene-anti-b: #d44e29;
+  }
+  :root:has([data-plakat-page="beacon"]) {
+    --color-scene-line: #2a2160;
+    --color-scene-anti-a: #b73a15;
+    --color-scene-anti-b: #e0b21e;
   }
 
   html {
@@ -875,6 +887,40 @@
     --color-scene-button-text: #fffcf5;
     --color-scene-anti-a: #d44e29; /* see the anti-colour table above */
     --color-scene-anti-b: #d44e29;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  /* Beacon (Workshop 08): Tinte on Flieder, 10.11. Safran is the mid (1.42,
+     shapes only: the one accent is the missing slot); the button is Ziegel
+     tief (Bogen label 8.42), because the indigo ink has a luminance of 0.024
+     and would read as a black block; a meaningful mark takes the ink. The status tones keep their paper
+     values: every one stays above 5.6 on Flieder. */
+  .plakat-beacon,
+  [data-plakat-page="beacon"] [data-plakat-band] {
+    --color-background: #ddd7ec;
+    --color-foreground: #2a2160; /* 10.11 */
+    --color-muted-foreground: #2a2160;
+    --color-muted: #2a2160;
+    --color-border: #2a2160;
+    --color-track: #b6afcd; /* 1.50, decor */
+    --color-hairline: #b6afcd;
+    --color-card: #ddd7ec;
+    --color-card-hover: #d2cce4; /* Tinte on it 9.09 */
+    --color-inset: #d6d0e6; /* 9.44 */
+    --color-brand-orange: #2a2160;
+    --color-kupfer: #2a2160;
+    --color-kupfer-dark: #2a2160;
+    --color-scene-ground: #ddd7ec;
+    --color-scene-ink: #2a2160;
+    --color-scene-mid: #e0b21e; /* 1.42, shapes only */
+    --color-scene-mark: #2a2160;
+    --color-scene-accent-text: #8a2b12; /* Ziegel tief, 6.16 */
+    --color-scene-line: #2a2160;
+    --color-scene-button: #8a2b12; /* Ziegel tief fill, Bogen label 8.42 */
+    --color-scene-button-text: #fffcf5;
+    --color-scene-anti-a: #b73a15; /* see the anti-colour table above */
+    --color-scene-anti-b: #e0b21e;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }

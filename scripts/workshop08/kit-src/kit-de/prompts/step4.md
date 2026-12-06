@@ -1,0 +1,1 @@
+Im Projekt liegen checks.csv und deployments.jsonl.txt. Wähle die eine blockierende Prüfung nach den Regeln aus den Projektanweisungen und erkläre in einer Zeile, warum jede andere beratend bleibt. Zeig mir dann den Rückweg für das Auftragsboard: welche Revision, welcher Digest. Schreibe ihn als kurzes Skript, das eine Zeile ausgibt: den Dienst, beide Revisionen und den Digest.

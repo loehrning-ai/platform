@@ -1,0 +1,6 @@
+# Die Bindungen der zwei Dienstkonten heute (ein Spielzeug).
+# Ein Token darf als Konto handeln, wenn die Bedingung für seine Claims wahr ist.
+# Die Claims der zwei Tokens: claims-a.json (Workflow release.yml) und claims-b.json (Workflow ci.yml).
+
+sa-deploy: assertion.repository == "birkenhof/auftragsboard" && assertion.ref == "refs/heads/main"
+sa-check: assertion.repository == "birkenhof/auftragsboard" && assertion.ref == "refs/heads/main"

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ConeScene } from "./hero-cone-scene";
 import { ConvergeScene } from "./hero-converge-scene";
+import { GateScene } from "./hero-gate-scene";
 import { LinksScene } from "./hero-links-scene";
 import { MendScene } from "./hero-mend-scene";
 import { RootsScene } from "./hero-roots-scene";
@@ -32,7 +33,7 @@ import { WeaveScene } from "./hero-weave-scene";
  * stroke-dashoffset move.
  */
 
-export type HeroSceneKey = "cone" | "trace" | "mend" | "weave" | "links" | "converge" | "roots";
+export type HeroSceneKey = "cone" | "trace" | "mend" | "weave" | "links" | "converge" | "roots" | "gate";
 
 /**
  * Scene key to component. A new workshop adds one import and one line here.
@@ -45,9 +46,10 @@ const HERO_SCENES: Readonly<Partial<Record<HeroSceneKey, () => ReactNode>>> = {
   links: LinksScene,
   converge: ConvergeScene,
   roots: RootsScene,
+  gate: GateScene,
 };
 
-/** Workshop slug to scene key. All six workshops have one; unwired keys render nothing yet. */
+/** Workshop slug to scene key. Every workshop in HERO_MOTION has one; unwired keys render nothing yet. */
 export const HERO_MOTION: Readonly<Record<string, HeroSceneKey>> = {
   "ki-prognosen-einschaetzen": "cone",
   "geschaeftsberichte-mit-ki-lesen": "trace",
@@ -59,6 +61,8 @@ export const HERO_MOTION: Readonly<Record<string, HeroSceneKey>> = {
   "angebote-mit-ki-vergleichen": "converge",
   // Workshop 07 shows its demo: eight sources flow into one ground, one root sags where two meet.
   "ursachen-mit-ki-finden": "roots",
+  // Workshop 08 shows its demo: one square crosses the gate onto the container service, and a row of heartbeat slots shows the one that stayed empty.
+  "apps-mit-claude-ausliefern": "gate",
 };
 
 /** The scene key of a workshop, or undefined for a slug without one. */

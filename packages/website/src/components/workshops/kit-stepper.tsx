@@ -108,6 +108,36 @@ function Legend({ segments }: { readonly segments: readonly WorkshopKitSegment[]
   );
 }
 
+/** A result up to this long is a number or a file name and gets the big style. */
+const SHORT_RESULT_MAX = 24;
+
+/**
+ * The line's result. A short one (a number, a file name) is set big. A longer
+ * one is a list in one string ("a · b · c"): each part sits on its own line,
+ * in a smaller size, so nothing wraps in the middle of a part or ends on a
+ * dangling dot. The dots stay in the text for a screen reader.
+ */
+function ResultLine({ result }: { readonly result: string }) {
+  if (result.length <= SHORT_RESULT_MAX) {
+    return (
+      <span className="mt-1 block font-mono text-[1.75rem] font-bold leading-tight text-kupfer-dark tabular-nums sm:text-[2.25rem]">
+        {result}
+      </span>
+    );
+  }
+  const parts = result.split(" · ");
+  return (
+    <span className="mt-1 block font-mono text-[1.125rem] font-semibold leading-snug text-kupfer-dark sm:text-[1.5rem] sm:font-bold">
+      {parts.map((part, index) => (
+        <span key={part} className="block break-words">
+          {part}
+          {index < parts.length - 1 ? <span className="sr-only"> · </span> : null}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function FlowCard({
   label,
   children,
@@ -306,9 +336,7 @@ export function KitStepper({ steps, labels, idPrefix }: Props) {
                 <span className="block break-words font-mono text-[0.9375rem] tabular-nums sm:text-[1.0625rem]">
                   {step.line.text}
                 </span>
-                <span className="mt-1 block font-mono text-[1.75rem] font-bold leading-tight text-kupfer-dark tabular-nums sm:text-[2.25rem]">
-                  {step.line.result}
-                </span>
+                <ResultLine result={step.line.result} />
               </p>
             ) : null}
             {step.note ? (

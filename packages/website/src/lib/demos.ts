@@ -29,6 +29,7 @@ export const DEMO_SLUGS = [
   "audit-vorbereitung-mit-ki",
   "angebote-mit-ki-vergleichen",
   "ursachen-mit-ki-finden",
+  "apps-mit-claude-ausliefern",
 ] as const;
 
 export type DemoSlug = (typeof DEMO_SLUGS)[number];
@@ -354,6 +355,44 @@ export const demos: readonly Demo[] = [
       tile: {
         hook: "The cause is not in the change log.",
         take: "a prediction that holds and a morning briefing",
+      },
+    },
+  },
+  {
+    id: "apps-mit-claude-ausliefern",
+    slug: "apps-mit-claude-ausliefern",
+    workshopSlug: "apps-mit-claude-ausliefern",
+    workshopNumber: "08",
+    plakat: "beacon",
+    motif: "gate",
+    minutes: 10,
+    illustrative: true,
+    evidenceMode: "rule_based",
+    externalActionMode: "none",
+    courseSlug: "ai-native",
+    lastReviewed: "2026-12-06",
+    title: "Das stille Grün",
+    oneLiner:
+      "Ein erfundenes Team liefert eine Änderung aus, und alle Prüfungen bleiben grün. Du wählst den Weg, legst die Freigabe fest, bindest die Anmeldung an einen Workflow und findest die Stunde, ab der das Grün nichts mehr zeigt.",
+    question: "Ab welcher Stunde zeigt das Grün nur die Anmeldeseite, und was hätte vorher gewarnt?",
+    syntheticDataLabel:
+      "Erfundener Fall aus Workshop 08: Birkenhof Software UG und jede Zeile sind erfunden. Auf dieser Seite läuft keine KI.",
+    job: "Finde die Stunde, ab der Grün nichts mehr zeigt.",
+    tile: {
+      hook: "Alle Prüfungen sind grün, und die App ist seit Stunden still.",
+      take: "ein Blatt für deine Dienste und ein Skill, der vier Fragen vor jeder Auslieferung stellt",
+    },
+    en: {
+      title: "The silent green",
+      oneLiner:
+        "An invented team ships a change, and every check stays green. You pick the route, set the approval, bind the login to one workflow and find the hour from which green shows nothing.",
+      question: "From which hour does the green show only the sign-in page, and what would have warned you before?",
+      syntheticDataLabel:
+        "Invented case from Workshop 08: Birkenhof Software UG and every row are invented. No AI runs on this page.",
+      job: "Find the hour from which green shows nothing.",
+      tile: {
+        hook: "Every check is green, and the app has been silent for hours.",
+        take: "a sheet for your services and a skill that asks four questions before every release",
       },
     },
   },

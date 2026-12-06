@@ -81,6 +81,23 @@ const rcaKit = (root: string): TakeHomeKit => ({
   installDoc: `${root}/METHODS.md`,
 });
 
+/** Workshop 08 ships an English and a German kit edition; the data files inside are the same bytes in both. */
+const SHIP_KIT = "birkenhof-ship-kit";
+const SHIP_KIT_DE = "birkenhof-ship-kit-de";
+const shipKit = (root: string): TakeHomeKit => ({
+  href: `/workshops/apps-mit-claude-ausliefern/${root}.zip`,
+  shown: [
+    `${root}/workspace/services.csv`,
+    `${root}/workspace/apply.sh`,
+    `${root}/workspace/claims-a.json`,
+    `${root}/workspace/checks-24h.jsonl.txt`,
+    `${root}/prompts/step1.md`,
+    `${root}/project-instructions.md`,
+  ],
+  instructions: `${root}/project-instructions.md`,
+  installDoc: `${root}/START-HERE.md`,
+});
+
 /** Workshop 06 ships one German kit; the English page hands out the same zip. */
 const OFFERS = "angebote-vergleichen-kit";
 const OFFERS_KIT: TakeHomeKit = {
@@ -248,6 +265,12 @@ export const DEMO_TAKEHOME: Readonly<Partial<Record<DemoSlug, TakeHome>>> = {
   "ursachen-mit-ki-finden": {
     kit: { de: rcaKit(RCA_KIT_DE), en: rcaKit(RCA_KIT) },
     skill: { name: "ursachen-pruefen", locales: { en: "root-cause-check" } },
+    templates: [],
+  },
+  // Workshop 08 "Das stille Grün": built by scripts/workshop08/build-kit.mjs; the skill is ausliefern-pruefen (en: ship-check).
+  "apps-mit-claude-ausliefern": {
+    kit: { de: shipKit(SHIP_KIT_DE), en: shipKit(SHIP_KIT) },
+    skill: { name: "ausliefern-pruefen", locales: { en: "ship-check" } },
     templates: [],
   },
 };

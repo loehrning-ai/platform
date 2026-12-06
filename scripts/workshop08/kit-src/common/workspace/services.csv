@@ -1,0 +1,5 @@
+service,public,login,stateful,scheduled,people
+buchungsseite,yes,no,no,no,2070
+kundendaten,no,yes,yes,no,0
+auftragsboard,no,yes,no,no,5
+erinnerungen,no,no,yes,every_30_min,0
