@@ -283,7 +283,7 @@ export const COURSE_CATALOG: readonly CatalogCourse[] = [
     imageAlt:
       "Screenshot des Kurses Data Infrastructure - IC5 System Design Field Guide",
     launchHref:
-      "https://www.timloehr.me/interactive-courses/data-infrastructure/",
+      "https://loehrning.github.io/interactive-courses/data-infrastructure/",
     sourceHref:
       "https://github.com/Mavengence/interactive-courses/tree/0e5dfd327ce44663696b52eb6643bab147947101/data-infrastructure",
     sourceCommitHref:
@@ -345,7 +345,7 @@ export const COURSE_CATALOG: readonly CatalogCourse[] = [
     imageSrc: "/imported-courses/screenshots/data-engineering-fundamentals.jpg",
     imageAlt: "Screenshot des Kurses Data Engineering Fundamentals",
     launchHref:
-      "https://www.timloehr.me/interactive-courses/data-engineering-fundamentals/",
+      "https://loehrning.github.io/interactive-courses/data-engineering-fundamentals/",
     sourceHref:
       "https://github.com/Mavengence/interactive-courses/tree/0e5dfd327ce44663696b52eb6643bab147947101/data-engineering-fundamentals",
     sourceCommitHref:
@@ -402,7 +402,7 @@ export const COURSE_CATALOG: readonly CatalogCourse[] = [
     nativeStatus: "live",
     imageSrc: "/imported-courses/screenshots/data-science.jpg",
     imageAlt: "Screenshot des Kurses Data Science Fundamentals",
-    launchHref: "https://www.timloehr.me/interactive-courses/data-science/",
+    launchHref: "https://loehrning.github.io/interactive-courses/data-science/",
     sourceHref:
       "https://github.com/Mavengence/interactive-courses/tree/0e5dfd327ce44663696b52eb6643bab147947101/data-science",
     sourceCommitHref:
@@ -464,7 +464,7 @@ export const COURSE_CATALOG: readonly CatalogCourse[] = [
     nativeStatus: "live",
     imageSrc: "/imported-courses/screenshots/ai-native-operator.jpg",
     imageAlt: "Screenshot of The AI-Native Operator course",
-    launchHref: "https://www.timloehr.me/interactive-courses/ai-native/",
+    launchHref: "https://loehrning.github.io/interactive-courses/ai-native/",
     sourceHref:
       "https://github.com/Mavengence/interactive-courses/tree/0e5dfd327ce44663696b52eb6643bab147947101/ai-native",
     sourceCommitHref:
