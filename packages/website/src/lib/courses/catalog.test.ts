@@ -77,7 +77,7 @@ describe("course catalog (shared course architecture)", () => {
     expect(c.href).toBe("/kurse/open-source/ai-native-operator");
     expect(c.nativeStatus).toBe("live");
     expect(c.launchHref).toMatch(
-      /^https:\/\/www\.timloehr\.me\/interactive-courses\//,
+      /^https:\/\/loehrning\.github\.io\/interactive-courses\//,
     );
     // public-content contract: "Quelle" list links are commit-pinned so the
     // /open-source list and the detail pages agree on the same tree. The
@@ -96,14 +96,13 @@ describe("course catalog (shared course architecture)", () => {
 
   it("keeps every launchHref host on the external-dependency allowlist", () => {
     // public-content contract (DECISION recorded there): the live courses run on
-    // timloehr.me while that domain is live. When publishing and domain-retirement gates retires or
-    // migrates timloehr.me, every launchHref must be repointed in the SAME
-    // commit that retires it, and this allowlist must be extended to the
-    // loehrning-ai org pages host in that commit. This test exists to force
-    // that coordination; never delete it, update the allowlist instead.
+    // the GitHub Pages site of the interactive-courses repository. When that
+    // host is retired or migrated, every launchHref must be repointed in the
+    // SAME commit that retires it, and this allowlist must be updated in that
+    // commit. This test exists to force that coordination; never delete it,
+    // update the allowlist instead.
     const LAUNCH_HREF_HOST_ALLOWLIST: readonly string[] = [
-      "www.timloehr.me",
-      "timloehr.me",
+      "loehrning.github.io",
     ];
     expect(PORTED_COURSE_CATALOG).toHaveLength(4);
     for (const c of PORTED_COURSE_CATALOG) {
