@@ -1254,9 +1254,9 @@
       "folder": "birkenhof-ship-kit",
       "skill": "ship-check",
       "skillSha256": "c584a7e3fa8930f420f0e80362f1eaedaadd88ae5a98bd4b6c49f077f17ace7d",
-      "sizeBytes": 116634,
+      "sizeBytes": 116636,
       "sizeLabel": "114 KB",
-      "sha256": "5fb30c9f537d4b5141495d7a26fb007a1a4a7b07a69fef9aba4f4fa21c3ba7eb",
+      "sha256": "5fc58f57855d8fd31fe90fd83f0b47339b7ee38a6c6c6262b503370503f0b5ba",
       "fileCount": 24,
       "files": [
         "CHANGELOG.md",
@@ -1398,9 +1398,9 @@
       "folder": "birkenhof-ship-kit-de",
       "skill": "ausliefern-pruefen",
       "skillSha256": "7605968660d808792823d6e7544516d0b0462138d945bd2e57f6a36a878fac54",
-      "sizeBytes": 119640,
+      "sizeBytes": 119642,
       "sizeLabel": "117 KB",
-      "sha256": "cf4c81671868be16cd1fb457fc5216e0ebe35c21401e03a1147cb0535ab2e9c6",
+      "sha256": "05f19bc65584bae3eb743eb6b0c0f88b037b4904594084c22f406489635e7161",
       "fileCount": 24,
       "files": [
         "CHANGELOG.md",

@@ -137,7 +137,9 @@ describe.each(EDITIONS)("W08 deck, $lang edition", (edition) => {
   });
 
   it("asks nobody to vote: no poll, no vote, no clock, no counter, no form control, no countdown", () => {
-    const visible = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "");
+    const withoutCode = new DOMParser().parseFromString(html, "text/html");
+    withoutCode.querySelectorAll("script, style").forEach((node) => node.remove());
+    const visible = withoutCode.documentElement.outerHTML;
     expect(doc.querySelectorAll("deck-stage input, deck-stage button, deck-stage select, deck-stage textarea, deck-stage form").length).toBe(0);
     expect(visible).not.toMatch(/\b(abstimm\w*|umfrage\w*|handzeichen|hand hoch|poll\w*|vote\w*|voting|raise your hand|show of hands|countdown|stoppuhr|timer|ticker)\b/i);
     expect(visible).not.toMatch(/\bdata-count="[^"]*\d+:\d\d/);

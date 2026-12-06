@@ -45,7 +45,7 @@ test("the rendered facts file holds every quote, every id and the case with its 
     const text = renderFacts(edition);
     for (const [id, quote] of allQuotes()) {
       assert.ok(text.includes(id), `${edition}: ${id}`);
-      assert.ok(text.includes(`"${quote.replace(/\|/g, "\\|")}"`), `${edition}: quote of ${id}`);
+      assert.ok(text.includes(`"${quote.replace(/\\/g, "\\\\").replace(/\|/g, "\\|")}"`), `${edition}: quote of ${id}`);
     }
     assert.ok(text.includes("2026-02-26"));
     assert.ok(/AWS or Anthropic|AWS oder Anthropic/.test(text), "the case says what was not found");

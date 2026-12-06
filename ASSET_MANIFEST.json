@@ -2420,8 +2420,8 @@
     },
     {
       "path": "packages/website/public/workshops/apps-mit-claude-ausliefern/birkenhof-ship-kit.zip",
-      "sizeBytes": 116634,
-      "sha256": "5fb30c9f537d4b5141495d7a26fb007a1a4a7b07a69fef9aba4f4fa21c3ba7eb",
+      "sizeBytes": 116636,
+      "sha256": "5fc58f57855d8fd31fe90fd83f0b47339b7ee38a6c6c6262b503370503f0b5ba",
       "owner": "Tim L\u00f6hr",
       "source": "Original Shipping and Running Apps with Claude workshop material (English edition of the Workshop 08 participant kit, invented company data), built by scripts/workshop08/build-kit.mjs, owner-authorized loehrning.ai publication",
       "license": "LicenseRef-Loehrning-Brand",
@@ -2429,8 +2429,8 @@
     },
     {
       "path": "packages/website/public/workshops/apps-mit-claude-ausliefern/birkenhof-ship-kit-de.zip",
-      "sizeBytes": 119640,
-      "sha256": "cf4c81671868be16cd1fb457fc5216e0ebe35c21401e03a1147cb0535ab2e9c6",
+      "sizeBytes": 119642,
+      "sha256": "05f19bc65584bae3eb743eb6b0c0f88b037b4904594084c22f406489635e7161",
       "owner": "Tim L\u00f6hr",
       "source": "Original Shipping and Running Apps with Claude workshop material (German edition of the Workshop 08 participant kit, invented company data), built by scripts/workshop08/build-kit.mjs, owner-authorized loehrning.ai publication",
       "license": "LicenseRef-Loehrning-Brand",

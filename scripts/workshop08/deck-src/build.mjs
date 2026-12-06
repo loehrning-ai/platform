@@ -217,6 +217,13 @@ function find(node, test, out = []) {
   for (const child of node.children ?? []) find(child, test, out);
   return out;
 }
+// text a reader sees on a slide: no script, style or svg, and no .out blocks (parseHtml leaves script and style bodies out)
+const shownText = (node) => {
+  if (node.text !== undefined) return node.text;
+  if (["script", "style", "svg"].includes(node.tag)) return " ";
+  if ((node.tag === "p" || node.tag === "div") && (node.attrs?.class ?? "").split(/\s+/).includes("out")) return " ";
+  return (node.children ?? []).map(shownText).join(" ");
+};
 const textOf = (node) => (node.text !== undefined ? node.text : (node.children ?? []).map(textOf).join(" "));
 const unescapeHtml = (t) => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 const verbatim = (node) => (node.text !== undefined ? node.text : (node.children ?? []).map(verbatim).join(""));
@@ -363,8 +370,7 @@ export function check(lang, html, sections, takes, d = deckData(lang)) {
   const allowed = allowedNumbers(d);
   sections.forEach((s) => {
     const id = attrOf(s, "id"), kind = attrOf(s, "data-kind");
-    const body = s.replace(/<(p|div)\b[^>]*class="[^"]*\bout\b[^"]*"[^>]*>[\s\S]*?<\/\1>/g, "").replace(/<script[\s\S]*?<\/script>/g, "");
-    const shown = body.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ");
+    const shown = shownText(parseHtml(s));
     if (kind === "main" && !VENDOR_OK.has(id)) { const hit = VENDOR_NAMES.exec(shown); if (hit) fail(`slide ${id} names a vendor: ${hit[0]}`); }
     if (id === "case") { const hit = CASE_BANNED.exec(shown); if (hit) fail(`slide 2 carries ${JSON.stringify(hit[0])}`); }
     if (kind === "main") {

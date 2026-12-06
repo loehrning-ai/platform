@@ -14,7 +14,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const FACTS_DATA = JSON.parse(readFileSync(path.join(HERE, "facts-data.json"), "utf8"));
 export { FACTS_FILE };
 
-const cell = (value) => String(value ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
+const cell = (value) => String(value ?? "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ");
 const table = (header, rows) => [`| ${header.map(cell).join(" | ")} |`, `|${header.map(() => "---").join("|")}|`, ...rows.map((row) => `| ${row.map(cell).join(" | ")} |`)].join("\n");
 const OFTEN = { de: { ja: "ja", mittel: "mittel", selten: "selten" }, en: { ja: "often", mittel: "medium", selten: "rarely" } };
 
