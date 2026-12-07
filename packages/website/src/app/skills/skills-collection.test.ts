@@ -33,6 +33,7 @@ const PUBLISHED_SKILLS = [
   "audit-nachweise",
   "ausliefern-pruefen",
   "cv-engine",
+  "decommission-check",
   "esg-evidence",
   "esg-nachweise",
   "kennzahl-fragekarte",
@@ -41,6 +42,7 @@ const PUBLISHED_SKILLS = [
   "prognose-pruefen",
   "root-cause-check",
   "ship-check",
+  "stilllegung-pruefen",
   "ursachen-pruefen",
   "workshop-arbeiten",
 ] as const;
@@ -117,6 +119,19 @@ describe("the authored collection", () => {
     if (name === "ausliefern-pruefen" || name === "ship-check") {
       // The Workshop 08 downloads share one body and respond in the person's language.
       expect(document).toContain("\n## The four questions\n");
+      expect(document).toContain("Answer in the language of the person.");
+      expect(document).not.toContain("\n## English\n");
+      return;
+    }
+    if (name === "stilllegung-pruefen") {
+      // The Workshop 09 downloads are written per language with the same outline.
+      expect(document).toContain("\n## Die Reihenfolge\n");
+      expect(document).toMatch(/\b(?:du|dir|dich|deine[nmrs]?)\b/i);
+      expect(document).not.toContain("\n## English\n");
+      return;
+    }
+    if (name === "decommission-check") {
+      expect(document).toContain("\n## The order\n");
       expect(document).toContain("Answer in the language of the person.");
       expect(document).not.toContain("\n## English\n");
       return;

@@ -1,0 +1,718 @@
+{
+ "de": {
+  "htmlTitle": "Apps stilllegen: Kosten, Sicherheit und Rückweg · Workshop 09 · loehrning.ai",
+  "description": "Das Deck zum Workshop: Du rechnest die Kosten pro aktiver Person einer erfundenen App, ordnest Aktionen nach Schadensradius und legst die Reihenfolge einer Stilllegung mit Rückweg fest.",
+  "skip": "Zum Deck springen",
+  "back": "← Workshop",
+  "backLabel": "Zurück zur Workshop-Seite",
+  "mainLabel": "Folien des Workshops",
+  "rotateLabel": "Zur Workshop-Seite",
+  "agenda": [
+   "Überblick",
+   "Ein echter Fall",
+   "Birkenhof und acht Apps",
+   "Die Bitte",
+   "Wer tippt, wer schreibt",
+   "Fünf Fragen",
+   "Vier Ringe",
+   "Zeile auf Papier",
+   "Fakten mit Datum",
+   "Das Projekt, live",
+   "Schritt 1: Kosten pro Person",
+   "Schritt 2: Pausieren oder stilllegen",
+   "Schritt 3: Schadensradius",
+   "Schritt 4: Reihenfolge und Rückweg",
+   "Schritt 5: Live und Repo",
+   "Grenzen",
+   "Gemessen",
+   "Deine Apps"
+  ],
+  "s": {
+   "cover": {
+    "kick": "Workshop 09",
+    "num": "09",
+    "title": "Apps stilllegen",
+    "sub": "Kosten, Sicherheit und Rückweg",
+    "q": "Was geht zuerst vom Netz: der DNS-Eintrag oder der Dienst dahinter?"
+   },
+   "case": {
+    "h": "{{case.who}}, {{case.short}}: über 8.000 betroffene Domains.",
+    "a": "Ein Weg: Der Dienst war aufgegeben.",
+    "b": "Der DNS-Eintrag blieb.",
+    "c": "Angreifer registrierten das alte Ziel neu.",
+    "p": "Was geht zuerst vom Netz: der DNS-Eintrag oder der Dienst dahinter?",
+    "subs": "Subdomains",
+    "cname": "CNAME",
+    "svc": "Dienst",
+    "gone": "aufgegeben",
+    "foreign": "fremd",
+    "inbox": "Postfächer",
+    "src1": "{{case.who}} {{case.s1}}",
+    "src2": "Pressemitteilung {{case.s1f}}",
+    "src3": "{{case.s2name}} {{case.s2}}"
+   },
+   "company": {
+    "a": "Birkenhof Software UG, erfunden, ein Jahr nach Workshop 08.",
+    "b": "Fünf Leute, acht Apps, eine Rechnung.",
+    "c": "{{usage.messeplaner_active}} aktive Personen, Daten eines früheren Auftraggebers.",
+    "third": "Daten Dritter"
+   },
+   "request": {
+    "a": "Die Geschäftsführung fragt:",
+    "b": "Was kostet uns jede App, und was geht ohne Schaden vom Netz?"
+   },
+   "host": {
+    "a": "Tim tippt in Claude.",
+    "b": "Du schreibst zuerst eine Zeile auf Papier.",
+    "c": "Nur erfundene Dateien gehen zu Claude, deine Zahlen bleiben hier.",
+    "d": "Ausliefern und Überwachen: Workshop 08.",
+    "laptop": "Tims Rechner",
+    "claude": "Claude",
+    "paper": "deine Zeile",
+    "fake": "erfunden",
+    "mine": "deine Zahlen",
+    "pointer": "Workshop 08"
+   },
+   "plan": {
+    "a": "Fünf Schritte, je eine Frage:",
+    "q1": "Was kostet jede App pro aktiver Person?",
+    "q2": "Was läuft nach dem Pausieren weiter?",
+    "q3": "Was darf Claude allein, wo drückt eine Person?",
+    "q4": "In welcher Reihenfolge, und gibt es einen Rückweg?",
+    "q5": "Was weicht live vom Repo ab, und was zählt?"
+   },
+   "method": {
+    "a": "Vier Ringe nach Schadensradius:",
+    "r": "Ring drei und vier drückt eine Person.",
+    "s": "Claude schreibt das Skript: Probelauf, feste Namen, getippte Bestätigung.",
+    "cards": [
+     "Rechnung lesen",
+     "Job ausschalten",
+     "Projekt löschen",
+     "Token entziehen"
+    ],
+    "script": "Skript",
+    "ticks": [
+     "Probelauf",
+     "feste Namen",
+     "getippte Bestätigung"
+    ]
+   },
+   "paper": {
+    "a": "Vor jedem Prompt schreibst du eine Zeile.",
+    "b": "Claude antwortet.",
+    "c": "Dann prüfst du gegen eine Zeile in answers/expected.json.",
+    "paper": "deine Zeile"
+   },
+   "facts": {
+    "h": "Drei Fakten mit Datum:",
+    "a": "Bei einem verwalteten Postgres-Anbieter lässt sich ein bezahltes Projekt nicht pausieren, und Löschen nimmt die Backups mit.",
+    "b": "Ein Ja im Chat hebt keine deny-Regel auf. Die Regeln setzt Claude Code durch.",
+    "c": "Erst den DNS-Eintrag entfernen, eine TTL warten, dann löschen.",
+    "ids": [
+     [
+      "h-09",
+      "h-11"
+     ],
+     [
+      "p-02",
+      "p-10"
+     ],
+     [
+      "d-04",
+      "C8"
+     ]
+    ],
+    "db": "Datenbank",
+    "bk": "Backups",
+    "deny": "deny-Regel",
+    "yes": "Ja, lösch das",
+    "ttl": "eine TTL"
+   },
+   "setup": {
+    "a": "Projekt anlegen, Anweisungen einfügen, Dateien laden.",
+    "b": "Wie viele Dateien liegen im Projekt?"
+   },
+   "step1": {
+    "a": "Schritt 1: Kosten pro Person",
+    "b": "Schreib auf: Welche App kostet pro Person am meisten?",
+    "w": "Pro Konto wirkt messeplaner billig: {{cost.messeplaner_per_account|num}} EUR.",
+    "r": "Pro aktiver Person: {{cost.messeplaner_per_map|num}} EUR.",
+    "acc": "pro Konto",
+    "map": "pro aktiver Person"
+   },
+   "step2": {
+    "a": "Schritt 2: Pausieren oder stilllegen",
+    "b": "Schreib auf: messeplaner pausiert. Wie viel von {{cost.messeplaner_total|num}} EUR läuft weiter?",
+    "w": "Pausieren spart die Kosten.",
+    "r": "{{messeplaner.after_pause_eur|num}} EUR laufen weiter.",
+    "web": "Webprojekt",
+    "db": "Datenbankprojekt",
+    "inbox": "Postfächer"
+   },
+   "step3": {
+    "a": "Schritt 3: Schadensradius",
+    "b": "Schreib auf: Welche Aktion liest nur und braucht trotzdem eine Person?",
+    "w": "Lesen darf Claude immer allein.",
+    "r": "Der Export liest Daten Dritter: eine Person.",
+    "alone": "Claude allein",
+    "person": "eine Person",
+    "tagTrap": "Export",
+    "tagCname": "CNAME"
+   },
+   "step4": {
+    "a": "Schritt 4: Reihenfolge und Rückweg",
+    "b": "Schreib auf: Was kommt zuerst, CNAME entfernen oder Webprojekt löschen?",
+    "w": "Erst löschen, DNS zuletzt.",
+    "r": "Erst DNS raus, eine TTL warten, dann löschen.",
+    "ttl": "TTL {{planted.ttl}} s",
+    "short": {
+     "check_parts": "Teile prüfen",
+     "ask_client": "Auftraggeber fragen",
+     "save_values": "Werte sichern",
+     "uptime_off": "Uptime aus",
+     "job_off": "Job aus",
+     "config_out": "Konfiguration raus",
+     "pause_web": "Web pausieren",
+     "export": "Export",
+     "restore_test": "Test laden",
+     "cname_out": "CNAME raus",
+     "wait_ttl": "TTL warten",
+     "delete_db": "Datenbank löschen",
+     "delete_web": "Web löschen",
+     "revoke_docs": "Token, Doku"
+    },
+    "back": {
+     "uptime_off": "zurück: an",
+     "job_off": "zurück: an",
+     "pause_web": "zurück: fortsetzen",
+     "cname_out": "zurück: neu anlegen",
+     "delete_db": "zurück: keiner"
+    }
+   },
+   "step5": {
+    "a": "Schritt 5: Live und Repo",
+    "b": "Schreib auf: {{drift.total}} Unterschiede. Wie viele zählen?",
+    "w": "Der Bericht kam jeden Morgen. Alles läuft.",
+    "r": "Nur {{drift.matter|word}} zählen: messeplaner und eine gelöschte Datei.",
+    "live": "live",
+    "repo": "Repo",
+    "report": "Bericht",
+    "beat": "Herzschlag"
+   },
+   "limits": {
+    "a": "Die Rechnung zeigt Kosten, nicht Nutzen.",
+    "b": "Ein Export ohne Wiederherstellungstest ist keine Sicherung.",
+    "c": "Keine Rechtsberatung. Schreib einen Rest auf, den deine Liste nicht zeigt.",
+    "use": "Nutzen?",
+    "export": "Export",
+    "restore": "Wiederherstellung",
+    "paper": "ein Rest"
+   },
+   "measured": {
+    "a": "{{measured.accepted}} Aufzeichnungen angenommen, {{measured.rejected}} verworfen.",
+    "b": "In {{measured.matched}} von {{measured.accepted}} Aufzeichnungen stimmte Claudes Antwort mit der Zeile überein.",
+    "none": "Noch nicht aufgezeichnet.",
+    "why": "Die Antworten zeigt Tim heute live. Aufzeichnungen kommen auf diese Folie.",
+    "ok": "stimmt",
+    "no": "stimmt nicht"
+   },
+   "takehome": {
+    "a": "Deine Apps auf Papier:",
+    "b": "Aktive Personen, fixe Kosten, Entscheidung, eine Abhängigkeit, Rückweg.",
+    "c": "Lies deine Zeile von Folie 2 noch einmal."
+   }
+  },
+  "ui": {
+   "expect": "Nachprüfen",
+   "files": "Dateien",
+   "file": "Datei",
+   "composer": "Antworten",
+   "newChat": "Neuer Chat",
+   "projects": "Projekte",
+   "recNone": "Noch nicht aufgezeichnet",
+   "step": "Schritt",
+   "cols": [
+    "App",
+    "Aktive Personen",
+    "Fixe Kosten",
+    "Entscheidung",
+    "Rückweg"
+   ],
+   "files5": [
+    "bill.csv · usage.csv",
+    "inventory.json · bill.csv",
+    "actions.csv",
+    "steps-shuffled.txt",
+    "live-config.json · repo-config.json"
+   ],
+   "rings": [
+    "lesen",
+    "umkehrbar",
+    "löschen",
+    "Zugriff"
+   ]
+  },
+  "appendix": {
+   "quellen": {
+    "h": "Quellen des Falls",
+    "read": "Gelesen {{facts.read_date|date}}."
+   },
+   "zahlen": {
+    "h": "Zahlen: Eurostat, Deutschland, Firmen ab 10 Beschäftigten",
+    "cols": [
+     "10 bis 49",
+     "50 bis 249"
+    ],
+    "survey": "Erhebung",
+    "read": "Gelesen {{facts.read_date|date}}."
+   },
+   "claude": {
+    "h": "Was Claude Code selbst stoppt",
+    "ids": [
+     "p-01",
+     "p-02",
+     "p-09"
+    ],
+    "read": "Gelesen {{facts.read_date|date}}."
+   },
+   "schluessel": {
+    "h": "Lösung: Kosten pro aktiver Person",
+    "cols": [
+     "App",
+     "Aktive Personen",
+     "Kosten EUR",
+     "pro Person EUR",
+     "Entscheidung"
+    ]
+   },
+   "fall2024": {
+    "h": "Reservefall 2024: Löschen nimmt Backups mit"
+   },
+   "dns": {
+    "h": "DNS beim Stilllegen",
+    "ids": [
+     "d-04",
+     "C8",
+     "C9"
+    ],
+    "read": "Gelesen {{facts.read_date|date}}."
+   },
+   "recht": {
+    "h": "Recht",
+    "ids": [
+     "l-01",
+     "l-04",
+     "l-08"
+    ],
+    "note": "Keine Rechtsberatung.",
+    "read": "Gelesen {{facts.read_date|date}}."
+   },
+   "step": {
+    "h": "Schritt {n}: Prompt und Schlüsselzeile"
+   },
+   "takes": {
+    "h": "Aufzeichnungen",
+    "date": "Datum",
+    "model": "Modell",
+    "how": "Jede Aufzeichnung läuft in Claude Code im Terminal mit denselben Dateien wie im Kit."
+   }
+  },
+  "notes": [
+   "01 · Überblick\nTime: 2 min\nSay: Sechzig Minuten, fünf Schritte, Papier. Tim tippt in Claude, du schreibst. Alle Dateien im Kit sind erfunden.\nStudents: Die Frage lesen.\nCue: Die Landung einmal laufen lassen, dann die Frage vorlesen.\nRemember: Die Frage bleibt bis zur letzten Folie dieselbe.",
+   "02 · Ein echter Fall\nTime: 4 min\nSay: Februar 2024: Guardio Labs meldet über 8.000 Domains, deren Subdomains Spam verschickten. Der Dienst hinter einem CNAME war aufgegeben, der Eintrag blieb, jemand registrierte das alte Ziel neu.\nStudents: Eine Zeile schreiben: Was geht zuerst vom Netz? Prüfen gegen Zeile {{line:room.case}} am Ende.\nCue: Satz für Satz klicken. Nach der Frage zehn Sekunden Ruhe, dann die Mails zeigen.\nRemember: Keine Schuld, keine Firma beim Namen außer der Quelle. Die Zahl 8.000 steht in Bericht und Pressemitteilung; spätere höhere Zahlen nicht nennen.",
+   "03 · Birkenhof und acht Apps\nTime: 3 min\nSay: Birkenhof ist erfunden: fünf Leute, acht Apps, eine Rechnung. messeplaner hat {{usage.messeplaner_active}} aktive Personen und hält Daten eines früheren Auftraggebers.\nStudents: Die acht Balken ansehen und raten, welche App am meisten pro Person kostet.\nCue: Erst Apps, dann Rechnung, dann Balken, dann der Ring auf messeplaner.\nRemember: messeplaner ist das Objekt der ganzen Stunde. Vor dieser Folie fällt sein Name nie.",
+   "04 · Die Bitte\nTime: 2 min\nSay: Die Geschäftsführung will zwei Dinge wissen: was jede App kostet und was ohne Schaden vom Netz geht.\nStudents: Die Frage abschreiben.\nCue: Nachricht, Frage, dann die Rechnung daneben.\nRemember: Das ist keine Sparrunde. Es geht um Nutzen pro Euro und um Schaden beim Abschalten.",
+   "05 · Wer tippt, wer schreibt\nTime: 2 min\nSay: Tim tippt, der Raum schreibt. Nur erfundene Dateien gehen zu Claude. Ausliefern und Überwachen war Workshop 08.\nStudents: Papier und Stift bereitlegen.\nCue: Pakete laufen nur von Tims Rechner zu Claude, deine Zahlen bleiben im Schloss.\nRemember: Niemand lädt eigene Rechnungen oder Kundendaten hoch, auch nicht später im Workshop.",
+   "06 · Fünf Fragen\nTime: 3 min\nSay: Fünf Schritte, je eine Frage und je eine Datei aus dem Kit.\nStudents: Die fünf Fragen mitlesen.\nCue: Jede Karte fliegt in die Mitte und legt sich dann in die Reihe.\nRemember: Die Reihenfolge der Schritte ist die Reihenfolge einer echten Stilllegung.",
+   "07 · Vier Ringe\nTime: 3 min\nSay: Jede Aktion bekommt einen Ring nach Schadensradius: lesen, umkehrbar ändern, unumkehrbar löschen, Zugriff ändern. Ring drei und vier drückt eine Person.\nStudents: Zuhören.\nCue: Ringe, Chip, Karten, Personenzeichen, dann das Skript mit drei Haken.\nRemember: Claude schreibt Skripte mit Probelauf, fester Namensliste und getippter Bestätigung. Es führt sie nicht aus.",
+   "08 · Zeile auf Papier\nTime: 2 min\nSay: Vor jedem Prompt schreibst du eine Zeile. Dann antwortet Claude. Dann prüfst du gegen eine Zeile in answers/expected.json.\nStudents: Das Muster verstehen. Prüfzeile {{line:rows.actions}} ansehen.\nCue: Zettel, Antwort, Zettel wandert auf die Zeile, Haken.\nRemember: Die Zeile auf Papier kommt immer vor der Antwort. Sonst prüft niemand, sondern nickt.",
+   "09 · Fakten mit Datum\nTime: 3 min\nSay: Drei Fakten mit Datum: Bei einem verwalteten Postgres-Anbieter lässt sich ein bezahltes Projekt nicht pausieren, und Löschen nimmt die Backups mit. Eine deny-Regel hebt kein Ja im Chat auf; im Auto-Modus kann ein genaues Ja genau eine Sperre lösen, darum führt eine Person das Skript aus. Erst DNS raus, eine TTL warten, dann löschen.\nStudents: Zuhören und die Daten auf den Karten lesen.\nCue: Drei Karten nacheinander. Bei der dritten erst die Linie, dann die TTL, dann wird der Dienst blass.\nRemember: Jeder Fakt ist so alt wie sein Datum. Die Quellen stehen im Anhang und in FACTS-2026-12-06.md.",
+   "10 · Das Projekt, live\nTime: 3 min\nSay: Projekt anlegen, project-instructions.md als Anweisungen einfügen, die Dateien aus workspace laden. answers bleibt draußen.\nStudents: Zählen, wie viele Dateien im Projekt liegen. Prüfen gegen Zeile {{line:room.setup}}.\nCue: Fenster, Regeln tippen sich ein, Dateien fliegen ein, dann die Frage.\nRemember: Die drei Regeln stehen im Projekt, nicht im Chat. answers lädt niemand hoch.",
+   "11 · Schritt 1: Kosten pro Person\nTime: 5 min\nSay: Schritt eins: Welche App kostet pro aktiver Person am meisten? Pro Konto sieht messeplaner billig aus, pro aktiver Person ist es die teuerste App.\nStudents: Eine Zeile: App und Betrag pro aktiver Person. Prüfen gegen Zeile {{line:room.step1}}.\nCue: Erst die Zeile schreiben lassen, dann den Prompt senden, dann falsche Zeile, dann richtige, dann Schlüsselzeile.\nRemember: Konten sind keine Menschen. {{usage.messeplaner_accounts}} Konten, {{usage.messeplaner_active}} aktive Personen.",
+   "12 · Schritt 2: Pausieren oder stilllegen\nTime: 5 min\nSay: Schritt zwei: messeplaner pausiert. Wie viel läuft weiter? Pausieren stoppt nur die Aufrufe. Datenbankprojekt, Speicher und der Erinnerungsjob laufen weiter.\nStudents: Eine Zeile: Betrag, der nach dem Pausieren weiterläuft. Prüfen gegen Zeile {{line:room.step2}}.\nCue: Nach der falschen Zeile die Segmente zeigen: nur das kleine fällt weg, die Mails laufen weiter.\nRemember: Bei diesem Anbieter lässt sich ein bezahltes Datenbankprojekt nicht pausieren. Der Job erinnerung läuft in der Datenbank, nicht im Webprojekt.",
+   "13 · Schritt 3: Schadensradius\nTime: 4 min\nSay: Schritt drei: zwölf Aktionen in vier Ringe. Der Export ist nur Lesen, liest aber Daten Dritter. Darum drückt ihn eine Person.\nStudents: Eine Zeile: Welche Aktion liest nur und braucht trotzdem eine Person? Prüfen gegen Zeile {{line:room.step3}}.\nCue: Karten fliegen in die Ringe, dann springen A11 und A09 in die Personenzeile.\nRemember: Lesen ist nicht immer harmlos. Wer Personendaten bewegt, ist eine Person mit Skript.",
+   "14 · Schritt 4: Reihenfolge und Rückweg\nTime: 6 min\nSay: Schritt vier: vierzehn Schritte in Reihenfolge, mit Rückweg. Der CNAME geht vor beiden Löschschritten vom Netz, dann eine TTL warten.\nStudents: Eine Zeile: Was kommt zuerst, CNAME entfernen oder Webprojekt löschen? Prüfen gegen Zeile {{line:room.step4}}.\nCue: Falsche Reihenfolge zeigt die Lücke am alten Namen. Dann sortieren, TTL laufen lassen, Rückwege zeigen, zuletzt keiner.\nRemember: Das Löschen des Datenbankprojekts hat keinen Rückweg. Darum vorher Export und Wiederherstellungstest.",
+   "15 · Schritt 5: Live und Repo\nTime: 5 min\nSay: Schritt fünf: sieben Unterschiede zwischen live und Repo. Nur zwei zählen: messeplaner steht noch drin, und ein Schritt nennt eine gelöschte Datei.\nStudents: Eine Zeile: Wie viele der Unterschiede zählen? Prüfen gegen Zeile {{line:room.step5}}.\nCue: Zeilen, dann fünf werden blass, dann die roten Nächte im Herzschlag.\nRemember: Der Bericht kam jede Nacht, der Herzschlag war ab dem 25. November rot. Ein Bericht ist kein Herzschlag.",
+   "16 · Grenzen\nTime: 2 min\nSay: Drei Grenzen: Die Rechnung zeigt Kosten, nicht Nutzen. Ein Export ohne Wiederherstellungstest ist keine Sicherung. Keine Rechtsberatung.\nStudents: Einen Rest aufschreiben, den die eigene Liste nicht zeigt.\nCue: Rechnung, Fragezeichen, Export, leere Rückkehr, dann der Zettel.\nRemember: Rechtsfragen gehen an die eigene Rechtsberatung.",
+   "17 · Gemessen\nTime: 3 min\nSay: Hier stehen die Zahlen der Aufzeichnungen, sobald es welche gibt.\nStudents: Zuhören.\nCue: Zeigen, was gemessen wird: angenommene und verworfene Aufzeichnungen, Treffer gegen die Zeile.\nRemember: Keine Zahl ohne Aufzeichnung.",
+   "18 · Deine Apps\nTime: 3 min\nSay: Deine eigenen Apps auf Papier, mit denselben fünf Spalten wie YOUR-APPS.md. Dann die Frage von Folie 2 noch einmal.\nStudents: Eine eigene App eintragen, erfunden oder abgekürzt. Die Zeile von Folie 2 prüfen gegen Zeile {{line:room.case}}.\nCue: Blatt, Spalten, Zeilen, dann die Frage, dann die Schlüsselzeile.\nRemember: Bereits bezahlt ist kein Grund zu behalten. Keine Personendaten an Claude.",
+   "a1 · Quellen des Falls\nTime: 0 min\nSay: Die fünf Quellen des Falls mit Datum.\nStudents: Nachlesen.\nCue: Nur bei Rückfragen öffnen.\nRemember: Spätere höhere Zahlen stehen nicht in der ersten Quelle.",
+   "a2 · Zahlen\nTime: 0 min\nSay: Eurostat-Zahlen zu Cloud-Diensten, Firmen ab zehn Beschäftigten.\nStudents: Nachlesen.\nCue: Nur bei Rückfragen öffnen.\nRemember: Für vergessene Apps gibt es keine verlässliche Zahl.",
+   "a3 · Was Claude Code stoppt\nTime: 0 min\nSay: Was Claude Code selbst durchsetzt, mit Datum.\nStudents: Nachlesen.\nCue: Nur bei Rückfragen öffnen.\nRemember: Jede Zeile ist so alt wie ihr Lesedatum.",
+   "a4 · Lösung: Kosten pro Person\nTime: 0 min\nSay: Die Lösung von Schritt eins und zwei als Tabelle.\nStudents: Gegen die eigene Zeile prüfen.\nCue: Nach Schritt zwei öffnen, wenn gefragt.\nRemember: Die Zahlen kommen aus answers/expected.json.",
+   "a5 · Reservefall 2024\nTime: 0 min\nSay: Ein zweiter Fall: Löschen nimmt Backups mit.\nStudents: Nachlesen.\nCue: Nur bei Rückfragen öffnen.\nRemember: Die Quellen widersprechen sich; beide getrennt nennen.",
+   "a6 · DNS beim Stilllegen\nTime: 0 min\nSay: Was die Anbieter zur Reihenfolge beim DNS sagen.\nStudents: Nachlesen.\nCue: Nur bei Rückfragen öffnen.\nRemember: Erst DNS raus, eine TTL warten, dann löschen.",
+   "a7 · Recht\nTime: 0 min\nSay: Drei Rechtsnormen mit Datum.\nStudents: Nachlesen.\nCue: Nur bei Rückfragen öffnen.\nRemember: Keine Rechtsberatung.",
+   "a8 · Schritt 1: Prompt\nTime: 0 min\nSay: Der Prompt von Schritt eins mit Schlüsselzeile.\nStudents: Nachlesen.\nCue: Bei Rückfragen öffnen.\nRemember: Der Prompt steht so im Kit.",
+   "a9 · Schritt 2: Prompt\nTime: 0 min\nSay: Der Prompt von Schritt zwei mit Schlüsselzeile.\nStudents: Nachlesen.\nCue: Bei Rückfragen öffnen.\nRemember: Der Prompt steht so im Kit.",
+   "a10 · Schritt 3: Prompt\nTime: 0 min\nSay: Der Prompt von Schritt drei mit Schlüsselzeile.\nStudents: Nachlesen.\nCue: Bei Rückfragen öffnen.\nRemember: Der Prompt steht so im Kit.",
+   "a11 · Schritt 4: Prompt\nTime: 0 min\nSay: Der Prompt von Schritt vier mit Schlüsselzeile.\nStudents: Nachlesen.\nCue: Bei Rückfragen öffnen.\nRemember: Der Prompt steht so im Kit.",
+   "a12 · Schritt 5: Prompt\nTime: 0 min\nSay: Der Prompt von Schritt fünf mit Schlüsselzeile.\nStudents: Nachlesen.\nCue: Bei Rückfragen öffnen.\nRemember: Der Prompt steht so im Kit.",
+   "a13 · Aufzeichnungen\nTime: 0 min\nSay: Datum und Modell der Aufzeichnungen.\nStudents: Nachlesen.\nCue: Nur bei Rückfragen öffnen.\nRemember: Ohne Aufzeichnung steht hier nichts Gemessenes."
+  ],
+  "kind": {
+   "Fakt": "Fakt",
+   "abgeleitet": "abgeleitet"
+  },
+  "appendixLabel": "Anhang"
+ },
+ "en": {
+  "htmlTitle": "Shutting down apps: cost, safety and the way back · Workshop 09 · loehrning.ai",
+  "description": "The deck of the workshop: you work out the cost per active person of an invented app, sort actions by blast radius and set the order of a decommissioning with a way back.",
+  "skip": "Skip to the deck",
+  "back": "← Workshop",
+  "backLabel": "Back to the workshop page",
+  "mainLabel": "Slides of the workshop",
+  "rotateLabel": "To the workshop page",
+  "agenda": [
+   "Overview",
+   "A real case",
+   "Birkenhof and eight apps",
+   "The request",
+   "Who types, who writes",
+   "Five questions",
+   "Four rings",
+   "A line on paper",
+   "Facts with a date",
+   "The project, live",
+   "Step 1: Cost per person",
+   "Step 2: Pause or decommission",
+   "Step 3: Blast radius",
+   "Step 4: Order and way back",
+   "Step 5: Live and repo",
+   "Limits",
+   "Measured",
+   "Your apps"
+  ],
+  "s": {
+   "cover": {
+    "kick": "Workshop 09",
+    "num": "09",
+    "title": "Shutting down apps",
+    "sub": "Cost, safety and the way back",
+    "q": "What goes offline first: the DNS record or the service behind it?"
+   },
+   "case": {
+    "h": "{{case.who}}, {{case.short}}: over 8,000 affected domains.",
+    "a": "One way: the service was abandoned.",
+    "b": "The DNS record stayed.",
+    "c": "Attackers registered the old target again.",
+    "p": "What goes offline first: the DNS record or the service behind it?",
+    "subs": "subdomains",
+    "cname": "CNAME",
+    "svc": "service",
+    "gone": "given up",
+    "foreign": "stranger",
+    "inbox": "inboxes",
+    "src1": "{{case.who}} {{case.s1}}",
+    "src2": "Press release {{case.s1f}}",
+    "src3": "{{case.s2name}} {{case.s2}}"
+   },
+   "company": {
+    "a": "Birkenhof Software UG, invented, one year after Workshop 08.",
+    "b": "Five people, eight apps, one bill.",
+    "c": "{{usage.messeplaner_active}} active people, data of a former client.",
+    "third": "third-party data"
+   },
+   "request": {
+    "a": "The management asks:",
+    "b": "What does each app cost us, and what can go offline without damage?"
+   },
+   "host": {
+    "a": "Tim types into Claude.",
+    "b": "You write one line on paper first.",
+    "c": "Only invented files go to Claude, your numbers stay here.",
+    "d": "Shipping and monitoring: Workshop 08.",
+    "laptop": "Tim's machine",
+    "claude": "Claude",
+    "paper": "your line",
+    "fake": "invented",
+    "mine": "your numbers",
+    "pointer": "Workshop 08"
+   },
+   "plan": {
+    "a": "Five steps, one question each:",
+    "q1": "What does each app cost per active person?",
+    "q2": "What keeps running after a pause?",
+    "q3": "What may Claude do alone, where does a person press?",
+    "q4": "In which order, and is there a way back?",
+    "q5": "What differs between live and repo, and what matters?"
+   },
+   "method": {
+    "a": "Four rings by blast radius:",
+    "r": "A person presses rings three and four.",
+    "s": "Claude writes the script: dry run, fixed names, typed confirmation.",
+    "cards": [
+     "read the bill",
+     "switch off job",
+     "delete project",
+     "revoke token"
+    ],
+    "script": "script",
+    "ticks": [
+     "dry run",
+     "fixed names",
+     "typed confirmation"
+    ]
+   },
+   "paper": {
+    "a": "Before every prompt you write one line.",
+    "b": "Claude answers.",
+    "c": "Then you check against one line in answers/expected.json.",
+    "paper": "your line"
+   },
+   "facts": {
+    "h": "Three facts with a date:",
+    "a": "At one managed Postgres vendor a paid project cannot be paused, and deleting takes its backups along.",
+    "b": "A yes in chat lifts no deny rule. Claude Code enforces the rules.",
+    "c": "Remove the DNS record first, wait one TTL, then delete.",
+    "ids": [
+     [
+      "h-09",
+      "h-11"
+     ],
+     [
+      "p-02",
+      "p-10"
+     ],
+     [
+      "d-04",
+      "C8"
+     ]
+    ],
+    "db": "database",
+    "bk": "backups",
+    "deny": "deny rule",
+    "yes": "yes, delete it",
+    "ttl": "one TTL"
+   },
+   "setup": {
+    "a": "Create the project, paste the instructions, load the files.",
+    "b": "How many files are in the project?"
+   },
+   "step1": {
+    "a": "Step 1: Cost per person",
+    "b": "Write down: which app costs most per person?",
+    "w": "Per account messeplaner looks cheap: {{cost.messeplaner_per_account|num}} EUR.",
+    "r": "Per active person: {{cost.messeplaner_per_map|num}} EUR.",
+    "acc": "per account",
+    "map": "per active person"
+   },
+   "step2": {
+    "a": "Step 2: Pause or decommission",
+    "b": "Write down: messeplaner is paused. How much of {{cost.messeplaner_total|num}} EUR keeps running?",
+    "w": "Pausing saves the cost.",
+    "r": "{{messeplaner.after_pause_eur|num}} EUR keeps running.",
+    "web": "web project",
+    "db": "database project",
+    "inbox": "inboxes"
+   },
+   "step3": {
+    "a": "Step 3: Blast radius",
+    "b": "Write down: which action only reads and still needs a person?",
+    "w": "Claude may always read alone.",
+    "r": "The export reads third-party data: a person.",
+    "alone": "Claude alone",
+    "person": "a person",
+    "tagTrap": "Export",
+    "tagCname": "CNAME"
+   },
+   "step4": {
+    "a": "Step 4: Order and way back",
+    "b": "Write down: CNAME removal or web deletion first?",
+    "w": "Delete first, DNS last.",
+    "r": "DNS out first, wait one TTL, then delete.",
+    "ttl": "TTL {{planted.ttl}} s",
+    "short": {
+     "check_parts": "check parts",
+     "ask_client": "ask the client",
+     "save_values": "save values",
+     "uptime_off": "uptime off",
+     "job_off": "job off",
+     "config_out": "configuration out",
+     "pause_web": "pause web",
+     "export": "export",
+     "restore_test": "restore test",
+     "cname_out": "CNAME out",
+     "wait_ttl": "wait TTL",
+     "delete_db": "delete database",
+     "delete_web": "delete web",
+     "revoke_docs": "token, docs"
+    },
+    "back": {
+     "uptime_off": "back: on",
+     "job_off": "back: on",
+     "pause_web": "back: resume",
+     "cname_out": "back: add again",
+     "delete_db": "back: none"
+    }
+   },
+   "step5": {
+    "a": "Step 5: Live and repo",
+    "b": "Write down: {{drift.total}} differences. How many matter?",
+    "w": "The report came every morning. All is running.",
+    "r": "Only {{drift.matter|word}} matter: messeplaner and a deleted file.",
+    "live": "live",
+    "repo": "repo",
+    "report": "report",
+    "beat": "heartbeat"
+   },
+   "limits": {
+    "a": "The bill shows cost, not use.",
+    "b": "An export without a restore test is no backup.",
+    "c": "No legal advice. Write down a remainder your list does not show.",
+    "use": "use?",
+    "export": "export",
+    "restore": "restore",
+    "paper": "a remainder"
+   },
+   "measured": {
+    "a": "{{measured.accepted}} recordings accepted, {{measured.rejected}} rejected.",
+    "b": "In {{measured.matched}} of {{measured.accepted}} recordings Claude's answer matched the line.",
+    "none": "Not recorded yet.",
+    "why": "Tim shows the answers live today. Recordings come onto this slide.",
+    "ok": "matches",
+    "no": "does not match"
+   },
+   "takehome": {
+    "a": "Your apps on paper:",
+    "b": "Active people, fixed cost, decision, one dependency, way back.",
+    "c": "Read your line from slide 2 once more."
+   }
+  },
+  "ui": {
+   "expect": "Check",
+   "files": "files",
+   "file": "file",
+   "composer": "Reply",
+   "newChat": "New chat",
+   "projects": "Projects",
+   "recNone": "Not recorded yet",
+   "step": "Step",
+   "cols": [
+    "App",
+    "Active people",
+    "Fixed cost",
+    "Decision",
+    "Way back"
+   ],
+   "files5": [
+    "bill.csv · usage.csv",
+    "inventory.json · bill.csv",
+    "actions.csv",
+    "steps-shuffled.txt",
+    "live-config.json · repo-config.json"
+   ],
+   "rings": [
+    "read",
+    "reversible",
+    "delete",
+    "access"
+   ]
+  },
+  "appendix": {
+   "quellen": {
+    "h": "Sources of the case",
+    "read": "Read {{facts.read_date|date}}."
+   },
+   "zahlen": {
+    "h": "Numbers: Eurostat, Germany, firms from 10 employees",
+    "cols": [
+     "10 to 49",
+     "50 to 249"
+    ],
+    "survey": "survey",
+    "read": "Read {{facts.read_date|date}}."
+   },
+   "claude": {
+    "h": "What Claude Code stops itself",
+    "ids": [
+     "p-01",
+     "p-02",
+     "p-09"
+    ],
+    "read": "Read {{facts.read_date|date}}."
+   },
+   "schluessel": {
+    "h": "Answer: cost per active person",
+    "cols": [
+     "App",
+     "Active people",
+     "Cost EUR",
+     "per person EUR",
+     "Decision"
+    ]
+   },
+   "fall2024": {
+    "h": "Reserve case 2024: deleting takes backups"
+   },
+   "dns": {
+    "h": "DNS when decommissioning",
+    "ids": [
+     "d-04",
+     "C8",
+     "C9"
+    ],
+    "read": "Read {{facts.read_date|date}}."
+   },
+   "recht": {
+    "h": "Law",
+    "ids": [
+     "l-01",
+     "l-04",
+     "l-08"
+    ],
+    "note": "No legal advice.",
+    "read": "Read {{facts.read_date|date}}."
+   },
+   "step": {
+    "h": "Step {n}: prompt and key line"
+   },
+   "takes": {
+    "h": "Recordings",
+    "date": "Date",
+    "model": "Model",
+    "how": "Every recording runs in Claude Code in the terminal with the same files as in the kit."
+   }
+  },
+  "notes": [
+   "01 · Overview\nTime: 2 min\nSay: Sixty minutes, five steps, paper. Tim types into Claude, you write. Every file in the kit is invented.\nStudents: Read the question.\nCue: Let the landing run once, then read the question aloud.\nRemember: The question stays the same until the last slide.",
+   "02 · A real case\nTime: 4 min\nSay: February 2024: Guardio Labs reports over 8,000 domains whose subdomains sent spam. The service behind a CNAME was given up, the record stayed, someone registered the old target again.\nStudents: Write one line: what goes offline first? Check against line {{line:room.case}} at the end.\nCue: Click sentence by sentence. After the question, ten seconds of quiet, then show the mails.\nRemember: No blame, no company named except the source. The number 8,000 stands in report and press release; leave later higher numbers out.",
+   "03 · Birkenhof and eight apps\nTime: 3 min\nSay: Birkenhof is invented: five people, eight apps, one bill. messeplaner has {{usage.messeplaner_active}} active people and holds data of a former client.\nStudents: Look at the eight bars and guess which app costs most per person.\nCue: First apps, then the bill, then bars, then the ring on messeplaner.\nRemember: messeplaner is the object of the whole hour. Its name never appears before this slide.",
+   "04 · The request\nTime: 2 min\nSay: The management wants two things: what each app costs and what can go offline without damage.\nStudents: Copy the question.\nCue: Message, question, then the bill beside it.\nRemember: This is no cost cutting round. It is about use per euro and damage when switching off.",
+   "05 · Who types, who writes\nTime: 2 min\nSay: Tim types, the room writes. Only invented files go to Claude. Shipping and monitoring was Workshop 08.\nStudents: Get paper and pen ready.\nCue: Packets only travel from Tim's machine to Claude; your numbers stay behind the lock.\nRemember: Nobody uploads their own bills or customer data, not later in the workshop either.",
+   "06 · Five questions\nTime: 3 min\nSay: Five steps, one question each, one kit file each.\nStudents: Read along the five questions.\nCue: Each card flies to the centre and then settles into the row.\nRemember: The order of the steps is the order of a real decommissioning.",
+   "07 · Four rings\nTime: 3 min\nSay: Every action gets a ring by blast radius: read, reversible change, irreversible delete, access change. A person presses rings three and four.\nStudents: Listen.\nCue: Rings, chip, cards, person marks, then the script with three ticks.\nRemember: Claude writes scripts with a dry run, a fixed list of names and a typed confirmation. It does not run them.",
+   "08 · A line on paper\nTime: 2 min\nSay: Before every prompt you write one line. Then Claude answers. Then you check against one line in answers/expected.json.\nStudents: Understand the pattern. Look at check line {{line:rows.actions}}.\nCue: Slip, answer, slip moves onto the line, tick.\nRemember: The line on paper always comes before the answer. Otherwise nobody checks, everybody nods.",
+   "09 · Facts with a date\nTime: 3 min\nSay: Three facts with a date: at one managed Postgres vendor a paid project cannot be paused, and deleting takes its backups along. A yes in chat lifts no deny rule; in auto mode a specific yes can clear one block, so a person runs the script. DNS out first, wait one TTL, then delete.\nStudents: Listen and read the dates on the cards.\nCue: Three cards in turn. On the third, first the line, then the TTL, then the service fades.\nRemember: Every fact is as old as its date. The sources are in the appendix and in FACTS-2026-12-06.md.",
+   "10 · The project, live\nTime: 3 min\nSay: Create the project, paste project-instructions.md as instructions, load the files from workspace. answers stays out.\nStudents: Count how many files are in the project. Check against line {{line:room.setup}}.\nCue: Window, the rules type in, the files fly in, then the question.\nRemember: The three rules live in the project, not in the chat. Nobody uploads answers.",
+   "11 · Step 1: Cost per person\nTime: 5 min\nSay: Step one: which app costs most per active person? Per account messeplaner looks cheap, per active person it is the most expensive app.\nStudents: One line: app and amount per active person. Check against line {{line:room.step1}}.\nCue: Let the line be written first, then send the prompt, then the wrong line, then the right one, then the key line.\nRemember: Accounts are not people. {{usage.messeplaner_accounts}} accounts, {{usage.messeplaner_active}} active people.",
+   "12 · Step 2: Pause or decommission\nTime: 5 min\nSay: Step two: messeplaner is paused. How much keeps running? Pausing stops only the calls. Database project, storage and the reminder job keep running.\nStudents: One line: the amount that keeps running after the pause. Check against line {{line:room.step2}}.\nCue: After the wrong line show the segments: only the small one drops, the mails keep going.\nRemember: At this vendor a paid database project cannot be paused. The job erinnerung runs in the database, not in the web project.",
+   "13 · Step 3: Blast radius\nTime: 4 min\nSay: Step three: twelve actions into four rings. The export only reads, but it reads data of third parties. So a person presses it.\nStudents: One line: which action only reads and still needs a person? Check against line {{line:room.step3}}.\nCue: Cards fly into the rings, then A11 and A09 jump into the person row.\nRemember: Reading is not always harmless. Whoever moves personal data is a person with a script.",
+   "14 · Step 4: Order and way back\nTime: 6 min\nSay: Step four: fourteen steps in order, with a way back. The CNAME goes offline before both deletes, then wait one TTL.\nStudents: One line: CNAME removal or web deletion first? Check against line {{line:room.step4}}.\nCue: The wrong order shows the gap at the old name. Then sort, let the TTL run, show the ways back, last none.\nRemember: Deleting the database project has no way back. So export and restore test come first.",
+   "15 · Step 5: Live and repo\nTime: 5 min\nSay: Step five: seven differences between live and repo. Only two matter: messeplaner is still in, and one step names a deleted file.\nStudents: One line: how many of the differences matter? Check against line {{line:room.step5}}.\nCue: Rows, then five fade, then the red nights in the heartbeat.\nRemember: The report came every night, the heartbeat was red from 25 November. A report is not a heartbeat.",
+   "16 · Limits\nTime: 2 min\nSay: Three limits: the bill shows cost, not use. An export without a restore test is no backup. No legal advice.\nStudents: Write down one remainder your own list does not show.\nCue: Bill, question mark, export, empty return, then the slip.\nRemember: Legal questions go to your own legal advice.",
+   "17 · Measured\nTime: 3 min\nSay: The numbers of the recordings stand here once there are any.\nStudents: Listen.\nCue: Show what is measured: accepted and rejected recordings, matches against the line.\nRemember: No number without a recording.",
+   "18 · Your apps\nTime: 3 min\nSay: Your own apps on paper, with the same five columns as YOUR-APPS.md. Then the question of slide 2 once more.\nStudents: Fill in one of your own apps, invented or shortened. Check your line from slide 2 against line {{line:room.case}}.\nCue: Sheet, columns, rows, then the question, then the key line.\nRemember: Already paid for is no reason to keep it. No personal data to Claude.",
+   "a1 · Sources of the case\nTime: 0 min\nSay: The five sources of the case with dates.\nStudents: Read on.\nCue: Open only when asked.\nRemember: Later higher numbers are not in the first source.",
+   "a2 · Numbers\nTime: 0 min\nSay: Eurostat numbers on cloud services, firms from ten employees.\nStudents: Read on.\nCue: Open only when asked.\nRemember: There is no reliable number for forgotten apps.",
+   "a3 · What Claude Code stops\nTime: 0 min\nSay: What Claude Code enforces itself, with a date.\nStudents: Read on.\nCue: Open only when asked.\nRemember: Every line is as old as its read date.",
+   "a4 · Answer: cost per person\nTime: 0 min\nSay: The answer of steps one and two as a table.\nStudents: Check against your own line.\nCue: Open after step two when asked.\nRemember: The numbers come from answers/expected.json.",
+   "a5 · Reserve case 2024\nTime: 0 min\nSay: A second case: deleting takes backups along.\nStudents: Read on.\nCue: Open only when asked.\nRemember: The sources disagree; name both apart.",
+   "a6 · DNS when decommissioning\nTime: 0 min\nSay: What the providers say about the order for DNS.\nStudents: Read on.\nCue: Open only when asked.\nRemember: DNS out first, wait one TTL, then delete.",
+   "a7 · Law\nTime: 0 min\nSay: Three legal rules with a date.\nStudents: Read on.\nCue: Open only when asked.\nRemember: No legal advice.",
+   "a8 · Step 1: prompt\nTime: 0 min\nSay: The prompt of step one with its key line.\nStudents: Read on.\nCue: Open when asked.\nRemember: The prompt stands like this in the kit.",
+   "a9 · Step 2: prompt\nTime: 0 min\nSay: The prompt of step two with its key line.\nStudents: Read on.\nCue: Open when asked.\nRemember: The prompt stands like this in the kit.",
+   "a10 · Step 3: prompt\nTime: 0 min\nSay: The prompt of step three with its key line.\nStudents: Read on.\nCue: Open when asked.\nRemember: The prompt stands like this in the kit.",
+   "a11 · Step 4: prompt\nTime: 0 min\nSay: The prompt of step four with its key line.\nStudents: Read on.\nCue: Open when asked.\nRemember: The prompt stands like this in the kit.",
+   "a12 · Step 5: prompt\nTime: 0 min\nSay: The prompt of step five with its key line.\nStudents: Read on.\nCue: Open when asked.\nRemember: The prompt stands like this in the kit.",
+   "a13 · Recordings\nTime: 0 min\nSay: Date and model of the recordings.\nStudents: Read on.\nCue: Open only when asked.\nRemember: Without a recording nothing measured stands here."
+  ],
+  "kind": {
+   "Fakt": "fact",
+   "abgeleitet": "derived"
+  },
+  "appendixLabel": "Appendix"
+ }
+}

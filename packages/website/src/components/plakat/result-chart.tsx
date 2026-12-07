@@ -41,6 +41,7 @@ const SOLID: Readonly<Record<PlakatKey, string>> = {
   kraft: "bg-lab-ink",
   tide: "bg-tiefsee",
   beacon: "bg-tinte",
+  ash: "bg-basalt",
 };
 
 /**
@@ -59,6 +60,7 @@ const ANSWER: Readonly<Record<PlakatKey, string>> = {
   kraft: "border-2 border-mennige-dunkel bg-[repeating-linear-gradient(135deg,var(--color-mennige-dunkel)_0_2px,transparent_2px_6px)]",
   tide: "border-2 border-koralle-tief bg-[repeating-linear-gradient(135deg,var(--color-koralle-tief)_0_2px,transparent_2px_6px)]",
   beacon: "border-2 border-ziegel-tief bg-[repeating-linear-gradient(135deg,var(--color-ziegel-tief)_0_2px,transparent_2px_6px)]",
+  ash: "border-2 border-glut-tief bg-[repeating-linear-gradient(135deg,var(--color-glut-tief)_0_2px,transparent_2px_6px)]",
 };
 
 /** Note text in the chart accent, on Kalkweiß only (4.62 to 5.95:1; never on Beton). */
@@ -71,6 +73,7 @@ const NOTE: Readonly<Record<PlakatKey, string>> = {
   kraft: "text-mennige-dunkel",
   tide: "text-koralle-tief",
   beacon: "text-ziegel-tief",
+  ash: "text-glut-tief",
 };
 
 /**

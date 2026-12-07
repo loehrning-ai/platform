@@ -60,7 +60,7 @@ export interface WorkshopPageCopy {
     readonly minutesLive: (minutes: number) => string;
     /** "Selbstlernen ca. 60 Min." */
     readonly minutesSelfStudy: (minutes: number) => string;
-    /** Compact duration line of a phone row: "Live 90 Min. · Selbstlernen 60 Min." */
+    /** Compact duration line of a phone row: "Live 90 Min. · Selbstlernen ca. 60 Min." (the self-study time is a rounded total, so it says "ca." as the detail page does) */
     readonly rowTimes: (live: number | undefined, self: number) => string;
     /** Takes an already formatted date. */
     readonly liveTested: (date: string) => string;
@@ -194,13 +194,14 @@ export const WORKSHOP_PAGE_COPY: Readonly<Record<Locale, WorkshopPageCopy>> = {
         "angebote-mit-ki-vergleichen": "Zum Nachmachen ein Claude-Konto mit Codeausführung, jeder Plan",
         "ursachen-mit-ki-finden": "Zum Nachmachen Claude Desktop und Node.js, das geplante Briefing ab Pro",
         "apps-mit-claude-ausliefern": "Zum Nachmachen ein Claude-Konto und ein Terminal mit sh",
+        "betrieb-kosten-stilllegung": "Zum Nachmachen ein Claude-Konto und ein Texteditor",
       },
       minutesLive: (minutes) => `Live ${minutes} Min.`,
       minutesSelfStudy: (minutes) => `Selbstlernen ca. ${minutes} Min.`,
       rowTimes: (live, self) =>
         live === undefined
-          ? `Selbstlernen ${self} Min.`
-          : `Live ${live} Min. · Selbstlernen ${self} Min.`,
+          ? `Selbstlernen ca. ${self} Min.`
+          : `Live ${live} Min. · Selbstlernen ca. ${self} Min.`,
       liveTested: (date) => `Live gehalten am ${date}`,
       newBadge: "Neu",
       startHere: "Einstieg",
@@ -209,6 +210,8 @@ export const WORKSHOP_PAGE_COPY: Readonly<Record<Locale, WorkshopPageCopy>> = {
       teamsBody: (numbers) => {
         if (numbers.length === 0)
           return "Jedes Deck hat eine Moderationsansicht: Deck öffnen und P drücken.";
+        // A row of numbers grows with every workshop; from four on, the one fact is "every deck has it".
+        if (numbers.length > 3) return "Jedes Deck hat eine Moderationsansicht mit Notizen.";
         const list =
           numbers.length === 1
             ? `Workshop ${numbers[0]} hat`
@@ -343,11 +346,12 @@ export const WORKSHOP_PAGE_COPY: Readonly<Record<Locale, WorkshopPageCopy>> = {
         "angebote-mit-ki-vergleichen": "To replay it, a Claude account with code execution, any plan",
         "ursachen-mit-ki-finden": "To replay it, Claude Desktop and Node.js, the scheduled briefing from Pro",
         "apps-mit-claude-ausliefern": "To replay it, a Claude account and a terminal with sh",
+        "betrieb-kosten-stilllegung": "To replay it, a Claude account and a text editor",
       },
       minutesLive: (minutes) => `Live ${minutes} min`,
       minutesSelfStudy: (minutes) => `Self-paced about ${minutes} min`,
       rowTimes: (live, self) =>
-        live === undefined ? `Self-paced ${self} min` : `Live ${live} min · self-paced ${self} min`,
+        live === undefined ? `Self-paced about ${self} min` : `Live ${live} min · self-paced about ${self} min`,
       liveTested: (date) => `Run live on ${date}`,
       newBadge: "New",
       startHere: "Start here",
@@ -355,6 +359,8 @@ export const WORKSHOP_PAGE_COPY: Readonly<Record<Locale, WorkshopPageCopy>> = {
       teamsHeading: "With your team",
       teamsBody: (numbers) => {
         if (numbers.length === 0) return "Every deck has a presenter view: open the deck and press P.";
+        // A row of numbers grows with every workshop; from four on, the one fact is "every deck has it".
+        if (numbers.length > 3) return "Every deck has a presenter view with notes.";
         const list =
           numbers.length === 1
             ? `Workshop ${numbers[0]} has`

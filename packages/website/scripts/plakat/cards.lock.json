@@ -19,6 +19,12 @@
       "width": 1200,
       "height": 630
     },
+    "betrieb-kosten-stilllegung": {
+      "input": "25e9c0c9e5197fc67076c2081a9c7677e5fe051666ab57139f5e0bfa0ccb6e5d",
+      "output": "c982f2eabf3fd2afad148e57b0863e5b203b3ed08b28fbb7b1b93e49340088ea",
+      "width": 1200,
+      "height": 630
+    },
     "datenbereitschaft-fuer-ki": {
       "input": "7cbc2f6cdeebbf2957916d88809bb7cedae745c8cf3130944cf0c50e467fad58",
       "output": "3a6842dbd665f1f82de92174f16a48ea9658acd0e714dbd9f57c35903e962a5e",

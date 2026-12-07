@@ -294,11 +294,23 @@ describe("action-cards.css", () => {
 });
 
 describe("action-cards.css layout", () => {
-  it("is a compact 96px row on a phone: an 80px picture left, the title row with its arrow, meta and the secondary link on one row", () => {
+  it("is a compact row on a phone: an 80px picture left, the title row with its arrow, then the chip row and the secondary link row, the same in both cards", () => {
     expect(CSS).toMatch(/\.ac-card \{[^}]*grid-template-columns:\s*5rem minmax\(0, 1fr\)/s);
     expect(CSS).toMatch(/\.ac-pic \{[^}]*width:\s*5rem/s);
     expect(CSS).toMatch(/\.ac-head \{[^}]*justify-content:\s*space-between/s);
-    expect(CSS).toMatch(/\.ac-sub \{[^}]*flex-wrap:\s*wrap/s);
+    // Structural, not string-length dependent: chip row on top, link row below, a fixed
+    // minimum height, and a chip that wraps inside its card instead of overflowing it.
+    expect(CSS).toMatch(/\.ac-sub \{[^}]*flex-direction:\s*column/s);
+    expect(CSS).toMatch(/\.ac-sub \{[^}]*align-items:\s*flex-start/s);
+    expect(CSS).toMatch(/\.ac-sub \{[^}]*min-height:\s*calc\(/s);
+    expect(CSS).toMatch(/\.ac-meta \{[^}]*max-width:\s*100%/s);
+    expect(CSS).toMatch(/\.ac-meta \{[^}]*white-space:\s*normal/s);
+    // On a phone the sub area is one chip row, the gap and the link row (2.75rem).
+    let phone = "";
+    ROOT.walkAtRules("media", (rule) => {
+      if (rule.params.includes("max-width: 39.99rem")) phone = rule.toString();
+    });
+    expect(phone).toMatch(/\.ac-sub \{[^}]*min-height:\s*2\.75rem/s);
     expect(CSS).not.toMatch(/\.ac-foot/);
     // The 44px secondary target overlaps the title row, so the card stays a row.
     expect(CSS).toMatch(/\.ac-secondary \{[^}]*margin-block:\s*-0\.9375rem/s);

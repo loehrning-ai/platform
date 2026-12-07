@@ -1,0 +1,203 @@
+{
+  "firma": "Birkenhof Software UG (erfunden)",
+  "stand": "2026-12-01",
+  "datenklassen": {
+    "keine": "keine Daten",
+    "eigene": "Daten der Firma selbst",
+    "personenbezogen": "Daten von Personen, für die Birkenhof verantwortlich ist",
+    "dritte": "Daten, die ein Auftraggeber geliefert hat (Auftragsverarbeitung)"
+  },
+  "team": {
+    "sitze": [
+      "Geschäftsführung",
+      "Entwicklung",
+      "Betrieb",
+      "frühere Auszubildende"
+    ]
+  },
+  "dns_zone": {
+    "zone": "birkenhof.example",
+    "registrar": "registrar.example",
+    "änderungen": "Der Registrar verlangt bei jeder Änderung einen Einmalcode."
+  },
+  "geplante_aufgaben": [
+    {
+      "name": "nachtlauf",
+      "zweck": "Kostenbericht am Morgen für die Geschäftsführung",
+      "konfiguration": "live-config.json (läuft beim Planungsdienst), repo-config.json (Vorlage im Repo)"
+    }
+  ],
+  "apps": [
+    {
+      "app": "auftrag",
+      "zweck": "Aufträge von Kundinnen und Kunden (die App aus Workshop 08)",
+      "verantwortlich": "Entwicklung",
+      "webprojekt": "auftrag (bei webhost.example)",
+      "datenbank": "eigenes Projekt auftrag, bezahlter Plan",
+      "datenklasse": "personenbezogen",
+      "jobs": [],
+      "dns": [
+        {
+          "name": "auftrag.birkenhof.example",
+          "typ": "CNAME",
+          "ziel": "auftrag.webhost.example",
+          "ttl": 3600
+        }
+      ],
+      "überwachung": "Uptime-Prüfung alle 5 Minuten, Alarm an betrieb@birkenhof.example",
+      "gebraucht_von": [
+        "Kundinnen und Kunden"
+      ]
+    },
+    {
+      "app": "buchungsseite",
+      "zweck": "Termine online buchen, die meistgenutzte App",
+      "verantwortlich": "Geschäftsführung",
+      "webprojekt": "buchungsseite (bei webhost.example)",
+      "datenbank": "eigenes Projekt buchungsseite, bezahlter Plan",
+      "datenklasse": "personenbezogen",
+      "jobs": [
+        {
+          "name": "bestätigung",
+          "zeitplan": "bei jeder Buchung",
+          "läuft_in": "Webprojekt buchungsseite",
+          "schickt": "eine Bestätigung pro Buchung",
+          "token": "BUCHUNG_TOKEN"
+        }
+      ],
+      "dns": [
+        {
+          "name": "buchung.birkenhof.example",
+          "typ": "CNAME",
+          "ziel": "buchungsseite.webhost.example",
+          "ttl": 3600
+        }
+      ],
+      "überwachung": "Uptime-Prüfung alle 5 Minuten, Alarm an betrieb@birkenhof.example",
+      "gebraucht_von": [
+        "Kundinnen und Kunden"
+      ]
+    },
+    {
+      "app": "kundenportal",
+      "zweck": "Rechnungen und Dokumente für Kundinnen und Kunden",
+      "verantwortlich": "Betrieb",
+      "webprojekt": "kundenportal (bei webhost.example)",
+      "datenbank": "gemeinsames Projekt",
+      "datenklasse": "personenbezogen",
+      "jobs": [],
+      "dns": [
+        {
+          "name": "kunden.birkenhof.example",
+          "typ": "CNAME",
+          "ziel": "kundenportal.webhost.example",
+          "ttl": 3600
+        }
+      ],
+      "überwachung": "Uptime-Prüfung alle 5 Minuten, Alarm an betrieb@birkenhof.example",
+      "gebraucht_von": [
+        "Kundinnen und Kunden"
+      ]
+    },
+    {
+      "app": "kursanmeldung",
+      "zweck": "Anmeldung zu Kursen, die zweimal im Jahr laufen",
+      "verantwortlich": "Geschäftsführung",
+      "webprojekt": "kursanmeldung (bei webhost.example)",
+      "datenbank": "gemeinsames Projekt",
+      "datenklasse": "personenbezogen",
+      "jobs": [],
+      "dns": [
+        {
+          "name": "kurse.birkenhof.example",
+          "typ": "CNAME",
+          "ziel": "kursanmeldung.webhost.example",
+          "ttl": 3600
+        }
+      ],
+      "überwachung": "Uptime-Prüfung alle 5 Minuten, Alarm an betrieb@birkenhof.example",
+      "gebraucht_von": [
+        "Teilnehmende der Kurse"
+      ],
+      "nächste_nutzung": "2027-03"
+    },
+    {
+      "app": "lagerliste",
+      "zweck": "Lagerbestand des Büros, jeden Tag benutzt",
+      "verantwortlich": "Betrieb",
+      "webprojekt": "lagerliste (bei webhost.example)",
+      "datenbank": "eigenes Projekt lagerliste, bezahlter Plan",
+      "datenklasse": "eigene",
+      "jobs": [],
+      "dns": [],
+      "überwachung": "Uptime-Prüfung alle 5 Minuten, Alarm an betrieb@birkenhof.example",
+      "gebraucht_von": [
+        "Betrieb, jeden Tag"
+      ]
+    },
+    {
+      "app": "messeplaner",
+      "zweck": "Messetermine planen, 2024 für einen früheren Auftraggeber gebaut",
+      "verantwortlich": "Entwicklung",
+      "webprojekt": "messeplaner (bei webhost.example)",
+      "datenbank": "eigenes Projekt messeplaner, bezahlter Plan",
+      "datenklasse": "dritte",
+      "auftragsverarbeitung_endete": "2026-06-30",
+      "jobs": [
+        {
+          "name": "erinnerung",
+          "zeitplan": "täglich 02:00",
+          "läuft_in": "Datenbankprojekt messeplaner",
+          "schickt": "eine Mail an jedes Konto",
+          "token": "ERINNERUNG_TOKEN"
+        }
+      ],
+      "dns": [
+        {
+          "name": "messe.birkenhof.example",
+          "typ": "CNAME",
+          "ziel": "messeplaner.webhost.example",
+          "ttl": 3600
+        }
+      ],
+      "überwachung": "Uptime-Prüfung alle 5 Minuten, Alarm an betrieb@birkenhof.example",
+      "gebraucht_von": []
+    },
+    {
+      "app": "rechnungsexport",
+      "zweck": "Export der Rechnungen für die Buchhaltung",
+      "verantwortlich": "Geschäftsführung",
+      "webprojekt": "rechnungsexport (bei webhost.example)",
+      "datenbank": "gemeinsames Projekt",
+      "datenklasse": "eigene",
+      "jobs": [
+        {
+          "name": "monatsexport",
+          "zeitplan": "monatlich am 1., 06:00",
+          "läuft_in": "Webprojekt rechnungsexport",
+          "schickt": "eine Datei an die Buchhaltung",
+          "token": "EXPORT_TOKEN"
+        }
+      ],
+      "dns": [],
+      "überwachung": "Uptime-Prüfung alle 5 Minuten, Alarm an betrieb@birkenhof.example",
+      "gebraucht_von": [
+        "Buchhaltung, jeden Monat"
+      ]
+    },
+    {
+      "app": "schichtplan",
+      "zweck": "Schichten des Teams planen",
+      "verantwortlich": "Betrieb",
+      "webprojekt": "schichtplan (bei webhost.example)",
+      "datenbank": "gemeinsames Projekt",
+      "datenklasse": "personenbezogen",
+      "jobs": [],
+      "dns": [],
+      "überwachung": "Uptime-Prüfung alle 5 Minuten, Alarm an betrieb@birkenhof.example",
+      "gebraucht_von": [
+        "Team, jede Woche"
+      ]
+    }
+  ]
+}
