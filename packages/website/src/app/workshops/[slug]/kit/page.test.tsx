@@ -25,18 +25,16 @@ describe("workshop kit page route", () => {
   it("prerenders only the workshops that have a kit block and 404s every other slug", async () => {
     expect(await generateStaticParams()).toEqual([
       { slug: "ki-prognosen-einschaetzen" },
-      { slug: "geschaeftsberichte-mit-ki-lesen" },
       { slug: "esg-berichte-mit-ki" },
       { slug: "audit-vorbereitung-mit-ki" },
       { slug: "angebote-mit-ki-vergleichen" },
       { slug: "ursachen-mit-ki-finden" },
       { slug: "apps-mit-claude-ausliefern" },
-      { slug: "betrieb-kosten-stilllegung" },
     ]);
     expect(dynamicParams).toBe(false);
     getRequestLocaleMock.mockResolvedValue("de");
     await expect(
-      WorkshopKitPage({ params: Promise.resolve({ slug: "workshop-without-a-kit" }) }),
+      WorkshopKitPage({ params: Promise.resolve({ slug: "geschaeftsberichte-mit-ki-lesen" }) }),
     ).rejects.toThrow("NEXT_NOT_FOUND");
     await expect(
       WorkshopKitPage({ params: Promise.resolve({ slug: "missing" }) }),

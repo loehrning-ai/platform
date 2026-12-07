@@ -295,10 +295,10 @@
   --tabbar-band-h: calc(var(--tabbar-h) + var(--safe-area-bottom));
 }
 
-/* Poster layer ("Plakat"): nine scenes of three colours each, four sampled from
+/* Poster layer ("Plakat"): eight scenes of three colours each, four sampled from
    the reference posters, Sage from the Workshop 05 deck, Kraft for Workshop 06,
-   Tide (Nebel, Tiefsee, Koralle) for Workshop 07, Beacon (Flieder, Tinte,
-   Safran) for Workshop 08 and Ash (Asche, Basalt, Glut) for Workshop 09. Lemons (Ultramarin, Butter, Mennige), IDEA (Kreide,
+   Tide (Nebel, Tiefsee, Koralle) for Workshop 07 and Beacon (Flieder, Tinte,
+   Safran) for Workshop 08. Lemons (Ultramarin, Butter, Mennige), IDEA (Kreide,
    Kobalt, Himbeere), Bloom (Sand, Aubergine, Terrakotta), Autumn (Rost,
    Creme, Ocker), Sage (Salbei, Tanne, Bernstein), Kraft (Kraft, Druckschwarz, Mennige) for Workshop 06.
    Mennige stays the one red: the lemons and kraft mid is Mennige.
@@ -338,10 +338,6 @@
   --color-tinte: #2a2160; /* Beacon ink, 10.11 on Flieder, 12.59 on Kalkweiß */
   --color-safran: #e0b21e; /* Beacon mid, shapes only: 1.42 on Flieder, 7.11 on Tinte */
   --color-ziegel-tief: #8a2b12; /* Beacon text accent: 6.16 on Flieder, 7.68 on Kalkweiß */
-  --color-asche: #d8d3ca; /* Ash ground (Workshop 09), the warm grey of a stove after the fire */
-  --color-basalt: #1d2b33; /* Ash ink, 9.75 on Asche, 12.76 on Kalkweiß */
-  --color-glut: #e2742a; /* Ash mid, shapes only: 2.08 on Asche, 4.68 on Basalt */
-  --color-glut-tief: #8f3a0c; /* Ash text accent: 5.07 on Asche, 6.64 on Kalkweiß */
 
   /* Scene roles with their paper defaults. A .plakat-* scope redefines them,
      so one component reads correctly on paper and in every scene. Never use
@@ -403,8 +399,6 @@
        tide   B Tiefsee    -> Koralle 3.17 (3.75)
        beacon A Flieder    -> Mennige 4.13, red vs violet 117 deg (5.08)
        beacon B Tinte      -> Safran 7.11, yellow vs indigo 157 deg (1.75)
-       ash    A Asche      -> Mennige 3.88 (5.08)
-       ash    B Basalt     -> Glut 4.68, orange vs blue 178 deg (2.73)
      Defined twice, like --color-scene-line: on the page root (so a list item
      outside the .plakat scope sees it) and in the .plakat scope. */
   :root:has([data-plakat-page="lemons"]) {
@@ -446,11 +440,6 @@
     --color-scene-line: #2a2160;
     --color-scene-anti-a: #b73a15;
     --color-scene-anti-b: #e0b21e;
-  }
-  :root:has([data-plakat-page="ash"]) {
-    --color-scene-line: #1d2b33;
-    --color-scene-anti-a: #b73a15;
-    --color-scene-anti-b: #e2742a;
   }
 
   html {
@@ -932,40 +921,6 @@
     --color-scene-button-text: #fffcf5;
     --color-scene-anti-a: #b73a15; /* see the anti-colour table above */
     --color-scene-anti-b: #e0b21e;
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-  }
-
-  /* Ash (Workshop 09): Basalt on Asche, 9.75. Glut is the mid (2.08, shapes
-     only: the one ember of an app that goes offline); the button is Glut tief
-     (Bogen label 7.38), because the blue-black ink has a luminance of 0.022
-     and would read as a black block; a meaningful mark takes the ink. The
-     status tones keep their paper values: every one stays above 5.3 on Asche. */
-  .plakat-ash,
-  [data-plakat-page="ash"] [data-plakat-band] {
-    --color-background: #d8d3ca;
-    --color-foreground: #1d2b33; /* 9.75 */
-    --color-muted-foreground: #1d2b33;
-    --color-muted: #1d2b33;
-    --color-border: #1d2b33;
-    --color-track: #b3ada2; /* 1.50, decor */
-    --color-hairline: #b3ada2;
-    --color-card: #d8d3ca;
-    --color-card-hover: #cfc9bf; /* Basalt on it 8.83 */
-    --color-inset: #d3cec5; /* 9.27 */
-    --color-brand-orange: #1d2b33;
-    --color-kupfer: #1d2b33;
-    --color-kupfer-dark: #1d2b33;
-    --color-scene-ground: #d8d3ca;
-    --color-scene-ink: #1d2b33;
-    --color-scene-mid: #e2742a; /* 2.08, shapes only */
-    --color-scene-mark: #1d2b33;
-    --color-scene-accent-text: #8f3a0c; /* Glut tief, 5.07 */
-    --color-scene-line: #1d2b33;
-    --color-scene-button: #8f3a0c; /* Glut tief fill, Bogen label 7.38 */
-    --color-scene-button-text: #fffcf5;
-    --color-scene-anti-a: #b73a15; /* see the anti-colour table above */
-    --color-scene-anti-b: #e2742a;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }

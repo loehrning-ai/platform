@@ -1,1 +1,0 @@
-The project holds inventory.json with {{rows.inventory}} apps. Decide for each app: keep, pause or decommission. Write one sentence per app with exactly one number from bill.csv or usage.csv and exactly one dependency from inventory.json. For each app you pause or decommission, say which bill lines keep running after its web project is paused and what they cost per month.

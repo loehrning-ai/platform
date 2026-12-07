@@ -154,11 +154,6 @@ export const GLAS_POOLS: Readonly<Record<PlakatKey, readonly GlasPool[]>> = {
     { colour: "#a9ddfc", alpha: 0.6 },
     { colour: "#b73a15", alpha: 0.3 },
   ],
-  ash: [
-    { colour: "#e2742a", alpha: 0.6 },
-    { colour: "#a9ddfc", alpha: 0.5 },
-    { colour: "#d8d3ca", alpha: 0.7 },
-  ],
 };
 
 /** The hub's own field: Kalkweiß with three soft pools from across the series. */

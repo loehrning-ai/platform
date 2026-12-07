@@ -1,1 +1,0 @@
-Here are counts for my own apps, no personal data: app (invented or shortened) | active people last month | sum of fixed items EUR | sum of variable items EUR | where jobs run | number of DNS records. Work out the cost per active person and propose for each app keep, pause or decommission, with one number and one dependency. Ask when a value is missing.

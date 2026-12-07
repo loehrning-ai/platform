@@ -359,23 +359,20 @@
   stroke-width: 2.6;
 }
 
-/* Chip row on top, secondary link below, in every card: the sub area has the
-   same two-row height whatever the chip says, so card titles align at every
-   width and a longer chip ("Deck · ca. 60 Min. · auf Englisch") can never
-   push the link into a different place than in the neighbour card. */
+/* Meta and the one secondary link share a row, so a kit card with a kit page
+   is no taller than a card without. */
 .ac-sub {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.375rem;
-  min-height: calc(2 * 1.75rem + 0.375rem);
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+  /* When the secondary link wraps under the pill, they must not touch. */
+  row-gap: 0.375rem;
 }
 
 /* The time or the file size is a small pill, so each row has a clear target
-   and the label reads as a fact, not as faint body text. It wraps inside its
-   card instead of overflowing it. */
+   and the label reads as a fact, not as faint body text. */
 .ac-meta {
-  max-width: 100%;
   margin: 0;
   padding: 0.0625rem 0.4375rem;
   border: 1.5px solid currentColor;
@@ -383,7 +380,7 @@
   line-height: 1.35;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  white-space: normal;
+  white-space: nowrap;
 }
 
 .ac-secondary {
@@ -442,13 +439,6 @@
 /* Phone pictures are 80px: no dust, heavier strokes, so a thin line never
    turns to noise. */
 @media (max-width: 39.99rem) {
-  /* On a phone every chip fits one line (checked at 360px in both locales),
-     so the sub area is one chip row, the gap and the link row: the card stays
-     a compact row and both cards are the same height. */
-  .ac-sub {
-    min-height: 2.75rem;
-  }
-
   .ac-dust {
     display: none;
   }

@@ -2,13 +2,11 @@
  * The poster palettes ("Plakat"), the single TypeScript source for SVG
  * posters, OG images, social cards, deck covers and static generators.
  *
- * Nine scenes of three colours each (ground, ink, mid): four sampled from the
+ * Eight scenes of three colours each (ground, ink, mid): four sampled from the
  * reference posters (Lemons, IDEA, Bloom and Autumn), Sage, taken from the
  * soft look of the Workshop 05 deck, Kraft, the brown of a supplier's
- * envelope, for Workshop 06, Tide for Workshop 07, Beacon (Leuchtfeuer: a
- * light lilac ground, a deep indigo ink and a saffron mid) for Workshop 08 and
- * Ash (Asche: a warm grey ground, a blue-black Basalt ink and one ember, Glut,
- * as the mid) for Workshop 09. The CSS twin is the
+ * envelope, for Workshop 06, Tide for Workshop 07 and Beacon (Leuchtfeuer: a
+ * light lilac ground, a deep indigo ink and a saffron mid) for Workshop 08. The CSS twin is the
  * `.plakat-*` scopes and the `@theme static` block in `src/app/globals.css`;
  * `palettes.test.ts` keeps both equal, and `docs/plakat-pairings.md` lists
  * every pairing with its contrast ratio.
@@ -166,26 +164,12 @@ export const PLAKAT = {
     cornerDots: false,
     chartAccent: "#8a2b12", // Ziegel tief, 7.68 on Kalkweiß; hatch mandatory
   },
-  ash: {
-    ground: "#d8d3ca", // Asche
-    ink: "#1d2b33", // Basalt, 9.75 on Asche
-    mid: "#e2742a", // Glut, 2.08 on Asche: shapes only (the one ember of an app switched off)
-    mark: "#1d2b33", // the ink: Glut is below 3:1 on Asche
-    accentText: "#8f3a0c", // Glut tief, 5.07 on Asche
-    button: "#8f3a0c", // Glut tief fill (Bogen label 7.38), not the Basalt ink (luminance 0.022 reads black)
-    buttonText: "#fffcf5", // Bogen label, 7.38
-    line: "#1d2b33", // 12.76 on Kalkweiß
-    numWeight: 700,
-    numRole: "ink",
-    cornerDots: false,
-    chartAccent: "#8f3a0c", // Glut tief, 6.64 on Kalkweiß; hatch mandatory
-  },
 } as const satisfies Record<string, PlakatPalette>;
 
 export type PlakatKey = keyof typeof PLAKAT;
 
 /** The scenes in the series order the owner sent the reference posters in. */
-export const PLAKAT_KEYS = ["lemons", "idea", "bloom", "autumn", "sage", "kraft", "tide", "beacon", "ash"] as const satisfies readonly PlakatKey[];
+export const PLAKAT_KEYS = ["lemons", "idea", "bloom", "autumn", "sage", "kraft", "tide", "beacon"] as const satisfies readonly PlakatKey[];
 
 /**
  * Poster motifs. Geometry lives in `src/lib/plakat/motifs.ts`; ids only here,
@@ -201,7 +185,6 @@ export const MOTIF_IDS = [
   "converge",
   "roots",
   "gate",
-  "taper",
   // Grundlagenpfad
   "disc",
   "pair",
@@ -225,8 +208,8 @@ export interface WorkshopPlakat {
 }
 
 /**
- * Locked (Werkzeichnung v2, decision D3): one palette per workshop, nine
- * workshops, nine palettes, in the series order. The deck, the social card,
+ * Locked (Werkzeichnung v2, decision D3): one palette per workshop, eight
+ * workshops, eight palettes, in the series order. The deck, the social card,
  * the OG image and the static materials read this map and no other.
  */
 export const WORKSHOP_PLAKAT = {
@@ -238,7 +221,6 @@ export const WORKSHOP_PLAKAT = {
   "angebote-mit-ki-vergleichen": { plakat: "kraft", motif: "converge" },
   "ursachen-mit-ki-finden": { plakat: "tide", motif: "roots" },
   "apps-mit-claude-ausliefern": { plakat: "beacon", motif: "gate" },
-  "betrieb-kosten-stilllegung": { plakat: "ash", motif: "taper" },
 } as const satisfies Record<string, WorkshopPlakat>;
 
 export type WorkshopPlakatSlug = keyof typeof WORKSHOP_PLAKAT;

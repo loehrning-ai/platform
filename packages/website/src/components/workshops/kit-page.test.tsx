@@ -17,8 +17,7 @@ afterEach(() => {
 
 describe("<KitPage>", () => {
   it("renders nothing for a workshop without a kit block", () => {
-    // Every published workshop has a kit block now, so the case is a workshop with its block taken away.
-    const workshop = { ...getWorkshopBySlug("geschaeftsberichte-mit-ki-lesen", "de")!, kit: undefined };
+    const workshop = getWorkshopBySlug("geschaeftsberichte-mit-ki-lesen", "de")!;
     const { container } = render(<KitPage workshop={workshop} locale="de" />);
     expect(container).toBeEmptyDOMElement();
   });

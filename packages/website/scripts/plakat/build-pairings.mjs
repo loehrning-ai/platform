@@ -207,7 +207,7 @@ const NAMES = new Map([
   ...RAW_TOKENS.map(([token, name]) => [themeHex(token), name]),
 ]);
 
-const SCENE_NAMES = { lemons: "Lemons", idea: "IDEA", bloom: "Bloom", autumn: "Autumn", sage: "Sage", kraft: "Kraft", tide: "Tide", beacon: "Beacon", ash: "Ash" };
+const SCENE_NAMES = { lemons: "Lemons", idea: "IDEA", bloom: "Bloom", autumn: "Autumn", sage: "Sage", kraft: "Kraft", tide: "Tide", beacon: "Beacon" };
 
 const failures = [];
 

@@ -394,7 +394,6 @@ describe("runSkillsMirrorCheck", () => {
       "audit-nachweise",
       "ausliefern-pruefen",
       "cv-engine",
-      "decommission-check",
       "esg-evidence",
   "esg-nachweise",
       "kennzahl-fragekarte",
@@ -403,7 +402,6 @@ describe("runSkillsMirrorCheck", () => {
       "prognose-pruefen",
       "root-cause-check",
       "ship-check",
-      "stilllegung-pruefen",
       "ursachen-pruefen",
       "workshop-arbeiten",
     ]);

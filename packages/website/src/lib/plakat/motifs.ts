@@ -232,18 +232,6 @@ const PORTRAIT_MOTIFS = {
     shape("mid", rect(172, 410, 56, 56)),
     shape("ink", rect(40, 466, 380, 12)),
   ],
-  // W09 Betrieb und Stilllegung (ash): an app winds down. An ink wedge runs in
-  // from the left edge and narrows to a thin end, the cost that stays while
-  // the use fades; one mid square, the last ember, sits just past its tip; a
-  // thin ink line under it runs off the right edge and stops short of the
-  // square, the DNS record that goes first. Starts below y 230 so the numeral
-  // zone stays clear.
-  taper: () => [
-    shape("ink", "M -10 252 L 300 404 L 300 418 L -10 520 Z"),
-    shape("mid", rect(314, 382, 58, 58)),
-    shape("ink", rect(40, 470, 220, 12)),
-    shape("ink", rect(330, 470, 90, 12)),
-  ],
   // Grundlagenpfad (lemons), numerals 01 to 04.
   disc: () => [shape("mid", circle(300, 392, 168)), shape("ink", circle(118, 300, 40))],
   pair: () => [shape("ink", circle(176, 402, 118)), shape("mid", circle(330, 402, 118))],
@@ -441,7 +429,6 @@ const STRIP_WINDOWS: Record<MotifId, readonly [top: number, bottom: number]> = {
   converge: [236, 500],
   roots: [232, 500],
   gate: [228, 500],
-  taper: [240, 500],
   disc: [212, 500],
   pair: [272, 500],
   ring: [243, 500],

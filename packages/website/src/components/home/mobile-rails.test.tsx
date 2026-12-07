@@ -42,12 +42,12 @@ describe("MobileRails", () => {
     expect(BOOK_RAIL_SHOWN).toBe(books.length > 1);
   });
 
-  it("shows the nine workshop demos", () => {
+  it("shows the eight workshop demos", () => {
     const { container } = render(<MobileRails />);
     const demoTiles = container.querySelectorAll(
       '[data-home-rail-tile="demo"]',
     );
-    expect(demoTiles).toHaveLength(9);
+    expect(demoTiles).toHaveLength(8);
 
     const expected = getDemosForLocale("de");
     for (const [index, demo] of expected.entries()) {

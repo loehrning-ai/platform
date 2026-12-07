@@ -19,18 +19,16 @@ import { demoForWorkshop } from "./demos";
 import type { Locale } from "./i18n/locale";
 import type { WorkshopKit } from "./workshop-kit";
 import { DATA_READINESS_WORKSHOP } from "./workshops-data-readiness";
-import { BUSINESS_REPORTS_KIT } from "./workshops-business-reports-kit";
 import { FORECASTING_KIT } from "./workshops-forecasting-kit";
 import { AUDIT_WORKSHOP } from "./workshops-audit";
 import { OFFERS_WORKSHOP } from "./workshops-offers";
 import { ROOT_CAUSE_WORKSHOP } from "./workshops-root-cause";
 import { APP_OPERATIONS_WORKSHOP } from "./workshops-app-operations";
-import { DECOMMISSION_WORKSHOP } from "./workshops-decommission";
 import { ESG_REPORTING_WORKSHOP } from "./workshops-esg-reporting";
 import { DECK_KEYS } from "./deck-keys-copy";
 
-/** Two-digit catalogue number. "07" is the root cause workshop (Gezeit palette), "08" the shipping workshop (Leuchtfeuer palette), "09" the decommissioning workshop (Asche palette). */
-export type WorkshopNumber = "01" | "02" | "03" | "04" | "05" | "06" | "07" | "08" | "09";
+/** Two-digit catalogue number. "07" is the root cause workshop (Gezeit palette), "08" the shipping workshop (Leuchtfeuer palette). */
+export type WorkshopNumber = "01" | "02" | "03" | "04" | "05" | "06" | "07" | "08";
 
 /** When a learner uses a material: before, during or after the session. */
 export type WorkshopPhase = "before" | "during" | "after";
@@ -506,7 +504,7 @@ const WORKSHOPS_DE: readonly Workshop[] = [
       heading: "Was ist das Kit?",
       body:
         "Eine ZIP-Datei mit Rohdaten und zwei Monatsberichten der erfundenen Firma NORTHWIND, Steckbriefen zum Ausfüllen und einem Skill. Du öffnest sie in Claude Code, legst fest, was gezählt wird, und prüfst eine Zahl bis zur Zeile.",
-      facts: ["15 Dateien", "5 Schritte", "6 Regeln"],
+      facts: ["Nur Textdateien", "5 Schritte", "ca. 60 Min. allein"],
     },
     audience: [
       "Controllerinnen und Controller mit Monats- oder Quartalsberichten",
@@ -688,7 +686,6 @@ const WORKSHOPS_DE: readonly Workshop[] = [
         short: "Das NORTHWIND-Kit mit Rohdaten, Berichten, Steckbriefen und Skill.",
       },
     ],
-    kit: BUSINESS_REPORTS_KIT.de,
   },
 ];
 
@@ -916,7 +913,7 @@ const WORKSHOPS_EN: readonly Workshop[] = [
       heading: "What is the kit?",
       body:
         "A zip with raw data and two monthly reports of the invented company NORTHWIND, metric cards to fill in and a skill. You open it in Claude Code, pin down what is counted and trace one figure to its row.",
-      facts: ["15 files", "5 steps", "6 rules"],
+      facts: ["Text files only", "5 steps", "about 60 min alone"],
     },
     audience: [
       "Controllers who work with monthly or quarterly reports",
@@ -1098,7 +1095,6 @@ const WORKSHOPS_EN: readonly Workshop[] = [
         short: "The NORTHWIND kit with raw data, reports, metric cards and the skill.",
       },
     ],
-    kit: BUSINESS_REPORTS_KIT.en,
   },
 ];
 
@@ -1159,7 +1155,6 @@ export const WORKSHOPS_BY_LOCALE: Readonly<
     OFFERS_WORKSHOP.de,
     ROOT_CAUSE_WORKSHOP.de,
     APP_OPERATIONS_WORKSHOP.de,
-    DECOMMISSION_WORKSHOP.de,
   ].map((workshop) => withDemoMaterial(workshop, "de")),
   en: [
     ...WORKSHOPS_EN,
@@ -1169,7 +1164,6 @@ export const WORKSHOPS_BY_LOCALE: Readonly<
     OFFERS_WORKSHOP.en,
     ROOT_CAUSE_WORKSHOP.en,
     APP_OPERATIONS_WORKSHOP.en,
-    DECOMMISSION_WORKSHOP.en,
   ].map((workshop) => withDemoMaterial(workshop, "en")),
 };
 

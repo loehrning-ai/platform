@@ -80,7 +80,6 @@ export const ANALYTICS_DEMO_SLUGS = [
   "angebote-mit-ki-vergleichen",
   "ursachen-mit-ki-finden",
   "apps-mit-claude-ausliefern",
-  "betrieb-kosten-stilllegung",
 ] as const;
 export type AnalyticsDemoSlug = (typeof ANALYTICS_DEMO_SLUGS)[number];
 
@@ -94,7 +93,6 @@ export const ANALYTICS_WORKSHOP_SLUGS = [
   "angebote-mit-ki-vergleichen",
   "ursachen-mit-ki-finden",
   "apps-mit-claude-ausliefern",
-  "betrieb-kosten-stilllegung",
 ] as const;
 export type AnalyticsWorkshopSlug = (typeof ANALYTICS_WORKSHOP_SLUGS)[number];
 

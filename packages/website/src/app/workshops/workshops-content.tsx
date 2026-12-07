@@ -27,7 +27,7 @@ interface Props {
 }
 
 /** Workshops that carry the "Neu" meta chip on the hub. */
-const NEW_WORKSHOPS: ReadonlySet<WorkshopNumber> = new Set(["09"]);
+const NEW_WORKSHOPS: ReadonlySet<WorkshopNumber> = new Set(["08"]);
 
 /**
  * The cover-band button is a recommendation, not "the newest": it stays on
@@ -149,7 +149,7 @@ export function WorkshopsContent({ workshops, locale }: Props) {
     ordered[0];
   const withPresenter = index
     .filter((workshop) =>
-      // Every HTML deck opens its presenter view on P, and every workshop with an HTML deck ships presenter.html.
+      // Every HTML deck opens its presenter view on P (02 to 08 ship presenter.html).
       workshop.materials.some(
         (material) =>
           material.role === "presenter" ||
@@ -223,7 +223,7 @@ export function WorkshopsContent({ workshops, locale }: Props) {
 
 /**
  * Catalogue index bars in the hero card, one per workshop in number order,
- * widest first. Four pastel washes of the brand palette (the fifth to ninth
+ * widest first. Four pastel washes of the brand palette (the fifth to eighth
  * bars cycle back to the first four); ink text on each stays above 12:1.
  */
 const INDEX_WASHES = [
@@ -232,7 +232,7 @@ const INDEX_WASHES = [
   "bg-brand-peach/75",
   "bg-brand-acid/80",
 ] as const;
-const INDEX_WIDTHS = ["w-full", "w-[90%]", "w-[81%]", "w-[71%]", "w-[62%]", "w-[52%]", "w-[43%]", "w-[34%]", "w-[25%]"] as const;
+const INDEX_WIDTHS = ["w-full", "w-[90%]", "w-[81%]", "w-[71%]", "w-[62%]", "w-[52%]", "w-[43%]", "w-[34%]"] as const;
 
 /**
  * The hub header on paper (the reviewed look of 6f2617a): a mono kicker, the

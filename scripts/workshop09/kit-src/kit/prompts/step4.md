@@ -1,1 +1,0 @@
-The project holds steps-shuffled.txt with {{rows.steps}} shuffled steps to decommission messeplaner. Put them in order and first give only the ids, one per line. Check them against inventory.json: does every job, every project and every DNS record of messeplaner appear in a step? Then, for each step with rückweg_schreiben = ja, write one line on how to undo it, or "none".
