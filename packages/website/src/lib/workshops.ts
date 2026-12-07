@@ -23,11 +23,12 @@ import { FORECASTING_KIT } from "./workshops-forecasting-kit";
 import { AUDIT_WORKSHOP } from "./workshops-audit";
 import { OFFERS_WORKSHOP } from "./workshops-offers";
 import { ROOT_CAUSE_WORKSHOP } from "./workshops-root-cause";
+import { APP_OPERATIONS_WORKSHOP } from "./workshops-app-operations";
 import { ESG_REPORTING_WORKSHOP } from "./workshops-esg-reporting";
 import { DECK_KEYS } from "./deck-keys-copy";
 
-/** Two-digit catalogue number. "07" is the root cause workshop (Gezeit palette). */
-export type WorkshopNumber = "01" | "02" | "03" | "04" | "05" | "06" | "07";
+/** Two-digit catalogue number. "07" is the root cause workshop (Gezeit palette), "08" the shipping workshop (Leuchtfeuer palette). */
+export type WorkshopNumber = "01" | "02" | "03" | "04" | "05" | "06" | "07" | "08";
 
 /** When a learner uses a material: before, during or after the session. */
 export type WorkshopPhase = "before" | "during" | "after";
@@ -1153,6 +1154,7 @@ export const WORKSHOPS_BY_LOCALE: Readonly<
     AUDIT_WORKSHOP.de,
     OFFERS_WORKSHOP.de,
     ROOT_CAUSE_WORKSHOP.de,
+    APP_OPERATIONS_WORKSHOP.de,
   ].map((workshop) => withDemoMaterial(workshop, "de")),
   en: [
     ...WORKSHOPS_EN,
@@ -1161,6 +1163,7 @@ export const WORKSHOPS_BY_LOCALE: Readonly<
     AUDIT_WORKSHOP.en,
     OFFERS_WORKSHOP.en,
     ROOT_CAUSE_WORKSHOP.en,
+    APP_OPERATIONS_WORKSHOP.en,
   ].map((workshop) => withDemoMaterial(workshop, "en")),
 };
 

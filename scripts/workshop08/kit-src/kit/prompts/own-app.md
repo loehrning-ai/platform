@@ -1,0 +1,1 @@
+I added services.csv with my own services to the project. Do step 1 for them: one line per service with target, region, trigger and one sentence of reason. Then list the five actions you would let me hand to you and the five you would keep for a person, each with its three lines: Changes, Way back, Check.

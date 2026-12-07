@@ -182,6 +182,7 @@ const KIT_FACES: Readonly<Record<string, readonly [Face, Face, Face, Face]>> = {
   "audit-vorbereitung-mit-ki": ["light", "sheet", "question", "key"],
   "angebote-mit-ki-vergleichen": ["sheet", "basis", "table", "key"],
   "ursachen-mit-ki-finden": ["magnifier", "table", "question", "key"],
+  "apps-mit-claude-ausliefern": ["sheet", "table", "light", "key"],
 };
 
 const GENERIC_FACES = ["sheet", "table", "folded", "key"] as const;

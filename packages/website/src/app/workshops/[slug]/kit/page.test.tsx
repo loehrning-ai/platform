@@ -29,6 +29,7 @@ describe("workshop kit page route", () => {
       { slug: "audit-vorbereitung-mit-ki" },
       { slug: "angebote-mit-ki-vergleichen" },
       { slug: "ursachen-mit-ki-finden" },
+      { slug: "apps-mit-claude-ausliefern" },
     ]);
     expect(dynamicParams).toBe(false);
     getRequestLocaleMock.mockResolvedValue("de");
