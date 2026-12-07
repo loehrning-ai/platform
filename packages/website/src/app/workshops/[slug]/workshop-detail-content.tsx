@@ -54,10 +54,6 @@ const FALLBACK_SCENE: WorkshopPlakat = { plakat: "lemons", motif: "fan" };
  * - tide: Koralle at 50% over Nebel (1.82 against the ground), Tiefsee on it
  *   5.52 and 10.03 where a line's box runs past the band onto Nebel; full
  *   Koralle would leave the ink at 3.17.
- * - beacon: Ziegel tief (`--color-scene-accent-text`) at 40% over Flieder (1.95
- *   against the ground), Tinte on it 5.17 and 10.11 where a line's box runs
- *   past the band onto Flieder. Safran, the scene's mid, is 1.42 against
- *   Flieder at full strength and would mark nothing.
  */
 export const TITLE_HIGHLIGHT: Readonly<
   Record<
@@ -77,7 +73,6 @@ export const TITLE_HIGHLIGHT: Readonly<
   sage: { colorVar: "--color-scene-mid", opacity: 100 },
   kraft: { colorVar: "--color-scene-mid", opacity: 60 },
   tide: { colorVar: "--color-scene-mid", opacity: 50 },
-  beacon: { colorVar: "--color-scene-accent-text", opacity: 40 },
 };
 
 /** A head longer than this (characters) sets one size smaller from lg. */

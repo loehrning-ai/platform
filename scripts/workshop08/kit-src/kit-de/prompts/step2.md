@@ -1,1 +1,0 @@
-Im Projekt liegen actions.csv mit zwölf Aktionen sowie apply.sh und verify.sh. Sortiere zuerst die zwölf Aktionen in "Claude allein" und "erst eine Person fragen", je mit einer Begründung in drei Wörtern. Schau dann Abschnitt 2 von apply.sh an: Lass ihn im Kopf zweimal laufen und sag mir, was der zweite Lauf ändert. Führe nichts echt aus.

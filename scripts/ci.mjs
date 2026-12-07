@@ -115,12 +115,6 @@ export const GROUPS = {
       root("workshop07-deck:check", "workshop07-deck:check"),
       // Fails when a change touches an earlier workshop's files; needs origin/main (the static job checks out full history).
       root("workshop07-freeze:check", "workshop07-freeze:check"),
-      // Runs the kit's shell scripts under every POSIX shell and awk found, from an unpacked copy of each zip (no Python).
-      root("workshop08-kit:check", "workshop08-kit:check"),
-      // Rebuilds both editions of the Workshop 08 deck in memory and fails on any drift or broken deck rule.
-      root("workshop08-deck:check", "workshop08-deck:check"),
-      // Fails when a change touches an earlier workshop's files (workshop 07 included); needs origin/main.
-      root("workshop08-freeze:check", "workshop08-freeze:check"),
       site("skills:mirror-check", "skills:mirror-check"),
       site("page-inventory:check", "page-inventory:check"),
       site("english-routes:check", "english-routes:check"),

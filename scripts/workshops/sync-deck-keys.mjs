@@ -28,7 +28,6 @@ export const DECK_KEYS_WORKSHOPS = [
   "esg-berichte-mit-ki",
   "audit-vorbereitung-mit-ki",
   "ursachen-mit-ki-finden",
-  "apps-mit-claude-ausliefern",
 ];
 
 /**

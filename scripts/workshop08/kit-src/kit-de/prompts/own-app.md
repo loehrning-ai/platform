@@ -1,1 +1,0 @@
-Ich habe services.csv mit meinen eigenen Diensten ins Projekt gelegt. Mach Schritt 1 dafür: eine Zeile pro Dienst mit Ziel, Region, Auslöser und einem Satz Begründung. Liste dann die fünf Aktionen, die ich dir überlassen würde, und die fünf, die eine Person behält, je mit ihren drei Zeilen: Ändert, Zurück, Prüfe.

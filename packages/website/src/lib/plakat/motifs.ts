@@ -221,17 +221,6 @@ const PORTRAIT_MOTIFS = {
     shape("mid", "M 206 338 L 236 338 L 318 408 L 318 520 L 294 520 L 294 420 Z"),
     shape("mid", circle(306, 452, 22)),
   ],
-  // W08 Apps ausliefern (beacon): a gate. Two ink posts rise from the bottom
-  // edge, a thin ink bar lifts from the left post toward the right one, and
-  // one mid square, the release, stands in the opening on an ink road that
-  // runs off the right edge. Starts below y 230 so the numeral zone stays clear.
-  gate: () => [
-    shape("ink", rect(76, 258, 30, 262)),
-    shape("ink", rect(294, 258, 30, 262)),
-    shape("ink", "M 106 292 L 294 240 L 294 256 L 106 308 Z"),
-    shape("mid", rect(172, 410, 56, 56)),
-    shape("ink", rect(40, 466, 380, 12)),
-  ],
   // Grundlagenpfad (lemons), numerals 01 to 04.
   disc: () => [shape("mid", circle(300, 392, 168)), shape("ink", circle(118, 300, 40))],
   pair: () => [shape("ink", circle(176, 402, 118)), shape("mid", circle(330, 402, 118))],
@@ -428,7 +417,6 @@ const STRIP_WINDOWS: Record<MotifId, readonly [top: number, bottom: number]> = {
   ledger: [220, 500],
   converge: [236, 500],
   roots: [232, 500],
-  gate: [228, 500],
   disc: [212, 500],
   pair: [272, 500],
   ring: [243, 500],

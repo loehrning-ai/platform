@@ -22,22 +22,6 @@ describe("<KitPage>", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("sets a short result big and a long one as one block per part, with the dots kept for a screen reader", () => {
-    const workshop = getWorkshopBySlug("apps-mit-claude-ausliefern", "de")!;
-    render(<KitPage workshop={workshop} locale="de" />);
-    const panel = () => screen.getByRole("tabpanel");
-    const long = "Container-Dienst · EU-Region ausdrücklich · Auslöser: geprüfter Commit";
-    expect(panel()).toHaveTextContent(long);
-    const block = screen.getByText("EU-Region ausdrücklich").closest("span.block");
-    expect(block).not.toBeNull();
-    expect(block!.parentElement!.children).toHaveLength(3);
-    expect(block!.parentElement!.className).toContain("text-[1.125rem]");
-    fireEvent.click(screen.getAllByRole("tab")[2]);
-    const short = screen.getByText("release.yml");
-    expect(short.className).toContain("text-[1.75rem]");
-    expect(short.children).toHaveLength(0);
-  });
-
   it("keeps the plain poster in the band for both kit workshops, with no motion scene", () => {
     for (const slug of SLUGS) {
       const workshop = getWorkshopBySlug(slug, "en")!;

@@ -64,13 +64,11 @@ describe("<WorkshopsContent>", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
 
     const rows = screen.getAllByTestId("workshop-row");
-    const shipping = getWorkshops("en").find((w) => w.number === "08");
     const rootCause = getWorkshops("en").find((w) => w.number === "07");
     const offers = getWorkshops("en").find((w) => w.number === "06");
     const audit = getWorkshops("en").find((w) => w.number === "05");
     const esg = getWorkshops("en").find((w) => w.number === "04");
     expect(rows.map((row) => row.id)).toEqual([
-      "workshop-apps-mit-claude-ausliefern",
       "workshop-ursachen-mit-ki-finden",
       "workshop-angebote-mit-ki-vergleichen",
       "workshop-audit-vorbereitung-mit-ki",
@@ -84,7 +82,6 @@ describe("<WorkshopsContent>", () => {
         (row) => within(row).getByRole("heading", { level: 3 }).textContent,
       ),
     ).toEqual([
-      shipping?.title,
       rootCause?.title,
       offers?.title,
       audit?.title,
@@ -96,7 +93,6 @@ describe("<WorkshopsContent>", () => {
     expect(
       rows.map((row) => row.querySelector("[data-workshop-output]")?.textContent),
     ).toEqual([
-      shipping?.outcome,
       rootCause?.outcome,
       offers?.outcome,
       audit?.outcome,
@@ -106,7 +102,7 @@ describe("<WorkshopsContent>", () => {
       "Release rule",
     ]);
 
-    const [, , , , , w03, w02, w01] = rows;
+    const [, , , , w03, w02, w01] = rows;
     expect(
       within(w03).getByText("Workshop 03 · Live 90 min · Self-paced about 75 min"),
     ).toBeInTheDocument();
@@ -174,7 +170,7 @@ describe("<WorkshopsContent>", () => {
     const catalogue = screen.getByRole("complementary", {
       name: "In the catalogue",
     });
-    expect(catalogue.querySelector("strong")).toHaveTextContent("08");
+    expect(catalogue.querySelector("strong")).toHaveTextContent("07");
     const jumps = within(catalogue)
       .getAllByRole("link")
       .map((link) => [link.textContent, link.getAttribute("href")]);
@@ -186,7 +182,6 @@ describe("<WorkshopsContent>", () => {
       ["05", audit?.topic, "#workshop-audit-vorbereitung-mit-ki"],
       ["06", offers?.topic, "#workshop-angebote-mit-ki-vergleichen"],
       ["07", rootCause?.topic, "#workshop-ursachen-mit-ki-finden"],
-      ["08", shipping?.topic, "#workshop-apps-mit-claude-ausliefern"],
     ];
     expect(jumps).toEqual([
       ...index.map(([number, topic, href]) => [`${number} ${topic}`, href]),
@@ -219,11 +214,10 @@ describe("<WorkshopsContent>", () => {
     ).toHaveAttribute("data-callout", "boundary");
   });
 
-  it("marks workshop 08 as new and lists it first, while the button keeps 03", () => {
+  it("marks workshop 07 as new and lists it first, while the button keeps 03", () => {
     const workshops = getWorkshops("de");
 
     expect(orderWorkshopsForHub(workshops).map((w) => w.number)).toEqual([
-      "08",
       "07",
       "06",
       "05",
@@ -234,7 +228,7 @@ describe("<WorkshopsContent>", () => {
     ]);
     render(<WorkshopsContent workshops={workshops} locale="de" />);
     const rows = screen.getAllByTestId("workshop-row");
-    expect(rows).toHaveLength(8);
+    expect(rows).toHaveLength(7);
     // Desktop carries the "Neu" chip; the phone row says it in its meta line.
     const newMarks = within(rows[0]).getAllByText("Neu");
     expect(newMarks).toHaveLength(2);
@@ -244,26 +238,23 @@ describe("<WorkshopsContent>", () => {
     expect(within(rows[2]).queryByText("Neu")).toBeNull();
     expect(within(rows[3]).queryByText("Neu")).toBeNull();
     expect(within(rows[4]).queryByText("Neu")).toBeNull();
-    expect(within(rows[5]).queryByText("Neu")).toBeNull();
-    expect(within(rows[5]).getByText(/Fünf Kästchen fangen den Fehler/).tagName).toBe("P");
+    expect(within(rows[4]).getByText(/Fünf Kästchen fangen den Fehler/).tagName).toBe("P");
     // Hyphenated words such as "ESG-Anfragen" and "Claude-Konto" are not amounts.
-    expect(within(rows[4]).getByText(/Das erfundene Weingut Crvena Zemja muss Importeur, Marketing und Bank antworten/).tagName).toBe("P");
-    expect(rows[4].querySelector("p:not([data-workshop-meta]) > .whitespace-nowrap")).toBeNull();
-    expect(within(rows[3]).getByText(/Eine erfundene Firma bekommt Besuch vom Arbeitsinspektor/).tagName).toBe("P");
+    expect(within(rows[3]).getByText(/Das erfundene Weingut Crvena Zemja muss Importeur, Marketing und Bank antworten/).tagName).toBe("P");
     expect(rows[3].querySelector("p:not([data-workshop-meta]) > .whitespace-nowrap")).toBeNull();
-    expect(within(rows[2]).getByText(/Angebote auf einer Basis/).tagName).toBe("P");
+    expect(within(rows[2]).getByText(/Eine erfundene Firma bekommt Besuch vom Arbeitsinspektor/).tagName).toBe("P");
     expect(rows[2].querySelector("p:not([data-workshop-meta]) > .whitespace-nowrap")).toBeNull();
-    expect(within(rows[1]).getByText(/Weniger Bestellungen, fünf Verdächtige/).tagName).toBe("P");
+    expect(within(rows[1]).getByText(/Angebote auf einer Basis/).tagName).toBe("P");
     expect(rows[1].querySelector("p:not([data-workshop-meta]) > .whitespace-nowrap")).toBeNull();
-    expect(within(rows[0]).getByText(/Du ordnest vier Diensten den Auslieferweg zu/).tagName).toBe("P");
+    expect(within(rows[0]).getByText(/Weniger Bestellungen, fünf Verdächtige/).tagName).toBe("P");
     expect(rows[0].querySelector("p:not([data-workshop-meta]) > .whitespace-nowrap")).toBeNull();
     expect(
       screen.getByRole("link", { name: "Mit Workshop 03 beginnen" }),
     ).toHaveAttribute("href", "/workshops/datenbereitschaft-fuer-ki");
-    expect(screen.queryByRole("link", { name: /Workshop 0[45678] beginnen/ })).toBeNull();
-    // Every HTML deck (02 to 08) opens a presenter view on P, so the team note names them.
+    expect(screen.queryByRole("link", { name: /Workshop 0[4567] beginnen/ })).toBeNull();
+    // Every HTML deck (02 to 07) opens a presenter view on P, so the team note names them.
     expect(
-      screen.getByText(/^Workshops 02, 03, 04, 05, 06, 07 und 08 haben eine Moderationsansicht mit Notizen\./),
+      screen.getByText(/^Workshops 02, 03, 04, 05, 06 und 07 haben eine Moderationsansicht mit Notizen\./),
     ).toBeInTheDocument();
   });
 
@@ -323,50 +314,43 @@ describe("<WorkshopsContent>", () => {
     // The phone meta line is a short duration line; the row the cover
     // button recommends says so.
     expect(rows[0].querySelector("[data-workshop-meta]")).toHaveTextContent(
-      "Neu · Live 60 Min. · Selbstlernen 90 Min.",
+      "Neu · Live 90 Min. · Selbstlernen 90 Min.",
     );
     expect(rows[1].querySelector("[data-workshop-meta]")).toHaveTextContent(
-      "Live 90 Min. · Selbstlernen 90 Min.",
-    );
-    expect(rows[2].querySelector("[data-workshop-meta]")).toHaveTextContent(
       "Live 90 Min. · Selbstlernen 45 Min.",
     );
-    expect(rows[3].querySelector("[data-workshop-meta]")).toHaveTextContent(
+    expect(rows[2].querySelector("[data-workshop-meta]")).toHaveTextContent(
       "Live 90 Min. · Selbstlernen 90 Min.",
     );
-    expect(rows[5].querySelector("[data-workshop-meta]")).toHaveTextContent(
+    expect(rows[4].querySelector("[data-workshop-meta]")).toHaveTextContent(
       /^Einstieg · /,
     );
-    for (const row of [rows[0], rows[1], rows[2], rows[3], rows[4], rows[6], rows[7]]) {
+    for (const row of [rows[0], rows[1], rows[2], rows[3], rows[5], rows[6]]) {
       expect(row.querySelector("[data-workshop-meta]")).not.toHaveTextContent(
         "Einstieg",
       );
     }
     expect(rows[1].querySelector("[data-workshop-meta]")).not.toHaveTextContent("Neu");
-    expect(rows[7].querySelector("[data-workshop-meta]")).toHaveTextContent(
+    expect(rows[6].querySelector("[data-workshop-meta]")).toHaveTextContent(
       /^Selbstlernen \d+ Min\.$/,
     );
     // A title without a subtitle has no hidden part; a title with one shows its head on the phone
     // and keeps the subtitle in the accessible name (W05 below).
-    const w08 = getWorkshops("de").find((w) => w.number === "08")!;
-    const shippingHeading = within(rows[0]).getByRole("heading", { level: 3 });
-    expect(shippingHeading).toHaveAccessibleName(w08.title);
-    expect(shippingHeading.querySelector(".sr-only")).toBeNull();
     const w07 = getWorkshops("de").find((w) => w.number === "07")!;
-    const rootCauseHeading = within(rows[1]).getByRole("heading", { level: 3 });
+    const rootCauseHeading = within(rows[0]).getByRole("heading", { level: 3 });
     expect(rootCauseHeading).toHaveAccessibleName(w07.title);
     expect(rootCauseHeading.querySelector(".sr-only")).toBeNull();
     const w06 = getWorkshops("de").find((w) => w.number === "06")!;
-    const offersHeading = within(rows[2]).getByRole("heading", { level: 3 });
+    const offersHeading = within(rows[1]).getByRole("heading", { level: 3 });
     expect(offersHeading).toHaveAccessibleName(w06.title);
     expect(offersHeading.querySelector(".sr-only")).toBeNull();
     const w05 = getWorkshops("de").find((w) => w.number === "05")!;
-    const heading = within(rows[3]).getByRole("heading", { level: 3 });
+    const heading = within(rows[2]).getByRole("heading", { level: 3 });
     expect(heading).toHaveAccessibleName(w05.title);
     // W05's title has a head and a subtitle: the phone shows the head, the subtitle stays in the name.
     expect(heading.querySelector(".sr-only")).toHaveTextContent(": Nachweise ordnen, Lücken finden");
     const w04 = getWorkshops("de").find((w) => w.number === "04")!;
-    const esgHeading = within(rows[4]).getByRole("heading", { level: 3 });
+    const esgHeading = within(rows[3]).getByRole("heading", { level: 3 });
     expect(esgHeading).toHaveAccessibleName(w04.title);
     expect(esgHeading.querySelector(".sr-only")).toBeNull();
 
@@ -380,7 +364,7 @@ describe("<WorkshopsContent>", () => {
     // Each time on a phone meta line stays whole and keeps its separator,
     // with a break opportunity between the times: at 320px the pair wraps
     // instead of running into the arrow.
-    const times = rows[3].querySelectorAll("[data-workshop-meta] > span.whitespace-nowrap");
+    const times = rows[2].querySelectorAll("[data-workshop-meta] > span.whitespace-nowrap");
     expect([...times].map((time) => time.textContent)).toEqual([
       "Live 90 Min. ·",
       "Selbstlernen 90 Min.",
@@ -403,12 +387,12 @@ describe("<WorkshopsContent>", () => {
     expect(note.tagName).toBe("P");
     expect(note).not.toHaveClass("border-t");
     expect(note).toHaveTextContent(
-      /^Mit deinem Team\. Workshops 02, 03, 04, 05, 06, 07 und 08 haben eine Moderationsansicht mit Notizen\. Öffne das Deck und drück P\.$/,
+      /^Mit deinem Team\. Workshops 02, 03, 04, 05, 06 und 07 haben eine Moderationsansicht mit Notizen\. Öffne das Deck und drück P\.$/,
     );
     // The key hint is for a keyboard: shown from lg only.
     expect(note.querySelector("[data-workshop-key-hint]")).toHaveClass("max-lg:hidden");
     expect(screen.getByText("Neueste zuerst")).toBeInTheDocument();
-    expect(screen.getByText("Workshops · 8 Fälle")).toBeInTheDocument();
+    expect(screen.getByText("Workshops · 7 Fälle")).toBeInTheDocument();
     expect(
       screen.getAllByText(/kostenlos/).map((node) => node.textContent),
     ).toEqual(["Alle Materialien kostenlos, ohne Anmeldung"]);
@@ -453,7 +437,7 @@ describe("<WorkshopsContent>", () => {
 
     // The kicker and the H1 with its tail on the sky band; the lead is
     // positioned so a descender paints above the next line's band.
-    expect(within(hero).getByText("Workshops · 8 Fälle")).toHaveClass(
+    expect(within(hero).getByText("Workshops · 7 Fälle")).toHaveClass(
       "font-mono",
       "uppercase",
       "text-brand-orange",
@@ -478,7 +462,7 @@ describe("<WorkshopsContent>", () => {
       "translate-x-3",
       "translate-y-3",
     );
-    expect(card.querySelector("strong")).toHaveTextContent(/^08$/);
+    expect(card.querySelector("strong")).toHaveTextContent(/^07$/);
     // Phones: four numbered 44px squares, one per workshop; from sm the
     // topic bars, widest first.
     const chips = card.querySelector("[data-workshop-catalogue-chips]") as HTMLElement;
@@ -492,7 +476,6 @@ describe("<WorkshopsContent>", () => {
       "05 Audit-Vorbereitung",
       "06 Angebotsvergleich",
       "07 Ursachenanalyse",
-      "08 Auslieferung",
     ]);
     for (const square of squares) {
       expect(square).toHaveClass("size-11", "focus-visible:outline-brand-orange");
@@ -506,14 +489,12 @@ describe("<WorkshopsContent>", () => {
       "#workshop-audit-vorbereitung-mit-ki",
       "#workshop-angebote-mit-ki-vergleichen",
       "#workshop-ursachen-mit-ki-finden",
-      "#workshop-apps-mit-claude-ausliefern",
     ]);
     expect(bars[0]).toHaveClass("w-full", "bg-brand-pink/70", "min-h-11");
     expect(bars[3]).toHaveClass("w-[71%]", "bg-brand-acid/80");
     expect(bars[4]).toHaveClass("w-[62%]");
     expect(bars[5]).toHaveClass("w-[52%]", "bg-brand-sky/70");
     expect(bars[6]).toHaveClass("w-[43%]", "bg-brand-peach/75");
-    expect(bars[7]).toHaveClass("w-[34%]", "bg-brand-acid/80");
     expect(bars[0].closest("ol")).toHaveClass("hidden", "sm:block");
   });
 
@@ -550,11 +531,11 @@ describe("<WorkshopsContent>", () => {
     }
     expect(container.querySelectorAll("img")).toHaveLength(0);
 
-    // From md: eight posters, one per row, in eight distinct palettes, each
+    // From md: seven posters, one per row, in seven distinct palettes, each
     // with its own numeral; all decorative.
     const covers = container.querySelectorAll("[data-workshop-mini-cover]");
-    expect(covers).toHaveLength(8);
-    const numbers = ["08", "07", "06", "05", "04", "03", "02", "01"];
+    expect(covers).toHaveLength(7);
+    const numbers = ["07", "06", "05", "04", "03", "02", "01"];
     const slugs = [...rows].map((row) => row.id.replace(/^workshop-/, ""));
     const palettes = [...covers].map((cover, position) => {
       expect(cover).toHaveAttribute("aria-hidden", "true");
@@ -567,12 +548,12 @@ describe("<WorkshopsContent>", () => {
       expect(poster).toHaveClass(`plakat-${WORKSHOP_PLAKAT[slug].plakat}`);
       return poster.getAttribute("data-poster");
     });
-    expect(new Set(palettes).size).toBe(8);
-    expect(palettes).toEqual(["beacon", "tide", "kraft", "sage", "autumn", "bloom", "idea", "lemons"]);
+    expect(new Set(palettes).size).toBe(7);
+    expect(palettes).toEqual(["tide", "kraft", "sage", "autumn", "bloom", "idea", "lemons"]);
 
     // Phones: an 80x100 poster thumb in the same palette replaces the cover.
     const tiles = container.querySelectorAll("[data-workshop-tile]");
-    expect(tiles).toHaveLength(8);
+    expect(tiles).toHaveLength(7);
     for (const [position, tile] of [...tiles].entries()) {
       expect(tile).toHaveAttribute("aria-hidden", "true");
       expect(tile).toHaveClass("md:hidden");

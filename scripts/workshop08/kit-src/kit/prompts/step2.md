@@ -1,1 +1,0 @@
-The project holds actions.csv with twelve actions and apply.sh with verify.sh. First sort the twelve actions into "Claude alone" and "ask a person first" and give the reason in three words each. Then look at section 2 of apply.sh: run it in your head twice and tell me what the second run changes. Do not run anything for real.

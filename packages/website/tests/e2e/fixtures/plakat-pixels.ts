@@ -27,7 +27,6 @@ export const PLAKAT_ROUTES = [
   "/workshops/audit-vorbereitung-mit-ki",
   "/workshops/angebote-mit-ki-vergleichen",
   "/workshops/ursachen-mit-ki-finden",
-  "/workshops/apps-mit-claude-ausliefern",
   "/kurse",
   "/demos",
   "/blog",

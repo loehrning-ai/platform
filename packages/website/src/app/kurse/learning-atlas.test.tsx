@@ -602,7 +602,7 @@ describe("LearningAtlas", () => {
   it("links a course to its demo only where a demo actually exists", () => {
     const { container } = render(<LearningAtlas locale="de" access={getCourseAccess(true)} />);
 
-    // The eight workshop demos practise for three of the eight courses. The
+    // The seven workshop demos practise for three of the eight courses. The
     // other rows must omit the teaser rather than borrow a demo from an
     // unrelated course.
     const withTeaser = Array.from(
@@ -618,8 +618,8 @@ describe("LearningAtlas", () => {
     const aiNative = container.querySelector<HTMLElement>(
       '[data-course-slug="ai-native"]',
     );
-    // Six demos on this course, so the label carries the real count.
-    expect(aiNative).toHaveTextContent("6 Demos ansehen");
+    // Five demos on this course, so the label carries the real count.
+    expect(aiNative).toHaveTextContent("5 Demos ansehen");
     const single = container.querySelector<HTMLElement>(
       '[data-course-slug="data-science"]',
     );
@@ -631,7 +631,7 @@ describe("LearningAtlas", () => {
     // A phone prints the noun only, so the link fits beside the action; the
     // verb stays in the accessible name, which starts with the visible label.
     const demo = within(aiNative as HTMLElement).getByRole("link", {
-      name: "6 Demos ansehen",
+      name: "5 Demos ansehen",
     });
     expect(demo.querySelector(".max-sm\\:sr-only")).toHaveTextContent(
       /^ansehen$/,

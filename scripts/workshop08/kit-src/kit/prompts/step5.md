@@ -1,1 +1,0 @@
-The project holds checks-24h.jsonl.txt. The uptime checks of the Auftragsboard look green; two 503 lines of the booking page are a short real outage, not the finding. Find what the dashboard hides: the first line that is not what it seems, the silent heartbeats and the dropped job runs. Then write one alert rule per finding, with the time it would have fired.

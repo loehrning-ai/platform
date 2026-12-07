@@ -392,7 +392,6 @@ describe("runSkillsMirrorCheck", () => {
     expect(names).toEqual([
       "angebote-vergleichen",
       "audit-nachweise",
-      "ausliefern-pruefen",
       "cv-engine",
       "esg-evidence",
   "esg-nachweise",
@@ -401,7 +400,6 @@ describe("runSkillsMirrorCheck", () => {
       "loehrning-plattform",
       "prognose-pruefen",
       "root-cause-check",
-      "ship-check",
       "ursachen-pruefen",
       "workshop-arbeiten",
     ]);
