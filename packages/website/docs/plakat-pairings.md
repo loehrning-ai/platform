@@ -266,72 +266,6 @@ Ground `#d3e0e4`, ink `#14323c`, mid `#d44e29`. Numeral weight 700.
 | poster numeral | `#14323c` | Numeral at 700, display size only | 3 | 10.03 | pass |
 | ink over mid | `#14323c` on `#d44e29` | Numeral or type crossing a mid shape | 3 | 3.17 | pass (display) |
 
-### Beacon (`.plakat-beacon`)
-
-Ground `#ddd7ec`, ink `#2a2160`, mid `#e0b21e`. Numeral weight 700.
-
-| Pairing | Colour | Use | Floor | Ratio | Result |
-| --- | --- | --- | --- | --- | --- |
-| `--color-foreground` | `#2a2160` | Text, caps line, links | 4.5 | 10.11 | pass |
-| `--color-muted-foreground` | `#2a2160` | Secondary text (no muted tier: the ink) | 4.5 | 10.11 | pass |
-| `--color-muted` | `#2a2160` | Captions (no muted tier: the ink) | 4.5 | 10.11 | pass |
-| `--color-border` | `#2a2160` | Control edge | 3 | 10.11 | pass |
-| `--color-brand-orange` | `#2a2160` | Focus ring and accent text | 4.5 | 10.11 | pass |
-| `--color-kupfer` | `#2a2160` | Accent text | 4.5 | 10.11 | pass |
-| `--color-kupfer-dark` | `#2a2160` | Accent text, pressed | 4.5 | 10.11 | pass |
-| button label on the fill | Bogen `#fffcf5` | Primary button label (never an ink fill when the ink is dark) | 4.5 | 8.42 | pass |
-| `--color-scene-button` | `#8a2b12` | Filled button against the ground | 3 | 6.16 | pass |
-| ink on `--color-card-hover` | `#2a2160` on `#d2cce4` | Hover tint | 4.5 | 9.09 | pass |
-| ink on `--color-inset` | `#2a2160` on `#d6d0e6` | Recessed well | 4.5 | 9.44 | pass |
-| `--color-hairline` | `#b6afcd` | Hairline between rows | below 2 | 1.50 | pass (decor) |
-| `--color-track` | `#b6afcd` | Passive track | below 2 | 1.50 | pass (decor) |
-| `--color-pass` | `#205b46` (paper value) | Pass state text | 4.5 | 5.67 | pass |
-| `--color-destructive` | `#991b1b` (paper value) | Destructive text | 4.5 | 5.94 | pass |
-| `--color-risk-red` | `#991b1b` (paper value) | Risk red text | 4.5 | 5.94 | pass |
-| `--color-risk-yellow` | `#713f12` (paper value) | Risk yellow text | 4.5 | 6.20 | pass |
-| `--color-risk-green` | `#14532d` (paper value) | Risk green text | 4.5 | 6.51 | pass |
-| `--color-brand-sand` | `#604b36` (paper value) | Brand sand text | 4.5 | 5.87 | pass |
-| `--color-brand-amber` | `#78350f` (paper value) | Brand amber text | 4.5 | 6.48 | pass |
-| `--color-scene-mid` | `#e0b21e` | Decorative shapes, never text | none | 1.42 | decor |
-| `--color-scene-mark` | `#2a2160` | A shape that carries meaning | 3 | 10.11 | pass |
-| `--color-scene-accent-text` | `#8a2b12` | Text in the mid hue | 4.5 | 6.16 | pass |
-| `--color-scene-line` | `#2a2160` | Kopflinie inside the band | 4.5 | 10.11 | pass |
-| poster numeral | `#2a2160` | Numeral at 700, display size only | 3 | 10.11 | pass |
-| ink over mid | `#2a2160` on `#e0b21e` | Numeral or type crossing a mid shape | 3 | 7.11 | pass (display) |
-
-### Ash (`.plakat-ash`)
-
-Ground `#d8d3ca`, ink `#1d2b33`, mid `#e2742a`. Numeral weight 700.
-
-| Pairing | Colour | Use | Floor | Ratio | Result |
-| --- | --- | --- | --- | --- | --- |
-| `--color-foreground` | `#1d2b33` | Text, caps line, links | 4.5 | 9.75 | pass |
-| `--color-muted-foreground` | `#1d2b33` | Secondary text (no muted tier: the ink) | 4.5 | 9.75 | pass |
-| `--color-muted` | `#1d2b33` | Captions (no muted tier: the ink) | 4.5 | 9.75 | pass |
-| `--color-border` | `#1d2b33` | Control edge | 3 | 9.75 | pass |
-| `--color-brand-orange` | `#1d2b33` | Focus ring and accent text | 4.5 | 9.75 | pass |
-| `--color-kupfer` | `#1d2b33` | Accent text | 4.5 | 9.75 | pass |
-| `--color-kupfer-dark` | `#1d2b33` | Accent text, pressed | 4.5 | 9.75 | pass |
-| button label on the fill | Bogen `#fffcf5` | Primary button label (never an ink fill when the ink is dark) | 4.5 | 7.38 | pass |
-| `--color-scene-button` | `#8f3a0c` | Filled button against the ground | 3 | 5.07 | pass |
-| ink on `--color-card-hover` | `#1d2b33` on `#cfc9bf` | Hover tint | 4.5 | 8.83 | pass |
-| ink on `--color-inset` | `#1d2b33` on `#d3cec5` | Recessed well | 4.5 | 9.27 | pass |
-| `--color-hairline` | `#b3ada2` | Hairline between rows | below 2 | 1.50 | pass (decor) |
-| `--color-track` | `#b3ada2` | Passive track | below 2 | 1.50 | pass (decor) |
-| `--color-pass` | `#205b46` (paper value) | Pass state text | 4.5 | 5.32 | pass |
-| `--color-destructive` | `#991b1b` (paper value) | Destructive text | 4.5 | 5.58 | pass |
-| `--color-risk-red` | `#991b1b` (paper value) | Risk red text | 4.5 | 5.58 | pass |
-| `--color-risk-yellow` | `#713f12` (paper value) | Risk yellow text | 4.5 | 5.82 | pass |
-| `--color-risk-green` | `#14532d` (paper value) | Risk green text | 4.5 | 6.11 | pass |
-| `--color-brand-sand` | `#604b36` (paper value) | Brand sand text | 4.5 | 5.51 | pass |
-| `--color-brand-amber` | `#78350f` (paper value) | Brand amber text | 4.5 | 6.09 | pass |
-| `--color-scene-mid` | `#e2742a` | Decorative shapes, never text | none | 2.08 | decor |
-| `--color-scene-mark` | `#1d2b33` | A shape that carries meaning | 3 | 9.75 | pass |
-| `--color-scene-accent-text` | `#8f3a0c` | Text in the mid hue | 4.5 | 5.07 | pass |
-| `--color-scene-line` | `#1d2b33` | Kopflinie inside the band | 4.5 | 9.75 | pass |
-| poster numeral | `#1d2b33` | Numeral at 700, display size only | 3 | 9.75 | pass |
-| ink over mid | `#1d2b33` on `#e2742a` | Numeral or type crossing a mid shape | 3 | 4.68 | pass (display) |
-
 Autumn carries the Rost rules: text 17px or larger at weight 400 or more, no muted tier, no reduced opacity, no hover tint, and no question card, status chip, badge, form field, progress bar, `text-caption`, `text-label` or `text-xs` inside the scope.
 
 ## Paper below a band: the page scene line
@@ -348,8 +282,6 @@ Autumn carries the Rost rules: text 17px or larger at weight 400 or more, no mut
 | `sage` | Tanne `#1f4a38` | 8.92 | 9.78 | 8.00 | pass |
 | `kraft` | Druckschwarz `#121212` | 16.67 | 18.28 | 14.96 | pass |
 | `tide` | `#14323c` | 12.05 | 13.21 | 10.81 | pass |
-| `beacon` | `#2a2160` | 12.59 | 13.80 | 11.29 | pass |
-| `ash` | `#1d2b33` | 12.93 | 14.18 | 11.60 | pass |
 
 ## Light grounds (no graphit)
 
@@ -394,8 +326,6 @@ A result chart sits on Kalkweiß, never Beton. Series 1 is the scene line, serie
 | Sage | Tanne `#1f4a38` 8.92 | Mennige tief `#97300f` 6.81 | 20.4 / 1.31 | 5.3 / 1.00 | 13.1 / 1.54 | 25.6 / 1.31 | hatch plus direct labels |
 | Kraft | Druckschwarz `#121212` 16.67 | Mennige `#b73a15` 5.15 | 38.3 / 3.24 | 27.5 / 2.46 | 37.6 / 3.76 | 40.9 / 3.22 | direct labels |
 | Tide | `#14323c` 12.05 | `#9a2f14` 6.70 | 24.9 / 1.80 | 12.1 / 1.36 | 21.9 / 2.10 | 29.1 / 1.78 | direct labels |
-| Beacon | `#2a2160` 12.59 | `#8a2b12` 7.68 | 23.9 / 1.64 | 17.7 / 1.27 | 24.1 / 1.85 | 24.9 / 1.59 | direct labels |
-| Ash | `#1d2b33` 12.93 | `#8f3a0c` 6.73 | 23.4 / 1.92 | 14.8 / 1.55 | 22.3 / 2.16 | 26.3 / 1.91 | direct labels |
 
 ## Rejected pairings
 

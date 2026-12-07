@@ -31,8 +31,6 @@ const ENGLISH_CONTENT_PARITY_PATHS = new Set<string>([
   "/demos/audit-vorbereitung-mit-ki",
   "/demos/ki-prognosen-einschaetzen",
   "/demos/ursachen-mit-ki-finden",
-  "/demos/apps-mit-claude-ausliefern",
-  "/demos/betrieb-kosten-stilllegung",
   "/einstieg",
   "/eu-ai-act-kurs",
   "/hilfe",
@@ -63,20 +61,12 @@ const ENGLISH_CONTENT_PARITY_PATHS = new Set<string>([
   // A workshop with a kit block adds its kit page here (workshops-kit.test.ts keeps this list in step).
   "/workshops/esg-berichte-mit-ki/kit",
   "/workshops/geschaeftsberichte-mit-ki-lesen",
-  // A workshop with a kit block adds its kit page here (workshops-kit.test.ts keeps this list in step).
-  "/workshops/geschaeftsberichte-mit-ki-lesen/kit",
   "/workshops/ki-prognosen-einschaetzen",
   // A workshop with a kit block adds its kit page here (workshops-kit.test.ts keeps this list in step).
   "/workshops/ki-prognosen-einschaetzen/kit",
   "/workshops/ursachen-mit-ki-finden",
   // A workshop with a kit block adds its kit page here (workshops-kit.test.ts keeps this list in step).
   "/workshops/ursachen-mit-ki-finden/kit",
-  "/workshops/apps-mit-claude-ausliefern",
-  // A workshop with a kit block adds its kit page here (workshops-kit.test.ts keeps this list in step).
-  "/workshops/apps-mit-claude-ausliefern/kit",
-  "/workshops/betrieb-kosten-stilllegung",
-  // A workshop with a kit block adds its kit page here (workshops-kit.test.ts keeps this list in step).
-  "/workshops/betrieb-kosten-stilllegung/kit",
 ]);
 
 export function contentLocalesForPath(pathname: string): readonly Locale[] {

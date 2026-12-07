@@ -29,7 +29,7 @@ export const ENGINE_FILES = [
 ];
 
 /** Decks whose lib/ must equal the engine byte for byte. */
-export const ENGINE_DECKS = ["esg-berichte-mit-ki", "audit-vorbereitung-mit-ki", "ursachen-mit-ki-finden", "apps-mit-claude-ausliefern", "betrieb-kosten-stilllegung"];
+export const ENGINE_DECKS = ["esg-berichte-mit-ki", "audit-vorbereitung-mit-ki", "ursachen-mit-ki-finden"];
 
 export const engineSourcePath = (name) => path.join(ENGINE_DIR, name);
 export const engineCopyPath = (slug, name) => path.join(repo, "packages/website/public/workshops", slug, "lib", name);

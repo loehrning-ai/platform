@@ -77,7 +77,7 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 | https://loehrning.ai/buecher/ki-landschaft/08_dein_zug | Dein Zug | Befunde aus Firmenwebsites, Stellenanzeigen und Pressemeldungen: warum bei fast jedem zweiten KI-Treffer das… | content/books/ki-landschaft/08_dein_zug.md | catalog lastReviewed 2026-10-19 | Tim Löhr |
 | https://loehrning.ai/buecher/ki-landschaft/09_quellen | Quellen, Stand, Grenzen | Befunde aus Firmenwebsites, Stellenanzeigen und Pressemeldungen: warum bei fast jedem zweiten KI-Treffer das… | content/books/ki-landschaft/09_quellen.md | catalog lastReviewed 2026-10-19 | Tim Löhr |
 
-### Demo-Detailseiten (9)
+### Demo-Detailseiten (7)
 
 | Canonical URL | Title | Description | Source/proof asset | Freshness evidence | Owner |
 | --- | --- | --- | --- | --- | --- |
@@ -88,8 +88,6 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 | https://loehrning.ai/demos/audit-vorbereitung-mit-ki | Ordner und Register | Dreizehn Fragen des Arbeitsinspektors, ein Ordner mit den Papieren einer erfundenen Firma. Rate den Status de… | src/lib/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
 | https://loehrning.ai/demos/angebote-mit-ki-vergleichen | Die Vergleichsbasis | Drei Angebote, eine Basis: gleiche Menge, je Stück, bis ins Werk, mit Einmalkosten und Skonto. Schätz zuerst,… | src/lib/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
 | https://loehrning.ai/demos/ursachen-mit-ki-finden | Schichten und Bohrung | Ein erfundener Onlineshop verliert Bestellungen aus Deutschland. Du wählst zuerst deinen Verdacht, testest fü… | src/lib/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
-| https://loehrning.ai/demos/apps-mit-claude-ausliefern | Das stille Grün | Ein erfundenes Team liefert eine Änderung aus, und alle Prüfungen bleiben grün. Du wählst den Weg, legst die… | src/lib/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
-| https://loehrning.ai/demos/betrieb-kosten-stilllegung | Was übrig bleibt | Eine erfundene Firma zahlt für eine App, die kaum jemand nutzt, fast so viel wie für die meistgenutzte. Du re… | src/lib/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
 
 ### Technische Labore (importierte Kurse) (0)
 

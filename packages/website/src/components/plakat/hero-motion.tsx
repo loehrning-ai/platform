@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import { ConeScene } from "./hero-cone-scene";
 import { ConvergeScene } from "./hero-converge-scene";
-import { DimScene } from "./hero-dim-scene";
-import { GateScene } from "./hero-gate-scene";
 import { LinksScene } from "./hero-links-scene";
 import { MendScene } from "./hero-mend-scene";
 import { RootsScene } from "./hero-roots-scene";
@@ -34,7 +32,7 @@ import { WeaveScene } from "./hero-weave-scene";
  * stroke-dashoffset move.
  */
 
-export type HeroSceneKey = "cone" | "trace" | "mend" | "weave" | "links" | "converge" | "roots" | "gate" | "dim";
+export type HeroSceneKey = "cone" | "trace" | "mend" | "weave" | "links" | "converge" | "roots";
 
 /**
  * Scene key to component. A new workshop adds one import and one line here.
@@ -47,11 +45,9 @@ const HERO_SCENES: Readonly<Partial<Record<HeroSceneKey, () => ReactNode>>> = {
   links: LinksScene,
   converge: ConvergeScene,
   roots: RootsScene,
-  gate: GateScene,
-  dim: DimScene,
 };
 
-/** Workshop slug to scene key. Every workshop in HERO_MOTION has one; unwired keys render nothing yet. */
+/** Workshop slug to scene key. All six workshops have one; unwired keys render nothing yet. */
 export const HERO_MOTION: Readonly<Record<string, HeroSceneKey>> = {
   "ki-prognosen-einschaetzen": "cone",
   "geschaeftsberichte-mit-ki-lesen": "trace",
@@ -63,11 +59,6 @@ export const HERO_MOTION: Readonly<Record<string, HeroSceneKey>> = {
   "angebote-mit-ki-vergleichen": "converge",
   // Workshop 07 shows its demo: eight sources flow into one ground, one root sags where two meet.
   "ursachen-mit-ki-finden": "roots",
-  // Workshop 08 shows its demo: one square crosses the gate onto the container service, and a row of heartbeat slots shows the one that stayed empty.
-  "apps-mit-claude-ausliefern": "gate",
-  // Workshop 09 shows its demo: dots flow into eight apps, the one with almost no dots carries a tall cost bar, then it
-  // goes offline in order: its monitor ring first, its line to the DNS dot next, then the block, and a ghost outline stays.
-  "betrieb-kosten-stilllegung": "dim",
 };
 
 /** The scene key of a workshop, or undefined for a slug without one. */

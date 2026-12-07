@@ -29,8 +29,6 @@ export const DEMO_SLUGS = [
   "audit-vorbereitung-mit-ki",
   "angebote-mit-ki-vergleichen",
   "ursachen-mit-ki-finden",
-  "apps-mit-claude-ausliefern",
-  "betrieb-kosten-stilllegung",
 ] as const;
 
 export type DemoSlug = (typeof DEMO_SLUGS)[number];
@@ -356,82 +354,6 @@ export const demos: readonly Demo[] = [
       tile: {
         hook: "The cause is not in the change log.",
         take: "a prediction that holds and a morning briefing",
-      },
-    },
-  },
-  {
-    id: "apps-mit-claude-ausliefern",
-    slug: "apps-mit-claude-ausliefern",
-    workshopSlug: "apps-mit-claude-ausliefern",
-    workshopNumber: "08",
-    plakat: "beacon",
-    motif: "gate",
-    minutes: 10,
-    illustrative: true,
-    evidenceMode: "rule_based",
-    externalActionMode: "none",
-    courseSlug: "ai-native",
-    lastReviewed: "2026-12-06",
-    title: "Das stille Grün",
-    oneLiner:
-      "Ein erfundenes Team liefert eine Änderung aus, und alle Prüfungen bleiben grün. Du wählst den Weg, legst die Freigabe fest, bindest die Anmeldung an einen Workflow und findest die Stunde, ab der das Grün nichts mehr zeigt.",
-    question: "Ab welcher Stunde zeigt das Grün nur die Anmeldeseite, und was hätte vorher gewarnt?",
-    syntheticDataLabel:
-      "Erfundener Fall aus Workshop 08: Birkenhof Software UG und jede Zeile sind erfunden. Auf dieser Seite läuft keine KI.",
-    job: "Finde die Stunde, ab der Grün nichts mehr zeigt.",
-    tile: {
-      hook: "Alle Prüfungen sind grün, und die App ist seit Stunden still.",
-      take: "ein Blatt für deine Dienste und ein Skill, der vier Fragen vor jeder Auslieferung stellt",
-    },
-    en: {
-      title: "The silent green",
-      oneLiner:
-        "An invented team ships a change, and every check stays green. You pick the route, set the approval, bind the login to one workflow and find the hour from which green shows nothing.",
-      question: "From which hour does the green show only the sign-in page, and what would have warned you before?",
-      syntheticDataLabel:
-        "Invented case from Workshop 08: Birkenhof Software UG and every row are invented. No AI runs on this page.",
-      job: "Find the hour from which green shows nothing.",
-      tile: {
-        hook: "Every check is green, and the app has been silent for hours.",
-        take: "a sheet for your services and a skill that asks four questions before every release",
-      },
-    },
-  },
-  {
-    id: "betrieb-kosten-stilllegung",
-    slug: "betrieb-kosten-stilllegung",
-    workshopSlug: "betrieb-kosten-stilllegung",
-    workshopNumber: "09",
-    plakat: "ash",
-    motif: "taper",
-    minutes: 10,
-    illustrative: true,
-    evidenceMode: "rule_based",
-    externalActionMode: "none",
-    courseSlug: "ai-native",
-    lastReviewed: "2026-12-06",
-    title: "Was übrig bleibt",
-    oneLiner:
-      "Eine erfundene Firma zahlt für eine App, die kaum jemand nutzt, fast so viel wie für die meistgenutzte. Du rechnest pro Person, pausierst, ordnest Aktionen nach Schadensradius und legst die Reihenfolge fest, in der die App vom Netz geht.",
-    question: "Was kostet messeplaner pro aktiver Person, und was muss vom Netz, bevor es geht?",
-    syntheticDataLabel:
-      "Erfundener Fall aus Workshop 09: Birkenhof Software UG und jede Zeile sind erfunden. Auf dieser Seite läuft keine KI.",
-    job: "Leg eine App still, ohne dass etwas übrig bleibt.",
-    tile: {
-      hook: "Eine App, die kaum jemand nutzt, kostet fast so viel wie die meistgenutzte.",
-      take: "ein Blatt für deine Apps und ein Skill, der vor jeder Stilllegung die Reihenfolge prüft",
-    },
-    en: {
-      title: "What is left behind",
-      oneLiner:
-        "An invented firm pays almost as much for an app hardly anyone uses as for its busiest one. You count per person, pause, sort actions by damage radius and set the order in which the app goes offline.",
-      question: "What does messeplaner cost per active person, and what has to go offline before it goes?",
-      syntheticDataLabel:
-        "Invented case from Workshop 09: Birkenhof Software UG and every row are invented. No AI runs on this page.",
-      job: "Shut an app down with nothing left behind.",
-      tile: {
-        hook: "An app hardly anyone uses costs almost as much as the busiest one.",
-        take: "a sheet for your apps and a skill that checks the order before every decommissioning",
       },
     },
   },

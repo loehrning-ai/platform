@@ -31,9 +31,7 @@ import {
 const PUBLISHED_SKILLS = [
   "angebote-vergleichen",
   "audit-nachweise",
-  "ausliefern-pruefen",
   "cv-engine",
-  "decommission-check",
   "esg-evidence",
   "esg-nachweise",
   "kennzahl-fragekarte",
@@ -41,8 +39,6 @@ const PUBLISHED_SKILLS = [
   "loehrning-plattform",
   "prognose-pruefen",
   "root-cause-check",
-  "ship-check",
-  "stilllegung-pruefen",
   "ursachen-pruefen",
   "workshop-arbeiten",
 ] as const;
@@ -116,26 +112,6 @@ describe("the authored collection", () => {
       expect(document).not.toContain("\n## English\n");
       return;
     }
-    if (name === "ausliefern-pruefen" || name === "ship-check") {
-      // The Workshop 08 downloads share one body and respond in the person's language.
-      expect(document).toContain("\n## The four questions\n");
-      expect(document).toContain("Answer in the language of the person.");
-      expect(document).not.toContain("\n## English\n");
-      return;
-    }
-    if (name === "stilllegung-pruefen") {
-      // The Workshop 09 downloads are written per language with the same outline.
-      expect(document).toContain("\n## Die Reihenfolge\n");
-      expect(document).toMatch(/\b(?:du|dir|dich|deine[nmrs]?)\b/i);
-      expect(document).not.toContain("\n## English\n");
-      return;
-    }
-    if (name === "decommission-check") {
-      expect(document).toContain("\n## The order\n");
-      expect(document).toContain("Answer in the language of the person.");
-      expect(document).not.toContain("\n## English\n");
-      return;
-    }
     if (name === "esg-nachweise") {
       expect(document).toContain("\n## Die Nachweisprobe\n");
       expect(document).not.toContain("\n## English\n");
@@ -151,14 +127,6 @@ describe("the authored collection", () => {
     const de = await readAuthored("ursachen-pruefen");
     const en = await readAuthored("root-cause-check");
     expect(en).toContain("\n# Root Cause Check\n");
-    expect(method(en)).toBe(method(de));
-  });
-
-  it("uses the same Workshop 08 method in the two named skill downloads", async () => {
-    const method = (document: string) => document.replace(/^---\n[\s\S]*?\n---\n\n# .+\n/, "");
-    const de = await readAuthored("ausliefern-pruefen");
-    const en = await readAuthored("ship-check");
-    expect(en).toContain("\n# Ship Check\n");
     expect(method(en)).toBe(method(de));
   });
 

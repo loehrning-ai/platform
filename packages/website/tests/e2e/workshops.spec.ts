@@ -138,7 +138,7 @@ test.describe("workshop self-study journey", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openHub(page);
     const rows = page.getByTestId("workshop-row");
-    await expect(rows).toHaveCount(9);
+    await expect(rows).toHaveCount(7);
 
     // A phone row is a list line, not a card: the poster tile (104px wide, 4:5,
     // so 130px tall), duration, title and one "you leave with" sentence. The
@@ -170,7 +170,7 @@ test.describe("workshop self-study journey", () => {
     const first = await rows.first().boundingBox();
     expect(first!.y).toBeLessThan(664);
     // Tapping the row body (not the arrow) opens the workshop.
-    const outcome = rows.nth(7).locator("[data-workshop-output]");
+    const outcome = rows.nth(5).locator("[data-workshop-output]");
     await outcome.scrollIntoViewIfNeeded();
     const spot = await outcome.boundingBox();
     await page.mouse.click(spot!.x + 20, spot!.y + spot!.height / 2);
@@ -190,8 +190,6 @@ test.describe("workshop self-study journey", () => {
       "/workshops/audit-vorbereitung-mit-ki",
       "/workshops/angebote-mit-ki-vergleichen",
       "/workshops/ursachen-mit-ki-finden",
-      "/workshops/apps-mit-claude-ausliefern",
-      "/workshops/betrieb-kosten-stilllegung",
     ];
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -255,10 +253,10 @@ test.describe("workshop self-study journey", () => {
     }
   });
 
-  test("sets the nine workshops as nine posters in nine palettes", async ({ page }) => {
+  test("sets the seven workshops as seven posters in seven palettes", async ({ page }) => {
     await openHub(page);
     // The hub opens on a paper header (highlighted title, pastel geometry,
-    // catalogue card); the nine posters are the rows.
+    // catalogue card); the seven posters are the rows.
     await expect(page.locator("[data-cover-band]")).toHaveCount(0);
     const hero = page.locator("[data-workshop-hero]");
     await expect(hero).toBeVisible();
@@ -266,13 +264,13 @@ test.describe("workshop self-study journey", () => {
     await expect(hero.locator("[data-workshop-geometry]")).toHaveCount(2);
     await expect(page.getByRole("complementary", { name: "Im Katalog" })).toBeVisible();
     const rows = page.getByTestId("workshop-row");
-    await expect(rows).toHaveCount(9);
-    // Each row shows its own poster; the nine palettes are distinct and in
+    await expect(rows).toHaveCount(7);
+    // Each row shows its own poster; the seven palettes are distinct and in
     // the newest-first order of the list.
     const palettes = await rows.evaluateAll((elements) =>
       elements.map((row) => row.querySelector("svg[data-poster]")?.getAttribute("data-poster")),
     );
-    expect(palettes).toEqual(["ash", "beacon", "tide", "kraft", "sage", "autumn", "bloom", "idea", "lemons"]);
+    expect(palettes).toEqual(["tide", "kraft", "sage", "autumn", "bloom", "idea", "lemons"]);
     // The poster grounds really differ on screen: one computed fill per row.
     const grounds = await rows.evaluateAll((elements) =>
       elements.map((row) => {
@@ -280,7 +278,7 @@ test.describe("workshop self-study journey", () => {
         return ground ? getComputedStyle(ground).fill : null;
       }),
     );
-    expect(new Set(grounds).size).toBe(9);
+    expect(new Set(grounds).size).toBe(7);
     expect(grounds).not.toContain(null);
 
     // Each workshop page opens with the band in its own scene.
@@ -292,8 +290,6 @@ test.describe("workshop self-study journey", () => {
       "audit-vorbereitung-mit-ki": "sage",
       "angebote-mit-ki-vergleichen": "kraft",
       "ursachen-mit-ki-finden": "tide",
-      "apps-mit-claude-ausliefern": "beacon",
-      "betrieb-kosten-stilllegung": "ash",
     } as const;
     const bandGrounds = new Set<string>();
     for (const [slug, plakat] of Object.entries(expected)) {
@@ -310,6 +306,6 @@ test.describe("workshop self-study journey", () => {
       await expect(page.getByRole("heading", { name: "Ablauf" })).toHaveCount(0);
       await expect(page.locator("[data-case-question]")).toHaveCount(0);
     }
-    expect(bandGrounds.size).toBe(9);
+    expect(bandGrounds.size).toBe(7);
   });
 });

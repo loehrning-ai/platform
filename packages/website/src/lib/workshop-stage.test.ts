@@ -9,14 +9,12 @@ import { materialMeta, workshopStage } from "./workshop-stage";
 const EXPECTED: Readonly<Record<string, { a: "slides" | "lab"; b: "kit" | "case"; kitPage: boolean }>> = {
   // Workshop 01 has no slide deck: its labs play that part.
   "ki-prognosen-einschaetzen": { a: "lab", b: "kit", kitPage: true },
-  "geschaeftsberichte-mit-ki-lesen": { a: "slides", b: "kit", kitPage: true },
+  "geschaeftsberichte-mit-ki-lesen": { a: "slides", b: "kit", kitPage: false },
   "datenbereitschaft-fuer-ki": { a: "slides", b: "kit", kitPage: false },
   "esg-berichte-mit-ki": { a: "slides", b: "kit", kitPage: true },
   "audit-vorbereitung-mit-ki": { a: "slides", b: "kit", kitPage: true },
   "angebote-mit-ki-vergleichen": { a: "slides", b: "kit", kitPage: true },
   "ursachen-mit-ki-finden": { a: "slides", b: "kit", kitPage: true },
-  "apps-mit-claude-ausliefern": { a: "slides", b: "kit", kitPage: true },
-  "betrieb-kosten-stilllegung": { a: "slides", b: "kit", kitPage: true },
 };
 
 describe("workshopStage", () => {

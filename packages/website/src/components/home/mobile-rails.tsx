@@ -35,8 +35,8 @@ import { RailList } from "./rail-list";
  * JavaScript beyond the rail's focus helper and requests no image.
  */
 
-/** How many workshop demos the rail carries: all nine. */
-const RAIL_DEMO_COUNT = 9;
+/** How many workshop demos the rail carries: all seven. */
+const RAIL_DEMO_COUNT = 7;
 
 /** The books rail needs at least two titles; one book is the board's row. */
 export const BOOK_RAIL_SHOWN = books.length > 1;

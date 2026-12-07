@@ -54,13 +54,6 @@ const FALLBACK_SCENE: WorkshopPlakat = { plakat: "lemons", motif: "fan" };
  * - tide: Koralle at 50% over Nebel (1.82 against the ground), Tiefsee on it
  *   5.52 and 10.03 where a line's box runs past the band onto Nebel; full
  *   Koralle would leave the ink at 3.17.
- * - beacon: Ziegel tief (`--color-scene-accent-text`) at 40% over Flieder (1.95
- *   against the ground), Tinte on it 5.17 and 10.11 where a line's box runs
- *   past the band onto Flieder. Safran, the scene's mid, is 1.42 against
- *   Flieder at full strength and would mark nothing.
- * - ash: Glut at 70% over Asche (1.70 against the ground), Basalt on it 5.72
- *   and 9.75 where a line's box runs past the band onto Asche; full Glut
- *   would leave the ink at 4.68.
  */
 export const TITLE_HIGHLIGHT: Readonly<
   Record<
@@ -80,8 +73,6 @@ export const TITLE_HIGHLIGHT: Readonly<
   sage: { colorVar: "--color-scene-mid", opacity: 100 },
   kraft: { colorVar: "--color-scene-mid", opacity: 60 },
   tide: { colorVar: "--color-scene-mid", opacity: 50 },
-  beacon: { colorVar: "--color-scene-accent-text", opacity: 40 },
-  ash: { colorVar: "--color-scene-mid", opacity: 70 },
 };
 
 /** A head longer than this (characters) sets one size smaller from lg. */
@@ -92,15 +83,11 @@ const HIGHLIGHT_PAIR_MAX = 12;
 
 /**
  * A workshop whose H1 marks one chosen word instead of its tail, per locale;
- * the words after it follow the band unmarked. Workshop 09 marks the action
- * word ("stilllegen", "down") rather than the default tail of its head, so
- * the band sits on the verb and the object after it stays unmarked.
+ * the words after it follow the band unmarked. No workshop needs one today.
  */
 const HEADLINE_MARK: Readonly<
   Record<string, Readonly<Partial<Record<Locale, string>>>>
-> = {
-  "betrieb-kosten-stilllegung": { de: "stilllegen", en: "down" },
-};
+> = {};
 
 /**
  * The H1 split for its highlight: a short last pair goes on the band ("mit

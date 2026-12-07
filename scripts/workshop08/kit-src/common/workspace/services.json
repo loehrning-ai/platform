@@ -1,6 +1,0 @@
-[
-  {"service":"buchungsseite","public":"yes","login":"no","stateful":"no","scheduled":"no","people":2070},
-  {"service":"kundendaten","public":"no","login":"yes","stateful":"yes","scheduled":"no","people":0},
-  {"service":"auftragsboard","public":"no","login":"yes","stateful":"no","scheduled":"no","people":5},
-  {"service":"erinnerungen","public":"no","login":"no","stateful":"yes","scheduled":"every_30_min","people":0}
-]

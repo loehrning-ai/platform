@@ -1,1 +1,0 @@
-The project holds checks.csv and deployments.jsonl.txt. Pick the one blocking check by the rules in the project instructions and explain in one line why each other check stays advisory. Then show me the way back for the auftragsboard: which revision, which digest. Write it as a short script that prints one line: the service, both revisions and the digest.

@@ -1,1 +1,0 @@
-The project holds claims-a.json, claims-b.json and bindings.txt. List which claims are identical in both tokens and which differ. Then say which of the two workflows may act as sa-deploy today. Write a new condition for sa-deploy that only the release workflow passes, and one for sa-check that only the ci workflow passes.

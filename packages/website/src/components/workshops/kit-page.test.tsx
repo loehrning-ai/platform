@@ -17,26 +17,9 @@ afterEach(() => {
 
 describe("<KitPage>", () => {
   it("renders nothing for a workshop without a kit block", () => {
-    // Every published workshop has a kit block now, so the case is a workshop with its block taken away.
-    const workshop = { ...getWorkshopBySlug("geschaeftsberichte-mit-ki-lesen", "de")!, kit: undefined };
+    const workshop = getWorkshopBySlug("geschaeftsberichte-mit-ki-lesen", "de")!;
     const { container } = render(<KitPage workshop={workshop} locale="de" />);
     expect(container).toBeEmptyDOMElement();
-  });
-
-  it("sets a short result big and a long one as one block per part, with the dots kept for a screen reader", () => {
-    const workshop = getWorkshopBySlug("apps-mit-claude-ausliefern", "de")!;
-    render(<KitPage workshop={workshop} locale="de" />);
-    const panel = () => screen.getByRole("tabpanel");
-    const long = "Container-Dienst · EU-Region ausdrücklich · Auslöser: geprüfter Commit";
-    expect(panel()).toHaveTextContent(long);
-    const block = screen.getByText("EU-Region ausdrücklich").closest("span.block");
-    expect(block).not.toBeNull();
-    expect(block!.parentElement!.children).toHaveLength(3);
-    expect(block!.parentElement!.className).toContain("text-[1.125rem]");
-    fireEvent.click(screen.getAllByRole("tab")[2]);
-    const short = screen.getByText("release.yml");
-    expect(short.className).toContain("text-[1.75rem]");
-    expect(short.children).toHaveLength(0);
   });
 
   it("keeps the plain poster in the band for both kit workshops, with no motion scene", () => {
