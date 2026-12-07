@@ -51,6 +51,26 @@ test("changing, deleting or adding under an earlier workshop's root is a violati
   assert.deepEqual(violationsOf([{ status: "M", path: `${WEB}/src/lib/demo-cases/esg-berichte-mit-ki/check.ts` }]), [`${WEB}/src/lib/demo-cases/esg-berichte-mit-ki/check.ts`]);
 });
 
+test("the two retired workshops (08, 09) may only be deleted, never edited or extended", () => {
+  const changes = [
+    { status: "D", path: "scripts/workshop08/build-kit.mjs" },
+    { status: "D", path: "scripts/workshop09/deck-src/build.mjs" },
+    { status: "D", path: `${WEB}/public/workshops/apps-mit-claude-ausliefern/slides.html` },
+    { status: "D", path: `${WEB}/src/components/demos/betrieb-kosten-stilllegung/demo.tsx` },
+    { status: "D", path: `${WEB}/content/skills/stilllegung-pruefen/SKILL.md` },
+    { status: "D", path: `${WEB}/src/lib/workshops-decommission-kit.ts` },
+    { status: "D", path: `${WEB}/src/components/plakat/hero-gate-scene.tsx` },
+  ];
+  const files = changes.map((change) => change.path);
+  assert.deepEqual(classify({ changes, baseFiles: [...BASE_FILES, ...files] }).violations, []);
+  const edits = [
+    { status: "M", path: "scripts/workshop08/build-kit.mjs" },
+    { status: "A", path: `${WEB}/public/workshops/apps-mit-claude-ausliefern/extra.png` },
+  ];
+  assert.equal(classify({ changes: edits, baseFiles: [...BASE_FILES, ...files] }).violations.length, 2);
+  assert.deepEqual(violationsOf([{ status: "D", path: "scripts/workshop06/build-kit.mjs" }]), ["scripts/workshop06/build-kit.mjs"]);
+});
+
 test("after the merge, workshop 07's own paths stay editable while every other workshop stays frozen", () => {
   const own = [
     "scripts/workshop07/build-kit.mjs",

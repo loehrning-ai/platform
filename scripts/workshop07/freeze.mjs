@@ -44,6 +44,27 @@ export const OWN = [
 ];
 const isOwn = (file) => OWN.some((pattern) => pattern.test(file));
 
+/**
+ * Workshops taken off the site on purpose (Tim, 2026-12-07: workshops 08 apps-mit-claude-ausliefern and 09
+ * betrieb-kosten-stilllegung). Only the DELETION of a path they introduced is allowed; editing or adding is still a
+ * violation. The list names their files exactly, so no other workshop can be removed through it.
+ */
+const RETIRED_SLUGS = ["apps-mit-claude-ausliefern", "betrieb-kosten-stilllegung"];
+export const RETIRED = [
+  /^scripts\/workshop0[89]\//,
+  /^scripts\/__tests__\/workshop0[89]-[^/]+$/,
+  ...RETIRED_SLUGS.flatMap((slug) => [
+    new RegExp(`^${WEB}/public/workshops/${slug}/`),
+    new RegExp(`^${WEB}/src/components/demos/${slug}/`),
+    new RegExp(`^${WEB}/src/lib/demo-cases/${slug}/`),
+  ]),
+  new RegExp(`^${WEB}/content/skills/(?:ausliefern-pruefen|ship-check|stilllegung-pruefen|decommission-check)/`),
+  new RegExp(`^${WEB}/src/lib/workshops-(?:app-operations|decommission)(?:-kit|-deck|-deck-prompts)?(?:\\.test)?\\.ts$`),
+  new RegExp(`^${WEB}/src/lib/workshops-business-reports(?:-kit\\.ts|\\.test\\.ts)$`),
+  new RegExp(`^${WEB}/src/components/plakat/hero-(?:gate|dim)(?:-scene(?:\\.test)?\\.tsx|\\.css)$`),
+];
+const isRetiredDeletion = (status, file) => status === "D" && RETIRED.some((pattern) => pattern.test(file));
+
 /** The root directories that belong to earlier workshops, from the files that exist at the merge base. */
 export function frozenRoots(baseFiles) {
   const roots = new Set(["scripts/workshops/deck-engine"]);
@@ -97,7 +118,7 @@ export function classify({ changes, baseFiles }) {
   const violations = [];
   const shared = [];
   for (const { status, path: file } of changes) {
-    if (isOwn(file)) continue;
+    if (isOwn(file) || isRetiredDeletion(status, file)) continue;
     if (SHARED_WIRING.includes(file)) {
       shared.push(file);
       continue;
