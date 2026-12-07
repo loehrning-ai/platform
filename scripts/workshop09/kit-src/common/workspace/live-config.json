@@ -1,0 +1,31 @@
+{
+    "name": "nachtlauf",
+    "schedule": "0 5 * * *",
+    "timezone": "Europe/Berlin",
+    "report_to": "gf@birkenhof.example",
+    "apps": [
+        "auftrag",
+        "buchungsseite",
+        "kundenportal",
+        "kursanmeldung",
+        "lagerliste",
+        "messeplaner",
+        "rechnungsexport",
+        "schichtplan"
+    ],
+    "steps": [
+        {
+            "id": "kosten",
+            "file": "sql/kosten-v1.sql"
+        },
+        {
+            "id": "bericht",
+            "file": "bericht/morgen.md"
+        }
+    ],
+    "label": "kostenbericht",
+    "description": "Baut jeden Morgen den Kostenbericht der Geschäftsführung.",
+    "created_at": "2026-03-02T08:00:00Z",
+    "updated_by": "betrieb@birkenhof.example",
+    "notes": ""
+}

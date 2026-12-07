@@ -13,6 +13,7 @@ import { SCENE as w05 } from "@/lib/demo-cases/audit-vorbereitung-mit-ki/claude-
 import { SCENE as w06 } from "@/lib/demo-cases/angebote-mit-ki-vergleichen/claude-runs";
 import { SCENE as w07 } from "@/lib/demo-cases/ursachen-mit-ki-finden/claude-runs";
 import { SCENE as w08 } from "@/lib/demo-cases/apps-mit-claude-ausliefern/claude-runs";
+import { SCENE as w09 } from "@/lib/demo-cases/betrieb-kosten-stilllegung/claude-runs";
 
 export const CLAUDE_SCENES: Readonly<Record<DemoSlug, ClaudeSceneData | null>> = {
   "ki-prognosen-einschaetzen": w01,
@@ -24,4 +25,5 @@ export const CLAUDE_SCENES: Readonly<Record<DemoSlug, ClaudeSceneData | null>> =
   "angebote-mit-ki-vergleichen": w06,
   "ursachen-mit-ki-finden": w07,
   "apps-mit-claude-ausliefern": w08,
+  "betrieb-kosten-stilllegung": w09,
 };

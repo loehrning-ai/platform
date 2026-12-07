@@ -28,6 +28,7 @@ export const PLAKAT_ROUTES = [
   "/workshops/angebote-mit-ki-vergleichen",
   "/workshops/ursachen-mit-ki-finden",
   "/workshops/apps-mit-claude-ausliefern",
+  "/workshops/betrieb-kosten-stilllegung",
   "/kurse",
   "/demos",
   "/blog",

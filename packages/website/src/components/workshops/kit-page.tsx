@@ -134,9 +134,10 @@ export function KitPage({ workshop, locale }: Props) {
           {copy.backToWorkshop}
         </Link>
         {/* The kit eyebrow is the longest caps line of the family ("WORKSHOP 06 ·
-            ANGEBOTSVERGLEICH · KIT"): 12px and +0.1em up to 419px keep it on one
-            line, so "KIT" never stands alone. */}
-        <CapsLine className="mt-2 max-[419px]:text-[0.75rem]! max-[419px]:tracking-[0.1em]! sm:mt-0">
+            ANGEBOTSVERGLEICH · KIT"). It stays 14px, as on the detail page; below
+            420px only the letter spacing tightens (+0.04em) so as many parts as
+            possible share a line. It breaks only between its " · " parts. */}
+        <CapsLine className="mt-2 max-[419px]:tracking-[0.04em]! sm:mt-0">
           {`${workshop.eyebrow} · ${copy.kitKicker}`}
         </CapsLine>
         <h1
@@ -268,7 +269,7 @@ export function KitPage({ workshop, locale }: Props) {
                   <Pictogram name="download" strokeWidth={2} className="size-8 shrink-0 text-foreground max-sm:hidden" />
                   <span
                     data-kit-filename=""
-                    className="min-w-0 font-mono text-[0.8125rem] font-bold text-foreground [overflow-wrap:anywhere] min-[400px]:text-[0.9375rem] sm:text-[1.375rem]"
+                    className="min-w-0 font-mono text-[0.875rem] font-bold text-foreground [overflow-wrap:anywhere] min-[400px]:text-[0.9375rem] sm:text-[1.375rem]"
                   >
                     {/* Breaks after a hyphen ("crvena-zemja-" / "nachweisprobe.zip"), inside a word only as a last resort. */}
                     {kit.fileName.split("-").flatMap((part, index, parts) => (index < parts.length - 1 ? [`${part}-`, <wbr key={index} />] : [part]))}

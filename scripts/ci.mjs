@@ -121,6 +121,12 @@ export const GROUPS = {
       root("workshop08-deck:check", "workshop08-deck:check"),
       // Fails when a change touches an earlier workshop's files (workshop 07 included); needs origin/main.
       root("workshop08-freeze:check", "workshop08-freeze:check"),
+      // Rebuilds both Workshop 09 kits in memory; recount, verify-kit and the order check under every POSIX shell and awk found.
+      root("workshop09-kit:check", "workshop09-kit:check"),
+      // Rebuilds both editions of the Workshop 09 deck in memory and fails on any drift or broken deck rule.
+      root("workshop09-deck:check", "workshop09-deck:check"),
+      // Fails when a change touches an earlier workshop's files (workshop 08 included, also while it is unmerged); needs origin/main.
+      root("workshop09-freeze:check", "workshop09-freeze:check"),
       site("skills:mirror-check", "skills:mirror-check"),
       site("page-inventory:check", "page-inventory:check"),
       site("english-routes:check", "english-routes:check"),

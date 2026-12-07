@@ -13,7 +13,7 @@ import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
 
 describe("/demos hub", () => {
   for (const locale of ["de", "en"] as const) {
-    it(`${locale}: a Glas hero with the intro, eight tiles in workshop order, then the shared promise`, async () => {
+    it(`${locale}: a Glas hero with the intro, nine tiles in workshop order, then the shared promise`, async () => {
       localeRef.value = locale;
       const copy = DEMOS_PAGE_COPY[locale].catalog;
       const hub = DEMOS_PAGE_COPY[locale].hub;
@@ -32,7 +32,7 @@ describe("/demos hub", () => {
 
       const demos = getDemosForLocale(locale);
       const tiles = screen.getAllByTestId("demo-tile");
-      expect(tiles).toHaveLength(8);
+      expect(tiles).toHaveLength(9);
       const prefix = locale === "en" ? "/en" : "";
       for (const [index, demo] of demos.entries()) {
         const tile = tiles[index] as HTMLElement;
@@ -75,7 +75,7 @@ describe("/demos hub", () => {
     localeRef.value = "de";
     const metadata = await generateMetadata();
     expect(metadata.title).toBe(DEMOS_PAGE_COPY.de.metadata.title);
-    expect(metadata.description).toBe(DEMOS_PAGE_COPY.de.metadata.description(8));
+    expect(metadata.description).toBe(DEMOS_PAGE_COPY.de.metadata.description(9));
     expect(metadata.alternates?.canonical).toBe("/demos");
   });
 });

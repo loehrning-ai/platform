@@ -1,0 +1,204 @@
+/*
+ * Hero scene "dim" (Workshop 09, hero-dim-scene.tsx). Base styles = the finished still frame (seven
+ * blocks with their dots, a dashed outline where the eighth stood with the arc of the way back over
+ * it and a dashed outline of its cost bar, no line from there to the DNS dot, the tick on the saved card). Every animation sits under
+ * no-preference; only transform, opacity and stroke-dashoffset move. 9 s loop: the dot groups flow
+ * into the blocks left to right, one every 0.15 s (0.2 to 1.75 s); the accent bar under the block
+ * with one dot rises (1.85 to 2.45 s); the tick on the saved card draws (2.6 to 2.95 s); the monitor
+ * ring lifts off (3.0 to 3.5 s); the block pauses: its dot leaves (3.7 to 4.1 s) and it hollows
+ * (3.7 to 4.2 s) while its bar stays; its line to the DNS dot retracts (4.35 to 4.95 s); a ring
+ * around the DNS dot closes once (5.0 to 5.8 s, one TTL) and fades; the block lifts away
+ * (5.9 to 6.5 s) as its bar drops (5.9 to 6.4 s); the arc of the way back draws (6.6 to 7.2 s);
+ * the full frame holds to 8.5 s, then everything returns (8.5 to 8.9 s). Keyframe percentages are
+ * seconds divided by 9 (generated, then kept).
+ */
+.hd9-root {
+  overflow: visible;
+  --hd9-ink: var(--color-scene-ink);
+  --hd9-mid: var(--color-scene-mid);
+  --hd9-ground: var(--color-scene-ground);
+  --hd9-paper: var(--color-paper);
+}
+.hd9-axis { fill: none; stroke: var(--hd9-ink); stroke-width: 1.6; opacity: 0.55; }
+.hd9-bar { fill: var(--hd9-paper); stroke: var(--hd9-ink); stroke-width: 1.6; stroke-linejoin: miter; }
+.hd9-cost { fill: var(--hd9-mid); stroke: var(--hd9-ink); stroke-width: 2; stroke-linejoin: miter; transform: scaleY(0); transform-box: fill-box; transform-origin: 50% 100%; }
+.hd9-link { fill: none; stroke: var(--hd9-ink); stroke-width: 2.2; stroke-linecap: round; opacity: 0.7; }
+.hd9-cut { fill: none; stroke: var(--hd9-ink); stroke-width: 2.2; stroke-linecap: butt; stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
+.hd9-dns { fill: var(--hd9-ink); }
+.hd9-wait { fill: none; stroke: var(--hd9-ink); stroke-width: 2.5; stroke-dasharray: 1 2; stroke-dashoffset: 0; opacity: 0; transform: rotate(-90deg); transform-box: fill-box; transform-origin: center; }
+.hd9-card { fill: var(--hd9-paper); stroke: var(--hd9-ink); stroke-width: 2; stroke-linejoin: miter; }
+.hd9-saved { fill: none; stroke: var(--hd9-ink); stroke-width: 3; stroke-linecap: butt; stroke-linejoin: miter; stroke-dasharray: 1 2; stroke-dashoffset: 0; }
+.hd9-probe, .hd9-ring { fill: none; stroke: var(--hd9-ink); stroke-width: 2; }
+.hd9-ring { opacity: 0; }
+.hd9-block { fill: var(--hd9-paper); stroke: var(--hd9-ink); stroke-width: 2.5; stroke-linejoin: miter; }
+.hd9-ghost-bar, .hd9-ghost { fill: none; stroke: var(--hd9-ink); stroke-width: 2; stroke-dasharray: 5 5; opacity: 0.75; }
+.hd9-gone { opacity: 0; }
+.hd9-core { fill: var(--hd9-paper); opacity: 0; }
+.hd9-shell { fill: none; stroke: var(--hd9-ink); stroke-width: 2.5; stroke-linejoin: miter; }
+.hd9-dots { fill: var(--hd9-ink); }
+.hd9-dots-6 { opacity: 0; }
+.hd9-back { fill: none; stroke: var(--hd9-mid); stroke-width: 5; stroke-linecap: butt; stroke-linejoin: miter; stroke-dasharray: 1 2; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .hd9-dots, .hd9-ring, .hd9-gone { transform-box: fill-box; transform-origin: center; }
+  .hd9-dots-1 { animation: hd9-dots-1 9s linear infinite; }
+  .hd9-dots-2 { animation: hd9-dots-2 9s linear infinite; }
+  .hd9-dots-3 { animation: hd9-dots-3 9s linear infinite; }
+  .hd9-dots-4 { animation: hd9-dots-4 9s linear infinite; }
+  .hd9-dots-5 { animation: hd9-dots-5 9s linear infinite; }
+  .hd9-dots-6 { animation: hd9-dots-6 9s linear infinite; }
+  .hd9-dots-7 { animation: hd9-dots-7 9s linear infinite; }
+  .hd9-dots-8 { animation: hd9-dots-8 9s linear infinite; }
+  .hd9-cost { animation: hd9-cost 9s linear infinite; }
+  .hd9-saved { animation: hd9-saved 9s linear infinite; }
+  .hd9-ring { animation: hd9-ring 9s linear infinite; }
+  .hd9-core { animation: hd9-core 9s linear infinite; }
+  .hd9-cut { animation: hd9-cut 9s linear infinite; }
+  .hd9-wait { animation: hd9-wait 9s linear infinite; }
+  .hd9-gone { animation: hd9-gone 9s linear infinite; }
+  .hd9-back { animation: hd9-back 9s linear infinite; }
+  @keyframes hd9-dots-1 {
+    0% { opacity: 0; transform: translateY(-56px) }
+    2.222% { opacity: 0; transform: translateY(-56px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1) }
+    7.778% { opacity: 1; transform: translateY(0) }
+    94.444% { opacity: 1; transform: translateY(0); animation-timing-function: ease-in }
+    98.889% { opacity: 0; transform: translateY(0) }
+    99.444% { opacity: 0; transform: translateY(-56px) }
+    100% { opacity: 0; transform: translateY(-56px) }
+  }
+  @keyframes hd9-dots-2 {
+    0% { opacity: 0; transform: translateY(-56px) }
+    3.889% { opacity: 0; transform: translateY(-56px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1) }
+    9.444% { opacity: 1; transform: translateY(0) }
+    94.444% { opacity: 1; transform: translateY(0); animation-timing-function: ease-in }
+    98.889% { opacity: 0; transform: translateY(0) }
+    99.444% { opacity: 0; transform: translateY(-56px) }
+    100% { opacity: 0; transform: translateY(-56px) }
+  }
+  @keyframes hd9-dots-3 {
+    0% { opacity: 0; transform: translateY(-56px) }
+    5.556% { opacity: 0; transform: translateY(-56px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1) }
+    11.111% { opacity: 1; transform: translateY(0) }
+    94.444% { opacity: 1; transform: translateY(0); animation-timing-function: ease-in }
+    98.889% { opacity: 0; transform: translateY(0) }
+    99.444% { opacity: 0; transform: translateY(-56px) }
+    100% { opacity: 0; transform: translateY(-56px) }
+  }
+  @keyframes hd9-dots-4 {
+    0% { opacity: 0; transform: translateY(-56px) }
+    7.222% { opacity: 0; transform: translateY(-56px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1) }
+    12.778% { opacity: 1; transform: translateY(0) }
+    94.444% { opacity: 1; transform: translateY(0); animation-timing-function: ease-in }
+    98.889% { opacity: 0; transform: translateY(0) }
+    99.444% { opacity: 0; transform: translateY(-56px) }
+    100% { opacity: 0; transform: translateY(-56px) }
+  }
+  @keyframes hd9-dots-5 {
+    0% { opacity: 0; transform: translateY(-56px) }
+    8.889% { opacity: 0; transform: translateY(-56px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1) }
+    14.444% { opacity: 1; transform: translateY(0) }
+    94.444% { opacity: 1; transform: translateY(0); animation-timing-function: ease-in }
+    98.889% { opacity: 0; transform: translateY(0) }
+    99.444% { opacity: 0; transform: translateY(-56px) }
+    100% { opacity: 0; transform: translateY(-56px) }
+  }
+  @keyframes hd9-dots-6 {
+    0% { opacity: 0; transform: translateY(-56px) }
+    10.556% { opacity: 0; transform: translateY(-56px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1) }
+    16.111% { opacity: 1; transform: translateY(0) }
+    41.111% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0) }
+    45.556% { opacity: 0; transform: translateY(10px) }
+    46.111% { opacity: 0; transform: translateY(-56px) }
+    100% { opacity: 0; transform: translateY(-56px) }
+  }
+  @keyframes hd9-dots-7 {
+    0% { opacity: 0; transform: translateY(-56px) }
+    12.222% { opacity: 0; transform: translateY(-56px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1) }
+    17.778% { opacity: 1; transform: translateY(0) }
+    94.444% { opacity: 1; transform: translateY(0); animation-timing-function: ease-in }
+    98.889% { opacity: 0; transform: translateY(0) }
+    99.444% { opacity: 0; transform: translateY(-56px) }
+    100% { opacity: 0; transform: translateY(-56px) }
+  }
+  @keyframes hd9-dots-8 {
+    0% { opacity: 0; transform: translateY(-56px) }
+    13.889% { opacity: 0; transform: translateY(-56px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1) }
+    19.444% { opacity: 1; transform: translateY(0) }
+    94.444% { opacity: 1; transform: translateY(0); animation-timing-function: ease-in }
+    98.889% { opacity: 0; transform: translateY(0) }
+    99.444% { opacity: 0; transform: translateY(-56px) }
+    100% { opacity: 0; transform: translateY(-56px) }
+  }
+  @keyframes hd9-cost {
+    0% { transform: scaleY(0) }
+    20.556% { transform: scaleY(0); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1) }
+    27.222% { transform: scaleY(1) }
+    65.556% { transform: scaleY(1); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0) }
+    71.111% { transform: scaleY(0) }
+    100% { transform: scaleY(0) }
+  }
+  @keyframes hd9-saved {
+    0% { opacity: 1; stroke-dashoffset: 1 }
+    28.889% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    32.778% { opacity: 1; stroke-dashoffset: 0 }
+    94.444% { opacity: 1; stroke-dashoffset: 0; animation-timing-function: ease-in }
+    98.889% { opacity: 0; stroke-dashoffset: 0 }
+    100% { opacity: 0; stroke-dashoffset: 0 }
+  }
+  @keyframes hd9-ring {
+    0% { opacity: 1; transform: translateY(0) }
+    33.333% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0) }
+    38.889% { opacity: 0; transform: translateY(-30px) }
+    39.444% { opacity: 0; transform: translateY(0) }
+    94.444% { opacity: 0; transform: translateY(0); animation-timing-function: ease-out }
+    98.889% { opacity: 1; transform: translateY(0) }
+    100% { opacity: 1; transform: translateY(0) }
+  }
+  @keyframes hd9-core {
+    0% { opacity: 1 }
+    41.111% { opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    46.667% { opacity: 0 }
+    94.444% { opacity: 0; animation-timing-function: ease-out }
+    98.889% { opacity: 1 }
+    100% { opacity: 1 }
+  }
+  @keyframes hd9-cut {
+    0% { opacity: 1; stroke-dashoffset: 0 }
+    48.333% { opacity: 1; stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    55% { opacity: 1; stroke-dashoffset: 1 }
+    55.556% { opacity: 0; stroke-dashoffset: 1 }
+    94.444% { opacity: 0; stroke-dashoffset: 1 }
+    95% { opacity: 0; stroke-dashoffset: 0; animation-timing-function: ease-out }
+    98.889% { opacity: 1; stroke-dashoffset: 0 }
+    100% { opacity: 1; stroke-dashoffset: 0 }
+  }
+  @keyframes hd9-wait {
+    0% { opacity: 1; stroke-dashoffset: 1 }
+    55.556% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: linear }
+    64.444% { opacity: 1; stroke-dashoffset: 0; animation-timing-function: ease-in }
+    67.778% { opacity: 0; stroke-dashoffset: 0 }
+    100% { opacity: 0; stroke-dashoffset: 0 }
+  }
+  @keyframes hd9-gone {
+    0% { opacity: 1; transform: translate(0, 0) }
+    65.556% { opacity: 1; transform: translate(0, 0); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0) }
+    72.222% { opacity: 0; transform: translate(18px, -46px) }
+    72.778% { opacity: 0; transform: translate(0, 0) }
+    94.444% { opacity: 0; transform: translate(0, 0); animation-timing-function: ease-out }
+    98.889% { opacity: 1; transform: translate(0, 0) }
+    100% { opacity: 1; transform: translate(0, 0) }
+  }
+  @keyframes hd9-back {
+    0% { opacity: 1; stroke-dashoffset: 1 }
+    73.333% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) }
+    80% { opacity: 1; stroke-dashoffset: 0 }
+    94.444% { opacity: 1; stroke-dashoffset: 0; animation-timing-function: ease-in }
+    98.889% { opacity: 0; stroke-dashoffset: 0 }
+    100% { opacity: 0; stroke-dashoffset: 0 }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hd9-root, .hd9-root * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -29,6 +29,7 @@ export const DECK_KEYS_WORKSHOPS = [
   "audit-vorbereitung-mit-ki",
   "ursachen-mit-ki-finden",
   "apps-mit-claude-ausliefern",
+  "betrieb-kosten-stilllegung",
 ];
 
 /**

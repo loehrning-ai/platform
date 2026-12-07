@@ -1,0 +1,27 @@
+zeile,app,posten,einheit,menge,betrag_eur
+1,team,Sitz Geschäftsführung,Sitz-Monat,1,17.00
+2,team,Sitz Entwicklung,Sitz-Monat,1,17.00
+3,team,Sitz Betrieb,Sitz-Monat,1,17.00
+4,team,Sitz frühere Auszubildende,Sitz-Monat,1,17.00
+5,gemeinsam,Datenbankprojekt,Monat,1,23.00
+6,auftrag,Datenbankprojekt,Monat,1,23.00
+7,auftrag,Aufrufe,1.000 Aufrufe,158,3.16
+8,auftrag,Speicher,GB,8,0.80
+9,auftrag,Mails,Mail,2044,0.41
+10,buchungsseite,Datenbankprojekt,Monat,1,23.00
+11,buchungsseite,Aufrufe,1.000 Aufrufe,327,6.54
+12,buchungsseite,Speicher,GB,14,1.40
+13,buchungsseite,Mails,Mail,3962,0.79
+14,kundenportal,Aufrufe,1.000 Aufrufe,170,3.40
+15,kundenportal,Mails,Mail,5891,1.18
+16,kursanmeldung,Aufrufe,1.000 Aufrufe,3,0.06
+17,lagerliste,Datenbankprojekt,Monat,1,23.00
+18,lagerliste,Aufrufe,1.000 Aufrufe,20,0.40
+19,lagerliste,Speicher,GB,5,0.50
+20,messeplaner,Datenbankprojekt,Monat,1,23.00
+21,messeplaner,Speicher,GB,4,0.40
+22,messeplaner,Mails,Mail,4230,0.85
+23,messeplaner,Aufrufe,1.000 Aufrufe,7,0.14
+24,rechnungsexport,Aufrufe,1.000 Aufrufe,19,0.38
+25,rechnungsexport,Speicher,GB,10,1.00
+26,schichtplan,Aufrufe,1.000 Aufrufe,35,0.70
