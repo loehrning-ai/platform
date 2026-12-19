@@ -33,7 +33,7 @@ export function MoreGrid({ locale = "de" }: { readonly locale?: Locale }) {
       <ul
         aria-label={copy.listLabel}
         data-testid="home-more-grid"
-        className="mt-6 grid auto-rows-fr grid-cols-1 gap-3 min-[22.5rem]:grid-cols-2 sm:gap-4 lg:grid-cols-4"
+        className="mt-6 grid auto-rows-fr grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4"
       >
         {tiles.map((tile) => (
           <Tile
@@ -43,6 +43,9 @@ export function MoreGrid({ locale = "de" }: { readonly locale?: Locale }) {
             title={tile.title}
             meta={tile.meta}
             art={tile.art}
+            hideOnPhone={
+              tile.group === "workshops" && tile.key !== "workshops-all"
+            }
           />
         ))}
       </ul>

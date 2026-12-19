@@ -39,25 +39,23 @@ describe("<LanguageSwitch />", () => {
       // Tailwind v4 also compiles it to a Beton ring colour that overrides
       // the intended one (1.12:1 on paper).
       expect(link.className).toContain("focus-visible:inset-ring-2");
-      expect(link.className).toContain("focus-visible:inset-ring-brand-cobalt");
+      expect(link.className).toContain("focus-visible:inset-ring-brand-orange");
       expect(link.className).not.toMatch(/\bring-inset\b/);
     }
-    // The active language carries the acid chip and the cobalt underline, so
+    // The active language carries the ink chip and the paper underline, so
     // the state is a shape as well as a colour; the other has neither.
     const german = within(group).getByRole("link", { name: /Deutsch/ });
     expect(german.querySelector("[data-language-chip='active']")).toHaveClass(
-      "bg-brand-acid/85",
+      "bg-foreground",
     );
     expect(german.querySelector("[data-language-underline]")).toHaveClass(
-      "bg-brand-cobalt",
+      "bg-background",
     );
     const english = within(group).getByRole("link", {
       name: /englische Oberfläche/,
     });
     expect(english.querySelector("[data-language-chip='active']")).toBeNull();
     expect(english.querySelector("[data-language-underline]")).toBeNull();
-    // Never an ink-filled chip.
-    expect(group.innerHTML).not.toMatch(/bg-(?:foreground|black|graphit)\b/);
   });
 
   it("starts every accessible name with the visible language code", () => {

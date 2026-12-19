@@ -253,13 +253,14 @@
     animation-delay: calc(560ms + var(--i, 0) * 70ms);
   }
 
-  /* Sections below the fold: a short rise and fade as they enter, where the
-     browser supports scroll timelines. Elsewhere they are simply visible. */
+  /* Sections below the fold: a short rise (transform only, never opacity, so
+     content is visible without scrolling) where the browser supports scroll
+     timelines. Elsewhere they are simply in place. */
   @supports (animation-timeline: view()) {
     .home-reveal {
       animation: home-reveal linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 25%;
+      animation-range: entry 0% entry 15%;
     }
   }
 }
@@ -302,8 +303,7 @@
 
 @keyframes home-reveal {
   from {
-    opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
 }
 

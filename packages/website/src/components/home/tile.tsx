@@ -14,6 +14,8 @@ export interface TileProps {
   readonly title: string;
   readonly meta: string;
   readonly art: HomeTileArt;
+  /** Phone only: the tile is left out below sm (its group has a closing tile). */
+  readonly hideOnPhone?: boolean;
 }
 
 /**
@@ -29,9 +31,13 @@ export function Tile({
   title,
   meta,
   art,
+  hideOnPhone = false,
 }: TileProps) {
   return (
-    <li className="min-w-0" data-home-tile="">
+    <li
+      className={`min-w-0${hideOnPhone ? " max-sm:hidden" : ""}`}
+      data-home-tile=""
+    >
       <Link
         href={href}
         prefetch={false}
@@ -43,7 +49,7 @@ export function Tile({
             <span className="block font-ui-mono text-xs leading-5 text-muted-foreground transition-colors duration-150 group-hover:text-background/85 group-focus-visible:text-background/85">
               {kicker}
             </span>
-            <span className="mt-1 line-clamp-2 block text-base font-bold leading-snug tracking-[-0.01em] break-words hyphens-auto sm:text-lg">
+            <span className="mt-1 line-clamp-2 block text-sm font-bold min-[22.5rem]:text-base leading-snug tracking-[-0.01em] break-words hyphens-auto sm:text-lg">
               {title}
             </span>
             {meta ? (
@@ -65,7 +71,7 @@ export function Tile({
 }
 
 const ART_FRAME =
-  "relative block aspect-[16/7] overflow-hidden border-b border-hairline bg-inset";
+  "relative block aspect-[16/5] overflow-hidden border-b border-hairline bg-inset sm:aspect-[16/7]";
 
 function TileArt({ art }: { readonly art: HomeTileArt }) {
   if (art.kind === "course") {

@@ -27,15 +27,15 @@ export function TrySection({ locale = "de" }: { readonly locale?: Locale }) {
       data-testid="home-try"
       className="home-reveal scroll-mt-24 pb-12 lg:pb-16"
     >
-      <p className="mb-2 font-ui-mono text-xs text-muted-foreground">
+      <HomeSectionHead id="probier-es-heading" title={copy.headline} />
+      <p className="mt-3 font-ui-mono text-sm font-semibold text-foreground">
         {copy.kicker}
       </p>
-      <HomeSectionHead id="probier-es-heading" title={copy.headline} />
 
-      <div className="home-try mt-6 border border-foreground bg-paper">
+      <div className="home-try mt-4 border border-foreground bg-paper">
         <fieldset
           aria-describedby="home-try-answer"
-          className="min-w-0 border-0 p-4 pt-6 sm:p-6 sm:pt-7"
+          className="min-w-0 border-0 p-6 md:p-8"
         >
           <legend className="max-w-3xl p-0 text-xl font-bold leading-snug tracking-[-0.01em] text-foreground sm:text-2xl">
             {item.question}
@@ -45,7 +45,7 @@ export function TrySection({ locale = "de" }: { readonly locale?: Locale }) {
               <label
                 key={option.id}
                 data-correct={option.correct ? "true" : "false"}
-                className="home-try-option relative flex min-h-14 cursor-pointer items-center gap-3 border border-hairline bg-background px-3 py-3 text-base leading-snug text-foreground transition-colors duration-150 hover:border-foreground hover:bg-foreground hover:text-background has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foreground"
+                className="home-try-option relative flex min-h-14 cursor-pointer items-center gap-3 border border-foreground bg-paper px-3 py-3 text-base leading-snug text-foreground transition-colors duration-150 hover:bg-foreground hover:text-background has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foreground"
               >
                 <input
                   type="radio"
@@ -82,7 +82,7 @@ export function TrySection({ locale = "de" }: { readonly locale?: Locale }) {
           role="status"
           aria-live="polite"
           data-testid="home-try-answer"
-          className="home-try-answer border-t border-foreground bg-inset p-4 sm:p-6"
+          className="home-try-answer border-t border-foreground bg-inset p-6 md:p-8 min-h-16 text-sm"
         >
           <div data-try-state="" className="home-try-state home-try-idle">
             <p className="font-semibold text-muted-foreground">{copy.idle}</p>

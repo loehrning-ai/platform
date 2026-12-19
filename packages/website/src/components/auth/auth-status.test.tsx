@@ -191,14 +191,14 @@ describe("<AuthStatus>", () => {
     // Wide enough for the longest label, "ANMELDEN", so resolving the
     // session to "Konto" never changes the control's width.
     expect(mobileLink.className).toContain("min-w-[7.5rem]");
-    expect(mobileLink.className).toContain("bg-brand-cobalt");
+    expect(mobileLink.className).toContain("border-foreground");
     expect(mobileLink.className).toContain("rounded-xl");
     expect(mobileLink.className).toContain("w-full");
-    // Hover lifts the pill; no state swaps the fill for ink.
+    // At rest the fill is never ink; hover and focus flip it.
     expect(mobileLink.className).not.toMatch(
-      /bg-(?:foreground|black|graphit)\b/,
+      /(?:^|\s)bg-(?:foreground|black|graphit)\b/,
     );
-    expect(mobileLink.className).toContain("motion-reduce:transform-none");
+    expect(mobileLink.className).toContain("hover:bg-foreground");
 
     rerender(<AuthStatus />);
     expect(screen.getByRole("link").className).toContain("min-h-11");

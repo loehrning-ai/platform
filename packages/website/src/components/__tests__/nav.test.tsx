@@ -426,11 +426,11 @@ describe("<Nav />", () => {
     expect(
       container.querySelector(".js-compact-nav [data-language-switch]"),
     ).toHaveClass("invisible");
-    // Sign-in is the cobalt pill at the foot of the links, never ink-filled.
+    // Sign-in is the outlined ink button at the foot of the links, never ink-filled at rest.
     const login = within(dialog).getByRole("link", { name: "Anmelden" });
     expect(login).toHaveAttribute("href", "/login");
-    expect(login).toHaveClass("bg-brand-cobalt", "w-full", "min-h-11");
-    expect(login.className).not.toMatch(/bg-(?:foreground|black|graphit)\b/);
+    expect(login).toHaveClass("border-foreground", "w-full", "min-h-11");
+    expect(login.className).not.toMatch(/(?:^|\s)bg-(?:foreground|black|graphit)\b/);
   });
 
   it("lays every phone-menu group out as a two-column grid read down each column", () => {
