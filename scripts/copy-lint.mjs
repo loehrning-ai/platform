@@ -246,7 +246,7 @@ const SKIP_DIRECTORIES = new Set(["node_modules", ".next", ".git", "__tests__", 
 function walk(directory, keep, out = []) {
   if (!existsSync(directory)) return out;
   for (const name of readdirSync(directory).sort()) {
-    if (SKIP_DIRECTORIES.has(name)) continue;
+    if (SKIP_DIRECTORIES.has(name) || name.startsWith(".env")) continue;
     const full = path.join(directory, name);
     if (statSync(full).isDirectory()) walk(full, keep, out);
     else if (keep(full)) out.push(full);

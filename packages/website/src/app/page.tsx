@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { HeroSection } from "@/components/home/hero";
-import { MobileRails } from "@/components/home/mobile-rails";
-import { Offering } from "@/components/home/offering";
-import { Workflow } from "@/components/home/workflow";
+import { AccountBand } from "@/components/home/account-band";
+import { MoreGrid } from "@/components/home/more-grid";
+import { RouteSection } from "@/components/home/route-section";
+import { StartPaths } from "@/components/home/start-paths";
+import { TrySection } from "@/components/home/try-section";
 import { HOME_COPY } from "@/components/home/home-copy";
-import { HeroGlobeFrame } from "@/components/home/hero-globe-frame";
-import { HeroSignalFrame } from "@/components/home/hero-signal-frame";
+import { HOME_CONTAINER } from "@/components/home/home-container";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
@@ -53,26 +54,27 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1. Hero — the promise, stated once, on paper. Below lg it holds the
-             promise, the primary action and a window onto the line globe,
-             whose first frame is computed here on the server, with the
-             one-time signal from Berlin over it. */}
-      <HeroSection
-        locale={locale}
-        phoneGlobe={<HeroGlobeFrame />}
-        phoneIntro={<HeroSignalFrame />}
-      />
+      {/* 1. Hero and route: the promise and the four courses in one grid.
+             The plates sit beside the hero from lg and under it on a phone;
+             the DOM is the same at every width. */}
+      <div className={`home-stage ${HOME_CONTAINER}`}>
+        <HeroSection locale={locale} />
+        <RouteSection locale={locale} />
+      </div>
 
-      {/* 2. Kurse — the learning path + deeper labs */}
-      <Offering locale={locale} />
-
-      {/* 3. Companion shell only (below lg): the applied examples and the
-             learning books as horizontal rails, where the wide layout gives
-             each of them a card inside the Ressourcen section below. */}
-      <MobileRails locale={locale} />
-
-      {/* 4. Ressourcen — supporting material, one clear home */}
-      <Workflow locale={locale} />
+      {/* 2. The rest of the platform: Weiter gehen (#alles is the target of
+             the hero's "Lieber stöbern" link), Probier es, Wo fängst du an?
+             and the account band. One wrapper, so "ressourcen-section" holds
+             the resources and the account sentence together. */}
+      <div
+        data-testid="ressourcen-section"
+        className={`home-tail ${HOME_CONTAINER}`}
+      >
+        <MoreGrid locale={locale} />
+        <TrySection locale={locale} />
+        <StartPaths locale={locale} />
+        <AccountBand locale={locale} />
+      </div>
     </>
   );
 }

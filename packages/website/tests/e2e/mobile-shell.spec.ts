@@ -549,26 +549,34 @@ test.describe("mobile shell: the menu sheet", () => {
 });
 
 test.describe("mobile shell: the compact footer", () => {
-  test("@390: the closed footer stays under 300px and opens under 600px", async ({
+  test("@390: the footer columns are always visible and the footer stays compact", async ({
     page,
   }) => {
     await openHome(page, 390);
 
-    const heights = await page.evaluate(() => {
+    const result = await page.evaluate(() => {
       const footer = document.querySelector("footer");
-      const disclosure = footer?.querySelector("details");
-      if (!footer || !disclosure) return null;
-      const closed = footer.getBoundingClientRect().height;
-      disclosure.open = true;
-      const open = footer.getBoundingClientRect().height;
-      disclosure.open = false;
-      return { closed, open, width: document.documentElement.scrollWidth };
+      if (!footer) return null;
+      const links = Array.from(
+        footer.querySelectorAll('nav[aria-label] a[href^="/"]'),
+      );
+      return {
+        hasDetails: footer.querySelector("details") !== null,
+        visibleLinks: links.filter((link) => {
+          const box = link.getBoundingClientRect();
+          return box.width > 0 && box.height > 0;
+        }).length,
+        height: footer.getBoundingClientRect().height,
+        width: document.documentElement.scrollWidth,
+      };
     });
-    expect(heights).not.toBeNull();
-    if (!heights) return;
-    expect(heights.closed).toBeLessThanOrEqual(240);
-    expect(heights.open).toBeLessThanOrEqual(580);
-    expect(heights.width).toBe(390);
+    expect(result).not.toBeNull();
+    if (!result) return;
+    expect(result.hasDetails).toBe(false);
+    // 12 column links plus 3 legal links, none behind a disclosure.
+    expect(result.visibleLinks).toBeGreaterThanOrEqual(15);
+    expect(result.height).toBeLessThanOrEqual(640);
+    expect(result.width).toBe(390);
   });
 
   test("@320: the phone caption is one line", async ({ page }) => {

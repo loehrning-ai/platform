@@ -302,7 +302,7 @@
    Creme, Ocker), Sage (Salbei, Tanne, Bernstein), Kraft (Kraft, Druckschwarz, Mennige) for Workshop 06.
    Mennige stays the one red: the lemons and kraft mid is Mennige.
    `static` keeps every value in the compiled :root even before a utility
-   uses it, because CSS files outside this entry (phone-hero.css,
+   uses it, because CSS files outside this entry (home.css,
    blog-index.css) and inline SVG styles read them through var(), which
    Tailwind's usage scan does not see. The TypeScript twin of these values is
    src/lib/plakat/palettes.ts; palettes.test.ts keeps both equal. Every
@@ -1116,21 +1116,6 @@
   svg animateMotion,
   svg animateTransform {
     display: none;
-  }
-}
-
-/* The desktop globe is absent below lg. Keep its composite mask inside the
-   same media query so hidden mobile markup has no unnecessary computed mask. */
-@media (min-width: 1024px) {
-  .home-hero-network-mask {
-    mask-image:
-      linear-gradient(to right, transparent 0%, black 25%),
-      linear-gradient(to bottom, black 0%, black 75%, transparent 92%);
-    mask-composite: intersect;
-    -webkit-mask-image:
-      linear-gradient(to right, transparent 0%, black 25%),
-      linear-gradient(to bottom, black 0%, black 75%, transparent 92%);
-    -webkit-mask-composite: source-in;
   }
 }
 

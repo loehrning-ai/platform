@@ -374,18 +374,14 @@ test.describe("responsive: hero on a narrow viewport", () => {
     const hero = page.locator('[data-section="hero"]');
     await expect(hero).toBeVisible();
 
-    // Measure the HEADLINE, not the section wrapper: the [data-section="hero"]
-    // element is a scroll-linked parallax anchor whose own getBoundingClientRect
-    // can compute to zero width (its visible content is laid out by descendants),
-    // so measuring the wrapper is not a real overflow signal. The h1 is the
-    // longest single line - if IT stays inside 320px, the hero does not overflow.
+    // Measure the HEADLINE, not the section wrapper: the h1 is the longest
+    // single line, so if IT stays inside 320px the hero does not overflow.
     // getBoundingClientRect() is read in-page (Locator.boundingBox() can return
     // null under the <html>/<body> `overflow-x: clip` ancestors, responsive-layout hardening).
     const headline = hero.getByRole("heading", { level: 1 });
     await expect(headline).toBeVisible();
-    // Under reduced-motion the headline reveal settles from a collapsed 0x0
-    // initial box to its final size over ~1s (verified), so poll until it has a
-    // real width before measuring - measuring mid-reveal is a false 0.
+    // Poll until the headline has a real width before measuring: measuring
+    // before layout settles would read a false 0.
     const readBox = () =>
       headline.evaluate((el) => {
         const rect = el.getBoundingClientRect();

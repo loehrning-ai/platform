@@ -47,7 +47,7 @@ Shared primitives live in `src/components/werk/` (Kicker, SectionHead, CoverBand
    - Display tracking down to -0.04em, at 36px (2.25rem) or more, allowed only through `.poster-title` (`--text-poster`, line height 0.92, sized so the longest word fits its column). Everywhere else the -0.015em floor stays.
    - At most three type sizes per band: the caps line, the poster title and one 17px body size for the lede, the subtitle, the buttons and a short access line. No `text-caption` or `text-label`, no hairline, box, card, question card or meta list inside a band; facts move to paper directly below.
 7. **Numerals** only where a sequence exists: workshops 01 to 04 and the Grundlagenpfad 01 to 04. Visual-learning courses carry none.
-8. **The globe** is the home hero only. The line globe (`GlobeLines`) draws in ink at low opacity on paper, as on the old site; there is no graphit fallback. Workshop covers use posters.
+8. **The homepage has no globe, line, network, streak or typed-word animation.** The hero is the route ("Die Route"): big type, the four course covers as numbered plates, flat Werkzeichnung, one Mennige accent. `GlobeLines` stays a werk primitive for other covers, never on the home. Workshop covers use posters.
 9. **Focus.** The ring follows the ground: each scope sets `--color-brand-orange` to its ink (Butter 10.97, Kobalt 6.78, Aubergine 9.74, Creme 4.80 on the ground). A control that is full-bleed, full-height or within 5px of a band edge uses an inset ring (`focus-visible:outline-offset-[-3px]`), so the ring never lands on paper, where Butter and Creme fall to 1.03 and 1.13.
 10. **Rost rules** (autumn scope, binding). Creme on Rost is 4.80:1, only 0.30 above AA.
     1. Text inside `.plakat-autumn` is 17px (1.0625rem) or larger at weight 400 or more. The only exception is the SVG numeral, which is display size.
@@ -105,7 +105,7 @@ The root layout declares `width=device-width, initial-scale=1, viewport-fit=cove
 - Every internal href stays locale prefixed through `localizeHref`, and every label comes from `GLOBAL_NAVIGATION_COPY`.
 - The first decision on a route comes before its explanation, and long stacks of identical cards become horizontal rails with scroll snap and `content-visibility: auto`. Rails keep a visible edge and stay reachable by keyboard. A rail lists items; it does not close with a tile for the subject's own landing page when a section that renders at every width already links there, because that would be the same destination twice in one document.
 - Scrolling below `lg` lands in one step: `scroll-behavior: auto`, with the two `scroll-padding` reserves above applied as a jump. A phone document that keeps gliding after a scroll is a second moving region under the thumb, and a tap dispatched into it can press one control and release over another, which fires no click at all. `scrollIntoView({ behavior: "auto" })` is not an escape: the spec reads `auto` as "use the CSS `scroll-behavior`". Above `lg` the desktop keeps its smooth anchor scrolling.
-- The footer collapses into a `<details>` disclosure whose legal links stay visible. It opens and closes without JavaScript.
+- The footer never collapses: the three link columns and the legal links are always visible on a phone, on flat paper with no pastel shapes. There is no `<details>`.
 
 ### Landmarks and accessible names
 
@@ -183,37 +183,14 @@ WCAG 2.2 requires Pause, Stop, Hide at Level A for qualifying automatic motion o
 - Learner-triggered state transitions take 120–200ms; finite structural reveals take 250–450ms.
 - Animate transforms and opacity. Do not use `transition: all`.
 - One region may carry meaningful motion at a time.
-- Infinite tickers, status pulses, decorative loops, and universal reveal-on-scroll effects are removed. Three narrow exceptions are defined below: the homepage globe (the desktop projection from 1024px, the phone horizon globe below it, never both), the `/login` dot field, which the owner requested as that page's background, and the five workshop scenes on the stage under the poster band (each stoppable by the on-page pause control).
+- Infinite tickers, status pulses, decorative loops, and universal reveal-on-scroll effects are removed. Two narrow looping-motion exceptions are defined below: the `/login` dot field, which the owner requested as that page's background, and the five workshop scenes on the stage under the poster band (each stoppable by the on-page pause control).
 - Every gesture and animated comparison has a keyboard, tap, and static reduced-motion equivalent.
 - The data book (`/buecher/ki-landschaft`) adds two documented scroll-linked exceptions, C2 and C4, and a one-shot cover settle. They are the only scroll-linked motion on the site; see "Data book" below.
-- Homepage boards (course route, resources): under a mouse a card tilts at most 4 degrees towards the pointer and a soft paper light follows it, behind the text. Touch and pen get no tilt; reduced motion holds the cards flat. The route's lesson count ticks up once (450ms) when it first scrolls into view; the server renders the final number, and a count already on screen never restarts.
+- Homepage plates and tiles: no tilt, no pointer light and no count-up. Hover and focus flip the plate or tile to the ink ground and the arrow tile to Mennige (an anti colour against the element); reduced motion holds everything static.
 
-### Homepage globe: narrow continuous-motion exception
+### Homepage: no looping motion
 
-The desktop homepage globe may rotate continuously because its movement carries the route map: each pan connects one of six public-resource words to a geographic position. Freezing after the first word makes that relationship unavailable and turns the globe into a large decorative wireframe. This exception does not permit ambient motion elsewhere. The globe remains the only moving region in the hero.
-
-The exception has four enforced boundaries:
-
-- It exists only from `lg` (64rem, 1024px at the default font size). The desktop globe, the phone band and the phone renderer all switch on that one rem query, so the two globes never run at once, whatever the browser's default font size. The projection module and SVG tree are not loaded or rendered on mobile, where they compete with the first action and can overlap the headline.
-- `prefers-reduced-motion: reduce` produces a static desktop composition. The animation effect checks the media query directly, so it cannot run a live frame while React synchronizes the preference. Leaving the hero viewport, hiding the document, or scrolling through the hero also suspends projection work.
-- A visible 44px pause control sits beside the primary action whenever the globe moves: a toggle button with a fixed localized name ("Globus anhalten" / "Pause the globe"), `aria-pressed` for its state, `aria-controls` naming the globe and a visible focus indicator. It is the same control as on the phone band. The globe itself is not a target.
-- Projection work follows the historical production cadence: a 60fps cap, a 7-second location cycle, a 78% dwell, and a 2-second opening delay. This replaces the visibly stepped 10fps ambient mode and the accelerated 4.6-second cycle. Unit sphere vectors are precomputed, frame rotation trigonometry runs once per frame, and high-refresh displays remain capped. Check total blocking time by hand with the Lighthouse checklist in `../perf-budgets.md` before a release that touches the hero.
-
-A CSS rotation of one pre-rendered disc was rejected because it breaks the country projection and disconnects the typed resource word from the destination pan. Keeping the real projection with desktop-only loading, viewport suspension, scroll suspension, document-visibility suspension, and a 60fps cap preserves the information while bounding unnecessary main-thread and paint work.
-
-### Phone globe: narrow continuous-motion exception
-
-The homepage hero is one band at every width, in the home scene (`HOME_SCENE` in `src/lib/plakat/palettes.ts`): the lemons band with a flat Mennige globe, Germany and the route in Butter, or the paper fallback with the ink line globe (never graphit). From 1024px it is a cover: the text on the left and the desktop projection running off the right edge. Below 1024px its identity anchor is the horizon globe: the globe seen from orbit, only its upper limb crossing the band, Europe below the horizon and Germany marked. It is a separate module from the desktop projection (`werk/horizon-globe-frame.tsx`, `werk/horizon-globe-renderer.ts`, `home/phone-globe.tsx`, `home/phone-hero.css`) and uses its own attribute namespace, `data-home-globe*`. The desktop globe's `data-hero-*` attributes never appear below 1024px. It is decorative (`aria-hidden`, nothing focusable inside) and carries no information that the page does not state in text.
-
-The exception has these enforced boundaries:
-
-- **The first frame is server-rendered SVG** in its exact final position, so the band is complete at first paint, the H1 stays the LCP element and nothing shifts. Reduced motion, `prefers-reduced-data`, Save-Data and no-JS visitors keep this frame: they download no renderer and get no pause control.
-- **The opening is finite and CSS only.** The limb draws out from the apex, the graticule opens radially from Germany, Germany traces last, and one light sweep runs along the horizon. It lasts 3.3 seconds, runs once, exists only under `prefers-reduced-motion: no-preference`, and every animation ends in the frame's natural state.
-- **The live renderer loads last.** A dynamic import after `load` plus an idle callback, after the opening has finished, and only below lg (re-evaluated when the viewport crosses the breakpoint; crossing it destroys the renderer and every listener). It draws the same frame into one canvas before hiding the SVG, so the handover is invisible.
-- **The drift is slow and bounded.** About 3 degrees per second, eased in, time-based, capped at 60fps on high-refresh screens, backing store capped at DPR 2. A frame governor steps down to DPR 1.5, then 30fps, then DPR 1 at 20fps, and finally freezes on the current frame. Nothing is drawn while the page scrolls (one moving region), while the band is off screen, while the document is hidden or after `pagehide`.
-- **It has a pause control** (WCAG 2.2.2, because the drift lasts longer than five seconds): a real 44px button after the primary action, with a localized name, `aria-pressed`, and a choice remembered in this browser. It exists only while the renderer runs.
-- **Touch never blocks scrolling.** The globe sets `touch-action: pan-y`; only a clearly horizontal drag spins it, with inertia that decays within about 1.2 seconds.
-- **The signal from Berlin plays once, then gets out of the way.** Over the globe window a server-rendered SVG layer (`home/hero-signal-frame.tsx`, same viewBox and slice as the globe frame) sends a ping from Berlin and ten flight arcs to places on the visible face of the globe; a light runs each arc and each lands on a node. It is CSS only (dashes, opacity and transforms in `home/phone-hero.css`), lasts about five and a half seconds and fades while the globe still rests on Berlin. Its resting state is invisible: it plays only after `home/phone-globe.tsx` sets `data-home-intro="play"`, which it does once per page view and only for a browser that would also get the moving globe (below lg, no reduced motion, no reduced data, no Save-Data, no remembered pause). Pausing the globe settles it at once. No text, nothing focusable, a few kilobytes of HTML.
+The homepage has no continuous motion at all. Its motion is finite and CSS only (`src/components/home/home.css`): the headline words rise once on load, the course plates settle once, below-fold sections rise once under scroll-driven animation where supported, and hover or focus flips a tile to the ink ground. Nothing loops, nothing is typed, nothing needs a pause control, and `prefers-reduced-motion: reduce` shows the final state. The earlier line globe, the phone horizon globe and the signal arcs were removed together with their pause control, renderer and geometry modules.
 
 ### Login dot field: narrow continuous-motion exception
 
@@ -301,7 +278,7 @@ Each demo lives at `/demos/<workshop-slug>` (and `/en/demos/<workshop-slug>`) in
 
 ## Route Responsibilities
 
-- **Home:** establish identity and route the learner. Keep the globe, core claim, one supporting sentence, and one primary action.
+- **Home:** establish identity and route the learner. Keep the core claim, one supporting sentence, the four-course route and one primary action.
 - **Course atlas:** select a goal, expose relationships, and provide one recommended next proof. Full metadata stays available on demand.
 - **Lessons:** put the active decision before reference prose. Keep reference material crawlable and keyboard-accessible.
 - **Workshops:** open with a real bounded decision, then expose reusable material and sources.

@@ -26,37 +26,4 @@ describe("public license policy source", () => {
       "The `Typing` faces under `packages/website/src/fonts/typing/**` are modified and renamed derivatives of Inter",
     );
   });
-
-  it("retains the exact ISC notices and truthful geo-data provenance", () => {
-    const repositoryRoot = resolve(process.cwd(), "..", "..");
-    const packageRoot = process.cwd();
-
-    for (const [dependency, notice] of [
-      ["world-atlas", "world-atlas-ISC.txt"],
-      ["topojson-client", "topojson-client-ISC.txt"],
-    ] as const) {
-      expect(
-        readFileSync(resolve(repositoryRoot, "LICENSES", notice), "utf8"),
-      ).toBe(
-        readFileSync(resolve(packageRoot, "node_modules", dependency, "LICENSE"), "utf8"),
-      );
-    }
-
-    const generator = readFileSync(
-      resolve(packageRoot, "scripts/extract-country-outlines.mjs"),
-      "utf8",
-    );
-    const generated = readFileSync(
-      resolve(packageRoot, "src/lib/country-polylines-3d.ts"),
-      "utf8",
-    );
-    for (const source of [generator, generated]) {
-      expect(source).toContain("world-atlas/countries-50m.json");
-      expect(source).toContain("ISC, Michael Bostock");
-      expect(source).not.toContain("countries-110m.json");
-      expect(source).not.toContain("MIT, Mike Bostock");
-    }
-    expect(generator).toContain('"../node_modules/world-atlas/countries-50m.json"');
-    expect(generated).toContain("selecting only the exterior ring");
-  });
 });
