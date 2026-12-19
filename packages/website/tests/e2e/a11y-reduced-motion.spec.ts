@@ -10,17 +10,17 @@ import { revealSweepDeadline, sweepReveals } from "./fixtures/settle";
 /**
  * prefers-reduced-motion content-visibility guard (regression coverage).
  *
- * The homepage renders every below-fold reveal in its final visual state on
- * the server, so content visibility never depends on IntersectionObserver.
+ * The homepage rises its below-fold sections with CSS only (a
+ * scroll-driven animation that reduced motion switches off), so content
+ * visibility never depends on IntersectionObserver or on any script.
  * Other routes may still use whileInView. These tests assert the user-visible
  * outcome, not axe rules (a11y.spec.ts already scans /, /buecher): the h1 is
  * visible immediately, homepage content is visible before any scroll, and
  * nothing remains transparent after a full-page sweep. Excluded from the scan:
- * the hero ([data-section="hero"], scroll-linked parallax), SVG /
- * aria-hidden decoration (infinite loops), and anything a breakpoint utility
- * removes at the tested width — the companion shell below `lg` legitimately
- * does not render the wide layout's intro paragraphs, and content that is not
- * laid out at all is a layout decision, not a reveal that failed to run.
+ * the hero ([data-section="hero"], its word-by-word entrance), SVG /
+ * aria-hidden decoration (the other routes' loops), and anything a breakpoint
+ * utility removes at the tested width. Content that is not laid out at all is
+ * a layout decision, not a reveal that failed to run.
  */
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });

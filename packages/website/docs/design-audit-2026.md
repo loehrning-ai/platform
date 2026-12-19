@@ -24,7 +24,7 @@ One kind never substitutes for another.
 | Course and catalogue pages repeated padded cards, badges, and calls to action.   | Choice required reading the same claim several times.                         | One primary action; flat ledgers and relationships; secondary metadata on demand.                                                                              | Route tests, CTA counts, screenshot review.                       |
 | XP, streak, badge, and “mark as read” language could be mistaken for competence. | Activity state looked like learning evidence.                                 | Remove visible reward framing; distinguish navigation checkpoints from demonstrated decisions, projects, and assessments.                                      | Copy contracts, progress compatibility tests, course-flow review. |
 | Autoplay tickers, pulses, hints, and looping demos competed with the task.       | Attention and motion preference were ignored.                                 | Motion must show causality, feedback, spatial change, or bounded progress; add pause and static fallbacks.                                                     | Motion policy tests, reduced-motion E2E, keyboard control.        |
-| Route families used incompatible card, type, shadow, and spacing systems.        | The platform felt assembled rather than authored.                             | Keep Kalkweiß, Druckertinte, Kupfer, Figtree, Geist Mono, the editorial grid, and the landing globe. Distinguish courses through tasks and instruments. | Shared-token contracts and cross-route visual review.             |
+| Route families used incompatible card, type, shadow, and spacing systems.        | The platform felt assembled rather than authored.                             | Keep Kalkweiß, Druckertinte, Kupfer, Figtree, Geist Mono, the editorial grid, and the route hero (the four course plates; the line globe was retired in 2026-12). Distinguish courses through tasks and instruments. | Shared-token contracts and cross-route visual review.             |
 | Strong exercises were frequently below long introductions and mission chrome.    | The product described learning before allowing it.                            | Put the first meaningful choice, experiment, or next proof in the first viewport.                                                                              | 390 × 844 and 1440 × 900 first-action checks.                     |
 | Source, method, ownership, access, and limitations were scattered.               | Learners could not judge what a result meant or reuse it responsibly.         | Keep evidence and provenance adjacent to the artifact; collapse details without hiding them.                                                                   | Semantic inspection, link tests, print/export checks.             |
 
@@ -74,9 +74,9 @@ Listed contracts identify the intended evidence surface. A file's presence does 
 
 ### Landing page
 
-- Preserve the globe as the only spatial identity anchor.
+- Superseded: the globe is retired. The route hero (numbered course plates) is the identity anchor and has no looping motion.
 - Remove live clocks, geographic side instruments, trust chips, duplicated actions, and content parallax.
-- Run one finite desktop globe transition without an overlay control; keep mobile and reduced-motion states static.
+- Superseded: finite CSS-only entrances on the home; reduced-motion shows the final state.
 - Route directly into the course atlas, then show Learn / Check / Apply as a compact register.
 
 ### Course atlas and entry pages
