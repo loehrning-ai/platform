@@ -57,10 +57,9 @@ describe("Footer locale and information architecture", () => {
     expect(
       screen.getByRole("link", { name: "Grundlagenpfad" }),
     ).toHaveAttribute("href", "/kurse#lernpfad");
-    expect(screen.getByRole("link", { name: "Visuelles Lernen" })).toHaveAttribute(
-      "href",
-      "/kurse#tiefer-gehen",
-    );
+    expect(
+      screen.getByRole("link", { name: "Visuelles Lernen" }),
+    ).toHaveAttribute("href", "/kurse#tiefer-gehen");
     expect(screen.getByRole("link", { name: "Blog" })).toHaveAttribute(
       "href",
       "/blog",
@@ -185,16 +184,16 @@ describe("Footer semantics and stable public dates", () => {
     const inner = document.querySelector("footer > div");
     expect(inner).toHaveClass("max-w-[75rem]", "px-4", "sm:px-6");
     expect(inner).not.toHaveClass("max-w-6xl");
-    const brandColumn = screen
-      .getByText("Freie Lernplattform")
-      .closest("div");
+    const brandColumn = screen.getByText("Freie Lernplattform").closest("div");
     expect(brandColumn).toHaveClass("lg:border-t", "lg:border-border/50");
   });
 
   it("sets the old wordmark: ink with the .ai in Mennige", async () => {
     await renderFooter("de");
 
-    const home = screen.getByRole("link", { name: "loehrning.ai - Startseite" });
+    const home = screen.getByRole("link", {
+      name: "loehrning.ai - Startseite",
+    });
     expect(home).toHaveTextContent(/^loehrning\.ai$/);
     expect(home).toHaveClass("font-bold", "text-foreground");
     const suffix = home.querySelector("span");
@@ -202,7 +201,7 @@ describe("Footer semantics and stable public dates", () => {
     expect(suffix).toHaveClass("text-brand-orange");
   });
 
-  it("is a light pastel band, never black or graphit, with the old geometry at its edges", async () => {
+  it("is a flat paper band with no pastel shapes and no black ground", async () => {
     await renderFooter("de");
 
     const footer = document.querySelector("footer");
@@ -211,29 +210,23 @@ describe("Footer semantics and stable public dates", () => {
       /Freie Kurse, Workshops und quelloffene Materialien/,
     );
     expect(footer?.innerHTML).not.toMatch(/text-\[(?:9|10|11)px\]/);
-    // The warm Pfirsich-Wash ground with ink text (never the sky wash of a
-    // band above it); no graphit scope, no dark token and no black fill
-    // anywhere inside.
-    expect(footer).toHaveClass("bg-peach-wash", "text-foreground");
-    expect(footer).not.toHaveClass("bg-sky-wash");
+    expect(footer).toHaveClass("bg-paper", "text-foreground");
     expect(footer?.className).not.toMatch(/dark-section|plakat-footer/);
     expect(footer?.outerHTML).not.toMatch(
       /\bbg-(?:foreground|black|graphit|dark-bg|neutral-9\d\d|zinc-9\d\d|stone-9\d\d)\b|#141414|#111111|#1a1a1a/,
     );
-    // The pastel geometry is decorative: hidden from assistive technology,
-    // never interactive, kept out of the phone layout, and never a negative
-    // top offset that would let the band's overflow cut a shape flat.
-    const shapes = footer?.querySelectorAll("[data-footer-shape]") ?? [];
-    expect(shapes.length).toBeGreaterThan(0);
-    for (const shape of shapes) {
-      expect(shape).toHaveAttribute("aria-hidden", "true");
-      expect(shape).toHaveClass("pointer-events-none", "absolute", "hidden");
-      expect(shape.className).toMatch(/\bbg-brand-(?:pink|acid|peach|sky)\//);
-      expect(shape.className).not.toMatch(/(?:^|\s)-top-/);
-    }
+    // Retired accents are gone: no corner shapes, no pastel fills.
+    expect(footer?.querySelectorAll("[data-footer-shape]").length).toBe(0);
+    expect(footer?.outerHTML).not.toMatch(
+      /brand-(?:pink|acid|peach|sky|cobalt|teal)|peach-wash|sky-wash/,
+    );
     // Column heads and the kicker are the old mono caps in Mennige tief.
     for (const heading of footer?.querySelectorAll("h2") ?? []) {
-      expect(heading).toHaveClass("font-ui-mono", "uppercase", "text-kupfer-dark");
+      expect(heading).toHaveClass(
+        "font-ui-mono",
+        "uppercase",
+        "text-kupfer-dark",
+      );
     }
   });
 
@@ -272,48 +265,21 @@ describe("Footer semantics and stable public dates", () => {
   });
 });
 
-describe("Footer link disclosure below lg", () => {
+describe("Footer link columns", () => {
   beforeEach(() => {
     getRequestLocaleMock.mockReset();
   });
 
-  it("collapses the three link columns into a disclosure that starts closed", async () => {
+  it("shows the three link columns at every width, with no disclosure", async () => {
     await renderFooter("de");
 
-    const disclosure = screen.getByTestId("footer-group-disclosure");
-    expect(disclosure.tagName).toBe("DETAILS");
-    // Closed markup is what the first paint of a phone gets. An `open`
-    // attribute here would restore the roughly 450px column stack the
-    // disclosure exists to remove.
-    expect(disclosure).not.toHaveAttribute("open");
+    expect(document.querySelector("details, summary")).toBeNull();
+    expect(screen.queryByTestId("footer-group-disclosure")).toBeNull();
+    expect(screen.queryByText("Alle Bereiche")).toBeNull();
 
-    const summary = disclosure.querySelector("summary");
-    expect(summary).not.toBeNull();
-    expect(summary?.parentElement).toBe(disclosure);
-    expect(summary).toHaveTextContent("Alle Bereiche");
-    // The summary is the only way into the columns on a phone: 44px floor,
-    // and a label at 14px (the text-label token, 0.875rem) rather than
-    // anything below the 12px typography floor.
-    expect(summary?.className).toContain("min-h-11");
-    expect(summary?.className).toContain("text-label");
-
-    const indicator = summary?.querySelector("[aria-hidden='true']");
-    expect(indicator).toHaveTextContent("+");
-  });
-
-  it("labels the disclosure in reviewed English copy", async () => {
-    await renderFooter("en");
-
-    const disclosure = screen.getByTestId("footer-group-disclosure");
-    expect(disclosure.querySelector("summary")).toHaveTextContent(
-      "All sections",
-    );
-  });
-
-  it("keeps every column destination inside the disclosure and the legal row outside it", async () => {
-    await renderFooter("de");
-
-    const disclosure = screen.getByTestId("footer-group-disclosure");
+    const footerNav = screen.getByRole("navigation", {
+      name: "Navigation in der Fußzeile",
+    });
     for (const name of [
       "Alle Kurse",
       "Grundlagenpfad",
@@ -328,54 +294,20 @@ describe("Footer link disclosure below lg", () => {
       "Hilfe",
       "Kontakt",
     ]) {
-      expect(disclosure).toContainElement(screen.getByRole("link", { name }));
+      expect(footerNav).toContainElement(screen.getByRole("link", { name }));
     }
     for (const heading of screen.getAllByRole("heading", { level: 2 })) {
-      expect(disclosure).toContainElement(heading);
+      expect(footerNav).toContainElement(heading);
     }
 
-    // Legal reachability never depends on opening anything.
+    const grid = footerNav.firstElementChild;
+    expect(grid?.className).toContain("grid-cols-2");
+    expect(grid?.className).toContain("md:grid-cols-3");
+
     const legal = screen.getByRole("navigation", {
       name: "Rechtliche Informationen",
     });
-    expect(disclosure).not.toContainElement(legal);
-    for (const name of ["Impressum", "Datenschutz", "Lizenzrichtlinie"]) {
-      expect(disclosure).not.toContainElement(
-        screen.getByRole("link", { name }),
-      );
-    }
-    expect(disclosure).not.toContainElement(
-      screen.getByTestId("footer-copyright"),
-    );
-  });
-
-  it("hands the desktop grid back unchanged from lg", async () => {
-    await renderFooter("de");
-
-    const disclosure = screen.getByTestId("footer-group-disclosure");
-    // ::details-content is the only handle CSS has on a closed <details>.
-    // Lifting the user-agent content-visibility there is what makes the grid
-    // render at lg exactly as it did before the wrapper existed.
-    expect(disclosure.className).toContain(
-      "lg:[&::details-content]:[content-visibility:visible]",
-    );
-    expect(disclosure.className).toContain(
-      "lg:[&::details-content]:[block-size:auto]",
-    );
-
-    // The summary disappears at lg only where that same pseudo-element is
-    // supported. Without the @supports guard an older engine would hide the
-    // summary and leave the columns unreachable.
-    const summary = disclosure.querySelector("summary");
-    expect(summary?.className).toContain(
-      "lg:supports-[selector(::details-content)]:hidden",
-    );
-
-    const grid = disclosure.querySelector("summary + div");
-    expect(grid?.className).toContain("grid-cols-2");
-    expect(grid?.className).toContain("md:grid-cols-3");
-    // Open-state breathing room below lg only; desktop spacing is untouched.
-    expect(grid?.className).toContain("lg:pt-0");
+    expect(footerNav).not.toContainElement(legal);
   });
 
   it("sets the wordmark and two profile squares on one phone row and restores the column from sm", async () => {
@@ -435,7 +367,9 @@ describe("Footer link disclosure below lg", () => {
   it("sizes the phone wordmark like the header's lockup and restores it from sm", async () => {
     await renderFooter("de");
 
-    const home = screen.getByRole("link", { name: "loehrning.ai - Startseite" });
+    const home = screen.getByRole("link", {
+      name: "loehrning.ai - Startseite",
+    });
     expect(home).toHaveClass("text-xl", "sm:text-[2rem]");
     expect(home.className).not.toContain("text-[1.75rem]");
   });
@@ -453,7 +387,7 @@ describe("Footer link disclosure below lg", () => {
     ).toEqual(["/workshops", "/demos", "/open-source"]);
   });
 
-  it("opens the phone disclosure as two columns plus one contact row", async () => {
+  it("lays the phone columns out as two columns plus one contact row", async () => {
     await renderFooter("de");
 
     const contact = screen
@@ -468,11 +402,11 @@ describe("Footer link disclosure below lg", () => {
     }
   });
 
-  it("opens and closes without any JavaScript in the footer", () => {
+  it("needs no JavaScript and no disclosure element", () => {
     const source = readFileSync(join(__dirname, "footer.tsx"), "utf8");
 
-    expect(source).toMatch(/<details\b/);
-    expect(source).toMatch(/<summary\b/);
+    expect(source).not.toMatch(/<details\b/);
+    expect(source).not.toMatch(/<summary\b/);
     expect(source).not.toMatch(/["']use client["']/);
     expect(source).not.toMatch(/\buseState\b|\buseEffect\b|\buseRef\b/);
     expect(source).not.toMatch(/\son[A-Z][A-Za-z]*=/);
