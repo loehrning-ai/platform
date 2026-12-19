@@ -38,55 +38,59 @@ export const HOME_COPY = {
       startBadge: "Hier starten",
       viewAllCourses: "Alle Kurse ansehen",
     },
-    workflow: {
-      headline: "Material zum Nachlesen und Ausprobieren",
-      // Section caption, from lg: facts only.
+    more: {
+      headline: "Weiter gehen",
+      // Section caption: facts only.
       boardLabel: (areas: number) => `${areas} Bereiche · ohne Konto`,
-      boardAriaLabel: "Werkzeuge und Lernressourcen",
-      resources: [
-        {
-          label: "Blog",
-          // One line at 320px, never truncated; the same line at every width.
-          short: "KI und Recht, mit Quellen",
-          href: "/blog",
-        },
-        {
-          label: "Lernbücher",
-          // One line at 320px, never truncated; the same line at every width.
-          short: "Kapitel mit Quellen",
-          href: "/buecher",
-        },
-        {
-          label: "Praxisbeispiele",
-          // One line at 320px, never truncated; the same line at every width.
-          short: "Abläufe zum Ausprobieren",
-          href: "/demos",
-        },
-        {
-          label: "Workshops",
-          // One line at 320px, never truncated; the same line at every width.
-          short: "Fälle für Teams",
-          href: "/workshops",
-        },
-        {
-          label: "Open Source",
-          // One line at 320px, never truncated; the same line at every width.
-          short: "Code, Version, Lizenz",
-          href: "/open-source",
-        },
-      ],
-      accountBody:
-        "Kostenloses Konto: Fortschritt und Arbeitsbelege auf jedem Gerät.",
-      accountCta: "Zum Konto",
+      listLabel: "Weitere Lernangebote",
+      kickers: {
+        deeper: "Tiefer gehen",
+        workshops: "Workshops",
+        demos: "Praxisbeispiele",
+        books: "Lernbücher",
+        openSource: "Open Source",
+        blog: "Blog",
+      },
+      lessonsMeta: (lessons: number, duration: string) =>
+        `${lessons} Lektionen · ${duration}`,
+      workshopKicker: (number: string) => `Workshop ${number}`,
+      workshopMeta: (minutes: number) => `ca. ${minutes} Min.`,
+      allWorkshops: "Alle Workshops ansehen",
+      allWorkshopsMeta: (count: number) => `${count} Workshops`,
+      demosTitle: (count: number) => `${count} Demos`,
+      demosMeta: "Alle Praxisbeispiele",
+      bookMeta: (chapters: number, pages: number, minutes: number) =>
+        `${chapters} Kapitel · ${pages} Seiten · ${minutes} Min.`,
+      openSourceTitle: "Code, Version, Lizenz",
+      openSourceMeta: "MIT-Lizenz",
+      blogMeta: (date: string, minutes: number) => `${date} · ${minutes} Min.`,
     },
-    companion: {
-      demosTitle: "Zum Anfassen",
-      demosRailLabel: "Demos aus den Workshops",
-      demoMeta: (number: string) => `Workshop ${number} · Demo`,
-      booksTitle: "Lernbücher",
-      booksRailLabel: "Lernbücher der Plattform",
-      bookMeta: (chapters: number, minutes: number) =>
-        `${chapters} Kapitel · ${minutes} Min.`,
+    tryIt: {
+      kicker: "Probier es jetzt",
+      headline: "Erst antworten, dann die Lösung",
+      idle: "Wähle eine Antwort.",
+      right: "Richtig.",
+      wrong: "Nicht ganz.",
+      yourChoice: "Deine Wahl",
+      correct: "Richtig",
+      next: "Weiter mit Lektion 1",
+    },
+    paths: {
+      headline: "Wo fängst du an?",
+      listLabel: "Drei Einstiege",
+      course: (step: number) => `Kurs ${String(step).padStart(2, "0")}`,
+      examplesKicker: "Praxisbeispiele",
+      zero: "Ich fange bei null an.",
+      law: "Ich muss den EU AI Act kennen.",
+      apply: "Ich will sofort anwenden.",
+      lessonsMeta: (lessons: number, duration: string) =>
+        `${lessons} Lektionen · ${duration}`,
+      demosMeta: (count: number) => `${count} Demos`,
+    },
+    account: {
+      body: "Kostenloses Konto: Fortschritt und Arbeitsbelege auf jedem Gerät.",
+      cta: "Zum Konto",
+      author: "Von Tim Löhr",
     },
   },
   en: {
@@ -124,54 +128,58 @@ export const HOME_COPY = {
       startBadge: "Start here",
       viewAllCourses: "See all courses",
     },
-    workflow: {
-      headline: "Material to read and try",
+    more: {
+      headline: "Go further",
       boardLabel: (areas: number) => `${areas} areas · no account needed`,
-      boardAriaLabel: "Tools and learning resources",
-      resources: [
-        {
-          label: "Blog",
-          // One line at 320px, never truncated; the same line at every width.
-          short: "AI and law, with sources",
-          href: "/blog",
-        },
-        {
-          label: "Learning books",
-          // One line at 320px, never truncated; the same line at every width.
-          short: "Chapters with sources",
-          href: "/buecher",
-        },
-        {
-          label: "Applied examples",
-          // One line at 320px, never truncated; the same line at every width.
-          short: "Workflows to try",
-          href: "/demos",
-        },
-        {
-          label: "Workshops",
-          // One line at 320px, never truncated; the same line at every width.
-          short: "Cases for teams",
-          href: "/workshops",
-        },
-        {
-          label: "Open Source",
-          // One line at 320px, never truncated; the same line at every width.
-          short: "Code, version, licence",
-          href: "/open-source",
-        },
-      ],
-      accountBody:
-        "Free account: progress and work artifacts on every device.",
-      accountCta: "Go to account",
+      listLabel: "More ways to learn",
+      kickers: {
+        deeper: "Go deeper",
+        workshops: "Workshops",
+        demos: "Hands-on examples",
+        books: "Learning books",
+        openSource: "Open Source",
+        blog: "Blog",
+      },
+      lessonsMeta: (lessons: number, duration: string) =>
+        `${lessons} lessons · ${duration}`,
+      workshopKicker: (number: string) => `Workshop ${number}`,
+      workshopMeta: (minutes: number) => `about ${minutes} min`,
+      allWorkshops: "See all workshops",
+      allWorkshopsMeta: (count: number) => `${count} workshops`,
+      demosTitle: (count: number) => `${count} demos`,
+      demosMeta: "See all examples",
+      bookMeta: (chapters: number, pages: number, minutes: number) =>
+        `${chapters} chapters · ${pages} pages · ${minutes} min`,
+      openSourceTitle: "Code, version, licence",
+      openSourceMeta: "MIT licence",
+      blogMeta: (date: string, minutes: number) => `${date} · ${minutes} min`,
     },
-    companion: {
-      demosTitle: "Hands on",
-      demosRailLabel: "Demos from the workshops",
-      demoMeta: (number: string) => `Workshop ${number} · Demo`,
-      booksTitle: "Learning books",
-      booksRailLabel: "Learning books on this platform",
-      bookMeta: (chapters: number, minutes: number) =>
-        `${chapters} chapters · ${minutes} min`,
+    tryIt: {
+      kicker: "Try it now",
+      headline: "Answer first, then the solution",
+      idle: "Choose an answer.",
+      right: "Correct.",
+      wrong: "Not quite.",
+      yourChoice: "Your choice",
+      correct: "Correct",
+      next: "Continue with lesson 1",
+    },
+    paths: {
+      headline: "Where do you start?",
+      listLabel: "Three ways in",
+      course: (step: number) => `Course ${String(step).padStart(2, "0")}`,
+      examplesKicker: "Hands-on examples",
+      zero: "I am starting from zero.",
+      law: "I need to know the EU AI Act.",
+      apply: "I want to apply it right away.",
+      lessonsMeta: (lessons: number, duration: string) =>
+        `${lessons} lessons · ${duration}`,
+      demosMeta: (count: number) => `${count} demos`,
+    },
+    account: {
+      body: "Free account: progress and work artifacts on every device.",
+      cta: "Go to account",
+      author: "By Tim Löhr",
     },
   },
 } as const satisfies Readonly<Record<Locale, object>>;

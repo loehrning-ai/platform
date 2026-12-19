@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { HeroSection } from "@/components/home/hero";
-import { MobileRails } from "@/components/home/mobile-rails";
+import { AccountBand } from "@/components/home/account-band";
+import { MoreGrid } from "@/components/home/more-grid";
 import { RouteSection } from "@/components/home/route-section";
-import { Workflow } from "@/components/home/workflow";
+import { StartPaths } from "@/components/home/start-paths";
+import { TrySection } from "@/components/home/try-section";
 import { HOME_COPY } from "@/components/home/home-copy";
 import { HOME_CONTAINER } from "@/components/home/home-container";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
@@ -60,15 +62,18 @@ export default async function HomePage() {
         <RouteSection locale={locale} />
       </div>
 
-      {/* 2. Weiter gehen: the rest of the platform. #alles is the target of
-             the hero's "Lieber stöbern" link. */}
-      <div id="alles" className="scroll-mt-24">
-        {/* Companion shell only (below lg): the applied examples and the
-            learning books as horizontal rails. */}
-        <MobileRails locale={locale} />
-
-        {/* Ressourcen and the account band. */}
-        <Workflow locale={locale} />
+      {/* 2. The rest of the platform: Weiter gehen (#alles is the target of
+             the hero's "Lieber stöbern" link), Probier es, Wo fängst du an?
+             and the account band. One wrapper, so "ressourcen-section" holds
+             the resources and the account sentence together. */}
+      <div
+        data-testid="ressourcen-section"
+        className={`home-tail ${HOME_CONTAINER}`}
+      >
+        <MoreGrid locale={locale} />
+        <TrySection locale={locale} />
+        <StartPaths locale={locale} />
+        <AccountBand locale={locale} />
       </div>
     </>
   );

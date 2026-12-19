@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { COURSE_CATALOG } from "@/lib/courses/catalog";
 import { courseGroupFor } from "@/lib/courses/tracks";
 import { RouteSection } from "./route-section";
-import { Workflow } from "./workflow";
+import { MoreGrid } from "./more-grid";
+import { TrySection } from "./try-section";
 
 const SPINE_LESSONS = COURSE_CATALOG.filter(
   (course) => courseGroupFor(course.slug) === "spine",
@@ -16,14 +17,16 @@ describe("homepage static content visibility", () => {
     const html = renderToString(
       <>
         <RouteSection />
-        <Workflow />
+        <MoreGrid />
+        <TrySection />
       </>,
     );
 
     expect(html).not.toContain("opacity:0");
     expect(html).not.toContain("scaleX(0)");
     expect(html).toContain("Vier Kurse in fester Reihenfolge");
-    expect(html).toContain("Material zum Nachlesen und Ausprobieren");
+    expect(html).toContain("Weiter gehen");
+    expect(html).toContain("Erst antworten, dann die Lösung");
     // The Ground rules strip is gone from the page.
     expect(html).not.toContain("Grundregeln");
     expect(html).not.toContain("platform-principles");

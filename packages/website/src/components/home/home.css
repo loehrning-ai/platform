@@ -145,6 +145,71 @@
   transform: translateY(2px);
 }
 
+/* Tiles of the grids below the route lift the same way. */
+.home-tile-link:focus-visible {
+  transform: translateY(-6px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-tile-link:hover {
+    transform: translateY(-6px);
+  }
+}
+
+.home-tile-link:active {
+  transform: translateY(2px);
+}
+
+/* ── Probier es: native radios, no JavaScript ───────────────────────────── */
+
+.home-try-tag > span {
+  display: none;
+}
+
+/* The answer area is one grid cell with three stacked states, so its height
+   is the tallest state and nothing shifts when a state is shown. */
+.home-try-answer {
+  display: grid;
+}
+
+.home-try-state {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.home-try-idle {
+  visibility: visible;
+}
+
+.home-try:has(input:checked) .home-try-idle {
+  visibility: hidden;
+}
+
+.home-try:has(label[data-correct="true"] input:checked) .home-try-right,
+.home-try:has(label[data-correct="false"] input:checked) .home-try-wrong {
+  visibility: visible;
+}
+
+/* Once an answer is chosen the right one is marked in ink with a check
+   word, and a wrong choice in Mennige with a cross word: never colour alone. */
+.home-try:has(input:checked) label[data-correct="true"] {
+  border-color: var(--color-foreground);
+  box-shadow: inset 0 0 0 1px var(--color-foreground);
+}
+
+.home-try:has(input:checked) label[data-correct="true"] .home-try-tag-correct {
+  display: inline-flex;
+}
+
+.home-try label[data-correct="false"]:has(input:checked) {
+  border-color: var(--color-brand-orange);
+  box-shadow: inset 0 0 0 1px var(--color-brand-orange);
+}
+
+.home-try label[data-correct="false"]:has(input:checked) .home-try-tag-chosen {
+  display: inline-flex;
+}
+
 /* ── Load choreography: once, about 900ms in total ───────────────────────── */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -242,16 +307,23 @@
 @media (prefers-reduced-motion: reduce) {
   .home-stage *,
   .home-stage *::before,
-  .home-stage *::after {
+  .home-stage *::after,
+  .home-tail *,
+  .home-tail *::before,
+  .home-tail *::after {
     animation: none !important;
     transition: none !important;
   }
   .home-plate-link:hover,
   .home-plate-link:focus-visible,
-  .home-plate-link:active {
+  .home-plate-link:active,
+  .home-tile-link:hover,
+  .home-tile-link:focus-visible,
+  .home-tile-link:active {
     transform: none;
   }
-  .home-plate-art {
+  .home-plate-art,
+  .home-tile-art {
     transform: none !important;
   }
 }
