@@ -1,0 +1,257 @@
+/*
+ * Homepage "Die Route": layout and load choreography.
+ *
+ * Everything here is CSS: no JavaScript observers, no scroll listeners, no
+ * loops. Motion runs once at load, uses transform (and a short opacity fade
+ * on small text) only, and is declared inside prefers-reduced-motion:
+ * no-preference, so the final state is also the reduced-motion state.
+ * Colours come from the platform tokens (globals.css @theme).
+ */
+
+/* ── Layout: hero text and the route plates share one grid ───────────────── */
+
+.home-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: clip;
+}
+
+@media (min-width: 64rem) {
+  .home-stage {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+  .home-stage > .home-hero {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .home-stage > .home-route {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* ── Headline lockup ─────────────────────────────────────────────────────── */
+
+.home-h1 {
+  font-size: clamp(1.875rem, 9.2vw, 2.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 40rem) {
+  .home-h1 {
+    font-size: clamp(2.5rem, 6.4vw, 3.5rem);
+  }
+}
+
+@media (min-width: 64rem) {
+  .home-h1 {
+    font-size: clamp(2.25rem, min(3.9vw, 8.5svh), 3.5rem);
+  }
+}
+
+.home-line {
+  display: block;
+}
+
+/* A word sits in a mask; its text rises into view from below the mask. The
+   padding and the negative margin keep descenders unclipped without changing
+   the line height. */
+.home-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-block: 0.04em 0.12em;
+  margin-block: -0.04em -0.12em;
+}
+
+.home-w-in {
+  display: inline-block;
+}
+
+/* The Mennige block behind "verstehen." with Kalkweiß type (5.15:1). */
+.home-mark {
+  position: relative;
+  isolation: isolate;
+  padding-inline: 0.14em;
+  margin-inline: -0.04em 0.04em;
+}
+
+.home-mark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-brand-orange);
+  transform-origin: left center;
+}
+
+.home-mark .home-w-in {
+  color: var(--color-background);
+}
+
+/* ── Plates ──────────────────────────────────────────────────────────────── */
+
+.home-plate {
+  --dx: 0%;
+  --dy: calc(var(--i, 0) * -14%);
+  --r: calc((var(--i, 0) - 1.5) * 1.4deg);
+}
+
+@media (min-width: 40rem) {
+  .home-plate:nth-child(1) {
+    --dx: 52%;
+    --dy: 52%;
+    --r: -2.5deg;
+  }
+  .home-plate:nth-child(2) {
+    --dx: -52%;
+    --dy: 52%;
+    --r: 2deg;
+  }
+  .home-plate:nth-child(3) {
+    --dx: 52%;
+    --dy: -52%;
+    --r: 1.5deg;
+  }
+  .home-plate:nth-child(4) {
+    --dx: -52%;
+    --dy: -52%;
+    --r: -1.5deg;
+  }
+}
+
+.home-numeral {
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+
+/* Hover and focus: a 6px lift. The colour flip (the anti colour) is on the
+   element's utility classes. Touch gets a small press instead. */
+.home-plate-link:focus-visible {
+  transform: translateY(-6px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-plate-link:hover {
+    transform: translateY(-6px);
+  }
+}
+
+.home-plate-link:active {
+  transform: translateY(2px);
+}
+
+/* ── Load choreography: once, about 900ms in total ───────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-w-in {
+    animation: home-rise 700ms var(--ease-deck) backwards;
+    animation-delay: calc(var(--w, 0) * 60ms);
+  }
+
+  .home-mark::before {
+    animation: home-wipe 380ms var(--ease-deck) backwards;
+    animation-delay: 120ms;
+  }
+
+  .home-kicker,
+  .home-lead,
+  .home-actions,
+  .home-facts-wrap {
+    animation: home-fade-up 480ms var(--ease-deck) backwards;
+  }
+  .home-kicker {
+    animation-delay: 0ms;
+  }
+  .home-lead {
+    animation-delay: 260ms;
+  }
+  .home-actions {
+    animation-delay: 340ms;
+  }
+  .home-facts-wrap {
+    animation-delay: 420ms;
+  }
+
+  /* Transform only, so plate 01 (the likely largest image) is never hidden. */
+  .home-plate {
+    animation: home-deal 520ms var(--ease-deck) backwards;
+    animation-delay: calc(200ms + var(--i, 0) * 70ms);
+  }
+
+  .home-numeral {
+    animation: home-flip 500ms var(--ease-deck) backwards;
+    animation-delay: calc(560ms + var(--i, 0) * 70ms);
+  }
+
+  /* Sections below the fold: a short rise and fade as they enter, where the
+     browser supports scroll timelines. Elsewhere they are simply visible. */
+  @supports (animation-timeline: view()) {
+    .home-reveal {
+      animation: home-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes home-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes home-wipe {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes home-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes home-deal {
+  from {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r));
+  }
+}
+
+@keyframes home-flip {
+  from {
+    transform: perspective(420px) rotateX(40deg);
+  }
+}
+
+@keyframes home-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ── Reduced motion: final states, no animation, no transition ──────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .home-stage *,
+  .home-stage *::before,
+  .home-stage *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .home-plate-link:hover,
+  .home-plate-link:focus-visible,
+  .home-plate-link:active {
+    transform: none;
+  }
+  .home-plate-art {
+    transform: none !important;
+  }
+}

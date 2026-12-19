@@ -8,35 +8,34 @@ export const HOME_COPY = {
         "Kostenfreie KI-Kurse auf Deutsch und Englisch, dazu Workshops, Bücher, Demos und Open-Source-Werkzeuge, mit Quellen und klaren Zugangsregeln.",
     },
     hero: {
+      kicker: "Kostenlos · ohne Konto · Deutsch und Englisch",
       headline: ["KI", "verstehen.", "Sicher anwenden."],
+      // Counts are words from the registries ("Vier Kurse", "sieben ...").
+      lead: (courses: string, demos: string) =>
+        `${courses} Kurse, ${demos} Praxisbeispiele, Workshops und Bücher. Du brauchst kein Konto.`,
       primaryCta: "Lernroute wählen",
-      globeToggle: "Animation pausieren",
-      pillars: [
-        {
-          title: "Lernen",
-          body: "Antworte zuerst, dann siehst du die Lösung.",
-          href: "/kurse",
-        },
-        {
-          title: "Prüfen",
-          body: "Ändere eine Variable und vergleiche.",
-          href: "/demos",
-        },
-        {
-          title: "Anwenden",
-          body: "Übertrag die Regel auf einen neuen Fall.",
-          href: "/workshops",
-        },
-      ],
+      browseLink: "Lieber stöbern",
+      factsLabel: "Die Plattform in Zahlen",
+      facts: {
+        courses: "Kurse",
+        lessons: "Lektionen",
+        demos: "Praxisbeispiele",
+        price: "Preis, ohne Konto",
+        priceValue: "0 €",
+      },
     },
     offering: {
       headline: "Vier Kurse in fester Reihenfolge",
-      // Section caption, from lg: facts only, never a restated heading.
+      sub: (hours: string) =>
+        `Jeder Kurs baut auf dem vorherigen auf. Zusammen ca. ${hours} Std.`,
+      // Section caption: facts only, never a restated heading.
       routeSignal: (lessons: number) => `${lessons} Lektionen`,
       routeLabel: "Empfohlener Grundlagenpfad",
       lessonLabel: "Lektionen",
-      deeperSummary: (count: number) =>
-        `Dazu ${count} Kurse zum visuellen Lernen über Daten und KI-Betrieb.`,
+      courseOf: (step: number, total: number) => `Kurs ${step} von ${total}`,
+      lessonsMeta: (lessons: number, duration: string) =>
+        `${lessons} Lektionen · ${duration}`,
+      startBadge: "Hier starten",
       viewAllCourses: "Alle Kurse ansehen",
     },
     workflow: {
@@ -97,35 +96,33 @@ export const HOME_COPY = {
         "Free AI courses in German and English, plus workshops, books, demos and open-source tools, with sources and clear access rules.",
     },
     hero: {
+      kicker: "Free · no account · German and English",
       headline: ["Understand", "AI.", "Apply it safely."],
+      lead: (courses: string, demos: string) =>
+        `${courses} courses, ${demos} hands-on examples, workshops and books. No account needed.`,
       primaryCta: "Choose a learning route",
-      globeToggle: "Pause animation",
-      pillars: [
-        {
-          title: "Learn",
-          body: "Answer first, then see the solution.",
-          href: "/kurse",
-        },
-        {
-          title: "Check",
-          body: "Change one variable and compare.",
-          href: "/demos",
-        },
-        {
-          title: "Apply",
-          body: "Use the rule on a new case.",
-          href: "/workshops",
-        },
-      ],
+      browseLink: "Just browse",
+      factsLabel: "The platform in numbers",
+      facts: {
+        courses: "Courses",
+        lessons: "Lessons",
+        demos: "Hands-on examples",
+        price: "Price, no account",
+        priceValue: "€0",
+      },
     },
     offering: {
       headline: "Four courses in a set order",
+      sub: (hours: string) =>
+        `Each course builds on the last. About ${hours} hours in total.`,
       routeSignal: (lessons: number) => `${lessons} lessons`,
       routeLabel: "Recommended foundation path",
       lessonLabel: "lessons",
-      deeperSummary: (count: number) =>
-        `Plus ${count} visual-learning courses on data and AI operations.`,
-      viewAllCourses: "View all courses",
+      courseOf: (step: number, total: number) => `Course ${step} of ${total}`,
+      lessonsMeta: (lessons: number, duration: string) =>
+        `${lessons} lessons · ${duration}`,
+      startBadge: "Start here",
+      viewAllCourses: "See all courses",
     },
     workflow: {
       headline: "Material to read and try",

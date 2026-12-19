@@ -11,8 +11,7 @@ test.describe("Homepage learning-platform transparency", () => {
     await kurse.scrollIntoViewIfNeeded();
     await expect(kurse).toContainText("Vier Kurse");
     await expect(kurse).toContainText("KI-Führerschein");
-    // Each course card leads with its people picture (course-artwork.tsx)
-    // at every width: a 72px crop on a phone, the 16:7 plate from sm.
+    // Each course plate leads with its people picture (route-plate.tsx).
     const courseImages = kurse.locator("[data-course-artwork] img");
     await expect(courseImages).toHaveCount(4);
     for (const image of await courseImages.all()) {

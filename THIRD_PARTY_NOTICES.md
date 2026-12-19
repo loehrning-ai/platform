@@ -18,10 +18,6 @@ The site's sans-serif face is Figtree by Erik Kennedy, copyright 2022 The Figtre
 
 The application uses the `geist` package, distributed under the SIL Open Font License. It is installed from the package lock and is not checked into this repository.
 
-## Geographic outline data
-
-`packages/website/src/lib/country-polylines-3d.ts` contains transformed geographic outline data from `world-atlas`'s `countries-50m.json`, processed with `topojson-client`. Both packages are distributed under the ISC License. The generated file retains source and transformation attribution. The complete upstream notices, including their distinct copyright years, are reproduced in `LICENSES/world-atlas-ISC.txt` and `LICENSES/topojson-client-ISC.txt`.
-
 ## Workshop bundles
 
 `packages/website/public/workshops/**` holds self-study workshop material authored by Tim Löhr — decks, field cards, and participant kits. The `NORTHWIND` case data is fully synthetic. Workshop 02 reproduces no third-party marks and no third-party financial material. Vendored fonts under `public/workshops/**/assets/fonts/` are OFL-1.1 (see above).

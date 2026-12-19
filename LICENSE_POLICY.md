@@ -9,7 +9,7 @@ The following original project material is licensed under [LICENSES/MIT.txt](LIC
 - root configuration and public documentation, excluding `CODE_OF_CONDUCT.md`,
   `marketing/**`, and brand artwork;
 - `scripts/**`, including root verification tools and their tests;
-- `packages/website/src/**`, excluding the exact reserved paths `src/fonts/**`, `src/app/blog/**`, `src/lib/blog-metadata.ts`, and the ISC-licensed generated file `src/lib/country-polylines-3d.ts`;
+- `packages/website/src/**`, excluding the exact reserved paths `src/fonts/**`, `src/app/blog/**`, and `src/lib/blog-metadata.ts`;
 - `packages/website/scripts/**`;
 - `packages/website/tests/**`;
 - `packages/website/supabase/migrations/**`;
@@ -28,10 +28,6 @@ working archives are not dependencies and are not part of the public tree.
 ## Workshop bundles
 
 `packages/website/public/workshops/**` is copyright Tim Löhr, all rights reserved, except vendored fonts under `public/workshops/**/assets/fonts/**`, which are SIL Open Font License 1.1 (see `LICENSES/OFL-1.1.txt` and `LICENSES/OFL-1.1-JetBrainsMono.txt`).
-
-## ISC geographic data
-
-`packages/website/src/lib/country-polylines-3d.ts` contains transformed geographic outline data from `world-atlas`, processed with `topojson-client`. It is distributed under the upstream ISC licenses reproduced in `LICENSES/world-atlas-ISC.txt` and `LICENSES/topojson-client-ISC.txt`. The generated file retains source and transformation attribution and is not included in this project's MIT grant.
 
 ## CC BY 4.0
 

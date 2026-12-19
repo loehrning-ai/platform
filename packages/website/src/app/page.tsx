@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { HeroSection } from "@/components/home/hero";
 import { MobileRails } from "@/components/home/mobile-rails";
-import { Offering } from "@/components/home/offering";
+import { RouteSection } from "@/components/home/route-section";
 import { Workflow } from "@/components/home/workflow";
 import { HOME_COPY } from "@/components/home/home-copy";
-import { HeroGlobeFrame } from "@/components/home/hero-globe-frame";
-import { HeroSignalFrame } from "@/components/home/hero-signal-frame";
+import { HOME_CONTAINER } from "@/components/home/home-container";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
@@ -53,26 +52,24 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1. Hero — the promise, stated once, on paper. Below lg it holds the
-             promise, the primary action and a window onto the line globe,
-             whose first frame is computed here on the server, with the
-             one-time signal from Berlin over it. */}
-      <HeroSection
-        locale={locale}
-        phoneGlobe={<HeroGlobeFrame />}
-        phoneIntro={<HeroSignalFrame />}
-      />
+      {/* 1. Hero and route: the promise and the four courses in one grid.
+             The plates sit beside the hero from lg and under it on a phone;
+             the DOM is the same at every width. */}
+      <div className={`home-stage ${HOME_CONTAINER}`}>
+        <HeroSection locale={locale} />
+        <RouteSection locale={locale} />
+      </div>
 
-      {/* 2. Kurse — the learning path + deeper labs */}
-      <Offering locale={locale} />
+      {/* 2. Weiter gehen: the rest of the platform. #alles is the target of
+             the hero's "Lieber stöbern" link. */}
+      <div id="alles" className="scroll-mt-24">
+        {/* Companion shell only (below lg): the applied examples and the
+            learning books as horizontal rails. */}
+        <MobileRails locale={locale} />
 
-      {/* 3. Companion shell only (below lg): the applied examples and the
-             learning books as horizontal rails, where the wide layout gives
-             each of them a card inside the Ressourcen section below. */}
-      <MobileRails locale={locale} />
-
-      {/* 4. Ressourcen — supporting material, one clear home */}
-      <Workflow locale={locale} />
+        {/* Ressourcen and the account band. */}
+        <Workflow locale={locale} />
+      </div>
     </>
   );
 }
