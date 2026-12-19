@@ -115,7 +115,7 @@ export function HeroSection({ locale = "de" }: HeroSectionProps) {
         </BrandButton>
         <Link
           href="#alles"
-          className="inline-flex min-h-11 items-center justify-center border-b border-foreground text-base font-semibold text-foreground outline-none transition-colors duration-150 hover:border-brand-orange hover:text-brand-orange max-sm:self-center"
+          className="inline-flex min-h-11 items-center justify-center border-b border-foreground text-base font-semibold text-foreground transition-colors duration-150 hover:border-brand-orange hover:text-brand-orange max-sm:self-center"
         >
           {copy.browseLink}
         </Link>

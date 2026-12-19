@@ -35,7 +35,7 @@ export function AccountBand({ locale = "de" }: { readonly locale?: Locale }) {
         <Link
           href={localizeHref("/ueber-mich", locale)}
           prefetch={false}
-          className="inline-flex min-h-11 items-center border-b border-foreground font-semibold text-foreground outline-none transition-colors duration-150 hover:border-brand-orange hover:text-brand-orange"
+          className="inline-flex min-h-11 items-center border-b border-foreground font-semibold text-foreground transition-colors duration-150 hover:border-brand-orange hover:text-brand-orange"
         >
           {copy.author}
         </Link>

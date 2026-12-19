@@ -45,7 +45,7 @@ export function RoutePlate({ course, index, total, locale }: RoutePlateProps) {
         href={localizeHref(course.href, locale)}
         prefetch={false}
         data-home-course-card=""
-        className="home-plate-link group flex h-full flex-col border border-hairline bg-paper text-foreground outline-none transition-[transform,background-color,color,border-color] duration-150 ease-out hover:border-foreground hover:bg-foreground hover:text-background focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background"
+        className="home-plate-link group flex h-full flex-col border border-hairline bg-paper text-foreground transition-[transform,background-color,color,border-color] duration-150 ease-out hover:border-foreground hover:bg-foreground hover:text-background focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background"
       >
         <span
           data-course-artwork=""

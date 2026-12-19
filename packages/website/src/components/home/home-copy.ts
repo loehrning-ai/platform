@@ -116,7 +116,7 @@ export const HOME_COPY = {
       },
     },
     offering: {
-      headline: "Four courses in a set order",
+      headline: "Four courses in a fixed order",
       sub: (hours: string) =>
         `Each course builds on the last. About ${hours} hours in total.`,
       routeSignal: (lessons: number) => `${lessons} lessons`,

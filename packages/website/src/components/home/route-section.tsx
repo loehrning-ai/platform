@@ -63,7 +63,7 @@ export function RouteSection({ locale = "de" }: { readonly locale?: Locale }) {
         <Link
           href={localizeHref("/kurse", locale)}
           prefetch={false}
-          className="inline-flex min-h-11 items-center gap-2 border-b border-foreground text-base font-semibold text-foreground outline-none transition-colors duration-150 hover:border-brand-orange hover:text-brand-orange"
+          className="inline-flex min-h-11 items-center gap-2 border-b border-foreground text-base font-semibold text-foreground transition-colors duration-150 hover:border-brand-orange hover:text-brand-orange"
         >
           {copy.viewAllCourses}
           <ArrowRight aria-hidden="true" size={16} />

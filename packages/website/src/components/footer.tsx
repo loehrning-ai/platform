@@ -163,7 +163,7 @@ const INTERNAL_LINK_CLASS =
 // squares on the wordmark's row; the accessible name comes from aria-label,
 // and the word returns from sm.
 const EXTERNAL_LINK_CLASS =
-  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-border bg-paper/70 py-2 text-sm font-medium text-foreground outline-none transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-brand-orange hover:bg-paper focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-paper motion-reduce:transform-none motion-reduce:transition-none sm:px-3";
+  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-sm border border-border bg-paper/70 py-2 text-sm font-medium text-foreground outline-none transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-brand-orange hover:bg-paper focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-paper motion-reduce:transform-none motion-reduce:transition-none sm:px-3";
 
 // Small mono caps in Mennige tief (6.47:1 on the wash), as the old footer
 // set its kicker and its column heads.

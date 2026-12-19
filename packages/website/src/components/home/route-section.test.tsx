@@ -162,7 +162,7 @@ describe("RouteSection", () => {
     expect(
       screen.getByRole("heading", {
         level: 2,
-        name: "Four courses in a set order",
+        name: "Four courses in a fixed order",
       }),
     ).toBeInTheDocument();
     expect(

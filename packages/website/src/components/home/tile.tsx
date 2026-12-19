@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import type { CSSProperties } from "react";
 import { PosterArt } from "@/components/plakat/poster-art";
 import type { HomeTileArt } from "@/components/home/home-tiles";
 import {
@@ -15,8 +14,6 @@ export interface TileProps {
   readonly title: string;
   readonly meta: string;
   readonly art: HomeTileArt;
-  /** Position in the grid, for the reveal stagger. */
-  readonly index?: number;
 }
 
 /**
@@ -32,18 +29,13 @@ export function Tile({
   title,
   meta,
   art,
-  index = 0,
 }: TileProps) {
   return (
-    <li
-      className="home-tile min-w-0"
-      data-home-tile=""
-      style={{ "--i": index } as CSSProperties}
-    >
+    <li className="min-w-0" data-home-tile="">
       <Link
         href={href}
         prefetch={false}
-        className="home-tile-link group flex h-full flex-col border border-hairline bg-paper text-foreground outline-none transition-[transform,background-color,color,border-color] duration-150 ease-out hover:border-foreground hover:bg-foreground hover:text-background focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background"
+        className="home-tile-link group flex h-full flex-col border border-hairline bg-paper text-foreground transition-[transform,background-color,color,border-color] duration-150 ease-out hover:border-foreground hover:bg-foreground hover:text-background focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background"
       >
         <TileArt art={art} />
         <span className="flex min-w-0 flex-1 items-start justify-between gap-3 p-3 sm:p-4">
@@ -51,7 +43,7 @@ export function Tile({
             <span className="block font-ui-mono text-xs leading-5 text-muted-foreground transition-colors duration-150 group-hover:text-background/85 group-focus-visible:text-background/85">
               {kicker}
             </span>
-            <span className="mt-1 line-clamp-2 block text-base font-bold leading-snug tracking-[-0.01em] [overflow-wrap:anywhere] sm:text-lg">
+            <span className="mt-1 line-clamp-2 block text-base font-bold leading-snug tracking-[-0.01em] break-words hyphens-auto sm:text-lg">
               {title}
             </span>
             {meta ? (
@@ -62,7 +54,7 @@ export function Tile({
           </span>
           <span
             aria-hidden="true"
-            className="mt-0.5 self-end inline-flex size-8 shrink-0 items-center justify-center border border-foreground text-foreground transition-colors duration-150 group-hover:border-brand-orange group-hover:bg-brand-orange group-hover:text-paper group-focus-visible:border-brand-orange group-focus-visible:bg-brand-orange group-focus-visible:text-paper max-[22.5rem]:hidden"
+            className="mt-0.5 self-end inline-flex size-8 shrink-0 items-center justify-center border border-foreground text-foreground transition-colors duration-150 group-hover:border-brand-orange group-hover:bg-brand-orange group-hover:text-paper group-focus-visible:border-brand-orange group-focus-visible:bg-brand-orange group-focus-visible:text-paper max-sm:hidden"
           >
             <ArrowRight size={16} />
           </span>

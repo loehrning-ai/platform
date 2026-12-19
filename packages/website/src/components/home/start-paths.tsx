@@ -84,7 +84,7 @@ export function StartPaths({ locale = "de" }: { readonly locale?: Locale }) {
         data-testid="home-start-paths"
         className="mt-6 grid auto-rows-fr grid-cols-1 gap-3 sm:gap-4 min-[40rem]:grid-cols-3"
       >
-        {entries.map((entry, index) => (
+        {entries.map((entry) => (
           <Tile
             key={entry.key}
             href={entry.href}
@@ -92,7 +92,6 @@ export function StartPaths({ locale = "de" }: { readonly locale?: Locale }) {
             title={entry.title}
             meta={entry.meta}
             art={entry.art}
-            index={index}
           />
         ))}
       </ul>

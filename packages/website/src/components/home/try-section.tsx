@@ -33,7 +33,10 @@ export function TrySection({ locale = "de" }: { readonly locale?: Locale }) {
       <HomeSectionHead id="probier-es-heading" title={copy.headline} />
 
       <div className="home-try mt-6 border border-foreground bg-paper">
-        <fieldset className="min-w-0 border-0 p-4 sm:p-6">
+        <fieldset
+          aria-describedby="home-try-answer"
+          className="min-w-0 border-0 p-4 pt-6 sm:p-6 sm:pt-7"
+        >
           <legend className="max-w-3xl p-0 text-xl font-bold leading-snug tracking-[-0.01em] text-foreground sm:text-2xl">
             {item.question}
           </legend>
@@ -75,14 +78,16 @@ export function TrySection({ locale = "de" }: { readonly locale?: Locale }) {
         </fieldset>
 
         <div
+          id="home-try-answer"
+          role="status"
           aria-live="polite"
           data-testid="home-try-answer"
           className="home-try-answer border-t border-foreground bg-inset p-4 sm:p-6"
         >
-          <div className="home-try-state home-try-idle">
+          <div data-try-state="" className="home-try-state home-try-idle">
             <p className="font-semibold text-muted-foreground">{copy.idle}</p>
           </div>
-          <div className="home-try-state home-try-right">
+          <div data-try-state="" className="home-try-state home-try-right">
             <p className="font-ui-mono text-sm font-semibold text-foreground">
               {copy.right}
             </p>
@@ -90,7 +95,7 @@ export function TrySection({ locale = "de" }: { readonly locale?: Locale }) {
               {item.explanation}
             </p>
           </div>
-          <div className="home-try-state home-try-wrong">
+          <div data-try-state="" className="home-try-state home-try-wrong">
             <p className="font-ui-mono text-sm font-semibold text-foreground">
               {copy.wrong}
             </p>
@@ -106,7 +111,7 @@ export function TrySection({ locale = "de" }: { readonly locale?: Locale }) {
           <Link
             href={localizeHref(course.startHref, locale)}
             prefetch={false}
-            className="inline-flex min-h-11 items-center gap-2 border-b border-foreground text-base font-semibold text-foreground outline-none transition-colors duration-150 hover:border-brand-orange hover:text-brand-orange"
+            className="inline-flex min-h-11 items-center gap-2 border-b border-foreground text-base font-semibold text-foreground transition-colors duration-150 hover:border-brand-orange hover:text-brand-orange"
           >
             {copy.next}
             <ArrowRight aria-hidden="true" size={16} />

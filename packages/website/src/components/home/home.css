@@ -233,7 +233,7 @@
     animation-delay: 0ms;
   }
   .home-lead {
-    animation-delay: 260ms;
+    animation-delay: 0ms;
   }
   .home-actions {
     animation-delay: 340ms;
@@ -259,7 +259,7 @@
     .home-reveal {
       animation: home-reveal linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 35%;
+      animation-range: entry 0% entry 25%;
     }
   }
 }
@@ -278,7 +278,6 @@
 
 @keyframes home-fade-up {
   from {
-    opacity: 0;
     transform: translateY(10px);
   }
 }
@@ -292,6 +291,12 @@
 @keyframes home-flip {
   from {
     transform: perspective(420px) rotateX(40deg);
+  }
+}
+
+@media print {
+  .home-reveal {
+    animation: none;
   }
 }
 

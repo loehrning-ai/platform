@@ -213,6 +213,9 @@ async function expectReducedMotionHonored(
             continue;
           }
           if (notRenderedAtThisWidth(candidate)) continue;
+          // The answer states of the try-it block are hidden on purpose until
+          // an answer is chosen: that is state, not a failed reveal.
+          if (candidate.closest("[data-try-state]")) continue;
 
           const rect = candidate.getBoundingClientRect();
           if (

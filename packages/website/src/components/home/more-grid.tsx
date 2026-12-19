@@ -35,7 +35,7 @@ export function MoreGrid({ locale = "de" }: { readonly locale?: Locale }) {
         data-testid="home-more-grid"
         className="mt-6 grid auto-rows-fr grid-cols-1 gap-3 min-[22.5rem]:grid-cols-2 sm:gap-4 lg:grid-cols-4"
       >
-        {tiles.map((tile, index) => (
+        {tiles.map((tile) => (
           <Tile
             key={tile.key}
             href={tile.href}
@@ -43,7 +43,6 @@ export function MoreGrid({ locale = "de" }: { readonly locale?: Locale }) {
             title={tile.title}
             meta={tile.meta}
             art={tile.art}
-            index={index}
           />
         ))}
       </ul>
