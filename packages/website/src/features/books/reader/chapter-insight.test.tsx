@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { Book } from "@/lib/books";
-import type { BookChapterMeta, LoadedChapter } from "@/lib/book-reader-content";
+import type { Book } from "@/features/books/lib/books";
+import type { BookChapterMeta, LoadedChapter } from "@/features/books/lib/book-reader-content";
 
 vi.mock("./chapter-reader-client", () => ({
   ChapterReaderClient: () => <span data-testid="reader-ready-marker" />,

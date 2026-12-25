@@ -2,7 +2,7 @@
  * types.test.ts (regression coverage - lib coverage catch-all)
  *
  * Exercises the shared widget-system type guards + kind partition in
- * `@/lib/widgets/types`. This COMPLEMENTS the pre-existing
+ * `@/features/courses/widgets/lib/types`. This COMPLEMENTS the pre-existing
  * `tier-a-kinds.test.ts` (which pins the Tier-A list + `isTierAKind` /
  * `isWidgetKind` / `isExerciseKind` around the `task-spec` case). Here we cover
  * the guards that file leaves untested (`isDemoKind`, `isPracticeKind`,

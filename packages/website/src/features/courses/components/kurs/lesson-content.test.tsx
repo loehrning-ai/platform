@@ -87,11 +87,11 @@ vi.mock("framer-motion", async () => {
   };
 });
 
-vi.mock("@/components/progress/lesson-progress-ring", () => ({
+vi.mock("@/features/courses/progress/components/lesson-progress-ring", () => ({
   LessonProgressRing: () => null,
 }));
 
-vi.mock("@/components/widgets/registry", () => ({
+vi.mock("@/features/courses/widgets/components/registry", () => ({
   RenderWidget: () => null,
   resolveWidgetsForSlot: () => [],
 }));
@@ -123,7 +123,7 @@ import type {
   Lesson,
   LessonQuizQuestion,
   LessonSection,
-} from "@/lib/course/types";
+} from "@/features/courses/core/types";
 
 function sec(id: string, title: string): LessonSection {
   return { id, title, readTimeMinutes: 2, content: "Ein Absatz." };

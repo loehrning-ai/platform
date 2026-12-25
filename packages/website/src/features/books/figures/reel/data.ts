@@ -5,7 +5,7 @@
  * the truth check can diff the picture against the file.
  */
 
-import { NBSP, formatDecimal } from "../../../lib/figures/format.ts";
+import { NBSP, formatDecimal } from "@/lib/figures/format.ts";
 import raw from "./reel-data.json";
 
 export interface ReelData {

@@ -28,13 +28,13 @@ import {
   mergeMetaFields,
   mergeUnifiedProgress,
 } from "./server-sync";
-import { COURSE_SLUGS } from "@/lib/course/types";
+import { COURSE_SLUGS } from "@/features/courses/core/types";
 import {
   getCourseProjectIdentity,
   hasAppliedProjectCompletion,
-} from "@/lib/course-projects/identity";
-import { serializeCourseProjectProgress } from "@/lib/course-projects/persistence";
-import { verifiedCourseProjectArtifact } from "@/lib/course-projects/test-artifact";
+} from "@/features/courses/projects/lib/identity";
+import { serializeCourseProjectProgress } from "@/features/courses/projects/lib/persistence";
+import { verifiedCourseProjectArtifact } from "@/features/courses/projects/lib/test-artifact";
 import {
   COMPLETION_EVIDENCE_CUTOVER_CHECKPOINT_KEY,
   MAX_EXERCISE_SUMMARY_BYTES,
@@ -47,7 +47,7 @@ import type {
   UnifiedLessonProgress,
   UnifiedProgress,
 } from "./types";
-import { isLessonCompletionEvidenceBacked } from "@/lib/courses/completion";
+import { isLessonCompletionEvidenceBacked } from "@/features/courses/catalog/completion";
 
 // ── Valid-shape builders (each default is a genuinely valid unit) ──────────
 

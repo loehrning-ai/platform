@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { LazyFlowingPipeline } from "@/components/data-science/lazy-flowing-pipeline";
-import { dsChapterHref } from "@/lib/data-science/routes";
-import type { DsChapterId } from "@/lib/data-science/types";
+import { LazyFlowingPipeline } from "@/features/courses/data-science/components/lazy-flowing-pipeline";
+import { dsChapterHref } from "@/features/courses/data-science/lib/routes";
+import type { DsChapterId } from "@/features/courses/data-science/lib/types";
 
 // ─── Ch_Overview ────────────────────────────────────
 //

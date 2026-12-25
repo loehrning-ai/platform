@@ -2,7 +2,7 @@ import { Hero, SectionLabel, CodeBlock, AntiPatterns, BestPractices } from "../.
 import { WatermarkSim } from "../../simulators/watermark-sim";
 import { DataEngineeringFundamentalsLocaleProvider } from "../../locale-context";
 import { KAFKA_TO_WAREHOUSE_SQL } from "../ch1-ingest";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 function IngestStreamsDe() {
   return (

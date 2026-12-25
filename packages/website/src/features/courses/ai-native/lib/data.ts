@@ -4,17 +4,17 @@ import type {
   AiNativeCourseMeta,
   ModuleId,
 } from "./types";
-import { projectEngineLesson } from "@/lib/lesson-engine/lesson";
+import { projectEngineLesson } from "@/features/courses/lesson-engine/lib/lesson";
 import { MODULE_IDS } from "./types";
 import type { Locale } from "@/lib/i18n/locale";
 
 // The module index + course meta stay statically imported: they are small
 // (~4 KB combined) and feed synchronous, client-safe reads (getModules used
 // by landing-page client components).
-import modulesIndex from "../../../content/ai-native/modules.json";
-import courseMeta from "../../../content/ai-native/course.json";
-import modulesIndexEn from "../../../content/ai-native/en/modules.json";
-import courseMetaEn from "../../../content/ai-native/en/course.json";
+import modulesIndex from "../../../../../content/ai-native/modules.json";
+import courseMeta from "../../../../../content/ai-native/course.json";
+import modulesIndexEn from "../../../../../content/ai-native/en/modules.json";
+import courseMetaEn from "../../../../../content/ai-native/en/course.json";
 
 // Lesson JSON (~223 KB across 4 modules) is loaded PER MODULE via dynamic
 // import (shared course architecture). This keeps the heavy lesson bodies out of any
@@ -27,16 +27,16 @@ const LESSON_LOADERS: Partial<
   Record<Locale, Record<ModuleId, () => Promise<{ default: unknown }>>>
 > = {
   de: {
-    modul_1: () => import("../../../content/ai-native/modul-1-lessons.json"),
-    modul_2: () => import("../../../content/ai-native/modul-2-lessons.json"),
-    modul_3: () => import("../../../content/ai-native/modul-3-lessons.json"),
-    modul_4: () => import("../../../content/ai-native/modul-4-lessons.json"),
+    modul_1: () => import("../../../../../content/ai-native/modul-1-lessons.json"),
+    modul_2: () => import("../../../../../content/ai-native/modul-2-lessons.json"),
+    modul_3: () => import("../../../../../content/ai-native/modul-3-lessons.json"),
+    modul_4: () => import("../../../../../content/ai-native/modul-4-lessons.json"),
   },
   en: {
-    modul_1: () => import("../../../content/ai-native/en/modul-1-lessons.json"),
-    modul_2: () => import("../../../content/ai-native/en/modul-2-lessons.json"),
-    modul_3: () => import("../../../content/ai-native/en/modul-3-lessons.json"),
-    modul_4: () => import("../../../content/ai-native/en/modul-4-lessons.json"),
+    modul_1: () => import("../../../../../content/ai-native/en/modul-1-lessons.json"),
+    modul_2: () => import("../../../../../content/ai-native/en/modul-2-lessons.json"),
+    modul_3: () => import("../../../../../content/ai-native/en/modul-3-lessons.json"),
+    modul_4: () => import("../../../../../content/ai-native/en/modul-4-lessons.json"),
   },
 };
 

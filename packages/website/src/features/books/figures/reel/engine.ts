@@ -8,7 +8,7 @@
  */
 
 import "./reel.css";
-import type { ReelEngine, ReelHandle, ReelMountOptions } from "../../book-reader/reel/reel-contract.ts";
+import type { ReelEngine, ReelHandle, ReelMountOptions } from "../../reader/reel/reel-contract.ts";
 import type { ReelFormat } from "./layout.ts";
 import { paintCanvas, type Surface } from "./paint.ts";
 import { DURATION, createReel, type Reel } from "./reel.ts";

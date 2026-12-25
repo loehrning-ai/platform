@@ -4,9 +4,9 @@ import {
   __resetCacheForTests,
   continueWithAnonymousProgress,
   isCheckpointDone,
-} from "@/lib/progress/store";
+} from "@/features/courses/progress/lib/store";
 import { MotionProvider } from "@/components/motion-provider";
-import { validateExerciseProps } from "@/lib/lesson-engine/validate-exercise";
+import { validateExerciseProps } from "@/features/courses/lesson-engine/lib/validate-exercise";
 import { LabEmbedContext } from "./lab-context";
 import {
   DEFAULT_TRIAGE_SCORE,

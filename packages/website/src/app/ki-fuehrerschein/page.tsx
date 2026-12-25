@@ -4,7 +4,7 @@ import {
   TECHNICAL_COURSE_PRIMARY_ACTION_CLASS,
   TechnicalCourseFrame,
   TechnicalCourseHeader,
-} from "@/components/course/technical-course-landing";
+} from "@/features/courses/components/technical-course-landing";
 import {
   CourseBlockLedger,
   CourseBoundaryColumn,
@@ -14,12 +14,12 @@ import {
   CourseNoteList,
   CourseOutcomeList,
   type CourseOutcome,
-} from "@/components/course/course-landing-sections";
-import { TechnicalCourseProgressBar } from "@/components/course/technical-course-progress";
+} from "@/features/courses/components/course-landing-sections";
+import { TechnicalCourseProgressBar } from "@/features/courses/components/technical-course-progress";
 import { JsonLd, ORG_ID, SITE_URL } from "@/lib/seo/json-ld";
-import { getBlocks, getTotalLessonCount } from "@/lib/course/data";
+import { getBlocks, getTotalLessonCount } from "@/features/courses/core/data";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { resolveFoundationCourseContentLocale } from "@/lib/course/localization";
+import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 import {
   buildLocaleAlternates,
   localizeHref,

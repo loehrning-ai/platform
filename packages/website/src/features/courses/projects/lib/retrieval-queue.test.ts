@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CourseSlug } from "@/lib/course/types";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
+import type { CourseSlug } from "@/features/courses/core/types";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
 import {
   __resetLearningOwnerForTests,
   activateAccountLearningOwner,
@@ -9,7 +9,7 @@ import {
   prepareAccountLearningStorage,
   setOwnedLocalLearningItem,
   setUnknownLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 import {
   createEmptyLessonMissionState,
   getLessonMissionStorageKey,

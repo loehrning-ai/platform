@@ -1,6 +1,6 @@
 import { Hero, SectionLabel, Takeaway } from "../primitives";
 import { LivingPipeline } from "../simulators/living-pipeline";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 // ─── Ch9_Capstone ─────────────────────────────────
 // Ported from `src/chapters/Ch9_Capstone.js`.

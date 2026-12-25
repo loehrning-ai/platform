@@ -3,8 +3,8 @@ import {
   SectionLabel,
   AntiPatterns,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { ThresholdSim } from "@/components/data-science/simulators/threshold-sim";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { ThresholdSim } from "@/features/courses/data-science/components/simulators/threshold-sim";
 
 // ─── Ch06: Evaluate ─────────────────────────────────
 //

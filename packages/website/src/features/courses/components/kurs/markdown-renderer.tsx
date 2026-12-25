@@ -6,7 +6,7 @@ import { CopyableBlockquote, CopyablePre } from "./markdown-copyable";
 /**
  * MarkdownRenderer: the single shared lesson markdown renderer for all three
  * courses (shared course architecture). Replaces the two drifted
- * copies (`lib/course` + `lib/ai-native`).
+ * copies (`features/courses/core` + `features/courses/ai-native/lib`).
  *
  * Server Component: the markdown -> HTML pipeline (react-markdown + remark-gfm)
  * runs at render time on the server, so static consumers (Neuigkeiten,

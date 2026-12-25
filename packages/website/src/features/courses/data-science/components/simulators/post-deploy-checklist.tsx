@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useDataScienceLocale } from "@/components/data-science/locale-context";
-import { Panel } from "@/components/data-science/shared/primitives";
+import { useDataScienceLocale } from "@/features/courses/data-science/components/locale-context";
+import { Panel } from "@/features/courses/data-science/components/shared/primitives";
 
 interface ChecklistItem {
   readonly id: string;

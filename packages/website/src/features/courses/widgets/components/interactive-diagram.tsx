@@ -16,7 +16,7 @@ import {
 // and never touches a route's First Load JS.
 import { LazyMotion, domMax, m, useReducedMotion } from "framer-motion";
 import { Play } from "lucide-react";
-import { useCheckpoint } from "@/lib/progress";
+import { useCheckpoint } from "@/features/courses/progress/lib";
 import { cn } from "@/lib/utils";
 import { WidgetFrame } from "./tier-a/_frame";
 

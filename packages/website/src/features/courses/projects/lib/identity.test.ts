@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import type {
   UnifiedExerciseResult,
   UnifiedLessonProgress,
   UnifiedProgress,
-} from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/types";
 
 import {
   getCourseProjectIdentity,

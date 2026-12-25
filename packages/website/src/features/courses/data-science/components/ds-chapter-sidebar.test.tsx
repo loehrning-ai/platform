@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { DS_CHAPTERS } from "@/lib/data-science/types";
+import { DS_CHAPTERS } from "@/features/courses/data-science/lib/types";
 import { DsChapterSidebar } from "./ds-chapter-sidebar";
 
 const sidebar = (

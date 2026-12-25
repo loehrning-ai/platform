@@ -8,8 +8,8 @@ import {
   POINTER_DEPTH_CARD,
   POINTER_DEPTH_LIGHT,
 } from "@/components/home/pointer-depth-classes";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
-import { courseGroupFor } from "@/lib/courses/tracks";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { courseGroupFor } from "@/features/courses/catalog/tracks";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { HOME_DEFERRED_SECTION } from "@/components/home/home-container";
 

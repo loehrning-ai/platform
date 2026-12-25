@@ -7,12 +7,12 @@ import {
   markLessonCompleted,
   markSectionRead,
   saveLessonQuizScore,
-} from "@/lib/progress/store";
-import { lessonCompletionEvidenceCheckpointId } from "@/lib/courses/completion";
-import { LessonShell } from "@/components/course/lesson-shell";
+} from "@/features/courses/progress/lib/store";
+import { lessonCompletionEvidenceCheckpointId } from "@/features/courses/catalog/completion";
+import { LessonShell } from "@/features/courses/components/lesson-shell";
 import { CourseOutline, type CourseOutlineModule } from "./course-outline";
 import { CourseLessonHeader } from "./course-lesson-header";
-import { useLessonReaderBar } from "@/components/course/use-lesson-reader-bar";
+import { useLessonReaderBar } from "@/features/courses/components/use-lesson-reader-bar";
 import { ReaderFocusBar } from "@/components/learning/reader-focus-bar";
 
 function EngineBarHarness({ lessonId }: { readonly lessonId: string }) {

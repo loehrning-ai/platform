@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { SafeLessonMarkup } from "@/components/safe-lesson-markup";
-import { SimulationDisclosure } from "@/components/data-science/shared/simulation-disclosure";
+import { SafeLessonMarkup } from "@/features/courses/components/safe-lesson-markup";
+import { SimulationDisclosure } from "@/features/courses/data-science/components/shared/simulation-disclosure";
 
 // ─── Data Science shared primitives ────────────────
 //

@@ -2,7 +2,7 @@ import { METRICS } from "../ch7-serve";
 import { DataEngineeringFundamentalsLocaleProvider } from "../../locale-context";
 import { AntiPatterns, BestPractices, Hero, SectionLabel } from "../../primitives";
 import { MetricsSim } from "../../simulators/metrics-sim";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 function MetricsRegistryDe() {
   return (

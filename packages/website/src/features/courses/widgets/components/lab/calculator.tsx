@@ -8,7 +8,7 @@ import {
   evaluateCondition,
   evaluateNumber,
   type ExpressionScope,
-} from "@/lib/lesson-engine/expression";
+} from "@/features/courses/lesson-engine/lib/expression";
 import type { Locale } from "@/lib/i18n/locale";
 import {
   AnimatedNumber,

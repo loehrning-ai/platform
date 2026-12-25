@@ -1,16 +1,16 @@
-import { DataScienceLocaleProvider } from "@/components/data-science/locale-context";
+import { DataScienceLocaleProvider } from "@/features/courses/data-science/components/locale-context";
 import {
   AntiPatterns,
   BestPractices,
   Hero,
   SectionLabel,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { ConfoundingSimulator } from "@/components/data-science/simulators/confounding-simulator";
-import { DAGBuilder } from "@/components/data-science/simulators/dag-builder";
-import { DAGViewer } from "@/components/data-science/simulators/dag-viewer";
-import { DifferenceInDifferences } from "@/components/data-science/simulators/difference-in-differences";
-import { InstrumentalVariable } from "@/components/data-science/simulators/instrumental-variable";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { ConfoundingSimulator } from "@/features/courses/data-science/components/simulators/confounding-simulator";
+import { DAGBuilder } from "@/features/courses/data-science/components/simulators/dag-builder";
+import { DAGViewer } from "@/features/courses/data-science/components/simulators/dag-viewer";
+import { DifferenceInDifferences } from "@/features/courses/data-science/components/simulators/difference-in-differences";
+import { InstrumentalVariable } from "@/features/courses/data-science/components/simulators/instrumental-variable";
 
 export default function Ch09CausalDe() {
   return (

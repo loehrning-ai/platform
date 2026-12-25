@@ -8,11 +8,11 @@
 // The functions are PURE (progress in, result out) so the /konto server
 // component can compute them directly from the row it loads.
 
-import type { CourseSlug } from "@/lib/course/types";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
-import { localizeCatalogCourse } from "@/lib/courses/catalog-copy";
+import type { CourseSlug } from "@/features/courses/core/types";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { localizeCatalogCourse } from "@/features/courses/catalog/catalog-copy";
 import type { Locale } from "@/lib/i18n/locale";
-import type { UnifiedProgress } from "@/lib/progress/types";
+import type { UnifiedProgress } from "@/features/courses/progress/lib/types";
 import { isCourseCompletionEarned } from "./completion";
 
 /** One named topic or outcome covered by a course. */

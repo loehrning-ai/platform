@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
-import type { BlockId, CourseSlug } from "@/lib/course/types";
-import { getCourseConfig } from "@/lib/course/config";
-import { getBlock } from "@/lib/course/data";
+import type { BlockId, CourseSlug } from "@/features/courses/core/types";
+import { getCourseConfig } from "@/features/courses/core/config";
+import { getBlock } from "@/features/courses/core/data";
 import {
   CANONICAL_LESSON_IDS,
   CANONICAL_SECTION_IDS,
   isEvidenceGatedCourseSlug,
   lessonCompletionEvidenceCheckpointId,
   operatorLessonEvidenceCheckpointIds,
-} from "@/lib/courses/completion";
+} from "@/features/courses/catalog/completion";
 import type {
   UnifiedCourseSlice,
   UnifiedLessonProgress,
   UnifiedProgress,
-} from "@/lib/progress/types";
-import { checkpointKey } from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/types";
+import { checkpointKey } from "@/features/courses/progress/lib/types";
 import { generateStaticParams as kiFuehrerscheinBlockParams } from "@/app/ki-fuehrerschein/kurs/[blockId]/page";
 import { generateStaticParams as gesellschaftBlockParams } from "@/app/ki-und-gesellschaft/kurs/[blockId]/page";
 import { generateStaticParams as euAiActBlockParams } from "@/app/eu-ai-act-kurs/kurs/[blockId]/page";

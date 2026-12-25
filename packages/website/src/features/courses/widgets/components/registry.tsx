@@ -1,8 +1,8 @@
 "use client";
 
 import { lazy, Suspense, type ComponentType } from "react";
-import type { Widget, WidgetKind } from "@/lib/widgets/types";
-import { isWidgetKind, isWidgetPlacement } from "@/lib/widgets/types";
+import type { Widget, WidgetKind } from "@/features/courses/widgets/lib/types";
+import { isWidgetKind, isWidgetPlacement } from "@/features/courses/widgets/lib/types";
 import type { Locale } from "@/lib/i18n/locale";
 import { DemoLocaleProvider } from "@/components/demos/demo-locale";
 import { MotionProvider } from "@/components/motion-provider";
@@ -35,183 +35,183 @@ const REGISTRY: Record<
   () => Promise<{ default: WidgetComponent }>
 > = {
   // ─── Demos (AI-native demo gallery implementation) ───
-  "demo-chat-rag": () => import("@/components/ai-native/demos/chat-demo"),
+  "demo-chat-rag": () => import("@/features/courses/ai-native/components/demos/chat-demo"),
   "demo-compliance": () =>
-    import("@/components/ai-native/demos/compliance-demo"),
-  "demo-roi": () => import("@/components/ai-native/demos/roi-demo"),
-  "demo-doc": () => import("@/components/ai-native/demos/doc-demo"),
-  "demo-agent": () => import("@/components/ai-native/demos/agent-demo"),
-  "demo-finetune": () => import("@/components/ai-native/demos/finetune-demo"),
-  "demo-workflow": () => import("@/components/ai-native/demos/workflow-demo"),
-  "demo-maturity": () => import("@/components/ai-native/demos/maturity-demo"),
-  "demo-observ": () => import("@/components/ai-native/demos/observ-demo"),
-  "demo-excel": () => import("@/components/ai-native/demos/excel-demo"),
-  "demo-word": () => import("@/components/ai-native/demos/word-demo"),
-  "demo-logistics": () => import("@/components/ai-native/demos/logistics-demo"),
+    import("@/features/courses/ai-native/components/demos/compliance-demo"),
+  "demo-roi": () => import("@/features/courses/ai-native/components/demos/roi-demo"),
+  "demo-doc": () => import("@/features/courses/ai-native/components/demos/doc-demo"),
+  "demo-agent": () => import("@/features/courses/ai-native/components/demos/agent-demo"),
+  "demo-finetune": () => import("@/features/courses/ai-native/components/demos/finetune-demo"),
+  "demo-workflow": () => import("@/features/courses/ai-native/components/demos/workflow-demo"),
+  "demo-maturity": () => import("@/features/courses/ai-native/components/demos/maturity-demo"),
+  "demo-observ": () => import("@/features/courses/ai-native/components/demos/observ-demo"),
+  "demo-excel": () => import("@/features/courses/ai-native/components/demos/excel-demo"),
+  "demo-word": () => import("@/features/courses/ai-native/components/demos/word-demo"),
+  "demo-logistics": () => import("@/features/courses/ai-native/components/demos/logistics-demo"),
 
   // ─── Exercises (AI-native lesson system) ───
   "exercise-fix-prompt": () =>
-    import("@/components/ai-native/exercises/fix-prompt").then((m) => ({
+    import("@/features/courses/ai-native/components/exercises/fix-prompt").then((m) => ({
       default: m.FixPromptExercise as unknown as WidgetComponent,
     })),
   "exercise-pii-spotter": () =>
-    import("@/components/ai-native/exercises/pii-spotter").then((m) => ({
+    import("@/features/courses/ai-native/components/exercises/pii-spotter").then((m) => ({
       default: m.PiiSpotterExercise as unknown as WidgetComponent,
     })),
   "exercise-context-budget": () =>
-    import("@/components/ai-native/exercises/context-budget").then((m) => ({
+    import("@/features/courses/ai-native/components/exercises/context-budget").then((m) => ({
       default: m.ContextBudgetExercise as unknown as WidgetComponent,
     })),
   "exercise-prompt-diff": () =>
-    import("@/components/ai-native/exercises/prompt-diff").then((m) => ({
+    import("@/features/courses/ai-native/components/exercises/prompt-diff").then((m) => ({
       default: m.PromptDiffExercise as unknown as WidgetComponent,
     })),
   "exercise-workflow-builder": () =>
-    import("@/components/ai-native/exercises/workflow-builder").then((m) => ({
+    import("@/features/courses/ai-native/components/exercises/workflow-builder").then((m) => ({
       default: m.WorkflowBuilderExercise as unknown as WidgetComponent,
     })),
   "exercise-role-scenario": () =>
-    import("@/components/ai-native/exercises/role-scenario").then((m) => ({
+    import("@/features/courses/ai-native/components/exercises/role-scenario").then((m) => ({
       default: m.RoleScenarioExercise as unknown as WidgetComponent,
     })),
   "exercise-rctfc-checklist": () =>
-    import("@/components/ai-native/exercises/rctfc-checklist").then((m) => ({
+    import("@/features/courses/ai-native/components/exercises/rctfc-checklist").then((m) => ({
       default: m.RctfcChecklistExercise as unknown as WidgetComponent,
     })),
   "exercise-free-response": () =>
-    import("@/components/ai-native/exercises/free-response").then((m) => ({
+    import("@/features/courses/ai-native/components/exercises/free-response").then((m) => ({
       default: m.FreeResponseExercise as unknown as WidgetComponent,
     })),
 
   // ─── Tier-A drop-ins (shared course architecture) ───
   quiz: () =>
-    import("@/components/widgets/tier-a/quiz").then((m) => ({
+    import("@/features/courses/widgets/components/tier-a/quiz").then((m) => ({
       default: m.QuizWidget as unknown as WidgetComponent,
     })),
   flashcards: () =>
-    import("@/components/widgets/tier-a/flashcards").then((m) => ({
+    import("@/features/courses/widgets/components/tier-a/flashcards").then((m) => ({
       default: m.FlashcardsWidget as unknown as WidgetComponent,
     })),
   compare: () =>
-    import("@/components/widgets/tier-a/compare").then((m) => ({
+    import("@/features/courses/widgets/components/tier-a/compare").then((m) => ({
       default: m.CompareWidget as unknown as WidgetComponent,
     })),
   "task-spec": () =>
-    import("@/components/widgets/tier-a/task-spec").then((m) => ({
+    import("@/features/courses/widgets/components/tier-a/task-spec").then((m) => ({
       default: m.TaskSpecWidget as unknown as WidgetComponent,
     })),
   "self-rate": () =>
-    import("@/components/widgets/tier-a/self-rate").then((m) => ({
+    import("@/features/courses/widgets/components/tier-a/self-rate").then((m) => ({
       default: m.SelfRateWidget as unknown as WidgetComponent,
     })),
   plays: () =>
-    import("@/components/widgets/tier-a/plays").then((m) => ({
+    import("@/features/courses/widgets/components/tier-a/plays").then((m) => ({
       default: m.PlaysWidget as unknown as WidgetComponent,
     })),
 
   // ─── Tier-A+ exercise widgets (shared course architecture) ───
   "failure-tagger": () =>
-    import("@/components/widgets/tier-a/failure-tagger").then((m) => ({
+    import("@/features/courses/widgets/components/tier-a/failure-tagger").then((m) => ({
       default: m.FailureTaggerWidget as unknown as WidgetComponent,
     })),
   "redaction-drill": () =>
-    import("@/components/widgets/tier-a/redaction-drill").then((m) => ({
+    import("@/features/courses/widgets/components/tier-a/redaction-drill").then((m) => ({
       default: m.RedactionDrillWidget as unknown as WidgetComponent,
     })),
   "drag-reorder": () =>
-    import("@/components/widgets/tier-a/drag-reorder").then((m) => ({
+    import("@/features/courses/widgets/components/tier-a/drag-reorder").then((m) => ({
       default: m.DragReorderWidget as unknown as WidgetComponent,
     })),
 
   // ─── Interactive diagram primitive + presets (shared course architecture) ───
   "interactive-diagram": () =>
-    import("@/components/widgets/interactive-diagram").then((m) => ({
+    import("@/features/courses/widgets/components/interactive-diagram").then((m) => ({
       default: m.InteractiveDiagram as unknown as WidgetComponent,
     })),
   "risk-pyramid": () =>
-    import("@/components/widgets/diagram-presets").then((m) => ({
+    import("@/features/courses/widgets/components/diagram-presets").then((m) => ({
       default: m.RiskPyramidDiagram as unknown as WidgetComponent,
     })),
   "obligation-layers": () =>
-    import("@/components/widgets/diagram-presets").then((m) => ({
+    import("@/features/courses/widgets/components/diagram-presets").then((m) => ({
       default: m.ObligationLayersDiagram as unknown as WidgetComponent,
     })),
 
   // ─── AI-Native Operator Course, three genuinely new Tier-A kinds ───
   "reflect-box": () =>
-    import("@/components/widgets/tier-a/reflect-box").then((m) => ({
+    import("@/features/courses/widgets/components/tier-a/reflect-box").then((m) => ({
       default: m.ReflectBoxWidget as unknown as WidgetComponent,
     })),
   "matrix-grid": () =>
-    import("@/components/widgets/tier-a/matrix-grid").then((m) => ({
+    import("@/features/courses/widgets/components/tier-a/matrix-grid").then((m) => ({
       default: m.MatrixGridWidget as unknown as WidgetComponent,
     })),
   "slot-fill": () =>
-    import("@/components/widgets/tier-a/slot-fill").then((m) => ({
+    import("@/features/courses/widgets/components/tier-a/slot-fill").then((m) => ({
       default: m.SlotFillWidget as unknown as WidgetComponent,
     })),
 
   // ─── Practice Room — live Claude widgets (shared course architecture) ───
   "prompt-orrery": () =>
-    import("@/components/widgets/practice/prompt-orrery").then((m) => ({
+    import("@/features/courses/widgets/components/practice/prompt-orrery").then((m) => ({
       default: m.PromptOrreryWidget as unknown as WidgetComponent,
     })),
   "prompt-transform": () =>
-    import("@/components/widgets/practice/prompt-transform").then((m) => ({
+    import("@/features/courses/widgets/components/practice/prompt-transform").then((m) => ({
       default: m.PromptTransformWidget as unknown as WidgetComponent,
     })),
   "semantic-space": () =>
-    import("@/components/widgets/practice/semantic-space").then((m) => ({
+    import("@/features/courses/widgets/components/practice/semantic-space").then((m) => ({
       default: m.SemanticSpaceWidget as unknown as WidgetComponent,
     })),
 
   // ─── Lesson-engine lab widgets (docs/lesson-engine.md) ───
   "bucket-sort": () =>
-    import("@/components/widgets/lab/bucket-sort").then((m) => ({
+    import("@/features/courses/widgets/components/lab/bucket-sort").then((m) => ({
       default: m.BucketSortWidget as unknown as WidgetComponent,
     })),
   "claim-checker": () =>
-    import("@/components/widgets/lab/claim-checker").then((m) => ({
+    import("@/features/courses/widgets/components/lab/claim-checker").then((m) => ({
       default: m.ClaimCheckerWidget as unknown as WidgetComponent,
     })),
   calculator: () =>
-    import("@/components/widgets/lab/calculator").then((m) => ({
+    import("@/features/courses/widgets/components/lab/calculator").then((m) => ({
       default: m.CalculatorWidget as unknown as WidgetComponent,
     })),
   "threshold-lab": () =>
-    import("@/components/widgets/lab/threshold-lab").then((m) => ({
+    import("@/features/courses/widgets/components/lab/threshold-lab").then((m) => ({
       default: m.ThresholdLabWidget as unknown as WidgetComponent,
     })),
   "decision-wizard": () =>
-    import("@/components/widgets/lab/decision-wizard").then((m) => ({
+    import("@/features/courses/widgets/components/lab/decision-wizard").then((m) => ({
       default: m.DecisionWizardWidget as unknown as WidgetComponent,
     })),
   "live-prompt-ab": () =>
-    import("@/components/widgets/lab/live-prompt-ab").then((m) => ({
+    import("@/features/courses/widgets/components/lab/live-prompt-ab").then((m) => ({
       default: m.LivePromptAbWidget as unknown as WidgetComponent,
     })),
   "doc-builder": () =>
-    import("@/components/widgets/lab/doc-builder").then((m) => ({
+    import("@/features/courses/widgets/components/lab/doc-builder").then((m) => ({
       default: m.DocBuilderWidget as unknown as WidgetComponent,
     })),
   "pii-redactor": () =>
-    import("@/components/widgets/lab/pii-redactor").then((m) => ({
+    import("@/features/courses/widgets/components/lab/pii-redactor").then((m) => ({
       default: m.PiiRedactorWidget as unknown as WidgetComponent,
     })),
   "timeline-check": () =>
-    import("@/components/widgets/lab/timeline-check").then((m) => ({
+    import("@/features/courses/widgets/components/lab/timeline-check").then((m) => ({
       default: m.TimelineCheckWidget as unknown as WidgetComponent,
     })),
   "sequence-order": () =>
-    import("@/components/widgets/lab/sequence-order").then((m) => ({
+    import("@/features/courses/widgets/components/lab/sequence-order").then((m) => ({
       default: m.SequenceOrderWidget as unknown as WidgetComponent,
     })),
   "triage-matrix": () =>
-    import("@/components/widgets/lab/triage-matrix").then((m) => ({
+    import("@/features/courses/widgets/components/lab/triage-matrix").then((m) => ({
       default: m.TriageMatrixWidget as unknown as WidgetComponent,
     })),
   "scenario-run": () =>
-    import("@/components/widgets/lab/scenario-run").then((m) => ({
+    import("@/features/courses/widgets/components/lab/scenario-run").then((m) => ({
       default: m.ScenarioRunWidget as unknown as WidgetComponent,
     })),
 } as const satisfies Record<

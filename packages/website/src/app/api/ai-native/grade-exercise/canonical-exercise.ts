@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { getAllLessons } from "@/lib/ai-native/data";
+import { getAllLessons } from "@/features/courses/ai-native/lib/data";
 
-import type { GradeableKind } from "./types";
+import type { GradeableKind } from "@/features/courses/ai-native/lib/grade-exercise-types";
 
 const identifierSchema = z
   .string()

@@ -4,7 +4,7 @@ import {
   __resetCacheForTests,
   continueWithAnonymousProgress,
   isCheckpointDone,
-} from "@/lib/progress/store";
+} from "@/features/courses/progress/lib/store";
 import { MotionProvider } from "@/components/motion-provider";
 import { LabEmbedContext } from "./lab-context";
 import { BucketSortWidget, scoreBucketSort } from "./bucket-sort";
@@ -342,7 +342,7 @@ describe("doc-builder", () => {
   });
 
   it("keeps fields disabled until a learning owner is resolved", async () => {
-    const { activateUnknownProgress } = await import("@/lib/progress/store");
+    const { activateUnknownProgress } = await import("@/features/courses/progress/lib/store");
     act(() => {
       activateUnknownProgress();
     });

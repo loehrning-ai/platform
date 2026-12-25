@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { ALL_WIDGET_KINDS, isWidgetKind } from "@/lib/widgets/types";
+import { ALL_WIDGET_KINDS, isWidgetKind } from "@/features/courses/widgets/lib/types";
 import {
   getAllDataInfraLessons,
   getDataInfraLesson,

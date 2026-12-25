@@ -5,8 +5,8 @@ import {
   fitTextLayout,
   splitCertificateName,
 } from "./certificate-pdf";
-import { COURSE_SLUGS } from "@/lib/course/types";
-import { getCourseConfig } from "@/lib/course/config";
+import { COURSE_SLUGS } from "@/features/courses/core/types";
+import { getCourseConfig } from "@/features/courses/core/config";
 
 describe("certificate PDF variable-text layout", () => {
   it("fits every configured title and subtitle inside the print bounds", () => {

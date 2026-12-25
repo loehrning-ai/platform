@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { m } from "framer-motion";
 import { Check, Circle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { evaluateCondition } from "@/lib/lesson-engine/expression";
+import { evaluateCondition } from "@/features/courses/lesson-engine/lib/expression";
 import {
   AnimatedNumber,
   LabLive,

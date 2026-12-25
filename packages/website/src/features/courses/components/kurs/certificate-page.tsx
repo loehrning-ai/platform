@@ -16,25 +16,25 @@ import {
   isCertificateEligible,
   isCapstoneSubmitted,
   getWorkshopQuizResult,
-} from "@/lib/course/progress";
-import { getCourseSlice, subscribe } from "@/lib/progress/store";
+} from "@/features/courses/core/progress";
+import { getCourseSlice, subscribe } from "@/features/courses/progress/lib/store";
 import {
   getLearningOwnerContext,
   subscribeLearningOwner,
   type LearningOwnerContext,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 // JSON-free config module (performance hardening): importing from ./data here
 // would pull the full lesson/quiz JSON graph into this client bundle.
-import { getCourseConfig } from "@/lib/course/config";
-import { certificateFormSchema } from "@/lib/course/validation";
-import type { CertificateCompletionMode } from "@/lib/course/certificate-constants";
-import type { CourseSlug } from "@/lib/course/types";
+import { getCourseConfig } from "@/features/courses/core/config";
+import { certificateFormSchema } from "@/features/courses/core/validation";
+import type { CertificateCompletionMode } from "@/features/courses/core/certificate-constants";
+import type { CourseSlug } from "@/features/courses/core/types";
 import type { Locale } from "@/lib/i18n/locale";
 import { localizeHref } from "@/lib/i18n/locale";
 import { MotionProvider } from "@/components/motion-provider";
 import { trackCourseCompletion } from "@/lib/analytics/events";
 import { cn } from "@/lib/utils";
-import { APP_CARD, APP_GHOST } from "@/components/lesson-engine/app-ui";
+import { APP_CARD, APP_GHOST } from "@/features/courses/lesson-engine/components/app-ui";
 
 /**
  * Shared certificate screen for every free course (shared course architecture,
@@ -198,7 +198,7 @@ export function CertificatePage({ courseSlug, locale }: CertificatePageProps) {
     try {
       // Dynamic import to keep jsPDF out of the main bundle
       const { generateCertificatePdf } =
-        await import("@/lib/pdf/certificate-pdf");
+        await import("@/features/courses/certificate-pdf/certificate-pdf");
       if (!attemptIsCurrent()) return;
       const blob = await generateCertificatePdf(
         {

@@ -14,7 +14,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
  */
 
 import { LessonSidebar } from "./lesson-sidebar";
-import type { Lesson } from "@/lib/course/types";
+import type { Lesson } from "@/features/courses/core/types";
 
 function lesson(
   over: Partial<Lesson> & Pick<Lesson, "id" | "number" | "title">,

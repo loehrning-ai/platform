@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   assertOpenSourceArtifacts,
   type ToolArtifact,
-} from "@/lib/open-source/artifacts";
+} from "@/features/open-source/lib/artifacts";
 import { dataFlowFacts, SoftwareArtifactGuide } from "./software-artifact-guide";
 
 const TOOL = {

@@ -14,7 +14,7 @@
 // path to the same interaction.
 
 import { useCallback, useRef, useState, type JSX } from "react";
-import { useCheckpoint } from "@/lib/progress";
+import { useCheckpoint } from "@/features/courses/progress/lib";
 import {
   handleRovingFocusKeyDown,
   rovingTabIndex,

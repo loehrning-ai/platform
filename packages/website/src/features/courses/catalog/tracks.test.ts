@@ -12,8 +12,8 @@ import {
 } from "./tracks";
 import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "./catalog";
 import { BRAINSTER_COURSE_CATALOG } from "./tracks";
-import { getCourseConfig } from "@/lib/course/config";
-import type { CourseSlug } from "@/lib/course/types";
+import { getCourseConfig } from "@/features/courses/core/config";
+import type { CourseSlug } from "@/features/courses/core/types";
 
 /**
  * tracks.test.ts — guards the learner-first course model against drift.
@@ -225,7 +225,7 @@ const FORBIDDEN_IDENTIFIERS = [
 
 /** This file's own path, relative to src/ — excluded since it necessarily
  * names the forbidden identifiers as string literals to check for them. */
-const SELF_PATH = "lib/courses/tracks.test.ts";
+const SELF_PATH = "features/courses/catalog/tracks.test.ts";
 
 function walkSourceFiles(dir: string): string[] {
   const results: string[] = [];

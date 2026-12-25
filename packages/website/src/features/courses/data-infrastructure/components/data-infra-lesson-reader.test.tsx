@@ -2,8 +2,8 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { DataInfraLessonReader } from "./data-infra-lesson-reader";
-import { isLessonCompleted, __resetCacheForTests } from "@/lib/progress";
-import type { DataInfraLesson } from "@/lib/data-infrastructure/types";
+import { isLessonCompleted, __resetCacheForTests } from "@/features/courses/progress/lib";
+import type { DataInfraLesson } from "@/features/courses/data-infrastructure/lib/types";
 
 function installLocalStoragePolyfill(): void {
   const store = new Map<string, string>();

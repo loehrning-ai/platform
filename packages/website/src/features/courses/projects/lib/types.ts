@@ -1,4 +1,4 @@
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import type { Locale } from "@/lib/i18n/locale";
 
 export type LocalizedProjectText = Readonly<Record<Locale, string>>;

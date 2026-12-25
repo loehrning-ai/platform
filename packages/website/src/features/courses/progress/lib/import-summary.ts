@@ -10,7 +10,7 @@
 // rebuilds records, so two structurally different objects can hold exactly the
 // same learner progress; only an actual gain counts.
 
-import { COURSE_SLUGS } from "@/lib/course/types";
+import { COURSE_SLUGS } from "@/features/courses/core/types";
 import type {
   UnifiedCourseSlice,
   UnifiedLessonProgress,

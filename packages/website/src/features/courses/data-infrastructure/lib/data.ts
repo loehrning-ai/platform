@@ -5,7 +5,7 @@ import {
   defineTechnicalCourseLocaleBundle,
   type TechnicalCourseLocaleBundle,
   type TechnicalCourseLocaleRegistry,
-} from "@/lib/technical-courses/localization";
+} from "@/features/courses/technical/localization";
 import {
   DATA_INFRASTRUCTURE_CONFIG,
   DATA_INFRASTRUCTURE_CONFIG_DE,

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { getCourseProjectConfig } from "@/lib/course-projects/configs";
+import { getCourseProjectConfig } from "@/features/courses/projects/lib/configs";
 
 import { EngineFrame, VerifyPanel } from "./engine-ui";
 

@@ -6,27 +6,27 @@ import { ArrowLeft, ArrowRight, GraduationCap } from "lucide-react";
 import {
   RenderWidget,
   resolveWidgetsForSlot,
-} from "@/components/widgets/registry";
-import { LessonProofCheckpoint } from "@/components/course/lesson-proof-checkpoint";
-import { PathwayStageBanner } from "@/components/course/pathway-stage-banner";
+} from "@/features/courses/widgets/components/registry";
+import { LessonProofCheckpoint } from "@/features/courses/components/lesson-proof-checkpoint";
+import { PathwayStageBanner } from "@/features/courses/components/pathway-stage-banner";
 import {
   isEvidenceBackedLessonCompleted,
   isCheckpointDone,
   recordLessonCompletionEvidenceDurably,
   subscribe,
-} from "@/lib/progress";
-import { getLearningOwnerContext } from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib";
+import { getLearningOwnerContext } from "@/features/courses/progress/lib/browser-learning-storage";
 import {
   getOwnerRequiredHint,
   useLearningOwnerStateKey,
   useOwnerAwareProgressReadiness,
-} from "@/components/course/owner-aware-progress";
-import { getAiNativeOperatorCourseCopy } from "@/lib/ai-native-operator/course-copy";
-import { OPERATOR_TRANSFER_CHECKPOINT_ID } from "@/lib/courses/completion";
-import { getModuleMeta } from "@/lib/ai-native-operator/types";
-import { courseHref } from "@/lib/ai-native-operator/routes";
+} from "@/features/courses/components/owner-aware-progress";
+import { getAiNativeOperatorCourseCopy } from "@/features/courses/ai-native-operator/lib/course-copy";
+import { OPERATOR_TRANSFER_CHECKPOINT_ID } from "@/features/courses/catalog/completion";
+import { getModuleMeta } from "@/features/courses/ai-native-operator/lib/types";
+import { courseHref } from "@/features/courses/ai-native-operator/lib/routes";
 import { Callout } from "./callout";
-import type { AiNativeOperatorLesson } from "@/lib/ai-native-operator/types";
+import type { AiNativeOperatorLesson } from "@/features/courses/ai-native-operator/lib/types";
 import type { LearningStage } from "@/lib/learning-graph/types";
 import type { NextTarget } from "./lesson-page";
 import type { Locale } from "@/lib/i18n/locale";

@@ -18,7 +18,7 @@ import { MCP_ENDPOINT_PATH } from "@/lib/mcp/config";
 import { MCP_TOOLS } from "@/lib/mcp/tools/registry";
 import { parseResourceUri } from "@/lib/mcp/uris";
 import { PERSONAL_ACCESS_TOKEN_PREFIX } from "@/lib/agent-access/personal-tokens";
-import { AGENT_HELP_PATH } from "@/components/course/open-with-your-ai-copy";
+import { AGENT_HELP_PATH } from "@/features/courses/components/open-with-your-ai-copy";
 import { absoluteUrl } from "@/lib/seo/entity";
 import { SUPPORTED_LOCALES } from "@/lib/i18n/locale";
 import {

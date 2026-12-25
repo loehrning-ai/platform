@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { DerivedFilm } from "@/lib/open-source/artifacts";
+import type { DerivedFilm } from "@/features/open-source/lib/artifacts";
 
 /**
  * A real output film without native controls, which would cover the frame

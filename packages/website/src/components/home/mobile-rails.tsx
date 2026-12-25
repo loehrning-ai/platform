@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { getBookDisplay } from "@/app/buecher/book-copy";
+import { getBookDisplay } from "@/features/books/lib/book-copy";
 import { HOME_COPY } from "@/components/home/home-copy";
-import { books } from "@/lib/books";
+import { books } from "@/features/books/lib/books";
 import { getDemosForLocale } from "@/lib/demos";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { RailList } from "./rail-list";

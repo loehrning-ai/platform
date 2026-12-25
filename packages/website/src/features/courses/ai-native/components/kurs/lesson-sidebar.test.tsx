@@ -6,8 +6,8 @@ import {
   markLessonCompleted,
   markSectionRead,
   saveLessonQuizScore,
-} from "@/lib/progress";
-import { lessonCompletionEvidenceCheckpointId } from "@/lib/courses/completion";
+} from "@/features/courses/progress/lib";
+import { lessonCompletionEvidenceCheckpointId } from "@/features/courses/catalog/completion";
 import { AiNativeLessonSidebar } from "./lesson-sidebar";
 
 const ITEMS = [

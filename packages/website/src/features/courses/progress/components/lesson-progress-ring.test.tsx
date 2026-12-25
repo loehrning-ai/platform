@@ -9,8 +9,8 @@ import {
   markSectionRead,
   markLessonCompleted,
   saveLessonQuizScore,
-} from "@/lib/progress/store";
-import { lessonCompletionEvidenceCheckpointId } from "@/lib/courses/completion";
+} from "@/features/courses/progress/lib/store";
+import { lessonCompletionEvidenceCheckpointId } from "@/features/courses/catalog/completion";
 
 /** In-memory localStorage polyfill (jsdom no-op fallback). */
 function installLocalStoragePolyfill() {

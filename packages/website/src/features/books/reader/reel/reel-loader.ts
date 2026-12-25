@@ -6,5 +6,5 @@ import type { ReelEngine } from "./reel-contract";
  * separate chunk that the first paint does not wait for (budget: 40 KB gzip).
  */
 export async function loadReelEngine(): Promise<ReelEngine | null> {
-  return (await import("@/components/book-figures/reel/engine")).reelEngine;
+  return (await import("@/features/books/figures/reel/engine")).reelEngine;
 }

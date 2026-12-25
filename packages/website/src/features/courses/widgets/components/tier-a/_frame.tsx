@@ -3,12 +3,12 @@
 import { useEffect, useRef, type JSX, type ReactNode } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useLabEmbed } from "@/components/widgets/lab/lab-context";
+import { useLabEmbed } from "@/features/courses/widgets/components/lab/lab-context";
 
 /**
  * WidgetFrame — shared, course-agnostic UI frame for the Tier-A drop-in
  * widgets (shared course architecture). A lighter sibling of the AI-Native
- * `exercises/_shell.tsx`: it does NOT depend on `lib/ai-native` types
+ * `exercises/_shell.tsx`: it does NOT depend on `features/courses/ai-native/lib` types
  * (ModuleId / ExerciseKind) so it works for all three courses.
  *
  *  - Renders a kind label + title + scenario header in CI v3.0 styling.

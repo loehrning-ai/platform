@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type JSX } from "react";
-import { useCheckpoint } from "@/lib/progress";
+import { useCheckpoint } from "@/features/courses/progress/lib";
 import { useDraftValue } from "./use-draft-value";
 import { cn } from "@/lib/utils";
 import { WidgetFrame } from "./_frame";

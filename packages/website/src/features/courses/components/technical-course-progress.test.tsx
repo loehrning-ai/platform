@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const progressState = vi.hoisted(() => ({ completed: 1 }));
 
-vi.mock("@/lib/progress", () => ({
+vi.mock("@/features/courses/progress/lib", () => ({
   subscribe: (listener: () => void) => {
     listener();
     return () => undefined;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCourseConfig } from "@/lib/course/config";
+import { getCourseConfig } from "@/features/courses/core/config";
 import { Card } from "@/components/ui/card";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import type { AccountPageCopy } from "../account-copy";

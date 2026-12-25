@@ -5,18 +5,18 @@ import type { BaseLesson } from "./types";
 import {
   countWords,
   validateEngineLesson,
-} from "@/lib/lesson-engine/lesson";
+} from "@/features/courses/lesson-engine/lib/lesson";
 import {
   LESSON_ENGINE_FORMAT,
   LESSON_ENGINE_LIMITS,
-} from "@/lib/lesson-engine/types";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
-import { LAB_KINDS } from "@/lib/widgets/types";
+} from "@/features/courses/lesson-engine/lib/types";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
+import { LAB_KINDS } from "@/features/courses/widgets/lib/types";
 import {
   evaluateCondition,
   evaluateNumber,
   type ExpressionScope,
-} from "@/lib/lesson-engine/expression";
+} from "@/features/courses/lesson-engine/lib/expression";
 
 // EU AI Act Kurs on the lesson engine: five module files, two lessons each,
 // German source ("Sie") with an English mirror of identical shape. Art. 4,

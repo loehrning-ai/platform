@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import type { Locale } from "@/lib/i18n/locale";
-import { subscribe } from "@/lib/progress/store";
-import { isEvidenceBackedLessonCompleted } from "@/lib/progress/completion-evidence";
-import { getLearningOwnerContext } from "@/lib/progress/browser-learning-storage";
+import { subscribe } from "@/features/courses/progress/lib/store";
+import { isEvidenceBackedLessonCompleted } from "@/features/courses/progress/lib/completion-evidence";
+import { getLearningOwnerContext } from "@/features/courses/progress/lib/browser-learning-storage";
 import { useOwnerAwareProgressReadiness } from "./owner-aware-progress";
 import type { LessonShellReaderBar } from "./lesson-shell";
 import type { ReaderFocusBarAction } from "@/components/learning/reader-focus-bar";
-import { LESSON_MISSION_OPEN_TASK_EVENT } from "@/components/course-projects/focus-mission-target";
-import { useEngineLessonSteps } from "@/components/lesson-engine/use-engine-lesson-progress";
+import { LESSON_MISSION_OPEN_TASK_EVENT } from "@/features/courses/projects/components/focus-mission-target";
+import { useEngineLessonSteps } from "@/features/courses/lesson-engine/components/use-engine-lesson-progress";
 
 interface LessonReaderBarOptions {
   readonly courseSlug: CourseSlug;

@@ -7,7 +7,7 @@
  * that return SVG path data; three batched paths draw the whole field.
  */
 
-import type { FieldCounts } from "@/lib/explorer/model";
+import type { FieldCounts } from "@/features/books/explorer/model";
 
 export const COLS = 40;
 export const ROWS = 25;

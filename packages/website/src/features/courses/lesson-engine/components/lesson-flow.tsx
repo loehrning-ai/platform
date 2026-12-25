@@ -22,16 +22,16 @@ import {
   ListChecks,
   PartyPopper,
 } from "lucide-react";
-import type { BaseLesson, CourseSlug } from "@/lib/course/types";
-import type { EngineLesson } from "@/lib/lesson-engine/lesson";
+import type { BaseLesson, CourseSlug } from "@/features/courses/core/types";
+import type { EngineLesson } from "@/features/courses/lesson-engine/lib/lesson";
 import {
   ENGINE_EXERCISE_CHECKPOINT_ID,
   engineCheckpointLessonKey,
-} from "@/lib/lesson-engine/types";
+} from "@/features/courses/lesson-engine/lib/types";
 import type { Locale } from "@/lib/i18n/locale";
-import { MarkdownRenderer } from "@/components/course/kurs/markdown-renderer";
-import { RenderWidget } from "@/components/widgets/registry";
-import { LabEmbedContext } from "@/components/widgets/lab/lab-context";
+import { MarkdownRenderer } from "@/features/courses/components/kurs/markdown-renderer";
+import { RenderWidget } from "@/features/courses/widgets/components/registry";
+import { LabEmbedContext } from "@/features/courses/widgets/components/lab/lab-context";
 import { MotionProvider } from "@/components/motion-provider";
 import { cn } from "@/lib/utils";
 import { LESSON_ENGINE_COPY } from "./engine-copy";

@@ -1,15 +1,15 @@
 // ─── Data Science course config ───────────────────
 //
-// Own module (mirroring `lib/data-engineering-fundamentals/config.ts`) so
+// Own module (mirroring `features/courses/data-engineering-fundamentals/lib/config.ts`) so
 // the course-config object lives beside its own content module;
-// `lib/course/config.ts` imports and re-exports it into the shared
+// `features/courses/core/config.ts` imports and re-exports it into the shared
 // registry, so `getCourseConfig("data-science")` works exactly like every
 // other course. Registered here ahead of the catalog flip (stage 14), same
 // sequencing as claude/codex/data-infrastructure/data-engineering-
 // fundamentals's own stage-1 precedent.
 
-import type { CourseConfig } from "@/lib/course/types";
-import { createLocalizedTechnicalCourseConfig } from "@/lib/technical-courses/routes";
+import type { CourseConfig } from "@/features/courses/core/types";
+import { createLocalizedTechnicalCourseConfig } from "@/features/courses/technical/routes";
 
 export const DATA_SCIENCE_CONFIG = {
   slug: "data-science",

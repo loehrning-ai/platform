@@ -12,7 +12,7 @@ import {
   getOwnedLocalLearningItem,
   setOwnedLocalLearningItem,
   subscribeLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 
 const UNKNOWN_OWNER_CONTEXT = { kind: "unknown", generation: 0 } as const;
 

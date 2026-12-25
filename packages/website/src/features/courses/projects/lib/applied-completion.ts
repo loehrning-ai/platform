@@ -1,5 +1,5 @@
-import type { CourseSlug } from "@/lib/course/types";
-import { getUnifiedState } from "@/lib/progress/store";
+import type { CourseSlug } from "@/features/courses/core/types";
+import { getUnifiedState } from "@/features/courses/progress/lib/store";
 
 import { hasAppliedProjectCompletion } from "./identity";
 

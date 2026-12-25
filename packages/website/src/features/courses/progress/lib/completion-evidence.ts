@@ -1,8 +1,8 @@
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import {
   evidenceBackedCompletedLessonIds,
   isLessonCompletionEvidenceBacked,
-} from "@/lib/courses/completion";
+} from "@/features/courses/catalog/completion";
 import {
   getCompletedLessonsCount,
   getOverallProgress,

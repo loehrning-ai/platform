@@ -57,7 +57,7 @@ e-mail address or free text cannot reach Vercel.
   ai-native 27, ai-native-operator 39, and 12 each for
   data-infrastructure, data-engineering-fundamentals and data-science. The
   authoritative lengths are `CANONICAL_LESSON_IDS` in
-  `src/lib/courses/completion.ts`.
+  `src/features/courses/catalog/completion.ts`.
 - **Referrer sources** (6): `katalog` (`/kurse`), `ki_check` (`/ki-check`),
   `home` (exactly `/`), `demo` (`/demos`), `hub` (`/lernpfad`), `direct`
   (everything else, including every external referrer). The `/en` prefix is

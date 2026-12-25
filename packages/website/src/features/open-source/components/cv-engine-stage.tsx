@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Locale } from "@/lib/i18n/locale";
-import { CV_ENGINE_SPECIMEN_COPY } from "@/lib/open-source/display-copy";
+import { CV_ENGINE_SPECIMEN_COPY } from "@/features/open-source/lib/display-copy";
 import { CvEngineDriver } from "./cv-engine-driver";
 import {
   CHAPTER_P,

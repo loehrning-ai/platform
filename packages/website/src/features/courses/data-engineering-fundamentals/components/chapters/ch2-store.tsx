@@ -1,6 +1,6 @@
 import { Hero, SectionLabel, CodeBlock, AntiPatterns, BestPractices } from "../primitives";
 import { CumulativeSim } from "../simulators/cumulative-sim";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 // ─── Ch2_Store ────────────────────────────────────
 // Ported from `src/chapters/Ch2_Store.js`.

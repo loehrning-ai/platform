@@ -1,4 +1,4 @@
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 
 /**
  * The Grundlagenpfad courses' editorial illustrations (people, desks and

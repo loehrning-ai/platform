@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COURSE_SLUGS } from "@/lib/course/types";
+import { COURSE_SLUGS } from "@/features/courses/core/types";
 import {
   getLessonMissionMisconception,
   LESSON_MISSION_PROFILES,

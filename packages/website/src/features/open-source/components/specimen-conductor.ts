@@ -3,7 +3,7 @@ import {
   nextToPlay,
   viewportRatio,
   type PlateState,
-} from "@/lib/open-source/specimen-clock";
+} from "@/features/open-source/lib/specimen-clock";
 
 /** Every 5 %: the ratio is recomputed against the viewport on each step. */
 const THRESHOLDS = Array.from({ length: 21 }, (_, i) => i / 20);

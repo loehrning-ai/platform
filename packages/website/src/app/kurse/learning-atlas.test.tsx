@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getCourseAccess } from "@/lib/courses/access";
+import { getCourseAccess } from "@/features/courses/catalog/access";
 import {
   act,
   cleanup,
@@ -8,9 +8,9 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/lib/courses/catalog";
-import { COURSE_PROMISES } from "@/lib/courses/course-hub-copy";
-import type { UnifiedProgress } from "@/lib/progress/types";
+import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { COURSE_PROMISES } from "@/features/courses/catalog/course-hub-copy";
+import type { UnifiedProgress } from "@/features/courses/progress/lib/types";
 import { renderToString } from "react-dom/server";
 
 const storeMock = vi.hoisted(() => ({
@@ -33,7 +33,7 @@ const storeMock = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock("@/lib/progress/store", () => storeMock);
+vi.mock("@/features/courses/progress/lib/store", () => storeMock);
 
 import { LearningAtlas } from "./learning-atlas";
 

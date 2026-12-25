@@ -2,20 +2,20 @@
 //
 // Own separate content module, keyed by its own `ModuleId` + lesson-number
 // scheme (NOT the shared `BlockId` JSON system), mirroring
-// `lib/ai-native`'s (the DIFFERENT, native German course) precedent of a
+// `features/courses/ai-native/lib`'s (the DIFFERENT, native German course) precedent of a
 // `ModuleId`-keyed structural container. This course is net-new, so it goes
 // straight into the shared `UnifiedLessonProgress`/`UnifiedCourseSlice`
-// shape (`@/lib/progress/types`) rather than inventing a parallel
-// legacy-bridging schema the way `lib/ai-native/progress.ts` did.
+// shape (`@/features/courses/progress/lib/types`) rather than inventing a parallel
+// legacy-bridging schema the way `features/courses/ai-native/lib/progress.ts` did.
 //
 // Slug is "ai-native-operator", never "ai-native" — the native German
 // "Mit KI arbeiten" (formerly AI-Native Arbeitskurs) already owns the bare "ai-native" slug
-// (`src/lib/ai-native/`, `src/app/ai-native/`). The upstream source folder
+// (`src/features/courses/ai-native/lib/`, `src/app/ai-native/`). The upstream source folder
 // is named `ai-native` (github.com/Mavengence/interactive-courses), which
 // is exactly why this collision risk exists; every id/route/type in this
 // module must stay namespaced under "ai-native-operator".
 
-import type { BaseLesson } from "@/lib/course/types";
+import type { BaseLesson } from "@/features/courses/core/types";
 import type { Locale } from "@/lib/i18n/locale";
 
 /**

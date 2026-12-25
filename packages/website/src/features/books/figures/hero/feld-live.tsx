@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { closestStage, subscribeStage } from "@/components/book-reader/stage/stage-protocol";
+import { closestStage, subscribeStage } from "@/features/books/reader/stage/stage-protocol";
 import { PALETTES, compileFeld, createFrameBuffer, feldFrame, type FigureSpecOf } from "@/lib/figures";
 import { FELD_FIELDS, FELD_STRIDE, type FeldModel } from "@/lib/figures";
 import { paintFeld, type PaintContext } from "./canvas-paint";

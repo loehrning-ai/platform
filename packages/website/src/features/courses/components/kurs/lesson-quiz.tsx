@@ -4,7 +4,7 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import { CheckCircle2, XCircle, RotateCcw, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { LessonQuizQuestion } from "@/lib/course/types";
+import type { LessonQuizQuestion } from "@/features/courses/core/types";
 import type { Locale } from "@/lib/i18n/locale";
 import { getCourseReaderCopy } from "./course-ui-copy";
 

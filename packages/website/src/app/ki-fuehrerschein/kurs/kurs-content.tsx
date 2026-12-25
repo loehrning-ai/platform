@@ -3,12 +3,12 @@
 import {
   ModuleOverview,
   type ModuleOverviewModule,
-} from "@/components/lesson-engine/module-overview";
+} from "@/features/courses/lesson-engine/components/module-overview";
 import type { Locale } from "@/lib/i18n/locale";
 
 // Client half of the course hub (performance hardening): receives slim module
 // summaries (ids, titles, durations) from the server page instead of
-// importing `@/lib/course/data`, which would bundle the lesson JSON graph.
+// importing `@/features/courses/core/data`, which would bundle the lesson JSON graph.
 // KI-Führerschein runs on the lesson engine, so the hub is the shared
 // ModuleOverview (progress rings per module, one continue action, the shared
 // final-assessment pathway).

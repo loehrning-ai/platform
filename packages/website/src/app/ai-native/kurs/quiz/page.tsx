@@ -1,6 +1,6 @@
-import { WorkshopQuizPage } from "@/components/course/kurs/workshop-quiz-page";
+import { WorkshopQuizPage } from "@/features/courses/components/kurs/workshop-quiz-page";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { resolveFoundationCourseContentLocale } from "@/lib/course/localization";
+import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 
 export default async function AiNativeQuizPage() {
   const locale = resolveFoundationCourseContentLocale(

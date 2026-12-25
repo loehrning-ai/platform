@@ -88,31 +88,31 @@ const LOADERS: Readonly<
 > = {
   en: {
     orch: () =>
-      import("@/components/data-engineering-fundamentals/chapters/ch4-orchestrate"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/ch4-orchestrate"),
     qual: () =>
-      import("@/components/data-engineering-fundamentals/chapters/ch5-quality"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/ch5-quality"),
     disc: () =>
-      import("@/components/data-engineering-fundamentals/chapters/ch6-discover"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/ch6-discover"),
     serve: () =>
-      import("@/components/data-engineering-fundamentals/chapters/ch7-serve"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/ch7-serve"),
     gov: () =>
-      import("@/components/data-engineering-fundamentals/chapters/ch8-govern"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/ch8-govern"),
     cap: () =>
-      import("@/components/data-engineering-fundamentals/chapters/ch9-capstone"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/ch9-capstone"),
   },
   de: {
     orch: () =>
-      import("@/components/data-engineering-fundamentals/chapters/de/ch4-orchestrate"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/de/ch4-orchestrate"),
     qual: () =>
-      import("@/components/data-engineering-fundamentals/chapters/de/ch5-quality"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/de/ch5-quality"),
     disc: () =>
-      import("@/components/data-engineering-fundamentals/chapters/de/ch6-discover"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/de/ch6-discover"),
     serve: () =>
-      import("@/components/data-engineering-fundamentals/chapters/de/ch7-serve"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/de/ch7-serve"),
     gov: () =>
-      import("@/components/data-engineering-fundamentals/chapters/de/ch8-govern"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/de/ch8-govern"),
     cap: () =>
-      import("@/components/data-engineering-fundamentals/chapters/de/ch9-capstone"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/de/ch9-capstone"),
   },
 };
 

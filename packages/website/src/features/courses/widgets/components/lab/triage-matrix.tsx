@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { m } from "framer-motion";
 import { Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { evaluateNumber } from "@/lib/lesson-engine/expression";
+import { evaluateNumber } from "@/features/courses/lesson-engine/lib/expression";
 import {
   LAB_EASE,
   LAB_SPRING,

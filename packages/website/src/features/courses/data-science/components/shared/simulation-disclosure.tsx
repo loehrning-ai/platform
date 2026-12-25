@@ -1,6 +1,6 @@
 "use client";
 
-import { useDataScienceLocale } from "@/components/data-science/locale-context";
+import { useDataScienceLocale } from "@/features/courses/data-science/components/locale-context";
 
 export function SimulationDisclosure() {
   const { text } = useDataScienceLocale();

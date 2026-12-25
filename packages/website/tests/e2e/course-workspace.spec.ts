@@ -1,8 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { COURSE_PROJECT_IDENTITIES } from "../../src/lib/course-projects/identity";
-import type { CourseProjectEngineKind } from "../../src/lib/course-projects/types";
+import { COURSE_PROJECT_IDENTITIES } from "../../src/features/courses/projects/lib/identity";
+import type { CourseProjectEngineKind } from "../../src/features/courses/projects/lib/types";
 import { exposeAllAuditedContent } from "./fixtures/a11y-visibility";
 
 type Locale = "de" | "en";

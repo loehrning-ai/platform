@@ -28,7 +28,7 @@ import {
 import {
   CANONICAL_LESSON_IDS,
   isLessonCompletionEvidenceBacked,
-} from "@/lib/courses/completion";
+} from "@/features/courses/catalog/completion";
 import {
   __resetCacheForTests,
   isLessonCompleted,

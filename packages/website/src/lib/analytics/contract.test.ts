@@ -10,10 +10,10 @@ import { ESLint } from "eslint";
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { track as sdkTrack } from "@vercel/analytics";
 import type { DemoCtaTarget } from "@/lib/analytics";
-import { COURSE_SLUGS, type CourseSlug } from "@/lib/course/types";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
+import { COURSE_SLUGS, type CourseSlug } from "@/features/courses/core/types";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
 import { demos } from "@/lib/demos";
-import type { ProgressSyncFailure } from "@/lib/progress/sync-status";
+import type { ProgressSyncFailure } from "@/features/courses/progress/lib/sync-status";
 import { WORKSHOPS_BY_LOCALE, type WorkshopMaterial } from "@/lib/workshops";
 import { dispatchTrackedEvent } from "./dispatch";
 import {

@@ -7,8 +7,8 @@ import { describe, expect, it } from "vitest";
  * region and reports completion to the reader.
  */
 
-const ROOT = join(__dirname, "..");
-const DIRECTORIES = ["lesson-engine", "widgets/lab"] as const;
+const ROOT = join(__dirname, "../..");
+const DIRECTORIES = ["lesson-engine/components", "widgets/components/lab"] as const;
 
 function productionFiles(): readonly string[] {
   return DIRECTORIES.flatMap((directory) =>
@@ -20,7 +20,7 @@ function productionFiles(): readonly string[] {
 
 const FILES = productionFiles();
 const LAB_WIDGETS = FILES.filter(
-  (file) => file.includes("widgets/lab/") && !/\/_lab\.tsx$/.test(file),
+  (file) => file.includes("widgets/components/lab/") && !/\/_lab\.tsx$/.test(file),
 );
 const read = (file: string) => readFileSync(file, "utf8");
 const name = (file: string) => relative(ROOT, file);
@@ -29,26 +29,26 @@ describe("lesson-engine lab widgets", () => {
   it("covers the reader, the overview and every lab widget", () => {
     expect(FILES.map(name)).toEqual(
       expect.arrayContaining([
-        "lesson-engine/lesson-flow.tsx",
-        "lesson-engine/lesson-checks.tsx",
-        "lesson-engine/module-overview.tsx",
-        "lesson-engine/progress-ring.tsx",
-        "widgets/lab/_lab.tsx",
+        "lesson-engine/components/lesson-flow.tsx",
+        "lesson-engine/components/lesson-checks.tsx",
+        "lesson-engine/components/module-overview.tsx",
+        "lesson-engine/components/progress-ring.tsx",
+        "widgets/components/lab/_lab.tsx",
       ]),
     );
     expect(LAB_WIDGETS.map(name).sort()).toEqual([
-      "widgets/lab/bucket-sort.tsx",
-      "widgets/lab/calculator.tsx",
-      "widgets/lab/claim-checker.tsx",
-      "widgets/lab/decision-wizard.tsx",
-      "widgets/lab/doc-builder.tsx",
-      "widgets/lab/live-prompt-ab.tsx",
-      "widgets/lab/pii-redactor.tsx",
-      "widgets/lab/scenario-run.tsx",
-      "widgets/lab/sequence-order.tsx",
-      "widgets/lab/threshold-lab.tsx",
-      "widgets/lab/timeline-check.tsx",
-      "widgets/lab/triage-matrix.tsx",
+      "widgets/components/lab/bucket-sort.tsx",
+      "widgets/components/lab/calculator.tsx",
+      "widgets/components/lab/claim-checker.tsx",
+      "widgets/components/lab/decision-wizard.tsx",
+      "widgets/components/lab/doc-builder.tsx",
+      "widgets/components/lab/live-prompt-ab.tsx",
+      "widgets/components/lab/pii-redactor.tsx",
+      "widgets/components/lab/scenario-run.tsx",
+      "widgets/components/lab/sequence-order.tsx",
+      "widgets/components/lab/threshold-lab.tsx",
+      "widgets/components/lab/timeline-check.tsx",
+      "widgets/components/lab/triage-matrix.tsx",
     ]);
   });
 

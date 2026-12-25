@@ -67,7 +67,7 @@ vi.mock("framer-motion", async () => {
 });
 
 import { LessonQuiz } from "./lesson-quiz";
-import type { LessonQuizQuestion } from "@/lib/course/types";
+import type { LessonQuizQuestion } from "@/features/courses/core/types";
 
 const questions: readonly LessonQuizQuestion[] = [
   {

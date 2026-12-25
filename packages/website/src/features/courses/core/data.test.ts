@@ -17,11 +17,11 @@ import {
   getWorkshopQuestionCount,
   getWorkshopPassThreshold,
 } from "./data";
-import { isEngineLesson, validateEngineLesson } from "@/lib/lesson-engine/lesson";
+import { isEngineLesson, validateEngineLesson } from "@/features/courses/lesson-engine/lib/lesson";
 import {
   ENGINE_EXERCISE_CHECKPOINT_ID,
   engineCheckpointLessonKey,
-} from "@/lib/lesson-engine/types";
+} from "@/features/courses/lesson-engine/lib/types";
 
 // ─── Engine union ──────────────────────────────────────
 

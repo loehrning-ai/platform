@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { getModule } from "@/lib/ai-native/data";
-import { MODULE_IDS, type ModuleId } from "@/lib/ai-native/types";
+import { getModule } from "@/features/courses/ai-native/lib/data";
+import { MODULE_IDS, type ModuleId } from "@/features/courses/ai-native/lib/types";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { localizeHref } from "@/lib/i18n/locale";
-import { resolveFoundationCourseContentLocale } from "@/lib/course/localization";
+import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 
 // Module URLs stay valid for bookmarks, but the course hub (ModuleOverview
 // with progress rings per module) is the single overview. A module URL

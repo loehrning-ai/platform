@@ -21,7 +21,7 @@ export function LazyFlowingPipeline() {
       if (loadingRef.current) return;
       loadingRef.current = true;
       const importedPipeline = await import(
-        "@/components/data-science/simulators/flowing-pipeline"
+        "@/features/courses/data-science/components/simulators/flowing-pipeline"
       );
       if (!disposed) {
         setPipeline(() => importedPipeline.FlowingPipeline);

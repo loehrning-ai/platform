@@ -1,5 +1,5 @@
-import glossaryData from "../../../content/ai-native/glossary.json";
-import glossaryDataEn from "../../../content/ai-native/en/glossary.json";
+import glossaryData from "../../../../../content/ai-native/glossary.json";
+import glossaryDataEn from "../../../../../content/ai-native/en/glossary.json";
 import type { Locale } from "@/lib/i18n/locale";
 
 export type GlossaryCategory = "messen" | "kontext" | "wissen" | "workflow";

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Panel } from "@/components/data-science/shared/primitives";
-import { inkOf } from "@/lib/data-science/sim-kit";
+import { Panel } from "@/features/courses/data-science/components/shared/primitives";
+import { inkOf } from "@/features/courses/data-science/lib/sim-kit";
 import { useDataScienceLocale } from "../locale-context";
 
 // ─── DAGBuilder ────────────────────────────────────

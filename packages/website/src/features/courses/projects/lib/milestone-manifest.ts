@@ -1,5 +1,5 @@
-import { COURSE_SLUGS, type CourseSlug } from "@/lib/course/types";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
+import { COURSE_SLUGS, type CourseSlug } from "@/features/courses/core/types";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
 import { COURSE_PROJECT_STAGE_IDS, type CourseProjectStageId } from "./types";
 
 export interface CourseProjectMilestone {

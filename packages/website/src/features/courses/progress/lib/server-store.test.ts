@@ -27,7 +27,7 @@ import {
   type UnifiedCourseSlice,
   type UnifiedProgress,
 } from "./types";
-import { isLessonCompletionEvidenceBacked } from "@/lib/courses/completion";
+import { isLessonCompletionEvidenceBacked } from "@/features/courses/catalog/completion";
 
 // ── In-memory fake table (composite PK, optimistic concurrency) ───────────
 

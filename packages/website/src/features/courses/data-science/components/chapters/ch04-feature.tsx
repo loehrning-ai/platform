@@ -4,11 +4,11 @@ import {
   AntiPatterns,
   BestPractices,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { EncodingComparison } from "@/components/data-science/simulators/encoding-comparison";
-import { PolynomialExpansion } from "@/components/data-science/simulators/polynomial-expansion";
-import { FeatureSelectionSim } from "@/components/data-science/simulators/feature-selection-sim";
-import { InteractionTerms } from "@/components/data-science/simulators/interaction-terms";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { EncodingComparison } from "@/features/courses/data-science/components/simulators/encoding-comparison";
+import { PolynomialExpansion } from "@/features/courses/data-science/components/simulators/polynomial-expansion";
+import { FeatureSelectionSim } from "@/features/courses/data-science/components/simulators/feature-selection-sim";
+import { InteractionTerms } from "@/features/courses/data-science/components/simulators/interaction-terms";
 
 // ─── Ch04: Feature Engineering ──────────────────────
 //

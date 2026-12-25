@@ -3,7 +3,7 @@
 import { useState, type JSX } from "react";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 import { CheckCircle2, XCircle } from "lucide-react";
-import { useCheckpoint } from "@/lib/progress";
+import { useCheckpoint } from "@/features/courses/progress/lib";
 import { EASE_OUT_EXPO } from "@/lib/animations";
 import {
   handleRovingFocusKeyDown,

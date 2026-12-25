@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { getDataScienceCourseCopy } from "@/lib/data-science/course-copy";
-import { getDsLocaleRegistry } from "@/lib/data-science/content";
+import { getDataScienceCourseCopy } from "@/features/courses/data-science/lib/course-copy";
+import { getDsLocaleRegistry } from "@/features/courses/data-science/lib/content";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { buildTechnicalCourseMetadata } from "@/lib/technical-courses/routes";
+import { buildTechnicalCourseMetadata } from "@/features/courses/technical/routes";
 
 const CANONICAL_PATH = "/kurse/open-source/data-science/verifizierung";
 

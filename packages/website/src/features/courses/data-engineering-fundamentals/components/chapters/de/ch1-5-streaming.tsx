@@ -2,7 +2,7 @@ import { Hero, SectionLabel, CodeBlock, AntiPatterns, BestPractices } from "../.
 import { ConveyorSim } from "../../simulators/conveyor-sim";
 import { DataEngineeringFundamentalsLocaleProvider } from "../../locale-context";
 import { DEDUP_SQL } from "../ch1-5-streaming";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 export interface Ch15StreamingDeProps {
   readonly chapter: ChapterMeta;

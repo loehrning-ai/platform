@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Panel } from "../primitives";
-import { SafeLessonMarkup } from "@/components/safe-lesson-markup";
+import { SafeLessonMarkup } from "@/features/courses/components/safe-lesson-markup";
 import { useDataEngineeringFundamentalsLocale } from "../locale-context";
 
 // ─── MetricsSim ───────────────────────────────────

@@ -1,11 +1,11 @@
-import type { CourseSlug } from "@/lib/course/types";
-import { getCourseConfig } from "@/lib/course/config";
+import type { CourseSlug } from "@/features/courses/core/types";
+import { getCourseConfig } from "@/features/courses/core/config";
 import {
   CANONICAL_LESSON_IDS,
   isEvidenceBackedCourseCompletionEarned,
   isLessonCompletionEvidenceBacked,
-} from "@/lib/courses/completion";
-import type { UnifiedProgress } from "@/lib/progress/types";
+} from "@/features/courses/catalog/completion";
+import type { UnifiedProgress } from "@/features/courses/progress/lib/types";
 
 /**
  * Lesson-engine IDs in block courses end in "-<module>-<lesson>" (for example

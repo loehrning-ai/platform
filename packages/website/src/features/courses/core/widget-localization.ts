@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n/locale";
-import type { Widget } from "@/lib/widgets/types";
+import type { Widget } from "@/features/courses/widgets/lib/types";
 
 const ENGLISH_REDACTION_SCENARIOS = [
   {

@@ -7,12 +7,12 @@ import {
   AntiPatterns,
   BestPractices,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { DatasetExplorer } from "@/components/data-science/simulators/dataset-explorer";
-import { PipelineProgress } from "@/components/data-science/simulators/pipeline-progress";
-import { PrecisionRecallTradeoff } from "@/components/data-science/simulators/precision-recall-tradeoff";
-import { PostDeployChecklist } from "@/components/data-science/simulators/post-deploy-checklist";
-import { dsChapterHref } from "@/lib/data-science/routes";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { DatasetExplorer } from "@/features/courses/data-science/components/simulators/dataset-explorer";
+import { PipelineProgress } from "@/features/courses/data-science/components/simulators/pipeline-progress";
+import { PrecisionRecallTradeoff } from "@/features/courses/data-science/components/simulators/precision-recall-tradeoff";
+import { PostDeployChecklist } from "@/features/courses/data-science/components/simulators/post-deploy-checklist";
+import { dsChapterHref } from "@/features/courses/data-science/lib/routes";
 
 // ─── Ch12: Capstone ────────────────────────────────
 //

@@ -6,34 +6,34 @@ import {
   ALL_COURSE_CATALOG,
   type CatalogCourse,
   type CourseLevel,
-} from "@/lib/courses/catalog";
+} from "@/features/courses/catalog/catalog";
 import {
   COURSE_LEVEL_LABELS_BY_LOCALE,
   localizeCatalog,
-} from "@/lib/courses/catalog-copy";
+} from "@/features/courses/catalog/catalog-copy";
 import {
   courseDurationShort,
   coursePromise,
   coursePromiseShort,
-} from "@/lib/courses/course-hub-copy";
-import { courseGroupFor, courseSections } from "@/lib/courses/tracks";
+} from "@/features/courses/catalog/course-hub-copy";
+import { courseGroupFor, courseSections } from "@/features/courses/catalog/tracks";
 import {
   getCompletedLessonsCount,
   isCertificateEligible,
   subscribe,
-} from "@/lib/progress/store";
+} from "@/features/courses/progress/lib/store";
 import {
   hasCourseStarted,
   resolveCourseResumeHref,
-} from "@/lib/courses/resume";
+} from "@/features/courses/catalog/resume";
 import {
   GOAL_IDS,
   LEARNING_GOALS,
   type GoalId,
   type LearningGoal,
-} from "@/lib/courses/goals";
+} from "@/features/courses/catalog/goals";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
-import type { UnifiedProgress } from "@/lib/progress/types";
+import type { UnifiedProgress } from "@/features/courses/progress/lib/types";
 import { ArrowGlyph } from "@/components/werk/arrow-glyph";
 import { BUTTON_CLASSES } from "@/components/werk/button-link";
 import { FILTER_CHIP_CLASS } from "@/components/werk/chip";
@@ -41,7 +41,7 @@ import { cx } from "@/components/werk/cx";
 import { getMotionAwareScrollBehavior } from "@/lib/animation-policy";
 import { notifyUrlStateChanged } from "@/lib/navigation/url-state";
 import { coursePlakat, PLAKAT_KEYS, type PlakatKey } from "@/lib/plakat/palettes";
-import type { CourseAccess, CourseAccessBySlug } from "@/lib/courses/access";
+import type { CourseAccess, CourseAccessBySlug } from "@/features/courses/catalog/access";
 import {
   CourseLedgerRow,
   courseAction,

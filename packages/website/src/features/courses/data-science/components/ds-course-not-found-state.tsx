@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { getDataScienceCourseCopy } from "@/lib/data-science/course-copy";
+import { getDataScienceCourseCopy } from "@/features/courses/data-science/lib/course-copy";
 import type { Locale } from "@/lib/i18n/locale";
-import { technicalCourseHref } from "@/lib/technical-courses/routes";
+import { technicalCourseHref } from "@/features/courses/technical/routes";
 
 export function DsCourseNotFoundState({ locale }: { readonly locale: Locale }) {
   const copy = getDataScienceCourseCopy(locale).notFound;

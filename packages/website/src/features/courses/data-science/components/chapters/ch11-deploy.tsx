@@ -4,11 +4,11 @@ import {
   AntiPatterns,
   BestPractices,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { ModelServingArchitecture } from "@/components/data-science/simulators/model-serving-architecture";
-import { DriftSimulator } from "@/components/data-science/simulators/drift-simulator";
-import { ShadowDeployment } from "@/components/data-science/simulators/shadow-deployment";
-import { FeatureStoreDiagram } from "@/components/data-science/simulators/feature-store-diagram";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { ModelServingArchitecture } from "@/features/courses/data-science/components/simulators/model-serving-architecture";
+import { DriftSimulator } from "@/features/courses/data-science/components/simulators/drift-simulator";
+import { ShadowDeployment } from "@/features/courses/data-science/components/simulators/shadow-deployment";
+import { FeatureStoreDiagram } from "@/features/courses/data-science/components/simulators/feature-store-diagram";
 
 // ─── Ch11: Deploy ──────────────────────────────────
 //

@@ -14,7 +14,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
  * else.
  */
 
-vi.mock("@/components/ai-native/primitives", async () => {
+vi.mock("@/features/courses/ai-native/components/primitives", async () => {
   const { createElement } = await import("react");
   return {
     __esModule: true,

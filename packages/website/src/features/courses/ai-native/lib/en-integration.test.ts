@@ -6,14 +6,14 @@ import {
   getModules,
 } from "./data";
 import { getGlossary } from "./glossary";
-import { getCourseConfig } from "@/lib/course/config";
-import { getWorkshopQuestions } from "@/lib/course/data";
-import { loadWorkshopQuestions } from "@/lib/course/questions";
+import { getCourseConfig } from "@/features/courses/core/config";
+import { getWorkshopQuestions } from "@/features/courses/core/data";
+import { loadWorkshopQuestions } from "@/features/courses/core/questions";
 import {
   getAuditedCourseContentLocales,
   hasAuditedCourseContentLocale,
   resolveFoundationCourseContentLocale,
-} from "@/lib/course/localization";
+} from "@/features/courses/core/localization";
 import { hasEnglishContentParity } from "@/lib/i18n/content-parity";
 
 const COURSE_SLUG = "ai-native" as const;

@@ -1,4 +1,4 @@
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import {
   parseCourseProjectProgress,
   serializeCourseProjectProgress,

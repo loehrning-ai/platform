@@ -1,10 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { allBooks } from "@/lib/books";
-import type { BookChapterMeta } from "@/lib/book-reader-content";
+import { allBooks } from "@/features/books/lib/books";
+import type { BookChapterMeta } from "@/features/books/lib/book-reader-content";
 import type { Locale } from "@/lib/i18n/locale";
 import { BuecherContent, type ShelfEntry } from "./buecher-content";
-import { BOOK_PAGE_COPY, getBookDisplay } from "./book-copy";
+import { BOOK_PAGE_COPY, getBookDisplay } from "@/features/books/lib/book-copy";
 
 const [landschaft, arbeitsalltag] = allBooks as [
   (typeof allBooks)[number],

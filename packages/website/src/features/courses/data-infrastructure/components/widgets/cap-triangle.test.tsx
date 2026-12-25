@@ -14,8 +14,8 @@ import {
   cleanup,
   act,
 } from "@testing-library/react";
-import { __resetCacheForTests, getXp, isCheckpointDone } from "@/lib/progress";
-import { XP } from "@/lib/progress/types";
+import { __resetCacheForTests, getXp, isCheckpointDone } from "@/features/courses/progress/lib";
+import { XP } from "@/features/courses/progress/lib/types";
 import { CapTriangle } from "./cap-triangle";
 
 function installLocalStoragePolyfill(): void {

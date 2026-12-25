@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireAdminUser } from "@/lib/auth/admin-identity";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { reportApiError } from "@/lib/observability/api-error";
 import { isAdminAnalyticsReady } from "@/lib/provider-readiness";
 import { tryCreateServiceClient } from "@/lib/supabase/server";

@@ -171,8 +171,8 @@ describe("LessonProofCheckpoint", () => {
 const CHROME_FILES = [
   "lesson-shell.tsx",
   "lesson-proof-checkpoint.tsx",
-  "../data-infrastructure/data-infra-lesson-reader.tsx",
-  "../ai-native-operator/lesson-reader.tsx",
+  "../data-infrastructure/components/data-infra-lesson-reader.tsx",
+  "../ai-native-operator/components/lesson-reader.tsx",
 ] as const;
 
 describe("technical lesson chrome design contract", () => {

@@ -3,15 +3,15 @@
 import { useEffect, useState, type JSX } from "react";
 import Link from "next/link";
 import { ArrowRight, GraduationCap } from "lucide-react";
-import { getCourseConfig } from "@/lib/course/config";
-import { isCertificateEligible } from "@/lib/course/progress";
-import type { CourseSlug } from "@/lib/course/types";
+import { getCourseConfig } from "@/features/courses/core/config";
+import { isCertificateEligible } from "@/features/courses/core/progress";
+import type { CourseSlug } from "@/features/courses/core/types";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import {
   getLearningOwnerContext,
   subscribeLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
-import { subscribe } from "@/lib/progress/store";
+} from "@/features/courses/progress/lib/browser-learning-storage";
+import { subscribe } from "@/features/courses/progress/lib/store";
 import { cn } from "@/lib/utils";
 
 interface CompletionCertificateCtaProps {

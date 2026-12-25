@@ -8,7 +8,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import type { QuizQuestion } from "@/lib/course/types";
+import type { QuizQuestion } from "@/features/courses/core/types";
 
 const quizMocks = vi.hoisted(() => ({
   loadQuestions: vi.fn(),
@@ -31,8 +31,8 @@ vi.mock("@/lib/analytics/events", () => ({
   trackCourseCompletion: quizMocks.trackCourseCompletion,
 }));
 
-vi.mock("@/lib/course/config", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/course/config")>();
+vi.mock("@/features/courses/core/config", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/features/courses/core/config")>();
   return {
     ...actual,
     getWorkshopTimeLimitMinutes: (
@@ -41,11 +41,11 @@ vi.mock("@/lib/course/config", async (importOriginal) => {
   };
 });
 
-vi.mock("@/lib/course/questions", () => ({
+vi.mock("@/features/courses/core/questions", () => ({
   loadWorkshopQuestions: quizMocks.loadQuestions,
 }));
 
-vi.mock("@/lib/courses/completion", () => ({
+vi.mock("@/features/courses/catalog/completion", () => ({
   isCourseFullyCompleted: vi.fn(() => true),
 }));
 
@@ -53,7 +53,7 @@ vi.mock("@/lib/observability/client-boundary-error", () => ({
   reportClientBoundaryError: quizMocks.reportBoundaryError,
 }));
 
-vi.mock("@/lib/progress/browser-learning-storage", () => ({
+vi.mock("@/features/courses/progress/lib/browser-learning-storage", () => ({
   getLearningOwnerContext: () => ({
     kind: quizMocks.ownerKind,
     generation: quizMocks.ownerGeneration,
@@ -71,7 +71,7 @@ vi.mock("@/lib/progress/browser-learning-storage", () => ({
   },
 }));
 
-vi.mock("@/lib/progress/store", () => ({
+vi.mock("@/features/courses/progress/lib/store", () => ({
   saveWorkshopQuizResultDurably: quizMocks.saveResult,
   subscribe: (listener: (progress: unknown) => void) => {
     quizMocks.progressListener = listener;
@@ -124,7 +124,7 @@ vi.mock("framer-motion", async () => {
   };
 });
 
-import { isCourseFullyCompleted } from "@/lib/courses/completion";
+import { isCourseFullyCompleted } from "@/features/courses/catalog/completion";
 import { WorkshopQuizPage, examOutcomeStep } from "./workshop-quiz-page";
 
 const QUESTIONS: readonly QuizQuestion[] = [

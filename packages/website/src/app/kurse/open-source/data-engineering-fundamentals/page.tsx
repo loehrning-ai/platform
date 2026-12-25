@@ -7,17 +7,17 @@ import {
   TechnicalCourseFrame,
   TechnicalCourseHeader,
   TechnicalCourseSectionHeading,
-} from "@/components/course/technical-course-landing";
+} from "@/features/courses/components/technical-course-landing";
 import {
   DATA_ENGINEERING_FUNDAMENTALS_CONFIG,
   DATA_ENGINEERING_FUNDAMENTALS_CONFIG_DE,
-} from "@/lib/data-engineering-fundamentals/config";
-import { getDataEngineeringFundamentalsCourseCopy } from "@/lib/data-engineering-fundamentals/course-copy";
+} from "@/features/courses/data-engineering-fundamentals/lib/config";
+import { getDataEngineeringFundamentalsCourseCopy } from "@/features/courses/data-engineering-fundamentals/lib/course-copy";
 import {
   DEF_CHAPTERS,
   type ChapterMeta,
   type DefChapterId,
-} from "@/lib/data-engineering-fundamentals/types";
+} from "@/features/courses/data-engineering-fundamentals/lib/types";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { JsonLd, SITE_URL, type JsonLdGraph } from "@/lib/seo/json-ld";
@@ -25,7 +25,7 @@ import {
   buildTechnicalCourseJsonLd,
   buildTechnicalCourseMetadata,
   technicalCourseHref,
-} from "@/lib/technical-courses/routes";
+} from "@/features/courses/technical/routes";
 
 const CANONICAL_PATH = "/kurse/open-source/data-engineering-fundamentals";
 

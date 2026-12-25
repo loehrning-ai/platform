@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { isGatedCoursePath } from "@/lib/auth/routes";
 
 const runtime = vi.hoisted(() => ({ account: false }));

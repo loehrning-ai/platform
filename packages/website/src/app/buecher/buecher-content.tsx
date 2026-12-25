@@ -1,21 +1,21 @@
 import { Fragment, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight, Download } from "lucide-react";
-import type { Book } from "@/lib/books";
-import type { BookChapterMeta } from "@/lib/book-reader-content";
+import type { Book } from "@/features/books/lib/books";
+import type { BookChapterMeta } from "@/features/books/lib/book-reader-content";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { posterTitleFallbackStyle } from "@/lib/plakat/fit";
 import type { PlakatKey } from "@/lib/plakat/palettes";
-import { MIN_CELL } from "@/lib/explorer/model";
+import { MIN_CELL } from "@/features/books/explorer/model";
 import { CapsLine, PlakatBand, PosterNumeral } from "@/components/plakat";
-import { ChapterList } from "@/components/book-reader/chapter-list";
-import { BookCoverTile } from "@/components/book-reader/reel/book-cover-tile";
+import { ChapterList } from "@/features/books/reader/chapter-list";
+import { BookCoverTile } from "@/features/books/reader/reel/book-cover-tile";
 import {
   BOOK_PAGE_COPY,
   getCompanionCourse,
   type LocalizedBookDisplay,
-} from "./book-copy";
-import "@/components/book-reader/book-landing.css";
+} from "@/features/books/lib/book-copy";
+import "@/features/books/reader/book-landing.css";
 
 /**
  * /buecher, the shelf version of the book landing: the same Lemons band, the

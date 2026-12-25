@@ -1,4 +1,4 @@
-import type { Book } from "@/lib/books";
+import type { Book } from "@/features/books/lib/books";
 import type { Locale } from "@/lib/i18n/locale";
 
 export interface LocalizedBookDisplay {

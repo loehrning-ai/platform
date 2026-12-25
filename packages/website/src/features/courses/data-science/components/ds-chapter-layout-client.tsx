@@ -2,9 +2,9 @@
 
 import type { ReactNode } from "react";
 import { useParams } from "next/navigation";
-import { DsReaderShell } from "@/components/data-science/reader-shell";
-import type { ChapterMeta } from "@/lib/data-science/types";
-import { isDsNumberedChapterId } from "@/lib/data-science/types";
+import { DsReaderShell } from "@/features/courses/data-science/components/reader-shell";
+import type { ChapterMeta } from "@/features/courses/data-science/lib/types";
+import { isDsNumberedChapterId } from "@/features/courses/data-science/lib/types";
 import type { Locale } from "@/lib/i18n/locale";
 
 export function DsChapterLayoutClient({

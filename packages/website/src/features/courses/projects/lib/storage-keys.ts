@@ -1,4 +1,4 @@
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 
 export const COURSE_PROJECT_DRAFT_STORAGE_PREFIX =
   "loehrning:course-project-draft:v1:";

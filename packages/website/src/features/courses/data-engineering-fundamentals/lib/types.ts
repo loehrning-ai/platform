@@ -1,6 +1,6 @@
 // ─── Data Engineering Fundamentals course types ──
 //
-// Own separate content module (mirroring `lib/data-infrastructure`'s
+// Own separate content module (mirroring `features/courses/data-infrastructure/lib`'s
 // precedent), keyed by the source's own flat chapter-id scheme
 // ("home".."cap", matching `src/chapters/App.js`'s `CHAPTERS` array), NOT the
 // shared BlockId JSON system. This course has no track/module grouping in
@@ -12,7 +12,7 @@
 // pre-existing `catalog.ts` ImportedCourse entry claimed. Stage 12
 // reconciles `totalLessons`/`unitCount` to 12.
 
-import type { BaseLesson, LessonSection } from "@/lib/course/types";
+import type { BaseLesson, LessonSection } from "@/features/courses/core/types";
 
 export const DEF_CHAPTER_IDS = [
   "home",
@@ -58,7 +58,7 @@ export interface ChapterMeta {
 /**
  * Verbatim port of `App.js`'s `CHAPTERS` array. Cheap and eager (unlike the
  * heavier per-chapter body content in ./content, which loads via per-chapter
- * dynamic `import()`) — mirrors `lib/data-infrastructure/types.ts`'s
+ * dynamic `import()`) — mirrors `features/courses/data-infrastructure/lib/types.ts`'s
  * `DATA_INFRA_TRACKS` precedent of keeping small structural metadata
  * eagerly available.
  */
@@ -95,7 +95,7 @@ export function getDefChapterMeta(id: DefChapterId): ChapterMeta {
  * unset: none of this course's 17 named interactive components map to the
  * shared Tier-A widget registry (`quiz`/`flashcards`/etc.) — every one is a
  * bespoke, always-inline, RAF/SVG-driven component, deliberately kept out of
- * `src/lib/widgets/types.ts` per the plan's own scope decision.
+ * `src/features/courses/widgets/lib/types.ts` per the plan's own scope decision.
  */
 export interface DefChapter extends BaseLesson {
   readonly id: DefChapterId;

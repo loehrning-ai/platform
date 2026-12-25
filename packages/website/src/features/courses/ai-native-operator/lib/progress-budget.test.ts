@@ -8,10 +8,10 @@
 //      UnifiedCourseSlice (lessons/workshopQuiz/capstoneSubmitted/
 //      startedAt/lastActivity). It does NOT hold checkpoints:
 //      `checkpoints` lives on UnifiedProgress itself, one level up, not on
-//      UnifiedCourseSlice (src/lib/progress/types.ts).
+//      UnifiedCourseSlice (src/features/courses/progress/lib/types.ts).
 //   2. course_slug = "_meta" -> the cross-course ledger (xp/checkpoints/
 //      badges/streak), shared by every course a learner has touched
-//      (src/lib/progress/server-sync.ts's META_ROW_COURSE_SLUG).
+//      (src/features/courses/progress/lib/server-sync.ts's META_ROW_COURSE_SLUG).
 // Both rows share the same 65536-byte `pg_column_size` CHECK constraint.
 // This course's Stage 6 decision (checkpoint-boolean completion only, no
 // AI-feedback text, no exercisesCompleted usage at all) is exactly why
@@ -25,9 +25,9 @@ import type {
   UnifiedCourseSlice,
   UnifiedLessonProgress,
   UnifiedProgress,
-} from "@/lib/progress/types";
-import { checkpointKey, UNIFIED_SCHEMA_VERSION } from "@/lib/progress/types";
-import { truncateExerciseSummaries } from "@/lib/progress/migrate";
+} from "@/features/courses/progress/lib/types";
+import { checkpointKey, UNIFIED_SCHEMA_VERSION } from "@/features/courses/progress/lib/types";
+import { truncateExerciseSummaries } from "@/features/courses/progress/lib/migrate";
 import {
   __resetCacheForTests,
   completeCheckpoint,
@@ -35,7 +35,7 @@ import {
   isCheckpointDone,
   markLessonCompleted,
   replaceUnifiedState,
-} from "@/lib/progress/store";
+} from "@/features/courses/progress/lib/store";
 
 function installLocalStoragePolyfill(): void {
   const store = new Map<string, string>();

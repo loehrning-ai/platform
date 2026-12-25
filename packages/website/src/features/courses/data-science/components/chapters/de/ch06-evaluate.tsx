@@ -1,11 +1,11 @@
-import { DataScienceLocaleProvider } from "@/components/data-science/locale-context";
+import { DataScienceLocaleProvider } from "@/features/courses/data-science/components/locale-context";
 import {
   AntiPatterns,
   Hero,
   SectionLabel,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { ThresholdSim } from "@/components/data-science/simulators/threshold-sim";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { ThresholdSim } from "@/features/courses/data-science/components/simulators/threshold-sim";
 
 export default function Ch06EvaluateDe() {
   return (

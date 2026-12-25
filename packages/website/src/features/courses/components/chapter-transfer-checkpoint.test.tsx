@@ -18,8 +18,8 @@ vi.mock("@/lib/analytics/events", async (importOriginal) => ({
   ...usageEvents,
 }));
 
-vi.mock("@/lib/progress", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/progress")>();
+vi.mock("@/features/courses/progress/lib", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/features/courses/progress/lib")>();
   return {
     ...actual,
     recordLessonCompletionEvidenceDurably: vi.fn(
@@ -27,9 +27,9 @@ vi.mock("@/lib/progress", async (importOriginal) => {
     ),
   };
 });
-import { DEF_CHAPTER_IDS } from "@/lib/data-engineering-fundamentals/types";
-import { DS_NUMBERED_CHAPTER_IDS } from "@/lib/data-science/types";
-import { lessonCompletionEvidenceCheckpointId } from "@/lib/courses/completion";
+import { DEF_CHAPTER_IDS } from "@/features/courses/data-engineering-fundamentals/lib/types";
+import { DS_NUMBERED_CHAPTER_IDS } from "@/features/courses/data-science/lib/types";
+import { lessonCompletionEvidenceCheckpointId } from "@/features/courses/catalog/completion";
 import {
   __resetCacheForTests,
   completeCheckpoint,
@@ -39,12 +39,12 @@ import {
   isEvidenceBackedLessonCompleted,
   markLessonCompleted,
   recordLessonCompletionEvidenceDurably,
-} from "@/lib/progress";
+} from "@/features/courses/progress/lib";
 import {
   activateUnknownProgress,
   continueWithAnonymousProgress,
-} from "@/lib/progress/store";
-import { checkpointKey } from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/store";
+import { checkpointKey } from "@/features/courses/progress/lib/types";
 import { ChapterTransferCheckpoint } from "./chapter-transfer-checkpoint";
 
 const CASES = [

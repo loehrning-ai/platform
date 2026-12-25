@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { __resetAiNativeOperatorCacheForTests, getAllLessons } from "./data";
-import { TIER_A_KINDS } from "@/lib/widgets/types";
+import { TIER_A_KINDS } from "@/features/courses/widgets/lib/types";
 
 /**
  * Explicit non-AI-graded wiring guard. Confirmed by full

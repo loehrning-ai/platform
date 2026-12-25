@@ -7,7 +7,7 @@
 // `import()` (see ./data), not one eagerly-imported module.
 //
 // Checkpoint-id collision guard: the unified progress store's `checkpoints`
-// ledger (src/lib/progress/store.ts) is keyed globally by `${lessonId}::${cpId}`,
+// ledger (src/features/courses/progress/lib/store.ts) is keyed globally by `${lessonId}::${cpId}`,
 // NOT scoped per course. Claude Course already registered a lesson
 // literally named "mental-model" — this course's source lesson-id scheme
 // collides with it exactly (both courses' source content independently use
@@ -18,7 +18,7 @@
 // widget's `lessonId`) must go through `checkpointLessonId()` below instead
 // of the bare id, so this course's checkpoints never collide with claude's.
 
-import type { BaseLesson, LessonSection } from "@/lib/course/types";
+import type { BaseLesson, LessonSection } from "@/features/courses/core/types";
 
 export const DATA_INFRA_LESSON_IDS = [
   "mental-model",

@@ -12,8 +12,8 @@ import type { DsChapterBodyProps } from "./chapters";
 const OVERVIEW_LOADERS: Readonly<
   Record<Locale, () => Promise<{ default: ComponentType<DsChapterBodyProps> }>>
 > = {
-  en: () => import("@/components/data-science/chapters/ch-overview"),
-  de: () => import("@/components/data-science/chapters/de/ch-overview"),
+  en: () => import("@/features/courses/data-science/components/chapters/ch-overview"),
+  de: () => import("@/features/courses/data-science/components/chapters/de/ch-overview"),
 };
 
 export async function getDsOverviewComponent(

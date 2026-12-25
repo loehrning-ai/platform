@@ -2,15 +2,15 @@
 
 import { useCallback, useEffect, useState, type JSX } from "react";
 import Link from "next/link";
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import {
   readCourseRetrievalQueue,
   type CourseRetrievalQueueSnapshot,
   type RetrievalStanding,
-} from "@/lib/course-projects/retrieval-queue";
+} from "@/features/courses/projects/lib/retrieval-queue";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
-import { courseLessonHref } from "@/lib/courses/resume";
-import { useLearningOwnerGeneration } from "@/lib/progress/use-learning-owner-generation";
+import { courseLessonHref } from "@/features/courses/catalog/resume";
+import { useLearningOwnerGeneration } from "@/features/courses/progress/lib/use-learning-owner-generation";
 
 const QUEUE_COPY = {
   de: {

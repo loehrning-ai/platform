@@ -1,6 +1,6 @@
 // ─── Shared Widget System Types ───────────────────────────────────
 //
-// Course-agnostic widget schema. Promoted out of `lib/ai-native/types.ts`
+// Course-agnostic widget schema. Promoted out of `features/courses/ai-native/lib/types.ts`
 // (shared course architecture) so all three courses (KI-Führerschein, EU-AI-Act-Kurs,
 // AI-Native) share one registry + one type vocabulary.
 //
@@ -14,7 +14,7 @@
 
 /**
  * Course slugs a widget can belong to. Kept independent from
- * `lib/course` `CourseSlug` so the widget system stays decoupled until the
+ * `features/courses/core` `CourseSlug` so the widget system stays decoupled until the
  * engine union is widened (shared course architecture). Includes 'ai-native' upfront
  * so a ported widget can declare its host course without churn.
  */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Panel } from "@/components/data-science/shared/primitives";
+import { Panel } from "@/features/courses/data-science/components/shared/primitives";
 import { useDataScienceLocale } from "../locale-context";
 
 // ─── FeatureSelectionSim ────────────────────────────

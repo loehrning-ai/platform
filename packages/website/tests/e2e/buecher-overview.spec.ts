@@ -18,7 +18,7 @@ import { BOOK, chapters } from "./fixtures/book";
  * auth-gated PDF route, and /api/books.json; this file does not duplicate that
  * surface.
  *
- * Only ki-landschaft is in the published catalog (src/lib/books.ts) — the
+ * Only ki-landschaft is in the published catalog (src/features/books/lib/books.ts) — the
  * other two books are pending re-review and their /buecher/<slug> routes 404.
  */
 

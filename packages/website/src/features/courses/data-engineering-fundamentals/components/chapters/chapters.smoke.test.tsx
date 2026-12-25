@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
-import { DEF_CHAPTERS, getDefChapterMeta, type DefChapterId } from "@/lib/data-engineering-fundamentals/types";
+import { DEF_CHAPTERS, getDefChapterMeta, type DefChapterId } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),

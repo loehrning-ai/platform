@@ -13,11 +13,11 @@ import {
   type UnifiedLessonProgress,
   type UnifiedProgress,
 } from "./types";
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import {
   CANONICAL_LESSON_IDS,
   getCanonicalSectionIds,
-} from "@/lib/courses/completion";
+} from "@/features/courses/catalog/completion";
 
 // Fixtures are derived from the canonical lesson and section registry rather
 // than hardcoded, so a course edit can never leave this file asserting merge

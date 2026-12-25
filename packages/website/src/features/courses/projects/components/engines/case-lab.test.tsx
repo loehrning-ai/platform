@@ -1,16 +1,16 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { getCourseProjectConfig } from "@/lib/course-projects/configs";
+import { getCourseProjectConfig } from "@/features/courses/projects/lib/configs";
 import {
   hasValidCourseProjectArtifact,
   serializeCourseProjectProgress,
-} from "@/lib/course-projects/persistence";
+} from "@/features/courses/projects/lib/persistence";
 import {
   COURSE_PROJECT_STAGE_IDS,
   type CourseProjectArtifactState,
-} from "@/lib/course-projects/types";
-import type { CourseSlug } from "@/lib/course/types";
+} from "@/features/courses/projects/lib/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 
 import CaseLab from "./case-lab";
 

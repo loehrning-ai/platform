@@ -2,7 +2,7 @@
 
 import { m, useReducedMotion } from "framer-motion";
 import { dimensionIcon } from "./dimension-icons";
-import type { DimensionResult } from "@/lib/ki-check/types";
+import type { DimensionResult } from "@/features/ki-check/lib/types";
 
 /** Per-dimension breakdown: icon tile, score, rating and an animated bar. */
 export function DimensionBars({

@@ -3,7 +3,7 @@ import { DataEngineeringFundamentalsLocaleProvider } from "../../locale-context"
 import { AntiPatterns, CodeBlock, Hero, SectionLabel } from "../../primitives";
 import { DiscoverySpeedrun } from "../../simulators/discovery-speedrun";
 import { LineageCamera } from "../../simulators/lineage-camera";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 export interface Ch6DiscoverDeProps {
   readonly chapter: ChapterMeta;

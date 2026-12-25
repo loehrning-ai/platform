@@ -2,22 +2,22 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { LessonShell } from "@/components/course/lesson-shell";
-import { useLessonReaderBar } from "@/components/course/use-lesson-reader-bar";
-import { LessonReference } from "@/components/course/lesson-reference";
-import { CourseProjectStudio } from "@/components/course-projects/course-project-studio";
-import { isCourseProjectCheckpointLesson } from "@/lib/course-projects/checkpoint-selector";
-import { DefChapterSidebar } from "@/components/data-engineering-fundamentals/def-chapter-sidebar";
-import { getDataEngineeringFundamentalsCourseCopy } from "@/lib/data-engineering-fundamentals/course-copy";
+import { LessonShell } from "@/features/courses/components/lesson-shell";
+import { useLessonReaderBar } from "@/features/courses/components/use-lesson-reader-bar";
+import { LessonReference } from "@/features/courses/components/lesson-reference";
+import { CourseProjectStudio } from "@/features/courses/projects/components/course-project-studio";
+import { isCourseProjectCheckpointLesson } from "@/features/courses/projects/lib/checkpoint-selector";
+import { DefChapterSidebar } from "@/features/courses/data-engineering-fundamentals/components/def-chapter-sidebar";
+import { getDataEngineeringFundamentalsCourseCopy } from "@/features/courses/data-engineering-fundamentals/lib/course-copy";
 import {
   isDefChapterId,
   type ChapterMeta,
-} from "@/lib/data-engineering-fundamentals/types";
+} from "@/features/courses/data-engineering-fundamentals/lib/types";
 import { isInteractiveShortcutTarget } from "@/lib/a11y/keyboard-shortcuts";
 import type { Locale } from "@/lib/i18n/locale";
-import { technicalCourseHref } from "@/lib/technical-courses/routes";
+import { technicalCourseHref } from "@/features/courses/technical/routes";
 import { getMotionAwareScrollBehavior } from "@/lib/animation-policy";
-import "@/components/data-engineering-fundamentals/de-course.css";
+import "@/features/courses/data-engineering-fundamentals/components/de-course.css";
 
 export function DefChapterLayoutClient({
   children,

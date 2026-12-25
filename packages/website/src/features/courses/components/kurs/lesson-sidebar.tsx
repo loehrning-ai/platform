@@ -7,7 +7,7 @@ import {
   LESSON_SIDEBAR_NUMBER_CLASS,
   lessonSidebarItemClass,
 } from "../lesson-sidebar-classes";
-import type { Lesson } from "@/lib/course/types";
+import type { Lesson } from "@/features/courses/core/types";
 import type { Locale } from "@/lib/i18n/locale";
 import { getCourseReaderCopy } from "./course-ui-copy";
 

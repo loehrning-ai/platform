@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { DsReaderShell } from "./reader-shell";
-import { DS_CHAPTERS } from "@/lib/data-science/types";
+import { DS_CHAPTERS } from "@/features/courses/data-science/lib/types";
 
 function shell(
   activeId: Parameters<typeof DsReaderShell>[0]["activeId"],

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
-import { useChapterStage } from "@/components/book-reader/stage/use-chapter-stage";
-import { closestStage, type StageMode } from "@/components/book-reader/stage/stage-protocol";
+import { useChapterStage } from "@/features/books/reader/stage/use-chapter-stage";
+import { closestStage, type StageMode } from "@/features/books/reader/stage/stage-protocol";
 import type { Variant } from "../basic/stage-controller";
 import { useStage } from "../basic/use-stage";
 import { usePrefersReducedMotion } from "../story/use-motion";

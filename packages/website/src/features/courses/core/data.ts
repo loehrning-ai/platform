@@ -7,9 +7,9 @@ import type {
   Lesson,
   QuizQuestion,
 } from "./types";
-import type { Widget } from "@/lib/widgets/types";
+import type { Widget } from "@/features/courses/widgets/lib/types";
 import type { Locale } from "@/lib/i18n/locale";
-import { isEngineLesson, projectEngineLesson } from "@/lib/lesson-engine/lesson";
+import { isEngineLesson, projectEngineLesson } from "@/features/courses/lesson-engine/lib/lesson";
 
 // Course configs live in ./config (performance hardening) so config-only client
 // components avoid this module's heavy JSON graph. Re-exported below for
@@ -38,63 +38,63 @@ export {
 
 // ─── KI-Führerschein content ───────────────────────────────────
 
-import kfBlock1 from "../../../content/ki-fuehrerschein/block-1-daten-lessons.json";
-import kfBlock2 from "../../../content/ki-fuehrerschein/block-2-briefen-lessons.json";
-import kfBlock3 from "../../../content/ki-fuehrerschein/block-3-pruefen-lessons.json";
-import kfBlock4 from "../../../content/ki-fuehrerschein/block-4-regeln-lessons.json";
-import kfWorkshop from "../../../content/ki-fuehrerschein/quiz/questions.json";
-import kfEnBlock1 from "../../../content/ki-fuehrerschein/en/block-1-daten-lessons.json";
-import kfEnBlock2 from "../../../content/ki-fuehrerschein/en/block-2-briefen-lessons.json";
-import kfEnBlock3 from "../../../content/ki-fuehrerschein/en/block-3-pruefen-lessons.json";
-import kfEnBlock4 from "../../../content/ki-fuehrerschein/en/block-4-regeln-lessons.json";
-import kfEnWorkshop from "../../../content/ki-fuehrerschein/en/quiz/questions.json";
+import kfBlock1 from "../../../../content/ki-fuehrerschein/block-1-daten-lessons.json";
+import kfBlock2 from "../../../../content/ki-fuehrerschein/block-2-briefen-lessons.json";
+import kfBlock3 from "../../../../content/ki-fuehrerschein/block-3-pruefen-lessons.json";
+import kfBlock4 from "../../../../content/ki-fuehrerschein/block-4-regeln-lessons.json";
+import kfWorkshop from "../../../../content/ki-fuehrerschein/quiz/questions.json";
+import kfEnBlock1 from "../../../../content/ki-fuehrerschein/en/block-1-daten-lessons.json";
+import kfEnBlock2 from "../../../../content/ki-fuehrerschein/en/block-2-briefen-lessons.json";
+import kfEnBlock3 from "../../../../content/ki-fuehrerschein/en/block-3-pruefen-lessons.json";
+import kfEnBlock4 from "../../../../content/ki-fuehrerschein/en/block-4-regeln-lessons.json";
+import kfEnWorkshop from "../../../../content/ki-fuehrerschein/en/quiz/questions.json";
 
 // ─── EU AI Act Kurs content ────────────────────────────────────
 
-import eaBlock1 from "../../../content/eu-ai-act-kurs/block-1-geltung-lessons.json";
-import eaBlock2 from "../../../content/eu-ai-act-kurs/block-2-risiko-lessons.json";
-import eaBlock3 from "../../../content/eu-ai-act-kurs/block-3-pflichten-lessons.json";
-import eaBlock4 from "../../../content/eu-ai-act-kurs/block-4-aufsicht-lessons.json";
-import eaBlock5 from "../../../content/eu-ai-act-kurs/block-5-umsetzen-lessons.json";
-import eaWorkshop from "../../../content/eu-ai-act-kurs/quiz/questions.json";
-import eaEnBlock1 from "../../../content/eu-ai-act-kurs/en/block-1-geltung-lessons.json";
-import eaEnBlock2 from "../../../content/eu-ai-act-kurs/en/block-2-risiko-lessons.json";
-import eaEnBlock3 from "../../../content/eu-ai-act-kurs/en/block-3-pflichten-lessons.json";
-import eaEnBlock4 from "../../../content/eu-ai-act-kurs/en/block-4-aufsicht-lessons.json";
-import eaEnBlock5 from "../../../content/eu-ai-act-kurs/en/block-5-umsetzen-lessons.json";
-import eaEnWorkshop from "../../../content/eu-ai-act-kurs/en/quiz/questions.json";
+import eaBlock1 from "../../../../content/eu-ai-act-kurs/block-1-geltung-lessons.json";
+import eaBlock2 from "../../../../content/eu-ai-act-kurs/block-2-risiko-lessons.json";
+import eaBlock3 from "../../../../content/eu-ai-act-kurs/block-3-pflichten-lessons.json";
+import eaBlock4 from "../../../../content/eu-ai-act-kurs/block-4-aufsicht-lessons.json";
+import eaBlock5 from "../../../../content/eu-ai-act-kurs/block-5-umsetzen-lessons.json";
+import eaWorkshop from "../../../../content/eu-ai-act-kurs/quiz/questions.json";
+import eaEnBlock1 from "../../../../content/eu-ai-act-kurs/en/block-1-geltung-lessons.json";
+import eaEnBlock2 from "../../../../content/eu-ai-act-kurs/en/block-2-risiko-lessons.json";
+import eaEnBlock3 from "../../../../content/eu-ai-act-kurs/en/block-3-pflichten-lessons.json";
+import eaEnBlock4 from "../../../../content/eu-ai-act-kurs/en/block-4-aufsicht-lessons.json";
+import eaEnBlock5 from "../../../../content/eu-ai-act-kurs/en/block-5-umsetzen-lessons.json";
+import eaEnWorkshop from "../../../../content/eu-ai-act-kurs/en/quiz/questions.json";
 
 // ─── KI und Gesellschaft content (lesson engine) ────────────────────
 
-import kugBlock1 from "../../../content/ki-und-gesellschaft/block-1-arbeit-lessons.json";
-import kugBlock2 from "../../../content/ki-und-gesellschaft/block-2-fakes-lessons.json";
-import kugBlock3 from "../../../content/ki-und-gesellschaft/block-3-fairness-lessons.json";
-import kugWorkshop from "../../../content/ki-und-gesellschaft/quiz/questions.json";
-import kugEnBlock1 from "../../../content/ki-und-gesellschaft/en/block-1-arbeit-lessons.json";
-import kugEnBlock2 from "../../../content/ki-und-gesellschaft/en/block-2-fakes-lessons.json";
-import kugEnBlock3 from "../../../content/ki-und-gesellschaft/en/block-3-fairness-lessons.json";
-import kugEnWorkshop from "../../../content/ki-und-gesellschaft/en/quiz/questions.json";
+import kugBlock1 from "../../../../content/ki-und-gesellschaft/block-1-arbeit-lessons.json";
+import kugBlock2 from "../../../../content/ki-und-gesellschaft/block-2-fakes-lessons.json";
+import kugBlock3 from "../../../../content/ki-und-gesellschaft/block-3-fairness-lessons.json";
+import kugWorkshop from "../../../../content/ki-und-gesellschaft/quiz/questions.json";
+import kugEnBlock1 from "../../../../content/ki-und-gesellschaft/en/block-1-arbeit-lessons.json";
+import kugEnBlock2 from "../../../../content/ki-und-gesellschaft/en/block-2-fakes-lessons.json";
+import kugEnBlock3 from "../../../../content/ki-und-gesellschaft/en/block-3-fairness-lessons.json";
+import kugEnWorkshop from "../../../../content/ki-und-gesellschaft/en/quiz/questions.json";
 
 // ─── AI-Native workshop quiz (shared course architecture) ─
 
-import anWorkshop from "../../../content/ai-native/quiz/questions.json";
-import anEnWorkshop from "../../../content/ai-native/en/quiz/questions.json";
+import anWorkshop from "../../../../content/ai-native/quiz/questions.json";
+import anEnWorkshop from "../../../../content/ai-native/en/quiz/questions.json";
 
 // ─── KI-Führerschein glossary (shared course architecture) ──────────────
 // The 42-term glossary was previously unimported dead data. It now has a
 // typed loader so lessons can wire it as `Flashcards` drills (and a future
 // glossary page can reuse the same accessor).
 
-import kfGlossary from "../../../content/ki-fuehrerschein/glossary.json";
-import kfEnGlossary from "../../../content/ki-fuehrerschein/en/glossary.json";
+import kfGlossary from "../../../../content/ki-fuehrerschein/glossary.json";
+import kfEnGlossary from "../../../../content/ki-fuehrerschein/en/glossary.json";
 
 // ─── EU AI Act Kurs glossary (shared course architecture) ───────────────
 // Risikostufen + Verordnung (EU) 2024/1689 terminology. Registered below in
 // GLOSSARIES so the same auto-injection machinery surfaces a per-block
 // Flashcards review deck (filtered via `relatedBlocks`).
 
-import eaGlossary from "../../../content/eu-ai-act-kurs/glossary.json";
-import eaEnGlossary from "../../../content/eu-ai-act-kurs/en/glossary.json";
+import eaGlossary from "../../../../content/eu-ai-act-kurs/glossary.json";
+import eaEnGlossary from "../../../../content/eu-ai-act-kurs/en/glossary.json";
 
 // ─── Shared types ──────────────────────────────────────────────
 
@@ -302,7 +302,7 @@ const EU_AI_ACT_KURS_EN: CourseData = {
 //
 // AI-Native folds into the shared engine so it gets the same workshop-quiz +
 // certificate + verification components as the two free courses. Its lessons
-// live in `lib/ai-native` (keyed by `ModuleId`, not `BlockId`), so the
+// live in `features/courses/ai-native/lib` (keyed by `ModuleId`, not `BlockId`), so the
 // shared block-based lesson queries are intentionally empty here: the shared
 // quiz, certificate, and verification pages only read `config` and
 // `workshopQuestions`.

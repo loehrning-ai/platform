@@ -8,14 +8,14 @@ import {
   OPEN_SOURCE_PROJECT_ARTIFACTS,
   OPEN_SOURCE_TOOL_ARTIFACTS,
   plateNumber,
-} from "../../src/lib/open-source/artifacts";
+} from "../../src/features/open-source/lib/artifacts";
 import {
   CV_ENGINE_SPECIMEN_COPY,
   OPEN_SOURCE_DETAIL_COPY,
   OPEN_SOURCE_PAGE_COPY,
   SOFTWARE_GUIDE_COPY,
   SPECIMEN_COPY,
-} from "../../src/lib/open-source/display-copy";
+} from "../../src/features/open-source/lib/display-copy";
 
 /**
  * /open-source, driven by the registry: the hub wall at three widths and

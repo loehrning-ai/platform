@@ -2,7 +2,7 @@ import { DQ_OPERATOR_PY } from "../ch5-quality";
 import { DataEngineeringFundamentalsLocaleProvider } from "../../locale-context";
 import { AntiPatterns, BestPractices, CodeBlock, Hero, SectionLabel } from "../../primitives";
 import { TrustMeterSim } from "../../simulators/trust-meter-sim";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 export interface Ch5QualityDeProps {
   readonly chapter: ChapterMeta;

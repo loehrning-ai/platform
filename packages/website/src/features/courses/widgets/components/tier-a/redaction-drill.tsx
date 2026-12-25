@@ -3,7 +3,7 @@
 import { useMemo, useState, type JSX } from "react";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 import { CheckCircle2, XCircle } from "lucide-react";
-import { useCheckpoint } from "@/lib/progress";
+import { useCheckpoint } from "@/features/courses/progress/lib";
 import { EASE_OUT_EXPO } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import { WidgetFrame } from "./_frame";
@@ -15,7 +15,7 @@ import { WidgetFrame } from "./_frame";
  * Mittelstand scenarios and a second, harder scenario.
  *
  * Schema note (shared course architecture): the AI-Native `PiiSpotterSpec`
- * (`components/ai-native/exercises/pii-spotter.tsx`) tokenises text on
+ * (`features/courses/ai-native/components/exercises/pii-spotter.tsx`) tokenises text on
  * whitespace and tracks `piiIndices`. This Tier-A+ variant follows the same
  * "mark the sensitive parts, then grade precision + recall" model but at the
  * SEGMENT level (the source RedactionDrill shape): a segment is either safe or

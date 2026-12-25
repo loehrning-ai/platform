@@ -1,12 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { PORTED_COURSE_CATALOG } from "../../src/lib/courses/catalog";
+import { PORTED_COURSE_CATALOG } from "../../src/features/courses/catalog/catalog";
 import {
   CANONICAL_LESSON_IDS,
   CANONICAL_SECTION_IDS,
   lessonCompletionEvidenceCheckpointId,
-} from "../../src/lib/courses/completion";
-import { checkpointKey } from "../../src/lib/progress/types";
+} from "../../src/features/courses/catalog/completion";
+import { checkpointKey } from "../../src/features/courses/progress/lib/types";
 import { exposeAllAuditedContent } from "./fixtures/a11y-visibility";
 
 /**

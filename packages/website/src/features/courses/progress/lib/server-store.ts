@@ -18,7 +18,7 @@
 // isUnifiedProgress/mergeUnifiedProgress) — only persistence is per-row.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { COURSE_SLUGS, type CourseSlug } from "@/lib/course/types";
+import { COURSE_SLUGS, type CourseSlug } from "@/features/courses/core/types";
 import {
   META_ROW_COURSE_SLUG,
   calculateEarnedXp,
@@ -33,7 +33,7 @@ import { upgradeHistoricalCompletionEvidence } from "./migrate";
 import {
   isCanonicalLessonId,
   isCanonicalSectionId,
-} from "@/lib/courses/completion";
+} from "@/features/courses/catalog/completion";
 import {
   UNIFIED_SCHEMA_VERSION,
   normalizeWorkshopQuizScore,

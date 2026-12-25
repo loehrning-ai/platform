@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { getAllLessons } from "@/lib/ai-native/data";
+import { getAllLessons } from "@/features/courses/ai-native/lib/data";
 
 import { resolveCanonicalExercise } from "./canonical-exercise";
-import type { GradeableKind } from "./types";
+import type { GradeableKind } from "@/features/courses/ai-native/lib/grade-exercise-types";
 import { gradeRequestSchema } from "./validation";
 
 const GRADEABLE = new Set<GradeableKind>([

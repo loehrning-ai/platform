@@ -9,8 +9,8 @@ import {
   CV_LIVE_TEMPLATES,
   composeCvYaml,
   type CvLiveChoice,
-} from "@/lib/open-source/cv-live/compose";
-import { CV_LIVE_COPY, type CvLiveCopy } from "@/lib/open-source/cv-live/copy";
+} from "@/features/open-source/lib/cv-live/compose";
+import { CV_LIVE_COPY, type CvLiveCopy } from "@/features/open-source/lib/cv-live/copy";
 import {
   CV_LIVE_DATA,
   CV_LIVE_MAX_STATIONS,
@@ -18,13 +18,13 @@ import {
   cvLiveDefaultChoice,
   cvLiveState,
   type CvLiveState,
-} from "@/lib/open-source/cv-live/live-data";
-import { CV_LIVE_ENGINE, CV_LIVE_SHORT_REVISION } from "@/lib/open-source/cv-live/pin";
+} from "@/features/open-source/lib/cv-live/live-data";
+import { CV_LIVE_ENGINE, CV_LIVE_SHORT_REVISION } from "@/features/open-source/lib/cv-live/pin";
 import {
   cvLiveAdvice,
   cvLiveChangedLines,
   type CvLiveChange as Change,
-} from "@/lib/open-source/cv-live/story";
+} from "@/features/open-source/lib/cv-live/story";
 import { CvSheet, SHEET_WIDTH_PX, type SheetMeasure } from "./cv-sheet";
 import { CvLiveTakeHome } from "./cv-take-home";
 

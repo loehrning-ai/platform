@@ -8,16 +8,16 @@ import {
   markLessonCompleted,
   markSectionRead,
   saveLessonQuizScore,
-} from "@/lib/progress/store";
-import { lessonCompletionEvidenceCheckpointId } from "@/lib/courses/completion";
+} from "@/features/courses/progress/lib/store";
+import { lessonCompletionEvidenceCheckpointId } from "@/features/courses/catalog/completion";
 
 const { importProgressMock, buildProgressUrlMock } = vi.hoisted(() => ({
   importProgressMock: vi.fn(),
   buildProgressUrlMock: vi.fn(),
 }));
 
-vi.mock("@/lib/course/progress", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/course/progress")>()),
+vi.mock("@/features/courses/core/progress", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/courses/core/progress")>()),
   importProgress: importProgressMock,
   buildProgressUrl: buildProgressUrlMock,
 }));

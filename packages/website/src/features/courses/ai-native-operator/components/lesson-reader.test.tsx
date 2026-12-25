@@ -12,12 +12,12 @@ import {
   __resetCacheForTests,
   completeCheckpoint,
   isLessonCompleted,
-} from "@/lib/progress";
+} from "@/features/courses/progress/lib";
 import {
   activateAnonymousProgress,
   activateUnknownProgress,
-} from "@/lib/progress/store";
-import type { AiNativeOperatorLesson } from "@/lib/ai-native-operator/types";
+} from "@/features/courses/progress/lib/store";
+import type { AiNativeOperatorLesson } from "@/features/courses/ai-native-operator/lib/types";
 import type { NextTarget } from "./lesson-page";
 
 function installLocalStoragePolyfill(): void {

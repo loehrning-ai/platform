@@ -16,8 +16,8 @@ import {
   type VercelAnalytics,
 } from "@/lib/admin/vercel-analytics";
 import { requireAdminUser } from "@/lib/auth/admin-identity";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
-import { localizeCatalog } from "@/lib/courses/catalog-copy";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { reportApiError } from "@/lib/observability/api-error";

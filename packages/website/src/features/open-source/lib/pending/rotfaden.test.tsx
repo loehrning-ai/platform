@@ -3,15 +3,15 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { ContentsTable } from "@/components/open-source/contents-table";
-import { LiveExample } from "@/components/open-source/live-example";
-import { OutputFilm } from "@/components/open-source/output-film";
-import { ToolWall, plateEntries } from "@/components/open-source/tool-plate";
+import { ContentsTable } from "@/features/open-source/components/contents-table";
+import { LiveExample } from "@/features/open-source/components/live-example";
+import { OutputFilm } from "@/features/open-source/components/output-film";
+import { ToolWall, plateEntries } from "@/features/open-source/components/tool-plate";
 import {
   OPEN_SOURCE_ARTIFACT_CANDIDATES,
   OPEN_SOURCE_TOOL_ARTIFACTS,
   assertOpenSourceArtifacts,
-} from "@/lib/open-source/artifacts";
+} from "@/features/open-source/lib/artifacts";
 import {
   ROTFADEN_ENGLISH_COPY,
   ROTFADEN_PENDING_TOOL,

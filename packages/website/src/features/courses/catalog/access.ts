@@ -1,7 +1,7 @@
 import "server-only";
 
 import { isGatedCoursePath } from "@/lib/auth/routes";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { getRuntimeFeatures } from "@/lib/runtime-features";
 
 export type CourseAccess = "open" | "account-required" | "unavailable";

@@ -3,8 +3,8 @@ import {
   SectionLabel,
   AntiPatterns,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { BiasVarianceSim } from "@/components/data-science/simulators/bias-variance-sim";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { BiasVarianceSim } from "@/features/courses/data-science/components/simulators/bias-variance-sim";
 
 // ─── Ch05: Model ────────────────────────────────────
 //

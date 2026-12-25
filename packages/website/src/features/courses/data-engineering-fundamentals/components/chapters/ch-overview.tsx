@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { PipelineBar, OV_STAGES } from "../simulators/pipeline-bar";
-import { technicalCourseHref } from "@/lib/technical-courses/routes";
+import { technicalCourseHref } from "@/features/courses/technical/routes";
 
 // ─── Ch_Overview ───────
 // Ported from `src/chapters/Ch_Overview.js`. Bespoke hero/flow layout

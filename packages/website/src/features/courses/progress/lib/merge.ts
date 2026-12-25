@@ -32,7 +32,7 @@
 //     is rebuilt from its known fields (the shared validators accept extra
 //     keys, and stored rows are size-capped).
 
-import { COURSE_SLUGS, type CourseSlug } from "@/lib/course/types";
+import { COURSE_SLUGS, type CourseSlug } from "@/features/courses/core/types";
 import { summarizeImport, type ImportSummary } from "./import-summary";
 import {
   isUnifiedCourseSlice,

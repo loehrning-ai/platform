@@ -18,8 +18,8 @@ import {
   getLearningOwnerContext,
   prepareAccountLearningStorage,
   setUnknownLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
-import { __resetCacheForTests } from "@/lib/progress/store";
+} from "@/features/courses/progress/lib/browser-learning-storage";
+import { __resetCacheForTests } from "@/features/courses/progress/lib/store";
 import { LearningOwnerBoundary } from "./learning-owner-boundary";
 
 interface MockDynamicOptions {
@@ -135,23 +135,23 @@ describe("LearningOwnerBoundary route gate", () => {
 
   it("keeps the store, its storage and the runtime out of the root-layout graph", () => {
     const boundary = source(
-      "src/components/progress/learning-owner-boundary.tsx",
+      "src/features/courses/progress/components/learning-owner-boundary.tsx",
     );
-    const panel = source("src/components/progress/learning-owner-panel.tsx");
-    const policy = source("src/lib/progress/learning-route-policy.ts");
+    const panel = source("src/features/courses/progress/components/learning-owner-panel.tsx");
+    const policy = source("src/features/courses/progress/lib/learning-route-policy.ts");
 
     expect(boundary).toContain('from "next/dynamic"');
     expect(boundary).toContain("ssr: false");
     expect(boundary).toContain(
-      'import("@/components/progress/learning-owner-boundary-runtime")',
+      'import("@/features/courses/progress/components/learning-owner-boundary-runtime")',
     );
     for (const text of [boundary, panel]) {
-      expect(staticImports(text)).not.toContain("@/lib/progress/store");
+      expect(staticImports(text)).not.toContain("@/features/courses/progress/lib/store");
       expect(staticImports(text)).not.toContain(
-        "@/lib/progress/browser-learning-storage",
+        "@/features/courses/progress/lib/browser-learning-storage",
       );
       expect(staticImports(text)).not.toContain(
-        "@/components/progress/learning-owner-boundary-runtime",
+        "@/features/courses/progress/components/learning-owner-boundary-runtime",
       );
     }
     // The gate the root layout imports on every route must stay this cheap.

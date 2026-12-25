@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_EXERCISE_SUMMARY_BYTES } from "@/lib/progress/types";
+import { MAX_EXERCISE_SUMMARY_BYTES } from "@/features/courses/progress/lib/types";
 import {
   hasValidCourseProjectArtifact,
   parseCourseProjectProgress,

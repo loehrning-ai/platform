@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { LearningOwnerPanel } from "@/components/progress/learning-owner-panel";
+import { LearningOwnerPanel } from "@/features/courses/progress/components/learning-owner-panel";
 import {
   getLearningOwnerContext,
   subscribeLearningOwner,
   type LearningOwnerContext,
-} from "@/lib/progress/browser-learning-storage";
-import { continueWithAnonymousProgress } from "@/lib/progress/store";
-import { isLearningOwnerRoute } from "@/lib/progress/learning-route-policy";
+} from "@/features/courses/progress/lib/browser-learning-storage";
+import { continueWithAnonymousProgress } from "@/features/courses/progress/lib/store";
+import { isLearningOwnerRoute } from "@/features/courses/progress/lib/learning-route-policy";
 
 /**
  * Keep progress persistence fail-closed until Auth selects an isolated account

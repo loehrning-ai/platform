@@ -4,8 +4,8 @@ import { useEffect, useState, type JSX } from "react";
 import type {
   PracticeLocale,
   PracticeModelId,
-} from "@/app/api/ai-native/practice/types";
-import { useCheckpoint } from "@/lib/progress";
+} from "@/lib/ai-practice/types";
+import { useCheckpoint } from "@/features/courses/progress/lib";
 import { cn } from "@/lib/utils";
 import { WidgetFrame } from "../tier-a/_frame";
 import { LiveNote } from "./_live-note";

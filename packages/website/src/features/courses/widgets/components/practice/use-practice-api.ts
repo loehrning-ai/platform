@@ -18,7 +18,7 @@ import {
   DEFAULT_PRACTICE_MODEL_ID,
   type PracticeLocale,
   type PracticeModelId,
-} from "@/app/api/ai-native/practice/types";
+} from "@/lib/ai-practice/types";
 import type { PlacedWord, PracticeRequestBody } from "./practice-types";
 
 export interface PracticeApiState {

@@ -2,19 +2,19 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { LessonShell } from "@/components/course/lesson-shell";
-import { useLessonReaderBar } from "@/components/course/use-lesson-reader-bar";
-import { LessonReference } from "@/components/course/lesson-reference";
-import { CourseProjectStudio } from "@/components/course-projects/course-project-studio";
-import { isCourseProjectCheckpointLesson } from "@/lib/course-projects/checkpoint-selector";
-import { DsChapterSidebar } from "@/components/data-science/ds-chapter-sidebar";
+import { LessonShell } from "@/features/courses/components/lesson-shell";
+import { useLessonReaderBar } from "@/features/courses/components/use-lesson-reader-bar";
+import { LessonReference } from "@/features/courses/components/lesson-reference";
+import { CourseProjectStudio } from "@/features/courses/projects/components/course-project-studio";
+import { isCourseProjectCheckpointLesson } from "@/features/courses/projects/lib/checkpoint-selector";
+import { DsChapterSidebar } from "@/features/courses/data-science/components/ds-chapter-sidebar";
 import { isInteractiveShortcutTarget } from "@/lib/a11y/keyboard-shortcuts";
-import { getDataScienceCourseCopy } from "@/lib/data-science/course-copy";
-import type { ChapterMeta, DsChapterId } from "@/lib/data-science/types";
-import { dsChapterHref } from "@/lib/data-science/routes";
-import { DS_FONT_VARIABLES } from "@/lib/data-science/fonts";
+import { getDataScienceCourseCopy } from "@/features/courses/data-science/lib/course-copy";
+import type { ChapterMeta, DsChapterId } from "@/features/courses/data-science/lib/types";
+import { dsChapterHref } from "@/features/courses/data-science/lib/routes";
+import { DS_FONT_VARIABLES } from "@/features/courses/data-science/lib/fonts";
 import type { Locale } from "@/lib/i18n/locale";
-import "@/components/data-science/ds-v8-scope.css";
+import "@/features/courses/data-science/components/ds-v8-scope.css";
 
 // ─── DsReaderShell ─────────────────────────────────
 //

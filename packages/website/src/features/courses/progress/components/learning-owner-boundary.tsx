@@ -3,8 +3,8 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { LearningOwnerPanel } from "@/components/progress/learning-owner-panel";
-import { isLearningOwnerRoute } from "@/lib/progress/learning-route-policy";
+import { LearningOwnerPanel } from "@/features/courses/progress/components/learning-owner-panel";
+import { isLearningOwnerRoute } from "@/features/courses/progress/lib/learning-route-policy";
 
 /**
  * A local continuation chosen before the deferred runtime has landed pulls the
@@ -12,7 +12,7 @@ import { isLearningOwnerRoute } from "@/lib/progress/learning-route-policy";
  * The runtime observes the resulting owner change like any other.
  */
 function requestLocalContinuation(): void {
-  import("@/lib/progress/store")
+  import("@/features/courses/progress/lib/store")
     .then((mod) => {
       mod.continueWithAnonymousProgress();
     })
@@ -23,7 +23,7 @@ function requestLocalContinuation(): void {
 
 const LearningOwnerBoundaryRuntime = dynamic(
   () =>
-    import("@/components/progress/learning-owner-boundary-runtime").then(
+    import("@/features/courses/progress/components/learning-owner-boundary-runtime").then(
       (mod) => mod.LearningOwnerBoundaryRuntime,
     ),
   {

@@ -1,6 +1,6 @@
 import { type JSX } from "react";
 import type { Locale } from "@/lib/i18n/locale";
-import type { LessonMissionFrame as LessonMissionFrameData } from "@/lib/course-projects/lesson-mission-binding";
+import type { LessonMissionFrame as LessonMissionFrameData } from "@/features/courses/projects/lib/lesson-mission-binding";
 import { cn } from "@/lib/utils";
 
 export interface LessonMissionFrameProps {

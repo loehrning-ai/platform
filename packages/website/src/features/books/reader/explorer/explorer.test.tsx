@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { localizeModel, numeralPerHundred, predict, readoutSentence, type ExplorerModel } from "@/lib/explorer/model";
-import { syntheticModel } from "@/lib/explorer/synthetic-model";
+import { localizeModel, numeralPerHundred, predict, readoutSentence, type ExplorerModel } from "@/features/books/explorer/model";
+import { syntheticModel } from "@/features/books/explorer/synthetic-model";
 import { Explorer } from "./explorer";
 
 const MODEL: ExplorerModel = syntheticModel();
@@ -212,7 +212,7 @@ describe("Explorer, English", () => {
   const STOP = /\b(von|Firmen|Gruppe|Branche|Bundesland|Größe|wie deiner|deine|Startseite|Quadrat|Wo stehe|Textmenge|Sichtbarkeit|Zählung|geprüften|neu gerechnet|Dein Browser|Auf einen Blick)\b/;
 
   it("localizeModel names every factor and level of the frozen model in English (a missing key fails)", async () => {
-    const { parseExplorerModel } = await import("@/lib/explorer/model");
+    const { parseExplorerModel } = await import("@/features/books/explorer/model");
     const model = parseExplorerModel(real);
     const en = localizeModel(model, overlay, "en");
     for (const factor of en.factors) {
@@ -225,7 +225,7 @@ describe("Explorer, English", () => {
   });
 
   it("renders the whole instrument without a German word and with English number marks", async () => {
-    const { parseExplorerModel } = await import("@/lib/explorer/model");
+    const { parseExplorerModel } = await import("@/features/books/explorer/model");
     const en = localizeModel(parseExplorerModel(real), overlay, "en");
     const { container } = render(<Explorer model={en} locale="en" />);
     const visible = container.textContent ?? "";

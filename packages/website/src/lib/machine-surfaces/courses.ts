@@ -6,8 +6,8 @@
  * exist" and "what is this course". Each field comes from a canonical
  * registry, never from a second catalog kept here:
  *
- *   - src/lib/courses/catalog.ts       structure, counts, hrefs, provenance
- *   - src/lib/courses/catalog-copy.ts  reviewed English copy, level labels
+ *   - src/features/courses/catalog/catalog.ts       structure, counts, hrefs, provenance
+ *   - src/features/courses/catalog/catalog-copy.ts  reviewed English copy, level labels
  *   - src/lib/auth/routes.ts           whether the reader needs a login
  *   - src/lib/i18n/content-parity.ts   which locales really have a page
  *   - src/lib/learning-graph           stage, level, evidence mode, access
@@ -21,11 +21,11 @@ import {
   PORTED_COURSE_CATALOG,
   type CatalogCourse,
   type CourseLevel,
-} from "@/lib/courses/catalog";
+} from "@/features/courses/catalog/catalog";
 import {
   COURSE_LEVEL_LABELS_BY_LOCALE,
   localizeCatalogCourse,
-} from "@/lib/courses/catalog-copy";
+} from "@/features/courses/catalog/catalog-copy";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { SUPPORTED_LOCALES, type Locale } from "@/lib/i18n/locale";
 import { absoluteUrl } from "@/lib/seo/entity";

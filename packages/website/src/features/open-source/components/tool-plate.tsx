@@ -8,7 +8,7 @@ import {
   plateNumber,
   type ProjectArtifact,
   type ToolArtifact,
-} from "@/lib/open-source/artifacts";
+} from "@/features/open-source/lib/artifacts";
 import {
   CV_ENGINE_SPECIMEN_COPY,
   OPEN_SOURCE_PAGE_COPY,
@@ -16,7 +16,7 @@ import {
   SPECIMEN_COPY,
   STAGE_NOTES,
   localizeOpenSourceArtifact,
-} from "@/lib/open-source/display-copy";
+} from "@/features/open-source/lib/display-copy";
 import { CV_ENGINE_DURATION_S, CV_ENGINE_TOY_P } from "./cv-engine-frame";
 import { CvEngineStage, cvEngineChapters } from "./cv-engine-stage";
 import { FilmStage } from "./film-stage";

@@ -10,7 +10,7 @@ import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
-import { parseDirective, type Directive } from "@/lib/book-directives";
+import { parseDirective, type Directive } from "@/features/books/lib/book-directives";
 import "./chapter-markdown.css";
 import {
   CalloutRenderer,

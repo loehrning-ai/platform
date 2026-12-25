@@ -4,7 +4,7 @@
  * frame can be computed without replaying the earlier ones.
  */
 
-import { SPRINGS, clamp, hashSeed, mulberry32, spring } from "../../../lib/figures/math.ts";
+import { SPRINGS, clamp, hashSeed, mulberry32, spring } from "@/lib/figures/math.ts";
 
 export { clamp, hashSeed, mulberry32 };
 

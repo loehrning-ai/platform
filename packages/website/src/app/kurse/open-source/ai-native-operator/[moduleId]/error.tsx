@@ -1,6 +1,6 @@
 "use client";
 
-import { AiNativeOperatorCourseErrorState } from "@/components/ai-native-operator/course-error-state";
+import { AiNativeOperatorCourseErrorState } from "@/features/courses/ai-native-operator/components/course-error-state";
 
 export default function AiNativeOperatorModuleError({
   error,

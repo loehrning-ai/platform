@@ -7,32 +7,32 @@ import {
 } from "@testing-library/react";
 import { useEffect, type ComponentType } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { CourseProjectEngineProps } from "@/lib/course-projects/types";
+import type { CourseProjectEngineProps } from "@/features/courses/projects/lib/types";
 import {
   parseCourseProjectProgress,
   serializeCourseProjectProgress,
-} from "@/lib/course-projects/persistence";
+} from "@/features/courses/projects/lib/persistence";
 import {
   getCourseProjectDraftStorageKey,
   parseCourseProjectDraft,
   serializeCourseProjectDraft,
-} from "@/lib/course-projects/project-draft";
+} from "@/features/courses/projects/lib/project-draft";
 import {
   COURSE_PROJECT_STAGE_IDS,
   getCourseProjectExecutionReceipt,
-} from "@/lib/course-projects/types";
+} from "@/features/courses/projects/lib/types";
 import {
   getCourseLessonMissions,
   getCourseProjectCheckpointMissions,
   type LessonMissionId,
-} from "@/lib/course-projects/lesson-mission-catalog";
-import { getLessonMissionProfile } from "@/lib/course-projects/lesson-missions";
+} from "@/features/courses/projects/lib/lesson-mission-catalog";
+import { getLessonMissionProfile } from "@/features/courses/projects/lib/lesson-missions";
 import {
   createEmptyLessonMissionState,
   getLessonMissionStorageKey,
   parseLessonMissionState,
   serializeLessonMissionState,
-} from "@/lib/course-projects/lesson-mission-persistence";
+} from "@/features/courses/projects/lib/lesson-mission-persistence";
 import {
   activateAccountLearningOwner,
   activateAnonymousLearningOwner,
@@ -40,13 +40,13 @@ import {
   prepareAccountLearningStorage,
   setOwnedLocalLearningItem,
   setUnknownLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
-import { verifiedCourseProjectArtifact } from "@/lib/course-projects/test-artifact";
+} from "@/features/courses/progress/lib/browser-learning-storage";
+import { verifiedCourseProjectArtifact } from "@/features/courses/projects/lib/test-artifact";
 import {
   getExerciseResult,
   saveExerciseResultWithCheckpoint,
   subscribe,
-} from "@/lib/progress";
+} from "@/features/courses/progress/lib";
 import {
   CourseProjectStudio as CourseProjectStudioUnderTest,
   getMeaningfulArtifactFingerprint,
@@ -186,7 +186,7 @@ vi.mock("next/dynamic", () => ({
   },
 }));
 
-vi.mock("@/lib/progress", () => ({
+vi.mock("@/features/courses/progress/lib", () => ({
   getCourseSlice: vi.fn(() => ({ resetAt: undefined })),
   getExerciseResult: vi.fn(),
   saveExerciseResultWithCheckpoint: vi.fn(),

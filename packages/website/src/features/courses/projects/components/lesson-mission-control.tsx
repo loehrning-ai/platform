@@ -10,7 +10,7 @@ import {
   type JSX,
   type Ref,
 } from "react";
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import {
   createEmptyLessonMissionState,
   getLessonMissionStorageKey,
@@ -19,30 +19,30 @@ import {
   parseLessonMissionState,
   serializeLessonMissionState,
   type LessonMissionState,
-} from "@/lib/course-projects/lesson-mission-persistence";
+} from "@/features/courses/projects/lib/lesson-mission-persistence";
 import {
   getLearningOwnerContext,
   getOwnedLocalLearningItem,
   removeOwnedLocalLearningItem,
   setOwnedLocalLearningItem,
-} from "@/lib/progress/browser-learning-storage";
-import { useLearningOwnerGeneration } from "@/lib/progress/use-learning-owner-generation";
+} from "@/features/courses/progress/lib/browser-learning-storage";
+import { useLearningOwnerGeneration } from "@/features/courses/progress/lib/use-learning-owner-generation";
 import {
   getLessonMissionMisconception,
   type LessonMissionChoice,
   type LessonMissionProfile,
   type LessonMissionProbe,
-} from "@/lib/course-projects/lesson-missions";
-import type { BoundLessonMission } from "@/lib/course-projects/lesson-mission-binding";
+} from "@/features/courses/projects/lib/lesson-missions";
+import type { BoundLessonMission } from "@/features/courses/projects/lib/lesson-mission-binding";
 import {
   getRetrievalIntervalDays,
   isRetrievalDue,
   scheduleRetrievalAttempt,
-} from "@/lib/course-projects/retrieval-schedule";
+} from "@/features/courses/projects/lib/retrieval-schedule";
 import type {
   CourseProjectLearningReceipt,
   CourseProjectStage,
-} from "@/lib/course-projects/types";
+} from "@/features/courses/projects/lib/types";
 import type { Locale } from "@/lib/i18n/locale";
 // cx is cn with the Werkzeichnung type scale registered (text-label survives a colour).
 import { cx as cn } from "@/components/werk";

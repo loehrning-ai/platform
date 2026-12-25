@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { m } from "framer-motion";
 import { Check, RotateCcw, X } from "lucide-react";
-import type { LessonCheck } from "@/lib/lesson-engine/types";
+import type { LessonCheck } from "@/features/courses/lesson-engine/lib/types";
 import { cn } from "@/lib/utils";
 import type { LessonEngineCopy } from "./engine-copy";
 

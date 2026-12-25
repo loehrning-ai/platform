@@ -5,21 +5,21 @@ import Link from "next/link";
 import { m } from "framer-motion";
 import { Award, GraduationCap, LockKeyhole, Trophy } from "lucide-react";
 import { EASE_OUT_EXPO } from "@/lib/animations";
-import { getCourseConfig } from "@/lib/course/config";
-import type { CourseSlug } from "@/lib/course/types";
+import { getCourseConfig } from "@/features/courses/core/config";
+import type { CourseSlug } from "@/features/courses/core/types";
 import {
   CANONICAL_LESSON_IDS,
   completedCanonicalLessonCount,
   isCourseCompletionEarned,
   isCourseFullyCompleted,
-} from "@/lib/courses/completion";
-import { hasAppliedProjectCompletion } from "@/lib/course-projects/identity";
+} from "@/features/courses/catalog/completion";
+import { hasAppliedProjectCompletion } from "@/features/courses/projects/lib/identity";
 import {
   getLearningOwnerContext,
   subscribeLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
-import { subscribe } from "@/lib/progress/store";
-import type { UnifiedProgress } from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/browser-learning-storage";
+import { subscribe } from "@/features/courses/progress/lib/store";
+import type { UnifiedProgress } from "@/features/courses/progress/lib/types";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/locale";
 import { localizeHref } from "@/lib/i18n/locale";

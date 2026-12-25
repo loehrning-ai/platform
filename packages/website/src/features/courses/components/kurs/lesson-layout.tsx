@@ -3,42 +3,42 @@
 import { Fragment, useState, useCallback, useEffect } from "react";
 import { LessonSidebar } from "./lesson-sidebar";
 import { LessonContent } from "./lesson-content";
-import { LessonShell } from "@/components/course/lesson-shell";
-import { useLessonReaderBar } from "@/components/course/use-lesson-reader-bar";
-import { LessonReference } from "@/components/course/lesson-reference";
-import { CourseProjectStudio } from "@/components/course-projects/course-project-studio";
-import { isCourseProjectCheckpointLesson } from "@/lib/course-projects/checkpoint-selector";
+import { LessonShell } from "@/features/courses/components/lesson-shell";
+import { useLessonReaderBar } from "@/features/courses/components/use-lesson-reader-bar";
+import { LessonReference } from "@/features/courses/components/lesson-reference";
+import { CourseProjectStudio } from "@/features/courses/projects/components/course-project-studio";
+import { isCourseProjectCheckpointLesson } from "@/features/courses/projects/lib/checkpoint-selector";
 import {
   markSectionRead,
   saveLessonQuizScore,
   getAllProgress,
   getReadSectionIds,
   getLessonQuizScore,
-} from "@/lib/course/progress";
+} from "@/features/courses/core/progress";
 import {
   getEvidenceBackedCompletedLessonIds,
   recordLessonCompletionEvidenceDurably,
   subscribe,
-} from "@/lib/progress";
-import type { CourseSlug, Lesson } from "@/lib/course/types";
+} from "@/features/courses/progress/lib";
+import type { CourseSlug, Lesson } from "@/features/courses/core/types";
 import { FreshnessBadge } from "@/components/ui/freshness-badge";
 import { MotionProvider } from "@/components/motion-provider";
-import type { BlockFreshness } from "@/lib/course/data";
+import type { BlockFreshness } from "@/features/courses/core/data";
 import type { Locale } from "@/lib/i18n/locale";
 import { localizeHref } from "@/lib/i18n/locale";
 import { getCourseReaderCopy } from "./course-ui-copy";
-import { LessonFlow } from "@/components/lesson-engine/lesson-flow";
+import { LessonFlow } from "@/features/courses/lesson-engine/components/lesson-flow";
 import {
   CourseOutline,
   type CourseOutlineModule,
-} from "@/components/lesson-engine/course-outline";
-import { CourseLessonHeader } from "@/components/lesson-engine/course-lesson-header";
-import { isEngineLesson } from "@/lib/lesson-engine/lesson";
-import { getLearningOwnerContext } from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/lesson-engine/components/course-outline";
+import { CourseLessonHeader } from "@/features/courses/lesson-engine/components/course-lesson-header";
+import { isEngineLesson } from "@/features/courses/lesson-engine/lib/lesson";
+import { getLearningOwnerContext } from "@/features/courses/progress/lib/browser-learning-storage";
 import {
   persistForActiveLearningOwner,
   useOwnerAwareProgressReadiness,
-} from "@/components/course/owner-aware-progress";
+} from "@/features/courses/components/owner-aware-progress";
 import { notifyUrlStateChanged } from "@/lib/navigation/url-state";
 import { getMotionAwareScrollBehavior } from "@/lib/animation-policy";
 import {

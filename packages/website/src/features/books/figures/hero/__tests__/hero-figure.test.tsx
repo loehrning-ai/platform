@@ -7,7 +7,7 @@ import { CURVE, NETWORK, NULLDIST, SLOPE, STRIP } from "@/lib/figures/__tests__/
 import type { FigureSpec } from "@/lib/figures";
 import { HeroFigure } from "../hero-figure";
 import { setStage, stubIdle, stubMedia } from "./helpers";
-import { finishedState, publishStageState } from "@/components/book-reader/stage/stage-protocol";
+import { finishedState, publishStageState } from "@/features/books/reader/stage/stage-protocol";
 
 function html(node: React.ReactElement): Document {
   const doc = document.implementation.createHTMLDocument("t");
@@ -32,7 +32,7 @@ function inStage(spec: FigureSpec, props: { bare?: boolean; stepVariants?: reado
 describe("server markup is the finished figure", () => {
   it("keeps the stage readout out of flow before client stage detection, while standalone readouts remain visible", () => {
     const style = document.createElement("style");
-    style.textContent = readFileSync(join(process.cwd(), "src/components/book-figures/hero/hero.css"), "utf8");
+    style.textContent = readFileSync(join(process.cwd(), "src/features/books/figures/hero/hero.css"), "utf8");
     const container = document.createElement("div");
     container.innerHTML = renderToString(<><section className="cs"><HeroFigure spec={NULLDIST} bare /></section><HeroFigure spec={NULLDIST} /></>);
     document.head.append(style);

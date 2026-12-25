@@ -1,6 +1,6 @@
 import { Hero, SectionLabel, CodeBlock, AntiPatterns, BestPractices } from "../primitives";
 import { ConveyorSim } from "../simulators/conveyor-sim";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 // ─── Ch1_5_Streaming ──────────────────────────────
 // Ported from `src/chapters/Ch1_5_Streaming.js`. `N.*` term references

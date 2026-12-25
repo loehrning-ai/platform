@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd, SITE_URL } from "@/lib/seo/json-ld";
 import { createCoursesGraph } from "@/lib/seo/course-discovery";
-import { COURSE_HUB_COPY } from "@/lib/courses/course-hub-copy";
+import { COURSE_HUB_COPY } from "@/features/courses/catalog/course-hub-copy";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { LearningAtlas } from "./learning-atlas";
-import { getCourseAccess } from "@/lib/courses/access";
-import { ALL_COURSE_CATALOG } from "@/lib/courses/catalog";
+import { getCourseAccess } from "@/features/courses/catalog/access";
+import { ALL_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { getWorkshops } from "@/lib/workshops";
 import { posterTitleFallbackStyle } from "@/lib/plakat/fit";
 import {

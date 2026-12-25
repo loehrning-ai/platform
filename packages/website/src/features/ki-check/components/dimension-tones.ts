@@ -1,4 +1,4 @@
-import type { DimensionId } from "@/lib/ki-check/types";
+import type { DimensionId } from "@/features/ki-check/lib/types";
 
 /**
  * One palette hue per competency field, so colour on this route carries

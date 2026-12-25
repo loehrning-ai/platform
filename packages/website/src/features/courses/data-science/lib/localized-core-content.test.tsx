@@ -1,21 +1,21 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DataScienceLocaleProvider } from "@/components/data-science/locale-context";
-import { DistributionExplorer } from "@/components/data-science/simulators/distribution-explorer";
-import { DriftSimulator } from "@/components/data-science/simulators/drift-simulator";
-import { EncodingComparison } from "@/components/data-science/simulators/encoding-comparison";
-import { FeatureSelectionSim } from "@/components/data-science/simulators/feature-selection-sim";
-import { FlowingPipeline } from "@/components/data-science/simulators/flowing-pipeline";
-import { ImputationRace } from "@/components/data-science/simulators/imputation-race";
-import { LeakageDetector } from "@/components/data-science/simulators/leakage-detector";
-import { MissingnessSim } from "@/components/data-science/simulators/missingness-sim";
-import { OutlierDetector } from "@/components/data-science/simulators/outlier-detector";
-import { PolynomialExpansion } from "@/components/data-science/simulators/polynomial-expansion";
-import { PostDeployChecklist } from "@/components/data-science/simulators/post-deploy-checklist";
-import { PrecisionRecallTradeoff } from "@/components/data-science/simulators/precision-recall-tradeoff";
-import { ScalerDemo } from "@/components/data-science/simulators/scaler-demo";
-import { ShadowDeployment } from "@/components/data-science/simulators/shadow-deployment";
+import { DataScienceLocaleProvider } from "@/features/courses/data-science/components/locale-context";
+import { DistributionExplorer } from "@/features/courses/data-science/components/simulators/distribution-explorer";
+import { DriftSimulator } from "@/features/courses/data-science/components/simulators/drift-simulator";
+import { EncodingComparison } from "@/features/courses/data-science/components/simulators/encoding-comparison";
+import { FeatureSelectionSim } from "@/features/courses/data-science/components/simulators/feature-selection-sim";
+import { FlowingPipeline } from "@/features/courses/data-science/components/simulators/flowing-pipeline";
+import { ImputationRace } from "@/features/courses/data-science/components/simulators/imputation-race";
+import { LeakageDetector } from "@/features/courses/data-science/components/simulators/leakage-detector";
+import { MissingnessSim } from "@/features/courses/data-science/components/simulators/missingness-sim";
+import { OutlierDetector } from "@/features/courses/data-science/components/simulators/outlier-detector";
+import { PolynomialExpansion } from "@/features/courses/data-science/components/simulators/polynomial-expansion";
+import { PostDeployChecklist } from "@/features/courses/data-science/components/simulators/post-deploy-checklist";
+import { PrecisionRecallTradeoff } from "@/features/courses/data-science/components/simulators/precision-recall-tradeoff";
+import { ScalerDemo } from "@/features/courses/data-science/components/simulators/scaler-demo";
+import { ShadowDeployment } from "@/features/courses/data-science/components/simulators/shadow-deployment";
 import type { Locale } from "@/lib/i18n/locale";
 import {
   DS_TRANSLATED_CORE_CHAPTER_IDS,

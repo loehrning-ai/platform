@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { JsonLd, ORG_ID, SITE_URL } from "@/lib/seo/json-ld";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { resolveFoundationCourseContentLocale } from "@/lib/course/localization";
+import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 
 const COURSE_SLUG = "eu-ai-act-kurs" as const;

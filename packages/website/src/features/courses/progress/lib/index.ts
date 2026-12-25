@@ -63,4 +63,4 @@ export {
   isEvidenceBackedLessonCompleted,
 } from "./completion-evidence";
 
-export { isAppliedProjectCompleted } from "@/lib/course-projects/applied-completion";
+export { isAppliedProjectCompleted } from "@/features/courses/projects/lib/applied-completion";

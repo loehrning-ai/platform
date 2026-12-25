@@ -1,7 +1,7 @@
 // The open-source registry covers only artifacts published (or prepared for
 // publication) under the GitHub organization `loehrning-ai`: tools, projects,
 // and videos. Imported interactive courses are catalog content of /kurse
-// (src/lib/courses/catalog.ts) and are deliberately not part of this registry.
+// (src/features/courses/catalog/catalog.ts) and are deliberately not part of this registry.
 export const OPEN_SOURCE_ARTIFACT_KINDS = ["tool", "project", "video"] as const;
 
 export type OpenSourceArtifactKind =

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { usePrefersReducedMotion } from "@/components/book-figures/story/use-motion";
+import { usePrefersReducedMotion } from "@/features/books/figures/story/use-motion";
 import { cappedDpr, type ReelEngine, type ReelHandle, type ReelLoader } from "./reel-contract";
 import { loadReelEngine } from "./reel-loader";
 import "./cover-reel.css";

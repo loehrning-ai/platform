@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Render the 30 s cover reel (packages/website/src/components/book-figures/reel)
+ * Render the 30 s cover reel (packages/website/src/features/books/figures/reel)
  * to MP4. The reel is one pure function of time, `window.seek(t)`; this script
  * bundles it into a self-contained page (fonts inline, no network), drives it
  * frame by frame in Chromium, pipes the screenshots into ffmpeg and writes

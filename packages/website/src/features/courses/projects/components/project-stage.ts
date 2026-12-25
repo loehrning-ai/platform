@@ -1,6 +1,6 @@
-import type { CourseSlug } from "@/lib/course/types";
-import { resolveCourseProjectMilestone } from "@/lib/course-projects/milestone-manifest";
-import { COURSE_PROJECT_STAGE_IDS } from "@/lib/course-projects/types";
+import type { CourseSlug } from "@/features/courses/core/types";
+import { resolveCourseProjectMilestone } from "@/features/courses/projects/lib/milestone-manifest";
+import { COURSE_PROJECT_STAGE_IDS } from "@/features/courses/projects/lib/types";
 
 export const COURSE_PROJECT_STAGE_COUNT = COURSE_PROJECT_STAGE_IDS.length;
 

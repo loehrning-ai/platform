@@ -8,17 +8,17 @@ import {
   getCourseBlockIds,
   getCourseConfig,
   getBlockFreshness,
-} from "@/lib/course/data";
-import { LessonLayout } from "@/components/course/kurs/lesson-layout";
-import { OpenWithYourAiRegion } from "@/components/course/open-with-your-ai-region";
+} from "@/features/courses/core/data";
+import { LessonLayout } from "@/features/courses/components/kurs/lesson-layout";
+import { OpenWithYourAiRegion } from "@/features/courses/components/open-with-your-ai-region";
 import { hasLessonBodies } from "@/lib/mcp/catalog";
 import { lessonUri } from "@/lib/mcp/uris";
 import { SITE_URL } from "@/lib/seo/json-ld";
-import type { BlockId, CourseSlug } from "@/lib/course/types";
+import type { BlockId, CourseSlug } from "@/features/courses/core/types";
 import type { Locale } from "@/lib/i18n/locale";
 import { localizeHref } from "@/lib/i18n/locale";
 import { getCourseReaderCopy } from "./course-ui-copy";
-import { isEngineLesson } from "@/lib/lesson-engine/lesson";
+import { isEngineLesson } from "@/features/courses/lesson-engine/lib/lesson";
 
 /**
  * Shared block-page renderer + metadata helper for every free course

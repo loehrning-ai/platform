@@ -6,7 +6,7 @@ import {
   defineTechnicalCourseLocaleBundle,
   type TechnicalCourseLocaleBundle,
   type TechnicalCourseLocaleRegistry,
-} from "@/lib/technical-courses/localization";
+} from "@/features/courses/technical/localization";
 import { DATA_SCIENCE_CONFIG, DATA_SCIENCE_CONFIG_DE } from "./config";
 import type { DsChapterBodyProps } from "./chapters";
 import {

@@ -2,11 +2,11 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
-import { getLessonMissionProfile } from "@/lib/course-projects/lesson-missions";
+import { getLessonMissionProfile } from "@/features/courses/projects/lib/lesson-missions";
 import type {
   CourseProjectConfig,
   LocalizedProjectText,
-} from "@/lib/course-projects/types";
+} from "@/features/courses/projects/lib/types";
 
 export function projectText(
   text: LocalizedProjectText,

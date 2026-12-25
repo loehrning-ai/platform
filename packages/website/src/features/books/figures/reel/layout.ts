@@ -5,7 +5,7 @@
  * never measured, so a frame is the same on every machine.
  */
 
-import { PALETTES, mixHex } from "../../../lib/figures/palette.ts";
+import { PALETTES, mixHex } from "@/lib/figures/palette.ts";
 
 export type ReelFormat = "tall" | "wide";
 

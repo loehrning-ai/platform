@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
-import type { ChapterNeighbours, TocHeading } from "@/lib/book-reader-content";
+import type { ChapterNeighbours, TocHeading } from "@/features/books/lib/book-reader-content";
 import {
   isInsideHorizontalScrollRegion,
   isInteractiveShortcutTarget,
@@ -13,7 +13,7 @@ import {
   getOwnedLocalLearningItem,
   setOwnedLocalLearningItem,
   subscribeLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 
 interface ChapterReaderClientProps {
   readonly bookId: string;

@@ -1,12 +1,12 @@
 "use client";
 
 import { Download } from "lucide-react";
-import { CommandBlock } from "@/components/open-source/command-block";
-import { CommandCopyButton } from "@/components/open-source/command-copy-button";
+import { CommandBlock } from "@/features/open-source/components/command-block";
+import { CommandCopyButton } from "@/features/open-source/components/command-copy-button";
 import type { Locale } from "@/lib/i18n/locale";
-import { CV_LIVE_COPY } from "@/lib/open-source/cv-live/copy";
-import type { CvLiveState } from "@/lib/open-source/cv-live/live-data";
-import { CV_LIVE_COMMAND } from "@/lib/open-source/cv-live/pin";
+import { CV_LIVE_COPY } from "@/features/open-source/lib/cv-live/copy";
+import type { CvLiveState } from "@/features/open-source/lib/cv-live/live-data";
+import { CV_LIVE_COMMAND } from "@/features/open-source/lib/cv-live/pin";
 
 function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "application/yaml" }));

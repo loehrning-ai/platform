@@ -2,8 +2,8 @@ export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/supabase/auth-server";
-import { getBookById } from "@/lib/books";
-import { generateBookPdf } from "@/lib/pdf/book-pdf";
+import { getBookById } from "@/features/books/lib/books";
+import { generateBookPdf } from "@/features/books/book-pdf/book-pdf";
 import { reportApiError } from "@/lib/observability/api-error";
 import {
   consumeRateLimit,

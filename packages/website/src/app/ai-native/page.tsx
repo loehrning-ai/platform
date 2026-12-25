@@ -7,7 +7,7 @@ import {
   TECHNICAL_COURSE_SECONDARY_ACTION_CLASS,
   TechnicalCourseFrame,
   TechnicalCourseHeader,
-} from "@/components/course/technical-course-landing";
+} from "@/features/courses/components/technical-course-landing";
 import {
   CourseBlockLedger,
   CourseBoundaryColumn,
@@ -15,17 +15,17 @@ import {
   CourseLandingSection,
   CourseNoteList,
   CourseOutcomeList,
-} from "@/components/course/course-landing-sections";
-import { TechnicalCourseProgressBar } from "@/components/course/technical-course-progress";
+} from "@/features/courses/components/course-landing-sections";
+import { TechnicalCourseProgressBar } from "@/features/courses/components/technical-course-progress";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { resolveFoundationCourseContentLocale } from "@/lib/course/localization";
+import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 import {
   buildLocaleAlternates,
   localizeHref,
   type Locale,
 } from "@/lib/i18n/locale";
-import { getCourseMeta, getModules } from "@/lib/ai-native/data";
-import { getAiNativeTrustSignals } from "@/lib/ai-native/content";
+import { getCourseMeta, getModules } from "@/features/courses/ai-native/lib/data";
+import { getAiNativeTrustSignals } from "@/features/courses/ai-native/lib/content";
 
 const COURSE_PATH = "/ai-native";
 

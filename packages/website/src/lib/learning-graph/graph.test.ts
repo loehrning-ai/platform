@@ -8,8 +8,8 @@ import {
   traverseNextStep,
   validateLearningGraph,
 } from ".";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
-import { books } from "@/lib/books";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { books } from "@/features/books/lib/books";
 import { demos } from "@/lib/demos";
 import { WORKSHOPS } from "@/lib/workshops";
 

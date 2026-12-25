@@ -4,11 +4,11 @@ import {
   AntiPatterns,
   BestPractices,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { CUPEDExplainer } from "@/components/data-science/simulators/cuped-explainer";
-import { MultipleTesting } from "@/components/data-science/simulators/multiple-testing";
-import { PeekingSimulator } from "@/components/data-science/simulators/peeking-simulator";
-import { PowerCalculator } from "@/components/data-science/simulators/power-calculator";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { CUPEDExplainer } from "@/features/courses/data-science/components/simulators/cuped-explainer";
+import { MultipleTesting } from "@/features/courses/data-science/components/simulators/multiple-testing";
+import { PeekingSimulator } from "@/features/courses/data-science/components/simulators/peeking-simulator";
+import { PowerCalculator } from "@/features/courses/data-science/components/simulators/power-calculator";
 
 // ─── Ch10: Peeking ─────────────────────────────────
 //

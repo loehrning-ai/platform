@@ -67,7 +67,7 @@ vi.mock("framer-motion", async () => {
 });
 
 import { SectionReader } from "./section-reader";
-import type { LessonSection } from "@/lib/course/types";
+import type { LessonSection } from "@/features/courses/core/types";
 
 const baseSection: LessonSection = {
   id: "s1",

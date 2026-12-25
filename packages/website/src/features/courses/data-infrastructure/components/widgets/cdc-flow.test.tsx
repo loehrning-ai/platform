@@ -8,8 +8,8 @@ import {
   vi,
 } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
-import { __resetCacheForTests, getXp, isCheckpointDone } from "@/lib/progress";
-import { XP } from "@/lib/progress/types";
+import { __resetCacheForTests, getXp, isCheckpointDone } from "@/features/courses/progress/lib";
+import { XP } from "@/features/courses/progress/lib/types";
 import { CdcFlow } from "./cdc-flow";
 
 function installLocalStoragePolyfill(): void {

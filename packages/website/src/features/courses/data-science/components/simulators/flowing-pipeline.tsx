@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { useElementVisibility, useTicker } from "@/lib/data-science/hooks";
-import { dsChapterHref } from "@/lib/data-science/routes";
-import type { DsNumberedChapterId } from "@/lib/data-science/types";
+import { useElementVisibility, useTicker } from "@/features/courses/data-science/lib/hooks";
+import { dsChapterHref } from "@/features/courses/data-science/lib/routes";
+import type { DsNumberedChapterId } from "@/features/courses/data-science/lib/types";
 import { useDataScienceLocale } from "../locale-context";
 
 // ─── FlowingPipeline ────────────────────────────────

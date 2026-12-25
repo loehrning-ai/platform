@@ -1,5 +1,5 @@
 import { fieldPaths, VIEW_HEIGHT, VIEW_WIDTH } from "../explorer/field-geometry";
-import type { FieldCounts } from "@/lib/explorer/model";
+import type { FieldCounts } from "@/features/books/explorer/model";
 
 /**
  * The settled cover: the book's 1.000 squares as three batched SVG paths, with

@@ -90,31 +90,31 @@ const LOADERS: Readonly<
 > = {
   en: {
     home: () =>
-      import("@/components/data-engineering-fundamentals/chapters/ch-overview"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/ch-overview"),
     fund: () =>
-      import("@/components/data-engineering-fundamentals/chapters/ch0-fundamentals"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/ch0-fundamentals"),
     ingest: () =>
-      import("@/components/data-engineering-fundamentals/chapters/ch1-ingest"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/ch1-ingest"),
     stream: () =>
-      import("@/components/data-engineering-fundamentals/chapters/ch1-5-streaming"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/ch1-5-streaming"),
     store: () =>
-      import("@/components/data-engineering-fundamentals/chapters/ch2-store"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/ch2-store"),
     comp: () =>
-      import("@/components/data-engineering-fundamentals/chapters/ch3-compute"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/ch3-compute"),
   },
   de: {
     home: () =>
-      import("@/components/data-engineering-fundamentals/chapters/de/ch-overview"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/de/ch-overview"),
     fund: () =>
-      import("@/components/data-engineering-fundamentals/chapters/de/ch0-fundamentals"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/de/ch0-fundamentals"),
     ingest: () =>
-      import("@/components/data-engineering-fundamentals/chapters/de/ch1-ingest"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/de/ch1-ingest"),
     stream: () =>
-      import("@/components/data-engineering-fundamentals/chapters/de/ch1-5-streaming"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/de/ch1-5-streaming"),
     store: () =>
-      import("@/components/data-engineering-fundamentals/chapters/de/ch2-store"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/de/ch2-store"),
     comp: () =>
-      import("@/components/data-engineering-fundamentals/chapters/de/ch3-compute"),
+      import("@/features/courses/data-engineering-fundamentals/components/chapters/de/ch3-compute"),
   },
 };
 

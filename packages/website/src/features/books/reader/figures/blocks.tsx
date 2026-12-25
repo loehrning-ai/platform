@@ -13,8 +13,8 @@ import {
   type RegionSummary,
   type TickerSpec,
   type WaffleChip,
-} from "@/components/book-figures/basic";
-import { HeroFigure } from "@/components/book-figures/hero";
+} from "@/features/books/figures/basic";
+import { HeroFigure } from "@/features/books/figures/hero";
 import {
   AiActTimeline,
   Calculator,
@@ -27,9 +27,9 @@ import {
   type StoryStep,
   type SurveyDetail,
   type TimelineStepText,
-} from "@/components/book-figures/story";
-import { figureKey, type Directive } from "@/lib/book-directives";
-import { FigureLoadError, isPreRescan, type BookFigures } from "@/lib/book-figures";
+} from "@/features/books/figures/story";
+import { figureKey, type Directive } from "@/features/books/lib/book-directives";
+import { FigureLoadError, isPreRescan, type BookFigures } from "@/features/books/lib/book-figures";
 import {
   figureTable,
   formatDecimal,
@@ -41,7 +41,7 @@ import {
   type FigureSpec,
   type FigureSpecOf,
 } from "@/lib/figures";
-import { parseTickerRef } from "@/lib/book-reader-content";
+import { parseTickerRef } from "@/features/books/lib/book-reader-content";
 import type { Locale } from "@/lib/i18n/locale";
 import { FIGURE_ANNOTATIONS } from "./annotations";
 

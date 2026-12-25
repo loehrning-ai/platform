@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { cvLiveStateKey, type CvLiveChoice } from "@/lib/open-source/cv-live/compose";
+import { cvLiveStateKey, type CvLiveChoice } from "@/features/open-source/lib/cv-live/compose";
 import {
   CV_LIVE_DATA,
   cvLiveWrapper,
-} from "@/lib/open-source/cv-live/live-data";
+} from "@/features/open-source/lib/cv-live/live-data";
 
 /** A4 at 96 dpi: 210 mm wide. The page height comes from WeasyPrint. */
 export const SHEET_WIDTH_PX = 793.7;

@@ -31,28 +31,28 @@ import {
   getWorkshopPassThreshold,
   getWorkshopQuestionCount,
   getWorkshopTimeLimitMinutes,
-} from "@/lib/course/config";
-import { loadWorkshopQuestions } from "@/lib/course/questions";
-import { isCourseFullyCompleted } from "@/lib/courses/completion";
+} from "@/features/courses/core/config";
+import { loadWorkshopQuestions } from "@/features/courses/core/questions";
+import { isCourseFullyCompleted } from "@/features/courses/catalog/completion";
 import { reportClientBoundaryError } from "@/lib/observability/client-boundary-error";
 import {
   getLearningOwnerContext,
   subscribeLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
-import { saveWorkshopQuizResultDurably, subscribe } from "@/lib/progress/store";
-import type { CourseSlug, QuizQuestion } from "@/lib/course/types";
+} from "@/features/courses/progress/lib/browser-learning-storage";
+import { saveWorkshopQuizResultDurably, subscribe } from "@/features/courses/progress/lib/store";
+import type { CourseSlug, QuizQuestion } from "@/features/courses/core/types";
 import type { Locale } from "@/lib/i18n/locale";
 import { localizeHref } from "@/lib/i18n/locale";
 import { MotionProvider } from "@/components/motion-provider";
 import { trackCourseCompletion } from "@/lib/analytics/events";
-import { ProgressRing } from "@/components/lesson-engine/progress-ring";
-import { CelebrationBurst } from "@/components/lesson-engine/celebration-burst";
+import { ProgressRing } from "@/features/courses/lesson-engine/components/progress-ring";
+import { CelebrationBurst } from "@/features/courses/lesson-engine/components/celebration-burst";
 import {
   APP_CARD,
   APP_GHOST,
   APP_PRIMARY,
   APP_SECONDARY,
-} from "@/components/lesson-engine/app-ui";
+} from "@/features/courses/lesson-engine/components/app-ui";
 
 /**
  * Shared workshop-quiz screen for every free course (shared course architecture,

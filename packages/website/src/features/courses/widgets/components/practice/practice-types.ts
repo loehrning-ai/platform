@@ -7,7 +7,7 @@
 import type {
   PracticeLocale,
   PracticeModelId,
-} from "@/app/api/ai-native/practice/types";
+} from "@/lib/ai-practice/types";
 
 export interface ExistingPoint {
   readonly w: string;

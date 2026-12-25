@@ -4,8 +4,8 @@ import { useEffect, useState, type JSX } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
-import { getEvidenceBackedCompletedLessonIds, subscribe } from "@/lib/progress";
-import { MODULE_IDS, type ModuleId } from "@/lib/ai-native/types";
+import { getEvidenceBackedCompletedLessonIds, subscribe } from "@/features/courses/progress/lib";
+import { MODULE_IDS, type ModuleId } from "@/features/courses/ai-native/lib/types";
 import {
   canonicalLocalePathname,
   localizeHref,

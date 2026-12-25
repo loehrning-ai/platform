@@ -3,8 +3,8 @@ import {
   SectionLabel,
   AntiPatterns,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { GaltonSim } from "@/components/data-science/simulators/galton-sim";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { GaltonSim } from "@/features/courses/data-science/components/simulators/galton-sim";
 
 // ─── Ch01: Fundamentals ─────────────────────────────
 //

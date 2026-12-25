@@ -5,12 +5,12 @@ import type { BaseLesson } from "./types";
 import {
   countWords,
   validateEngineLesson,
-} from "@/lib/lesson-engine/lesson";
+} from "@/features/courses/lesson-engine/lib/lesson";
 import {
   LESSON_ENGINE_FORMAT,
   LESSON_ENGINE_LIMITS,
-} from "@/lib/lesson-engine/types";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
+} from "@/features/courses/lesson-engine/lib/types";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
 
 // KI und Gesellschaft runs on the lesson engine: three module files, eight
 // lessons, German source with an English mirror of identical shape.

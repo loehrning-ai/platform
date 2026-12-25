@@ -1,16 +1,16 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { BaseLesson } from "@/lib/course/types";
+import type { BaseLesson } from "@/features/courses/core/types";
 import {
   countWords,
   validateEngineLesson,
-} from "@/lib/lesson-engine/lesson";
+} from "@/features/courses/lesson-engine/lib/lesson";
 import {
   LESSON_ENGINE_FORMAT,
   LESSON_ENGINE_LIMITS,
-} from "@/lib/lesson-engine/types";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
+} from "@/features/courses/lesson-engine/lib/types";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
 
 // "Mit KI arbeiten" / "Working with AI" (slug ai-native) runs on the lesson
 // engine: four module files, nine lessons, tool-neutral, German source with an

@@ -1,11 +1,11 @@
 // ─── Course Types (Multi-course: KI-Führerschein + EU AI Act Kurs) ─
 
-import type { Widget } from "@/lib/widgets/types";
+import type { Widget } from "@/features/courses/widgets/lib/types";
 import type {
   LessonCheck,
   LessonConcept,
   LessonExercise,
-} from "@/lib/lesson-engine/types";
+} from "@/features/courses/lesson-engine/lib/types";
 
 export const BLOCK_IDS = [
   "block_1",

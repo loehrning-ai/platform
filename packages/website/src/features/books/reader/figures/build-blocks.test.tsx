@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { syntheticModel } from "@/lib/explorer/synthetic-model";
-import type { ChapterSegment } from "@/components/book-reader/chapter-markdown";
-import type { Directive } from "@/lib/book-directives";
+import { syntheticModel } from "@/features/books/explorer/synthetic-model";
+import type { ChapterSegment } from "@/features/books/reader/chapter-markdown";
+import type { Directive } from "@/features/books/lib/book-directives";
 
 const rendered = vi.hoisted(() => ({ calls: [] as Directive[] }));
 
@@ -16,7 +16,7 @@ vi.mock("./blocks", () => ({
     return <svg data-testid="island" data-id={directive.attrs["id"]} data-stage={directive.attrs["stage"]} />;
   },
 }));
-vi.mock("@/components/book-reader/stage/stage-enhancer", () => ({ StageEnhancer: () => null }));
+vi.mock("@/features/books/reader/stage/stage-enhancer", () => ({ StageEnhancer: () => null }));
 
 import { buildChapterFigureBlocks } from "./build-blocks";
 

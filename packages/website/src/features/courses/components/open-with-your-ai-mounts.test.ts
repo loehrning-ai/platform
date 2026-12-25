@@ -13,11 +13,11 @@ import { describe, expect, it } from "vitest";
  * to prevent.
  */
 
-const SRC = join(__dirname, "..", "..");
+const SRC = join(__dirname, "..", "..", "..");
 
 const MOUNTS = [
   {
-    file: "components/course/kurs/block-page-shell.tsx",
+    file: "features/courses/components/kurs/block-page-shell.tsx",
     kind: "lesson",
     builder: "lessonUri(",
   },
@@ -40,7 +40,7 @@ describe("open-with-your-ai mounts", () => {
       const source = readFileSync(join(SRC, file), "utf8");
 
       expect(source).toContain(
-        'from "@/components/course/open-with-your-ai-region"',
+        'from "@/features/courses/components/open-with-your-ai-region"',
       );
       expect(source).toContain("<OpenWithYourAiRegion");
       expect(source).toContain(`kind="${kind}"`);
@@ -61,11 +61,11 @@ describe("open-with-your-ai mounts", () => {
 
   it("keeps the island out of a client bundle decision", () => {
     const region = readFileSync(
-      join(SRC, "components/course/open-with-your-ai-region.tsx"),
+      join(SRC, "features/courses/components/open-with-your-ai-region.tsx"),
       "utf8",
     );
     const island = readFileSync(
-      join(SRC, "components/course/open-with-your-ai.tsx"),
+      join(SRC, "features/courses/components/open-with-your-ai.tsx"),
       "utf8",
     );
 

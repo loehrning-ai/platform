@@ -1,7 +1,7 @@
 // ─── Workshop-quiz question loaders (performance hardening) ────────
 //
 // The quiz question JSON (~22 KB per course) is loaded PER COURSE via dynamic
-// import, mirroring `lib/ai-native/data.ts`'s LESSON_LOADERS. The shared
+// import, mirroring `features/courses/ai-native/lib/data.ts`'s LESSON_LOADERS. The shared
 // WorkshopQuizPage client component already populates questions in a mount
 // effect behind a "Quiz wird geladen…" state, so loading them async changes
 // no visuals — it only keeps the JSON out of the initial route bundles.
@@ -19,33 +19,33 @@ const QUESTION_LOADERS: Partial<
   >
 > = {
   "ki-fuehrerschein": {
-    de: () => import("../../../content/ki-fuehrerschein/quiz/questions.json"),
+    de: () => import("../../../../content/ki-fuehrerschein/quiz/questions.json"),
     en: () =>
-      import("../../../content/ki-fuehrerschein/en/quiz/questions.json"),
+      import("../../../../content/ki-fuehrerschein/en/quiz/questions.json"),
   },
   "eu-ai-act-kurs": {
-    de: () => import("../../../content/eu-ai-act-kurs/quiz/questions.json"),
-    en: () => import("../../../content/eu-ai-act-kurs/en/quiz/questions.json"),
+    de: () => import("../../../../content/eu-ai-act-kurs/quiz/questions.json"),
+    en: () => import("../../../../content/eu-ai-act-kurs/en/quiz/questions.json"),
   },
   "ai-native": {
-    de: () => import("../../../content/ai-native/quiz/questions.json"),
-    en: () => import("../../../content/ai-native/en/quiz/questions.json"),
+    de: () => import("../../../../content/ai-native/quiz/questions.json"),
+    en: () => import("../../../../content/ai-native/en/quiz/questions.json"),
   },
   "ki-und-gesellschaft": {
     de: () =>
-      import("../../../content/ki-und-gesellschaft/quiz/questions.json"),
+      import("../../../../content/ki-und-gesellschaft/quiz/questions.json"),
     en: () =>
-      import("../../../content/ki-und-gesellschaft/en/quiz/questions.json"),
+      import("../../../../content/ki-und-gesellschaft/en/quiz/questions.json"),
   },
   "ai-native-operator": {
     de: () =>
-      import("@/lib/ai-native-operator/workshop-questions").then(
+      import("@/features/courses/ai-native-operator/lib/workshop-questions").then(
         async (module) => ({
           default: await module.getAiNativeOperatorWorkshopQuestions("de"),
         }),
       ),
     en: () =>
-      import("@/lib/ai-native-operator/workshop-questions").then(
+      import("@/features/courses/ai-native-operator/lib/workshop-questions").then(
         async (module) => ({
           default: await module.getAiNativeOperatorWorkshopQuestions("en"),
         }),

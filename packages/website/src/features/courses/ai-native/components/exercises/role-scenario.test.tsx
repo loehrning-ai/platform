@@ -4,8 +4,8 @@ import type { FC, ReactNode, HTMLAttributes } from "react";
 import {
   isExerciseCompleted,
   saveExerciseResult,
-} from "@/lib/ai-native/progress";
-import { __resetLearningOwnerForTests } from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/ai-native/lib/progress";
+import { __resetLearningOwnerForTests } from "@/features/courses/progress/lib/browser-learning-storage";
 import { RoleScenarioExercise, type RoleScenarioSpec } from "./role-scenario";
 
 /**
@@ -19,7 +19,7 @@ import { RoleScenarioExercise, type RoleScenarioSpec } from "./role-scenario";
  * passthrough so the AnimatePresence reveal renders synchronously in jsdom.
  */
 
-vi.mock("@/lib/ai-native/progress", () => ({
+vi.mock("@/features/courses/ai-native/lib/progress", () => ({
   getExerciseResult: vi.fn(),
   saveExerciseResult: vi.fn(),
   isExerciseCompleted: vi.fn(),

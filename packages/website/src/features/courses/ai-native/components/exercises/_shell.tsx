@@ -18,13 +18,13 @@ import {
   getExerciseResult,
   saveExerciseResult,
   isExerciseCompleted,
-} from "@/lib/ai-native/progress";
-import { getLearningOwnerContext } from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/ai-native/lib/progress";
+import { getLearningOwnerContext } from "@/features/courses/progress/lib/browser-learning-storage";
 import {
   getOwnerRequiredHint,
   persistForActiveLearningOwner,
   useOwnerAwareProgressReadiness,
-} from "@/components/course/owner-aware-progress";
+} from "@/features/courses/components/owner-aware-progress";
 import { reportClientBoundaryError } from "@/lib/observability/client-boundary-error";
 import { useDemoLocale } from "@/components/demos/demo-locale";
 import type {
@@ -33,7 +33,7 @@ import type {
   ExerciseResult,
   GradingSource,
   ModuleId,
-} from "@/lib/ai-native/types";
+} from "@/features/courses/ai-native/lib/types";
 
 /**
  * ExerciseShell — common UI frame for all 7 exercise kinds.

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { getDefLocalizedChapterMeta } from "@/lib/data-engineering-fundamentals/content";
+import { getDefLocalizedChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/content";
 import {
   DEF_CHAPTER_IDS,
   DEF_CHAPTERS,
-} from "@/lib/data-engineering-fundamentals/types";
+} from "@/features/courses/data-engineering-fundamentals/lib/types";
 import { DefChapterSidebar } from "./def-chapter-sidebar";
 
 afterEach(cleanup);

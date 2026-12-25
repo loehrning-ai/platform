@@ -2,13 +2,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import { loadBookFigures } from "@/lib/book-figures";
+import { loadBookFigures } from "@/features/books/lib/book-figures";
 import type { FigureSpec } from "@/lib/figures";
 import { CONTROL_PX, MIN_LABEL_PX, STRIP_BAR_PX, STRIP_TOP_PX, smallestFont, stripFit, stripInnerHeight } from "./strip-fit";
 
 const stageCss = readFileSync(join(__dirname, "chapter-stage.css"), "utf8");
 const barCss = readFileSync(join(__dirname, "..", "insight-focus-bar.css"), "utf8");
-const heroCss = readFileSync(join(__dirname, "..", "..", "book-figures", "hero", "hero.css"), "utf8");
+const heroCss = readFileSync(join(__dirname, "..", "..", "figures", "hero", "hero.css"), "utf8");
 
 describe("strip-fit mirrors the stylesheets", () => {
   it("uses the strip formula of chapter-stage.css and the reader bar height of insight-focus-bar.css", () => {

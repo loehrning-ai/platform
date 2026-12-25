@@ -6,16 +6,16 @@ import {
   isEvidenceGatedCourseSlug,
   lessonCompletionEvidenceCheckpointId,
   operatorLessonEvidenceCheckpointIds,
-} from "@/lib/courses/completion";
-import { getCourseProjectIdentity } from "@/lib/course-projects/identity";
-import { serializeCourseProjectProgress } from "@/lib/course-projects/persistence";
-import { verifiedCourseProjectArtifact } from "@/lib/course-projects/test-artifact";
-import type { CourseSlug } from "@/lib/course/types";
+} from "@/features/courses/catalog/completion";
+import { getCourseProjectIdentity } from "@/features/courses/projects/lib/identity";
+import { serializeCourseProjectProgress } from "@/features/courses/projects/lib/persistence";
+import { verifiedCourseProjectArtifact } from "@/features/courses/projects/lib/test-artifact";
+import type { CourseSlug } from "@/features/courses/core/types";
 import {
   checkpointKey,
   type UnifiedProgress,
   type UnifiedCourseSlice,
-} from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/types";
 
 type Owner = {
   readonly kind: "unknown" | "anonymous";
@@ -28,7 +28,7 @@ const harness = vi.hoisted(() => ({
   progressListener: null as ((progress: UnifiedProgress) => void) | null,
 }));
 
-vi.mock("@/lib/progress/browser-learning-storage", () => ({
+vi.mock("@/features/courses/progress/lib/browser-learning-storage", () => ({
   getLearningOwnerContext: () => harness.owner,
   subscribeLearningOwner: (listener: (owner: Owner) => void) => {
     harness.ownerListener = listener;
@@ -38,7 +38,7 @@ vi.mock("@/lib/progress/browser-learning-storage", () => ({
   },
 }));
 
-vi.mock("@/lib/progress/store", () => ({
+vi.mock("@/features/courses/progress/lib/store", () => ({
   subscribe: (listener: (progress: UnifiedProgress) => void) => {
     harness.progressListener = listener;
     return () => {
@@ -76,7 +76,7 @@ vi.mock("framer-motion", async () => {
   };
 });
 
-import { AiNativeQuizCertCta } from "@/components/ai-native/kurs/quiz-cert-cta";
+import { AiNativeQuizCertCta } from "@/features/courses/ai-native/components/kurs/quiz-cert-cta";
 import { CourseAssessmentCta } from "./course-assessment-cta";
 
 function courseSlice(

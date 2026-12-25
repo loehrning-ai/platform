@@ -3,7 +3,7 @@ import { DataEngineeringFundamentalsLocaleProvider } from "../../locale-context"
 import { AntiPatterns, BestPractices, CodeBlock, Hero, SectionLabel } from "../../primitives";
 import { BackfillSim } from "../../simulators/backfill-sim";
 import { DAGDiagram } from "../../simulators/dag-diagram";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 export interface Ch4OrchestrateDeProps {
   readonly chapter: ChapterMeta;

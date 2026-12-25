@@ -9,9 +9,9 @@ import {
 } from "react";
 import Link from "next/link";
 import { useControllableAnimation } from "@/lib/animation-policy";
-import type { DefChapterId } from "@/lib/data-engineering-fundamentals/types";
+import type { DefChapterId } from "@/features/courses/data-engineering-fundamentals/lib/types";
 import type { Locale } from "@/lib/i18n/locale";
-import { technicalCourseHref } from "@/lib/technical-courses/routes";
+import { technicalCourseHref } from "@/features/courses/technical/routes";
 
 // ─── PipelineBar / StageIcon ──────────────────────
 // Ported from `src/chapters/Ch_Overview.js`: the horizontal 10-stop

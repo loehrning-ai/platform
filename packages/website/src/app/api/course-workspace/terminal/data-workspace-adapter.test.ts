@@ -9,12 +9,12 @@ import {
   executeSyntheticWorkspace,
   SyntheticTerminalExecutionError,
 } from "./sandbox-adapter";
-import { DATA_WORKSPACE_COMMANDS } from "./types";
-import { isVerifiedDataWorkspaceResponse } from "./types";
+import { DATA_WORKSPACE_COMMANDS } from "@/features/courses/projects/lib/terminal-types";
+import { isVerifiedDataWorkspaceResponse } from "@/features/courses/projects/lib/terminal-types";
 import type {
   DataWorkspaceAttestation,
   SyntheticWorkspaceId,
-} from "./types";
+} from "@/features/courses/projects/lib/terminal-types";
 
 type DataWorkspaceId = Exclude<SyntheticWorkspaceId, "pipeline-quality">;
 

@@ -1,4 +1,4 @@
-import { COURSE_SLUGS, type CourseSlug } from "@/lib/course/types";
+import { COURSE_SLUGS, type CourseSlug } from "@/features/courses/core/types";
 import { COURSE_PROJECT_MILESTONE_MANIFEST } from "./milestone-manifest";
 import { COURSE_PROJECT_STAGE_IDS, type CourseProjectStageId } from "./types";
 

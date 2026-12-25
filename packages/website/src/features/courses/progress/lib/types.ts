@@ -9,7 +9,7 @@
 // XP, streaks, badges, and checkpoints live here so gamification and the
 // /kurse hub read one source of truth.
 
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 
 /** Root localStorage key for the unified store. Bump suffix on breaking change. */
 export const UNIFIED_STORAGE_KEY = "loehrning-progress-v2";

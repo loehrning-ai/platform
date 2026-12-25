@@ -1,14 +1,14 @@
-import { DataScienceLocaleProvider } from "@/components/data-science/locale-context";
+import { DataScienceLocaleProvider } from "@/features/courses/data-science/components/locale-context";
 import {
   Hero,
   SectionLabel,
   AntiPatterns,
   BestPractices,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { DistributionExplorer } from "@/components/data-science/simulators/distribution-explorer";
-import { OutlierDetector } from "@/components/data-science/simulators/outlier-detector";
-import { CorrelationMatrix } from "@/components/data-science/simulators/correlation-matrix";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { DistributionExplorer } from "@/features/courses/data-science/components/simulators/distribution-explorer";
+import { OutlierDetector } from "@/features/courses/data-science/components/simulators/outlier-detector";
+import { CorrelationMatrix } from "@/features/courses/data-science/components/simulators/correlation-matrix";
 
 export default function Ch02ExploreDe() {
   return (

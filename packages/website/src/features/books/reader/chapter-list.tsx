@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { BookChapterMeta } from "@/lib/book-reader-content";
+import type { BookChapterMeta } from "@/features/books/lib/book-reader-content";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 
 /**

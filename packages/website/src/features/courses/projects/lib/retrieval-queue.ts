@@ -1,8 +1,8 @@
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import {
   getLearningOwnerContext,
   getOwnedLocalLearningItem,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 import { selectCourseProjectCheckpoints } from "./checkpoint-selector";
 import {
   getLessonMissionStorageKey,

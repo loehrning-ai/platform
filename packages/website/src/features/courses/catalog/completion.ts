@@ -1,19 +1,19 @@
-import { COURSE_SLUGS, type CourseSlug } from "@/lib/course/types";
-import { getCourseConfig } from "@/lib/course/config";
-import { DATA_INFRA_LESSON_IDS } from "@/lib/data-infrastructure/types";
-import { DEF_CHAPTER_IDS } from "@/lib/data-engineering-fundamentals/types";
-import { DS_NUMBERED_CHAPTER_IDS } from "@/lib/data-science/types";
+import { COURSE_SLUGS, type CourseSlug } from "@/features/courses/core/types";
+import { getCourseConfig } from "@/features/courses/core/config";
+import { DATA_INFRA_LESSON_IDS } from "@/features/courses/data-infrastructure/lib/types";
+import { DEF_CHAPTER_IDS } from "@/features/courses/data-engineering-fundamentals/lib/types";
+import { DS_NUMBERED_CHAPTER_IDS } from "@/features/courses/data-science/lib/types";
 import {
   MODULE_IDS as OPERATOR_MODULE_IDS,
   MODULE_LESSON_COUNTS as OPERATOR_MODULE_LESSON_COUNTS,
   lessonProgressKey,
-} from "@/lib/ai-native-operator/types";
-import type { UnifiedCourseSlice, UnifiedProgress } from "@/lib/progress/types";
+} from "@/features/courses/ai-native-operator/lib/types";
+import type { UnifiedCourseSlice, UnifiedProgress } from "@/features/courses/progress/lib/types";
 import {
   checkpointKey,
   legacyCompletionEvidenceCheckpointKey,
-} from "@/lib/progress/types";
-import { engineExerciseStepId } from "@/lib/lesson-engine/types";
+} from "@/features/courses/progress/lib/types";
+import { engineExerciseStepId } from "@/features/courses/lesson-engine/lib/types";
 
 /**
  * KI-Führerschein runs on the lesson engine (docs/lesson-engine.md): four

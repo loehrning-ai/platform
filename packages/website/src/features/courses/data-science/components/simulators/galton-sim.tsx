@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Panel } from "@/components/data-science/shared/primitives";
+import { Panel } from "@/features/courses/data-science/components/shared/primitives";
 import { useControllableAnimation } from "@/lib/animation-policy";
-import { clamp, mulberry32, round } from "@/lib/data-science/sim-kit";
+import { clamp, mulberry32, round } from "@/features/courses/data-science/lib/sim-kit";
 import { useDataScienceLocale } from "../locale-context";
 
 // ─── GaltonSim ──────────────────────────────────────

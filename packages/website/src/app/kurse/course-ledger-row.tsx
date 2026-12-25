@@ -1,15 +1,15 @@
 import Link from "next/link";
-import type { CatalogCourse, ImportedCourse } from "@/lib/courses/catalog";
-import { COURSE_LEVEL_LABELS_BY_LOCALE } from "@/lib/courses/catalog-copy";
-import { COURSE_GALLERY_COPY } from "@/lib/courses/course-gallery-copy";
+import type { CatalogCourse, ImportedCourse } from "@/features/courses/catalog/catalog";
+import { COURSE_LEVEL_LABELS_BY_LOCALE } from "@/features/courses/catalog/catalog-copy";
+import { COURSE_GALLERY_COPY } from "@/features/courses/catalog/course-gallery-copy";
 import {
   courseDurationShort,
   coursePromise,
   coursePromiseShort,
-} from "@/lib/courses/course-hub-copy";
+} from "@/features/courses/catalog/course-hub-copy";
 import { demosForCourse } from "@/lib/demos";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
-import type { CourseAccess } from "@/lib/courses/access";
+import type { CourseAccess } from "@/features/courses/catalog/access";
 import { ArrowGlyph } from "@/components/werk/arrow-glyph";
 import { BUTTON_CLASSES } from "@/components/werk/button-link";
 import { cx } from "@/components/werk/cx";

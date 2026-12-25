@@ -12,11 +12,11 @@ import {
   getLearningOwnerContext,
   prepareAccountLearningStorage,
   setUnknownLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 import {
   __resetCacheForTests,
   activateAccountProgress,
-} from "@/lib/progress/store";
+} from "@/features/courses/progress/lib/store";
 import { LearningOwnerBoundaryRuntime } from "./learning-owner-boundary-runtime";
 import { LocaleProvider } from "@/components/i18n/locale-context";
 import { setNavModalOpen } from "@/lib/a11y/nav-modal-state";

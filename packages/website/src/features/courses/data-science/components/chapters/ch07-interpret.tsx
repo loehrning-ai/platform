@@ -4,11 +4,11 @@ import {
   AntiPatterns,
   BestPractices,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { SHAPWaterfallSim } from "@/components/data-science/simulators/shap-waterfall-sim";
-import { LIMEExplainer } from "@/components/data-science/simulators/lime-explainer";
-import { PermutationImportance } from "@/components/data-science/simulators/permutation-importance";
-import { GlobalVsLocal } from "@/components/data-science/simulators/global-vs-local";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { SHAPWaterfallSim } from "@/features/courses/data-science/components/simulators/shap-waterfall-sim";
+import { LIMEExplainer } from "@/features/courses/data-science/components/simulators/lime-explainer";
+import { PermutationImportance } from "@/features/courses/data-science/components/simulators/permutation-importance";
+import { GlobalVsLocal } from "@/features/courses/data-science/components/simulators/global-vs-local";
 
 // ─── Ch07: Interpret ────────────────────────────────
 //

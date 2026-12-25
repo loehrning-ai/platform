@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { SafeLessonMarkup } from "@/components/safe-lesson-markup";
+import { SafeLessonMarkup } from "@/features/courses/components/safe-lesson-markup";
 
 // ─── Data Engineering Fundamentals shared primitives ─
 //

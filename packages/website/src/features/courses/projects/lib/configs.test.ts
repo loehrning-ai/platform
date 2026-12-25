@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { COURSE_SLUGS } from "@/lib/course/types";
+import { COURSE_SLUGS } from "@/features/courses/core/types";
 import {
   CANONICAL_LESSON_IDS,
   isCanonicalLessonId,
-} from "@/lib/courses/completion";
+} from "@/features/courses/catalog/completion";
 import { COURSE_PROJECT_CONFIGS, getCourseProjectConfig } from "./configs";
 import { COURSE_PROJECT_STAGE_IDS, COURSE_PROJECT_STAGE_LABELS } from "./types";
 

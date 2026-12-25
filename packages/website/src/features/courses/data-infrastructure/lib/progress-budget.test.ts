@@ -22,8 +22,8 @@ import { checkpointLessonId, type DataInfraLessonId } from "./types";
 import type {
   UnifiedCourseSlice,
   UnifiedLessonProgress,
-} from "@/lib/progress/types";
-import { checkpointKey } from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/types";
+import { checkpointKey } from "@/features/courses/progress/lib/types";
 
 const ROW_BYTE_CAP = 65536;
 
@@ -31,7 +31,7 @@ function byteLength(value: unknown): number {
   return Buffer.byteLength(JSON.stringify(value), "utf8");
 }
 
-/** Mirrors `src/components/data-infrastructure/bespoke-registry.tsx`'s BESPOKE_REGISTRY cpIds. */
+/** Mirrors `src/features/courses/data-infrastructure/components/bespoke-registry.tsx`'s BESPOKE_REGISTRY cpIds. */
 const BESPOKE_CPIDS: Record<DataInfraLessonId, readonly string[]> = {
   "mental-model": ["flow"],
   "cap-pacelc": ["cap"],

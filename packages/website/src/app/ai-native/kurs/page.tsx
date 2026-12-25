@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { getModuleLessons, getModules } from "@/lib/ai-native/data";
-import type { ModuleOverviewModule } from "@/components/lesson-engine/module-overview";
+import { getModuleLessons, getModules } from "@/features/courses/ai-native/lib/data";
+import type { ModuleOverviewModule } from "@/features/courses/lesson-engine/components/module-overview";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { localizeHref } from "@/lib/i18n/locale";
-import { resolveFoundationCourseContentLocale } from "@/lib/course/localization";
+import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 import { SITE_URL } from "@/lib/seo/json-ld";
 import { KursContent } from "./kurs-content";
 

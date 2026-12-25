@@ -5,7 +5,7 @@
 //. Not canvas: no RAF loop, no getContext null-check.
 
 import { useState, type JSX } from "react";
-import { useCheckpoint } from "@/lib/progress";
+import { useCheckpoint } from "@/features/courses/progress/lib";
 import {
   handleRovingFocusKeyDown,
   rovingTabIndex,

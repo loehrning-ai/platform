@@ -24,7 +24,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { shuffleArray } from "@/components/course/kurs/workshop-quiz-page";
+import { shuffleArray } from "@/features/courses/components/kurs/workshop-quiz-page";
 
 interface AnswerOption {
   id: string;

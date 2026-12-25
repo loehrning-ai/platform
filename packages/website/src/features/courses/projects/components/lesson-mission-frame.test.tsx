@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { bindLessonMission } from "@/lib/course-projects/lesson-mission-binding";
+import { bindLessonMission } from "@/features/courses/projects/lib/lesson-mission-binding";
 import { LessonMissionFrame } from "./lesson-mission-frame";
 
 describe("LessonMissionFrame", () => {

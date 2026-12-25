@@ -170,8 +170,8 @@ vi.mock("@/lib/analytics/events", async (importOriginal) => ({
   ...usageEvents,
 }));
 
-vi.mock("@/lib/progress", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/progress")>();
+vi.mock("@/features/courses/progress/lib", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/features/courses/progress/lib")>();
   return {
     ...actual,
     recordLessonCompletionEvidenceDurably: vi.fn(
@@ -185,29 +185,29 @@ import {
   CANONICAL_LESSON_IDS,
   CANONICAL_SECTION_IDS,
   lessonCompletionEvidenceCheckpointId,
-} from "@/lib/courses/completion";
+} from "@/features/courses/catalog/completion";
 import {
   isLessonCompleted,
   markLessonCompleted,
   markSectionRead,
   resetProgress,
   saveLessonQuizScore,
-} from "@/lib/course/progress";
+} from "@/features/courses/core/progress";
 import {
   isCheckpointDone,
   recordLessonCompletionEvidenceDurably,
-} from "@/lib/progress";
+} from "@/features/courses/progress/lib";
 import { URL_STATE_CHANGE_EVENT } from "@/lib/navigation/url-state";
 import {
   __resetCacheForTests,
   activateAnonymousProgress,
   activateUnknownProgress,
-} from "@/lib/progress/store";
+} from "@/features/courses/progress/lib/store";
 import type {
   Lesson,
   LessonQuizQuestion,
   LessonSection,
-} from "@/lib/course/types";
+} from "@/features/courses/core/types";
 
 function mkLesson(over: Pick<Lesson, "id" | "number" | "title">): Lesson {
   return {
@@ -829,7 +829,7 @@ describe("<LessonLayout> usage events", () => {
 
 describe("<LessonLayout> lesson-engine dispatch", () => {
   it("renders lesson-engine lessons through LessonFlow instead of the section reader", async () => {
-    const { getBlockLessons } = await import("@/lib/course/data");
+    const { getBlockLessons } = await import("@/features/courses/core/data");
     const lessons = getBlockLessons("ki-fuehrerschein", "block_1");
     const onFollowing = "/ki-fuehrerschein/kurs/block_2#lesson=briefen-2-1";
     render(

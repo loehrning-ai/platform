@@ -29,7 +29,7 @@ import { settleFontsAndFrame } from "./fixtures/settle";
 
 const CHAPTER_URL = chapterPath(chapters()[0]!.slug);
 const SECOND_CHAPTER_URL = chapterPath(chapters()[1]!.slug);
-/** Block ids are underscored (`BLOCK_IDS` in src/lib/course/types.ts). */
+/** Block ids are underscored (`BLOCK_IDS` in src/features/courses/core/types.ts). */
 /**
  * Every block-page route sits under a gated prefix. All three are listed in
  * `GATED_COURSE_PREFIXES` in src/lib/auth/routes.ts, so a provider-free server

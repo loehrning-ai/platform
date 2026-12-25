@@ -13,18 +13,18 @@ import { BookOpen, HelpCircle, ArrowRight, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SectionReader } from "./section-reader";
 import { LessonQuiz } from "./lesson-quiz";
-import { LessonProofCheckpoint } from "@/components/course/lesson-proof-checkpoint";
+import { LessonProofCheckpoint } from "@/features/courses/components/lesson-proof-checkpoint";
 import {
   RenderWidget,
   resolveWidgetsForSlot,
-} from "@/components/widgets/registry";
-import { LessonProgressRing } from "@/components/progress/lesson-progress-ring";
-import type { CourseSlug, Lesson } from "@/lib/course/types";
-import type { Widget } from "@/lib/widgets/types";
+} from "@/features/courses/widgets/components/registry";
+import { LessonProgressRing } from "@/features/courses/progress/components/lesson-progress-ring";
+import type { CourseSlug, Lesson } from "@/features/courses/core/types";
+import type { Widget } from "@/features/courses/widgets/lib/types";
 import type { Locale } from "@/lib/i18n/locale";
-import { localizeCourseWidgetProps } from "@/lib/course/widget-localization";
+import { localizeCourseWidgetProps } from "@/features/courses/core/widget-localization";
 import { getCourseReaderCopy } from "./course-ui-copy";
-import { getOwnerRequiredHint } from "@/components/course/owner-aware-progress";
+import { getOwnerRequiredHint } from "@/features/courses/components/owner-aware-progress";
 import { notifyUrlStateChanged } from "@/lib/navigation/url-state";
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;

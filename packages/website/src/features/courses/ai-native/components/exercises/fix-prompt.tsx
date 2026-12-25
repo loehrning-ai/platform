@@ -5,7 +5,7 @@ import { m, AnimatePresence } from "framer-motion";
 import { CheckCircle2, Loader2, Sparkles, XCircle } from "lucide-react";
 import { ExerciseShell, ExerciseResetButton, submitExercise } from "./_shell";
 import { gradeWithAI, type GradeWithAIResult } from "./_ai-grade";
-import type { AiRubricEntry, ModuleId } from "@/lib/ai-native/types";
+import type { AiRubricEntry, ModuleId } from "@/features/courses/ai-native/lib/types";
 import { EASE_OUT_EXPO } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import { useDemoLocale } from "@/components/demos/demo-locale";
@@ -15,7 +15,7 @@ import {
   removeOwnedSessionLearningItem,
   setOwnedSessionLearningItem,
   subscribeLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 
 /**
  * Fix-this-prompt — editable textarea + deterministic rubric check.

@@ -1,14 +1,14 @@
-import type { CatalogCourse, CourseLevel } from "@/lib/courses/catalog";
+import type { CatalogCourse, CourseLevel } from "@/features/courses/catalog/catalog";
 import {
   type CoveredCourseOutcome,
   isCourseRecordEarned,
-} from "@/lib/courses/competencies";
-import { completedCanonicalLessonCount } from "@/lib/courses/completion";
+} from "@/features/courses/catalog/competencies";
+import { completedCanonicalLessonCount } from "@/features/courses/catalog/completion";
 import {
   hasCourseStarted,
   resolveCourseResumeHref,
-} from "@/lib/courses/resume";
-import type { UnifiedProgress } from "@/lib/progress/types";
+} from "@/features/courses/catalog/resume";
+import type { UnifiedProgress } from "@/features/courses/progress/lib/types";
 
 /**
  * Anchor targets for the account regions whose content this module derives.

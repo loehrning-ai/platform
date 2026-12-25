@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/kurse/open-source/data-engineering-fundamentals/fund",
 }));
 
-import { DEF_CHAPTERS } from "@/lib/data-engineering-fundamentals/types";
+import { DEF_CHAPTERS } from "@/features/courses/data-engineering-fundamentals/lib/types";
 import { DefChapterLayoutClient } from "./def-chapter-layout-client";
 
 describe("DefChapterLayoutClient", () => {

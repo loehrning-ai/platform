@@ -1,23 +1,23 @@
 "use client";
 
 import { useEffect, useState, type JSX } from "react";
-import { LessonProofCheckpoint } from "@/components/course/lesson-proof-checkpoint";
+import { LessonProofCheckpoint } from "@/features/courses/components/lesson-proof-checkpoint";
 import {
   getOwnerRequiredHint,
   useOwnerAwareProgressReadiness,
-} from "@/components/course/owner-aware-progress";
-import { type EvidenceGatedCourseSlug } from "@/lib/courses/completion";
+} from "@/features/courses/components/owner-aware-progress";
+import { type EvidenceGatedCourseSlug } from "@/features/courses/catalog/completion";
 import type { Locale } from "@/lib/i18n/locale";
 import {
   getLearningOwnerContext,
   subscribeLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 import {
   getEvidenceBackedCompletedLessonIds,
   isEvidenceBackedLessonCompleted,
   recordLessonCompletionEvidenceDurably,
   subscribe,
-} from "@/lib/progress";
+} from "@/features/courses/progress/lib";
 import {
   lessonOrdinal,
   trackCourseStarted,

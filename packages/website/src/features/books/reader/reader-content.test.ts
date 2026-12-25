@@ -1,7 +1,7 @@
 /**
  * reader-content.test.ts (regression coverage)
  *
- * Exercises the pure content layer in `@/lib/book-reader-content` that powers
+ * Exercises the pure content layer in `@/features/books/lib/book-reader-content` that powers
  * the book-reader components: the reading-time badge and prev/next neighbour
  * navigation (chapter-reader.tsx), plus the TOC heading slugs. These functions
  * read the real de-commercialised manifests + chapter markdown from
@@ -20,12 +20,12 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import { books } from "@/lib/books";
+import { books } from "@/features/books/lib/books";
 import {
   getBookChapterList,
   getChapterNeighbours,
   loadBookChapter,
-} from "@/lib/book-reader-content";
+} from "@/features/books/lib/book-reader-content";
 
 /** Mirror of the source slug algorithm in book-reader-content.ts. */
 function slugify(text: string): string {

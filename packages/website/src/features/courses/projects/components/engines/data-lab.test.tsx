@@ -5,18 +5,18 @@ import type {
   DataWorkspaceAttestation,
   SyntheticTerminalResponse,
   SyntheticWorkspaceId,
-} from "@/app/api/course-workspace/terminal/types";
-import { DATA_WORKSPACE_COMMANDS } from "@/app/api/course-workspace/terminal/types";
-import { getCourseProjectConfig } from "@/lib/course-projects/configs";
+} from "@/features/courses/projects/lib/terminal-types";
+import { DATA_WORKSPACE_COMMANDS } from "@/features/courses/projects/lib/terminal-types";
+import { getCourseProjectConfig } from "@/features/courses/projects/lib/configs";
 import {
   hasValidCourseProjectArtifact,
   serializeCourseProjectProgress,
-} from "@/lib/course-projects/persistence";
+} from "@/features/courses/projects/lib/persistence";
 import {
   COURSE_PROJECT_STAGE_IDS,
   type CourseProjectArtifactState,
-} from "@/lib/course-projects/types";
-import type { CourseSlug } from "@/lib/course/types";
+} from "@/features/courses/projects/lib/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 
 import DataLab from "./data-lab";
 

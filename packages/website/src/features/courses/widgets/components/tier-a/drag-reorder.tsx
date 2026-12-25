@@ -2,7 +2,7 @@
 
 import { useRef, useState, type JSX } from "react";
 import { ArrowDown, ArrowUp, RotateCcw } from "lucide-react";
-import { useCheckpoint } from "@/lib/progress";
+import { useCheckpoint } from "@/features/courses/progress/lib";
 import { cn } from "@/lib/utils";
 import { WidgetFrame } from "./_frame";
 

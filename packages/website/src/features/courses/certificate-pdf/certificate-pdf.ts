@@ -6,12 +6,12 @@
  *   generateCertificatePdf(data, course) -> Promise<Blob>
  */
 
-import type { CourseConfig } from "@/lib/course/types";
+import type { CourseConfig } from "@/features/courses/core/types";
 import {
   CERTIFICATE_QR_VERSION,
   type CertificateCompletionMode,
-} from "@/lib/course/certificate-constants";
-import { normalizeWorkshopQuizScore } from "@/lib/progress/types";
+} from "@/features/courses/core/certificate-constants";
+import { normalizeWorkshopQuizScore } from "@/features/courses/progress/lib/types";
 
 // --- Brand tokens (Berliner Werkzeug CI v3.0) ---
 

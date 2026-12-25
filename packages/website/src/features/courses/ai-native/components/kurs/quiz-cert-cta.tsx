@@ -1,4 +1,4 @@
-import { CourseAssessmentCta } from "@/components/course/kurs/course-assessment-cta";
+import { CourseAssessmentCta } from "@/features/courses/components/kurs/course-assessment-cta";
 import type { Locale } from "@/lib/i18n/locale";
 
 /**

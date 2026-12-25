@@ -3,8 +3,8 @@ import {
   SectionLabel,
   AntiPatterns,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { ABSim } from "@/components/data-science/simulators/ab-sim";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { ABSim } from "@/features/courses/data-science/components/simulators/ab-sim";
 
 // ─── Ch08: Experiment ───────────────────────────────
 //

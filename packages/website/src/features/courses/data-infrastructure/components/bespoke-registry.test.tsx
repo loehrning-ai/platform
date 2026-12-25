@@ -8,8 +8,8 @@ import {
   vi,
 } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
-import { __resetCacheForTests } from "@/lib/progress";
-import { DATA_INFRA_LESSON_IDS } from "@/lib/data-infrastructure/types";
+import { __resetCacheForTests } from "@/features/courses/progress/lib";
+import { DATA_INFRA_LESSON_IDS } from "@/features/courses/data-infrastructure/lib/types";
 import { DataInfraBespokeInteractives } from "./bespoke-registry";
 
 function installLocalStoragePolyfill(): void {

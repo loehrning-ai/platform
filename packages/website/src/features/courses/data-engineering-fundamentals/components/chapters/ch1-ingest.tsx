@@ -1,6 +1,6 @@
 import { Hero, SectionLabel, CodeBlock, AntiPatterns, BestPractices } from "../primitives";
 import { WatermarkSim } from "../simulators/watermark-sim";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 // ─── Ch1_Ingest ───────────────────────────────────
 // Ported from `src/chapters/Ch1_Ingest.js`.

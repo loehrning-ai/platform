@@ -85,7 +85,7 @@ import {
   activateUnknownProgress,
   __resetCacheForTests,
 } from "./store";
-import { isAppliedProjectCompleted } from "@/lib/course-projects/applied-completion";
+import { isAppliedProjectCompleted } from "@/features/courses/projects/lib/applied-completion";
 import { isEvidenceBackedLessonCompleted } from "./completion-evidence";
 import {
   CANONICAL_LESSON_IDS,
@@ -93,15 +93,15 @@ import {
   isEvidenceGatedCourseSlug,
   isLessonCompletionEvidenceBacked,
   lessonCompletionEvidenceCheckpointId,
-} from "@/lib/courses/completion";
-import type { CourseSlug } from "@/lib/course/types";
-import { getCourseProjectIdentity } from "@/lib/course-projects/identity";
-import { serializeCourseProjectProgress } from "@/lib/course-projects/persistence";
-import { verifiedCourseProjectArtifact } from "@/lib/course-projects/test-artifact";
+} from "@/features/courses/catalog/completion";
+import type { CourseSlug } from "@/features/courses/core/types";
+import { getCourseProjectIdentity } from "@/features/courses/projects/lib/identity";
+import { serializeCourseProjectProgress } from "@/features/courses/projects/lib/persistence";
+import { verifiedCourseProjectArtifact } from "@/features/courses/projects/lib/test-artifact";
 import {
   getCourseProjectDraftStorageKey,
   getLessonMissionStorageKey,
-} from "@/lib/course-projects/storage-keys";
+} from "@/features/courses/projects/lib/storage-keys";
 import {
   getLearningOwnerContext,
   getOwnedLocalLearningItem,

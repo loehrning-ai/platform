@@ -1,6 +1,6 @@
-import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/lib/courses/catalog";
-import { localizeCatalog } from "@/lib/courses/catalog-copy";
-import { courseFacts } from "@/lib/courses/tracks";
+import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
+import { courseFacts } from "@/features/courses/catalog/tracks";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { ORG_ID, SITE_URL } from "@/lib/seo/json-ld";
 

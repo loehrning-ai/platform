@@ -1,8 +1,8 @@
 import type {
   PendingToolArtifact,
   ToolArtifact,
-} from "@/lib/open-source/artifacts";
-import type { ArtifactEnglishCopy } from "@/lib/open-source/display-copy";
+} from "@/features/open-source/lib/artifacts";
+import type { ArtifactEnglishCopy } from "@/features/open-source/lib/display-copy";
 
 /**
  * rotfaden, staged before its repository's first public commit

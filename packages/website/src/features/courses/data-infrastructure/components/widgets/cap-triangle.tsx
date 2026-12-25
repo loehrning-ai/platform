@@ -10,7 +10,7 @@
 // driven so the RAF loop can genuinely idle between interactions.
 
 import { useCallback, useRef, useState, type JSX } from "react";
-import { useCheckpoint } from "@/lib/progress";
+import { useCheckpoint } from "@/features/courses/progress/lib";
 import { useAutoSizedCanvasRAF } from "../canvas/use-auto-sized-canvas-raf";
 import { CanvasFallbackNotice } from "../canvas/canvas-fallback";
 import { cn } from "@/lib/utils";

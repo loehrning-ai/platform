@@ -1,11 +1,11 @@
-import { DataScienceLocaleProvider } from "@/components/data-science/locale-context";
+import { DataScienceLocaleProvider } from "@/features/courses/data-science/components/locale-context";
 import {
   Hero,
   SectionLabel,
   AntiPatterns,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { BiasVarianceSim } from "@/components/data-science/simulators/bias-variance-sim";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { BiasVarianceSim } from "@/features/courses/data-science/components/simulators/bias-variance-sim";
 
 export default function Ch05ModelDe() {
   return (

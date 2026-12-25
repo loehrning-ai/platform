@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { getAllLessons as getAiNativeLessons } from "@/lib/ai-native/data";
-import { getAllLessons as getOperatorLessons } from "@/lib/ai-native-operator/data";
-import { getAllLessons as getCoreLessons } from "@/lib/course/data";
-import { getAllDataInfraLessons } from "@/lib/data-infrastructure/data";
-import { getAllDefLocalizedChapters } from "@/lib/data-engineering-fundamentals/content";
-import { getAllDsLocalizedChapters } from "@/lib/data-science/content";
-import { COURSE_SLUGS } from "@/lib/course/types";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
+import { getAllLessons as getAiNativeLessons } from "@/features/courses/ai-native/lib/data";
+import { getAllLessons as getOperatorLessons } from "@/features/courses/ai-native-operator/lib/data";
+import { getAllLessons as getCoreLessons } from "@/features/courses/core/data";
+import { getAllDataInfraLessons } from "@/features/courses/data-infrastructure/lib/data";
+import { getAllDefLocalizedChapters } from "@/features/courses/data-engineering-fundamentals/lib/content";
+import { getAllDsLocalizedChapters } from "@/features/courses/data-science/lib/content";
+import { COURSE_SLUGS } from "@/features/courses/core/types";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
 import { bindLessonMission } from "./lesson-mission-binding";
 
 const LOCALES = ["de", "en"] as const;

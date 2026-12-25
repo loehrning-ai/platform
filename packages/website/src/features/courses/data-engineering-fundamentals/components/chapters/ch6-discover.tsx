@@ -1,7 +1,7 @@
 import { Hero, SectionLabel, CodeBlock, AntiPatterns } from "../primitives";
 import { DiscoverySpeedrun } from "../simulators/discovery-speedrun";
 import { LineageCamera } from "../simulators/lineage-camera";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 // ─── Ch6_Discover ─────────────────────────────────
 // Ported from `src/chapters/Ch6_Discover.js`.

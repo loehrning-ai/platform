@@ -9,11 +9,11 @@ import {
   getModuleMeta,
   lessonProgressKey,
   type ModuleId,
-} from "@/lib/ai-native-operator/types";
-import { lessonHref } from "@/lib/ai-native-operator/routes";
+} from "@/features/courses/ai-native-operator/lib/types";
+import { lessonHref } from "@/features/courses/ai-native-operator/lib/routes";
 import { canonicalLocalePathname, type Locale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
-import { getEvidenceBackedCompletedLessonIds, subscribe } from "@/lib/progress";
+import { getEvidenceBackedCompletedLessonIds, subscribe } from "@/features/courses/progress/lib";
 
 export interface AiNativeOperatorLessonNavItem {
   readonly moduleId: ModuleId;

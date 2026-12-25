@@ -2,8 +2,8 @@
 
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { DIMENSIONS } from "@/lib/ki-check/questions";
-import type { DimensionId, DimensionMeta } from "@/lib/ki-check/types";
+import { DIMENSIONS } from "@/features/ki-check/lib/questions";
+import type { DimensionId, DimensionMeta } from "@/features/ki-check/lib/types";
 import { dimensionTone } from "./dimension-tones";
 
 interface DimensionRailProps {

@@ -60,7 +60,7 @@ const byPhrase = (findings, phrase) => findings.filter((f) => f.phrase === phras
 const GERMAN_JSON = "content/ki-fuehrerschein/block-1-test-lessons.json";
 const GERMAN_MD = "content/books/testbuch/01_kapitel.md";
 const ENGLISH_JSON = "content/ki-fuehrerschein/en/block-1-test-lessons.json";
-const ENGLISH_TS = "src/lib/data-infrastructure/lessons/l99-fixture.ts";
+const ENGLISH_TS = "src/features/courses/data-infrastructure/lib/lessons/l99-fixture.ts";
 
 const GERMAN_EXPECTATIONS = [
   ["VOICE-OPENER", "de-opener-heutige-zeit"],
@@ -376,9 +376,9 @@ test("sentence-initial Sie is ambiguous and never counts against a Du course", (
 test("English twins and mixed-locale copy modules are exempt from the form check", () => {
   const files = collectLearnerFacingFiles(path.join(fixtures, "form"));
   assert.ok(files.includes("content/ki-fuehrerschein/en/block-1-lessons.json"));
-  assert.ok(files.includes("src/lib/courses/course-hub-copy.ts"));
+  assert.ok(files.includes("src/features/courses/catalog/course-hub-copy.ts"));
   assert.equal(classifyLearnerFile("content/ki-fuehrerschein/en/block-1-lessons.json").lang, "en");
-  assert.equal(classifyLearnerFile("src/lib/courses/course-hub-copy.ts").lang, "mixed");
+  assert.equal(classifyLearnerFile("src/features/courses/catalog/course-hub-copy.ts").lang, "mixed");
   const { all } = lint("form");
   assert.ok(
     all.every(
@@ -414,11 +414,11 @@ test("path classification maps every surface and language", () => {
     ["content/books/ki-landschaft/01_zweimal_gemessen.md", "content/books/ki-landschaft", "de"],
     ["content/books/ki-landschaft/en/01_zweimal_gemessen.md", "content/books/ki-landschaft/en", "en"],
     ["content/changelog.en.md", "content/changelog/en", "en"],
-    ["src/lib/data-infrastructure/lessons/mental-model.ts", "src/lib/data-infrastructure", "en"],
-    ["src/lib/data-infrastructure/lessons/de/mental-model.ts", "src/lib/data-infrastructure/de", "de"],
-    ["src/lib/ai-native-operator/modules/de/m01-mindset.ts", "src/lib/ai-native-operator/de", "de"],
-    ["src/lib/data-infrastructure/config.ts", "src/lib/data-infrastructure", "mixed"],
-    ["src/lib/data-infrastructure/course-copy.ts", "src/lib/data-infrastructure", "mixed"],
+    ["src/features/courses/data-infrastructure/lib/lessons/mental-model.ts", "src/features/courses/data-infrastructure/lib", "en"],
+    ["src/features/courses/data-infrastructure/lib/lessons/de/mental-model.ts", "src/features/courses/data-infrastructure/lib/de", "de"],
+    ["src/features/courses/ai-native-operator/lib/modules/de/m01-mindset.ts", "src/features/courses/ai-native-operator/lib/de", "de"],
+    ["src/features/courses/data-infrastructure/lib/config.ts", "src/features/courses/data-infrastructure/lib", "mixed"],
+    ["src/features/courses/data-infrastructure/lib/course-copy.ts", "src/features/courses/data-infrastructure/lib", "mixed"],
     ["src/lib/workshops.ts", "copy modules", "mixed"],
     ["src/app/login/login-copy.ts", "copy modules", "mixed"],
   ];

@@ -6,12 +6,12 @@ import { CheckCircle2, XCircle, ArrowLeft } from "lucide-react";
 import { m } from "framer-motion";
 // JSON-free config module (performance hardening): importing from ./data here
 // would pull the full lesson/quiz JSON graph into this client bundle.
-import { getCourseConfig } from "@/lib/course/config";
+import { getCourseConfig } from "@/features/courses/core/config";
 import {
   CERTIFICATE_QR_VERSION,
   type CertificateCompletionMode,
-} from "@/lib/course/certificate-constants";
-import { COURSE_SLUGS, type CourseSlug } from "@/lib/course/types";
+} from "@/features/courses/core/certificate-constants";
+import { COURSE_SLUGS, type CourseSlug } from "@/features/courses/core/types";
 import type { Locale } from "@/lib/i18n/locale";
 import { localizeHref } from "@/lib/i18n/locale";
 import { MotionProvider } from "@/components/motion-provider";

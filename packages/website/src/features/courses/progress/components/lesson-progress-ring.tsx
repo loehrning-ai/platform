@@ -3,7 +3,7 @@
 // ─── Shared LessonProgressRing (shared course architecture) ──
 //
 // Circular SVG arc that fills as the learner marks sections read. Originally
-// AI-Native only (src/components/ai-native/kurs/lesson-progress-ring.tsx);
+// AI-Native only (src/features/courses/ai-native/components/kurs/lesson-progress-ring.tsx);
 // this course-agnostic version reads the ONE unified store via `subscribe`
 // (live cross-tab + same-tab updates, no focus/storage hand-rolling) so it
 // drops onto the two free courses too.
@@ -13,10 +13,10 @@
 
 import { useEffect, useState, type JSX } from "react";
 import { useReducedMotion } from "framer-motion";
-import { subscribe } from "@/lib/progress/store";
-import { getReadSectionIds } from "@/lib/progress/store";
-import { isEvidenceBackedLessonCompleted } from "@/lib/progress/completion-evidence";
-import type { CourseSlug } from "@/lib/course/types";
+import { subscribe } from "@/features/courses/progress/lib/store";
+import { getReadSectionIds } from "@/features/courses/progress/lib/store";
+import { isEvidenceBackedLessonCompleted } from "@/features/courses/progress/lib/completion-evidence";
+import type { CourseSlug } from "@/features/courses/core/types";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/locale";
 

@@ -1,12 +1,12 @@
 import type { ReactElement } from "react";
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { AiNativeOperatorCourseErrorState } from "@/components/ai-native-operator/course-error-state";
-import { AiNativeOperatorCourseNotFoundState } from "@/components/ai-native-operator/course-not-found-state";
-import { DefCourseErrorState } from "@/components/data-engineering-fundamentals/def-course-error-state";
-import { DefCourseNotFoundState } from "@/components/data-engineering-fundamentals/def-course-not-found-state";
-import { DsCourseErrorState } from "@/components/data-science/ds-course-error-state";
-import { DsCourseNotFoundState } from "@/components/data-science/ds-course-not-found-state";
+import { AiNativeOperatorCourseErrorState } from "@/features/courses/ai-native-operator/components/course-error-state";
+import { AiNativeOperatorCourseNotFoundState } from "@/features/courses/ai-native-operator/components/course-not-found-state";
+import { DefCourseErrorState } from "@/features/courses/data-engineering-fundamentals/components/def-course-error-state";
+import { DefCourseNotFoundState } from "@/features/courses/data-engineering-fundamentals/components/def-course-not-found-state";
+import { DsCourseErrorState } from "@/features/courses/data-science/components/ds-course-error-state";
+import { DsCourseNotFoundState } from "@/features/courses/data-science/components/ds-course-not-found-state";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/en/kurse/open-source/data-science",

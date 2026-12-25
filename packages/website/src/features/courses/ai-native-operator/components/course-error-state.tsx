@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, RotateCcw } from "lucide-react";
-import { getAiNativeOperatorCourseCopy } from "@/lib/ai-native-operator/course-copy";
-import { courseHref } from "@/lib/ai-native-operator/routes";
+import { getAiNativeOperatorCourseCopy } from "@/features/courses/ai-native-operator/lib/course-copy";
+import { courseHref } from "@/features/courses/ai-native-operator/lib/routes";
 import { localizeHref, parseLocalePathname } from "@/lib/i18n/locale";
 import {
   reportClientBoundaryError,

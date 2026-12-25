@@ -1,14 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Panel } from "@/components/data-science/shared/primitives";
+import { Panel } from "@/features/courses/data-science/components/shared/primitives";
 import {
   clamp,
   inkOf,
   mulberry32,
   randn,
   round,
-} from "@/lib/data-science/sim-kit";
+} from "@/features/courses/data-science/lib/sim-kit";
 import { useDataScienceLocale } from "../locale-context";
 
 // ─── PolynomialExpansion ────────────────────────────

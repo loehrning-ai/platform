@@ -35,21 +35,21 @@ function installLocalStoragePolyfill() {
   });
 }
 import { AI_NATIVE_SCHEMA_VERSION, AI_NATIVE_STORAGE_KEY } from "./types";
-import { UNIFIED_STORAGE_KEY } from "@/lib/progress/types";
+import { UNIFIED_STORAGE_KEY } from "@/features/courses/progress/lib/types";
 import {
   completeCheckpoint,
   markSectionRead as markUnifiedSectionRead,
   saveLessonQuizScore,
   saveExerciseResult as saveUnifiedExerciseResult,
-} from "@/lib/progress/store";
+} from "@/features/courses/progress/lib/store";
 import {
   CANONICAL_SECTION_IDS,
   lessonCompletionEvidenceCheckpointId,
-} from "@/lib/courses/completion";
-import { isAppliedProjectCompleted } from "@/lib/course-projects/applied-completion";
-import { getCourseProjectIdentity } from "@/lib/course-projects/identity";
-import { serializeCourseProjectProgress } from "@/lib/course-projects/persistence";
-import { verifiedCourseProjectArtifact } from "@/lib/course-projects/test-artifact";
+} from "@/features/courses/catalog/completion";
+import { isAppliedProjectCompleted } from "@/features/courses/projects/lib/applied-completion";
+import { getCourseProjectIdentity } from "@/features/courses/projects/lib/identity";
+import { serializeCourseProjectProgress } from "@/features/courses/projects/lib/persistence";
+import { verifiedCourseProjectArtifact } from "@/features/courses/projects/lib/test-artifact";
 import { getRecentEvents } from "./analytics";
 import {
   markSectionRead,

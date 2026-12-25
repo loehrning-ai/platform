@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { BrandButton } from "@/components/ui/brand-button";
 import { localizeHref, parseLocalePathname } from "@/lib/i18n/locale";
 import { reportClientBoundaryError } from "@/lib/observability/client-boundary-error";
-import { BOOK_PAGE_COPY } from "./book-copy";
+import { BOOK_PAGE_COPY } from "@/features/books/lib/book-copy";
 
 export default function Error({
   error,

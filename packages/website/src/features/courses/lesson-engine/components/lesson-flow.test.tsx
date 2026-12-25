@@ -8,11 +8,11 @@ import {
   getLessonQuizScore,
   getReadSectionIds,
   resetCourse,
-} from "@/lib/progress/store";
-import { isEvidenceBackedLessonCompleted } from "@/lib/progress";
-import { getBlockLessons } from "@/lib/course/data";
-import { isEngineLesson, type EngineLesson } from "@/lib/lesson-engine/lesson";
-import type { Lesson } from "@/lib/course/types";
+} from "@/features/courses/progress/lib/store";
+import { isEvidenceBackedLessonCompleted } from "@/features/courses/progress/lib";
+import { getBlockLessons } from "@/features/courses/core/data";
+import { isEngineLesson, type EngineLesson } from "@/features/courses/lesson-engine/lib/lesson";
+import type { Lesson } from "@/features/courses/core/types";
 import { LessonFlow } from "./lesson-flow";
 import { orderCheckOptions } from "./lesson-checks";
 

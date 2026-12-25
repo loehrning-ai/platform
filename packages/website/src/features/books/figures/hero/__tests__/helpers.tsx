@@ -1,6 +1,6 @@
 import { act } from "@testing-library/react";
 import { vi } from "vitest";
-import { publishStageState } from "@/components/book-reader/stage/stage-protocol";
+import { publishStageState } from "@/features/books/reader/stage/stage-protocol";
 
 /** matchMedia that answers the motion queries; every other query is false. */
 export function stubMedia(opts: { motion: boolean }): void {

@@ -2,7 +2,7 @@ import { ANNOTATED_SPEC_YAML } from "../ch8-govern";
 import { DataEngineeringFundamentalsLocaleProvider } from "../../locale-context";
 import { AntiPatterns, BestPractices, CodeBlock, Hero, SectionLabel } from "../../primitives";
 import { PermissionGateSim } from "../../simulators/permission-gate-sim";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 export interface Ch8GovernDeProps {
   readonly chapter: ChapterMeta;

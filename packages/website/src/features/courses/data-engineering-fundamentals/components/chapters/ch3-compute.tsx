@@ -1,6 +1,6 @@
 import { Hero, SectionLabel, AntiPatterns, BestPractices } from "../primitives";
 import { ShuffleSim } from "../simulators/shuffle-sim";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 // ─── Ch3_Compute ──────────────────────────────────
 // Ported from `src/chapters/Ch3_Compute.js`.

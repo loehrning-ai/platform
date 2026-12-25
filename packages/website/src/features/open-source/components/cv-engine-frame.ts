@@ -2,7 +2,7 @@ import {
   piecewise,
   smoothstep,
   type PiecewiseKeys,
-} from "@/lib/open-source/specimen-clock";
+} from "@/features/open-source/lib/specimen-clock";
 
 /**
  * CV Engine's specimen, drawn. The build reads cv.yaml and inks one A4

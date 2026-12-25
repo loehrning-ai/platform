@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Panel } from "@/components/data-science/shared/primitives";
-import { mulberry32, randn, round } from "@/lib/data-science/sim-kit";
+import { Panel } from "@/features/courses/data-science/components/shared/primitives";
+import { mulberry32, randn, round } from "@/features/courses/data-science/lib/sim-kit";
 import { useDataScienceLocale } from "../locale-context";
 
 // ─── DistributionExplorer ───────────────────────────

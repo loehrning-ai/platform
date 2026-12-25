@@ -5,7 +5,7 @@ import { Scanner } from "../../simulators/scanner";
 import { SqlDecoderStage } from "../../simulators/sql-decoder-stage";
 import { ConnectorSwitcher } from "../../simulators/connector-switcher";
 import { DataEngineeringFundamentalsLocaleProvider } from "../../locale-context";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 function LakehouseDiagramDe() {
   return (

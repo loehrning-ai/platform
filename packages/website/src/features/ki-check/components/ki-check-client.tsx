@@ -22,22 +22,22 @@ import { withMotionProvider } from "@/components/motion/with-motion-provider";
 import { BrandButton } from "@/components/ui/brand-button";
 import { trackKiCheck } from "@/lib/analytics/events";
 import type { Locale } from "@/lib/i18n/locale";
-import { DIMENSION_ORDER } from "@/lib/ki-check/questions";
+import { DIMENSION_ORDER } from "@/features/ki-check/lib/questions";
 import {
   KI_CHECK_CONTENT,
   KI_CHECK_UI_COPY,
   localizedDimension,
   localizedRating,
   localizedStage,
-} from "@/lib/ki-check/localization";
-import { computeResult } from "@/lib/ki-check/scoring";
-import { recommend } from "@/lib/ki-check/recommend";
+} from "@/features/ki-check/lib/localization";
+import { computeResult } from "@/features/ki-check/lib/scoring";
+import { recommend } from "@/features/ki-check/lib/recommend";
 import type {
   Answer,
   DimensionId,
   DimensionResult,
-} from "@/lib/ki-check/types";
-import { iconByName } from "@/lib/courses/track-icon";
+} from "@/features/ki-check/lib/types";
+import { iconByName } from "@/features/courses/catalog/track-icon";
 import { DimensionRail } from "./step-indicator";
 import { RUNG_INK, dimensionTone } from "./dimension-tones";
 import { CompetencyLegend, RadarChart } from "./radar-chart";

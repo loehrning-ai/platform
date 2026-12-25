@@ -1,10 +1,10 @@
-import type { AiRubricEntry, ExerciseKind } from "@/lib/ai-native/types";
-import { trackEvent } from "@/lib/ai-native/analytics";
+import type { AiRubricEntry, ExerciseKind } from "@/features/courses/ai-native/lib/types";
+import { trackEvent } from "@/features/courses/ai-native/lib/analytics";
 import { trackAiGradingFailure } from "@/lib/analytics/events";
 import {
   GRADE_ERROR_CODES,
   type GradeErrorCode,
-} from "@/app/api/ai-native/grade-exercise/types";
+} from "@/features/courses/ai-native/lib/grade-exercise-types";
 
 /**
  * Shared helper for the 3 AI-graded exercises (fix-prompt, rctfc-checklist,

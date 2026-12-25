@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { COURSE_SLUGS, type CourseSlug } from "@/lib/course/types";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
+import { COURSE_SLUGS, type CourseSlug } from "@/features/courses/core/types";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
 import {
   isCourseProjectCheckpointLesson,
   resolveCourseProjectCheckpoint,

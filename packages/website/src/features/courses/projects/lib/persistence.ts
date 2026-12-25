@@ -1,8 +1,8 @@
 import {
   MAX_EXERCISE_SUMMARY_BYTES,
   truncateToByteLength,
-} from "@/lib/progress/types";
-import type { CourseSlug } from "@/lib/course/types";
+} from "@/features/courses/progress/lib/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import type {
   CourseProjectArtifactState,
   CourseProjectArtifactValue,

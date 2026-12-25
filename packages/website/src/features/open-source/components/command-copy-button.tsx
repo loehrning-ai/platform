@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import type { Locale } from "@/lib/i18n/locale";
-import { SOFTWARE_GUIDE_COPY } from "@/lib/open-source/display-copy";
+import { SOFTWARE_GUIDE_COPY } from "@/features/open-source/lib/display-copy";
 
 /** How long "Kopiert" stays on the button. */
 const CONFIRM_MS = 1500;

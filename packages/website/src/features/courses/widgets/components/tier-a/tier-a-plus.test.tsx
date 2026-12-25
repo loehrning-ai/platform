@@ -36,8 +36,8 @@ function installLocalStoragePolyfill(): void {
   });
 }
 
-import { __resetCacheForTests, getXp, isCheckpointDone } from "@/lib/progress";
-import { XP } from "@/lib/progress/types";
+import { __resetCacheForTests, getXp, isCheckpointDone } from "@/features/courses/progress/lib";
+import { XP } from "@/features/courses/progress/lib/types";
 
 import { FailureTaggerWidget } from "./failure-tagger";
 import { RedactionDrillWidget } from "./redaction-drill";

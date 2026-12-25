@@ -5,23 +5,23 @@ import {
   __resetLearningOwnerForTests,
   activateAnonymousLearningOwner,
   setUnknownLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 import { useLessonReaderBar } from "./use-lesson-reader-bar";
 import { ReaderFocusBar } from "@/components/learning/reader-focus-bar";
-import { LESSON_MISSION_OPEN_TASK_EVENT } from "@/components/course-projects/focus-mission-target";
+import { LESSON_MISSION_OPEN_TASK_EVENT } from "@/features/courses/projects/components/focus-mission-target";
 
 const state = vi.hoisted(() => ({
   completed: false,
   listeners: new Set<() => void>(),
 }));
-vi.mock("@/lib/progress/store", () => ({
+vi.mock("@/features/courses/progress/lib/store", () => ({
   subscribe: (listener: () => void) => {
     state.listeners.add(listener);
     listener();
     return () => state.listeners.delete(listener);
   },
 }));
-vi.mock("@/lib/progress/completion-evidence", () => ({
+vi.mock("@/features/courses/progress/lib/completion-evidence", () => ({
   isEvidenceBackedLessonCompleted: () => state.completed,
 }));
 

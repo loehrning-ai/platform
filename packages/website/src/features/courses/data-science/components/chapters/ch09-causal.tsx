@@ -4,12 +4,12 @@ import {
   AntiPatterns,
   BestPractices,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { ConfoundingSimulator } from "@/components/data-science/simulators/confounding-simulator";
-import { DAGBuilder } from "@/components/data-science/simulators/dag-builder";
-import { DAGViewer } from "@/components/data-science/simulators/dag-viewer";
-import { DifferenceInDifferences } from "@/components/data-science/simulators/difference-in-differences";
-import { InstrumentalVariable } from "@/components/data-science/simulators/instrumental-variable";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { ConfoundingSimulator } from "@/features/courses/data-science/components/simulators/confounding-simulator";
+import { DAGBuilder } from "@/features/courses/data-science/components/simulators/dag-builder";
+import { DAGViewer } from "@/features/courses/data-science/components/simulators/dag-viewer";
+import { DifferenceInDifferences } from "@/features/courses/data-science/components/simulators/difference-in-differences";
+import { InstrumentalVariable } from "@/features/courses/data-science/components/simulators/instrumental-variable";
 
 // ─── Ch09: Causal ──────────────────────────────────
 //

@@ -3,17 +3,17 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { CvLive } from "@/components/open-source/cv-live/cv-live";
+import { CvLive } from "@/features/open-source/components/cv-live/cv-live";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { CV_LIVE_COPY } from "@/lib/open-source/cv-live/copy";
+import { CV_LIVE_COPY } from "@/features/open-source/lib/cv-live/copy";
 import {
   CV_LIVE_DATA,
   cvLiveDefaultChoice,
   cvLiveFontFaceCss,
   cvLiveState,
-} from "@/lib/open-source/cv-live/live-data";
+} from "@/features/open-source/lib/cv-live/live-data";
 import { createPublicPageMetadata } from "@/lib/seo/page-metadata";
 
 const PATH = "/open-source/tools/cv-engine/live";

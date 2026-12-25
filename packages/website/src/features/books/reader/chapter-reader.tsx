@@ -1,21 +1,21 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, Clock } from "lucide-react";
-import type { Book } from "@/lib/books";
+import type { Book } from "@/features/books/lib/books";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import type {
   LoadedChapter,
   ChapterNeighbours,
   BookChapterMeta,
-} from "@/lib/book-reader-content";
+} from "@/features/books/lib/book-reader-content";
 import { ReaderFocusBar } from "@/components/learning/reader-focus-bar";
-import { hasDirectives } from "@/lib/book-directives";
+import { hasDirectives } from "@/features/books/lib/book-directives";
 import {
   renderChapterMarkdownHtml,
   renderChapterSegments,
   type ChapterSegment,
 } from "./chapter-markdown";
-import { isInsightBook } from "@/lib/book-experience";
+import { isInsightBook } from "@/features/books/lib/book-experience";
 import { ChapterBand } from "./chapter-band";
 import { ChapterList } from "./chapter-list";
 import { ChapterPauseSwitch } from "./chapter-pause-switch";

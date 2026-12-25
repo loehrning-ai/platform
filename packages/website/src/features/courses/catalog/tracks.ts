@@ -77,7 +77,7 @@ export type CourseAccent = "kupfer" | "sand" | "amber";
 
 /**
  * What kind of record a course issues, if any. Source of truth for the native
- * courses is `lib/course/config.ts` (`certificateTitle`); the guard test in
+ * courses is `features/courses/core/config.ts` (`certificateTitle`); the guard test in
  * `tracks.test.ts` fails loudly if this drifts from it.
  *
  * "certificate" is the English-locale record kind for the
@@ -250,7 +250,7 @@ export function courseFactsFor(slug: string): CourseFacts | undefined {
 /**
  * Facts for a slug, throwing if unknown. For call sites over a slug already
  * guaranteed to be classified (the native catalog, the KI-Check dimension
- * map) — mirrors `lib/course/config.ts`'s `config()` throw convention.
+ * map) — mirrors `features/courses/core/config.ts`'s `config()` throw convention.
  */
 export function courseFacts(slug: string): CourseFacts {
   const facts = COURSE_FACTS[slug];

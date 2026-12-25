@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   BookChapterMeta,
   ChapterNeighbours,
-} from "@/lib/book-reader-content";
+} from "@/features/books/lib/book-reader-content";
 
 const readerMocks = vi.hoisted(() => ({
   getOwnedLocalLearningItem: vi.fn<() => string | null>(),
@@ -28,7 +28,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: readerMocks.push }),
 }));
 
-vi.mock("@/lib/progress/browser-learning-storage", () => ({
+vi.mock("@/features/courses/progress/lib/browser-learning-storage", () => ({
   getLearningOwnerContext: () => ({
     kind: "anonymous" as const,
     generation: 1,

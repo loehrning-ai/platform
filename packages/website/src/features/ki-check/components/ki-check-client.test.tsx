@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { KiCheckClient } from "./ki-check-client";
-import { KI_CHECK_CONTENT } from "@/lib/ki-check/localization";
-import { QUESTIONS } from "@/lib/ki-check/questions";
+import { KiCheckClient } from "@/features/ki-check/components/ki-check-client";
+import { KI_CHECK_CONTENT } from "@/features/ki-check/lib/localization";
+import { QUESTIONS } from "@/features/ki-check/lib/questions";
 import { trackKiCheck } from "@/lib/analytics/events";
 import {
   ANALYTICS_COURSE_SLUGS,

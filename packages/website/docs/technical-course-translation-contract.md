@@ -12,10 +12,10 @@ selection until both bundles resolve and pass the identity comparison.
 
 ## Shared modules
 
-- `src/lib/technical-courses/routes.ts` owns stable route shapes, typed hrefs,
+- `src/features/courses/technical/routes.ts` owns stable route shapes, typed hrefs,
   locale prefixes, generated params, localized config construction, metadata,
   JSON-LD, and certificate route identity.
-- `src/lib/technical-courses/localization.ts` owns the fail-closed locale
+- `src/features/courses/technical/localization.ts` owns the fail-closed locale
   registry and the machine-identity comparison.
 - `src/lib/i18n/request-locale.ts` reads the middleware-owned locale header.
 - `src/lib/i18n/content-parity.ts` remains the separate SEO review gate. This
@@ -39,10 +39,10 @@ copy.
 
 | Course | Canonical structure and loader | Reader surfaces to localize | Dynamic param contract |
 | --- | --- | --- | --- |
-| `data-infrastructure` | `src/lib/data-infrastructure/types.ts`, `data.ts`, `config.ts`, `lessons/*` | `src/components/data-infrastructure/*`, including canvas fallbacks and widgets | 12 `{ lessonId }` values from `DATA_INFRA_LESSON_IDS` |
-| `data-engineering-fundamentals` | `src/lib/data-engineering-fundamentals/types.ts`, `content.ts`, `config.ts` | `src/components/data-engineering-fundamentals/*`, chapters, simulators, errors, and not-found | 12 `{ chapterId }` values from `DEF_CHAPTER_IDS`, including `home` |
-| `data-science` | `src/lib/data-science/types.ts`, `chapters.ts`, `config.ts` | `src/components/data-science/*`, chapter bodies, simulators, shell, and not-found | 12 `{ chapterSlug }` values from `DS_NUMBERED_CHAPTER_IDS`; `home` remains the root |
-| `ai-native-operator` | `src/lib/ai-native-operator/types.ts`, `data.ts`, `config.ts`, `modules/*`; quiz at `content/ai-native-operator/quiz/questions.json` | `src/components/ai-native-operator/*` and referenced Tier-A widgets | 39 `{ moduleId, lessonNum }` pairs from `MODULE_IDS` and `MODULE_LESSON_COUNTS` |
+| `data-infrastructure` | `src/features/courses/data-infrastructure/lib/types.ts`, `data.ts`, `config.ts`, `lessons/*` | `src/features/courses/data-infrastructure/components/*`, including canvas fallbacks and widgets | 12 `{ lessonId }` values from `DATA_INFRA_LESSON_IDS` |
+| `data-engineering-fundamentals` | `src/features/courses/data-engineering-fundamentals/lib/types.ts`, `content.ts`, `config.ts` | `src/features/courses/data-engineering-fundamentals/components/*`, chapters, simulators, errors, and not-found | 12 `{ chapterId }` values from `DEF_CHAPTER_IDS`, including `home` |
+| `data-science` | `src/features/courses/data-science/lib/types.ts`, `chapters.ts`, `config.ts` | `src/features/courses/data-science/components/*`, chapter bodies, simulators, shell, and not-found | 12 `{ chapterSlug }` values from `DS_NUMBERED_CHAPTER_IDS`; `home` remains the root |
+| `ai-native-operator` | `src/features/courses/ai-native-operator/lib/types.ts`, `data.ts`, `config.ts`, `modules/*`; quiz at `content/ai-native-operator/quiz/questions.json` | `src/features/courses/ai-native-operator/components/*` and referenced Tier-A widgets | 39 `{ moduleId, lessonNum }` pairs from `MODULE_IDS` and `MODULE_LESSON_COUNTS` |
 
 The landing pages and every file under
 `src/app/kurse/open-source/{course}/` are part of the adapter. Static metadata

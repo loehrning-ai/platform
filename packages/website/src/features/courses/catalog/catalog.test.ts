@@ -12,19 +12,19 @@ import {
   getCatalogCourse,
   getImportedCourse,
 } from "./catalog";
-import { getBlocks, getTotalLessonCount } from "@/lib/course/data";
+import { getBlocks, getTotalLessonCount } from "@/features/courses/core/data";
 import {
   getAllLessons as getAllAiNativeLessons,
   getModules as getAiNativeModules,
-} from "@/lib/ai-native/data";
+} from "@/features/courses/ai-native/lib/data";
 import {
   getDataInfraTotalLessons,
   getDataInfraTracks,
-} from "@/lib/data-infrastructure/data";
-import { COURSE_SLUGS } from "@/lib/course/types";
-import { getRegisteredCourseSlugs } from "@/lib/course/config";
-import { DEF_CHAPTER_IDS } from "@/lib/data-engineering-fundamentals/types";
-import { DS_NUMBERED_CHAPTER_IDS } from "@/lib/data-science/types";
+} from "@/features/courses/data-infrastructure/lib/data";
+import { COURSE_SLUGS } from "@/features/courses/core/types";
+import { getRegisteredCourseSlugs } from "@/features/courses/core/config";
+import { DEF_CHAPTER_IDS } from "@/features/courses/data-engineering-fundamentals/lib/types";
+import { DS_NUMBERED_CHAPTER_IDS } from "@/features/courses/data-science/lib/types";
 import { CANONICAL_LESSON_IDS } from "./completion";
 import { courseGroupFor } from "./tracks";
 

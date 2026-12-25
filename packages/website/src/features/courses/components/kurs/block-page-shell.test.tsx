@@ -1,15 +1,15 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ComponentProps } from "react";
-import { getBlocks, getCourseConfig } from "@/lib/course/data";
+import { getBlocks, getCourseConfig } from "@/features/courses/core/data";
 import { localizeHref } from "@/lib/i18n/locale";
-import { isLessonEngineCourse } from "@/lib/courses/completion";
+import { isLessonEngineCourse } from "@/features/courses/catalog/completion";
 
 const observed = vi.hoisted(() => ({
   props: null as ComponentProps<typeof import("./lesson-layout").LessonLayout> | null,
 }));
 
-vi.mock("@/components/course/kurs/lesson-layout", () => ({
+vi.mock("@/features/courses/components/kurs/lesson-layout", () => ({
   LessonLayout: (props: NonNullable<typeof observed.props>) => {
     observed.props = props;
     return <div data-testid="lesson-layout" />;

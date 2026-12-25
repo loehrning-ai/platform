@@ -371,7 +371,7 @@ describe("render code lint and brand", () => {
 
 describe("privacy: the frozen file", () => {
   const gate = (() => {
-    const src = readFileSync(resolve(DIR, "../../../lib/figures/privacy-gate.test.ts"), "utf8");
+    const src = readFileSync(resolve(DIR, "../../../../lib/figures/privacy-gate.test.ts"), "utf8");
     const a = src.indexOf("/* GATE_CONFIG_BEGIN */");
     const b = src.indexOf("/* GATE_CONFIG_END */");
     const body = src.slice(a, b).replace(/^[\s\S]*?=\s*/, "").replace(/\s*as const;?\s*$/, "").replace(/;\s*$/, "");

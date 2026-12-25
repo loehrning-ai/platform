@@ -2,8 +2,8 @@ import { test, expect, type Page } from "@playwright/test";
 import {
   CANONICAL_SECTION_IDS,
   lessonCompletionEvidenceCheckpointId,
-} from "../../src/lib/courses/completion";
-import { checkpointKey } from "../../src/lib/progress/types";
+} from "../../src/features/courses/catalog/completion";
+import { checkpointKey } from "../../src/features/courses/progress/lib/types";
 import { settleFontsAndFrame } from "./fixtures/settle";
 
 /**
@@ -17,7 +17,7 @@ import { settleFontsAndFrame } from "./fixtures/settle";
  * Lesson ids are the course's own bare source slugs ("mental-model", not a
  * "di-" prefix — that prefix only namespaces the checkpoint-ledger lessonId
  * passed into useCheckpoint, not routing/section-tracking, see
- * lib/data-infrastructure/types.ts's checkpointLessonId()).
+ * features/courses/data-infrastructure/lib/types.ts's checkpointLessonId()).
  */
 
 const LANDING = "/en/kurse/open-source/data-infrastructure";
@@ -236,7 +236,7 @@ test.describe("Data Infrastructure golden path", () => {
     expect(res?.status()).toBe(200);
     await openLessonReference(page);
 
-    // mental-model's "q1" quiz widget (lib/data-infrastructure/lessons/
+    // mental-model's "q1" quiz widget (features/courses/data-infrastructure/lib/lessons/
     // mental-model.ts): option index 1 is correct, and
     // DATA_INFRA_QUIZ_COPY's correctLabel is "Correct."
     const correctAnswer = page.getByRole("radio", {

@@ -6,11 +6,11 @@ import type {
   SoftwareArtifactProcedure,
   SoftwareArtifactStep,
   ToolArtifact,
-} from "@/lib/open-source/artifacts";
+} from "@/features/open-source/lib/artifacts";
 import {
   localizeOpenSourceArtifact,
   SOFTWARE_GUIDE_COPY,
-} from "@/lib/open-source/display-copy";
+} from "@/features/open-source/lib/display-copy";
 import { CommandBlock } from "./command-block";
 
 /** Numbered steps, one style on every detail page: mono Mennige 01, 02, 03. */

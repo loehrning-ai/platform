@@ -1,8 +1,8 @@
 // ─── AI-Native Operator Course config ────────────────
 //
-// Own module (mirroring `lib/data-science/config.ts`)
+// Own module (mirroring `features/courses/data-science/lib/config.ts`)
 // so the course-config object lives beside its own content module;
-// `lib/course/config.ts` imports and re-exports it into the shared
+// `features/courses/core/config.ts` imports and re-exports it into the shared
 // registry, so `getCourseConfig("ai-native-operator")` works exactly like
 // every other course.
 //
@@ -11,8 +11,8 @@
 // into one 22-question final quiz (stage 3), so it uses a quiz-gated
 // `CourseConfig` shape rather than the generic "completion" fallback.
 
-import type { CourseConfig } from "@/lib/course/types";
-import { createLocalizedTechnicalCourseConfig } from "@/lib/technical-courses/routes";
+import type { CourseConfig } from "@/features/courses/core/types";
+import { createLocalizedTechnicalCourseConfig } from "@/features/courses/technical/routes";
 
 export const AI_NATIVE_OPERATOR_CONFIG = {
   slug: "ai-native-operator",

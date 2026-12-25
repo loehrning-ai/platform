@@ -3,7 +3,7 @@ import { renderHook, act, waitFor } from "@testing-library/react";
 import {
   __resetLearningOwnerForTests,
   continueWithAnonymousLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 import { useDraftValue } from "./use-draft-value";
 
 /**

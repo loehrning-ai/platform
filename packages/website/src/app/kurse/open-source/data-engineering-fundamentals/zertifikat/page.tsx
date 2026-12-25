@@ -1,5 +1,5 @@
-import { CertificatePage } from "@/components/course/kurs/certificate-page";
-import { getDefLocaleRegistry } from "@/lib/data-engineering-fundamentals/content";
+import { CertificatePage } from "@/features/courses/components/kurs/certificate-page";
+import { getDefLocaleRegistry } from "@/features/courses/data-engineering-fundamentals/lib/content";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 
 export default async function DataEngineeringFundamentalsZertifikatPage() {

@@ -11,7 +11,7 @@ import { calloutLabels, chapterPath, chapters } from "./fixtures/book";
  * Book reader callout rendering (regression coverage).
  *
  * The reader feeds every Markdown blockquote through the callout transform
- * (src/components/book-reader/chapter-markdown.tsx): a recognised German label
+ * (src/features/books/reader/chapter-markdown.tsx): a recognised German label
  * (Was du tun kannst, Tipp, Hinweis, ...) becomes a styled
  * `<div role="note" aria-label={label}>`, an unlabelled blockquote falls back to
  * a bare `<blockquote>`. The expectations are read from the chapter sources on

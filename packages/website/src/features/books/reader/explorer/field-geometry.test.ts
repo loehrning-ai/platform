@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fieldCounts } from "@/lib/explorer/model";
+import { fieldCounts } from "@/features/books/explorer/model";
 import { COLS, corner, easeCounts, fieldPaths, ROWS, SQUARES, VIEW_HEIGHT, VIEW_WIDTH } from "./field-geometry";
 
 const count = (d: string): number => (d.match(/M/g) ?? []).length;

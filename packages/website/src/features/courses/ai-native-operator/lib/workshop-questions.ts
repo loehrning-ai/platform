@@ -1,4 +1,4 @@
-import type { QuizQuestion } from "@/lib/course/types";
+import type { QuizQuestion } from "@/features/courses/core/types";
 import type { Locale } from "@/lib/i18n/locale";
 import { getAllLessons } from "./data";
 

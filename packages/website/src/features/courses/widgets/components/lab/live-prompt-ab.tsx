@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type JSX } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { Check, Play, Radio, RotateCcw, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { usePracticeApi } from "@/components/widgets/practice/use-practice-api";
+import { usePracticeApi } from "@/features/courses/widgets/components/practice/use-practice-api";
 import {
   LabButton,
   LabLive,

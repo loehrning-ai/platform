@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { Clock } from "lucide-react";
-import { getDataEngineeringFundamentalsCourseCopy } from "@/lib/data-engineering-fundamentals/course-copy";
+import { getDataEngineeringFundamentalsCourseCopy } from "@/features/courses/data-engineering-fundamentals/lib/course-copy";
 import type {
   ChapterMeta,
   DefChapterId,
-} from "@/lib/data-engineering-fundamentals/types";
+} from "@/features/courses/data-engineering-fundamentals/lib/types";
 import type { Locale } from "@/lib/i18n/locale";
-import { technicalCourseHref } from "@/lib/technical-courses/routes";
+import { technicalCourseHref } from "@/features/courses/technical/routes";
 import { cn } from "@/lib/utils";
 
 // ─── DefChapterSidebar ───────────────────────────

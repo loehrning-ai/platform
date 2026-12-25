@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertTechnicalCourseConfigParity } from "@/lib/technical-courses/routes";
+import { assertTechnicalCourseConfigParity } from "@/features/courses/technical/routes";
 import {
   AI_NATIVE_OPERATOR_CONFIG,
   AI_NATIVE_OPERATOR_CONFIG_DE,

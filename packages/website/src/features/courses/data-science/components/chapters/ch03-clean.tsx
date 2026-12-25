@@ -4,11 +4,11 @@ import {
   AntiPatterns,
   BestPractices,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { MissingnessSim } from "@/components/data-science/simulators/missingness-sim";
-import { ImputationRace } from "@/components/data-science/simulators/imputation-race";
-import { ScalerDemo } from "@/components/data-science/simulators/scaler-demo";
-import { LeakageDetector } from "@/components/data-science/simulators/leakage-detector";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { MissingnessSim } from "@/features/courses/data-science/components/simulators/missingness-sim";
+import { ImputationRace } from "@/features/courses/data-science/components/simulators/imputation-race";
+import { ScalerDemo } from "@/features/courses/data-science/components/simulators/scaler-demo";
+import { LeakageDetector } from "@/features/courses/data-science/components/simulators/leakage-detector";
 
 // ─── Ch03: Clean ────────────────────────────────────
 //

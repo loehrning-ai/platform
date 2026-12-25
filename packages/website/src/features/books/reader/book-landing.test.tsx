@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { Book } from "@/lib/books";
+import type { Book } from "@/features/books/lib/books";
 import type { FigureSpec } from "@/lib/figures";
-import type { BookChapterMeta, ResolvedLanding } from "@/lib/book-reader-content";
+import type { BookChapterMeta, ResolvedLanding } from "@/features/books/lib/book-reader-content";
 
 vi.mock("./reel/cover-reel", async () => {
   // The reel is a client island with its own tests; here only its server-rendered slots matter.

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { inspectPdf } from "../../../../scripts/open-source/pdf-inspection.mjs";
+import { inspectPdf } from "../../../../../scripts/open-source/pdf-inspection.mjs";
 import { OPEN_SOURCE_TOOL_ARTIFACTS } from "../artifacts";
 import {
   CV_LIVE_DENSITIES,

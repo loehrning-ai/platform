@@ -31,8 +31,8 @@ import type {
   TableRow,
   Text as MdText,
 } from "mdast";
-import { loadBookManifest, loadBookChapter, plainChapterMarkdown } from "@/lib/book-reader-content";
-import type { Book } from "@/lib/books";
+import { loadBookManifest, loadBookChapter, plainChapterMarkdown } from "@/features/books/lib/book-reader-content";
+import type { Book } from "@/features/books/lib/books";
 
 const BRAND_ORANGE = "#a5370f";
 const INK = "#0b0908";

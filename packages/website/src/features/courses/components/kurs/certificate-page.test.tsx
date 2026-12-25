@@ -35,7 +35,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => harness.router,
 }));
 
-vi.mock("@/lib/course/progress", () => ({
+vi.mock("@/features/courses/core/progress", () => ({
   getWorkshopQuizResult: () => ({
     passed: harness.quizPassed,
     score: harness.quizPassed ? 0.9 : 0,
@@ -47,7 +47,7 @@ vi.mock("@/lib/course/progress", () => ({
   isCertificateEligible: () => harness.eligible,
 }));
 
-vi.mock("@/lib/progress/store", () => ({
+vi.mock("@/features/courses/progress/lib/store", () => ({
   getCourseSlice: () => ({
     lastActivity: "2026-07-29T10:00:00.000Z",
   }),
@@ -61,7 +61,7 @@ vi.mock("@/lib/progress/store", () => ({
   },
 }));
 
-vi.mock("@/lib/progress/browser-learning-storage", () => ({
+vi.mock("@/features/courses/progress/lib/browser-learning-storage", () => ({
   getLearningOwnerContext: () => harness.owner,
   subscribeLearningOwner: (listener: (owner: Owner) => void) => {
     harness.ownerListener = listener;
@@ -75,7 +75,7 @@ vi.mock("@/lib/analytics/events", () => ({
   trackCourseCompletion: harness.trackCourseCompletion,
 }));
 
-vi.mock("@/lib/pdf/certificate-pdf", () => ({
+vi.mock("@/features/courses/certificate-pdf/certificate-pdf", () => ({
   generateCertificatePdf: harness.generatePdf,
 }));
 

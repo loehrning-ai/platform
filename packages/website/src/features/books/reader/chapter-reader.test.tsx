@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Book } from "@/lib/books";
+import type { Book } from "@/features/books/lib/books";
 import type {
   BookChapterMeta,
   LoadedChapter,
-} from "@/lib/book-reader-content";
+} from "@/features/books/lib/book-reader-content";
 
 const readerClientMocks = vi.hoisted(() => ({
   runtime: vi.fn(),
@@ -175,7 +175,7 @@ describe("ChapterReader locale-aware server shell", () => {
 
   it("keeps the reader compact, printable, and free of decorative chrome", () => {
     const source = readFileSync(
-      resolve(process.cwd(), "src/components/book-reader/chapter-reader.tsx"),
+      resolve(process.cwd(), "src/features/books/reader/chapter-reader.tsx"),
       "utf8",
     );
 

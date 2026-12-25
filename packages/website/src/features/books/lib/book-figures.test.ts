@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { FigureLoadError, isPreRescan, loadBookFigures } from "./book-figures";
 import { figureCsv, findPrivacyFindings, parseFigureSpec, resolveToken, resolveTokensDeep, tokenKeys } from "@/lib/figures";
 
-const ROOT = resolve(__dirname, "..", "..");
+const ROOT = resolve(__dirname, "..", "..", "..", "..");
 const BOOK = "ki-landschaft";
 const FIGURES = join(ROOT, "content", "books", BOOK, "figures");
 const DATA = join(ROOT, "public", "books", BOOK, "data");

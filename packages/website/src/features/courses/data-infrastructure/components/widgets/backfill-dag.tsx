@@ -9,7 +9,7 @@
 // content, not per-learner state; only the recorded checkpoint boolean is).
 
 import { useMemo, useState, type JSX } from "react";
-import { useCheckpoint } from "@/lib/progress";
+import { useCheckpoint } from "@/features/courses/progress/lib";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/locale";
 import { useDataInfraWidgetLocale } from "../widget-locale-context";

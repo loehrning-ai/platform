@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Panel } from "@/components/data-science/shared/primitives";
-import { SafeLessonMarkup } from "@/components/safe-lesson-markup";
+import { Panel } from "@/features/courses/data-science/components/shared/primitives";
+import { SafeLessonMarkup } from "@/features/courses/components/safe-lesson-markup";
 import { useDataScienceLocale } from "../locale-context";
 
 // ─── EncodingComparison ─────────────────────────────

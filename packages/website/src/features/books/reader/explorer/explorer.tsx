@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { SourceLine } from "@/components/book-figures/shared/source-line";
-import { usePrefersReducedMotion } from "@/components/book-figures/story/use-motion";
+import { SourceLine } from "@/features/books/figures/shared/source-line";
+import { usePrefersReducedMotion } from "@/features/books/figures/story/use-motion";
 import {
   EXPLORER_COPY,
   fieldCounts,
@@ -17,7 +17,7 @@ import {
   type ExplorerLocale,
   type ExplorerModel,
   type ExplorerSelection,
-} from "@/lib/explorer/model";
+} from "@/features/books/explorer/model";
 import { easeCounts, fieldPaths, VIEW_HEIGHT, VIEW_WIDTH } from "./field-geometry";
 import "./explorer.css";
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { assertValidQuizQuestions } from "@/lib/course/quiz-validation";
-import { loadWorkshopQuestions } from "@/lib/course/questions";
+import { assertValidQuizQuestions } from "@/features/courses/core/quiz-validation";
+import { loadWorkshopQuestions } from "@/features/courses/core/questions";
 import { getAllLessons, __resetAiNativeOperatorCacheForTests } from "./data";
 import { getAiNativeOperatorWorkshopQuestions } from "./workshop-questions";
 

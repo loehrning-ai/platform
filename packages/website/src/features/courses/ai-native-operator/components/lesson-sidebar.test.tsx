@@ -31,7 +31,7 @@ function installLocalStoragePolyfill(): void {
 }
 
 import { AiNativeOperatorLessonSidebar } from "./lesson-sidebar";
-import { markLessonCompleted, __resetCacheForTests } from "@/lib/progress";
+import { markLessonCompleted, __resetCacheForTests } from "@/features/courses/progress/lib";
 
 const NAV_ITEMS = [
   { moduleId: "mindset" as const, lessonNumber: 1, title: "Why AI-first" },

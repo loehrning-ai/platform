@@ -9,7 +9,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { UNIFIED_STORAGE_KEY } from "@/lib/progress/types";
+import { UNIFIED_STORAGE_KEY } from "@/features/courses/progress/lib/types";
 import { ImportProgressIsland } from "./import-progress-island";
 import {
   coerceProgressView,

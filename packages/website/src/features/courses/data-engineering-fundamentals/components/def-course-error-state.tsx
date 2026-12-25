@@ -4,13 +4,13 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, RotateCcw } from "lucide-react";
-import { getDataEngineeringFundamentalsCourseCopy } from "@/lib/data-engineering-fundamentals/course-copy";
+import { getDataEngineeringFundamentalsCourseCopy } from "@/features/courses/data-engineering-fundamentals/lib/course-copy";
 import { parseLocalePathname } from "@/lib/i18n/locale";
 import {
   reportClientBoundaryError,
   type ClientBoundaryId,
 } from "@/lib/observability/client-boundary-error";
-import { technicalCourseHref } from "@/lib/technical-courses/routes";
+import { technicalCourseHref } from "@/features/courses/technical/routes";
 
 export function DefCourseErrorState({
   error,

@@ -1,6 +1,6 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 
 type Owner = {
   readonly kind: "unknown" | "anonymous";
@@ -14,7 +14,7 @@ const harness = vi.hoisted(() => ({
   eligible: false,
 }));
 
-vi.mock("@/lib/progress/browser-learning-storage", () => ({
+vi.mock("@/features/courses/progress/lib/browser-learning-storage", () => ({
   getLearningOwnerContext: () => harness.owner,
   subscribeLearningOwner: (listener: (owner: Owner) => void) => {
     harness.ownerListener = listener;
@@ -24,7 +24,7 @@ vi.mock("@/lib/progress/browser-learning-storage", () => ({
   },
 }));
 
-vi.mock("@/lib/progress/store", () => ({
+vi.mock("@/features/courses/progress/lib/store", () => ({
   subscribe: (listener: () => void) => {
     harness.progressListener = listener;
     listener();
@@ -34,9 +34,9 @@ vi.mock("@/lib/progress/store", () => ({
   },
 }));
 
-vi.mock("@/lib/course/progress", async (importOriginal) => {
+vi.mock("@/features/courses/core/progress", async (importOriginal) => {
   const original =
-    await importOriginal<typeof import("@/lib/course/progress")>();
+    await importOriginal<typeof import("@/features/courses/core/progress")>();
   return {
     ...original,
     isCertificateEligible: (_courseSlug: CourseSlug) => harness.eligible,

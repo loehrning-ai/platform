@@ -6,7 +6,7 @@ import {
   getLearningOwnerContext,
   subscribeLearningOwner,
   type LearningOwnerContext,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 
 const SERVER_OWNER_CONTEXT: LearningOwnerContext = {
   kind: "unknown",

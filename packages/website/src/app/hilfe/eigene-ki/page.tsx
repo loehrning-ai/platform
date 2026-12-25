@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { CommandCopyButton } from "@/components/open-source/command-copy-button";
-import { AGENT_HELP_PATH } from "@/components/course/open-with-your-ai-copy";
+import { CommandCopyButton } from "@/features/open-source/components/command-copy-button";
+import { AGENT_HELP_PATH } from "@/features/courses/components/open-with-your-ai-copy";
 import {
   ACCOUNT_CHAT_MAX_MESSAGE_BYTES,
   ACCOUNT_CHAT_MAX_TOOL_CALLS,

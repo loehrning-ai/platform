@@ -14,7 +14,7 @@
 // `AiNativeLesson` extends the same `BaseLesson`. See
 // docs/lesson-engine.md for the authoring contract.
 
-import type { WidgetKind } from "@/lib/widgets/types";
+import type { WidgetKind } from "@/features/courses/widgets/lib/types";
 
 /** Marker a content file sets so loaders and tests know its format. */
 export const LESSON_ENGINE_FORMAT = "lesson-engine/v1" as const;
@@ -47,7 +47,7 @@ export interface LessonConcept {
 }
 
 export interface LessonExercise {
-  /** Registered widget kind (see src/lib/widgets/types.ts). */
+  /** Registered widget kind (see src/features/courses/widgets/lib/types.ts). */
   readonly kind: WidgetKind;
   /** Short imperative title, e.g. "Sortiere zwölf Datenschnipsel". */
   readonly title: string;

@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState, type JSX } from "react";
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import {
   getCompletedLessonsCount,
   getEvidenceBackedCompletedLessonIds,
   getOverallProgress,
   subscribe,
-} from "@/lib/progress";
+} from "@/features/courses/progress/lib";
 
 interface TechnicalCourseProgressBarProps {
   readonly courseSlug: CourseSlug;

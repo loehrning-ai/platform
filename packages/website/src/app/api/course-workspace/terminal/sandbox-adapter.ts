@@ -8,14 +8,14 @@ import type {
   SyntheticTerminalCommand,
   SyntheticTerminalCommandResult,
   SyntheticTerminalResponse,
-} from "./types";
+} from "@/features/courses/projects/lib/terminal-types";
 import {
   DATA_WORKSPACE_COMMANDS,
   hasVerifiedSyntheticTerminalEvidence,
   REPOSITORY_TERMINAL_COMMANDS,
   SYNTHETIC_TERMINAL_COMMAND_LABELS,
   SYNTHETIC_TERMINAL_CONTRACT,
-} from "./types";
+} from "@/features/courses/projects/lib/terminal-types";
 import {
   rawDataWorkspaceAttestationSchema,
   type SyntheticTerminalRequest,

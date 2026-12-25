@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { COURSE_SLUGS } from "@/lib/course/types";
-import { RECORD_LABEL } from "@/lib/courses/tracks";
+import { COURSE_SLUGS } from "@/features/courses/core/types";
+import { RECORD_LABEL } from "@/features/courses/catalog/tracks";
 import {
   DS_CHAPTER_IDS,
   DS_CHAPTERS,

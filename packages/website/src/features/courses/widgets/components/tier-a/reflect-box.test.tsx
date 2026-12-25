@@ -37,9 +37,9 @@ function installLocalStoragePolyfill(): void {
   });
 }
 
-import { __resetCacheForTests, isCheckpointDone } from "@/lib/progress";
-import { continueWithAnonymousProgress } from "@/lib/progress/store";
-import { __resetLearningOwnerForTests } from "@/lib/progress/browser-learning-storage";
+import { __resetCacheForTests, isCheckpointDone } from "@/features/courses/progress/lib";
+import { continueWithAnonymousProgress } from "@/features/courses/progress/lib/store";
+import { __resetLearningOwnerForTests } from "@/features/courses/progress/lib/browser-learning-storage";
 import { ReflectBoxWidget } from "./reflect-box";
 
 beforeAll(() => {

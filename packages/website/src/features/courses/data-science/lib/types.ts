@@ -1,6 +1,6 @@
 // ─── Data Science course types ────────────────────
 //
-// Own separate content module (mirroring `lib/ai-native`'s precedent), keyed
+// Own separate content module (mirroring `features/courses/ai-native/lib`'s precedent), keyed
 // by the source's own flat chapter-id scheme ("home".."cap", matching
 // `src/v8/App.js`'s `CHAPTERS` array), NOT the shared BlockId JSON system.
 // This course has no track/module grouping in source — 13 chapters, flat
@@ -11,7 +11,7 @@
 // chapters ("fund".."cap") are the only 12 slugs `generateStaticParams`
 // returns (Done Criteria: no home route collision).
 
-import type { BaseLesson, LessonSection } from "@/lib/course/types";
+import type { BaseLesson, LessonSection } from "@/features/courses/core/types";
 
 export const DS_CHAPTER_IDS = [
   "home",
@@ -206,7 +206,7 @@ export function getDsChapterMeta(id: DsChapterId): ChapterMeta {
  * returns nothing. `widgets` stays unset: none of this course's bespoke
  * simulators map to the shared Tier-A widget registry — every one is a
  * one-off, always-inline, RAF/SVG-driven component, deliberately kept out
- * of `src/lib/widgets/types.ts` per the plan's own scope decision.
+ * of `src/features/courses/widgets/lib/types.ts` per the plan's own scope decision.
  */
 export interface DsChapter extends BaseLesson {
   readonly id: DsChapterId;

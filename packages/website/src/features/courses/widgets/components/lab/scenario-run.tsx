@@ -8,7 +8,7 @@ import {
   evaluateCondition,
   evaluateNumber,
   type ExpressionScope,
-} from "@/lib/lesson-engine/expression";
+} from "@/features/courses/lesson-engine/lib/expression";
 import {
   LAB_EASE,
   LAB_SPRING,

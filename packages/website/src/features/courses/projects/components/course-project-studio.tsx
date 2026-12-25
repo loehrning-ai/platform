@@ -10,8 +10,8 @@ import {
   type ComponentType,
   type JSX,
 } from "react";
-import type { CourseSlug } from "@/lib/course/types";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
+import type { CourseSlug } from "@/features/courses/core/types";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
 import {
   COURSE_PROJECT_STAGE_LABELS,
   COURSE_PROJECT_STAGE_IDS,
@@ -38,31 +38,31 @@ import {
   type CourseProjectEngineProps,
   type CourseProjectLearningReceipt,
   type LessonMissionId,
-} from "@/lib/course-projects";
+} from "@/features/courses/projects/lib";
 import type { Locale } from "@/lib/i18n/locale";
 import {
   getLearningOwnerContext,
   getOwnedLocalLearningItem,
   removeOwnedLocalLearningItem,
   setOwnedLocalLearningItem,
-} from "@/lib/progress/browser-learning-storage";
-import { useLearningOwnerGeneration } from "@/lib/progress/use-learning-owner-generation";
-import { getLessonMissionStorageKey } from "@/lib/course-projects/storage-keys";
+} from "@/features/courses/progress/lib/browser-learning-storage";
+import { useLearningOwnerGeneration } from "@/features/courses/progress/lib/use-learning-owner-generation";
+import { getLessonMissionStorageKey } from "@/features/courses/projects/lib/storage-keys";
 import {
   hasCompletedLessonMission,
   parseLessonMissionState,
-} from "@/lib/course-projects/lesson-mission-persistence";
-import { getLessonMissionProfile } from "@/lib/course-projects/lesson-missions";
+} from "@/features/courses/projects/lib/lesson-mission-persistence";
+import { getLessonMissionProfile } from "@/features/courses/projects/lib/lesson-missions";
 import {
   bindLessonMission,
   type AuthoredLessonMissionContext,
-} from "@/lib/course-projects/lesson-mission-binding";
+} from "@/features/courses/projects/lib/lesson-mission-binding";
 import {
   getCourseSlice,
   getExerciseResult,
   saveExerciseResultWithCheckpoint,
   subscribe,
-} from "@/lib/progress";
+} from "@/features/courses/progress/lib";
 
 import { CourseWorkspaceFrame } from "./course-workspace-frame";
 import { LessonMissionControl } from "./lesson-mission-control";

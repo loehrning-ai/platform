@@ -9,12 +9,12 @@ import {
 import { BLOG_POSTS } from "@/lib/blog-metadata";
 import { SITE_CONTENT_DATE } from "@/lib/content-freshness";
 import { STAND_DATE } from "@/lib/content-meta";
-import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/lib/courses/catalog";
-import { localizeCatalog } from "@/lib/courses/catalog-copy";
-import { courseFacts } from "@/lib/courses/tracks";
+import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
+import { courseFacts } from "@/features/courses/catalog/tracks";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { localizeHref } from "@/lib/i18n/locale";
-import { OPEN_SOURCE_ARTIFACT_SECTIONS } from "@/lib/open-source/artifacts";
+import { OPEN_SOURCE_ARTIFACT_SECTIONS } from "@/features/open-source/lib/artifacts";
 import { SITE_ENTITY, SITE_ORIGIN, TIM_ENTITY } from "@/lib/seo/entity";
 import { getWorkshops } from "@/lib/workshops";
 

@@ -1,15 +1,15 @@
-import { DataScienceLocaleProvider } from "@/components/data-science/locale-context";
+import { DataScienceLocaleProvider } from "@/features/courses/data-science/components/locale-context";
 import {
   AntiPatterns,
   BestPractices,
   Hero,
   SectionLabel,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { GlobalVsLocal } from "@/components/data-science/simulators/global-vs-local";
-import { LIMEExplainer } from "@/components/data-science/simulators/lime-explainer";
-import { PermutationImportance } from "@/components/data-science/simulators/permutation-importance";
-import { SHAPWaterfallSim } from "@/components/data-science/simulators/shap-waterfall-sim";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { GlobalVsLocal } from "@/features/courses/data-science/components/simulators/global-vs-local";
+import { LIMEExplainer } from "@/features/courses/data-science/components/simulators/lime-explainer";
+import { PermutationImportance } from "@/features/courses/data-science/components/simulators/permutation-importance";
+import { SHAPWaterfallSim } from "@/features/courses/data-science/components/simulators/shap-waterfall-sim";
 
 export default function Ch07InterpretDe() {
   return (

@@ -4,7 +4,7 @@ import {
   __resetLearningOwnerForTests,
   activateAnonymousLearningOwner,
   setUnknownLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 import {
   persistForActiveLearningOwner,
   useOwnerAwareProgressReadiness,

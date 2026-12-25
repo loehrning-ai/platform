@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import {
   getCourseSlice,
   getLessonQuizScore,
@@ -12,18 +12,18 @@ import {
   recordLessonCompletionEvidenceDurably,
   saveLessonQuizScore,
   subscribe,
-} from "@/lib/progress";
+} from "@/features/courses/progress/lib";
 import {
   getLearningOwnerContext,
   subscribeLearningOwner,
   type LearningOwnerContext,
-} from "@/lib/progress/browser-learning-storage";
-import { persistForActiveLearningOwner } from "@/components/course/owner-aware-progress";
+} from "@/features/courses/progress/lib/browser-learning-storage";
+import { persistForActiveLearningOwner } from "@/features/courses/components/owner-aware-progress";
 import {
   ENGINE_EXERCISE_CHECKPOINT_ID,
   engineCheckpointLessonKey,
   engineExerciseStepId,
-} from "@/lib/lesson-engine/types";
+} from "@/features/courses/lesson-engine/lib/types";
 
 const SERVER_OWNER: LearningOwnerContext = { kind: "unknown", generation: 0 };
 

@@ -3,31 +3,31 @@
 import { useEffect, useMemo, useState, type JSX } from "react";
 import Link from "next/link";
 import { Lightbulb, Tag } from "lucide-react";
-import { CompletionCertificateCta } from "@/components/course/kurs/completion-certificate-cta";
-import { MarkdownRenderer } from "@/components/course/kurs/markdown-renderer";
+import { CompletionCertificateCta } from "@/features/courses/components/kurs/completion-certificate-cta";
+import { MarkdownRenderer } from "@/features/courses/components/kurs/markdown-renderer";
 import {
   LessonProofCheckpoint,
   LessonSectionCheckpoint,
-} from "@/components/course/lesson-proof-checkpoint";
+} from "@/features/courses/components/lesson-proof-checkpoint";
 import {
   RenderWidget,
   resolveWidgetsForSlot,
-} from "@/components/widgets/registry";
-import { markSectionRead, getReadSectionIds } from "@/lib/course/progress";
-import type { DataInfraLesson } from "@/lib/data-infrastructure/types";
+} from "@/features/courses/widgets/components/registry";
+import { markSectionRead, getReadSectionIds } from "@/features/courses/core/progress";
+import type { DataInfraLesson } from "@/features/courses/data-infrastructure/lib/types";
 import {
   isEvidenceBackedLessonCompleted,
   recordLessonCompletionEvidenceDurably,
   subscribe,
-} from "@/lib/progress";
-import { getLearningOwnerContext } from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib";
+import { getLearningOwnerContext } from "@/features/courses/progress/lib/browser-learning-storage";
 import {
   getOwnerRequiredHint,
   persistForActiveLearningOwner,
   useOwnerAwareProgressReadiness,
-} from "@/components/course/owner-aware-progress";
+} from "@/features/courses/components/owner-aware-progress";
 import { DataInfraBespokeInteractives } from "./bespoke-registry";
-import { getDataInfraCourseCopy } from "@/lib/data-infrastructure/course-copy";
+import { getDataInfraCourseCopy } from "@/features/courses/data-infrastructure/lib/course-copy";
 import type { Locale } from "@/lib/i18n/locale";
 
 /**

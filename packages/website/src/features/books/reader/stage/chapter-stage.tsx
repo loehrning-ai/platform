@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { textWidth } from "@/lib/figures/svg";
-import { SourceLine, type SourceLineFields } from "@/components/book-figures/shared/source-line";
+import { SourceLine, type SourceLineFields } from "@/features/books/figures/shared/source-line";
 import { StageEnhancer } from "./stage-enhancer";
 import type { StageStepCopy } from "./stage-protocol";
 import type { StripFit } from "./strip-fit";

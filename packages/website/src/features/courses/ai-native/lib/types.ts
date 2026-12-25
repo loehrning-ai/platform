@@ -7,12 +7,12 @@
 // Internal references to the shared widget types (used by AiNativeLesson +
 // AiNativeLessonProgress below). These are also re-exported further down for
 // backward-compatible AI-Native importers.
-import type { Widget, ExerciseResult } from "@/lib/widgets/types";
+import type { Widget, ExerciseResult } from "@/features/courses/widgets/lib/types";
 import type {
   BaseLesson,
   LessonSection,
   LessonQuizQuestion,
-} from "@/lib/course/types";
+} from "@/features/courses/core/types";
 
 export const MODULE_IDS = [
   "modul_1",
@@ -84,7 +84,7 @@ export interface AiNativeCourseMeta {
 
 // ─── Widget schema (re-exported from the shared widget system) ─────
 //
-// The widget vocabulary now lives in `@/lib/widgets/types` (promoted in
+// The widget vocabulary now lives in `@/features/courses/widgets/lib/types` (promoted in
 // so all three courses share one registry and type set).
 // Re-exported here for backward compatibility with AI-Native importers.
 
@@ -94,7 +94,7 @@ export {
   ALL_WIDGET_KINDS,
   WIDGET_PLACEMENTS,
   WIDGET_COURSE_SLUGS,
-} from "@/lib/widgets/types";
+} from "@/features/courses/widgets/lib/types";
 
 export type {
   DemoKind,
@@ -107,7 +107,7 @@ export type {
   AiRubricEntry,
   GradingSource,
   ExerciseResult,
-} from "@/lib/widgets/types";
+} from "@/features/courses/widgets/lib/types";
 
 // ─── Progress Types (localStorage, mirrors KI-F pattern) ────────
 
@@ -143,4 +143,4 @@ export {
   isExerciseKind,
   isDemoKind,
   isWidgetPlacement,
-} from "@/lib/widgets/types";
+} from "@/features/courses/widgets/lib/types";

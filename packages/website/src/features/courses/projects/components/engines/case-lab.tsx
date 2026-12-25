@@ -5,8 +5,8 @@ import { useEffect, useId, useMemo, useState } from "react";
 import type {
   CourseProjectArtifactState,
   CourseProjectEngineProps,
-} from "@/lib/course-projects/types";
-import { getCourseProjectExecutionReceipt } from "@/lib/course-projects/types";
+} from "@/features/courses/projects/lib/types";
+import { getCourseProjectExecutionReceipt } from "@/features/courses/projects/lib/types";
 
 import {
   EngineFrame,

@@ -2,7 +2,7 @@
  * AI-Native progress (FACADE over the unified store).
  *
  * As of shared course architecture all three courses share ONE progress store
- * (`src/lib/progress/store.ts`). This module keeps the AI-Native-shaped public
+ * (`src/features/courses/progress/lib/store.ts`). This module keeps the AI-Native-shaped public
  * API (module-scoped, no slug arg; analytics events; hardened URL-hash import)
  * while reading/writing the unified store under the `"ai-native"` slug.
  *
@@ -42,13 +42,13 @@ import {
   getOverallProgress as uGetOverallProgress,
   resetCourse,
   __resetCacheForTests as uResetCacheForTests,
-} from "@/lib/progress/store";
-import { getEvidenceBackedCompletedLessonIds } from "@/lib/progress/completion-evidence";
+} from "@/features/courses/progress/lib/store";
+import { getEvidenceBackedCompletedLessonIds } from "@/features/courses/progress/lib/completion-evidence";
 import {
   isCanonicalLessonId,
   isCanonicalSectionId,
-} from "@/lib/courses/completion";
-import { getCourseProjectIdentity } from "@/lib/course-projects/identity";
+} from "@/features/courses/catalog/completion";
+import { getCourseProjectIdentity } from "@/features/courses/projects/lib/identity";
 
 const SLUG = "ai-native" as const;
 const PROJECT_IDENTITY = getCourseProjectIdentity(SLUG);

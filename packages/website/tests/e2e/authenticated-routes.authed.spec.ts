@@ -5,16 +5,16 @@ import {
   meaningfulBrowserErrors,
 } from "./fixtures/console";
 import AxeBuilder from "@axe-core/playwright";
-import { COURSE_CATALOG } from "../../src/lib/courses/catalog";
+import { COURSE_CATALOG } from "../../src/features/courses/catalog/catalog";
 import {
   CANONICAL_LESSON_IDS,
   CANONICAL_SECTION_IDS,
-} from "../../src/lib/courses/completion";
-import { OPEN_SOURCE_TOOL_ARTIFACTS } from "../../src/lib/open-source/artifacts";
+} from "../../src/features/courses/catalog/completion";
+import { OPEN_SOURCE_TOOL_ARTIFACTS } from "../../src/features/open-source/lib/artifacts";
 import {
   UNIFIED_SCHEMA_VERSION,
   UNIFIED_STORAGE_KEY,
-} from "../../src/lib/progress/types";
+} from "../../src/features/courses/progress/lib/types";
 
 /**
  * Projects where the SERVER resolves a real session, so the signed-in DOM is
@@ -61,7 +61,7 @@ const MOCKED_SESSION_PROJECT = "konto-dom-mocked";
  * Every selector/string below is verified against src/app/login/page.tsx,
  * src/app/login/login-form.tsx, src/app/konto/page.tsx, the region components
  * in src/app/konto/sections/, src/app/konto/import-progress-island.tsx,
- * src/proxy.ts and src/lib/courses/catalog.ts - no invented UI.
+ * src/proxy.ts and src/features/courses/catalog/catalog.ts - no invented UI.
  */
 
 // reason query value -> a unique substring of loginReasonMessage() in

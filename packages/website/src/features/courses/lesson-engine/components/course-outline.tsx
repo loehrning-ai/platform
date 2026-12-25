@@ -3,9 +3,9 @@
 import { useEffect, useId, useState, type JSX } from "react";
 import Link from "next/link";
 import { Check, ChevronDown, Clock } from "lucide-react";
-import type { CourseSlug } from "@/lib/course/types";
-import { getEvidenceBackedCompletedLessonIds, subscribe } from "@/lib/progress";
-import { getLearningOwnerContext } from "@/lib/progress/browser-learning-storage";
+import type { CourseSlug } from "@/features/courses/core/types";
+import { getEvidenceBackedCompletedLessonIds, subscribe } from "@/features/courses/progress/lib";
+import { getLearningOwnerContext } from "@/features/courses/progress/lib/browser-learning-storage";
 import type { Locale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 import { APP_FOCUS } from "./app-ui";

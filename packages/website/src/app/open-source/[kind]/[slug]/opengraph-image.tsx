@@ -10,11 +10,11 @@ import {
   OPEN_SOURCE_TOOL_ARTIFACTS,
   OPEN_SOURCE_VIDEO_ARTIFACTS,
   getOpenSourceArtifactByRoute,
-} from "@/lib/open-source/artifacts";
+} from "@/features/open-source/lib/artifacts";
 import {
   localizeOpenSourceArtifact,
   OPEN_SOURCE_SHARED_COPY,
-} from "@/lib/open-source/display-copy";
+} from "@/features/open-source/lib/display-copy";
 
 export const alt = "loehrning.ai open-source artifact";
 export const size = { width: 1200, height: 630 };

@@ -1,15 +1,15 @@
-import { DataScienceLocaleProvider } from "@/components/data-science/locale-context";
+import { DataScienceLocaleProvider } from "@/features/courses/data-science/components/locale-context";
 import {
   AntiPatterns,
   BestPractices,
   Hero,
   SectionLabel,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { DriftSimulator } from "@/components/data-science/simulators/drift-simulator";
-import { FeatureStoreDiagram } from "@/components/data-science/simulators/feature-store-diagram";
-import { ModelServingArchitecture } from "@/components/data-science/simulators/model-serving-architecture";
-import { ShadowDeployment } from "@/components/data-science/simulators/shadow-deployment";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { DriftSimulator } from "@/features/courses/data-science/components/simulators/drift-simulator";
+import { FeatureStoreDiagram } from "@/features/courses/data-science/components/simulators/feature-store-diagram";
+import { ModelServingArchitecture } from "@/features/courses/data-science/components/simulators/model-serving-architecture";
+import { ShadowDeployment } from "@/features/courses/data-science/components/simulators/shadow-deployment";
 
 export default function Ch11DeployDe() {
   return (

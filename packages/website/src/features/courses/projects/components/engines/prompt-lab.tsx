@@ -9,17 +9,17 @@ import {
   PRACTICE_PROVIDER_BY_MODEL,
   type PracticeModelId,
   type PracticeProviderName,
-} from "@/app/api/ai-native/practice/types";
+} from "@/lib/ai-practice/types";
 import type {
   CourseProjectArtifactState,
   CourseProjectEngineProps,
-} from "@/lib/course-projects/types";
+} from "@/features/courses/projects/lib/types";
 import {
   getCourseProjectExecutionReceipt,
   getCourseProjectLocalLearningReceipt,
   hasCourseProjectLearningEvidence,
   isCourseProjectLocalLearningFailureClass,
-} from "@/lib/course-projects/types";
+} from "@/features/courses/projects/lib/types";
 
 import {
   EngineFrame,

@@ -1,7 +1,7 @@
 "use client";
 
 import { m, useReducedMotion } from "framer-motion";
-import type { DimensionResult } from "@/lib/ki-check/types";
+import type { DimensionResult } from "@/features/ki-check/lib/types";
 
 /*
  * Five-axis literacy radar, hand-drawn as SVG (no chart dependency). The shape

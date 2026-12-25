@@ -1,4 +1,4 @@
-import type { CourseConfig } from "@/lib/course/types";
+import type { CourseConfig } from "@/features/courses/core/types";
 import { SUPPORTED_LOCALES, type Locale } from "@/lib/i18n/locale";
 import {
   TECHNICAL_CERTIFICATE_IDENTITY,

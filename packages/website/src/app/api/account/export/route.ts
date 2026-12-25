@@ -3,7 +3,7 @@ import { externalRequestUrl, trustedRequestOrigin } from "@/lib/auth/origin";
 import { isLocale, localizeHref, type Locale } from "@/lib/i18n/locale";
 import { createAuthServerClient, getAuthenticatedUser } from "@/lib/supabase/auth-server";
 import { reportApiError } from "@/lib/observability/api-error";
-import { fetchUnifiedProgressForUser } from "@/lib/progress/server-store";
+import { fetchUnifiedProgressForUser } from "@/features/courses/progress/lib/server-store";
 import { isCvEngineHostedReady } from "@/lib/provider-readiness";
 import {
   consumeRateLimit,

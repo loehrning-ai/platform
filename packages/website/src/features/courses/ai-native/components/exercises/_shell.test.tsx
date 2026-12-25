@@ -5,13 +5,13 @@ import {
   getExerciseResult,
   saveExerciseResult,
   isExerciseCompleted,
-} from "@/lib/ai-native/progress";
+} from "@/features/courses/ai-native/lib/progress";
 import { ExerciseShell, ExerciseResetButton, submitExercise } from "./_shell";
 import { DemoLocaleProvider } from "@/components/demos/demo-locale";
 import {
   __resetLearningOwnerForTests,
   setUnknownLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 
 /**
  * _shell.test.tsx (regression coverage)
@@ -32,7 +32,7 @@ import {
  * jsdom without a LazyMotion provider.
  */
 
-vi.mock("@/lib/ai-native/progress", () => ({
+vi.mock("@/features/courses/ai-native/lib/progress", () => ({
   getExerciseResult: vi.fn(),
   saveExerciseResult: vi.fn(),
   isExerciseCompleted: vi.fn(),

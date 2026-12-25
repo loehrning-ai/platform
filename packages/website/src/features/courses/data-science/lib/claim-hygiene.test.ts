@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const COMPONENT_ROOT = join(__dirname, "../../components/data-science");
+const COMPONENT_ROOT = join(__dirname, "../components");
 const SOURCE_ROOTS = [
   join(COMPONENT_ROOT, "chapters"),
   join(COMPONENT_ROOT, "simulators"),

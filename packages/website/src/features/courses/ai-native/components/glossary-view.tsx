@@ -5,8 +5,8 @@ import Link from "next/link";
 import {
   TechnicalCourseFrame,
   TechnicalCourseSectionHeading,
-} from "@/components/course/technical-course-landing";
-import type { GlossaryCategory, GlossaryEntry } from "@/lib/ai-native/glossary";
+} from "@/features/courses/components/technical-course-landing";
+import type { GlossaryCategory, GlossaryEntry } from "@/features/courses/ai-native/lib/glossary";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/locale";
 import { localizeHref } from "@/lib/i18n/locale";

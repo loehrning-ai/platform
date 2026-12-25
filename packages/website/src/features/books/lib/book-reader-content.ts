@@ -11,8 +11,8 @@
 import { promises as fs } from "fs";
 import path from "path";
 import type { Locale } from "@/lib/i18n/locale";
-import { loadBookFigures, FigureLoadError, FIXTURE_FIGURE_IDS } from "@/lib/book-figures";
-import { figureKey, listDirectives, replaceDirectives, type Directive } from "@/lib/book-directives";
+import { loadBookFigures, FigureLoadError, FIXTURE_FIGURE_IDS } from "@/features/books/lib/book-figures";
+import { figureKey, listDirectives, replaceDirectives, type Directive } from "@/features/books/lib/book-directives";
 import { hasToken, resolveToken, resolveTokens, TokenError } from "@/lib/figures";
 
 // ── Types ────────────────────────────────────────────────────────────────────

@@ -3,7 +3,7 @@ import {
   buildTechnicalCourseMetadata,
   getTechnicalCourseStaticParams,
   technicalCourseHref,
-} from "@/lib/technical-courses/routes";
+} from "@/features/courses/technical/routes";
 import {
   DATA_INFRASTRUCTURE_CONFIG,
   DATA_INFRASTRUCTURE_CONFIG_DE,

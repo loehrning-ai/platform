@@ -2,7 +2,7 @@ import type { ComponentType, JSX } from "react";
 import {
   checkpointLessonId,
   type DataInfraLessonId,
-} from "@/lib/data-infrastructure/types";
+} from "@/features/courses/data-infrastructure/lib/types";
 import { StackFlow } from "./widgets/stack-flow";
 import { CapTriangle } from "./widgets/cap-triangle";
 import { RowColumn } from "./widgets/row-column";

@@ -16,7 +16,7 @@
  * Read localized entries through `getDemosForLocale` / `getDemoForLocale`.
  */
 
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import type { Locale } from "@/lib/i18n/locale";
 import type { MotifId, PlakatKey } from "@/lib/plakat/palettes";
 import type { WorkshopNumber } from "@/lib/workshops";

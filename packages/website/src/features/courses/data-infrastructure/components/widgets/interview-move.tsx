@@ -3,18 +3,18 @@
 // Ported from data-infrastructure/js/data-widgets.js's InterviewMove (lines
 // 2477-2718): canvas progress track + a step-through move stage (
 // stage 9). The 12-entry `moves` array is static content ported verbatim
-// into `lib/data-infrastructure/lessons/interview-playbook.ts`
+// into `features/courses/data-infrastructure/lib/lessons/interview-playbook.ts`
 // (INTERVIEW_MOVES). SafeLessonMarkup preserves its formatting vocabulary
 // without an HTML-injection boundary.
 
 import { useCallback, useMemo, useRef, useState, type JSX } from "react";
-import { useCheckpoint } from "@/lib/progress";
-import { INTERVIEW_MOVES as INTERVIEW_MOVES_EN } from "@/lib/data-infrastructure/lessons/interview-playbook";
-import { INTERVIEW_MOVES as INTERVIEW_MOVES_DE } from "@/lib/data-infrastructure/lessons/de/interview-playbook";
+import { useCheckpoint } from "@/features/courses/progress/lib";
+import { INTERVIEW_MOVES as INTERVIEW_MOVES_EN } from "@/features/courses/data-infrastructure/lib/lessons/interview-playbook";
+import { INTERVIEW_MOVES as INTERVIEW_MOVES_DE } from "@/features/courses/data-infrastructure/lib/lessons/de/interview-playbook";
 import { useAutoSizedCanvasRAF } from "../canvas/use-auto-sized-canvas-raf";
 import { CanvasFallbackNotice } from "../canvas/canvas-fallback";
 import { cn } from "@/lib/utils";
-import { SafeLessonMarkup } from "@/components/safe-lesson-markup";
+import { SafeLessonMarkup } from "@/features/courses/components/safe-lesson-markup";
 import { useDataInfraWidgetLocale } from "../widget-locale-context";
 
 interface InterviewMoveProps {

@@ -2,22 +2,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { KursContent as KiFuehrerscheinHub } from "@/app/ki-fuehrerschein/kurs/kurs-content";
 import type { ComponentType } from "react";
-import type { BlockSummary } from "@/lib/course/types";
+import type { BlockSummary } from "@/features/courses/core/types";
 import type { Locale } from "@/lib/i18n/locale";
 import { KursContent as EuAiActHub } from "@/app/eu-ai-act-kurs/kurs/kurs-content";
 import { KursContent as SocietyHub } from "@/app/ki-und-gesellschaft/kurs/kurs-content";
 import {
   CANONICAL_LESSON_IDS,
   isLessonEngineCourse,
-} from "@/lib/courses/completion";
-import type { ModuleOverviewModule } from "@/components/lesson-engine/module-overview";
-import type { CourseSlug } from "@/lib/course/types";
+} from "@/features/courses/catalog/completion";
+import type { ModuleOverviewModule } from "@/features/courses/lesson-engine/components/module-overview";
+import type { CourseSlug } from "@/features/courses/core/types";
 import {
   __resetCacheForTests,
   isEvidenceBackedCertificateEligible,
   markLessonCompleted,
   saveWorkshopQuizResult,
-} from "@/lib/progress";
+} from "@/features/courses/progress/lib";
 import { URL_STATE_CHANGE_EVENT } from "@/lib/navigation/url-state";
 
 type LegacyHubProps = {

@@ -55,7 +55,7 @@ describe("Capstone wording regression", () => {
   });
 
   it("content.ts FAQ contains no 'echte Review' wording", () => {
-    const text = readText("src/lib/ai-native/content.ts");
+    const text = readText("src/features/courses/ai-native/lib/content.ts");
     expect(text).not.toContain("echte Review");
     expect(text).not.toContain("Peer-Feedback");
   });
@@ -99,7 +99,7 @@ describe("Urgency ticker removed", () => {
   it("urgency-ticker.tsx file does not exist", () => {
     const tickerPath = resolve(
       cwd,
-      "src/components/ai-native/urgency-ticker.tsx",
+      "src/features/courses/ai-native/components/urgency-ticker.tsx",
     );
     expect(existsSync(tickerPath)).toBe(false);
   });
@@ -178,7 +178,7 @@ describe("Grade-exercise feature flag", () => {
 
 describe("OS Bundle ghost copy removed", () => {
   it("content.ts does not contain ghost artifact-count strings", () => {
-    const text = readText("src/lib/ai-native/content.ts");
+    const text = readText("src/features/courses/ai-native/lib/content.ts");
     expect(text).not.toContain("Alles bei dir");
     expect(text).not.toContain("13 Vault");
     expect(text).not.toContain("50 Prompts");
@@ -209,7 +209,7 @@ describe("Module 1 hostile framing removed", () => {
 
 describe("TierChip PREMIUM removed", () => {
   it("primitives.tsx does not export PREMIUM tier", () => {
-    const text = readText("src/components/ai-native/primitives.tsx");
+    const text = readText("src/features/courses/ai-native/components/primitives.tsx");
     expect(text).not.toContain('"PREMIUM"');
     expect(text).not.toContain("'PREMIUM'");
   });

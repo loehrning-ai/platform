@@ -1,6 +1,6 @@
 import { Hero, SectionLabel, AntiPatterns, BestPractices } from "../primitives";
 import { MetricsSim } from "../simulators/metrics-sim";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 // ─── Ch7_Serve ────────────────────────────────────
 // Ported from `src/chapters/Ch7_Serve.js`.

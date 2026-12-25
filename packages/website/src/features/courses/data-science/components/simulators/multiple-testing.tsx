@@ -1,15 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useDataScienceLocale } from "@/components/data-science/locale-context";
-import { Panel } from "@/components/data-science/shared/primitives";
+import { useDataScienceLocale } from "@/features/courses/data-science/components/locale-context";
+import { Panel } from "@/features/courses/data-science/components/shared/primitives";
 import {
   clamp,
   mulberry32,
   normCdf,
   randn,
   round,
-} from "@/lib/data-science/sim-kit";
+} from "@/features/courses/data-science/lib/sim-kit";
 
 // ─── MultipleTesting ───────────────────────────────
 //

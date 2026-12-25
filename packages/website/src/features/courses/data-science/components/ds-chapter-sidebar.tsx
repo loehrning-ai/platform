@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { Clock } from "lucide-react";
-import { getDataScienceCourseCopy } from "@/lib/data-science/course-copy";
-import type { ChapterMeta, DsChapterId } from "@/lib/data-science/types";
-import { dsChapterHref } from "@/lib/data-science/routes";
+import { getDataScienceCourseCopy } from "@/features/courses/data-science/lib/course-copy";
+import type { ChapterMeta, DsChapterId } from "@/features/courses/data-science/lib/types";
+import { dsChapterHref } from "@/features/courses/data-science/lib/routes";
 import type { Locale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 

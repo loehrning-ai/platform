@@ -2,13 +2,13 @@ import type { MetadataRoute } from "next";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { BLOG_POSTS } from "@/lib/blog-metadata";
-import { books } from "@/lib/books";
-import { getBookChapterList } from "@/lib/book-reader-content";
+import { books } from "@/features/books/lib/books";
+import { getBookChapterList } from "@/features/books/lib/book-reader-content";
 import { demos } from "@/lib/demos";
 import { getWorkshopKitSlugs, getWorkshopSlugs } from "@/lib/workshops";
 import { CRAWL_CONTRACT, getCrawlRoute, SITE_ORIGIN } from "@/lib/crawl/contract";
 import { SITE_CONTENT_DATE } from "@/lib/content-freshness";
-import { OPEN_SOURCE_ARTIFACTS } from "@/lib/open-source/artifacts";
+import { OPEN_SOURCE_ARTIFACTS } from "@/features/open-source/lib/artifacts";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { localizeHref } from "@/lib/i18n/locale";
 

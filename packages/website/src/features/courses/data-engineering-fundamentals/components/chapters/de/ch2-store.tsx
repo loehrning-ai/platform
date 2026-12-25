@@ -2,7 +2,7 @@ import { Hero, SectionLabel, CodeBlock, AntiPatterns, BestPractices } from "../.
 import { CumulativeSim } from "../../simulators/cumulative-sim";
 import { DataEngineeringFundamentalsLocaleProvider } from "../../locale-context";
 import { CUMULATIVE_SQL } from "../ch2-store";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 export interface Ch2StoreDeProps {
   readonly chapter: ChapterMeta;

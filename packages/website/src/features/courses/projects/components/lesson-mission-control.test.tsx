@@ -16,14 +16,14 @@ import {
   it,
   vi,
 } from "vitest";
-import { getCourseProjectConfig } from "@/lib/course-projects/configs";
+import { getCourseProjectConfig } from "@/features/courses/projects/lib/configs";
 import {
   getLessonMissionStorageKey,
   serializeLessonMissionState,
-} from "@/lib/course-projects/lesson-mission-persistence";
-import { getLessonMissionProfile } from "@/lib/course-projects/lesson-missions";
-import { bindLessonMission } from "@/lib/course-projects/lesson-mission-binding";
-import { getCourseProjectExecutionReceipt } from "@/lib/course-projects/types";
+} from "@/features/courses/projects/lib/lesson-mission-persistence";
+import { getLessonMissionProfile } from "@/features/courses/projects/lib/lesson-missions";
+import { bindLessonMission } from "@/features/courses/projects/lib/lesson-mission-binding";
+import { getCourseProjectExecutionReceipt } from "@/features/courses/projects/lib/types";
 import {
   activateAccountLearningOwner,
   activateAnonymousLearningOwner,
@@ -31,7 +31,7 @@ import {
   prepareAccountLearningStorage,
   setOwnedLocalLearningItem,
   setUnknownLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 import { LessonMissionControl } from "./lesson-mission-control";
 import { LESSON_MISSION_OPEN_TASK_EVENT } from "./focus-mission-target";
 

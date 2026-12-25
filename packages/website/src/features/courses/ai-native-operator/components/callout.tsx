@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { Quote, FileCode2, Info, AlertTriangle } from "lucide-react";
-import type { AiNativeOperatorCallout } from "@/lib/ai-native-operator/types";
+import type { AiNativeOperatorCallout } from "@/features/courses/ai-native-operator/lib/types";
 
 /**
  * Callout — renders the 4 source callout kinds (quote/spec/note/warn),

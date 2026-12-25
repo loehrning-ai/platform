@@ -5,14 +5,14 @@
 // migrates the two legacy schemas (NEVER wipes, R1) and persists the result.
 //
 // xp / streak / badges / checkpoints are cross-course. Per-course read/write
-// helpers back the legacy `lib/course/progress.ts` + `lib/ai-native/progress.ts`
+// helpers back the legacy `features/courses/core/progress.ts` + `features/courses/ai-native/lib/progress.ts`
 // facades, so existing consumers keep their API while sharing one store.
 
 import {
   COURSE_SLUGS,
   type CourseProgress,
   type CourseSlug,
-} from "@/lib/course/types";
+} from "@/features/courses/core/types";
 import {
   MAX_EXERCISE_SUMMARY_BYTES,
   UNIFIED_SCHEMA_VERSION,
@@ -36,11 +36,11 @@ import {
   isLessonCompletionEvidenceBacked,
   lessonCompletionEvidenceCheckpointId,
   normalizeCanonicalProgress,
-} from "@/lib/courses/completion";
+} from "@/features/courses/catalog/completion";
 import {
   getCourseProjectDraftStorageKey,
   getLessonMissionStorageKey,
-} from "@/lib/course-projects/storage-keys";
+} from "@/features/courses/projects/lib/storage-keys";
 import { computeNewlyEarnedBadges } from "./badges";
 import {
   freshUnified,
@@ -818,7 +818,7 @@ export function isCapstoneSubmitted(slug: CourseSlug): boolean {
   return slug === "ai-native" && getCourseSlice(slug).capstoneSubmitted;
 }
 
-// isAppliedProjectCompleted lives in @/lib/course-projects/applied-completion.
+// isAppliedProjectCompleted lives in @/features/courses/projects/lib/applied-completion.
 // Reading that milestone needs the course-project persistence module, and this
 // store is in the root layout's client graph, so importing it here shipped
 // artifact parsing to every page.

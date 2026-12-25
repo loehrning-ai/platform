@@ -5,8 +5,8 @@ import { BrandButton } from "@/components/ui/brand-button";
 import {
   summarizeImport,
   type ImportSummary,
-} from "@/lib/progress/import-summary";
-import type { UnifiedProgress } from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/import-summary";
+import type { UnifiedProgress } from "@/features/courses/progress/lib/types";
 import type { Locale } from "@/lib/i18n/locale";
 import {
   IMPORT_COPY,

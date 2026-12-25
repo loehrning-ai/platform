@@ -4,7 +4,7 @@ import { useState, type JSX } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { ExerciseShell, ExerciseResetButton, submitExercise } from "./_shell";
-import type { ModuleId } from "@/lib/ai-native/types";
+import type { ModuleId } from "@/features/courses/ai-native/lib/types";
 import { EASE_OUT_EXPO } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import { useDemoLocale } from "@/components/demos/demo-locale";

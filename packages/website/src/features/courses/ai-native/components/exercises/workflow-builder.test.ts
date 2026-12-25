@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, it, expect } from "vitest";
 import { DemoLocaleProvider } from "@/components/demos/demo-locale";
-import { __resetCacheForTests } from "@/lib/progress";
+import { __resetCacheForTests } from "@/features/courses/progress/lib";
 import {
   WorkflowBuilderExercise,
   gradeWorkflow,

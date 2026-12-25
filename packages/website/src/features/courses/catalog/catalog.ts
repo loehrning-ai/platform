@@ -6,7 +6,7 @@
 // ship. Ported courses retain their source, license, and screenshot metadata
 // after that transition.
 
-import type { CourseSlug } from "@/lib/course/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 
 /**
  * Learner level. Independent declaration mirroring demos.ts's DemoLevel
@@ -36,7 +36,7 @@ export interface CatalogCourse {
   /**
    * Static course-level fallback retained for catalog/discovery consumers.
    * Interactive "Weiterlernen" links use the canonical first-incomplete
-   * resolver in `lib/courses/resume.ts`.
+   * resolver in `features/courses/catalog/resume.ts`.
    */
   readonly continueHref: string;
   /** Human duration label (e.g. "ca. 2 Std."). */

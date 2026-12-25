@@ -21,15 +21,15 @@ import {
 import {
   COURSE_SLUGS as CANONICAL_COURSE_SLUGS,
   type CourseSlug,
-} from "@/lib/course/types";
+} from "@/features/courses/core/types";
 import {
   getCanonicalSectionIds,
   isCanonicalLessonId,
   isLessonCompletionEvidenceBacked,
   isCanonicalSectionId,
-} from "@/lib/courses/completion";
-import { getCourseProjectIdentity } from "@/lib/course-projects/identity";
-import { hasValidCourseProjectArtifact } from "@/lib/course-projects/persistence";
+} from "@/features/courses/catalog/completion";
+import { getCourseProjectIdentity } from "@/features/courses/projects/lib/identity";
+import { hasValidCourseProjectArtifact } from "@/features/courses/projects/lib/persistence";
 
 // Derive the valid-slug set from the single canonical list so a new course can
 // never silently break progress sync. (This previously hardcoded only 3 of the

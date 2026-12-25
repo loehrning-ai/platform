@@ -1,11 +1,11 @@
-import { DataScienceLocaleProvider } from "@/components/data-science/locale-context";
+import { DataScienceLocaleProvider } from "@/features/courses/data-science/components/locale-context";
 import {
   Hero,
   SectionLabel,
   AntiPatterns,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { GaltonSim } from "@/components/data-science/simulators/galton-sim";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { GaltonSim } from "@/features/courses/data-science/components/simulators/galton-sim";
 
 export default function Ch01FundamentalsDe() {
   return (

@@ -1,6 +1,6 @@
 import { Hero, SectionLabel, CodeBlock, AntiPatterns, BestPractices } from "../primitives";
 import { PermissionGateSim } from "../simulators/permission-gate-sim";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 // ─── Ch8_Govern ───────────────────────────────────
 // Ported from `src/chapters/Ch8_Govern.js`.

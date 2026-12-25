@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { DerivedFilm } from "@/lib/open-source/artifacts";
+import type { DerivedFilm } from "@/features/open-source/lib/artifacts";
 import { driverSlot, type StageDriver } from "./stage-driver";
 
 /**

@@ -5,7 +5,7 @@
 
 import type { ModuleId } from "./types";
 import type { Locale } from "@/lib/i18n/locale";
-import { technicalCourseHref } from "@/lib/technical-courses/routes";
+import { technicalCourseHref } from "@/features/courses/technical/routes";
 
 export const AI_NATIVE_OPERATOR_BASE_PATH =
   "/kurse/open-source/ai-native-operator";

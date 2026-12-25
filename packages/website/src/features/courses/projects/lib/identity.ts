@@ -1,5 +1,5 @@
-import type { CourseSlug } from "@/lib/course/types";
-import type { UnifiedProgress } from "@/lib/progress/types";
+import type { CourseSlug } from "@/features/courses/core/types";
+import type { UnifiedProgress } from "@/features/courses/progress/lib/types";
 
 import { hasValidCourseProjectArtifact } from "./persistence";
 import type { CourseProjectEngineKind } from "./types";

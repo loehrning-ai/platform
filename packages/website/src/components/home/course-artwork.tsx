@@ -4,7 +4,7 @@ import {
   COURSE_PICTURE_HEIGHT,
   COURSE_PICTURE_WIDTH,
   coursePeoplePicture,
-} from "@/components/course/course-people-picture";
+} from "@/features/courses/components/course-people-picture";
 import { coursePlakat } from "@/lib/plakat/palettes";
 import { cn } from "@/lib/utils";
 

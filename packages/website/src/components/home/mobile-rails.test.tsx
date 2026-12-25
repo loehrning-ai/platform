@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { BOOK_RAIL_SHOWN, MobileRails } from "./mobile-rails";
 import { HOME_COPY } from "./home-copy";
-import { books } from "@/lib/books";
+import { books } from "@/features/books/lib/books";
 import { getDemosForLocale } from "@/lib/demos";
 
 /** Every rail item is a link, so the whole tile is the touch target. */

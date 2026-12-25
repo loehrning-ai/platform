@@ -1,7 +1,7 @@
 // ─── Data Science chapter-component loader ────────
 //
 // Structured as a per-chapter dynamic-import loader map, mirroring
-// `lib/data-engineering-fundamentals/content.ts`'s `CHAPTER_LOADERS`: a
+// `features/courses/data-engineering-fundamentals/lib/content.ts`'s `CHAPTER_LOADERS`: a
 // per-chapter dynamic `import()`, not one eagerly-imported module, so no
 // chapter route's bundle pays for a sibling chapter's content (which, for
 // this course, includes its own bespoke SVG/RAF simulators — much heavier
@@ -27,19 +27,19 @@ export type DsChapterComponent = ComponentType<DsChapterBodyProps>;
 type DsChapterLoader = () => Promise<{ default: DsChapterComponent }>;
 
 const CHAPTER_LOADERS: Partial<Record<DsChapterId, DsChapterLoader>> = {
-  home: () => import("@/components/data-science/chapters/ch-overview"),
-  fund: () => import("@/components/data-science/chapters/ch01-fundamentals"),
-  explore: () => import("@/components/data-science/chapters/ch02-explore"),
-  clean: () => import("@/components/data-science/chapters/ch03-clean"),
-  feature: () => import("@/components/data-science/chapters/ch04-feature"),
-  model: () => import("@/components/data-science/chapters/ch05-model"),
-  eval: () => import("@/components/data-science/chapters/ch06-evaluate"),
-  interp: () => import("@/components/data-science/chapters/ch07-interpret"),
-  exp: () => import("@/components/data-science/chapters/ch08-experiment"),
-  causal: () => import("@/components/data-science/chapters/ch09-causal"),
-  peek: () => import("@/components/data-science/chapters/ch10-peeking"),
-  deploy: () => import("@/components/data-science/chapters/ch11-deploy"),
-  cap: () => import("@/components/data-science/chapters/ch12-capstone"),
+  home: () => import("@/features/courses/data-science/components/chapters/ch-overview"),
+  fund: () => import("@/features/courses/data-science/components/chapters/ch01-fundamentals"),
+  explore: () => import("@/features/courses/data-science/components/chapters/ch02-explore"),
+  clean: () => import("@/features/courses/data-science/components/chapters/ch03-clean"),
+  feature: () => import("@/features/courses/data-science/components/chapters/ch04-feature"),
+  model: () => import("@/features/courses/data-science/components/chapters/ch05-model"),
+  eval: () => import("@/features/courses/data-science/components/chapters/ch06-evaluate"),
+  interp: () => import("@/features/courses/data-science/components/chapters/ch07-interpret"),
+  exp: () => import("@/features/courses/data-science/components/chapters/ch08-experiment"),
+  causal: () => import("@/features/courses/data-science/components/chapters/ch09-causal"),
+  peek: () => import("@/features/courses/data-science/components/chapters/ch10-peeking"),
+  deploy: () => import("@/features/courses/data-science/components/chapters/ch11-deploy"),
+  cap: () => import("@/features/courses/data-science/components/chapters/ch12-capstone"),
 };
 
 const chapterCache = new Map<DsChapterId, DsChapterComponent>();

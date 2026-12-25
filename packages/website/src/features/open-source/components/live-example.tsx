@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
-import type { SoftwareArtifactLiveExample } from "@/lib/open-source/artifacts";
+import type { SoftwareArtifactLiveExample } from "@/features/open-source/lib/artifacts";
 
 const CELL =
   "group flex h-full min-h-11 flex-col gap-2 p-4 transition-colors duration-100 hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background active:bg-foreground active:text-background sm:p-5";

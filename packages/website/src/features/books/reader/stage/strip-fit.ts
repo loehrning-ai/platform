@@ -1,7 +1,7 @@
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { controlKindOf, renderFigure, type FigureSpec } from "@/lib/figures";
-import { VARIANT_WIDTH } from "@/components/book-figures/basic/stage-controller";
-import { viewBoxOf } from "@/components/book-figures/hero/hero-figure-shared";
+import { VARIANT_WIDTH } from "@/features/books/figures/basic/stage-controller";
+import { viewBoxOf } from "@/features/books/figures/hero/hero-figure-shared";
 
 /**
  * Does a stage's figure stay legible in the pinned strip below lg?

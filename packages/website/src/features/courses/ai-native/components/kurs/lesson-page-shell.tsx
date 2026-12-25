@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type JSX, type ReactNode } from "react";
-import { LessonShell } from "@/components/course/lesson-shell";
-import { useLessonReaderBar } from "@/components/course/use-lesson-reader-bar";
+import { LessonShell } from "@/features/courses/components/lesson-shell";
+import { useLessonReaderBar } from "@/features/courses/components/use-lesson-reader-bar";
 import {
   AiNativeLessonSidebar,
   type AiNativeLessonNavItem,
@@ -13,8 +13,8 @@ import {
   CourseOutline,
   type CourseOutlineLesson,
   type CourseOutlineModule,
-} from "@/components/lesson-engine/course-outline";
-import { CourseLessonHeader } from "@/components/lesson-engine/course-lesson-header";
+} from "@/features/courses/lesson-engine/components/course-outline";
+import { CourseLessonHeader } from "@/features/courses/lesson-engine/components/course-lesson-header";
 
 interface AiNativeLessonPageShellProps {
   readonly children: ReactNode;

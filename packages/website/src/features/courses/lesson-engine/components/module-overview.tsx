@@ -4,18 +4,18 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type JSX } from "react";
 import { m } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Share2 } from "lucide-react";
-import type { CourseSlug } from "@/lib/course/types";
-import { getCourseConfig } from "@/lib/course/config";
-import { buildProgressUrl, importProgress } from "@/lib/course/progress";
-import { getEvidenceBackedCompletedLessonIds, subscribe } from "@/lib/progress";
+import type { CourseSlug } from "@/features/courses/core/types";
+import { getCourseConfig } from "@/features/courses/core/config";
+import { buildProgressUrl, importProgress } from "@/features/courses/core/progress";
+import { getEvidenceBackedCompletedLessonIds, subscribe } from "@/features/courses/progress/lib";
 import {
   getLearningOwnerContext,
   subscribeLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { notifyUrlStateChanged } from "@/lib/navigation/url-state";
 import { MotionProvider } from "@/components/motion-provider";
-import { CourseAssessmentCta } from "@/components/course/kurs/course-assessment-cta";
+import { CourseAssessmentCta } from "@/features/courses/components/kurs/course-assessment-cta";
 import { cn } from "@/lib/utils";
 import { ProgressRing } from "./progress-ring";
 import { CelebrationBurst } from "./celebration-burst";

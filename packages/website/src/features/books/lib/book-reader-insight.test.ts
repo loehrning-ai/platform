@@ -11,7 +11,7 @@ import {
   resolveLanding,
   loadBookManifest,
 } from "./book-reader-content";
-import { TokenError } from "./figures";
+import { TokenError } from "@/lib/figures";
 
 const SLUG = "insightbook";
 let root = "";

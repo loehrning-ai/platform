@@ -1,23 +1,23 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
 import {
   createEmptyLessonMissionState,
   getLessonMissionStorageKey,
   serializeLessonMissionState,
   type LessonMissionState,
-} from "@/lib/course-projects/lesson-mission-persistence";
-import { getLessonMissionProfile } from "@/lib/course-projects/lesson-missions";
-import { selectCourseProjectCheckpoints } from "@/lib/course-projects/checkpoint-selector";
-import type { RetrievalSuccessLevel } from "@/lib/course-projects/retrieval-schedule";
-import { getCourseProjectExecutionReceipt } from "@/lib/course-projects/types";
-import type { CourseSlug } from "@/lib/course/types";
+} from "@/features/courses/projects/lib/lesson-mission-persistence";
+import { getLessonMissionProfile } from "@/features/courses/projects/lib/lesson-missions";
+import { selectCourseProjectCheckpoints } from "@/features/courses/projects/lib/checkpoint-selector";
+import type { RetrievalSuccessLevel } from "@/features/courses/projects/lib/retrieval-schedule";
+import { getCourseProjectExecutionReceipt } from "@/features/courses/projects/lib/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import {
   __resetLearningOwnerForTests,
   activateAnonymousLearningOwner,
   setOwnedLocalLearningItem,
   setUnknownLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 import { RetrievalQueue } from "./retrieval-queue";
 
 const COURSE = "data-science" as const;

@@ -13,7 +13,7 @@ import {
   resolveFoundationCourseContentLocale,
 } from "./localization";
 import { localizeCourseWidgetProps } from "./widget-localization";
-import type { Widget } from "@/lib/widgets/types";
+import type { Widget } from "@/features/courses/widgets/lib/types";
 
 const COURSE_SLUG = "ki-fuehrerschein" as const;
 

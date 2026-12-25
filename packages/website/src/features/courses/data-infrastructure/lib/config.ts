@@ -1,12 +1,12 @@
 // ─── Data Infrastructure course config ───────────
 //
 // Own module so the course-config object
-// lives beside its own content module; `lib/course/config.ts` imports and
+// lives beside its own content module; `features/courses/core/config.ts` imports and
 // re-exports it into the shared registry, so `getCourseConfig("data-infrastructure")`
 // works exactly like every other course.
 
-import type { CourseConfig } from "@/lib/course/types";
-import { createLocalizedTechnicalCourseConfig } from "@/lib/technical-courses/routes";
+import type { CourseConfig } from "@/features/courses/core/types";
+import { createLocalizedTechnicalCourseConfig } from "@/features/courses/technical/routes";
 
 export const DATA_INFRASTRUCTURE_CONFIG = {
   slug: "data-infrastructure",
@@ -18,7 +18,7 @@ export const DATA_INFRASTRUCTURE_CONFIG = {
   // This course has no separate gating exam or capstone rubric. Lesson 12
   // is a step-through system-design review, not a
   // scored gate. Certificate eligibility resolves via 's
-  // generic all-lessons-completed "completion" path (src/lib/progress/store.ts's
+  // generic all-lessons-completed "completion" path (src/features/courses/progress/lib/store.ts's
   // isCertificateEligible), same as data-engineering-fundamentals/
   // data-science. No `/kurs/quiz` route is built for this course; these three
   // fields are kept only for CourseConfig-shape compatibility and are never

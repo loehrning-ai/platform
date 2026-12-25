@@ -30,7 +30,7 @@ function installLocalStoragePolyfill(): void {
   });
 }
 
-import { __resetCacheForTests, isCheckpointDone } from "@/lib/progress";
+import { __resetCacheForTests, isCheckpointDone } from "@/features/courses/progress/lib";
 import { SlotFillWidget } from "./slot-fill";
 
 beforeAll(() => {

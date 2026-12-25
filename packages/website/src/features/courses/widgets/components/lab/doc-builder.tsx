@@ -4,7 +4,7 @@ import { useMemo, useState, type JSX } from "react";
 import { m } from "framer-motion";
 import { Check, Copy, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useDraftValue } from "@/components/widgets/tier-a/use-draft-value";
+import { useDraftValue } from "@/features/courses/widgets/components/tier-a/use-draft-value";
 import {
   LabButton,
   LabLive,

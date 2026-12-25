@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Locale } from "@/lib/i18n/locale";
-import type { SpecimenChapter } from "@/lib/open-source/artifacts";
+import type { SpecimenChapter } from "@/features/open-source/lib/artifacts";
 import {
   chapterIndexAt,
   chapterLengths,
@@ -19,7 +19,7 @@ import {
   rulerKeyTarget,
   smoothstep,
   valueText,
-} from "@/lib/open-source/specimen-clock";
+} from "@/features/open-source/lib/specimen-clock";
 import { getSpecimenConductor } from "./specimen-conductor";
 import { driverSlot } from "./stage-driver";
 import "./specimen.css";

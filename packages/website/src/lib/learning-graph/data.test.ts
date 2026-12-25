@@ -23,8 +23,8 @@ import {
   PATHWAY_STAGE_DISPLAY,
   PATHWAY_STAGES,
 } from "./data";
-import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/lib/courses/catalog";
-import { books } from "@/lib/books";
+import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { books } from "@/features/books/lib/books";
 import { demos } from "@/lib/demos";
 import { WORKSHOPS, workshopFileMaterials } from "@/lib/workshops";
 
@@ -116,7 +116,7 @@ describe("course node derivation", () => {
 
 describe("book node derivation", () => {
   // "ki-arbeitsalltag" and "ki-tools-selbststaendige" are pending re-review
-  // and excluded from the public `books` catalog (see lib/books.ts), so they
+  // and excluded from the public `books` catalog (see features/books/lib/books.ts), so they
   // produce no graph node right now — only "ki-landschaft" is published.
   it("produces no node for books pending re-review", () => {
     expect(nodeById("book:ki-arbeitsalltag")).toBeUndefined();

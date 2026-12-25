@@ -12,7 +12,7 @@ import {
   activateUnknownProgress,
   continueWithAnonymousProgress,
   isCheckpointDone,
-} from "@/lib/progress/store";
+} from "@/features/courses/progress/lib/store";
 import { MatrixGridWidget } from "./matrix-grid";
 import { PlaysWidget } from "./plays";
 import { SelfRateWidget } from "./self-rate";

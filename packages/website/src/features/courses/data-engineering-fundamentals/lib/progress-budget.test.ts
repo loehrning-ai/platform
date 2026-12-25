@@ -6,12 +6,12 @@
 
 import { describe, it, expect } from "vitest";
 import { DEF_CHAPTER_IDS } from "./types";
-import { lessonCompletionEvidenceCheckpointId } from "@/lib/courses/completion";
+import { lessonCompletionEvidenceCheckpointId } from "@/features/courses/catalog/completion";
 import {
   checkpointKey,
   type UnifiedCourseSlice,
   type UnifiedLessonProgress,
-} from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/types";
 
 const ROW_BYTE_CAP = 65536;
 

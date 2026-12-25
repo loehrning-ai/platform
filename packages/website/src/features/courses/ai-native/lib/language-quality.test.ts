@@ -132,14 +132,14 @@ describe("AI-Native bilingual language quality", () => {
 
   it("keeps removed claims and versioned provider labels out of learner-facing source", () => {
     const componentFiles = [
-      "src/components/ai-native/demos/agent-demo.tsx",
-      "src/components/ai-native/demos/doc-demo.tsx",
-      "src/components/ai-native/demos/finetune-demo.tsx",
-      "src/components/ai-native/demos/logistics-demo.tsx",
-      "src/components/ai-native/demos/observ-demo.tsx",
-      "src/components/ai-native/demos/roi-demo.tsx",
-      "src/components/ai-native/demos/word-demo.tsx",
-      "src/components/ai-native/demos/workflow-demo.tsx",
+      "src/features/courses/ai-native/components/demos/agent-demo.tsx",
+      "src/features/courses/ai-native/components/demos/doc-demo.tsx",
+      "src/features/courses/ai-native/components/demos/finetune-demo.tsx",
+      "src/features/courses/ai-native/components/demos/logistics-demo.tsx",
+      "src/features/courses/ai-native/components/demos/observ-demo.tsx",
+      "src/features/courses/ai-native/components/demos/roi-demo.tsx",
+      "src/features/courses/ai-native/components/demos/word-demo.tsx",
+      "src/features/courses/ai-native/components/demos/workflow-demo.tsx",
     ];
     const source = componentFiles
       .map((filename) => readFileSync(resolve(process.cwd(), filename), "utf8"))

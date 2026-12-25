@@ -19,7 +19,7 @@ import {
   type ReactNode,
 } from "react";
 import { animate, useReducedMotion } from "framer-motion";
-import { useCheckpoint } from "@/lib/progress";
+import { useCheckpoint } from "@/features/courses/progress/lib";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/locale";
 import { useLabEmbed } from "./lab-context";

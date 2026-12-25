@@ -1,11 +1,11 @@
-import { DataScienceLocaleProvider } from "@/components/data-science/locale-context";
+import { DataScienceLocaleProvider } from "@/features/courses/data-science/components/locale-context";
 import {
   AntiPatterns,
   Hero,
   SectionLabel,
   Takeaway,
-} from "@/components/data-science/shared/primitives";
-import { ABSim } from "@/components/data-science/simulators/ab-sim";
+} from "@/features/courses/data-science/components/shared/primitives";
+import { ABSim } from "@/features/courses/data-science/components/simulators/ab-sim";
 
 export default function Ch08ExperimentDe() {
   return (

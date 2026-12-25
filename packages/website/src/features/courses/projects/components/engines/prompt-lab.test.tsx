@@ -7,19 +7,19 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getCourseProjectConfig } from "@/lib/course-projects/configs";
+import { getCourseProjectConfig } from "@/features/courses/projects/lib/configs";
 import {
   hasValidCourseProjectArtifact,
   serializeCourseProjectProgress,
-} from "@/lib/course-projects/persistence";
+} from "@/features/courses/projects/lib/persistence";
 import type {
   CourseProjectArtifactState,
   CourseProjectEngineProps,
-} from "@/lib/course-projects/types";
+} from "@/features/courses/projects/lib/types";
 import {
   COURSE_PROJECT_STAGE_IDS,
   getCourseProjectLocalLearningReceipt,
-} from "@/lib/course-projects/types";
+} from "@/features/courses/projects/lib/types";
 
 import PromptLab from "./prompt-lab";
 

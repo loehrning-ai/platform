@@ -29,25 +29,25 @@ const learnerSourcePaths = [
   ...sourceFiles(
     resolve(
       websiteRoot,
-      "src/components/data-engineering-fundamentals/chapters",
+      "src/features/courses/data-engineering-fundamentals/components/chapters",
     ),
   ),
   ...sourceFiles(
     resolve(
       websiteRoot,
-      "src/components/data-engineering-fundamentals/simulators",
+      "src/features/courses/data-engineering-fundamentals/components/simulators",
     ),
   ),
-  resolve(websiteRoot, "src/lib/data-engineering-fundamentals/config.ts"),
-  resolve(websiteRoot, "src/lib/data-engineering-fundamentals/course-copy.ts"),
-  resolve(websiteRoot, "src/lib/data-engineering-fundamentals/types.ts"),
+  resolve(websiteRoot, "src/features/courses/data-engineering-fundamentals/lib/config.ts"),
+  resolve(websiteRoot, "src/features/courses/data-engineering-fundamentals/lib/course-copy.ts"),
+  resolve(websiteRoot, "src/features/courses/data-engineering-fundamentals/lib/types.ts"),
   resolve(
     websiteRoot,
-    "src/lib/data-engineering-fundamentals/localized-core-content.ts",
+    "src/features/courses/data-engineering-fundamentals/lib/localized-core-content.ts",
   ),
   resolve(
     websiteRoot,
-    "src/lib/data-engineering-fundamentals/localized-advanced-content.ts",
+    "src/features/courses/data-engineering-fundamentals/lib/localized-advanced-content.ts",
   ),
 ] as const;
 

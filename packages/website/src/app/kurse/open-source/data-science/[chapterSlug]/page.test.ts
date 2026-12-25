@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DS_NUMBERED_CHAPTER_IDS } from "@/lib/data-science/types";
+import { DS_NUMBERED_CHAPTER_IDS } from "@/features/courses/data-science/lib/types";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { dynamicParams, generateMetadata, generateStaticParams } from "./page";
 

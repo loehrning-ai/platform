@@ -1,5 +1,5 @@
 import type { DataInfraLesson } from "./types";
-import type { Widget } from "@/lib/widgets/types";
+import type { Widget } from "@/features/courses/widgets/lib/types";
 
 interface DataInfraSectionTranslation {
   readonly id: string;

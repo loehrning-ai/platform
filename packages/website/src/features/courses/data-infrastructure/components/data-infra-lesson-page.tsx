@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, type JSX } from "react";
-import { LessonShell } from "@/components/course/lesson-shell";
-import { useLessonReaderBar } from "@/components/course/use-lesson-reader-bar";
-import { LessonReference } from "@/components/course/lesson-reference";
-import { CourseProjectStudio } from "@/components/course-projects/course-project-studio";
-import { isCourseProjectCheckpointLesson } from "@/lib/course-projects/checkpoint-selector";
+import { LessonShell } from "@/features/courses/components/lesson-shell";
+import { useLessonReaderBar } from "@/features/courses/components/use-lesson-reader-bar";
+import { LessonReference } from "@/features/courses/components/lesson-reference";
+import { CourseProjectStudio } from "@/features/courses/projects/components/course-project-studio";
+import { isCourseProjectCheckpointLesson } from "@/features/courses/projects/lib/checkpoint-selector";
 import {
   DataInfraLessonSidebar,
   type DataInfraLessonNavItem,
@@ -14,8 +14,8 @@ import { DataInfraLessonReader } from "./data-infra-lesson-reader";
 import type {
   DataInfraLesson,
   DataInfraTrack,
-} from "@/lib/data-infrastructure/types";
-import { getDataInfraCourseCopy } from "@/lib/data-infrastructure/course-copy";
+} from "@/features/courses/data-infrastructure/lib/types";
+import { getDataInfraCourseCopy } from "@/features/courses/data-infrastructure/lib/course-copy";
 import type { Locale } from "@/lib/i18n/locale";
 import { localizeHref } from "@/lib/i18n/locale";
 

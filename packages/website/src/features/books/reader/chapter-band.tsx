@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { CapsLine, PlakatBand, PosterNumeral } from "@/components/plakat";
 import { posterTitleFallbackStyle } from "@/lib/plakat/fit";
-import type { ChapterBand as ChapterBandData } from "@/lib/book-reader-content";
+import type { ChapterBand as ChapterBandData } from "@/features/books/lib/book-reader-content";
 import type { Locale } from "@/lib/i18n/locale";
 
 /**

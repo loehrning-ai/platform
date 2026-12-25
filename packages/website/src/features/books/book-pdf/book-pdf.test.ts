@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateBookPdf } from "./book-pdf";
-import { getBookById } from "@/lib/books";
+import { getBookById } from "@/features/books/lib/books";
 
 describe("generateBookPdf", () => {
   it("renders a real, complete PDF from the ki-landschaft chapter content", async () => {

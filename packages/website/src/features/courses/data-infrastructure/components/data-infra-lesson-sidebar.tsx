@@ -7,11 +7,11 @@ import { CheckCircle2 } from "lucide-react";
 import type {
   DataInfraLessonId,
   DataInfraTrack,
-} from "@/lib/data-infrastructure/types";
+} from "@/features/courses/data-infrastructure/lib/types";
 import { canonicalLocalePathname, type Locale } from "@/lib/i18n/locale";
-import { technicalCourseHref } from "@/lib/technical-courses/routes";
+import { technicalCourseHref } from "@/features/courses/technical/routes";
 import { cn } from "@/lib/utils";
-import { getEvidenceBackedCompletedLessonIds, subscribe } from "@/lib/progress";
+import { getEvidenceBackedCompletedLessonIds, subscribe } from "@/features/courses/progress/lib";
 
 export interface DataInfraLessonNavItem {
   readonly id: DataInfraLessonId;

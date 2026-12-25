@@ -3,8 +3,8 @@ import {
   CANONICAL_LESSON_IDS,
   lessonCompletionEvidenceCheckpointId,
   operatorLessonEvidenceCheckpointIds,
-} from "../../src/lib/courses/completion";
-import { checkpointKey } from "../../src/lib/progress/types";
+} from "../../src/features/courses/catalog/completion";
+import { checkpointKey } from "../../src/features/courses/progress/lib/types";
 
 /**
  * AI-Native Operator Course golden path: home -> module

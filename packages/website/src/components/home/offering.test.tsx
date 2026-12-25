@@ -18,8 +18,8 @@ vi.mock("next/link", () => ({
 }));
 
 import { Offering } from "./offering";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
-import { courseGroupFor } from "@/lib/courses/tracks";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { courseGroupFor } from "@/features/courses/catalog/tracks";
 import { LocaleProvider } from "@/components/i18n/locale-context";
 
 const SPINE = COURSE_CATALOG.filter(

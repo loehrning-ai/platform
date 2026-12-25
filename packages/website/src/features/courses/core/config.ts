@@ -12,19 +12,19 @@ import { createLocalizedCourseConfig } from "./localization";
 import {
   DATA_INFRASTRUCTURE_CONFIG,
   DATA_INFRASTRUCTURE_CONFIG_DE,
-} from "@/lib/data-infrastructure/config";
+} from "@/features/courses/data-infrastructure/lib/config";
 import {
   DATA_ENGINEERING_FUNDAMENTALS_CONFIG,
   DATA_ENGINEERING_FUNDAMENTALS_CONFIG_DE,
-} from "@/lib/data-engineering-fundamentals/config";
+} from "@/features/courses/data-engineering-fundamentals/lib/config";
 import {
   DATA_SCIENCE_CONFIG,
   DATA_SCIENCE_CONFIG_DE,
-} from "@/lib/data-science/config";
+} from "@/features/courses/data-science/lib/config";
 import {
   AI_NATIVE_OPERATOR_CONFIG,
   AI_NATIVE_OPERATOR_CONFIG_DE,
-} from "@/lib/ai-native-operator/config";
+} from "@/features/courses/ai-native-operator/lib/config";
 
 export { DATA_INFRASTRUCTURE_CONFIG, DATA_INFRASTRUCTURE_CONFIG_DE };
 export {
@@ -151,7 +151,7 @@ export const EU_AI_ACT_KURS_EN_CONFIG: CourseConfig =
 //
 // AI-Native folds into the shared engine so it gets the same workshop-quiz +
 // certificate + verification components as the two free courses. Its lessons
-// live in `lib/ai-native` (keyed by `ModuleId`, not `BlockId`), so `blockIds`
+// live in `features/courses/ai-native/lib` (keyed by `ModuleId`, not `BlockId`), so `blockIds`
 // is intentionally empty. The `coursePath` is `/ai-native/kurs` while
 // `basePath` is `/ai-native` (the verifizierung route sits at the base path,
 // like the other two courses).

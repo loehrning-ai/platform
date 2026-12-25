@@ -1,6 +1,6 @@
 import { Hero, SectionLabel, CodeBlock, AntiPatterns, BestPractices } from "../primitives";
 import { TrustMeterSim } from "../simulators/trust-meter-sim";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 // ─── Ch5_Quality ──────────────────────────────────
 // Ported from `src/chapters/Ch5_Quality.js`.

@@ -5,14 +5,14 @@
 // Otherwise the check routes to the course that closes the biggest remaining
 // gap, breaking ties along the learning path order.
 
-import { getCatalogCourse } from "@/lib/courses/catalog";
-import { localizeCatalogCourse } from "@/lib/courses/catalog-copy";
+import { getCatalogCourse } from "@/features/courses/catalog/catalog";
+import { localizeCatalogCourse } from "@/features/courses/catalog/catalog-copy";
 import {
   courseBadges,
   courseFacts,
   type CourseAccent,
-} from "@/lib/courses/tracks";
-import type { CourseSlug } from "@/lib/course/types";
+} from "@/features/courses/catalog/tracks";
+import type { CourseSlug } from "@/features/courses/core/types";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import type { DimensionId, DimensionResult, KiCheckResult } from "./types";
 

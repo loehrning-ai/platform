@@ -1,22 +1,22 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Locale } from "@/lib/i18n/locale";
-import { IDEMPOTENT_WRITE_SQL } from "@/components/data-engineering-fundamentals/chapters/ch4-orchestrate";
-import { DQ_OPERATOR_PY } from "@/components/data-engineering-fundamentals/chapters/ch5-quality";
-import { DATASETSPEC_YAML } from "@/components/data-engineering-fundamentals/chapters/ch6-discover";
-import { METRICS } from "@/components/data-engineering-fundamentals/chapters/ch7-serve";
-import { ANNOTATED_SPEC_YAML } from "@/components/data-engineering-fundamentals/chapters/ch8-govern";
+import { IDEMPOTENT_WRITE_SQL } from "@/features/courses/data-engineering-fundamentals/components/chapters/ch4-orchestrate";
+import { DQ_OPERATOR_PY } from "@/features/courses/data-engineering-fundamentals/components/chapters/ch5-quality";
+import { DATASETSPEC_YAML } from "@/features/courses/data-engineering-fundamentals/components/chapters/ch6-discover";
+import { METRICS } from "@/features/courses/data-engineering-fundamentals/components/chapters/ch7-serve";
+import { ANNOTATED_SPEC_YAML } from "@/features/courses/data-engineering-fundamentals/components/chapters/ch8-govern";
 import {
   DISC_QUESTIONS,
   DISC_QUESTIONS_DE,
   SOLUTION_PENALTY,
   TIP_PENALTY,
-} from "@/components/data-engineering-fundamentals/simulators/discovery-speedrun";
+} from "@/features/courses/data-engineering-fundamentals/components/simulators/discovery-speedrun";
 import {
   METRIC_REGISTRY,
   QUESTIONS,
   QUESTIONS_DE,
-} from "@/components/data-engineering-fundamentals/simulators/metrics-sim";
+} from "@/features/courses/data-engineering-fundamentals/components/simulators/metrics-sim";
 import {
   BREAKAGE_COPY,
   BREAKAGE_COPY_DE,
@@ -24,17 +24,17 @@ import {
   STAGES_DE,
   TUTORIAL,
   TUTORIAL_DE,
-} from "@/components/data-engineering-fundamentals/simulators/living-pipeline";
+} from "@/features/courses/data-engineering-fundamentals/components/simulators/living-pipeline";
 import {
   COLUMNS,
   COLUMNS_DE,
-} from "@/components/data-engineering-fundamentals/simulators/permission-gate-sim";
+} from "@/features/courses/data-engineering-fundamentals/components/simulators/permission-gate-sim";
 import {
   CHECKS,
   CHECKS_DE,
   CORRUPTIONS,
   CORRUPTIONS_DE,
-} from "@/components/data-engineering-fundamentals/simulators/trust-meter-sim";
+} from "@/features/courses/data-engineering-fundamentals/components/simulators/trust-meter-sim";
 import {
   DEF_TRANSLATED_ADVANCED_CHAPTER_IDS,
   DEF_TRANSLATED_ADVANCED_IDENTITY,

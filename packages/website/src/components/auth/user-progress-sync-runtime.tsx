@@ -8,7 +8,7 @@ import {
   hasLocalAnonymousLearningOverride,
   isAccountLearningCutoverEpochCurrent,
   prepareAccountLearningStorage,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 import {
   activateAccountProgress,
   activateAnonymousProgress,
@@ -18,12 +18,12 @@ import {
   getUnifiedState,
   replaceUnifiedState,
   subscribeChanges,
-} from "@/lib/progress/store";
+} from "@/features/courses/progress/lib/store";
 import {
   isUnifiedProgress,
   mergeUnifiedProgress,
-} from "@/lib/progress/server-sync";
-import type { UnifiedProgress } from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/server-sync";
+import type { UnifiedProgress } from "@/features/courses/progress/lib/types";
 import {
   getAccountDeletionCleanupReplayStates,
   getAccountDeletionControlState,
@@ -32,8 +32,8 @@ import {
   resumeMalformedAccountDeletionRecovery,
   subscribeAccountDeletionControl,
   type AccountDeletionControlState,
-} from "@/lib/progress/account-deletion-control";
-import { setProgressSyncFailure } from "@/lib/progress/sync-status";
+} from "@/features/courses/progress/lib/account-deletion-control";
+import { setProgressSyncFailure } from "@/features/courses/progress/lib/sync-status";
 import { hasSupabasePublicConfig } from "@/lib/supabase/config";
 
 function abortError(): Error {

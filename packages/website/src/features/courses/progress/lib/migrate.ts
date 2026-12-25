@@ -9,9 +9,9 @@
 //   • course-progress::<slug>   — the two free courses (CourseProgress shape)
 //   • ai-native-progress-v1      — AI-Native (AiNativeCourseProgress shape)
 
-import type { CourseSlug } from "@/lib/course/types";
-import { COURSE_SLUGS } from "@/lib/course/types";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
+import type { CourseSlug } from "@/features/courses/core/types";
+import { COURSE_SLUGS } from "@/features/courses/core/types";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
 import {
   COMPLETION_EVIDENCE_CUTOVER_CHECKPOINT_KEY,
   MAX_EXERCISE_SUMMARY_BYTES,

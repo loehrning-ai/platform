@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DATA_INFRASTRUCTURE_CONFIG } from "@/lib/data-infrastructure/config";
+import { DATA_INFRASTRUCTURE_CONFIG } from "@/features/courses/data-infrastructure/lib/config";
 import {
   TECHNICAL_COURSE_CANONICAL_IDS,
   createLocalizedTechnicalCourseConfig,

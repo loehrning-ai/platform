@@ -1,4 +1,4 @@
-import type { ExerciseKind } from "@/lib/ai-native/types";
+import type { ExerciseKind } from "@/features/courses/ai-native/lib/types";
 
 export const GRADEABLE_KINDS = [
   "exercise-fix-prompt",

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { COURSE_SLUGS } from "@/lib/course/types";
-import { resolveCourseProjectMilestone } from "@/lib/course-projects/milestone-manifest";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
+import { COURSE_SLUGS } from "@/features/courses/core/types";
+import { resolveCourseProjectMilestone } from "@/features/courses/projects/lib/milestone-manifest";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
 
 import {
   COURSE_PROJECT_STAGE_COUNT,

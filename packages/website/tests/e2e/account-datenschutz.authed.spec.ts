@@ -44,13 +44,13 @@ const SERVER_SESSION_PROJECTS = new Set([
  * and proves the client round-trips.
  *
  * Every selector/string below is verified against src/app/konto/datenschutz/
- * page.tsx, src/proxy.ts, src/lib/course/types.ts (COURSE_SLUGS) and
- * src/lib/progress/types.ts (UNIFIED_STORAGE_KEY) - no invented UI.
+ * page.tsx, src/proxy.ts, src/features/courses/core/types.ts (COURSE_SLUGS) and
+ * src/features/courses/progress/lib/types.ts (UNIFIED_STORAGE_KEY) - no invented UI.
  */
 
 const ROUTE = "/konto/datenschutz";
 
-// src/lib/progress/types.ts: UNIFIED_STORAGE_KEY. Hardcoded (not imported) so
+// src/features/courses/progress/lib/types.ts: UNIFIED_STORAGE_KEY. Hardcoded (not imported) so
 // this spec also guards the base-key literal against a silent rename. The live
 // test resolves the verified account prefix before seeding private data.
 const UNIFIED_STORAGE_KEY = "loehrning-progress-v2";
@@ -319,7 +319,7 @@ test.describe("authenticated /konto/datenschutz round-trips (requires a live ses
     });
 
     const resetSection = sectionByHeading(page, "Kursfortschritt zurücksetzen");
-    // One <li> per COURSE_SLUGS entry (src/lib/course/types.ts). Row label comes
+    // One <li> per COURSE_SLUGS entry (src/features/courses/core/types.ts). Row label comes
     // from COURSE_LABELS in page.tsx; target KI-Führerschein (ki-fuehrerschein).
     const kiFRow = resetSection.locator("li").filter({ hasText: "KI-Führerschein" });
     const euRow = resetSection.locator("li").filter({ hasText: "EU AI Act Kurs" });

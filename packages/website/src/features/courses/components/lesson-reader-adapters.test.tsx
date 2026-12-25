@@ -1,13 +1,13 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
-import { courseLessonHref } from "@/lib/courses/resume";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
+import { courseLessonHref } from "@/features/courses/catalog/resume";
 import { localizeHref } from "@/lib/i18n/locale";
-import { DS_CHAPTERS, type DsChapterId } from "@/lib/data-science/types";
-import { DEF_CHAPTERS } from "@/lib/data-engineering-fundamentals/types";
-import type { ModuleId as OperatorModuleId } from "@/lib/ai-native-operator/types";
-import type { ModuleId } from "@/lib/ai-native/types";
+import { DS_CHAPTERS, type DsChapterId } from "@/features/courses/data-science/lib/types";
+import { DEF_CHAPTERS } from "@/features/courses/data-engineering-fundamentals/lib/types";
+import type { ModuleId as OperatorModuleId } from "@/features/courses/ai-native-operator/lib/types";
+import type { ModuleId } from "@/features/courses/ai-native/lib/types";
 
 type ReaderOptions = Parameters<typeof import("./use-lesson-reader-bar").useLessonReaderBar>[0];
 const observed = vi.hoisted(() => ({ options: null as ReaderOptions | null, chapterId: "home" }));
@@ -27,11 +27,11 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/",
 }));
 
-import { DataInfraLessonPage } from "@/components/data-infrastructure/data-infra-lesson-page";
-import { AiNativeOperatorLessonPage } from "@/components/ai-native-operator/lesson-page";
-import { AiNativeLessonPageShell } from "@/components/ai-native/kurs/lesson-page-shell";
-import { DsReaderShell } from "@/components/data-science/reader-shell";
-import { DefChapterLayoutClient } from "@/components/data-engineering-fundamentals/def-chapter-layout-client";
+import { DataInfraLessonPage } from "@/features/courses/data-infrastructure/components/data-infra-lesson-page";
+import { AiNativeOperatorLessonPage } from "@/features/courses/ai-native-operator/components/lesson-page";
+import { AiNativeLessonPageShell } from "@/features/courses/ai-native/components/kurs/lesson-page-shell";
+import { DsReaderShell } from "@/features/courses/data-science/components/reader-shell";
+import { DefChapterLayoutClient } from "@/features/courses/data-engineering-fundamentals/components/def-chapter-layout-client";
 import { LessonLayout } from "./kurs/lesson-layout";
 
 afterEach(cleanup);

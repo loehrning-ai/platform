@@ -6,8 +6,8 @@
 // course's own `widgets.js` docstring ("Widgets — vanilla JS. Quiz +
 // Flashcards.") is the direct port source for these two constants.
 
-import type { QuizWidgetCopy } from "@/components/widgets/tier-a/quiz";
-import type { FlashcardsWidgetCopy } from "@/components/widgets/tier-a/flashcards";
+import type { QuizWidgetCopy } from "@/features/courses/widgets/components/tier-a/quiz";
+import type { FlashcardsWidgetCopy } from "@/features/courses/widgets/components/tier-a/flashcards";
 
 export const DATA_INFRA_QUIZ_COPY: QuizWidgetCopy = {
   kindLabel: "Check",

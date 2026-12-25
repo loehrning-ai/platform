@@ -1,26 +1,26 @@
 import type { Metadata } from "next";
-import { CERTIFICATE_QR_VERSION } from "@/lib/course/certificate-constants";
-import type { CourseConfig, CourseSlug } from "@/lib/course/types";
+import { CERTIFICATE_QR_VERSION } from "@/features/courses/core/certificate-constants";
+import type { CourseConfig, CourseSlug } from "@/features/courses/core/types";
 import {
   DATA_INFRA_LESSON_IDS,
   DATA_INFRA_TRACK_IDS,
   type DataInfraLessonId,
-} from "@/lib/data-infrastructure/types";
+} from "@/features/courses/data-infrastructure/lib/types";
 import {
   DEF_CHAPTER_IDS,
   type DefChapterId,
-} from "@/lib/data-engineering-fundamentals/types";
+} from "@/features/courses/data-engineering-fundamentals/lib/types";
 import {
   DS_CHAPTER_IDS,
   DS_NUMBERED_CHAPTER_IDS,
   type DsChapterId,
-} from "@/lib/data-science/types";
+} from "@/features/courses/data-science/lib/types";
 import {
   MODULE_IDS as OPERATOR_MODULE_IDS,
   MODULE_LESSON_COUNTS as OPERATOR_MODULE_LESSON_COUNTS,
   lessonProgressKey as operatorLessonProgressKey,
   type ModuleId as OperatorModuleId,
-} from "@/lib/ai-native-operator/types";
+} from "@/features/courses/ai-native-operator/lib/types";
 import {
   buildLocaleAlternates,
   localizeHref,

@@ -6,18 +6,18 @@ import {
   type ShelfEntry,
   type ShelfHeadline,
 } from "./buecher-content";
-import { BOOK_PAGE_COPY, getBookDisplay } from "./book-copy";
+import { BOOK_PAGE_COPY, getBookDisplay } from "@/features/books/lib/book-copy";
 import { JsonLd, ORG_ID, PERSON_ID, SITE_URL } from "@/lib/seo/json-ld";
 import { defaultSocialImage } from "@/lib/seo/page-metadata";
-import { books, type Book } from "@/lib/books";
+import { books, type Book } from "@/features/books/lib/books";
 import {
   getBookChapterListResolved,
   loadBookManifest,
   resolveLanding,
   type BookManifest,
-} from "@/lib/book-reader-content";
-import { loadBookFigures } from "@/lib/book-figures";
-import { isInsightBook } from "@/lib/book-experience";
+} from "@/features/books/lib/book-reader-content";
+import { loadBookFigures } from "@/features/books/lib/book-figures";
+import { isInsightBook } from "@/features/books/lib/book-experience";
 import { quantityFor, resolveToken } from "@/lib/figures";
 import { getRuntimeFeatures } from "@/lib/runtime-features";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";

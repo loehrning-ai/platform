@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Locale } from "@/lib/i18n/locale";
 import {
   CUMULATIVE_SQL,
-} from "@/components/data-engineering-fundamentals/chapters/ch2-store";
-import { DEDUP_SQL } from "@/components/data-engineering-fundamentals/chapters/ch1-5-streaming";
-import { KAFKA_TO_WAREHOUSE_SQL } from "@/components/data-engineering-fundamentals/chapters/ch1-ingest";
+} from "@/features/courses/data-engineering-fundamentals/components/chapters/ch2-store";
+import { DEDUP_SQL } from "@/features/courses/data-engineering-fundamentals/components/chapters/ch1-5-streaming";
+import { KAFKA_TO_WAREHOUSE_SQL } from "@/features/courses/data-engineering-fundamentals/components/chapters/ch1-ingest";
 import {
   DEF_TRANSLATED_CORE_CHAPTER_IDS,
   DEF_TRANSLATED_CORE_IDENTITY,

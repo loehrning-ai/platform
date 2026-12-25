@@ -24,7 +24,7 @@ import {
   writeCache,
 } from "./engine";
 import { resolveCanonicalExercise } from "./canonical-exercise";
-import type { GradeError, GradeErrorCode, GradeResponse } from "./types";
+import type { GradeError, GradeErrorCode, GradeResponse } from "@/features/courses/ai-native/lib/grade-exercise-types";
 import { gradeRequestSchema } from "./validation";
 
 export const runtime = "edge";

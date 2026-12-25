@@ -1,7 +1,7 @@
 // ─── KI-Führerschein / EU-AI-Act course progress (FACADE) ────────
 //
 // As of shared course architecture there is ONE progress store. This module is a
-// thin, backward-compatible facade over `src/lib/progress/store.ts`: the same
+// thin, backward-compatible facade over `src/features/courses/progress/lib/store.ts`: the same
 // function signatures the two free-course pages + course components already
 // import, now reading/writing the unified store (which migrated the legacy
 // `course-progress::<slug>` payloads forward — never wiped, R1).
@@ -14,7 +14,7 @@ import {
   isLessonEngineCourse,
   LESSON_COMPLETION_EVIDENCE_VERSION,
   isLessonCompletionEvidenceBacked,
-} from "@/lib/courses/completion";
+} from "@/features/courses/catalog/completion";
 import {
   getCourseSlice,
   getUnifiedState,
@@ -35,8 +35,8 @@ import {
   getOverallProgress as uGetOverallProgress,
   mergeCourseProgressShareDurably,
   resetCourse,
-} from "@/lib/progress/store";
-import { getEvidenceBackedBlockCompletedLessons } from "@/lib/progress/completion-evidence";
+} from "@/features/courses/progress/lib/store";
+import { getEvidenceBackedBlockCompletedLessons } from "@/features/courses/progress/lib/completion-evidence";
 
 // ─── Section Progress ───────────────────────────────────────────
 

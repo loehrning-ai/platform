@@ -44,7 +44,7 @@ function installLocalStoragePolyfill(): void {
   });
 }
 
-import { __resetCacheForTests, isCheckpointDone } from "@/lib/progress";
+import { __resetCacheForTests, isCheckpointDone } from "@/features/courses/progress/lib";
 
 import { PromptOrreryWidget } from "./prompt-orrery";
 import { PromptTransformWidget } from "./prompt-transform";

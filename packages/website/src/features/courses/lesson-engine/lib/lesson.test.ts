@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BaseLesson } from "@/lib/course/types";
+import type { BaseLesson } from "@/features/courses/core/types";
 import {
   countWords,
   engineLessonProgressStepIds,

@@ -1,7 +1,7 @@
 import { Hero, SectionLabel, CodeBlock, AntiPatterns, BestPractices } from "../primitives";
 import { BackfillSim } from "../simulators/backfill-sim";
 import { DAGDiagram } from "../simulators/dag-diagram";
-import type { ChapterMeta } from "@/lib/data-engineering-fundamentals/types";
+import type { ChapterMeta } from "@/features/courses/data-engineering-fundamentals/lib/types";
 
 // ─── Ch4_Orchestrate ──────────────────────────────
 // Ported from `src/chapters/Ch4_Orchestrate.js`.

@@ -6,8 +6,8 @@ import type {
   BaseLesson,
   LessonQuizQuestion,
   LessonSection,
-} from "@/lib/course/types";
-import { isWidgetKind } from "@/lib/widgets/types";
+} from "@/features/courses/core/types";
+import { isWidgetKind } from "@/features/courses/widgets/lib/types";
 import { validateExerciseProps } from "./validate-exercise";
 import {
   engineConceptSectionId,

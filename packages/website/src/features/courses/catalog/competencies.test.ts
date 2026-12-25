@@ -7,9 +7,9 @@ import {
   totalCourseOutcomeCount,
 } from "./competencies";
 import { COURSE_CATALOG } from "./catalog";
-import { checkpointKey, UNIFIED_SCHEMA_VERSION } from "@/lib/progress/types";
-import type { UnifiedCourseSlice, UnifiedProgress } from "@/lib/progress/types";
-import type { CourseSlug } from "@/lib/course/types";
+import { checkpointKey, UNIFIED_SCHEMA_VERSION } from "@/features/courses/progress/lib/types";
+import type { UnifiedCourseSlice, UnifiedProgress } from "@/features/courses/progress/lib/types";
+import type { CourseSlug } from "@/features/courses/core/types";
 import {
   CANONICAL_LESSON_IDS,
   CANONICAL_SECTION_IDS,

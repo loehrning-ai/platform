@@ -15,27 +15,27 @@ import {
   OPERATOR_TRANSFER_CHECKPOINT_ID,
   operatorLessonEvidenceCheckpointIds,
 } from "./completion";
-import { getAllLessons as getAllSpineLessons } from "@/lib/course/data";
+import { getAllLessons as getAllSpineLessons } from "@/features/courses/core/data";
 import {
   engineLessonProgressStepIds,
   isEngineLesson,
-} from "@/lib/lesson-engine/lesson";
-import { getAllLessons as getAllAiNativeLessons } from "@/lib/ai-native/data";
-import { getAllLessons as getAllOperatorLessons } from "@/lib/ai-native-operator/data";
-import { getAllDataInfraLessons } from "@/lib/data-infrastructure/data";
-import type { CourseSlug } from "@/lib/course/types";
+} from "@/features/courses/lesson-engine/lib/lesson";
+import { getAllLessons as getAllAiNativeLessons } from "@/features/courses/ai-native/lib/data";
+import { getAllLessons as getAllOperatorLessons } from "@/features/courses/ai-native-operator/lib/data";
+import { getAllDataInfraLessons } from "@/features/courses/data-infrastructure/lib/data";
+import type { CourseSlug } from "@/features/courses/core/types";
 import type {
   UnifiedCourseSlice,
   UnifiedLessonProgress,
   UnifiedProgress,
-} from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/types";
 import {
   checkpointKey,
   legacyCompletionEvidenceCheckpointKey,
-} from "@/lib/progress/types";
-import { getCourseProjectIdentity } from "@/lib/course-projects/identity";
-import { serializeCourseProjectProgress } from "@/lib/course-projects/persistence";
-import { verifiedCourseProjectArtifact } from "@/lib/course-projects/test-artifact";
+} from "@/features/courses/progress/lib/types";
+import { getCourseProjectIdentity } from "@/features/courses/projects/lib/identity";
+import { serializeCourseProjectProgress } from "@/features/courses/projects/lib/persistence";
+import { verifiedCourseProjectArtifact } from "@/features/courses/projects/lib/test-artifact";
 
 const completedLesson: UnifiedLessonProgress = {
   sectionsRead: [],

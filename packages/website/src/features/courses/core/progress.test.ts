@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
 
-// progress.ts is a thin facade over the unified store (src/lib/progress/store).
+// progress.ts is a thin facade over the unified store (src/features/courses/progress/lib/store).
 // It adds its OWN logic on top of pure delegation: legacy-shape projection
 // (getAllProgress), base64url share encode/decode (serialize/deserialize),
 // URL building, and a store-merging import. These tests drive the facade end to
@@ -43,15 +43,15 @@ import {
   activateAnonymousProgress,
   recordLessonCompletionEvidenceDurably,
   subscribe,
-} from "@/lib/progress/store";
+} from "@/features/courses/progress/lib/store";
 import {
   CANONICAL_LESSON_IDS,
   CANONICAL_SECTION_IDS,
   LESSON_COMPLETION_EVIDENCE_VERSION,
   isLessonCompletionEvidenceBacked,
-} from "@/lib/courses/completion";
-import { prepareAccountLearningStorage } from "@/lib/progress/browser-learning-storage";
-import { isEvidenceBackedLessonCompleted } from "@/lib/progress/completion-evidence";
+} from "@/features/courses/catalog/completion";
+import { prepareAccountLearningStorage } from "@/features/courses/progress/lib/browser-learning-storage";
+import { isEvidenceBackedLessonCompleted } from "@/features/courses/progress/lib/completion-evidence";
 import { getAllLessons } from "./data";
 import {
   markSectionRead,
@@ -80,7 +80,7 @@ import {
 import {
   engineLessonProgressStepIds,
   isEngineLesson,
-} from "@/lib/lesson-engine/lesson";
+} from "@/features/courses/lesson-engine/lib/lesson";
 
 const COURSE = "ki-fuehrerschein" as const;
 // KI-Führerschein runs on the lesson engine: one tracked step per lesson.

@@ -101,7 +101,7 @@ describe("ai-native analytics", () => {
     >().toBeNever();
 
     const source = readFileSync(
-      join(process.cwd(), "src/lib/ai-native/analytics.ts"),
+      join(process.cwd(), "src/features/courses/ai-native/lib/analytics.ts"),
       "utf8",
     );
     expect(source).not.toMatch(/errorMessage|posthog|plausible/i);

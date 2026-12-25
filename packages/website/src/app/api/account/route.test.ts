@@ -199,10 +199,10 @@ vi.mock("@/lib/security/rate-limit", () => ({
   isRateLimitUnavailableError: (error: unknown) =>
     (error as { code?: string })?.code === "RATE_LIMIT_UNAVAILABLE",
 }));
-vi.mock("@/lib/progress/server-sync", () => ({
+vi.mock("@/features/courses/progress/lib/server-sync", () => ({
   isUnifiedProgress: () => true,
 }));
-vi.mock("@/lib/progress/server-store", () => ({
+vi.mock("@/features/courses/progress/lib/server-store", () => ({
   fetchUnifiedProgressForUser: vi.fn(),
   resetCourseProgressRow: (...args: unknown[]) =>
     mockResetCourseProgressRow(...args),
@@ -212,7 +212,7 @@ import { DELETE } from "./delete/route";
 import { GET as EXPORT_GET } from "./export/route";
 import { POST as RESET_POST } from "./reset-progress/route";
 import { reportApiError } from "@/lib/observability/api-error";
-import { fetchUnifiedProgressForUser } from "@/lib/progress/server-store";
+import { fetchUnifiedProgressForUser } from "@/features/courses/progress/lib/server-store";
 
 const mockedRateLimit = mockConsumeRateLimit;
 const mockedReportApiError = vi.mocked(reportApiError);

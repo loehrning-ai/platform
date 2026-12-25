@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { getAiNativeOperatorCourseCopy } from "@/lib/ai-native-operator/course-copy";
-import { courseHref } from "@/lib/ai-native-operator/routes";
+import { getAiNativeOperatorCourseCopy } from "@/features/courses/ai-native-operator/lib/course-copy";
+import { courseHref } from "@/features/courses/ai-native-operator/lib/routes";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import type { AiNativeOperatorBoundaryKind } from "./course-error-state";
 

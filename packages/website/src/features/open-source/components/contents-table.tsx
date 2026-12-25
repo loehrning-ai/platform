@@ -1,9 +1,9 @@
 import type { Locale } from "@/lib/i18n/locale";
-import type { ProjectArtifact, ToolArtifact } from "@/lib/open-source/artifacts";
+import type { ProjectArtifact, ToolArtifact } from "@/features/open-source/lib/artifacts";
 import {
   OPEN_SOURCE_PAGE_COPY,
   localizeOpenSourceArtifact,
-} from "@/lib/open-source/display-copy";
+} from "@/features/open-source/lib/display-copy";
 
 const ROW =
   "grid grid-cols-[2.25rem_minmax(0,0.8fr)_minmax(0,1.6fr)] gap-x-3 md:grid-cols-[2.25rem_minmax(0,0.8fr)_minmax(0,1.6fr)_3.5rem_4.5rem]";

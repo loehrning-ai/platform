@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { getDataInfraCourseCopy } from "@/lib/data-infrastructure/course-copy";
+import { getDataInfraCourseCopy } from "@/features/courses/data-infrastructure/lib/course-copy";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { buildTechnicalCourseMetadata } from "@/lib/technical-courses/routes";
+import { buildTechnicalCourseMetadata } from "@/features/courses/technical/routes";
 
 const CANONICAL_PATH = "/kurse/open-source/data-infrastructure/verifizierung";
 

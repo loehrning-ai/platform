@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { resolveWidgetsForSlot } from "./registry";
-import type { Widget } from "@/lib/widgets/types";
+import type { Widget } from "@/features/courses/widgets/lib/types";
 
 /**
  * Registry render-path tests intentionally omit React Testing Library to
