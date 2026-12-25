@@ -1,7 +1,14 @@
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { runtime, requestLocale } = vi.hoisted(() => ({
+const { agentRuntime, runtime, requestLocale } = vi.hoisted(() => ({
+  agentRuntime: {
+    agentAccess: false,
+    oauthServer: false,
+    byoChat: false,
+    byoChatModels: [] as string[],
+    cvEngineHosted: false,
+  },
   requestLocale: { value: "de" as "de" | "en" },
   runtime: {
     account: false,
@@ -35,6 +42,7 @@ const { runtime, requestLocale } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/runtime-features", () => ({
+  getAgentRuntimeFeatures: () => agentRuntime,
   getRuntimeFeatures: () => runtime,
 }));
 vi.mock("@/lib/i18n/request-locale", () => ({
@@ -62,6 +70,11 @@ function aiSection(name: RegExp): HTMLElement {
 
 beforeEach(() => {
   requestLocale.value = "de";
+  Object.assign(agentRuntime, {
+    agentAccess: false,
+    oauthServer: false,
+    byoChat: false,
+  });
   Object.assign(runtime, {
     account: false,
     magicLink: false,
@@ -94,7 +107,7 @@ describe("Datenschutz account-provider readiness copy", () => {
     render(await DatenschutzPage());
 
     expect(accountSection()).toHaveTextContent(
-      "Supabase-Lernkonto, Magic-Link- und Google-Anmeldung",
+      "Supabase-Lernkonto, die Anmeldung mit Magic-Link, Google und GitHub",
     );
   });
 
@@ -182,7 +195,7 @@ describe("Datenschutz account-provider readiness copy", () => {
       supabaseRegion: "eu-central-1",
     });
 
-    const { container } = render(<EnglishPrivacyContent features={runtime} />);
+    const { container } = render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Privacy policy" }),
@@ -254,7 +267,7 @@ describe("Datenschutz account-provider readiness copy", () => {
     expect(section.queryByText(/Modellanbieter deaktiviert/)).toBeNull();
     german.unmount();
 
-    render(<EnglishPrivacyContent features={runtime} />);
+    render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
     const english = within(
       aiSection(/AI learning feedback and isolated course execution/),
     );
@@ -276,7 +289,7 @@ describe("Datenschutz account-provider readiness copy", () => {
     ).toBeVisible();
     german.unmount();
 
-    render(<EnglishPrivacyContent features={runtime} />);
+    render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
     expect(
       within(
         aiSection(/AI learning feedback and isolated course execution/),
@@ -295,7 +308,7 @@ describe("Datenschutz account-provider readiness copy", () => {
       ).not.toMatch(/Codex|Repository-Labor/);
       german.unmount();
 
-      const english = render(<EnglishPrivacyContent features={runtime} />);
+      const english = render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
       expect(
         aiSection(/AI learning feedback and isolated course execution/)
           .textContent,
@@ -363,7 +376,7 @@ describe("Datenschutz telemetry event disclosure", () => {
   });
 
   it("discloses usage events and their retention in English", () => {
-    render(<EnglishPrivacyContent features={runtime} />);
+    render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
 
     const cookies = sectionByHeading(/^5\. Cookies/);
     expect(cookies).toHaveTextContent(
@@ -403,7 +416,7 @@ describe("Datenschutz telemetry event disclosure", () => {
     ).not.toMatch(/Vercel|Ereignis/);
     german.unmount();
 
-    render(<EnglishPrivacyContent features={runtime} />);
+    render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
     expect(sectionByHeading(/^5\. Cookies/).textContent).not.toMatch(/event/i);
     expect(sectionByHeading("10. Retention periods").textContent).not.toMatch(
       /Vercel|event/i,
@@ -443,7 +456,7 @@ describe("Datenschutz sign-in identity, statistics and cookie disclosure", () =>
 
   it("renders the Google Art. 13 disclosure with its legal anchors in English", () => {
     Object.assign(runtime, FULL_ACCOUNT);
-    render(<EnglishPrivacyContent features={runtime} />);
+    render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
 
     const section = sectionByHeading(
       "8. Learning account and data storage (Supabase)",
@@ -478,7 +491,7 @@ describe("Datenschutz sign-in identity, statistics and cookie disclosure", () =>
     );
     german.unmount();
 
-    render(<EnglishPrivacyContent features={runtime} />);
+    render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
     expect(document.body.textContent).not.toMatch(
       /Google Ireland Limited|Google sign-in identity/,
     );
@@ -515,7 +528,7 @@ describe("Datenschutz sign-in identity, statistics and cookie disclosure", () =>
 
   it("renders the GitHub Art. 13 disclosure and retention in English when GitHub is ready", () => {
     Object.assign(runtime, { ...FULL_ACCOUNT, google: false, github: true });
-    render(<EnglishPrivacyContent features={runtime} />);
+    render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
 
     const section = sectionByHeading(
       "8. Learning account and data storage (Supabase)",
@@ -548,7 +561,7 @@ describe("Datenschutz sign-in identity, statistics and cookie disclosure", () =>
     );
     german.unmount();
 
-    render(<EnglishPrivacyContent features={runtime} />);
+    render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
     expect(document.body.textContent).not.toMatch(
       /GitHub B\.V\.|GitHub sign-in identity/,
     );
@@ -564,7 +577,7 @@ describe("Datenschutz sign-in identity, statistics and cookie disclosure", () =>
     );
     german.unmount();
 
-    const english = render(<EnglishPrivacyContent features={runtime} />);
+    const english = render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
     const enSection = sectionByHeading(
       "8. Learning account and data storage (Supabase)",
     );
@@ -578,7 +591,7 @@ describe("Datenschutz sign-in identity, statistics and cookie disclosure", () =>
     const germanOff = render(await DatenschutzPage());
     expect(germanOff.container.textContent).not.toMatch(/Betriebsstatistik/);
     germanOff.unmount();
-    const englishOff = render(<EnglishPrivacyContent features={runtime} />);
+    const englishOff = render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
     expect(englishOff.container.textContent).not.toMatch(
       /operating statistics/,
     );
@@ -598,7 +611,7 @@ describe("Datenschutz sign-in identity, statistics and cookie disclosure", () =>
     expect(deText).not.toMatch(/\b[CT]-\d+\/\d+/);
     german.unmount();
 
-    const english = render(<EnglishPrivacyContent features={runtime} />);
+    const english = render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
     const enText = english.container.textContent ?? "";
     expect(enText).toContain("cannot be regarded as anonymous");
     expect(withoutNegatedAnonymity(enText)).not.toMatch(/anonym/i);
@@ -615,7 +628,7 @@ describe("Datenschutz sign-in identity, statistics and cookie disclosure", () =>
     );
     german.unmount();
 
-    render(<EnglishPrivacyContent features={runtime} />);
+    render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
     const enCookies = sectionByHeading(/^5\. Cookies/);
     expect(enCookies.textContent).not.toMatch(/session cookie/i);
     expect(enCookies).toHaveTextContent(
@@ -630,9 +643,47 @@ describe("Datenschutz sign-in identity, statistics and cookie disclosure", () =>
     );
     german.unmount();
 
-    render(<EnglishPrivacyContent features={runtime} />);
+    render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
     expect(sectionByHeading("1. Controller")).toHaveTextContent(
       "No data protection officer has been appointed; the conditions of Section 38 BDSG are not met.",
+    );
+  });
+
+  it("describes AI programs and the chat only where they are switched on", async () => {
+    Object.assign(runtime, FULL_ACCOUNT);
+    const off = render(await DatenschutzPage());
+    expect(off.container).not.toHaveTextContent("/konto/ki");
+    expect(off.container).not.toHaveTextContent("Zugriffsprotokoll");
+    off.unmount();
+
+    Object.assign(agentRuntime, { byoChat: true });
+    const chatOnly = render(await DatenschutzPage());
+    expect(chatOnly.container).toHaveTextContent("AES-256-GCM");
+    expect(chatOnly.container).not.toHaveTextContent("/oauth/consent");
+    chatOnly.unmount();
+
+    Object.assign(agentRuntime, { agentAccess: true, oauthServer: true });
+    const german = render(await DatenschutzPage());
+    const deAccount = sectionByHeading(/^8\. Lernkonto/);
+    expect(deAccount).toHaveTextContent("SHA-256-Prüfwert");
+    expect(deAccount).toHaveTextContent("/oauth/consent");
+    expect(deAccount).toHaveTextContent(
+      "Der Chatverlauf wird nicht auf dem Server gespeichert.",
+    );
+    expect(sectionByHeading(/^10\. Aufbewahrungsfristen/)).toHaveTextContent(
+      "Zugriffsprotokoll der KI-Programme: 30 Tage",
+    );
+    german.unmount();
+
+    render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
+    const enAccount = sectionByHeading(/^8\. /);
+    expect(enAccount).toHaveTextContent("/en/konto/ki");
+    expect(enAccount).toHaveTextContent("/oauth/consent");
+    expect(enAccount).toHaveTextContent(
+      "The conversation is not stored on the server.",
+    );
+    expect(sectionByHeading(/^10\. Retention/)).toHaveTextContent(
+      "Access log of AI programs: 30 days",
     );
   });
 
@@ -644,13 +695,13 @@ describe("Datenschutz sign-in identity, statistics and cookie disclosure", () =>
     });
     const german = render(await DatenschutzPage());
     const deHeadings = german.container.querySelectorAll("h2").length;
-    expect(german.container).toHaveTextContent("Stand: 13. September 2026");
+    expect(german.container).toHaveTextContent("Stand: 25. Dezember 2026");
     german.unmount();
 
-    const english = render(<EnglishPrivacyContent features={runtime} />);
+    const english = render(<EnglishPrivacyContent features={runtime} agent={agentRuntime} />);
     expect(english.container.querySelectorAll("h2").length).toBe(deHeadings);
     expect(english.container).toHaveTextContent(
-      "Last updated: 13 September 2026",
+      "Last updated: 25 December 2026",
     );
   });
 });
