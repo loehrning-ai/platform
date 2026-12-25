@@ -1,6 +1,5 @@
 import type { Locale } from "@/lib/i18n/locale";
-
-export type LetterKind = "task" | "workshop" | "advice" | "app";
+import type { LetterKind } from "@/lib/letter-anchor";
 
 interface HomeCopy {
   readonly metadata: { readonly title: string; readonly description: string };

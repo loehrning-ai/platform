@@ -15,22 +15,22 @@ import {
   type AdminAggregates,
   type AdminTotalMetric,
   type ReportableCount,
-} from "@/lib/admin/analytics-aggregates";
+} from "@/features/account/statistics/analytics-aggregates";
 import {
   readVercelAnalytics,
   type AnalyticsBreakdownRow,
   type AnalyticsSection,
   type VercelAnalytics,
-} from "@/lib/admin/vercel-analytics";
-import { requireAdminUser } from "@/lib/auth/admin-identity";
+} from "@/features/account/statistics/vercel-analytics";
+import { requireAdminUser } from "@/features/account/statistics/admin-identity";
 import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { reportApiError } from "@/lib/observability/api-error";
 import { createNoindexPageMetadata } from "@/lib/seo/page-metadata";
-import { KONTO_TEXT, KontoSectionFrame } from "../sections/section-frame";
-import { STATISTIK_COPY, type StatistikPageCopy } from "./statistik-copy";
+import { KONTO_TEXT, KontoSectionFrame } from "@/features/account/overview/components/section-frame";
+import { STATISTIK_COPY, type StatistikPageCopy } from "@/features/account/statistics/statistik-copy";
 
 /**
  * /konto/statistik: operating statistics for the platform owner only.

@@ -2,9 +2,9 @@ import { books } from "@/features/books/lib/books";
 import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { getCourseConfig } from "@/features/courses/core/config";
 import type { CourseSlug } from "@/features/courses/core/types";
-import { demos } from "@/lib/demos";
+import { demos } from "@/features/workshops/catalog/demos";
 import type { Locale } from "@/lib/i18n/locale";
-import { WORKSHOPS, workshopFileMaterials } from "@/lib/workshops";
+import { WORKSHOPS, workshopFileMaterials } from "@/features/workshops/catalog/workshops";
 import type { LearningEdge, LearningNode, LearningStage } from "./types";
 
 type CourseNodeMeta = Pick<

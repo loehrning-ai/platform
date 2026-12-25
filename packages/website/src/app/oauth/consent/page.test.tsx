@@ -34,7 +34,7 @@ vi.mock("@/lib/observability/api-error", () => ({
 }));
 
 import OAuthConsentPage, { generateMetadata } from "./page";
-import { CONSENT_COPY, type ConsentErrorKind } from "./consent-copy";
+import { CONSENT_COPY, type ConsentErrorKind } from "@/features/ai-access/consent/consent-copy";
 
 const AUTHORIZATION_ID = "1f4d2a4e-5b6c-4d7e-8f90-a1b2c3d4e5f6";
 const NEXT_REDIRECT = new Error("NEXT_REDIRECT");

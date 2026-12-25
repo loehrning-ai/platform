@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 /**
  * Elements in view that blur what lies behind them without being a surface of
- * the demos' Glas (`.glas`, src/components/demos/glas). There must be none:
+ * the demos' Glas (`.glas`, src/features/workshops/demos/components/glas). There must be none:
  * the site's own bars and panels are opaque. Live Glas layers have their own
  * budget (glas-budget.ts).
  *

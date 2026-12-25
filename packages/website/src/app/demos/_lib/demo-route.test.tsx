@@ -15,11 +15,11 @@ import UnknownDemoPage, {
   generateMetadata as unknownMetadata,
   generateStaticParams,
 } from "../[slug]/page";
-import { DEMO_SLUGS } from "@/lib/demos";
-import { demoLede, demos, getDemoForLocale } from "@/lib/demos";
-import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
-import { demoShell } from "@/lib/demo-intros";
-import { getWorkshopBySlug } from "@/lib/workshops";
+import { DEMO_SLUGS } from "@/features/workshops/catalog/demos";
+import { demoLede, demos, getDemoForLocale } from "@/features/workshops/catalog/demos";
+import { DEMOS_PAGE_COPY } from "@/features/workshops/demos/lib/demos-ui-copy";
+import { demoShell } from "@/features/workshops/demos/lib/demo-intros";
+import { getWorkshopBySlug } from "@/features/workshops/catalog/workshops";
 import { expectCapsInsideScene, expectNoMennigeInScene } from "@/test/plakat-scene";
 
 describe("/demos static route contract", () => {

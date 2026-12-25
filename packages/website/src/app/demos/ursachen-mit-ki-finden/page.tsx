@@ -1,5 +1,5 @@
-import Demo from "@/components/demos/ursachen-mit-ki-finden";
-import { BEATS } from "@/lib/demo-cases/ursachen-mit-ki-finden/beats";
+import Demo from "@/features/workshops/ursachen-mit-ki-finden/demo";
+import { BEATS } from "@/features/workshops/ursachen-mit-ki-finden/case/beats";
 import { demoMetadata, renderDemoRoute } from "../_lib/demo-route";
 
 const SLUG = "ursachen-mit-ki-finden";

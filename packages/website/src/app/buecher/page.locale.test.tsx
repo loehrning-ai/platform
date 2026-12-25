@@ -11,7 +11,7 @@ vi.mock("@/lib/i18n/request-locale", () => ({
   getRequestLocale: getRequestLocaleMock,
 }));
 
-vi.mock("./buecher-content", () => ({
+vi.mock("@/features/books/library/buecher-content", () => ({
   BuecherContent: ({ locale, entry }: { locale: string; entry: BookEntry | null }) => (
     <div
       data-testid="book-content"
@@ -24,7 +24,7 @@ vi.mock("./buecher-content", () => ({
 }));
 
 import { books } from "@/features/books/lib/books";
-import type { BookEntry } from "./buecher-content";
+import type { BookEntry } from "@/features/books/library/buecher-content";
 import BuecherPage, { generateMetadata } from "./page";
 
 describe("book catalog locale metadata and structured data", () => {

@@ -1,6 +1,6 @@
 # Workshop standard
 
-How every loehrning.ai workshop is built, what it publishes, and when it is done. It applies to every workshop on the site and to every new one. The registry in `src/lib/workshops.ts` carries the fields named here, and `src/lib/workshops.test.ts` enforces the parts a test can check.
+How every loehrning.ai workshop is built, what it publishes, and when it is done. It applies to every workshop on the site and to every new one. The registry in `src/features/workshops/catalog/workshops.ts` carries the fields named here, and `src/features/workshops/catalog/workshops.test.ts` enforces the parts a test can check.
 
 The pages follow the site's look (`docs/experience-system.md`, "The site's look"), and each workshop has its own poster scene (section 5.1). The decks keep their own design, taken from the Workshop 03 deck: paper, ink, one Mennige accent, hairlines. Copy follows the voice rules enforced by `bun run content:lint` (du-form, concrete nouns, no staged contrasts, no dashes). This document covers structure only.
 
@@ -85,19 +85,19 @@ Each bar is written so a person or a test can check it.
 
 ## 5. The detail page
 
-The page answers in this order: what problem the workshop works on, how long it takes and what it costs, the practice case, who it is for and what you need, the steps, the material, and how to book it for a team. `src/app/workshops/[slug]/workshop-detail-content.tsx` builds it from the registry; its test pins the order of the sections.
+The page answers in this order: what problem the workshop works on, how long it takes and what it costs, the practice case, who it is for and what you need, the steps, the material, and how to book it for a team. `src/features/workshops/components/workshop-detail-content.tsx` builds it from the registry; its test pins the order of the sections.
 
-**The agenda is not on the page.** `agenda`, `agendaSource` and the minutes stay in the registry: tests check them (the sum, the 15-minute rule, the deck's seconds), and the machine surfaces (`src/lib/machine-surfaces/workshops.ts`, the MCP workshop tool) publish them. The page shows the steps the learner takes.
+**The agenda is not on the page.** `agenda`, `agendaSource` and the minutes stay in the registry: tests check them (the sum, the 15-minute rule, the deck's seconds), and the machine surfaces (`src/features/workshops/catalog/machine-surface.ts`, the MCP workshop tool) publish them. The page shows the steps the learner takes.
 
 **Nothing on these pages collapses.** No `<details>`, no accordion or toggle on the detail page, the kit page or the hub (a test asserts it). Content that matters is shown short and plain; the rest stays in the registry for JSON-LD, tests and the machine surfaces.
 
 ### 5.1 The poster band and the material
 
 - **One scene per workshop.** `WORKSHOP_PLAKAT` in `src/lib/plakat/palettes.ts` is the only mapping: 01 Lemons, 02 IDEA, 03 Bloom, 04 Autumn, 05 Sage, 06 Kraft, 07 Tide. The band, the poster on the hub, the social card, the deck cover and the static materials read it. A new workshop needs a new decision, never a second mapping.
-- **The band** (`WorkshopBand`, `src/components/workshops/workshop-band.tsx`) holds the way back, the title at headline size, one lead sentence, every material as an action and the time. The first action is the main one: the slides, or the kit where there are no slides. The poster stands at the right from lg and below the text on a phone. The detail page and the kit page share the band.
+- **The band** (`WorkshopBand`, `src/features/workshops/components/workshop-band.tsx`) holds the way back, the title at headline size, one lead sentence, every material as an action and the time. The first action is the main one: the slides, or the kit where there are no slides. The poster stands at the right from lg and below the text on a phone. The detail page and the kit page share the band.
 - **The title fits.** Its longest word sets the upper limit of the size (`posterTitleStyle`, `src/lib/plakat/fit.ts`), so no title runs off a 320px screen.
 - **Buttons in the band** take the scene's own pair (`workshop-band.css`). Text is 17px or larger; the rules for Autumn are in `docs/experience-system.md`.
-- **The material** (`WorkshopStage`, `src/components/workshops/workshop-stage.tsx`) is a list with one row per material: its name, the plain facts (minutes, file type, size, number of files, language when it differs), one or two sentences and one link. The order comes from `materialActions()`, the data from `workshopStage()` in `src/lib/workshop-stage.ts`. Every file link goes through `WorkshopMaterialLink`, so the open is counted. Beside the list stands one real file from the kit (`KitSheet`).
+- **The material** (`WorkshopStage`, `src/features/workshops/components/workshop-stage.tsx`) is a list with one row per material: its name, the plain facts (minutes, file type, size, number of files, language when it differs), one or two sentences and one link. The order comes from `materialActions()`, the data from `workshopStage()` in `src/features/workshops/catalog/workshop-stage.ts`. Every file link goes through `WorkshopMaterialLink`, so the open is counted. Beside the list stands one real file from the kit (`KitSheet`).
 - **Provenance** closes the page: author, when it was checked, when AI answers were recorded (only where set), and that the case data is invented, or the source of real company data.
 
 ### 5.2 The kit page
@@ -112,7 +112,7 @@ The page answers in this order: what problem the workshop works on, how long it 
 4. **One boundary line**: the practice companies are invented and the AI answers shown are recordings.
 5. **For teams**: one coloured band with what Tim offers and the way to ask.
 
-UI strings for both pages live in `src/app/workshops/workshop-copy.ts`.
+UI strings for both pages live in `src/features/workshops/components/workshop-copy.ts`.
 
 ## 7. Definition of done
 
@@ -137,14 +137,24 @@ A workshop is done when all of these hold:
 
 ## 8. Adding a workshop
 
+A workshop has one slug, and every folder of it carries that slug:
+
+| Folder | Holds |
+|---|---|
+| `src/features/workshops/<slug>/` | What the site renders: `workshop.ts` (registry entry), `kit.ts` (kit page), `hero/` (stage scene), `case/` (data and logic of the demo, its copy and intro), `demo/` (the demo's components and hub tile) |
+| `workshops/<slug>/` | Kit sources, deck sources, builders and their tests |
+| `public/workshops/<slug>/` | The published deck, kit zips and card preview. The builders write them, so never edit them by hand. |
+| `content/recordings/<slug>/claude-runs/` | Recorded Claude runs of the demo |
+| `src/app/demos/<slug>/` | The route of the demo. The routes of the workshop page and the kit page serve every slug. |
+
 1. Write the alignment first: for each on-the-job action, the outcome, where the learner shows it, the act, and the material.
-2. Build the deck on the Workshop 03 runtime (`story.css`, route bar, per-scene metadata, presenter console).
-3. Add a registry module next to `workshops-data-readiness.ts` and append it after the existing workshops in `WORKSHOPS_BY_LOCALE`. Extend `WorkshopNumber` if needed.
+2. Build the deck in `workshops/<slug>/deck-src/` on the shared deck engine in `workshops/shared/deck-engine/` (per-scene metadata, presenter console). Add the slug to `ENGINE_DECKS` in `workshops/shared/sync-deck-engine.mjs` and to `DECK_KEYS_WORKSHOPS` in `workshops/shared/sync-deck-keys.mjs`. Build the kit with a script in `workshops/<slug>/`. Give both builders a `--check` mode, and add each check to the root `package.json` and to the static group in `scripts/ci.mjs`.
+3. Write the registry entry in `src/features/workshops/<slug>/workshop.ts`, import it in `src/features/workshops/catalog/workshops.ts` and append it after the existing workshops in both lists of `WORKSHOPS_BY_LOCALE`. Extend `WorkshopNumber`.
 4. Give the workshop its palette and motif in `WORKSHOP_PLAKAT` (`src/lib/plakat/palettes.ts`) and check that its title head fits at 320px (`src/lib/plakat/fit.test.ts`).
 5. Add the slug to `src/lib/analytics/registry.ts` and `src/lib/i18n/content-parity.ts`, and the card preview and every binary file to `ASSET_MANIFEST.json`.
-6. Add the page's words (`workshopText` in `src/app/workshops/workshop-copy.ts`) in German and English, and the kit's sheet and file count (`kit-sheets.ts`, `kit-facts.ts` in `src/components/workshops/`). The material list itself comes from the registry, so a normal workshop needs no page code.
+6. Add the page's words (`workshopText` in `src/features/workshops/components/workshop-copy.ts`) in German and English, and the kit's sheet and file count (`kit-sheets.ts`, `kit-facts.ts` in `src/features/workshops/components/`). The material list itself comes from the registry, so a normal workshop needs no page code.
 7. Check the page at 390 by 844, at 320 and at 1440, in German and English.
-8. Run `bunx vitest run src/lib/workshops*.test.ts src/lib/machine-surfaces/workshops.test.ts src/lib/workshop-stage.test.ts src/lib/plakat src/components/plakat src/components/workshops "src/app/workshops"` and `bun run content:lint`.
+8. Run `bunx vitest run src/features/workshops/catalog/workshops*.test.ts src/features/workshops/catalog/machine-surface.test.ts src/features/workshops/catalog/workshop-stage.test.ts src/lib/plakat src/components/plakat src/features/workshops/components "src/app/workshops"` and `bun run content:lint`.
 
 ### Next workshop: the baseline
 

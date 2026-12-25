@@ -65,6 +65,6 @@
     "content/books/ki-landschaft/en/08_dein_zug.md",
     "content/books/ki-landschaft/en/09_quellen.md",
     "content/vorlagen/",
-    "src/app/blog/ki-in-der-ausbildung/post-copy.ts"
+    "src/features/blog/articles/ki-in-der-ausbildung/post-copy.ts"
   ]
 }

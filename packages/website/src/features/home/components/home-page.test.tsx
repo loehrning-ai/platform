@@ -2,10 +2,10 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getSolution } from "@/features/lab/lib/solutions";
 import { LAB_TASKS } from "@/features/lab/lib/tasks";
-import { getWorkshops } from "@/lib/workshops";
+import { getWorkshops } from "@/features/workshops/catalog/workshops";
 import { TIM_ENTITY } from "@/lib/seo/entity";
 import { HOME_COPY } from "../lib/home-copy";
-import { letterAnchor } from "../lib/letter";
+import { letterAnchor } from "@/lib/letter-anchor";
 import { HomePage } from "./home-page";
 import { LetterForm } from "./letter-form";
 

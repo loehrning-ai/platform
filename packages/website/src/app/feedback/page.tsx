@@ -14,8 +14,8 @@ import { getRuntimeFeatures } from "@/lib/runtime-features";
 import { LEGAL_IDENTITY } from "@/lib/legal-identity";
 import { TIM_ENTITY } from "@/lib/seo/entity";
 import { createNoindexPageMetadata } from "@/lib/seo/page-metadata";
-import { FEEDBACK_PAGE_COPY } from "./feedback-copy";
-import { FeedbackForm } from "./feedback-form";
+import { FEEDBACK_PAGE_COPY } from "@/features/feedback/feedback-copy";
+import { FeedbackForm } from "@/features/feedback/components/feedback-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();

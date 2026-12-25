@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cache } from "react";
-import { BuecherContent, type BookEntry } from "./buecher-content";
-import type { BookFinding } from "./finding-chart";
+import { BuecherContent, type BookEntry } from "@/features/books/library/buecher-content";
+import type { BookFinding } from "@/features/books/library/finding-chart";
 import { BOOK_PAGE_COPY, getBookDisplay } from "@/features/books/lib/book-copy";
 import { JsonLd, ORG_ID, PERSON_ID, SITE_URL } from "@/lib/seo/json-ld";
 import { defaultSocialImage } from "@/lib/seo/page-metadata";

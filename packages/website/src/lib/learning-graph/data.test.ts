@@ -25,8 +25,8 @@ import {
 } from "./data";
 import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { books } from "@/features/books/lib/books";
-import { demos } from "@/lib/demos";
-import { WORKSHOPS, workshopFileMaterials } from "@/lib/workshops";
+import { demos } from "@/features/workshops/catalog/demos";
+import { WORKSHOPS, workshopFileMaterials } from "@/features/workshops/catalog/workshops";
 
 function nodeById(id: string) {
   return LEARNING_NODES.find((n) => n.id === id);

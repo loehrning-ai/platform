@@ -7,7 +7,7 @@ import {
   isExerciseCompleted,
 } from "@/features/courses/ai-native/lib/progress";
 import { ExerciseShell, ExerciseResetButton, submitExercise } from "./_shell";
-import { DemoLocaleProvider } from "@/components/demos/demo-locale";
+import { DemoLocaleProvider } from "@/features/courses/components/demo-locale";
 import {
   __resetLearningOwnerForTests,
   setUnknownLearningOwner,

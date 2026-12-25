@@ -20,7 +20,7 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 vi.mock("@/lib/runtime-features", () => ({
   getRuntimeFeatures: mocks.getRuntimeFeatures,
 }));
-vi.mock("./login-form", () => ({
+vi.mock("@/features/account/login/components/login-form", () => ({
   LoginForm: ({
     next,
     locale,
@@ -51,7 +51,7 @@ vi.mock("./login-form", () => ({
   ),
 }));
 
-vi.mock("./login-gate-signal", () => ({
+vi.mock("@/features/account/login/components/login-gate-signal", () => ({
   LoginGateSignal: ({
     reason,
     loginAvailability,

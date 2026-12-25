@@ -1,4 +1,4 @@
-import { JAV_OG_SIZE, javOgAlt, renderJavOgCard } from "./og-card";
+import { JAV_OG_SIZE, javOgAlt, renderJavOgCard } from "@/features/blog/articles/ki-in-der-ausbildung/og-card";
 
 // English card, re-exported by /en/blog/ki-in-der-ausbildung through the
 // generated mirror (scripts/generate-english-route-mirror.mjs).

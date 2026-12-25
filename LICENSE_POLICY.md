@@ -10,10 +10,12 @@ The following original project material is licensed under [LICENSES/MIT.txt](LIC
   `marketing/**`, and brand artwork;
 - `scripts/**`, including root verification tools and their tests, excluding the two
   geographic data files named under "ISC geographic data";
-- `packages/website/src/**`, excluding the exact reserved paths `src/fonts/**`, `src/app/blog/**`, and `src/lib/blog-metadata.ts`;
+- `packages/website/src/**`, excluding the exact reserved paths `src/fonts/**`, `src/app/blog/**`, `src/features/blog/**`, and `src/features/blog/lib/blog-metadata.ts`;
 - `packages/website/scripts/**`;
 - `packages/website/tests/**`;
 - `packages/website/supabase/migrations/**`;
+- `packages/website/content/recordings/**`, the recorded Claude runs that the demos replay;
+- `workshops/**`, the builders of the workshop decks and kits and their tests;
 - package, TypeScript, ESLint, Tailwind, PostCSS, Playwright, Vitest, Next.js, and Sentry configuration files.
 
 The versioned runtime faces under `packages/website/public/fonts/**` are not
@@ -32,7 +34,7 @@ working archives are not dependencies and are not part of the public tree.
 
 ## ISC geographic data
 
-`scripts/workshop07/deck-src/europe-50m.json` and `scripts/workshops/deck-engine/geo.js` contain transformed geographic outline data from `world-atlas`, which packages Natural Earth data. They are distributed under the upstream ISC license reproduced in `LICENSES/world-atlas-ISC.txt`. Both files name their source and are not included in this project's MIT grant. The development dependency `topojson-client` keeps its own ISC license, reproduced in `LICENSES/topojson-client-ISC.txt`.
+`workshops/ursachen-mit-ki-finden/deck-src/europe-50m.json` and `workshops/shared/deck-engine/geo.js` contain transformed geographic outline data from `world-atlas`, which packages Natural Earth data. They are distributed under the upstream ISC license reproduced in `LICENSES/world-atlas-ISC.txt`. Both files name their source and are not included in this project's MIT grant. The development dependency `topojson-client` keeps its own ISC license, reproduced in `LICENSES/topojson-client-ISC.txt`.
 
 ## CC BY 4.0
 
@@ -74,8 +76,8 @@ Files under `packages/website/public/imported-courses/**` retain the license of 
 Unless a file contains a more permissive notice, the following material is copyright Tim Löhr, all rights reserved:
 
 - `packages/website/content/books/**`;
-- original course prose and quiz content under `packages/website/content/**` outside `content/vorlagen/**`;
-- the blog editorial bundle under `packages/website/src/app/blog/**` and its catalog metadata in `packages/website/src/lib/blog-metadata.ts`;
+- original course prose and quiz content under `packages/website/content/**` outside `content/vorlagen/**` and `content/recordings/**`;
+- the blog editorial bundle under `packages/website/src/app/blog/**` and `packages/website/src/features/blog/**`, including its catalog metadata in `packages/website/src/features/blog/lib/blog-metadata.ts`;
 - authored website and LinkedIn drafts under `marketing/drafts/**`;
 - methodology material under `packages/website/public/methodology/**`;
 - book-cover images under `packages/website/public/book-covers/**`.

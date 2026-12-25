@@ -45,16 +45,16 @@ vi.mock("@/lib/observability/api-error", () => ({
 // Only the store lookup is replaced: the real bearer resolver, the real token
 // pattern and the real digest still run, so this asserts the wiring rather
 // than a stand-in for it.
-vi.mock("@/lib/agent-access/personal-tokens", async (importOriginal) => ({
+vi.mock("@/features/ai-access/agent-store/personal-tokens", async (importOriginal) => ({
   ...(await importOriginal<
-    typeof import("@/lib/agent-access/personal-tokens")
+    typeof import("@/features/ai-access/agent-store/personal-tokens")
   >()),
   lookupPersonalAccessToken: (...args: unknown[]) => mockLookupToken(...args),
 }));
-vi.mock("@/lib/agent-access/progress-snapshot", () => ({
+vi.mock("@/features/ai-access/agent-store/progress-snapshot", () => ({
   readAgentProgressSnapshot: (...args: unknown[]) => mockReadProgress(...args),
 }));
-vi.mock("@/lib/agent-access/record", () => ({
+vi.mock("@/features/ai-access/agent-store/record", () => ({
   recordAgentAccessEvent: (...args: unknown[]) => mockRecordEvent(...args),
 }));
 

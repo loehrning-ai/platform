@@ -130,7 +130,7 @@ describe("ai-native-operator's contribution to the two progress-budget rows ", (
 
     for (const lesson of lessons) {
       // Reading lessons: one exercise widget each, keyed by its own
-      // props.lessonId/cpId (see lib/ai-native-operator/widget-wiring.test.ts).
+      // props.lessonId/cpId (see ./widget-wiring.test.ts).
       for (const widget of lesson.widgets ?? []) {
         const props = widget.props ?? {};
         const lessonId = props.lessonId;
@@ -141,7 +141,7 @@ describe("ai-native-operator's contribution to the two progress-budget rows ", (
       }
       // Quiz-kind lessons: one "quiz" widget per pooled question, keyed by
       // lessonProgressKey(moduleId, lessonNumber) + the question's own id
-      // (see components/ai-native-operator/lesson-reader.tsx).
+      // (see ../components/lesson-reader.tsx).
       if (lesson.kind === "quiz") {
         for (const question of lesson.quiz) {
           keys.push(

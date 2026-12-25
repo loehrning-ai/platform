@@ -12,7 +12,7 @@ import { expect, test, type Page } from "@playwright/test";
  * scene paints a dark fill (the workshop's visual law, scanned by computed colour). Keys: ArrowLeft and
  * ArrowRight walk the path, r and Shift+R restart but keep the visitor's own papers.
  */
-const EXPECTED = JSON.parse(readFileSync(path.resolve(process.cwd(), "../../scripts/workshop05/oracle/expected.json"), "utf8")) as {
+const EXPECTED = JSON.parse(readFileSync(path.resolve(process.cwd(), "../../workshops/audit-vorbereitung-mit-ki/oracle/expected.json"), "utf8")) as {
   register: { byDate: Record<string, { rows: number; expired: number; expiring: number; missing: number }> };
 };
 const REGISTER_DATES = Object.keys(EXPECTED.register.byDate);

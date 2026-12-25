@@ -28,8 +28,8 @@ const { CRAWL_CONTRACT, SITE_ORIGIN } = await import(join(ROOT, "src/lib/crawl/c
 const { SITE_CONTENT_DATE } = await import(join(ROOT, "src/lib/content-freshness.ts"));
 const { books } = await import(join(ROOT, "src/features/books/lib/books.ts"));
 const { getBookChapterList } = await import(join(ROOT, "src/features/books/lib/book-reader-content.ts"));
-const { demos } = await import(join(ROOT, "src/lib/demos.ts"));
-const { BLOG_POSTS } = await import(join(ROOT, "src/lib/blog-metadata.ts"));
+const { demos } = await import(join(ROOT, "src/features/workshops/catalog/demos.ts"));
+const { BLOG_POSTS } = await import(join(ROOT, "src/features/blog/lib/blog-metadata.ts"));
 const { IMPORTED_COURSE_CATALOG } = await import(join(ROOT, "src/features/courses/catalog/catalog.ts"));
 const { OPEN_SOURCE_ARTIFACTS } = await import(join(ROOT, "src/features/open-source/lib/artifacts.ts"));
 
@@ -110,7 +110,7 @@ const blogRows = BLOG_POSTS.map((post) =>
     `${SITE_ORIGIN}/blog/${post.slug}`,
     post.titleDe,
     post.summary,
-    `src/lib/blog-metadata.ts + src/app/blog/${post.slug}/page.tsx`,
+    `src/features/blog/lib/blog-metadata.ts + src/app/blog/${post.slug}/page.tsx`,
     `manifest dateModified ${post.dateModified}`,
     OWNER,
   ]),
@@ -150,7 +150,7 @@ const demoRows = demos.map((demo) =>
     `${SITE_ORIGIN}/demos/${demo.slug}`,
     demo.title,
     demo.oneLiner,
-    "src/lib/demos.ts",
+    "src/features/workshops/catalog/demos.ts",
     `canonical content date ${GENERATED_DATE}`,
     OWNER,
   ]),
@@ -209,8 +209,8 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 
 - Source of truth: \`src/lib/crawl/contract.ts\` (crawl contract) plus the
   content catalogs (\`src/features/books/lib/books.ts\`, book chapter manifests,
-  \`src/lib/demos.ts\`,
-  \`src/lib/blog-metadata.ts\`, \`src/features/courses/catalog/catalog.ts\`,
+  \`src/features/workshops/catalog/demos.ts\`,
+  \`src/features/blog/lib/blog-metadata.ts\`, \`src/features/courses/catalog/catalog.ts\`,
   \`src/features/open-source/lib/artifacts.ts\`).
 - Generated from the canonical content date: ${GENERATED_DATE}. Owner of every page: ${OWNER}.
 - This is a mechanically generated publication inventory, not a fabricated

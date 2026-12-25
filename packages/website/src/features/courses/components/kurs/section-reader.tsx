@@ -2,7 +2,7 @@
 
 import { Lightbulb } from "lucide-react";
 import { MarkdownRenderer } from "./markdown-renderer";
-import { LegalClaimBadge } from "@/components/legal-claim-badge";
+import { LegalClaimBadge } from "@/features/courses/components/kurs/legal-claim-badge";
 import { LessonSectionCheckpoint } from "@/features/courses/components/lesson-proof-checkpoint";
 import type { LessonSection } from "@/features/courses/core/types";
 import type { Locale } from "@/lib/i18n/locale";

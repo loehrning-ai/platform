@@ -9,7 +9,7 @@ import {
   DemoOverline,
   renderBoldInline,
 } from "./_shared";
-import { EASE_OUT_EXPO } from "@/lib/animations";
+import { EASE_OUT_EXPO } from "@/features/courses/components/animations";
 import { cn } from "@/lib/utils";
 
 /**

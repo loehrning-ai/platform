@@ -9,9 +9,9 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 }));
 
 import DemosPage, { generateMetadata } from "./page";
-import { TILES } from "@/components/demos/hub/tiles";
-import { DEMO_SLUGS, getDemosForLocale, type DemoSlug } from "@/lib/demos";
-import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
+import { TILES } from "@/features/workshops/demos/components/hub/tiles";
+import { DEMO_SLUGS, getDemosForLocale, type DemoSlug } from "@/features/workshops/catalog/demos";
+import { DEMOS_PAGE_COPY } from "@/features/workshops/demos/lib/demos-ui-copy";
 
 /** The matchers read a non-breaking space as a space. */
 const plain = (text: string) => text.replace(/\u00a0/g, " ");

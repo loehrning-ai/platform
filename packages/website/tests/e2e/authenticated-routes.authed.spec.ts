@@ -59,8 +59,8 @@ const MOCKED_SESSION_PROJECT = "konto-dom-mocked";
  * redirects fail the run. The scaffold name is deliberately not live-auth proof.
  *
  * Every selector/string below is verified against src/app/login/page.tsx,
- * src/app/login/login-form.tsx, src/app/konto/page.tsx, the region components
- * in src/app/konto/sections/, src/app/konto/import-progress-island.tsx,
+ * src/features/account/login/components/login-form.tsx, src/app/konto/page.tsx, the region components
+ * in src/features/account/overview/components/, src/features/account/overview/components/import-progress-island.tsx,
  * src/proxy.ts and src/features/courses/catalog/catalog.ts - no invented UI.
  */
 
@@ -240,7 +240,7 @@ test.describe("authenticated /konto (requires a live session)", () => {
     await expect(page.getByRole("progressbar")).toHaveCount(
       COURSE_CATALOG.length,
     );
-    // src/app/konto/sections/weiterlernen.tsx shows either the next course
+    // src/features/account/overview/components/weiterlernen.tsx shows either the next course
     // (data-konto-next="course") or, when every course is complete, a closing
     // sentence (data-konto-next="complete").
     await expect(page.locator("[data-konto-next]")).toBeVisible();
@@ -339,7 +339,7 @@ test.describe("authenticated /konto (requires a live session)", () => {
 // ---------------------------------------------------------------------------
 // Local progress import: the one client island on /konto.
 //
-// The island (src/app/konto/import-progress-island.tsx) reads this browser's
+// The island (src/features/account/overview/components/import-progress-island.tsx) reads this browser's
 // ANONYMOUS learning namespace, asks GET /api/progress what the account holds,
 // and offers the difference once. The storageState the auth setup writes
 // carries cookies only, so by default there is no namespace and the island
@@ -434,7 +434,7 @@ test.describe("local progress import (anonymous namespace offered once)", () => 
     // once a browser session verifies. Requiring zero of those would be a bet
     // on another component's behaviour on this tier. "No namespace means the
     // island asks nothing at all" is pinned where it is attributable, in
-    // src/app/konto/import-progress-island.test.tsx, against a stubbed fetch
+    // src/features/account/overview/components/import-progress-island.test.tsx, against a stubbed fetch
     // that records every call.
     const imports: string[] = [];
     page.on("request", (request) => {
@@ -615,7 +615,7 @@ test.describe("local progress import (anonymous namespace offered once)", () => 
 // browser Supabase client (NEXT_PUBLIC_SUPABASE_* at build) plus a page.route
 // mock of the OTP send - unreachable on the unconfigured verify server, where
 // createBrowserSupabaseClient() is null and the request never fires. Selectors
-// are the real login-form outputs (src/app/login/login-form.tsx): a first send
+// are the real login-form outputs (src/features/account/login/components/login-form.tsx): a first send
 // sets role=status "Login-Link verschickt"; a second submit inside 30s stays
 // role=status but switches to the "wurde gerade verschickt" throttle copy.
 // Enable when CI provides a configured isolated Supabase client and OTP mock.

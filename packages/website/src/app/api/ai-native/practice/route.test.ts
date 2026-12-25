@@ -78,7 +78,7 @@ vi.mock("@/lib/observability/api-error", () => ({
 }));
 
 import { POST } from "./route";
-import { __resetEngineState } from "./engine";
+import { __resetEngineState } from "@/features/courses/widgets/lib/practice/engine";
 
 const mockedAuth = mockGetAuthenticatedUser;
 const mockedRateLimit = mockConsumeRateLimit;

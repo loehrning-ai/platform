@@ -32,7 +32,7 @@ import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { workshopPlakat } from "@/lib/plakat/palettes";
 import { JsonLd, ORG_ID, SITE_URL } from "@/lib/seo/json-ld";
 import { createPublicPageMetadata } from "@/lib/seo/page-metadata";
-import { WORKSHOPS } from "@/lib/workshops";
+import { WORKSHOPS } from "@/features/workshops/catalog/workshops";
 import { ENTRY_PAGE_COPY } from "./einstieg-copy";
 
 const PATH = "/einstieg";

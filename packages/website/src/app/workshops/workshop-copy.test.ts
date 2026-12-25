@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getWorkshops } from "@/lib/workshops";
-import { WORKSHOP_TEXT, workshopText } from "./workshop-copy";
+import { getWorkshops } from "@/features/workshops/catalog/workshops";
+import { WORKSHOP_TEXT, workshopText } from "@/features/workshops/components/workshop-copy";
 
 /** Who a workshop is for, as the registry puts it, so a label cannot name somebody else. */
 const AUDIENCE: Readonly<Record<string, RegExp>> = {

@@ -11,7 +11,7 @@ import {
   SITE_LEAD,
 } from "@/components/site/classes";
 import { reportClientBoundaryError } from "@/lib/observability/client-boundary-error";
-import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
+import { DEMOS_PAGE_COPY } from "@/features/workshops/demos/lib/demos-ui-copy";
 import { localizeHref, parseLocalePathname } from "@/lib/i18n/locale";
 
 export default function Error({

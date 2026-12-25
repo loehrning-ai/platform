@@ -4,7 +4,7 @@ import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { numberWord } from "@/features/courses/catalog/course-hub-copy";
 import { TOTAL_QUESTIONS } from "@/features/ki-check/lib/questions";
 import { LAB_TASKS } from "@/features/lab/lib/tasks";
-import { WORKSHOPS } from "@/lib/workshops";
+import { WORKSHOPS } from "@/features/workshops/catalog/workshops";
 
 const { getRequestLocaleMock } = vi.hoisted(() => ({
   getRequestLocaleMock: vi.fn(),

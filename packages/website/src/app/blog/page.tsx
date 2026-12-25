@@ -8,7 +8,7 @@ import {
   SITE_LINK,
 } from "@/components/site/classes";
 import "@/components/site/bands.css";
-import type { BlogPost } from "@/lib/blog-metadata";
+import type { BlogPost } from "@/features/blog/lib/blog-metadata";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
   buildLocaleAlternates,
@@ -19,10 +19,10 @@ import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { SITE_URL } from "@/lib/seo/json-ld";
 import { defaultSocialImage } from "@/lib/seo/page-metadata";
 import { loadQuestionSheet } from "@/lib/vorlagen/registry";
-import { ARTICLE_H1, PostDate } from "./_components/article";
-import { DatesPaper, QuestionsPaper } from "./_components/papers";
-import { POSTS_NEWEST_FIRST, postFace, postTitle } from "./_components/posts";
-import { POST_SLUG, SHEET_SLUG } from "./ki-in-der-ausbildung/post-copy";
+import { ARTICLE_H1, PostDate } from "@/features/blog/components/article";
+import { DatesPaper, QuestionsPaper } from "@/features/blog/components/papers";
+import { POSTS_NEWEST_FIRST, postFace, postTitle } from "@/features/blog/components/posts";
+import { POST_SLUG, SHEET_SLUG } from "@/features/blog/articles/ki-in-der-ausbildung/post-copy";
 
 const PATH = "/blog";
 

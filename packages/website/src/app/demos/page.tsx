@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import "@/components/demos/hub/demo-tile.css";
-import "@/components/demos/hub/tile-scenes.css";
-import { DemoTile, type TileSpan } from "@/components/demos/hub/demo-tile";
-import { DemoTileStage } from "@/components/demos/hub/demo-tile-stage";
+import "@/features/workshops/demos/components/hub/demo-tile.css";
+import "@/features/workshops/demos/components/hub/tile-scenes.css";
+import { DemoTile, type TileSpan } from "@/features/workshops/demos/components/hub/demo-tile";
+import { DemoTileStage } from "@/features/workshops/demos/components/hub/demo-tile-stage";
 import { SITE_CONTAINER, SITE_H1, SITE_LEAD, SITE_LINK } from "@/components/site/classes";
-import { getDemosForLocale } from "@/lib/demos";
-import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
+import { getDemosForLocale } from "@/features/workshops/catalog/demos";
+import { DEMOS_PAGE_COPY } from "@/features/workshops/demos/lib/demos-ui-copy";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";

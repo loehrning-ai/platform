@@ -45,8 +45,8 @@ describe("public license policy source", () => {
     // The geographic data that still ships: it names its source, and the policy names it.
     const policy = readRootLicensePolicy().markdown;
     for (const file of [
-      "scripts/workshop07/deck-src/europe-50m.json",
-      "scripts/workshops/deck-engine/geo.js",
+      "workshops/ursachen-mit-ki-finden/deck-src/europe-50m.json",
+      "workshops/shared/deck-engine/geo.js",
     ]) {
       const source = readFileSync(resolve(repositoryRoot, file), "utf8");
       expect(source, file).toContain("Natural Earth");

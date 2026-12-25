@@ -1,7 +1,7 @@
 // ─── Practice Room shared client types (shared course architecture) ─────────
 //
 // Mirrors the request shapes accepted by POST /api/ai-native/practice
-// (see app/api/ai-native/practice/validation.ts) so the client helper and the
+// (see features/courses/widgets/lib/practice/validation.ts) so the client helper and the
 // widgets share one vocabulary without importing edge-route modules.
 
 import type {

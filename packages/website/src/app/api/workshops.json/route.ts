@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
-import {
-  buildMachineWorkshopCatalog,
-  MACHINE_SURFACE_HEADERS,
-} from "@/lib/machine-surfaces";
+import { buildMachineWorkshopCatalog } from "@/features/workshops/catalog/machine-surface";
+import { MACHINE_SURFACE_HEADERS } from "@/lib/machine-surfaces";
 
 /**
  * GET /api/workshops.json
@@ -11,7 +9,7 @@ import {
  * materials manifest: every downloadable file a workshop ships, with an
  * absolute URL, its kind and the language of the file itself.
  *
- * Built from the canonical registries by `@/lib/machine-surfaces` (the same
+ * Built from the canonical registries by `@/features/workshops/catalog/machine-surface` (the same
  * builder the agent tools use), CORS `*`, cached 1h, freshness from
  * SITE_CONTENT_DATE.
  */

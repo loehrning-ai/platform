@@ -428,7 +428,7 @@ function course(courseSlug: CourseSlug, locale?: Locale): CourseData {
 
 /**
  * Authored lessons of one block. Lesson-engine lessons get their legacy
- * `sections`/`quiz` projection here (see lib/lesson-engine/lesson.ts), so
+ * `sections`/`quiz` projection here (see ../lesson-engine/lib/lesson.ts), so
  * old- and new-format courses flow through the same queries during the
  * transition.
  */

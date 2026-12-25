@@ -43,8 +43,8 @@ const SERVER_SESSION_PROJECTS = new Set([
  * have unit coverage; this file mocks their browser boundary with route.fulfill
  * and proves the client round-trips.
  *
- * Every selector/string below is verified against src/app/konto/datenschutz/
- * page.tsx, src/proxy.ts, src/features/courses/core/types.ts (COURSE_SLUGS) and
+ * Every selector/string below is verified against
+ * src/features/account/privacy/components/datenschutz-client.tsx, src/proxy.ts, src/features/courses/core/types.ts (COURSE_SLUGS) and
  * src/features/courses/progress/lib/types.ts (UNIFIED_STORAGE_KEY) - no invented UI.
  */
 

@@ -16,7 +16,7 @@ import {
   streamOwnedRowFragments,
   type OwnedRowsPage,
   type OwnedRowsSource,
-} from "./owned-rows";
+} from "@/features/account/privacy/lib/owned-rows";
 
 const EXPORT_RATE_LIMIT_WINDOW_SECONDS = 60 * 60;
 const EXPORT_USER_RATE_LIMIT_MAX = 10;

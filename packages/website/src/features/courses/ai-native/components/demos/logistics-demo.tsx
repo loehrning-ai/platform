@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type JSX, Fragment } from "react";
 import { m } from "framer-motion";
 import { DemoOverline } from "./_shared";
-import { EASE_OUT_EXPO } from "@/lib/animations";
+import { EASE_OUT_EXPO } from "@/features/courses/components/animations";
 import { cn } from "@/lib/utils";
 
 /**

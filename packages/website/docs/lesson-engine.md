@@ -566,9 +566,10 @@ which uses no `eval` and has no property access.
   `quizScore === 1`. The progress-share importer applies the same rule.
 - **Retired ids** are dropped gracefully:
   - `normalizeCanonicalProgress` removes them from browser state.
-  - `server-store.ts` (`dropRetiredLessonEntries`) removes them from stored
-    rows before validation, so a row keeps its quiz result and timestamps and
-    later syncs of that row succeed.
+  - `src/features/courses/progress/lib/server-store.ts`
+    (`dropRetiredLessonEntries`) removes them from stored rows before
+    validation, so a row keeps its quiz result and timestamps and later syncs
+    of that row succeed.
   - The sync API itself stays strict.
 - **Workshop quiz and certificates**:
   - The final quiz stays per course (`config.ts` and `quiz/questions.json`).
@@ -590,8 +591,9 @@ which uses no `eval` and has no property access.
 - `ModuleOverview` is the hub: an overall ring, one "continue" link to the first
   unfinished lesson, module cards with rings and lesson rows, the shared
   `CourseAssessmentCta`, progress-link import/share and a scope notice.
-  `app/<slug>/kurs/page.tsx` passes slim `ModuleOverviewModule[]`, and
-  `kurs-content.tsx` adds the tagline and notice copy.
+  `src/app/<slug>/kurs/page.tsx` passes slim `ModuleOverviewModule[]`, and
+  `src/features/courses/<slug>/components/kurs-content.tsx` adds the tagline
+  and notice copy.
 - `ModuleOverview` builds lesson links from `lessonLinks`: `"block-hash"`
   (default) gives `<coursePath>/<moduleId>#lesson=<lessonId>`, `"segment"`
   gives `<coursePath>/<moduleId>/<lessonId>` for one route per lesson
@@ -624,8 +626,8 @@ Build new widgets from `_lab.tsx` (`LabSurface`, `LabButton`, `LabLive`,
 3. Add a unit test next to `lab-widgets.test.tsx`.
 
 `lesson-engine-design-contract.test.ts` picks up every widget in
-`features/courses/widgets/components/lab` automatically and checks that it announces results
-through a live region and reports completion.
+`src/features/courses/widgets/components/lab` automatically and checks that it
+announces results through a live region and reports completion.
 
 ## Course app
 
@@ -684,16 +686,17 @@ boxes, no poster numerals and no scene-coloured headings.
 5. **Course projects**:
    - `src/features/courses/projects/lib/identity.ts`: point `progressLessonId` at the
      last lesson.
-   - `milestone-manifest.ts`: assign the five stages (each non-empty, in
+   - `src/features/courses/projects/lib/milestone-manifest.ts`: assign the five stages (each non-empty, in
      course order).
 6. **Resume routing**: check that the ids follow the `-<module>-<lesson>` rule
    (`src/features/courses/catalog/resume.ts`).
-7. **Hub**: make `app/<slug>/kurs/page.tsx` and `kurs-content.tsx` render
-   `ModuleOverview`, as in `app/ki-fuehrerschein/kurs/`.
+7. **Hub**: make `src/app/<slug>/kurs/page.tsx` and
+   `src/features/courses/<slug>/components/kurs-content.tsx` render
+   `ModuleOverview`, as in `ki-fuehrerschein`.
 8. **Counts and copy**:
-   - `app/<slug>/page.tsx`: facts, outcomes, `courseWorkload` (`PT45M` style)
+   - `src/app/<slug>/page.tsx`: facts, outcomes, `courseWorkload` (`PT45M` style)
      and metadata.
-   - `app/<slug>/kurs/layout.tsx`, `app/<slug>/opengraph-image.tsx`.
+   - `src/app/<slug>/kurs/layout.tsx`, `src/app/<slug>/opengraph-image.tsx`.
    - `src/features/courses/catalog/catalog.ts` (`duration`, `durationMinutes`,
      `totalLessons`, `unitLabel`, `unitCount`, description) and
      `catalog-copy.ts` (EN).
@@ -709,53 +712,40 @@ boxes, no poster numerals and no scene-coloured headings.
       dated legal statements).
     - Update the integration counts, `claim-hygiene` (engine fields),
       `config.test`, `data.test`, `questions.test`,
-      `src/features/courses/projects/lib/*.test.ts` totals, `resume.test`,
-      `schema-validation.test`, page tests, the hub tests in
-      `course-hub-evidence-gates.test.tsx`, plus e2e specs that name block titles
-      or counts.
+      the totals in `src/features/courses/projects/lib/*.test.ts`,
+      `resume.test`, `src/lib/content/schema-validation.test.ts`, page tests and
+      the hub tests in `course-hub-evidence-gates.test.tsx`, plus e2e specs that
+      name block titles or counts.
 11. **Gates**:
     - From the repo root: `bun run typecheck`, `bun run lint`.
     - In `packages/website`: `bun run content:lint`,
       `bun run page-inventory:check`, `bun run english-routes:check`,
       `bunx vitest run`.
 
-## Porting AI-Native
+## AI-Native
 
-`AiNativeLesson` extends `BaseLesson`, so it accepts the same engine fields
-in `content/ai-native/modul-N-lessons.json` (and `en/`).
+`ai-native` runs on the engine like the other three Grundlagen courses. It has
+one route per lesson instead of one page per block, so some of its parts are in
+their own folder, `src/features/courses/ai-native/`. `AiNativeLesson` extends
+`BaseLesson` and accepts the same engine fields in
+`content/ai-native/modul-N-lessons.json` (and `en/`).
 
-**Already in place:**
-
-- `src/features/courses/ai-native/lib/data.ts` applies `projectEngineLesson`.
-- `app/ai-native/kurs/[moduleId]/[lessonId]/page.tsx` renders `LessonFlow`
-  (inside `AiNativeLessonPageShell`, with "next" links across modules and to
-  `/ai-native/kurs/quiz`) for every engine lesson. It skips the legacy header,
-  section reader, quiz and project studio.
-
-**Still to do:**
-
-1. **Lesson ids and modules**: keep the `modul_N_lesson_M` id shape, or update
-   `courseLessonHref` in `resume.ts` for the new shape. Update `MODULE_IDS`
-   in `src/features/courses/ai-native/lib/types.ts` and `modules.json` if the module count
-   changes.
-2. **Completion**: in `completion.ts`, replace the ids in
-   `AI_NATIVE_LESSON_IDS` and set
-   `CANONICAL_SECTION_IDS["ai-native"] = engineSteps(AI_NATIVE_LESSON_IDS)`.
-   Add `"ai-native"` to `LESSON_ENGINE_COURSE_SLUGS`, and remove
-   `AI_NATIVE_TRANSFER_PROOF_LESSON_IDS` if the quizless transfer lesson goes.
-3. **Projects and certificates**:
-   - `src/features/courses/projects/lib/identity.ts` `progressLessonId` and the
-     `milestone-manifest.ts` stages.
-   - `catalog.ts` `continueHref`.
-   - `config.ts` `certificateModules`.
-4. **Hub**: the module pages and the `/ai-native/kurs` hub can adopt
-   `ModuleOverview`. Pass modules (`id` = `modul_N`) with lesson ids and
-   `lessonLinks="segment"`, which links `/ai-native/kurs/<moduleId>/<lessonId>`.
-5. **Live tasks**: use `live-prompt-ab` for briefing and iteration tasks. It
-   already uses the practice API with recorded fallbacks. For the other
-   planned AI-Native exercises, use `calculator` (triage matrix, local vs cloud),
-   `decision-wizard` (permission scopes) and `doc-builder` (capstone brief),
-   or the existing `exercise-workflow-builder` and `exercise-context-budget`.
-   Those two store results in the AI-Native exercise store and do not yet
-   complete the reader checkpoint, so add a `useLabCompletion` call at their
-   done state before using them as engine exercises.
+- **Loader**: `src/features/courses/ai-native/lib/data.ts` applies
+  `projectEngineLesson`. `MODULE_IDS` is in
+  `src/features/courses/ai-native/lib/types.ts` and must match `modules.json`.
+- **Lesson route**: `src/app/ai-native/kurs/[moduleId]/[lessonId]/page.tsx`
+  renders `LessonFlow` inside `AiNativeLessonPageShell`, with "next" links
+  across modules and to `/ai-native/kurs/quiz`. A retired lesson id in a valid
+  module redirects to the hub.
+- **Hub**: `src/features/courses/ai-native/components/kurs/kurs-content.tsx`
+  renders `ModuleOverview` with `lessonLinks="segment"`, which links
+  `/ai-native/kurs/<moduleId>/<lessonId>`. A module URL redirects to the hub.
+- **Completion**: `AI_NATIVE_LESSON_IDS` in
+  `src/features/courses/catalog/completion.ts` lists the lessons. A change there
+  also needs the `progressLessonId` in
+  `src/features/courses/projects/lib/identity.ts` and the stages in
+  `milestone-manifest.ts` next to it.
+- **Older exercises**: `exercise-workflow-builder` and `exercise-context-budget`
+  store results in the AI-Native exercise store and do not complete the reader
+  checkpoint. Add a `useLabCompletion` call at their done state before using one
+  as an engine exercise.

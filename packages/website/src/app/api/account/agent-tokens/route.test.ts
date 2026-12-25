@@ -102,7 +102,7 @@ vi.mock("@/lib/observability/api-error", () => ({
 import {
   hashPersonalAccessToken,
   isPersonalAccessToken,
-} from "@/lib/agent-access/personal-tokens";
+} from "@/features/ai-access/agent-store/personal-tokens";
 import { DELETE, POST, runtime } from "./route";
 
 const ENDPOINT = "https://loehrning.ai/api/account/agent-tokens";

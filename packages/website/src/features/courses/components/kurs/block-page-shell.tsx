@@ -10,8 +10,8 @@ import {
   getBlockFreshness,
 } from "@/features/courses/core/data";
 import { LessonLayout } from "@/features/courses/components/kurs/lesson-layout";
-import { OpenWithYourAiRegion } from "@/features/courses/components/open-with-your-ai-region";
-import { hasLessonBodies } from "@/lib/mcp/catalog";
+import { OpenWithYourAiRegion } from "@/components/open-with-your-ai/open-with-your-ai-region";
+import { hasLessonBodies } from "@/features/courses/catalog/lesson-bodies";
 import { lessonUri } from "@/lib/mcp/uris";
 import { SITE_URL } from "@/lib/seo/json-ld";
 import type { BlockId, CourseSlug } from "@/features/courses/core/types";

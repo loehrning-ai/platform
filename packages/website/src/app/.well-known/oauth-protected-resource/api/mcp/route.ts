@@ -1,4 +1,4 @@
-import { protectedResourceMetadataResponse } from "@/lib/mcp/protected-resource";
+import { protectedResourceMetadataResponse } from "@/features/ai-access/mcp/protected-resource";
 
 /**
  * GET /.well-known/oauth-protected-resource/api/mcp

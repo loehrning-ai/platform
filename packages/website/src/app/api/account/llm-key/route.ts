@@ -16,16 +16,16 @@ import {
 import {
   isAccountKeyEnvelopeError,
   sealAccountKey,
-} from "@/lib/llm-keys/envelope";
-import { validateAccountLlmKey } from "@/lib/llm-keys/provider-validation";
+} from "@/features/ai-access/keys/envelope";
+import { validateAccountLlmKey } from "@/features/ai-access/keys/provider-validation";
 import {
   ACCOUNT_LLM_PROVIDERS,
   isAccountLlmKeyShape,
-} from "@/lib/llm-keys/providers";
+} from "@/features/ai-access/keys/providers";
 import {
   deleteAccountLlmKey,
   upsertAccountLlmKey,
-} from "@/lib/llm-keys/store";
+} from "@/features/ai-access/keys/store";
 
 /**
  * The bring-your-own-key vault.

@@ -1,4 +1,4 @@
-import { EU_AI_ACT_OG_SIZE, euAiActOgAlt, renderEuAiActOgCard } from "./og-card";
+import { EU_AI_ACT_OG_SIZE, euAiActOgAlt, renderEuAiActOgCard } from "@/features/blog/articles/eu-ai-act-grundlagen/og-card";
 
 // English card, re-exported by /en/blog/eu-ai-act-grundlagen through the
 // generated mirror (scripts/generate-english-route-mirror.mjs).

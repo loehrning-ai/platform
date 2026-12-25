@@ -1,14 +1,14 @@
 import { describe, it, expect } from "vitest";
 import sitemap from "../sitemap";
 import robots from "../robots";
-import { BLOG_POSTS } from "@/lib/blog-metadata";
+import { BLOG_POSTS } from "@/features/blog/lib/blog-metadata";
 import { books } from "@/features/books/lib/books";
 import { getBookChapterList } from "@/features/books/lib/book-reader-content";
 import { LAB_TASKS } from "@/features/lab/lib/tasks";
-import { demos } from "@/lib/demos";
+import { demos } from "@/features/workshops/catalog/demos";
 import { ALL_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { OPEN_SOURCE_ARTIFACTS } from "@/features/open-source/lib/artifacts";
-import { getWorkshopKitSlugs, getWorkshopSlugs } from "@/lib/workshops";
+import { getWorkshopKitSlugs, getWorkshopSlugs } from "@/features/workshops/catalog/workshops";
 import { CRAWL_CONTRACT } from "@/lib/crawl/contract";
 import { hasEnglishContentParity } from "@/lib/i18n/content-parity";
 

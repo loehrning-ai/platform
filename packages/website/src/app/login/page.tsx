@@ -2,17 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { AnalyticsLoginAvailability } from "@/lib/analytics/registry";
-import { LoginScene } from "@/components/login/login-scene";
+import { LoginScene } from "@/features/account/login/components/login-scene";
 import { getAuthenticatedUser } from "@/lib/supabase/auth-server";
 import { sanitizeNextPath } from "@/lib/auth/routes";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { getRuntimeFeatures } from "@/lib/runtime-features";
 import { createNoindexPageMetadata } from "@/lib/seo/page-metadata";
-import { LOGIN_COPY, type LoginUnavailableReason } from "./login-copy";
-import { LoginForm } from "./login-form";
-import { LoginGateSignal } from "./login-gate-signal";
-import "./login-scene.css";
+import { LOGIN_COPY, type LoginUnavailableReason } from "@/features/account/login/lib/login-copy";
+import { LoginForm } from "@/features/account/login/components/login-form";
+import { LoginGateSignal } from "@/features/account/login/components/login-gate-signal";
+import "@/features/account/login/components/login-scene.css";
 
 /**
  * Which method families the page offers: the email link, OAuth (Google or

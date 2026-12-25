@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ArticleBody, ArticleFoot, ArticleHead } from "../_components/article";
-import type { TocItem } from "../_components/article-toc";
-import { DatesPaper } from "../_components/papers";
-import { postBySlug } from "../_components/posts";
+import { ArticleBody, ArticleFoot, ArticleHead } from "@/features/blog/components/article";
+import type { TocItem } from "@/features/blog/components/article-toc";
+import { DatesPaper } from "@/features/blog/components/papers";
+import { postBySlug } from "@/features/blog/components/posts";
 import { JsonLd, ORG_ID, PERSON_ID, SITE_URL } from "@/lib/seo/json-ld";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
@@ -11,22 +11,22 @@ import {
   type Locale,
 } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { Einstieg } from "./_sections/einstieg";
-import { Grundlagen } from "./_sections/grundlagen";
-import { Risikoklassen } from "./_sections/risikoklassen";
-import { Zeitplan } from "./_sections/zeitplan";
-import { Stand2026 } from "./_sections/stand-2026";
-import { DeineRechte } from "./_sections/deine-rechte";
-import { Praxis } from "./_sections/praxis";
-import { Quellen } from "./_sections/quellen";
-import { EinstiegEn } from "./_sections/en/einstieg";
-import { GrundlagenEn } from "./_sections/en/grundlagen";
-import { RisikoklassenEn } from "./_sections/en/risikoklassen";
-import { ZeitplanEn } from "./_sections/en/zeitplan";
-import { Stand2026En } from "./_sections/en/stand-2026";
-import { DeineRechteEn } from "./_sections/en/deine-rechte";
-import { PraxisEn } from "./_sections/en/praxis";
-import { QuellenEn } from "./_sections/en/quellen";
+import { Einstieg } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/einstieg";
+import { Grundlagen } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/grundlagen";
+import { Risikoklassen } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/risikoklassen";
+import { Zeitplan } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/zeitplan";
+import { Stand2026 } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/stand-2026";
+import { DeineRechte } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/deine-rechte";
+import { Praxis } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/praxis";
+import { Quellen } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/quellen";
+import { EinstiegEn } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/einstieg";
+import { GrundlagenEn } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/grundlagen";
+import { RisikoklassenEn } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/risikoklassen";
+import { ZeitplanEn } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/zeitplan";
+import { Stand2026En } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/stand-2026";
+import { DeineRechteEn } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/deine-rechte";
+import { PraxisEn } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/praxis";
+import { QuellenEn } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/quellen";
 
 // Dates come from the canonical manifest so they never drift.
 const POST = postBySlug("eu-ai-act-grundlagen");

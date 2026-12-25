@@ -61,12 +61,12 @@ vi.mock("@/lib/observability/api-error", () => ({
   reportApiError: (...args: unknown[]) => mockReportApiError(...args),
 }));
 
-vi.mock("./canonical-exercise", () => ({
+vi.mock("@/features/courses/ai-native/lib/grade-exercise/canonical-exercise", () => ({
   resolveCanonicalExercise: (...args: unknown[]) =>
     mockResolveCanonicalExercise(...args),
 }));
 
-import { __resetEngineState } from "./engine";
+import { __resetEngineState } from "@/features/courses/ai-native/lib/grade-exercise/engine";
 import { POST } from "./route";
 
 const VALID_REQUEST = {

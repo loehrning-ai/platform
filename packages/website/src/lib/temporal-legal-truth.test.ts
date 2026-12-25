@@ -8,7 +8,8 @@ const PUBLIC_TEXT_ROOTS = [
   resolve(ROOT, "content"),
   resolve(ROOT, "src/app/blog"),
   resolve(ROOT, "src/app/eu-ai-act-kurs"),
-  resolve(ROOT, "src/lib/blog-metadata.ts"),
+  resolve(ROOT, "src/features/blog"),
+  resolve(ROOT, "src/features/courses/eu-ai-act-kurs"),
 ];
 const TEXT_EXTENSIONS = new Set([".json", ".md", ".ts", ".tsx"]);
 
@@ -21,7 +22,7 @@ function collectTextFiles(path: string, result: string[] = []): string[] {
   }
 
   for (const entry of readdirSync(path)) {
-    if (["node_modules", ".next"].includes(entry)) continue;
+    if (["node_modules", ".next", "recordings"].includes(entry)) continue;
     collectTextFiles(resolve(path, entry), result);
   }
   return result;

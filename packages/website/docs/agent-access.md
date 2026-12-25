@@ -56,9 +56,10 @@ answer.
 
 ## Tools and resources
 
-Source: `src/lib/mcp/tools/*.ts`, `src/lib/mcp/resources.ts`. Every tool is a
+Source: `src/features/ai-access/mcp/tools/*.ts`, `src/features/ai-access/mcp/resources.ts`. Every tool is a
 pure function over the canonical content registries; there is no second
-catalog, and nothing under `src/lib/mcp` can reach a write path (a source-scan
+catalog, and nothing under `src/features/ai-access/mcp` or `src/lib/mcp` (the
+shared addresses, limits and error codes) can reach a write path (a source-scan
 test in `tools/registry.test.ts` enforces this).
 
 | Kind | Tools | Resources |
@@ -73,8 +74,8 @@ never completes a lesson, never issues a certificate of participation.
 ### Current wiring
 
 `src/app/api/mcp/route.ts` registers the public tools and resources. The bearer
-resolver (`src/lib/mcp/auth.ts`) and the two authenticated tools
-(`src/lib/mcp/tools/authenticated.ts`) are complete and tested but not yet
+resolver (`src/features/ai-access/mcp/auth.ts`) and the two authenticated tools
+(`src/features/ai-access/mcp/tools/authenticated.ts`) are complete and tested but not yet
 called from the endpoint, so over HTTP every request is treated as anonymous:
 `tools/list` shows the ten public tools, a bearer header is ignored, and no
 audit row is written for an MCP call. The account chat already records its
@@ -96,9 +97,9 @@ that call exists in the route.
 
 ## Credentials
 
-Four kinds of credential touch the agent surface. Source: `src/lib/mcp/auth.ts`,
-`src/lib/mcp/oauth-jwt.ts`, `src/lib/mcp/jwks.ts`,
-`src/lib/agent-access/personal-tokens.ts`, `src/lib/llm-keys/`.
+Four kinds of credential touch the agent surface. Source: `src/features/ai-access/mcp/auth.ts`,
+`src/features/ai-access/mcp/oauth-jwt.ts`, `src/features/ai-access/mcp/jwks.ts`,
+`src/features/ai-access/agent-store/personal-tokens.ts`, `src/features/ai-access/keys/`.
 
 ### 1. OAuth 2.1 access token
 
@@ -186,7 +187,7 @@ credential at all (RFC 6750). Rejection codes: `missing_credentials`,
 
 ## Scopes
 
-Source: `src/lib/mcp/protected-resource.ts`, `src/app/oauth/consent/consent-copy.ts`.
+Source: `src/features/ai-access/mcp/protected-resource.ts`, `src/features/ai-access/consent/consent-copy.ts`.
 
 The metadata documents advertise `openid`, `email` and `profile`. The consent
 page also documents `phone`, and prints one plain sentence for any scope it
@@ -226,7 +227,7 @@ after the stream has started arrive as in-band error events.
 
 ### Structured request and tool lines
 
-Source: `src/lib/mcp/observability.ts`. Two JSON lines, written through
+Source: `src/features/ai-access/mcp/observability.ts`. Two JSON lines, written through
 `console.warn` (the production boundary replaces `console.error` with a fixed
 redaction marker, so a diagnostic written there would vanish):
 
@@ -251,7 +252,7 @@ today that is the case for `/api/mcp`, `/api/account/chat`,
 ### The audit trail
 
 Table `public.agent_access_events`, written by
-`src/lib/agent-access/record.ts`.
+`src/features/ai-access/agent-store/record.ts`.
 
 | Column | Content |
 | --- | --- |
@@ -290,7 +291,7 @@ report for the credential under test.
 | --- | --- | --- | --- |
 | `public.agent_access_tokens` | `20260905120000_add_agent_access_tokens.sql` | cascade on account deletion | not yet included; the non-secret columns (`id`, `name`, `prefix`, `created_at`, `last_used_at`, `revoked_at`) belong in `src/app/api/account/export/route.ts`, `token_hash` never |
 | `public.agent_access_events` | `20260905120100_add_agent_access_events.sql` | cascade, plus the 30-day prune | not yet included; the rows are the learner's own activity record and belong in the export |
-| `public.account_llm_keys` | `20260905120200_add_account_llm_keys.sql` | cascade | excluded on purpose and tested (`src/lib/llm-keys/export-exclusion.test.ts`): a sealed key is not personal data the learner needs back, and exporting ciphertext would only widen its exposure |
+| `public.account_llm_keys` | `20260905120200_add_account_llm_keys.sql` | cascade | excluded on purpose and tested (`src/features/ai-access/keys/export-exclusion.test.ts`): a sealed key is not personal data the learner needs back, and exporting ciphertext would only widen its exposure |
 
 All three follow the platform's RLS pattern: an owner-scoped select policy for
 `authenticated` using `(select auth.uid()) = user_id`, a `service_role` policy
@@ -319,7 +320,7 @@ deployment.
 
 ## Rotating `ACCOUNT_LLM_KEK`
 
-Facts that shape the procedure (`src/lib/llm-keys/envelope.ts`):
+Facts that shape the procedure (`src/features/ai-access/keys/envelope.ts`):
 
 - There is exactly one key-encryption key per environment, and a ciphertext
   carries no key id. The envelope has no dual-key window and this tree has no
@@ -399,7 +400,7 @@ the two lists in that file.
 ```bash
 cd packages/website
 bunx vitest run src/lib/crawl src/app/__tests__/robots.test.ts src/app/llms.txt
-bunx vitest run src/lib/mcp src/lib/agent-access src/lib/llm-keys src/app/api/mcp src/app/api/account
+bunx vitest run src/features/ai-access src/lib/mcp src/components/open-with-your-ai src/app/api/mcp src/app/api/account src/app/konto/ki src/app/oauth
 node scripts/skills-mirror-check.mjs
 bun run page-inventory:check
 ```

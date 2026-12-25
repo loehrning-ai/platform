@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import "./_styles/article.css";
+import "@/features/blog/styles/article.css";
 
 export const metadata: Metadata = {
   title: {

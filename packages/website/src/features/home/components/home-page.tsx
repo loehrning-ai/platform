@@ -20,11 +20,11 @@ import {
 } from "@/features/lab/lib/tasks";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { TIM_ENTITY } from "@/lib/seo/entity";
-import { getWorkshops } from "@/lib/workshops";
+import { getWorkshops } from "@/features/workshops/catalog/workshops";
 import { outlinePath } from "../lib/day";
 import germany from "../lib/germany.json";
 import { HOME_COPY } from "../lib/home-copy";
-import { letterAnchor } from "../lib/letter";
+import { letterAnchor } from "@/lib/letter-anchor";
 import { DayGlobe, type GlobeTask } from "./day-globe";
 import { LetterForm } from "./letter-form";
 import "@/components/site/bands.css";

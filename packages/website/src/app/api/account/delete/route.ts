@@ -12,8 +12,8 @@ import {
   hashedAuthenticatedRateLimitKey,
   hashedClientRateLimitKey,
 } from "@/lib/security/rate-limit";
-import { hasRecentSessionAuthentication } from "./recent-authentication";
-import { PreDeleteStepError, runPreDeleteSteps } from "./pre-delete";
+import { hasRecentSessionAuthentication } from "@/features/account/privacy/lib/recent-authentication";
+import { PreDeleteStepError, runPreDeleteSteps } from "@/features/account/privacy/lib/pre-delete";
 
 // Account deletion is irreversible and rare: 3 attempts per client per 24h.
 // Uses the durable, cross-region limiter (Supabase RPC with in-memory
@@ -301,7 +301,7 @@ export async function DELETE(request: Request) {
   // below and before the authoritative deleteUser() call further down. That
   // call removes the only owner reference the platform has, so work that
   // misses this window can never be repeated: new work belongs in
-  // PRE_DELETE_STEPS (see ./pre-delete.ts), never after the deletion.
+  // PRE_DELETE_STEPS (see src/features/account/privacy/lib/pre-delete.ts), never after the deletion.
   // A failing step is fail-closed on purpose - the account, its sessions and
   // all of its rows stay exactly as they were, and the caller may retry.
   const preDelete = await runPreDeleteSteps({

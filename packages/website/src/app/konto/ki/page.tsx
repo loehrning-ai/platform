@@ -17,8 +17,8 @@ import {
   createAuthServerClient,
   getAuthenticatedUser,
 } from "@/lib/supabase/auth-server";
-import { fetchAccountLlmKeySummary } from "@/lib/llm-keys/store";
-import { KontoSectionFrame } from "../sections/section-frame";
+import { fetchAccountLlmKeySummary } from "@/features/ai-access/keys/store";
+import { KontoSectionFrame } from "@/features/account/overview/components/section-frame";
 import {
   fetchAgentAccessEvents,
   fetchAgentTokens,
@@ -27,16 +27,16 @@ import {
   type AgentTokenView,
   type OAuthGrantView,
   type RegionOutcome,
-} from "./account-agent-data";
-import { ACCOUNT_CHAT_PROVIDER } from "./agent-account-contract";
-import { ChatWorkbench } from "./chat-workbench";
-import { KI_TEXT } from "./controls";
-import { GrantsPanel } from "./grants-panel";
-import { AGENT_ACCOUNT_COPY, type AgentAccountCopy } from "./ki-copy";
-import type { StoredKeyState } from "./key-form";
-import { readLessonContext } from "./lesson-context";
-import { formatUtcMoment } from "./moment";
-import { TokensPanel } from "./tokens-panel";
+} from "@/features/ai-access/settings/lib/account-agent-data";
+import { ACCOUNT_CHAT_PROVIDER } from "@/features/ai-access/settings/lib/agent-account-contract";
+import { ChatWorkbench } from "@/features/ai-access/chat/components/chat-workbench";
+import { KI_TEXT } from "@/features/ai-access/settings/controls";
+import { GrantsPanel } from "@/features/ai-access/settings/components/grants-panel";
+import { AGENT_ACCOUNT_COPY, type AgentAccountCopy } from "@/features/ai-access/settings/lib/ki-copy";
+import type { StoredKeyState } from "@/features/ai-access/settings/components/key-form";
+import { readLessonContext } from "@/features/ai-access/chat/lib/lesson-context";
+import { formatUtcMoment } from "@/features/ai-access/settings/lib/moment";
+import { TokensPanel } from "@/features/ai-access/settings/components/tokens-panel";
 
 /**
  * /konto/ki: everything an account owner needs in order to let their own AI

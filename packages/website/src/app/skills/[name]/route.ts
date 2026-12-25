@@ -1,7 +1,7 @@
 export const runtime = "nodejs";
 
-import { listSkillNames, readSkillDocument } from "@/app/skills/_lib/registry";
-import { skillNameFromZipSegment, skillZip, SKILL_ZIP_SUFFIX } from "@/app/skills/_lib/skill-zip";
+import { listSkillNames, readSkillDocument } from "@/lib/skills/registry";
+import { skillNameFromZipSegment, skillZip, SKILL_ZIP_SUFFIX } from "@/lib/skills/skill-zip";
 
 /**
  * GET /skills/<name>.zip

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { render, screen } from "@testing-library/react";
 import postcss from "postcss";
@@ -42,9 +42,21 @@ import { expectCapsInsideScene, expectNoMennigeInScene } from "@/test/plakat-sce
 const PLAKAT_DIR = __dirname;
 const WEBSITE = join(PLAKAT_DIR, "..", "..", "..");
 const SRC = join(WEBSITE, "src");
-const productionSources = readdirSync(PLAKAT_DIR)
-  .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
-  .map((file) => ({ file, source: readFileSync(join(PLAKAT_DIR, file), "utf8") }));
+const sourcesIn = (directory: string) =>
+  readdirSync(directory)
+    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
+    .map((file) => ({ file, source: readFileSync(join(directory, file), "utf8") }));
+/** The stage scenes follow the same rules; each lives with its workshop. */
+const WORKSHOPS_DIR = join(SRC, "features/workshops");
+const sceneSources = readdirSync(WORKSHOPS_DIR)
+  .map((slug) => join(WORKSHOPS_DIR, slug, "hero"))
+  .filter((directory) => existsSync(directory))
+  .flatMap(sourcesIn);
+const productionSources = [
+  ...sourcesIn(PLAKAT_DIR),
+  ...sceneSources,
+  ...sourcesIn(join(WORKSHOPS_DIR, "components")).filter(({ file }) => file === "hero-motion.tsx"),
+];
 const FORMATS: readonly PosterFormat[] = ["portrait", "landscape", "strip"];
 const ROLE_CLASSES = new Set(["fill-scene-ground", "fill-scene-ink", "fill-scene-mid"]);
 
@@ -311,6 +323,10 @@ const POSTERS = [
 // ─── Tests ─────────────────────────────────────────────────────────────────
 
 describe("plakat primitives: source contract", () => {
+  it("reads the stage scene of all seven workshops", () => {
+    expect(sceneSources).toHaveLength(7);
+  });
+
   it.each(productionSources)("$file stays square, flat, server-safe and token-only", ({ source }) => {
     expect(source).not.toMatch(/\brounded-(?:sm|md|lg|xl|2xl|3xl|full)\b/);
     expect(source).not.toMatch(/\bshadow-/);
@@ -648,7 +664,7 @@ describe("Mennige stays out of a scene", () => {
   it("gives the site's buttons the scene's own pair in a workshop band", () => {
     for (const button of [SITE_BUTTON, SITE_BUTTON_QUIET]) expect(button).toContain("var(--day-ink,");
     expect(SITE_BUTTON).toContain("bg-[var(--day-button,");
-    const css = readFileSync(join(SRC, "components/workshops/workshop-band.css"), "utf8");
+    const css = readFileSync(join(SRC, "features/workshops/components/workshop-band.css"), "utf8");
     expect(css).toMatch(/\[data-workshop-band\] \{[^}]*--day-button: var\(--color-scene-button\);/);
     expect(css).toMatch(/\[data-workshop-band\] \{[^}]*--day-button-ink: var\(--color-scene-button-text\);/);
     expect(css).toMatch(/\[data-workshop-band\] \{[^}]*--day-ink: var\(--color-scene-ink\);/);

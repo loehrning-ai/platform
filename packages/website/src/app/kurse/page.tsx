@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Fragment } from "react";
 import Link from "next/link";
 import { JsonLd, SITE_URL } from "@/lib/seo/json-ld";
-import { createCoursesGraph } from "@/lib/seo/course-discovery";
+import { createCoursesGraph } from "@/features/courses/discovery/course-discovery";
 import { COURSE_HUB_COPY } from "@/features/courses/catalog/course-hub-copy";
 import { TOTAL_QUESTIONS } from "@/features/ki-check/lib/questions";
 import {
@@ -11,9 +11,9 @@ import {
   type Locale,
 } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { LearningAtlas, type OpenStart } from "./learning-atlas";
+import { LearningAtlas, type OpenStart } from "@/features/courses/components/hub/learning-atlas";
 import { getCourseAccess } from "@/features/courses/catalog/access";
-import { getWorkshops } from "@/lib/workshops";
+import { getWorkshops } from "@/features/workshops/catalog/workshops";
 import {
   SITE_CONTAINER,
   SITE_H1,

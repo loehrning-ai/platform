@@ -44,7 +44,7 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 vi.mock("@/lib/auth/admin-config", () => ({
   configuredAdminUserId: mocks.configuredAdminUserId,
 }));
-vi.mock("@/lib/auth/admin-identity", () => ({
+vi.mock("@/features/account/statistics/admin-identity", () => ({
   requireAdminUser: mocks.requireAdminUser,
 }));
 

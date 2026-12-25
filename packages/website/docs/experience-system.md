@@ -91,7 +91,7 @@ A course lesson and a book chapter put `data-reader="focus"` on their outermost 
 The readers keep the paper look: Kalkweiß `#f7f1e7`, Bogen, Beton and one Mennige accent, where people read for a long time.
 
 - **Lessons.** The four Grundlagen courses use the course-app system in [`lesson-engine.md`](./lesson-engine.md), the technical courses their own frame. The landing pages and `/kurse` have the site's look.
-- **Demos.** The hub `/demos` has the site's look, with each demo's own drawing on its workshop's scene. A demo page uses Glas, a material for these routes only: [`demos-v4-glas.md`](./demos-v4-glas.md). A drawing in the hub shows its result. It plays its short story (at most 3.6 seconds) once when a mouse rests on it or the keyboard reaches its link, never on scroll or touch. `bun run demo-tiles:generate` compiles the motion; `src/components/demos/demo-contract.test.ts` checks each demo's folder.
+- **Demos.** The hub `/demos` has the site's look, with each demo's own drawing on its workshop's scene. A demo page uses Glas, a material for these routes only: [`demos-v4-glas.md`](./demos-v4-glas.md). A drawing in the hub shows its result. It plays its short story (at most 3.6 seconds) once when a mouse rests on it or the keyboard reaches its link, never on scroll or touch. `bun run demo-tiles:generate` compiles the motion; `src/features/workshops/demos/components/demo-contract.test.ts` checks each demo's folder.
 - **The book.** `/buecher` and the page about a book have the site's look; the chapters are readers.
 
 ### Book motion exception
@@ -115,7 +115,7 @@ A third scroll-linked effect needs an entry here first.
 
 ## Workshop stage and scenes
 
-A workshop page opens with its poster band, which offers every material with one main action. The stage (`src/components/workshops/workshop-stage.tsx`, `data-workshop-stage`) lists the material again with its facts and shows one real file from the kit beside it. Nothing on the workshop pages collapses. Details: [`workshop-standard.md`](./workshop-standard.md).
+A workshop page opens with its poster band, which offers every material with one main action. The stage (`src/features/workshops/components/workshop-stage.tsx`, `data-workshop-stage`) lists the material again with its facts and shows one real file from the kit beside it. Nothing on the workshop pages collapses. Details: [`workshop-standard.md`](./workshop-standard.md).
 
 The seven motion scenes (`src/components/plakat/hero-*`) belonged to the earlier stage. No page shows them now. Their files stay because the freeze guard protects the files of earlier workshops. A page that shows one again keeps their contract: one server-rendered SVG of 600 by 500, hidden from assistive technology, no text, no script; the base styles are the finished still frame; only transform, opacity and `stroke-dashoffset` move, inside `prefers-reduced-motion: no-preference`; and a pause control stands next to it (WCAG 2.2.2). Each scene's test checks its files.
 
@@ -148,7 +148,7 @@ WCAG 2.2 AA, plus these rules:
 
 ## The login exception
 
-The owner asked for this page's background: a near-black `#050505` scene with a still dot grid, a vignette and eight drifting dot shapes under a dark card. It is scoped to `.login-scene` (`src/app/login/login-scene.css`), so the header and the footer keep the page's ground.
+The owner asked for this page's background: a near-black `#050505` scene with a still dot grid, a vignette and eight drifting dot shapes under a dark card. It is scoped to `.login-scene` (`src/features/account/login/components/login-scene.css`), so the header and the footer keep the page's ground.
 
 - The canvas is decoration: `aria-hidden`, no pointer events, loaded lazily, about 30 frames a second, and still while the tab is hidden.
 - Reduced motion loads no canvas and shows no switch.
@@ -161,7 +161,7 @@ The owner asked for this page's background: a near-black `#050505` scene with a 
 | Poster colours, pairings, one mapping | `src/lib/plakat/palettes.test.ts`, `node scripts/plakat/build-pairings.mjs --check` |
 | Long words at 320px | `src/lib/plakat/fit.test.ts` |
 | Poster rules in the source | `src/components/plakat/plakat.test.tsx`, `tests/e2e/plakat-contrast.spec.ts` |
-| Glas only in the demos | `src/lib/glass.test.ts`, `src/lib/glas.test.ts` |
+| Glas only in the demos | `src/lib/glass.test.ts`, `src/features/workshops/demos/lib/glas.test.ts` |
 | Shell and reader bar | `tests/e2e/mobile-shell.spec.ts`, `tests/e2e/reader-focus-mode.spec.ts` |
 | Book stage, figures and data | `src/features/books/reader/stage/*.test.*`, `src/features/books/lib/book-figures.test.ts`, `tests/e2e/book-figures.spec.ts` |
 | Reduced motion | `src/lib/motion-policy-contract.test.ts`, `tests/e2e/a11y-reduced-motion.spec.ts` |

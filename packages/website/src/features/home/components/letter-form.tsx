@@ -8,8 +8,8 @@ import {
 } from "@/components/site/classes";
 import type { Locale } from "@/lib/i18n/locale";
 import { TIM_ENTITY } from "@/lib/seo/entity";
-import { HOME_COPY, type LetterKind } from "../lib/home-copy";
-import { letterAnchor } from "../lib/letter";
+import { HOME_COPY } from "../lib/home-copy";
+import { letterAnchor, type LetterKind } from "@/lib/letter-anchor";
 
 /**
  * Four reasons to write, and the letter that belongs to the chosen one. The

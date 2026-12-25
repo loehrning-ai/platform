@@ -33,11 +33,8 @@ import {
   getAllLessons as getAiNativeLessons,
   getModules,
 } from "@/features/courses/ai-native/lib/data";
-import {
-  getAllLessons,
-  getBlocks,
-  type CourseSlug,
-} from "@/features/courses/core/data";
+import { getAllLessons, getBlocks } from "@/features/courses/core/data";
+import type { CourseSlug } from "@/features/courses/core/types";
 import type { BucketSortProps } from "@/features/courses/widgets/components/lab/bucket-sort";
 import type { ClaimCheckerProps } from "@/features/courses/widgets/components/lab/claim-checker";
 import type { PiiRedactorProps } from "@/features/courses/widgets/components/lab/pii-redactor";

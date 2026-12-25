@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useCheckpoint } from "@/features/courses/progress/lib";
-import { EASE_OUT_EXPO } from "@/lib/animations";
+import { EASE_OUT_EXPO } from "@/features/courses/components/animations";
 import {
   handleRovingFocusKeyDown,
   rovingTabIndex,

@@ -1,5 +1,5 @@
-import Demo from "@/components/demos/datenbereitschaft-fuer-ki";
-import { BEATS } from "@/lib/demo-cases/datenbereitschaft-fuer-ki/beats";
+import Demo from "@/features/workshops/datenbereitschaft-fuer-ki/demo";
+import { BEATS } from "@/features/workshops/datenbereitschaft-fuer-ki/case/beats";
 import { demoMetadata, renderDemoRoute } from "../_lib/demo-route";
 
 const SLUG = "datenbereitschaft-fuer-ki";

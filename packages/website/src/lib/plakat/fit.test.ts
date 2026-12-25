@@ -3,15 +3,15 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ENTRY_PAGE_COPY } from "@/app/einstieg/einstieg-copy";
-import { splitTitle } from "@/app/workshops/workshop-title";
+import { splitTitle } from "@/features/workshops/components/workshop-title";
 import { SITE_CONTAINER, SITE_H1 } from "@/components/site/classes";
 import { getBookDisplay } from "@/features/books/lib/book-copy";
 import { books } from "@/features/books/lib/books";
 import { HOME_COPY } from "@/features/home/lib/home-copy";
 import { LAB_TASKS } from "@/features/lab/lib/tasks";
-import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
-import { PROFILE_COPY } from "@/lib/i18n/profile-copy";
-import { getWorkshops } from "@/lib/workshops";
+import { DEMOS_PAGE_COPY } from "@/features/workshops/demos/lib/demos-ui-copy";
+import { PROFILE_COPY } from "@/features/about/lib/profile-copy";
+import { getWorkshops } from "@/features/workshops/catalog/workshops";
 import {
   breakSegments,
   fitEm,
@@ -38,7 +38,7 @@ function clampSize(source: string): (viewport: number) => number {
   return (viewport) => Math.min(max * 16, Math.max(min * 16, base * 16 + (vw / 100) * viewport));
 }
 
-const WORKSHOP_BAND = "src/components/workshops/workshop-band.tsx";
+const WORKSHOP_BAND = "src/features/workshops/components/workshop-band.tsx";
 const CHAPTER_BAND = "src/features/books/reader/chapter-band.tsx";
 const CHAPTER_CSS = "src/features/books/reader/stage/chapter-stage.css";
 
@@ -110,7 +110,7 @@ const SITE_H1_PAGES: readonly { readonly file: string; readonly titles: readonly
     titles: LOCALES.map((locale) => ({ id: `einstieg ${locale}`, text: ENTRY_PAGE_COPY[locale].title })),
   },
   {
-    file: "src/app/ueber-mich/ueber-mich-content.tsx",
+    file: "src/features/about/components/ueber-mich-content.tsx",
     titles: LOCALES.map((locale) => ({ id: `ueber-mich ${locale}`, text: PROFILE_COPY[locale].hero.title })),
   },
   {

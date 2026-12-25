@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
+import { DEMOS_PAGE_COPY } from "@/features/workshops/demos/lib/demos-ui-copy";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 
 /**

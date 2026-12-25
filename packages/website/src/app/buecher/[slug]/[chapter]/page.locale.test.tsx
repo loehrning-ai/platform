@@ -35,7 +35,7 @@ vi.mock("@/features/books/reader/chapter-reader", () => ({
   ),
 }));
 
-vi.mock("@/components/learning/resource-context-banner", () => ({
+vi.mock("@/features/books/reader/resource-context-banner", () => ({
   ResourceContextBanner: () => <div data-testid="resource-context" />,
 }));
 

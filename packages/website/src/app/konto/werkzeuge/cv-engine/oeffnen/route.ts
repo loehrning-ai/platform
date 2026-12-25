@@ -59,8 +59,8 @@ import { redirectInterstitialResponse } from "@/lib/security/redirect-interstiti
 // client it constructs is used for exactly one call.
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAuthenticatedUser } from "@/lib/supabase/auth-server";
-import { cvEngineHandoffUrl, cvEngineSignInUrl } from "../handoff-url";
-import { cvEngineHandoffOrigin } from "../hosted-readiness";
+import { cvEngineHandoffUrl, cvEngineSignInUrl } from "@/features/account/cv-engine/handoff-url";
+import { cvEngineHandoffOrigin } from "@/features/account/cv-engine/hosted-readiness";
 
 const ROUTE = "/konto/werkzeuge/cv-engine/oeffnen";
 

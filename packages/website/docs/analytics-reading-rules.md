@@ -11,9 +11,9 @@ Every fact below comes from the code in this tree. The source of truth is:
 - `src/lib/analytics/dispatch.ts`: the runtime filter in front of the Vercel SDK
 - `src/lib/analytics/events.ts`: the typed helpers the components call
 - `src/lib/analytics/url-policy.ts`: what the page URL on every record may contain
-- `src/lib/admin/analytics-aggregates.ts` and `src/lib/admin/vercel-analytics.ts`:
+- `src/features/account/statistics/analytics-aggregates.ts` and `src/features/account/statistics/vercel-analytics.ts`:
   the two readers behind the statistics page
-- `src/lib/auth/admin-identity.ts`: the owner gate
+- `src/features/account/statistics/admin-identity.ts`: the owner gate
 - `src/app/konto/statistik/page.tsx`: the statistics page
 
 When those files change, update this note. The rules in sections 3, 6 and 7 are
@@ -53,8 +53,8 @@ e-mail address or free text cannot reach Vercel.
   `eu-ai-act-kurs`, `ki-und-gesellschaft`.
 - **Lesson ordinals** (39): `l01` to `l39`. The position of the lesson in the
   course's canonical order, never the lesson id. Canonical lengths at the time
-  of writing: ki-fuehrerschein 18, eu-ai-act-kurs 24, ki-und-gesellschaft 9,
-  ai-native 27, ai-native-operator 39, and 12 each for
+  of writing: ki-fuehrerschein 8, eu-ai-act-kurs 10, ki-und-gesellschaft 8,
+  ai-native 9, ai-native-operator 39, and 12 each for
   data-infrastructure, data-engineering-fundamentals and data-science. The
   authoritative lengths are `CANONICAL_LESSON_IDS` in
   `src/features/courses/catalog/completion.ts`.
@@ -83,8 +83,12 @@ e-mail address or free text cannot reach Vercel.
 - **Diagnostic steps** (4): `started`, `completed`, `cta_start`, `cta_course`.
   Only the two CTA steps carry a `facet`, and it is only the recommended course
   slug. No answer from the diagnostic ever leaves the browser.
-- **Workshop slugs** (2): `ki-prognosen-einschaetzen`,
-  `geschaeftsberichte-mit-ki-lesen`. **Material kinds** (2): `html`, `zip`.
+- **Workshop slugs** (7): `ki-prognosen-einschaetzen`,
+  `geschaeftsberichte-mit-ki-lesen`, `datenbereitschaft-fuer-ki`,
+  `esg-berichte-mit-ki`, `audit-vorbereitung-mit-ki`,
+  `angebote-mit-ki-vergleichen`, `ursachen-mit-ki-finden`. The list mirrors
+  `src/features/workshops/catalog/workshops.ts`. **Material kinds** (3): `html`,
+  `zip`, `csv`.
 - **Failure sources** (2): `progress_sync`, `ai_grading`. **Failure reasons**:
   `permanent`, `retry_exhausted`, `startup` for `progress_sync`;
   `provider_not_ready`, `quota_unavailable`, `budget_exhausted`,
@@ -92,10 +96,10 @@ e-mail address or free text cannot reach Vercel.
   `ai_grading`. The dispatcher checks membership of the combined list, so it
   does not stop a reason from the other source; the helpers never produce one.
 - **Token steps** (4): `available`, `minted`, `revoked`, `failed`.
-- **Demo slugs** (12): `excel`, `word`, `outbound-workflow`, `agent-pipeline`,
-  `n8n-supply-chain`, `rag-vertragsassistent`, `rechnung-zu-sap`,
-  `prompt-scanner`, `cost-drift-observability`, `fine-tune-playground`,
-  `roi-rechner`, `llm-observability`.
+- **Demo slugs** (7): the same as the workshop slugs, because every workshop has
+  one demo. Older events may still carry one of the twelve retired demo slugs
+  listed in `src/lib/demo-redirects.ts`, such as `excel` or `roi-rechner`; leave
+  them out of current readings.
 - **CTA targets** (6): `kurs`, `lektion`, `next-demo`, `pdf-download`,
   `copy-link`, `back-to-gallery`.
 
@@ -152,7 +156,7 @@ the Vercel MCP tool `get_web_analytics`. `by` takes one or two dimensions,
 `filter` is OData and supports `eventData/<property>`, and `limit` is 1 to 100
 with a default of 10; everything past the limit is folded into "Others". Always
 pass a `limit` sized to the vocabulary you break down (40 for lesson ordinals,
-12 for demo slugs or gate reasons, 100 for a two-dimension matrix).
+12 for gate reasons, 100 for a two-dimension matrix).
 
 Replace `<projectId>` and `<teamId>` with the project's `prj_` id and the team's
 `team_` id from the Vercel dashboard. Never commit either value into this file.
@@ -184,9 +188,9 @@ courses report which course event"); an absent
 get_web_analytics({ projectId: "<projectId>", teamId: "<teamId>", dataset: "events", mode: "aggregate", by: ["eventData/facet"], filter: "eventName eq 'lesson_reached' and eventData/subject eq 'ki-fuehrerschein'", limit: 40, since: "<since>", until: "<until>" })
 ```
 
-Read it against the canonical length of that course (18 here). Swap
+Read it against the canonical length of that course (8 here). Swap
 `lesson_reached` for `lesson_completed` to separate "never opened lesson 4" from
-"opened lesson 4 and never finished it". For the seven routed courses use
+"opened lesson 4 and never finished it". For the five routed courses use
 `dataset: "visits", by: ["route"]` instead, and read rule 3 before you put the
 two side by side.
 
@@ -237,7 +241,7 @@ failing and the learner only sees a notice. `ai_grading` with `network`,
 
 ```js
 get_web_analytics({ projectId: "<projectId>", teamId: "<teamId>", dataset: "events", mode: "aggregate", by: ["eventData/facet"], filter: "eventName eq 'advanced_surface'", limit: 10, since: "<since>", until: "<until>" })
-get_web_analytics({ projectId: "<projectId>", teamId: "<teamId>", dataset: "events", mode: "aggregate", by: ["eventData/subject", "eventData/facet"], filter: "eventName eq 'material_opened'", limit: 10, since: "<since>", until: "<until>" })
+get_web_analytics({ projectId: "<projectId>", teamId: "<teamId>", dataset: "events", mode: "aggregate", by: ["eventData/subject", "eventData/facet"], filter: "eventName eq 'material_opened'", limit: 25, since: "<since>", until: "<until>" })
 get_web_analytics({ projectId: "<projectId>", teamId: "<teamId>", dataset: "events", mode: "aggregate", by: ["eventData/facet"], filter: "eventName eq 'demo_cta_clicked'", limit: 10, since: "<since>", until: "<until>" })
 ```
 

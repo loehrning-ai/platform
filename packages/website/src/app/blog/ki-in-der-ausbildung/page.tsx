@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { ArticleBody, ArticleFoot } from "../_components/article";
-import type { TocItem } from "../_components/article-toc";
-import { postBySlug } from "../_components/posts";
+import { ArticleBody, ArticleFoot } from "@/features/blog/components/article";
+import type { TocItem } from "@/features/blog/components/article-toc";
+import { postBySlug } from "@/features/blog/components/posts";
 import { JsonLd, ORG_ID, PERSON_ID, SITE_URL } from "@/lib/seo/json-ld";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
@@ -21,17 +21,17 @@ import {
   POST_SLUG,
   SECTION_IDS,
   SHEET_SLUG,
-} from "./post-copy";
-import { richToText, type RichContext } from "./_sections/rich";
-import { Hero } from "./_sections/hero";
-import { Fakten } from "./_sections/fakten";
-import { WarumJetzt } from "./_sections/warum-jetzt";
-import { Rechte } from "./_sections/rechte";
-import { Fragen } from "./_sections/fragen";
-import { Berichtsheft } from "./_sections/berichtsheft";
-import { Grenzen } from "./_sections/grenzen";
-import { Weiterlernen } from "./_sections/weiterlernen";
-import { Quellen } from "./_sections/quellen";
+} from "@/features/blog/articles/ki-in-der-ausbildung/post-copy";
+import { richToText, type RichContext } from "@/features/blog/articles/ki-in-der-ausbildung/sections/rich";
+import { Hero } from "@/features/blog/articles/ki-in-der-ausbildung/sections/hero";
+import { Fakten } from "@/features/blog/articles/ki-in-der-ausbildung/sections/fakten";
+import { WarumJetzt } from "@/features/blog/articles/ki-in-der-ausbildung/sections/warum-jetzt";
+import { Rechte } from "@/features/blog/articles/ki-in-der-ausbildung/sections/rechte";
+import { Fragen } from "@/features/blog/articles/ki-in-der-ausbildung/sections/fragen";
+import { Berichtsheft } from "@/features/blog/articles/ki-in-der-ausbildung/sections/berichtsheft";
+import { Grenzen } from "@/features/blog/articles/ki-in-der-ausbildung/sections/grenzen";
+import { Weiterlernen } from "@/features/blog/articles/ki-in-der-ausbildung/sections/weiterlernen";
+import { Quellen } from "@/features/blog/articles/ki-in-der-ausbildung/sections/quellen";
 
 // Dates come from the canonical manifest so they never drift.
 const POST = postBySlug(POST_SLUG);

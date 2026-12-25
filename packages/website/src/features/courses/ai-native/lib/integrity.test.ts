@@ -124,7 +124,7 @@ describe("Grade-exercise feature flag", () => {
     delete process.env.AI_NATIVE_PRACTICE_ENABLED;
 
     const { isGradeEnabled } = await import(
-      "@/app/api/ai-native/grade-exercise/engine"
+      "@/features/courses/ai-native/lib/grade-exercise/engine"
     );
     expect(isGradeEnabled()).toBe(false);
 
@@ -165,7 +165,7 @@ describe("Grade-exercise feature flag", () => {
 
   it("contains no second grading flag that can bypass provider truth", () => {
     const deprecatedFlag = ["AI_NATIVE", "GRADE", "ENABLED"].join("_");
-    expect(readText("src/app/api/ai-native/grade-exercise/engine.ts")).not.toContain(
+    expect(readText("src/features/courses/ai-native/lib/grade-exercise/engine.ts")).not.toContain(
       deprecatedFlag,
     );
     expect(readText("src/app/api/ai-native/grade-exercise/route.ts")).not.toContain(

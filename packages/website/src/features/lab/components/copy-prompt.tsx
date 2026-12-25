@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { copyText } from "@/components/demos/take-home/copy-button";
+import { copyText } from "@/features/workshops/demos/components/take-home/copy-button";
 import { SITE_BUTTON } from "@/components/site/classes";
 
 /** Copies the task's question and says so for two seconds. */

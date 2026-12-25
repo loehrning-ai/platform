@@ -61,10 +61,10 @@ vi.mock("@/lib/provider-readiness", () => ({
   isByoChatReady: () => mockIsByoChatReady(),
   byoChatAllowedModels: () => mockByoChatAllowedModels(),
 }));
-vi.mock("@/lib/llm-keys/store", () => ({
+vi.mock("@/features/ai-access/keys/store", () => ({
   fetchSealedAccountLlmKey: (...args: unknown[]) => mockFetchSealed(...args),
 }));
-vi.mock("@/lib/llm-keys/envelope", () => ({
+vi.mock("@/features/ai-access/keys/envelope", () => ({
   openAccountKey: (input: unknown) => mockOpenAccountKey(input),
   isAccountKeyEnvelopeError: (error: unknown, reason?: string) =>
     typeof error === "object" &&
@@ -72,7 +72,7 @@ vi.mock("@/lib/llm-keys/envelope", () => ({
     Reflect.get(error, "name") === "AccountKeyEnvelopeError" &&
     (reason === undefined || Reflect.get(error, "reason") === reason),
 }));
-vi.mock("@/lib/agent-access/record", () => ({
+vi.mock("@/features/ai-access/agent-store/record", () => ({
   KONTO_CHAT_CLIENT: "konto-chat",
   recordAgentAccessEvent: (event: unknown) => mockRecordAgentAccessEvent(event),
 }));
@@ -90,8 +90,8 @@ vi.mock("@anthropic-ai/sdk", () => ({
 }));
 
 import { POST } from "./route";
-import { decodeAccountChatEvent } from "@/lib/anthropic-chat/protocol";
-import type { AccountChatStreamEvent } from "@/lib/anthropic-chat/protocol";
+import { decodeAccountChatEvent } from "@/features/ai-access/chat/lib/protocol";
+import type { AccountChatStreamEvent } from "@/features/ai-access/chat/lib/protocol";
 
 const USER_ID = "11111111-1111-4111-8111-111111111111";
 // Split across two lines on purpose. The publication scanner refuses any
@@ -492,9 +492,9 @@ describe("POST /api/account/chat streaming", () => {
 describe("the operator credential is out of reach", () => {
   const SLICE_FILES = [
     resolve(process.cwd(), "src/app/api/account/chat/route.ts"),
-    ...readdirSync(resolve(process.cwd(), "src/lib/anthropic-chat"))
+    ...readdirSync(resolve(process.cwd(), "src/features/ai-access/chat/lib"))
       .filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts"))
-      .map((name) => resolve(process.cwd(), "src/lib/anthropic-chat", name)),
+      .map((name) => resolve(process.cwd(), "src/features/ai-access/chat/lib", name)),
   ];
 
   it("covers every module of the slice", () => {

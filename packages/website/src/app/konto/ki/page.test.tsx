@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import type { AgentAccessEventView } from "./account-agent-data";
-import { AGENT_ACCOUNT_COPY } from "./ki-copy";
+import type { AgentAccessEventView } from "@/features/ai-access/settings/lib/account-agent-data";
+import { AGENT_ACCOUNT_COPY } from "@/features/ai-access/settings/lib/ki-copy";
 
 const mocks = vi.hoisted(() => ({
   getAuthenticatedUser: vi.fn(),
@@ -30,9 +30,9 @@ vi.mock("@/lib/observability/api-error", () => ({
 vi.mock("@/lib/runtime-features", () => ({
   getAgentRuntimeFeatures: mocks.getAgentRuntimeFeatures,
 }));
-vi.mock("./account-agent-data", async (importOriginal) => {
+vi.mock("@/features/ai-access/settings/lib/account-agent-data", async (importOriginal) => {
   const actual = await importOriginal<
-    typeof import("./account-agent-data")
+    typeof import("@/features/ai-access/settings/lib/account-agent-data")
   >();
   return {
     ...actual,
@@ -41,14 +41,14 @@ vi.mock("./account-agent-data", async (importOriginal) => {
     fetchOAuthGrants: mocks.fetchOAuthGrants,
   };
 });
-vi.mock("@/lib/llm-keys/store", () => ({
+vi.mock("@/features/ai-access/keys/store", () => ({
   fetchAccountLlmKeySummary: mocks.fetchAccountLlmKeySummary,
 }));
 
 // The three islands have their own suites. Here they stand in as markers, so
 // this file tests the page's own wiring: gating, region order, and what each
 // island is handed.
-vi.mock("./chat-workbench", () => ({
+vi.mock("@/features/ai-access/chat/components/chat-workbench", () => ({
   ChatWorkbench: (props: {
     models: readonly string[];
     initialKey: { hint: string | null; unavailable: boolean };
@@ -64,14 +64,14 @@ vi.mock("./chat-workbench", () => ({
     </div>
   ),
 }));
-vi.mock("./tokens-panel", () => ({
+vi.mock("@/features/ai-access/settings/components/tokens-panel", () => ({
   TokensPanel: (props: { agentAccessReady: boolean; ownerId: string }) => (
     <div data-testid="tokens-panel">
       {String(props.agentAccessReady)}:{props.ownerId}
     </div>
   ),
 }));
-vi.mock("./grants-panel", () => ({
+vi.mock("@/features/ai-access/settings/components/grants-panel", () => ({
   GrantsPanel: (props: { oauthServerReady: boolean }) => (
     <div data-testid="grants-panel">{String(props.oauthServerReady)}</div>
   ),

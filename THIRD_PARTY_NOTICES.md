@@ -32,7 +32,7 @@ The application uses the `geist` package, distributed under the SIL Open Font Li
 
 ## Geographic outline data
 
-`scripts/workshop07/deck-src/europe-50m.json` and `scripts/workshops/deck-engine/geo.js` contain transformed geographic outline data from `world-atlas` 2.0.2, which packages Natural Earth data (public domain). The workshop decks carry copies of `geo.js`. `world-atlas` is distributed under the ISC License; each file names its source. The complete upstream notices of `world-atlas` and of the development dependency `topojson-client`, including their distinct copyright years, are reproduced in `LICENSES/world-atlas-ISC.txt` and `LICENSES/topojson-client-ISC.txt`.
+`workshops/ursachen-mit-ki-finden/deck-src/europe-50m.json` and `workshops/shared/deck-engine/geo.js` contain transformed geographic outline data from `world-atlas` 2.0.2, which packages Natural Earth data (public domain). The workshop decks carry copies of `geo.js`. `world-atlas` is distributed under the ISC License; each file names its source. The complete upstream notices of `world-atlas` and of the development dependency `topojson-client`, including their distinct copyright years, are reproduced in `LICENSES/world-atlas-ISC.txt` and `LICENSES/topojson-client-ISC.txt`.
 
 ## Workshop bundles
 

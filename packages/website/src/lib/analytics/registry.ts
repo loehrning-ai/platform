@@ -18,7 +18,7 @@
  *
  * LOAD-BEARING INVARIANT. No declared value is joinable to a learning account.
  * Three blocks of the account privacy centre in
- * src/app/konto/datenschutz/datenschutz-client.tsx are true only while that
+ * src/features/account/privacy/components/datenschutz-client.tsx are true only while that
  * holds: the Art. 20 export enumeration, the Art. 17 deletion scope and the
  * residue disclosure. The moment any event carries an identifier, an e-mail
  * address, free text or another account-linkable value, all three become false
@@ -70,7 +70,7 @@ export const ANALYTICS_BLOCK_COURSE_SLUGS = [
 export type AnalyticsBlockCourseSlug =
   (typeof ANALYTICS_BLOCK_COURSE_SLUGS)[number];
 
-/** Mirror of the demo slugs in src/lib/demos.ts. */
+/** Mirror of the demo slugs in src/features/workshops/catalog/demos.ts. */
 export const ANALYTICS_DEMO_SLUGS = [
   "ki-prognosen-einschaetzen",
   "geschaeftsberichte-mit-ki-lesen",
@@ -82,7 +82,7 @@ export const ANALYTICS_DEMO_SLUGS = [
 ] as const;
 export type AnalyticsDemoSlug = (typeof ANALYTICS_DEMO_SLUGS)[number];
 
-/** Mirror of the workshop slugs in src/lib/workshops.ts. */
+/** Mirror of the workshop slugs in src/features/workshops/catalog/workshops.ts. */
 export const ANALYTICS_WORKSHOP_SLUGS = [
   "ki-prognosen-einschaetzen",
   "geschaeftsberichte-mit-ki-lesen",
@@ -94,7 +94,7 @@ export const ANALYTICS_WORKSHOP_SLUGS = [
 ] as const;
 export type AnalyticsWorkshopSlug = (typeof ANALYTICS_WORKSHOP_SLUGS)[number];
 
-/** Mirror of WorkshopMaterial["kind"] in src/lib/workshops.ts. */
+/** Mirror of WorkshopMaterial["kind"] in src/features/workshops/catalog/workshops.ts. */
 export const ANALYTICS_MATERIAL_KINDS = ["html", "zip", "csv"] as const;
 export type AnalyticsMaterialKind = (typeof ANALYTICS_MATERIAL_KINDS)[number];
 
