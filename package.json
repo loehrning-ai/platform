@@ -33,6 +33,7 @@
     "artifact-assets:check": "bun scripts/verify-artifact-assets.ts",
     "audit": "bun audit",
     "audit:critical": "bun audit --audit-level=critical",
+    "audit:high": "bun audit --audit-level=high",
     "license:audit": "node scripts/audit-dependency-licenses.mjs",
     "content:lint": "bun run --cwd packages/website content:lint",
     "marketing:check": "node scripts/verify-marketing.mjs",

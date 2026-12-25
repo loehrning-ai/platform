@@ -51,6 +51,12 @@ override. When no fixed version exists yet, add `--ignore=GHSA-...` to the
 reason, and remove both once a fix ships. Never drop the step. An outage of
 the npm advisory API also turns `static` red; re-run the job.
 
+The weekly `ci:hygiene` fails on high and critical advisories (`audit:high`),
+with the same `--ignore=GHSA-...` escape hatch. Moderate and low ones do not fail
+it (decided 2026-12-25): many have no compatible fix for weeks, and a run that is
+always red hides the ones that matter. GitHub's Dependabot alerts list every
+level, and `bun run audit` prints them locally.
+
 `verify` declares `if: always()`. That is load-bearing: a job that is skipped
 when a dependency fails would not be a red check. It is the only job called
 `verify` in any workflow.
@@ -124,7 +130,7 @@ daily run repeats the same failure email for a commit that has not changed; the
 file keeps its name because the release command addresses it. It runs the full desktop
 Chromium suite (two shards, one build each), five small mobile WebKit baseline
 batches against one build, the mocked-session `/konto` DOM suite, and
-`bun run ci:hygiene` (`bun audit` at every level and the licence audit). Every
+`bun run ci:hygiene` (high and critical advisories, and the licence audit). Every
 existing public spec remains included; there is no quarantine exclusion.
 Automatic retries are disabled and flaky results fail. The address-dependent
 `@launch-gate` remains a separate explicit release tier. Failures retain their
@@ -153,7 +159,7 @@ instead of adding a third-party action.
 | `bun run ci:static` | The `static` job. Afterwards `git status --short` shows any drift CI would reject. |
 | `bun run ci:unit`   | The `unit` job.                                                      |
 | `bun run ci:browser`| The `browser` job. Needs the locked Chromium and WebKit builds; honours `E2E_PORT` when 3000 is taken. |
-| `bun run ci:hygiene`| The scheduled full advisory and licence audits.                      |
+| `bun run ci:hygiene`| The scheduled advisory (high and critical) and licence audits.       |
 
 The root workflow and Vercel install with
 `bun install --frozen-lockfile --ignore-scripts`. Root `bunfig.toml` enforces
