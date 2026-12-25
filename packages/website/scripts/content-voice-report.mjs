@@ -28,7 +28,7 @@
  *                      ref (three-dot diff plus the working tree)
  *   --list             print the selected files, one per line, and exit
  *
- * Surfaces: content/<course>[/en], content/books/<book>[/en], src/lib/<course>[/de]
+ * Surfaces: content/<course>[/en], content/books/<book>[/en], src/features/courses/<course>/lib[/de]
  * and "copy modules". The report never fails the build; exit code 2 marks a
  * usage error.
  */

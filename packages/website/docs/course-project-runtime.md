@@ -18,7 +18,7 @@ course records. The milestone is not server-signed evidence and is not a certifi
 | AI-Native Operator            | Prompt lab       | One provider completion plus local delegation controls     |
 
 Each project follows the same stable learning loop: `GROUND → BUILD → RUN → VERIFY → TRANSFER`.
-Course-specific copy, scenario, evidence, and criteria live in `src/lib/course-projects/`.
+Course-specific copy, scenario, evidence, and criteria live in `src/features/courses/projects/lib/`.
 
 ## Honest execution boundary
 

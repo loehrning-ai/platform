@@ -51,6 +51,49 @@ const vercelRuntimeGlobalSelectors = ["window", "globalThis", "self"].flatMap(
   ],
 );
 
+// Folder boundaries. app/ composes features/, features/ use lib/ and components/,
+// never the other way round. A product area can then be changed or removed by
+// touching its own folder. See ARCHITECTURE.md, "Source layout".
+const featureImports = (message, ...allowed) => ({
+  regex: allowed.length ? `^@/features/(?!(?:${allowed.join("|")})/)` : "^@/features/",
+  message,
+});
+const APP_IMPORTS = {
+  regex: "^@/app/",
+  message: "Only routes live in src/app. Move the shared code into the feature or into src/lib.",
+};
+const SHARED_IMPORTS_FEATURE_MESSAGE =
+  "src/lib and src/components are shared: they must not import a feature. Move the code into src/features/<area>, or pass the data in from the route.";
+/**
+ * Shared modules that still read a feature. The list may only shrink: the home
+ * composes features until it becomes one, the others list every feature for
+ * machines (MCP, sitemap data, search) or sync course progress to the account.
+ */
+const SHARED_IMPORTS_FEATURE_LEGACY = [
+  "src/components/home/**",
+  "src/lib/home/**",
+  "src/components/auth/progress-sync-notice.tsx",
+  "src/components/auth/user-progress-sync-runtime.tsx",
+  "src/components/auth/user-progress-sync.tsx",
+  "src/components/ui/freshness-badge.tsx",
+  "src/lib/admin/analytics-aggregates.ts",
+  "src/lib/agent-access/progress-snapshot.ts",
+  "src/lib/analytics/events.ts",
+  "src/lib/demos.ts",
+  "src/lib/learning-graph/**",
+  "src/lib/machine-surfaces/courses.ts",
+  "src/lib/mcp/**",
+  "src/lib/observability/sentry-privacy.ts",
+  "src/lib/seo/course-discovery.ts",
+];
+const restrictedImports = (...patterns) => [
+  "error",
+  {
+    paths: [bannedVercelAnalyticsRoot, bannedVercelAnalyticsServer],
+    patterns: [bannedVercelAnalyticsSubpaths(false), bannedSpeedInsights, ...patterns],
+  },
+];
+
 export default tseslint.config(
   {
     // Not linted: build output, deps, generated, data, tests, configs.
@@ -110,13 +153,7 @@ export default tseslint.config(
       "@next/next/no-img-element": "warn",
       "prefer-const": "warn",
       // Analytics transport boundaries (errors: `eslint .` has no --max-warnings)
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: [bannedVercelAnalyticsRoot, bannedVercelAnalyticsServer],
-          patterns: [bannedVercelAnalyticsSubpaths(false), bannedSpeedInsights],
-        },
-      ],
+      "no-restricted-imports": restrictedImports(),
       "no-restricted-syntax": [
         "error",
         ...vercelRuntimeGlobalSelectors.map((selector) => ({
@@ -126,6 +163,32 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ["src/lib/**/*.{ts,tsx}", "src/components/**/*.{ts,tsx}"],
+    ignores: SHARED_IMPORTS_FEATURE_LEGACY,
+    rules: {
+      "no-restricted-imports": restrictedImports(featureImports(SHARED_IMPORTS_FEATURE_MESSAGE)),
+    },
+  },
+  ...[
+    // One entry per feature: the other features it may read. Its own files use relative paths or its own alias.
+    { feature: "courses", reads: [] },
+    { feature: "books", reads: ["courses/progress"] },
+    { feature: "open-source", reads: [] },
+    { feature: "ki-check", reads: ["courses/catalog", "courses/core"] },
+  ].map(({ feature, reads }) => ({
+    files: [`src/features/${feature}/**/*.{ts,tsx}`],
+    rules: {
+      "no-restricted-imports": restrictedImports(
+        APP_IMPORTS,
+        featureImports(
+          `src/features/${feature} may not import this feature. Add it to the feature's \`reads\` in eslint.config.mjs only when the dependency is meant to stay.`,
+          feature,
+          ...reads,
+        ),
+      ),
+    },
+  })),
   {
     // The demos promise that what a visitor pastes never leaves the device: no
     // network primitive in a demo, its pure logic or its hub tiles. (The page

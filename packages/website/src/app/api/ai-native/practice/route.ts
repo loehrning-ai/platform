@@ -46,7 +46,7 @@ import type {
   PracticeError,
   PracticeErrorCode,
   PracticeResponse,
-} from "./types";
+} from "../../../../lib/ai-practice/types";
 import { practiceRequestSchema } from "./validation";
 
 export const runtime = "edge";

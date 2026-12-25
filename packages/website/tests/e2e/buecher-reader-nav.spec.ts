@@ -8,7 +8,7 @@ import { BOOK_PATH, chapterPath, chapters } from "./fixtures/book";
 
 /**
  * Book chapter reader navigation (regression coverage). Drives the real
- * ChapterReader (src/components/book-reader/chapter-reader.tsx): prev/next
+ * ChapterReader (src/features/books/reader/chapter-reader.tsx): prev/next
  * neighbour links, boundary fallbacks (the first chapter has no "Zurück:",
  * the last no "Weiter:"), the position in the band ("Kapitel
  * X von Y"), the visible chapter list, and the ArrowLeft/ArrowRight window key

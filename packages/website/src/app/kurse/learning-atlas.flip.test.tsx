@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getCourseAccess } from "@/lib/courses/access";
+import { getCourseAccess } from "@/features/courses/catalog/access";
 import { cleanup, render, screen } from "@testing-library/react";
-import type { CatalogCourse } from "@/lib/courses/catalog";
+import type { CatalogCourse } from "@/features/courses/catalog/catalog";
 
 const FLIPPED_SLUG = "flip-fixture-course";
 
@@ -42,16 +42,16 @@ const storeMock = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock("@/lib/progress/store", () => storeMock);
-vi.mock("@/lib/courses/catalog", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/courses/catalog")>();
+vi.mock("@/features/courses/progress/lib/store", () => storeMock);
+vi.mock("@/features/courses/catalog/catalog", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/features/courses/catalog/catalog")>();
   return {
     ...actual,
     ALL_COURSE_CATALOG: [...actual.ALL_COURSE_CATALOG, FLIPPED_COURSE],
   };
 });
-vi.mock("@/lib/courses/resume", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/courses/resume")>();
+vi.mock("@/features/courses/catalog/resume", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/features/courses/catalog/resume")>();
   return {
     ...actual,
     hasCourseStarted: vi.fn(() => true),

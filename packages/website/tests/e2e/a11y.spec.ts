@@ -10,7 +10,7 @@ import {
   OPEN_SOURCE_ARTIFACTS,
   OPEN_SOURCE_PROJECT_ARTIFACTS,
   OPEN_SOURCE_TOOL_ARTIFACTS,
-} from "../../src/lib/open-source/artifacts";
+} from "../../src/features/open-source/lib/artifacts";
 import { exposeAllAuditedContent } from "./fixtures/a11y-visibility";
 import { chapterPath, chapters } from "./fixtures/book";
 

@@ -45,16 +45,16 @@ import {
   type AuthenticatedToolEvent,
   type ProgressSnapshot,
 } from "./authenticated";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import {
   CANONICAL_LESSON_IDS,
   isLessonCompletionEvidenceBacked,
-} from "@/lib/courses/completion";
+} from "@/features/courses/catalog/completion";
 import {
   legacyCompletionEvidenceCheckpointKey,
   UNIFIED_SCHEMA_VERSION,
   type UnifiedProgress,
-} from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/types";
 
 const USER_ID = "9f1d7c2a-6f5b-4a3e-9d21-0f6b4c8e1a77";
 const FIRST_COURSE = COURSE_CATALOG[0]!.slug;

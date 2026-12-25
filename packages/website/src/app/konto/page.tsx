@@ -2,19 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
-import { localizeCatalog } from "@/lib/courses/catalog-copy";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
 import {
   courseOutcomeCoverage,
   coveredCourseOutcomes,
-} from "@/lib/courses/competencies";
+} from "@/features/courses/catalog/competencies";
 import {
   createAuthServerClient,
   getAuthenticatedUser,
 } from "@/lib/supabase/auth-server";
 import { reportApiError } from "@/lib/observability/api-error";
-import { fetchUnifiedProgressForUser } from "@/lib/progress/server-store";
-import type { UnifiedProgress } from "@/lib/progress/types";
+import { fetchUnifiedProgressForUser } from "@/features/courses/progress/lib/server-store";
+import type { UnifiedProgress } from "@/features/courses/progress/lib/types";
 import { ProgressSyncNotice } from "@/components/auth/progress-sync-notice";
 import { localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";

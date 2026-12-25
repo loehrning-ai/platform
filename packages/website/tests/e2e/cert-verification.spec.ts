@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 /**
  * Certificate verification pages for the three free courses (performance hardening).
  *
- * Contract (src/components/course/kurs/verification-page.tsx): the page is
+ * Contract (src/features/courses/components/kurs/verification-page.tsx): the page is
  * hash-driven, not form-driven. The URL fragment carries a base64url-encoded
  * JSON payload {n: name, s: score, m: completionMode, d: completedAt,
  * c: courseSlug, v: version}.

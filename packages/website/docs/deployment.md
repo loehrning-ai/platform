@@ -282,7 +282,7 @@ account side, one deploy and no code change.
 
 `/open-source` is a separate decision and separate work. It lists cv-engine as
 `delivery: "source-only"`, a build-time constant in
-`src/lib/open-source/artifacts.ts` rather than an environment read, so the
+`src/features/open-source/lib/artifacts.ts` rather than an environment read, so the
 sitemap, `llms.txt` and the knowledge-graph endpoint stay identical across
 environments. Setting the two variables does not change that page, and must
 not: switching it to `hosted-service` is a code commit, and only once

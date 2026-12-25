@@ -16,13 +16,13 @@ import {
   mergeProgress,
   readLocalImportMarker,
   type MergeProgressResult,
-} from "@/lib/progress/merge";
+} from "@/features/courses/progress/lib/merge";
 import {
   fetchUnifiedProgressForUser,
   isRowSizeViolation,
   upsertUnifiedProgressForUser,
-} from "@/lib/progress/server-store";
-import { UNIFIED_SCHEMA_VERSION } from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/server-store";
+import { UNIFIED_SCHEMA_VERSION } from "@/features/courses/progress/lib/types";
 
 // ─── POST /api/progress/import ──
 //

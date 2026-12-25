@@ -28,7 +28,7 @@ vi.mock("@/lib/supabase/auth-server", () => ({
   getAuthenticatedUser: () => mockGetAuthenticatedUser(),
   createAuthServerClient: () => mockCreateAuthServerClient(),
 }));
-vi.mock("@/lib/progress/server-store", () => ({
+vi.mock("@/features/courses/progress/lib/server-store", () => ({
   fetchUnifiedProgressForUser: (...args: unknown[]) => mockFetchProgress(...args),
 }));
 vi.mock("@/lib/supabase/server", () => ({

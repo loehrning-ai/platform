@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
-import { COURSE_HUB_COPY } from "@/lib/courses/course-hub-copy";
-import { ALL_COURSE_CATALOG } from "@/lib/courses/catalog";
+import { COURSE_HUB_COPY } from "@/features/courses/catalog/course-hub-copy";
+import { ALL_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { localizeHref } from "@/lib/i18n/locale";
 import { COURSE_PLAKAT } from "@/lib/plakat/palettes";

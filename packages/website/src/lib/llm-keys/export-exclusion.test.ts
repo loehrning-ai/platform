@@ -56,7 +56,7 @@ vi.mock("@/lib/security/rate-limit", () => ({
   hashedClientRateLimitKey: async (namespace: string) =>
     `${namespace}:ip-hmac-sha256-v1:${"a".repeat(64)}`,
 }));
-vi.mock("@/lib/progress/server-store", () => ({
+vi.mock("@/features/courses/progress/lib/server-store", () => ({
   fetchUnifiedProgressForUser: async () => ({
     ok: true,
     result: {

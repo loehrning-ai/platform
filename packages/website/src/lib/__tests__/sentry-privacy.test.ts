@@ -9,7 +9,7 @@ import {
   prepareSentryEvent,
   prepareSentrySpan,
 } from "@/lib/observability/sentry-privacy";
-import { COURSE_SLUGS } from "@/lib/course/types";
+import { COURSE_SLUGS } from "@/features/courses/core/types";
 
 const JWT_HEADER_CANARY = ["eyJ", "hbGci", "OiJIUzI1NiJ9"].join("");
 const JWT_CANARY = `${JWT_HEADER_CANARY}.payload.sig`;

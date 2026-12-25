@@ -2,21 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { getAiNativeOperatorCourseCopy } from "@/lib/ai-native-operator/course-copy";
+import { getAiNativeOperatorCourseCopy } from "@/features/courses/ai-native-operator/lib/course-copy";
 import {
   getAiNativeOperatorLocaleRegistry,
   getModuleLessons,
-} from "@/lib/ai-native-operator/data";
-import { courseHref, lessonHref } from "@/lib/ai-native-operator/routes";
+} from "@/features/courses/ai-native-operator/lib/data";
+import { courseHref, lessonHref } from "@/features/courses/ai-native-operator/lib/routes";
 import {
   MODULE_IDS,
   getModuleMeta,
   isModuleId,
   type ModuleId,
-} from "@/lib/ai-native-operator/types";
+} from "@/features/courses/ai-native-operator/lib/types";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { buildTechnicalCourseMetadata } from "@/lib/technical-courses/routes";
+import { buildTechnicalCourseMetadata } from "@/features/courses/technical/routes";
 
 interface PageProps {
   readonly params: Promise<{ moduleId: string }>;

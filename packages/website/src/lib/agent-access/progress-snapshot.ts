@@ -2,7 +2,7 @@ import "server-only";
 
 import type { ProgressSnapshot } from "@/lib/mcp/tools/authenticated";
 import { reportApiError } from "@/lib/observability/api-error";
-import { fetchUnifiedProgressForUser } from "@/lib/progress/server-store";
+import { fetchUnifiedProgressForUser } from "@/features/courses/progress/lib/server-store";
 import { tryCreateServiceClient } from "@/lib/supabase/server";
 
 /**

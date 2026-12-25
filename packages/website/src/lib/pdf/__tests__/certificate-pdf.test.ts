@@ -14,8 +14,8 @@ import {
   AI_NATIVE_CONFIG,
   DATA_INFRASTRUCTURE_CONFIG,
   KI_FUEHRERSCHEIN_CONFIG,
-} from "@/lib/course/config";
-import { generateCertificatePdf, type CertificateData } from "../certificate-pdf";
+} from "@/features/courses/core/config";
+import { generateCertificatePdf, type CertificateData } from "@/features/courses/certificate-pdf/certificate-pdf";
 
 const { qrToDataUrlMock } = vi.hoisted(() => ({
   qrToDataUrlMock: vi.fn<

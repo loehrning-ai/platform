@@ -14,10 +14,10 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { books } from "@/lib/books";
+import { books } from "@/features/books/lib/books";
 import { demos } from "@/lib/demos";
-import type { BaseLesson } from "@/lib/course/types";
-import { validateEngineLesson } from "@/lib/lesson-engine/lesson";
+import type { BaseLesson } from "@/features/courses/core/types";
+import { validateEngineLesson } from "@/features/courses/lesson-engine/lib/lesson";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -285,7 +285,7 @@ describe("Demo manifest schema (src/lib/demos.ts)", () => {
 // Book manifest validation
 // ---------------------------------------------------------------------------
 
-describe("Book manifest schema (src/lib/books.ts)", () => {
+describe("Book manifest schema (src/features/books/lib/books.ts)", () => {
   it("exports a non-empty books array", () => {
     expect(Array.isArray(books)).toBe(true);
     expect(books.length).toBeGreaterThan(0);

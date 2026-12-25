@@ -13,7 +13,7 @@ import {
   getBookChapterList,
   loadBookChapter,
   plainChapterMarkdown,
-} from "@/lib/book-reader-content";
+} from "@/features/books/lib/book-reader-content";
 import { bookById, bookUrlFor, publishedBooks } from "../catalog";
 import { MCP_MAX_OUTPUT_BYTES } from "../config";
 import { notFound } from "../errors";

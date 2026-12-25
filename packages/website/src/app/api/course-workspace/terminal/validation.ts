@@ -5,7 +5,7 @@ import {
   REPOSITORY_TERMINAL_COMMANDS,
   SYNTHETIC_TERMINAL_COMMANDS,
   SYNTHETIC_WORKSPACE_IDS,
-} from "./types";
+} from "@/features/courses/projects/lib/terminal-types";
 
 export const syntheticTerminalRequestSchema = z
   .object({

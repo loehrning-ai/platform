@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { cleanup, render, within } from "@testing-library/react";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
-import { localizeCatalog } from "@/lib/courses/catalog-copy";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
 import type { Locale } from "@/lib/i18n/locale";
 import { ACCOUNT_COPY } from "../account-copy";
 import type { AccountCourseEntry } from "./account-data";

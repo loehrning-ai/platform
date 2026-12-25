@@ -72,10 +72,10 @@ import {
   getLearningOwnerContext,
   prepareAccountLearningStorage,
   setUnknownLearningOwner,
-} from "@/lib/progress/browser-learning-storage";
-import { __resetCacheForTests } from "@/lib/progress/store";
-import { __resetAccountDeletionControlForTests } from "@/lib/progress/account-deletion-control";
-import { __resetProgressSyncFailureForTests } from "@/lib/progress/sync-status";
+} from "@/features/courses/progress/lib/browser-learning-storage";
+import { __resetCacheForTests } from "@/features/courses/progress/lib/store";
+import { __resetAccountDeletionControlForTests } from "@/features/courses/progress/lib/account-deletion-control";
+import { __resetProgressSyncFailureForTests } from "@/features/courses/progress/lib/sync-status";
 import { UserProgressSync } from "./user-progress-sync";
 
 const ACCOUNT_ID = "learner-gate-1";
@@ -172,7 +172,7 @@ afterEach(() => {
 describe("UserProgressSync route gate", () => {
   it("keeps the runtime, the store and the deletion control out of the root-layout graph", () => {
     const gate = source("src/components/auth/user-progress-sync.tsx");
-    const policy = source("src/lib/progress/learning-route-policy.ts");
+    const policy = source("src/features/courses/progress/lib/learning-route-policy.ts");
 
     expect(gate).toContain('from "next/dynamic"');
     expect(gate).toContain("ssr: false");
@@ -180,10 +180,10 @@ describe("UserProgressSync route gate", () => {
       'import("@/components/auth/user-progress-sync-runtime")',
     );
     for (const specifier of [
-      "@/lib/progress/store",
-      "@/lib/progress/browser-learning-storage",
-      "@/lib/progress/account-deletion-control",
-      "@/lib/progress/server-sync",
+      "@/features/courses/progress/lib/store",
+      "@/features/courses/progress/lib/browser-learning-storage",
+      "@/features/courses/progress/lib/account-deletion-control",
+      "@/features/courses/progress/lib/server-sync",
       "@/lib/supabase/config",
       "@/components/auth/user-progress-sync-runtime",
     ]) {

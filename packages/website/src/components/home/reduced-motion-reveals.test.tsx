@@ -2,8 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
-import { courseGroupFor } from "@/lib/courses/tracks";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { courseGroupFor } from "@/features/courses/catalog/tracks";
 import { Offering } from "./offering";
 import { Workflow } from "./workflow";
 

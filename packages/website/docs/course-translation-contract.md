@@ -14,8 +14,8 @@ For one course `<slug>`, add the complete English bundle under
 - `glossary.json` when the German course has one;
 - `course.json` and `modules.json` for `ai-native`;
 - one small localized config copy registered through
-  `createLocalizedCourseConfig` in `src/lib/course/config.ts`;
-- localized block metadata in `src/lib/course/data.ts` for block-based courses.
+  `createLocalizedCourseConfig` in `src/features/courses/core/config.ts`;
+- localized block metadata in `src/features/courses/core/data.ts` for block-based courses.
 
 The existing German files stay in `content/<slug>/`. Do not move them.
 
@@ -38,14 +38,14 @@ fields so translated config cannot redefine route or progress identity.
 
 Register English assets in all relevant readers:
 
-- `src/lib/course/config.ts`;
-- `src/lib/course/data.ts`;
-- `src/lib/course/questions.ts`;
-- for AI-Native, `src/lib/ai-native/data.ts` and
-  `src/lib/ai-native/glossary.ts`.
+- `src/features/courses/core/config.ts`;
+- `src/features/courses/core/data.ts`;
+- `src/features/courses/core/questions.ts`;
+- for AI-Native, `src/features/courses/ai-native/lib/data.ts` and
+  `src/features/courses/ai-native/lib/glossary.ts`.
 
 Then add `en` to the course in `AUDITED_CONTENT_LOCALES` in
-`src/lib/course/localization.ts`. Do this last and in the same change. Until
+`src/features/courses/core/localization.ts`. Do this last and in the same change. Until
 that marker exists, `/en/...` deliberately resolves to the German bundle.
 
 This marker is only a runtime content-bundle gate. SEO parity remains a

@@ -5,14 +5,14 @@ vi.mock("@/lib/i18n/request-locale", () => ({
   getRequestLocale: vi.fn(),
 }));
 
-import { AiNativeOperatorLessonPage } from "@/components/ai-native-operator/lesson-page";
-import { CourseAssessmentCta } from "@/components/course/kurs/course-assessment-cta";
-import { CertificatePage } from "@/components/course/kurs/certificate-page";
-import { TechnicalCourseHeader } from "@/components/course/technical-course-landing";
-import { TechnicalCourseProgressBar } from "@/components/course/technical-course-progress";
-import { VerificationPage } from "@/components/course/kurs/verification-page";
-import { WorkshopQuizPage } from "@/components/course/kurs/workshop-quiz-page";
-import { MODULE_IDS, TOTAL_LESSON_COUNT } from "@/lib/ai-native-operator/types";
+import { AiNativeOperatorLessonPage } from "@/features/courses/ai-native-operator/components/lesson-page";
+import { CourseAssessmentCta } from "@/features/courses/components/kurs/course-assessment-cta";
+import { CertificatePage } from "@/features/courses/components/kurs/certificate-page";
+import { TechnicalCourseHeader } from "@/features/courses/components/technical-course-landing";
+import { TechnicalCourseProgressBar } from "@/features/courses/components/technical-course-progress";
+import { VerificationPage } from "@/features/courses/components/kurs/verification-page";
+import { WorkshopQuizPage } from "@/features/courses/components/kurs/workshop-quiz-page";
+import { MODULE_IDS, TOTAL_LESSON_COUNT } from "@/features/courses/ai-native-operator/lib/types";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import LandingPage, {
   generateMetadata as generateLandingMetadata,

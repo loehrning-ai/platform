@@ -3,30 +3,30 @@ import { notFound } from "next/navigation";
 import {
   AiNativeOperatorLessonPage,
   type NextTarget,
-} from "@/components/ai-native-operator/lesson-page";
-import { getAiNativeOperatorCourseCopy } from "@/lib/ai-native-operator/course-copy";
+} from "@/features/courses/ai-native-operator/components/lesson-page";
+import { getAiNativeOperatorCourseCopy } from "@/features/courses/ai-native-operator/lib/course-copy";
 import {
   getAiNativeOperatorLocaleRegistry,
   getAllLessons,
   getModuleLessons,
-} from "@/lib/ai-native-operator/data";
+} from "@/features/courses/ai-native-operator/lib/data";
 import {
   courseHref,
   lessonHref,
   moduleHref,
-} from "@/lib/ai-native-operator/routes";
+} from "@/features/courses/ai-native-operator/lib/routes";
 import {
   MODULE_IDS,
   getModuleMeta,
   isModuleId,
   type ModuleId,
-} from "@/lib/ai-native-operator/types";
+} from "@/features/courses/ai-native-operator/lib/types";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import {
   buildTechnicalCourseMetadata,
   getTechnicalCourseStaticParams,
-} from "@/lib/technical-courses/routes";
+} from "@/features/courses/technical/routes";
 
 interface PageProps {
   readonly params: Promise<{ moduleId: string; lessonNum: string }>;

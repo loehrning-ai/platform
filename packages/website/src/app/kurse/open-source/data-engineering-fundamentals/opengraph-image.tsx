@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getDataEngineeringFundamentalsCourseCopy } from "@/lib/data-engineering-fundamentals/course-copy";
+import { getDataEngineeringFundamentalsCourseCopy } from "@/features/courses/data-engineering-fundamentals/lib/course-copy";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { COURSE_PLAKAT } from "@/lib/plakat/palettes";
 import { CourseOgCard, courseOgFonts } from "../../course-og-card";

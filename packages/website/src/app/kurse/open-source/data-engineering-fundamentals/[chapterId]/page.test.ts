@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DEF_CHAPTER_IDS } from "@/lib/data-engineering-fundamentals/types";
+import { DEF_CHAPTER_IDS } from "@/features/courses/data-engineering-fundamentals/lib/types";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { dynamicParams, generateMetadata, generateStaticParams } from "./page";
 

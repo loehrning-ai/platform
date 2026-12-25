@@ -21,7 +21,7 @@ import {
 import {
   PRACTICE_MODEL_IDS,
   type PracticeModelId,
-} from "@/app/api/ai-native/practice/types";
+} from "@/lib/ai-practice/types";
 
 export interface RuntimeFeatures {
   readonly account: boolean;

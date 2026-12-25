@@ -5,9 +5,9 @@
  * dispatcher re-checks every value at runtime regardless.
  */
 import { track } from "@/lib/analytics";
-import type { AiGradingFallbackProps } from "@/lib/ai-native/analytics";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
-import type { ProgressSyncFailure } from "@/lib/progress/sync-status";
+import type { AiGradingFallbackProps } from "@/features/courses/ai-native/lib/analytics";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
+import type { ProgressSyncFailure } from "@/features/courses/progress/lib/sync-status";
 import { classifyReferrerSource } from "./referrer-source";
 import {
   ANALYTICS_LESSON_ORDINALS,

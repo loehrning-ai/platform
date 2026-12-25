@@ -8,10 +8,10 @@ import {
   TechnicalCourseFrame,
   TechnicalCourseHeader,
   TechnicalCourseSectionHeading,
-} from "@/components/course/technical-course-landing";
-import { TechnicalCourseTrackProgress } from "@/components/course/technical-course-progress";
-import { getDataInfraCourseCopy } from "@/lib/data-infrastructure/course-copy";
-import { getDataInfraLandingManifest } from "@/lib/data-infrastructure/landing-manifest";
+} from "@/features/courses/components/technical-course-landing";
+import { TechnicalCourseTrackProgress } from "@/features/courses/components/technical-course-progress";
+import { getDataInfraCourseCopy } from "@/features/courses/data-infrastructure/lib/course-copy";
+import { getDataInfraLandingManifest } from "@/features/courses/data-infrastructure/lib/landing-manifest";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { JsonLd, SITE_URL, type JsonLdGraph } from "@/lib/seo/json-ld";
@@ -19,7 +19,7 @@ import {
   buildTechnicalCourseJsonLd,
   buildTechnicalCourseMetadata,
   technicalCourseHref,
-} from "@/lib/technical-courses/routes";
+} from "@/features/courses/technical/routes";
 
 const CANONICAL_PATH = "/kurse/open-source/data-infrastructure";
 

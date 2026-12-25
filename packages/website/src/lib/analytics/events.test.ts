@@ -3,7 +3,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { track } from "@/lib/analytics";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
 import {
   lessonOrdinal,
   loginGateReasonFromParam,

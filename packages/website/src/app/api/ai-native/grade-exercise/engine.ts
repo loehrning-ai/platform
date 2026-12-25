@@ -2,7 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { isPracticeModelRuntimeReady } from "@/lib/provider-readiness";
 
 import { buildUserMessage, SYSTEM_PROMPT } from "./prompt";
-import type { GradeRubricEntry, GradeResponse, GradeableKind } from "./types";
+import type { GradeRubricEntry, GradeResponse, GradeableKind } from "@/features/courses/ai-native/lib/grade-exercise-types";
 
 const HOUR_MS = 3_600_000;
 

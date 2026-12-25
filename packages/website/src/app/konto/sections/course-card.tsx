@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { COURSE_LEVEL_LABELS_BY_LOCALE } from "@/lib/courses/catalog-copy";
+import { COURSE_LEVEL_LABELS_BY_LOCALE } from "@/features/courses/catalog/catalog-copy";
 import { Card } from "@/components/ui/card";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import type { AccountPageCopy } from "../account-copy";

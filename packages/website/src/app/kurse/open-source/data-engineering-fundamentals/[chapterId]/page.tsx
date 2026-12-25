@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DataEngineeringFundamentalsLocaleProvider } from "@/components/data-engineering-fundamentals/locale-context";
-import { ChapterTransferCheckpoint } from "@/components/course/chapter-transfer-checkpoint";
-import { getDataEngineeringFundamentalsCourseCopy } from "@/lib/data-engineering-fundamentals/course-copy";
-import { getDefLocaleRegistry } from "@/lib/data-engineering-fundamentals/content";
-import { isDefChapterId } from "@/lib/data-engineering-fundamentals/types";
+import { DataEngineeringFundamentalsLocaleProvider } from "@/features/courses/data-engineering-fundamentals/components/locale-context";
+import { ChapterTransferCheckpoint } from "@/features/courses/components/chapter-transfer-checkpoint";
+import { getDataEngineeringFundamentalsCourseCopy } from "@/features/courses/data-engineering-fundamentals/lib/course-copy";
+import { getDefLocaleRegistry } from "@/features/courses/data-engineering-fundamentals/lib/content";
+import { isDefChapterId } from "@/features/courses/data-engineering-fundamentals/lib/types";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import {
@@ -13,7 +13,7 @@ import {
   getTechnicalCourseStaticParams,
   technicalCourseCanonicalHref,
   technicalCourseHref,
-} from "@/lib/technical-courses/routes";
+} from "@/features/courses/technical/routes";
 
 interface PageProps {
   readonly params: Promise<{ chapterId: string }>;

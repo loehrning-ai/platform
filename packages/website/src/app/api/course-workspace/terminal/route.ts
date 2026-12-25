@@ -23,7 +23,7 @@ import {
 import type {
   SyntheticTerminalError,
   SyntheticTerminalResponse,
-} from "./types";
+} from "@/features/courses/projects/lib/terminal-types";
 import { syntheticTerminalRequestSchema } from "./validation";
 
 export const runtime = "nodejs";

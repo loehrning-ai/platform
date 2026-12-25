@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GET } from "./route";
-import { books } from "@/lib/books";
+import { books } from "@/features/books/lib/books";
 
 const FORBIDDEN_RESOURCE_COPY =
   /(Jetzt kaufen|Jetzt sichern|Premium|Termin buchen|Beratungsgespräch|Kostenloses Erstgespräch|Preisliste|Buchungsprozess|PDF herunterladen|PDF-Neufassung in Prüfung|PDF-Bücher)/i;

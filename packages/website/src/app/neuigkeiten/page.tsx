@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MarkdownRenderer } from "@/components/course/kurs/markdown-renderer";
+import { MarkdownRenderer } from "@/features/courses/components/kurs/markdown-renderer";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
   buildLocaleAlternates,

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { OPEN_SOURCE_ARTIFACTS } from "../../src/lib/open-source/artifacts";
+import { OPEN_SOURCE_ARTIFACTS } from "../../src/features/open-source/lib/artifacts";
 import type { Locale } from "../../src/lib/i18n/locale";
 import { SUPPLEMENTAL_A11Y_ROUTE_CASES } from "./fixtures/a11y-route-registry";
 

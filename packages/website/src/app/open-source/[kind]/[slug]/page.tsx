@@ -3,15 +3,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
-import { CommandBlock } from "@/components/open-source/command-block";
-import { OutputFilm } from "@/components/open-source/output-film";
-import { LiveExample } from "@/components/open-source/live-example";
-import { SoftwareArtifactGuide } from "@/components/open-source/software-artifact-guide";
+import { CommandBlock } from "@/features/open-source/components/command-block";
+import { OutputFilm } from "@/features/open-source/components/output-film";
+import { LiveExample } from "@/features/open-source/components/live-example";
+import { SoftwareArtifactGuide } from "@/features/open-source/components/software-artifact-guide";
 import {
   Colophon,
   Formula,
   PlateStage,
-} from "@/components/open-source/tool-plate";
+} from "@/features/open-source/components/tool-plate";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
   buildLocaleAlternates,
@@ -27,15 +27,15 @@ import {
   plateNumber,
   type ProjectArtifact,
   type ToolArtifact,
-} from "@/lib/open-source/artifacts";
+} from "@/features/open-source/lib/artifacts";
 import {
   localizeOpenSourceArtifact,
   OPEN_SOURCE_DETAIL_COPY,
   OPEN_SOURCE_PAGE_COPY,
   SOFTWARE_GUIDE_COPY,
   SPECIMEN_COPY,
-} from "@/lib/open-source/display-copy";
-import { shelveFilms } from "@/lib/open-source/film-shelf";
+} from "@/features/open-source/lib/display-copy";
+import { shelveFilms } from "@/features/open-source/lib/film-shelf";
 import { absoluteUrl } from "@/lib/seo/entity";
 import {
   JsonLd,

@@ -23,17 +23,17 @@ video lanes are deliberately empty release state, not placeholders.
 ## Canonical files
 
 - Imported linked courses (course-catalog lane, not the artifact registry):
-  `packages/website/src/lib/courses/catalog.ts`, in
+  `packages/website/src/features/courses/catalog/catalog.ts`, in
   `IMPORTED_COURSE_CATALOG`.
 - Tool, project, and video records:
-  `packages/website/src/lib/open-source/artifacts.ts`, in
+  `packages/website/src/features/open-source/lib/artifacts.ts`, in
   `OPEN_SOURCE_TOOL_ARTIFACT_CANDIDATES`,
   `OPEN_SOURCE_PROJECT_ARTIFACT_CANDIDATES`, and
   `OPEN_SOURCE_VIDEO_ARTIFACT_CANDIDATES`. The corresponding
   `OPEN_SOURCE_*_ARTIFACTS` arrays are derived, published-only views; never
   edit or replace them with a second hand-maintained catalog.
 - Shared tool/project detail renderer:
-  `packages/website/src/components/open-source/software-artifact-guide.tsx`.
+  `packages/website/src/features/open-source/components/software-artifact-guide.tsx`.
 - Shared tool/project/video route:
   `packages/website/src/app/open-source/[kind]/[slug]/page.tsx`.
 - Crawl policy and sitemap:
@@ -47,7 +47,7 @@ video lanes are deliberately empty release state, not placeholders.
 - Data-driven browser admission coverage:
   `packages/website/tests/e2e/route-open-source.spec.ts`.
 - Records staged before their source commit exists:
-  `packages/website/src/lib/open-source/pending/`. This is not a
+  `packages/website/src/features/open-source/lib/pending/`. This is not a
   second catalog and never becomes one. A module there is imported by nothing
   but its own colocated spec, contributes no candidate, no route, no discovery
   data, and no collection count, and is typed so that its `source` field does
@@ -133,7 +133,7 @@ verified but unexposed, not incomplete.
 
 Stage the record instead:
 
-1. Put it in `packages/website/src/lib/open-source/pending/<slug>.ts`,
+1. Put it in `packages/website/src/features/open-source/lib/pending/<slug>.ts`,
    typed `satisfies PendingToolArtifact` (or the project equivalent), where the
    pending type is a *distributive* `Omit` of the artifact type over `"source"`.
    The distribution matters: the tool and project types are intersections with
@@ -402,7 +402,7 @@ must have reviewed `ASSET_MANIFEST.json` records. Registry SHA-256, exact byte
 size, MIME type, and image dimensions must describe the stored bytes, not an
 upstream expectation. `bun run artifact-assets:check` verifies the artifact
 registry lanes; imported-course license and screenshot bytes are verified by
-`packages/website/src/lib/courses/catalog.test.ts` against the
+`packages/website/src/features/courses/catalog/catalog.test.ts` against the
 catalog hashes.
 
 Each artifact-manifest row must identify the exact immutable upstream file at
@@ -436,7 +436,7 @@ One stylesheet is exempt from a manifest row, because the publication scanner
 admits no `.css` asset path: `public/artifacts/tools/cv-engine/live/cv.css`,
 the cv-engine stylesheet that `scripts/build-cv-engine-live.ts` rewrites for a
 shadow root. Its SHA-256, byte size and source revision live in
-`packages/website/src/lib/open-source/cv-live/live-data.json` instead, and
+`packages/website/src/features/open-source/lib/cv-live/live-data.json` instead, and
 `live-data.test.ts` checks the stored bytes against that record on every run.
 Any other stylesheet needs its own reviewed exemption here.
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getWorkshopBySlug, getWorkshopSlugs } from "@/lib/workshops";
 import { WorkshopDetailContent } from "./workshop-detail-content";
-import { OpenWithYourAiRegion } from "@/components/course/open-with-your-ai-region";
+import { OpenWithYourAiRegion } from "@/features/courses/components/open-with-your-ai-region";
 import { workshopUri } from "@/lib/mcp/uris";
 import { JsonLd, ORG_ID, SITE_URL } from "@/lib/seo/json-ld";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";

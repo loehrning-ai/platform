@@ -7,7 +7,7 @@ import {
   getServerProgressSyncFailure,
   subscribeProgressSyncFailure,
   type ProgressSyncFailure,
-} from "@/lib/progress/sync-status";
+} from "@/features/courses/progress/lib/sync-status";
 import type { Locale } from "@/lib/i18n/locale";
 
 const COPY = {

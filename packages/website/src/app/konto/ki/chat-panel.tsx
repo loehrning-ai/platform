@@ -10,8 +10,8 @@ import {
   getLearningOwnerContext,
   getOwnedLocalLearningItem,
   setOwnedLocalLearningItem,
-} from "@/lib/progress/browser-learning-storage";
-import { useLearningOwnerGeneration } from "@/lib/progress/use-learning-owner-generation";
+} from "@/features/courses/progress/lib/browser-learning-storage";
+import { useLearningOwnerGeneration } from "@/features/courses/progress/lib/use-learning-owner-generation";
 import { ACCOUNT_CHAT_ENDPOINT } from "./agent-account-contract";
 import { ndjsonLines, nextTurnId } from "./chat-stream";
 import {

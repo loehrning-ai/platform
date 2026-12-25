@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/supabase/auth-server";
 import { tryCreateServiceClient } from "@/lib/supabase/server";
-import { resetCourseProgressRow } from "@/lib/progress/server-store";
-import { COURSE_SLUGS, type CourseSlug } from "@/lib/course/types";
+import { resetCourseProgressRow } from "@/features/courses/progress/lib/server-store";
+import { COURSE_SLUGS, type CourseSlug } from "@/features/courses/core/types";
 import {
   hasJsonContentType,
   readBoundedJson,

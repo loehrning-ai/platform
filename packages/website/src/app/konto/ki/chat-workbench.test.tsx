@@ -14,7 +14,7 @@ const VALID_KEY = `sk-ant-${"a".repeat(40)}`;
 
 const store = vi.hoisted(() => new Map<string, string>());
 
-vi.mock("@/lib/progress/browser-learning-storage", () => ({
+vi.mock("@/features/courses/progress/lib/browser-learning-storage", () => ({
   getLearningOwnerContext: () => ({
     kind: "account",
     accountId: "owner-1",
@@ -26,7 +26,7 @@ vi.mock("@/lib/progress/browser-learning-storage", () => ({
     return true;
   },
 }));
-vi.mock("@/lib/progress/use-learning-owner-generation", () => ({
+vi.mock("@/features/courses/progress/lib/use-learning-owner-generation", () => ({
   useLearningOwnerGeneration: () => 1,
 }));
 

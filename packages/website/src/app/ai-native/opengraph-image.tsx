@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
-import { getCourseMeta } from "@/lib/ai-native/data";
+import { getCourseMeta } from "@/features/courses/ai-native/lib/data";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { resolveFoundationCourseContentLocale } from "@/lib/course/localization";
+import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 import { COURSE_PLAKAT } from "@/lib/plakat/palettes";
 import { CourseOgCard, courseOgFonts } from "../kurse/course-og-card";
 

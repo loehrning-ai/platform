@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { CompletionCertificateCta } from "@/components/course/kurs/completion-certificate-cta";
-import { getDataInfraCourseCopy } from "@/lib/data-infrastructure/course-copy";
-import { getDataInfraLandingManifest } from "@/lib/data-infrastructure/landing-manifest";
+import { CompletionCertificateCta } from "@/features/courses/components/kurs/completion-certificate-cta";
+import { getDataInfraCourseCopy } from "@/features/courses/data-infrastructure/lib/course-copy";
+import { getDataInfraLandingManifest } from "@/features/courses/data-infrastructure/lib/landing-manifest";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import {
   buildTechnicalCourseMetadata,
   technicalCourseHref,
-} from "@/lib/technical-courses/routes";
+} from "@/features/courses/technical/routes";
 
 const CANONICAL_PATH = "/kurse/open-source/data-infrastructure/kurs";
 

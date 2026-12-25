@@ -5,14 +5,14 @@ import {
   CANONICAL_SECTION_IDS,
   isEvidenceGatedCourseSlug,
   lessonCompletionEvidenceCheckpointId,
-} from "@/lib/courses/completion";
-import type { CourseSlug } from "@/lib/course/types";
+} from "@/features/courses/catalog/completion";
+import type { CourseSlug } from "@/features/courses/core/types";
 import type {
   UnifiedCourseSlice,
   UnifiedLessonProgress,
   UnifiedProgress,
-} from "@/lib/progress/types";
-import { checkpointKey } from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/types";
+import { checkpointKey } from "@/features/courses/progress/lib/types";
 
 const mocks = vi.hoisted(() => ({
   getAuthenticatedUser: vi.fn(),
@@ -32,7 +32,7 @@ vi.mock("@/lib/supabase/auth-server", () => ({
   getAuthenticatedUser: mocks.getAuthenticatedUser,
   createAuthServerClient: mocks.createAuthServerClient,
 }));
-vi.mock("@/lib/progress/server-store", () => ({
+vi.mock("@/features/courses/progress/lib/server-store", () => ({
   fetchUnifiedProgressForUser: mocks.fetchUnifiedProgressForUser,
 }));
 vi.mock("@/lib/observability/api-error", () => ({

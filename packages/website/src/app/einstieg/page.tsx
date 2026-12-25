@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { TOTAL_QUESTIONS } from "@/lib/ki-check/questions";
+import { TOTAL_QUESTIONS } from "@/features/ki-check/lib/questions";
 import { ButtonLink, Kicker, SectionHead } from "@/components/werk";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {

@@ -21,7 +21,7 @@ part of the MIT grant. They retain the SIL Open Font License described below.
 Dependencies retain their own licenses.
 
 The AI-native demo implementations under
-`packages/website/src/components/ai-native/demos/**` are first-party
+`packages/website/src/features/courses/ai-native/components/demos/**` are first-party
 project source by Tim Löhr and fall under the MIT grant above. Historical local
 working archives are not dependencies and are not part of the public tree.
 

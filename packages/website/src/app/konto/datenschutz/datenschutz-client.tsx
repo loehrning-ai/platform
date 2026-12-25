@@ -2,25 +2,25 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
-import { localizeCatalog } from "@/lib/courses/catalog-copy";
-import type { CourseSlug } from "@/lib/course/types";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
+import type { CourseSlug } from "@/features/courses/core/types";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import {
   clearAccountLocalLearningData,
   getActiveProgressAccountId,
   resetCourse,
-} from "@/lib/progress/store";
+} from "@/features/courses/progress/lib/store";
 import {
   beginAccountDeletion,
   cancelAccountDeletion,
   confirmAccountDeletion,
   getAccountDeletionControlState,
-} from "@/lib/progress/account-deletion-control";
+} from "@/features/courses/progress/lib/account-deletion-control";
 import {
   type AccountDeletionLockLease,
   withAccountDeletionOriginLock,
-} from "@/lib/progress/account-deletion-lock";
+} from "@/features/courses/progress/lib/account-deletion-lock";
 import { ProgressSyncNotice } from "@/components/auth/progress-sync-notice";
 import { isDefiniteDeleteFailure } from "./deletion-response-policy";
 

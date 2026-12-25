@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { AiNativeLessonPageShell } from "@/components/ai-native/kurs/lesson-page-shell";
+import { AiNativeLessonPageShell } from "@/features/courses/ai-native/components/kurs/lesson-page-shell";
 import {
   getModule,
   getModuleLessons,
   getLesson,
   getModules,
-} from "@/lib/ai-native/data";
-import { MODULE_IDS, type ModuleId } from "@/lib/ai-native/types";
+} from "@/features/courses/ai-native/lib/data";
+import { MODULE_IDS, type ModuleId } from "@/features/courses/ai-native/lib/types";
 import { SITE_URL } from "@/lib/seo/json-ld";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { localizeHref } from "@/lib/i18n/locale";
-import { resolveFoundationCourseContentLocale } from "@/lib/course/localization";
-import { LessonFlow } from "@/components/lesson-engine/lesson-flow";
-import { isEngineLesson } from "@/lib/lesson-engine/lesson";
+import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
+import { LessonFlow } from "@/features/courses/lesson-engine/components/lesson-flow";
+import { isEngineLesson } from "@/features/courses/lesson-engine/lib/lesson";
 
 // "Mit KI arbeiten" / "Working with AI" runs on the lesson engine
 // (docs/lesson-engine.md): every lesson renders through the shared LessonFlow

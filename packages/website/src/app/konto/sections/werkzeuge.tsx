@@ -5,7 +5,7 @@ import { BrandButton } from "@/components/ui/brand-button";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { reportApiError } from "@/lib/observability/api-error";
-import { OPEN_SOURCE_TOOL_ARTIFACTS } from "@/lib/open-source/artifacts";
+import { OPEN_SOURCE_TOOL_ARTIFACTS } from "@/features/open-source/lib/artifacts";
 import {
   cvEngineHostedOrigin,
   isCvEngineHostedReady,

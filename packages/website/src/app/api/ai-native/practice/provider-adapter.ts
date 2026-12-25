@@ -14,7 +14,7 @@ import {
   PRACTICE_PROVIDER_BY_MODEL,
   type PracticeModelId,
   type PracticeProviderName,
-} from "./types";
+} from "../../../../lib/ai-practice/types";
 import type { PracticeRequestParsed } from "./validation";
 
 const ANTHROPIC_MODEL = "claude-haiku-4-5-20251001";

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { KI_CHECK_PAGE_COPY } from "@/lib/ki-check/localization";
+import { KI_CHECK_PAGE_COPY } from "@/features/ki-check/lib/localization";
 import { absoluteUrl } from "@/lib/seo/entity";
 import { JsonLd, SITE_URL } from "@/lib/seo/json-ld";
-import { KiCheckClient } from "./ki-check-client";
+import { KiCheckClient } from "@/features/ki-check/components/ki-check-client";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();

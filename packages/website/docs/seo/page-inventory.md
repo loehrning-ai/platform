@@ -7,10 +7,10 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 ```
 
 - Source of truth: `src/lib/crawl/contract.ts` (crawl contract) plus the
-  content catalogs (`src/lib/books.ts`, book chapter manifests,
+  content catalogs (`src/features/books/lib/books.ts`, book chapter manifests,
   `src/lib/demos.ts`,
-  `src/lib/blog-metadata.ts`, `src/lib/courses/catalog.ts`,
-  `src/lib/open-source/artifacts.ts`).
+  `src/lib/blog-metadata.ts`, `src/features/courses/catalog/catalog.ts`,
+  `src/features/open-source/lib/artifacts.ts`).
 - Generated from the canonical content date: 2026-09-27. Owner of every page: Tim Löhr.
 - This is a mechanically generated publication inventory, not a fabricated
   keyword, schema, or internal-link audit. It includes only values proved by
@@ -61,7 +61,7 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 
 | Canonical URL | Title | Description | Source/proof asset | Freshness evidence | Owner |
 | --- | --- | --- | --- | --- | --- |
-| https://loehrning.ai/buecher/ki-landschaft | Von außen gesehen | Befunde aus Firmenwebsites, Stellenanzeigen und Pressemeldungen: warum bei fast jedem zweiten KI-Treffer das… | src/lib/books.ts + content/books/ki-landschaft/ | catalog lastReviewed 2026-10-19 | Tim Löhr |
+| https://loehrning.ai/buecher/ki-landschaft | Von außen gesehen | Befunde aus Firmenwebsites, Stellenanzeigen und Pressemeldungen: warum bei fast jedem zweiten KI-Treffer das… | src/features/books/lib/books.ts + content/books/ki-landschaft/ | catalog lastReviewed 2026-10-19 | Tim Löhr |
 
 ### Buchkapitel (9)
 
@@ -98,8 +98,8 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 
 | Canonical URL | Title | Description | Source/proof asset | Freshness evidence | Owner |
 | --- | --- | --- | --- | --- | --- |
-| https://loehrning.ai/open-source/tools/cv-engine | CV Engine | Lokaler YAML-zu-PDF-Build für einseitige Lebensläufe, mit Browser-Editor, A4-Vorschau und optionaler KI. Eine… | src/lib/open-source/artifacts.ts | source revision f4b2e92f0bb3e5f6844ba9e6b069b62bc9e38c2e | Tim Löhr |
-| https://loehrning.ai/open-source/tools/reelcode | reelcode | Claude-Code-Plugin und Engine: Aus einer project.json wird ein Film mit Musik, in vier Formaten zugleich. Läu… | src/lib/open-source/artifacts.ts | source revision b9a1990f2c8ad6f480ae0a49365350f12477ff04 | Tim Löhr |
+| https://loehrning.ai/open-source/tools/cv-engine | CV Engine | Lokaler YAML-zu-PDF-Build für einseitige Lebensläufe, mit Browser-Editor, A4-Vorschau und optionaler KI. Eine… | src/features/open-source/lib/artifacts.ts | source revision f4b2e92f0bb3e5f6844ba9e6b069b62bc9e38c2e | Tim Löhr |
+| https://loehrning.ai/open-source/tools/reelcode | reelcode | Claude-Code-Plugin und Engine: Aus einer project.json wird ein Film mit Musik, in vier Formaten zugleich. Läu… | src/features/open-source/lib/artifacts.ts | source revision b9a1990f2c8ad6f480ae0a49365350f12477ff04 | Tim Löhr |
 
 ### Indexable patterns deliberately excluded from the sitemap
 

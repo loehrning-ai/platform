@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { getDataInfraCourseCopy } from "@/lib/data-infrastructure/course-copy";
+import { getDataInfraCourseCopy } from "@/features/courses/data-infrastructure/lib/course-copy";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { technicalCourseHref } from "@/lib/technical-courses/routes";
+import { technicalCourseHref } from "@/features/courses/technical/routes";
 
 export default async function DataInfrastructureCourseNotFound() {
   const locale = await getRequestLocale();

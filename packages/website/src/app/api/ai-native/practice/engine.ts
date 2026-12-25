@@ -6,8 +6,8 @@ import {
   callPracticeProvider,
   type PracticeProviderUsage,
 } from "./provider-adapter";
-import type { PracticeModelId, PlacedWord, PracticeResponse } from "./types";
-import { DEFAULT_PRACTICE_MODEL_ID } from "./types";
+import type { PracticeModelId, PlacedWord, PracticeResponse } from "../../../../lib/ai-practice/types";
+import { DEFAULT_PRACTICE_MODEL_ID } from "../../../../lib/ai-practice/types";
 import type { PracticeRequestParsed } from "./validation";
 
 /**

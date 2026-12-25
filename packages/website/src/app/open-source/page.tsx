@@ -3,16 +3,16 @@ import Link from "next/link";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { OPEN_SOURCE_ARTIFACTS } from "@/lib/open-source/artifacts";
+import { OPEN_SOURCE_ARTIFACTS } from "@/features/open-source/lib/artifacts";
 import {
   localizeOpenSourceArtifact,
   OPEN_SOURCE_PAGE_COPY,
-} from "@/lib/open-source/display-copy";
+} from "@/features/open-source/lib/display-copy";
 import { JsonLd, SITE_URL, WEBSITE_ID } from "@/lib/seo/json-ld";
 import { absoluteUrl, GITHUB_ORG } from "@/lib/seo/entity";
 import { defaultSocialImage } from "@/lib/seo/page-metadata";
-import { ContentsTable } from "@/components/open-source/contents-table";
-import { ToolWall, plateEntries } from "@/components/open-source/tool-plate";
+import { ContentsTable } from "@/features/open-source/components/contents-table";
+import { ToolWall, plateEntries } from "@/features/open-source/components/tool-plate";
 
 const PLATFORM_REPOSITORY_URL = `${GITHUB_ORG.url}/platform`;
 

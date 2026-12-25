@@ -1,4 +1,4 @@
-import type { PracticeLocale } from "./types";
+import type { PracticeLocale } from "../../../../lib/ai-practice/types";
 import type { PracticeRequestParsed } from "./validation";
 
 /**

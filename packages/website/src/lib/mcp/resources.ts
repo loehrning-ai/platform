@@ -9,13 +9,13 @@
  */
 
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@/lib/i18n/locale";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import {
   allWorkshops,
   courseLessons,
   publishedBooks,
 } from "./catalog";
-import { getBookChapterList } from "@/lib/book-reader-content";
+import { getBookChapterList } from "@/features/books/lib/book-reader-content";
 import { bookChapterMarkdown } from "./tools/books";
 import { lessonMarkdown } from "./tools/courses";
 import { workshopMarkdown } from "./tools/workshops";

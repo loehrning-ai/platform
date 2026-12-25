@@ -18,18 +18,18 @@
  */
 
 import { SITE_CONTENT_DATE } from "@/lib/content-freshness";
-import { getCourseConfig } from "@/lib/course/config";
-import type { CourseSlug } from "@/lib/course/types";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
+import { getCourseConfig } from "@/features/courses/core/config";
+import type { CourseSlug } from "@/features/courses/core/types";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import {
   CANONICAL_LESSON_IDS,
   completedCanonicalLessonCount,
   isCourseCompletionEarned,
   isLessonCompletionEvidenceBacked,
-} from "@/lib/courses/completion";
-import { hasCourseStarted, resolveCourseResumeHref } from "@/lib/courses/resume";
+} from "@/features/courses/catalog/completion";
+import { hasCourseStarted, resolveCourseResumeHref } from "@/features/courses/catalog/resume";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
-import type { UnifiedProgress } from "@/lib/progress/types";
+import type { UnifiedProgress } from "@/features/courses/progress/lib/types";
 import { absoluteUrl } from "@/lib/seo/entity";
 import {
   catalogCourse,

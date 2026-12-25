@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { allBooks } from "@/lib/books";
+import { allBooks } from "@/features/books/lib/books";
 import {
   BOOK_PAGE_COPY,
   getBookDisplay,
   getBookSourceInputs,
-} from "./book-copy";
+} from "@/features/books/lib/book-copy";
 
 describe("book locale copy", () => {
   it("provides complete English display data for every catalog record", () => {

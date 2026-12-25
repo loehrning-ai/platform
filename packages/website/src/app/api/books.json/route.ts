@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { books } from "@/lib/books";
+import { books } from "@/features/books/lib/books";
 import { STAND_DATE, LAST_UPDATED } from "@/lib/content-meta";
 import { getRuntimeFeatures } from "@/lib/runtime-features";
 
@@ -7,7 +7,7 @@ import { getRuntimeFeatures } from "@/lib/runtime-features";
  * GET /api/books.json
  *
  * Public, machine-readable catalog of the open book library.
- * Single in-repo source (`@/lib/books`), CORS `*`, cached 1h.
+ * Single in-repo source (`@/features/books/lib/books`), CORS `*`, cached 1h.
  * Journalists, LLM crawlers, and readers can consume this to list
  * free book metadata. All three readers are open — no login required.
  */

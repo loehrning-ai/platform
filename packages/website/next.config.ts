@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { normalizeSupabaseOrigin } from "./src/lib/supabase/config.ts";
 import { buildResourcePolicyHeaderRules } from "./src/lib/security/resource-policy.ts";
 import { buildDeckFrameHeaderRules, buildSecurityHeaders } from "./security-headers.ts";
-import { BOOK_ID, legacyChapterRedirects } from "./src/lib/book-chapter-redirects.ts";
+import { BOOK_ID, legacyChapterRedirects } from "./src/features/books/lib/book-chapter-redirects.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -165,7 +165,7 @@ const nextConfig: NextConfig = {
     ...DATA_READINESS_KIT_MOVES,
     // English decks live under en/slides.html; old file names keep working.
     ...WORKSHOP_FILE_MOVES,
-    // Old chapter links of the data book keep working (see src/lib/book-chapter-redirects.ts).
+    // Old chapter links of the data book keep working (see src/features/books/lib/book-chapter-redirects.ts).
     ...legacyChapterRedirects(bookChapterSlugs("de"), ""),
     ...legacyChapterRedirects(bookChapterSlugs("en"), "/en"),
   ],

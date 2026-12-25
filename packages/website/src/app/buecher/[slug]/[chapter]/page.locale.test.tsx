@@ -11,7 +11,7 @@ vi.mock("@/lib/i18n/request-locale", () => ({
   getRequestLocale: getRequestLocaleMock,
 }));
 
-vi.mock("@/components/book-reader/chapter-reader", () => ({
+vi.mock("@/features/books/reader/chapter-reader", () => ({
   ChapterReader: (props: {
     readonly locale: string;
     readonly bookTitle: string;

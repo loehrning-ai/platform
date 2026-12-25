@@ -28,7 +28,7 @@ vi.mock("./learning-atlas", () => ({
 
 import KursePage from "./page";
 import { getWorkshops } from "@/lib/workshops";
-import { numberWord } from "@/lib/courses/course-hub-copy";
+import { numberWord } from "@/features/courses/catalog/course-hub-copy";
 
 describe("course hub introduction", () => {
   beforeEach(() => {

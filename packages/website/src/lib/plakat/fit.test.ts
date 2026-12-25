@@ -3,13 +3,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { splitTitle } from "@/app/workshops/workshop-title";
-import { BOOK_PAGE_COPY } from "@/app/buecher/book-copy";
+import { BOOK_PAGE_COPY } from "@/features/books/lib/book-copy";
 import { ENTRY_COPY } from "@/lib/i18n/public-info-copy";
 import { PROFILE_COPY } from "@/lib/i18n/profile-copy";
-import { COURSE_HUB_COPY } from "@/lib/courses/course-hub-copy";
-import { getAiNativeOperatorCourseCopy } from "@/lib/ai-native-operator/course-copy";
-import { getDataEngineeringFundamentalsCourseCopy } from "@/lib/data-engineering-fundamentals/course-copy";
-import { getDataInfraCourseCopy } from "@/lib/data-infrastructure/course-copy";
+import { COURSE_HUB_COPY } from "@/features/courses/catalog/course-hub-copy";
+import { getAiNativeOperatorCourseCopy } from "@/features/courses/ai-native-operator/lib/course-copy";
+import { getDataEngineeringFundamentalsCourseCopy } from "@/features/courses/data-engineering-fundamentals/lib/course-copy";
+import { getDataInfraCourseCopy } from "@/features/courses/data-infrastructure/lib/course-copy";
 import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
 import { getWorkshops } from "@/lib/workshops";
 import {
@@ -157,7 +157,7 @@ const SURFACES: readonly Surface[] = ([
   {
     name: "course landing bands",
     layout: "course",
-    files: ["src/components/course/technical-course-landing.tsx"],
+    files: ["src/features/courses/components/technical-course-landing.tsx"],
     titles: [
       ...LOCALES.flatMap((locale) => [
         { id: `ai-native-operator ${locale}`, text: getAiNativeOperatorCourseCopy(locale).landing.title },

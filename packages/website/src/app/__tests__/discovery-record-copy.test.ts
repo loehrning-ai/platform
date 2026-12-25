@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HOME_COPY } from "@/components/home/home-copy";
-import { COURSE_HUB_COPY } from "@/lib/courses/course-hub-copy";
+import { COURSE_HUB_COPY } from "@/features/courses/catalog/course-hub-copy";
 
 describe("German discovery record copy", () => {
   it("keeps the homepage access description factual", () => {

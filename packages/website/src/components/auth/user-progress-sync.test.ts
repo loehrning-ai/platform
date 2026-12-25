@@ -22,7 +22,7 @@ import {
   saveRemoteProgress,
   UserProgressSyncRuntime,
 } from "./user-progress-sync-runtime";
-import type { UnifiedProgress } from "@/lib/progress/types";
+import type { UnifiedProgress } from "@/features/courses/progress/lib/types";
 import {
   __resetCacheForTests,
   activateAccountProgress,
@@ -31,15 +31,15 @@ import {
   getAccountProgressStorageKey,
   getUnifiedState,
   replaceUnifiedState,
-} from "@/lib/progress/store";
-import { UNIFIED_STORAGE_KEY } from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/store";
+import { UNIFIED_STORAGE_KEY } from "@/features/courses/progress/lib/types";
 import {
   ACCOUNT_LEARNING_CUTOVER_KEY,
   getLearningOwnerContext,
   ownedLearningStorageKey,
   prepareAccountLearningStorage,
   rotateAccountLearningCutoverForDeletion,
-} from "@/lib/progress/browser-learning-storage";
+} from "@/features/courses/progress/lib/browser-learning-storage";
 import {
   ACCOUNT_DELETION_CLEANUP_KEY_PREFIX,
   ACCOUNT_DELETION_CONTROL_KEY,
@@ -50,12 +50,12 @@ import {
   cancelAccountDeletion,
   confirmAccountDeletion,
   getAccountDeletionControlState,
-} from "@/lib/progress/account-deletion-control";
-import { withAccountDeletionOriginLock } from "@/lib/progress/account-deletion-lock";
+} from "@/features/courses/progress/lib/account-deletion-control";
+import { withAccountDeletionOriginLock } from "@/features/courses/progress/lib/account-deletion-lock";
 import {
   __resetProgressSyncFailureForTests,
   getProgressSyncFailure,
-} from "@/lib/progress/sync-status";
+} from "@/features/courses/progress/lib/sync-status";
 
 const progress: UnifiedProgress = {
   schemaVersion: 3,
