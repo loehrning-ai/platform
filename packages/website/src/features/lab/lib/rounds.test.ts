@@ -134,7 +134,7 @@ describe("taskStatus", () => {
     const first = LAB_TASKS.find((task) => task.firstRound);
     const later = LAB_TASKS.find((task) => !task.firstRound);
     if (!first || !later) throw new Error("Both kinds of task are expected");
-    expect(taskStatus(first, [])).toBe("Kommt in meiner ersten Runde dran");
+    expect(taskStatus(first, [])).toBe("Für meine erste Runde geplant");
     expect(taskStatus(later, [])).toBe("Noch nicht von mir getestet");
     expect(taskStatus(first, [parseRound(round(), "test")])).toBe(
       "Von mir getestet am 14. Januar 2027",

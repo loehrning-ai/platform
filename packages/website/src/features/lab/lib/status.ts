@@ -21,6 +21,6 @@ export function taskStatus(
   const latest = rounds[0];
   if (latest) return `Von mir getestet am ${germanDate(latest.testedTo)}`;
   return task.firstRound
-    ? "Kommt in meiner ersten Runde dran"
+    ? "Für meine erste Runde geplant"
     : "Noch nicht von mir getestet";
 }

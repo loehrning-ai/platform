@@ -4,7 +4,11 @@ import { TIM_ENTITY } from "@/lib/seo/entity";
 import { LAB_CONTAINER, LAB_H1, LAB_H2, LAB_LEAD } from "./classes";
 import "./day.css";
 
-export const RULES_VERSION = "1.0";
+/*
+ * A draft on purpose. Every sentence here binds Tim in public, so the page
+ * describes a plan until Tim has confirmed the rules. Then it gets a version,
+ * and each round file names the version it was tested under.
+ */
 
 const RULES: readonly {
   readonly title: string;
@@ -13,14 +17,14 @@ const RULES: readonly {
   {
     title: "Die Lösung steht vorher fest",
     text: [
-      "Zu jeder Aufgabe ist aufgeschrieben, woran man eine richtige Antwort erkennt. Blätter und Lösungen habe ich mit Hilfe von Claude vorbereitet. Bevor eine Runde beginnt, rechne ich jede Lösung selbst nach.",
+      "Zu jeder Aufgabe ist aufgeschrieben, woran man eine richtige Antwort erkennt. Claude hat mir geholfen, die Blätter und Lösungen vorzubereiten. Bei sieben Aufgaben rechnet ein Programm die Lösung aus dem Blatt nach. Beim Ausweis steht sie im Gesetz, der Link ist bei der Aufgabe.",
       "Ändert sich später etwas an Blatt, Frage oder Lösung, beginnt die Aufgabe von vorn.",
     ],
   },
   {
     title: "Ich nehme die kostenlosen Versionen",
     text: [
-      "Die erste Runde läuft mit ChatGPT, Gemini und Copilot, so wie man sie ohne Abo bekommt. Zeigt die App den Namen des Modells an, schreibe ich ihn dazu.",
+      "In der ersten Runde sind ChatGPT, Gemini und Copilot dran, so wie man sie ohne Abo bekommt. Zeigt die App den Namen des Modells an, steht er im Ergebnis.",
     ],
   },
   {
@@ -37,15 +41,15 @@ const RULES: readonly {
     ],
   },
   {
-    title: "Alle Antworten sind öffentlich",
+    title: "Alle Antworten werden öffentlich",
     text: [
-      "Ich veröffentliche jede Antwort ungekürzt, mit Datum und Uhrzeit. Eine veröffentlichte Runde ändere ich nicht mehr. Finde ich einen Fehler, steht die Korrektur darunter.",
+      "Zu jeder Aufgabe kommen alle Antworten ungekürzt auf die Seite, mit Datum und Uhrzeit. Eine Runde bleibt danach stehen, wie sie ist. Eine Korrektur kommt darunter.",
     ],
   },
   {
-    title: "Kein Geld von den Anbietern",
+    title: "Ohne Geld der Anbieter",
     text: [
-      "Ich nehme von den getesteten Anbietern kein Geld und keine Gratiszugänge an.",
+      "Die Tests sollen ohne Geld und ohne Gratiszugänge der getesteten Anbieter auskommen.",
       "Claude hilft mir auch, diese Seite zu bauen. Deshalb teste ich Claude in der ersten Runde nicht mit. Bei Meta war ich angestellt, auch Meta AI ist deshalb nicht dabei.",
     ],
   },
@@ -58,12 +62,11 @@ export function RulesPage({ locale }: { readonly locale: Locale }) {
       <div className={`${LAB_CONTAINER} pb-10 pt-10 lg:pb-16 lg:pt-20`}>
         <h1 className={LAB_H1}>So teste ich</h1>
         <p className={`${LAB_LEAD} mt-6 max-w-[52ch] text-muted-foreground`}>
-          Diese sechs Regeln gelten für jede Runde. Du kannst sie nachmachen und
-          prüfen, ob du zum selben Ergebnis kommst.
+          Das ist mein Plan für die erste Runde. Du kannst die Aufgaben schon
+          jetzt genauso mit deiner KI ausprobieren.
         </p>
         <p className="mt-3 text-muted-foreground">
-          Version {RULES_VERSION} vom 25. Dezember 2026. Die erste Runde steht
-          noch aus.
+          Entwurf vom 25. Dezember 2026. Getestet habe ich noch nichts.
         </p>
       </div>
 
@@ -113,8 +116,8 @@ export function RulesPage({ locale }: { readonly locale: Locale }) {
               >
                 {TIM_ENTITY.email}
               </a>
-              . Ich prüfe jeden Hinweis und schreibe die Korrektur unter das
-              Ergebnis.
+              . Schreib dazu, welche Aufgabe du meinst und was daran nicht
+              stimmt.
             </p>
             <p className="mt-6">
               <Link

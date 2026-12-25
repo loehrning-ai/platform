@@ -239,8 +239,8 @@ export function TaskPage({
           {rounds.length === 0 ? (
             <p className="max-w-[60ch] text-lg leading-relaxed">
               {task.firstRound
-                ? "Diese Aufgabe gehört zu meiner ersten Runde. Sobald sie fertig ist, stehen hier alle Antworten von ChatGPT, Gemini und Copilot im Wortlaut. "
-                : "Diese Aufgabe habe ich noch nicht getestet. Meine erste Runde beginnt mit drei anderen. "}
+                ? "Diese Aufgabe ist für meine erste Runde geplant. Danach stehen hier die Antworten von ChatGPT, Gemini und Copilot im Wortlaut. "
+                : "Diese Aufgabe habe ich noch nicht getestet. Für die erste Runde sind drei andere geplant. "}
               <Link
                 href={localizeHref("/so-teste-ich", locale)}
                 prefetch={false}

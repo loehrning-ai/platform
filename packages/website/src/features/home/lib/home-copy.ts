@@ -106,8 +106,8 @@ export const HOME_COPY: Readonly<Record<Locale, HomeCopy>> = {
     round: {
       title: "Meine erste Runde steht noch aus",
       body: [
-        "Ich fange mit drei Aufgaben an: Nachschlagen, Mail kürzen und Fahrplan lesen. ChatGPT, Gemini und Copilot bekommen jede davon dreimal, in der kostenlosen Version und jedes Mal in einem neuen Chat.",
-        "Danach stehen hier alle 27 Antworten im Wortlaut, auch die falschen. Geld von den Anbietern nehme ich nicht an.",
+        "Geplant sind drei Aufgaben: Nachschlagen, Mail kürzen und Fahrplan lesen. ChatGPT, Gemini und Copilot sollen jede davon dreimal bekommen, in der kostenlosen Version und jedes Mal in einem neuen Chat.",
+        "Danach kommen alle 27 Antworten im Wortlaut auf diese Seite, auch die falschen.",
       ],
       rules: "So teste ich",
     },
@@ -237,8 +237,8 @@ export const HOME_COPY: Readonly<Record<Locale, HomeCopy>> = {
     round: {
       title: "My first round is still to come",
       body: [
-        "I start with three tasks: looking something up, shortening an email and reading a timetable. ChatGPT, Gemini and Copilot get each of them three times, in the free version and in a new chat every time.",
-        "After that, all 27 answers will be here word for word, the wrong ones included. I take no money from the providers.",
+        "Three tasks are planned: looking something up, shortening an email and reading a timetable. ChatGPT, Gemini and Copilot will get each of them three times, in the free version and in a new chat every time.",
+        "After that, all 27 answers go on this site word for word, the wrong ones included.",
       ],
       rules: "How I test (in German)",
     },

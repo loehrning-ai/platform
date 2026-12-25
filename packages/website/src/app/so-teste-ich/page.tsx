@@ -7,7 +7,7 @@ export function generateMetadata(): Metadata {
   return createPublicPageMetadata({
     title: "So teste ich",
     description:
-      "Die Regeln, nach denen Tim Löhr KI-Apps an Alltagsaufgaben testet: feste Lösungen, kostenlose Versionen, drei Versuche, alle Antworten öffentlich.",
+      "Der Plan für die erste Testrunde von Tim Löhr: feste Lösungen, kostenlose KI-Apps, drei Versuche je Aufgabe und alle Antworten öffentlich.",
     path: "/so-teste-ich",
     locale: "de",
   });
