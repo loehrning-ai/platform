@@ -16,17 +16,17 @@
  */
 
 import type { ClaudeRecording, ClaudeSceneData } from "@/lib/claude-runs";
-import deMitWith3 from "./de-mit-saetzen-with-3.json";
-import deMitWithout4 from "./de-mit-saetzen-without-4.json";
-import deMitWithout5 from "./de-mit-saetzen-without-5.json";
-import deOhneWith4 from "./de-ohne-saetze-with-4.json";
-import deOhneWith5 from "./de-ohne-saetze-with-5.json";
-import deOhneWith6 from "./de-ohne-saetze-with-6.json";
-import deOhneWithout4 from "./de-ohne-saetze-without-4.json";
-import enMitWith2 from "./en-mit-saetzen-with-2.json";
-import enMitWithout2 from "./en-mit-saetzen-without-2.json";
-import enOhneWith2 from "./en-ohne-saetze-with-2.json";
-import enOhneWithout2 from "./en-ohne-saetze-without-2.json";
+import deMitWith3 from "../../../../content/recordings/angebote-mit-ki-vergleichen/claude-runs/de-mit-saetzen-with-3.json";
+import deMitWithout4 from "../../../../content/recordings/angebote-mit-ki-vergleichen/claude-runs/de-mit-saetzen-without-4.json";
+import deMitWithout5 from "../../../../content/recordings/angebote-mit-ki-vergleichen/claude-runs/de-mit-saetzen-without-5.json";
+import deOhneWith4 from "../../../../content/recordings/angebote-mit-ki-vergleichen/claude-runs/de-ohne-saetze-with-4.json";
+import deOhneWith5 from "../../../../content/recordings/angebote-mit-ki-vergleichen/claude-runs/de-ohne-saetze-with-5.json";
+import deOhneWith6 from "../../../../content/recordings/angebote-mit-ki-vergleichen/claude-runs/de-ohne-saetze-with-6.json";
+import deOhneWithout4 from "../../../../content/recordings/angebote-mit-ki-vergleichen/claude-runs/de-ohne-saetze-without-4.json";
+import enMitWith2 from "../../../../content/recordings/angebote-mit-ki-vergleichen/claude-runs/en-mit-saetzen-with-2.json";
+import enMitWithout2 from "../../../../content/recordings/angebote-mit-ki-vergleichen/claude-runs/en-mit-saetzen-without-2.json";
+import enOhneWith2 from "../../../../content/recordings/angebote-mit-ki-vergleichen/claude-runs/en-ohne-saetze-with-2.json";
+import enOhneWithout2 from "../../../../content/recordings/angebote-mit-ki-vergleichen/claude-runs/en-ohne-saetze-without-2.json";
 
 const take = (json: unknown) => json as ClaudeRecording;
 

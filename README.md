@@ -125,7 +125,7 @@ Agent access (`MCP_SERVER_ENABLED=true`) adds a second daily retention job. Migr
 ```text
 packages/
   website/
-    content/       Authored courses, books, and templates
+    content/       Authored courses, books, and templates, and recorded Claude runs
     public/        Public static assets and imported-course proof
     src/           Next.js application and tests
       app/         Routes

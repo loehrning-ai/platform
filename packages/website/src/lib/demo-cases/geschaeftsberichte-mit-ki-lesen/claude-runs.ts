@@ -9,15 +9,15 @@
  */
 
 import type { ClaudeRecording, ClaudeSceneData } from "@/lib/claude-runs";
-import deMarketingWith6 from "./de-marketing-with-6.json";
-import deMarketingWithout1 from "./de-marketing-without-1.json";
-import deQualitaetWith2 from "./de-qualitaet-with-2.json";
-import deQualitaetWithout1 from "./de-qualitaet-without-1.json";
-import deQualitaetWithout2 from "./de-qualitaet-without-2.json";
-import enMarketingWith8 from "./en-marketing-with-8.json";
-import enMarketingWithout2 from "./en-marketing-without-2.json";
-import enQualityWith1 from "./en-quality-with-1.json";
-import enQualityWithout1 from "./en-quality-without-1.json";
+import deMarketingWith6 from "../../../../content/recordings/geschaeftsberichte-mit-ki-lesen/claude-runs/de-marketing-with-6.json";
+import deMarketingWithout1 from "../../../../content/recordings/geschaeftsberichte-mit-ki-lesen/claude-runs/de-marketing-without-1.json";
+import deQualitaetWith2 from "../../../../content/recordings/geschaeftsberichte-mit-ki-lesen/claude-runs/de-qualitaet-with-2.json";
+import deQualitaetWithout1 from "../../../../content/recordings/geschaeftsberichte-mit-ki-lesen/claude-runs/de-qualitaet-without-1.json";
+import deQualitaetWithout2 from "../../../../content/recordings/geschaeftsberichte-mit-ki-lesen/claude-runs/de-qualitaet-without-2.json";
+import enMarketingWith8 from "../../../../content/recordings/geschaeftsberichte-mit-ki-lesen/claude-runs/en-marketing-with-8.json";
+import enMarketingWithout2 from "../../../../content/recordings/geschaeftsberichte-mit-ki-lesen/claude-runs/en-marketing-without-2.json";
+import enQualityWith1 from "../../../../content/recordings/geschaeftsberichte-mit-ki-lesen/claude-runs/en-quality-with-1.json";
+import enQualityWithout1 from "../../../../content/recordings/geschaeftsberichte-mit-ki-lesen/claude-runs/en-quality-without-1.json";
 
 const take = (json: unknown) => json as ClaudeRecording;
 

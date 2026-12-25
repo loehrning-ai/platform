@@ -22,7 +22,7 @@
  * per-command allowlist denied are kept and marked `denied`, because the
  * measured time includes them.
  *
- * Writes packages/website/src/lib/demo-cases/esg-berichte-mit-ki/claude-app/
+ * Writes packages/website/content/recordings/esg-berichte-mit-ki/claude-app/
  *   <locale>-schritt-<n>.json (the register Claude wrote kept as its hash) and
  *   <locale>-register.json (the Register sheet's cells, read with openpyxl).
  */
@@ -153,7 +153,7 @@ function main() {
   const work = join(run, "work");
   const timing = JSON.parse(readFileSync(join(run, "timing.json"), "utf8"));
   const runNumber = Number(timing.run);
-  const outDir = join(WEBSITE, "src/lib/demo-cases", SLUG, "claude-app");
+  const outDir = join(WEBSITE, "content/recordings", SLUG, "claude-app");
   mkdirSync(outDir, { recursive: true });
   // The temp root of the measurement machine as well: Claude saved helper scripts there.
   const prefixes = [run, work, homedir(), "/private/tmp/claude-501"];

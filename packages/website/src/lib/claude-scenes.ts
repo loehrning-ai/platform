@@ -1,7 +1,7 @@
 /**
  * The Claude scenes of all seven demos, for the page. Each entry lives in the
- * demo's own folder (src/lib/demo-cases/<slug>/claude-runs/index.ts) together
- * with its recordings; this file only collects them.
+ * demo's own folder (src/lib/demo-cases/<slug>/claude-runs.ts), its recordings
+ * in content/recordings/<slug>/; this file only collects them.
  */
 
 import type { ClaudeSceneData } from "@/lib/claude-runs";
@@ -17,7 +17,7 @@ export const CLAUDE_SCENES: Readonly<Record<DemoSlug, ClaudeSceneData | null>> =
   "ki-prognosen-einschaetzen": w01,
   "geschaeftsberichte-mit-ki-lesen": w02,
   "datenbereitschaft-fuer-ki": w03,
-  // W04 plays its recordings inside the depicted Claude app (esg-berichte-mit-ki/claude-app), not as a scene under the stage.
+  // W04 plays its recordings inside the depicted Claude app (content/recordings/esg-berichte-mit-ki/claude-app), not as a scene under the stage.
   "esg-berichte-mit-ki": null,
   "audit-vorbereitung-mit-ki": w05,
   "angebote-mit-ki-vergleichen": w06,

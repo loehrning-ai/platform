@@ -15,7 +15,7 @@ detail.
 | v4 page, stage and dock | `src/components/demos/shell/demo-page-v4.tsx`, `glas-demo-stage.tsx`, `shell-v4.css` |
 | Intro card data per demo, and which shell it runs | `src/lib/demo-cases/<slug>/intro.ts` (`SHELL`, `INTRO`), collected in `src/lib/demo-intros.ts` |
 | Claude scene (replay of a recorded run) | `src/components/demos/claude-scene/` |
-| Recordings | `src/lib/demo-cases/<slug>/claude-runs/` (registry: `src/lib/claude-scenes.ts`) |
+| Recordings | `content/recordings/<slug>/claude-runs/`, listed in `src/lib/demo-cases/<slug>/claude-runs.ts` (registry: `src/lib/claude-scenes.ts`) |
 | Recorder | `scripts/demos/record-claude-run.mjs` (repo root) |
 | Hub in Glas | `src/app/demos/page.tsx`, `src/components/demos/hub/hub-glas.css`, `demo-tile.css` |
 

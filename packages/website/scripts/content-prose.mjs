@@ -7,7 +7,8 @@
  * agree on what "learner-facing" means.
  *
  * Learner-facing files (relative to packages/website):
- *   - content/** JSON and Markdown (native courses, books, changelog)
+ *   - content/** JSON and Markdown (native courses, books, changelog), except
+ *     content/recordings/** (recorded Claude runs, kept as Claude wrote them)
  *   - src/features/courses/<technical course>/lib/** TypeScript (lessons, modules, config, copy)
  *   - src/lib/**, src/features/** and src/app/** modules named *-copy.ts, *-copy.de.ts, *-copy.en.ts
  *   - src/lib/workshops.ts, src/lib/workshops-data-readiness.ts,
@@ -137,6 +138,7 @@ export function isLearnerFacingFile(relFile) {
   if (rel.split("/").some((segment) => EXCLUDED_SEGMENTS.has(segment))) {
     return false;
   }
+  if (rel.startsWith("content/recordings/")) return false;
   if (rel.startsWith("content/")) {
     return rel.endsWith(".json") || rel.endsWith(".md");
   }

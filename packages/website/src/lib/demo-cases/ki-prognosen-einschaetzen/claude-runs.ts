@@ -17,18 +17,18 @@
  */
 
 import type { ClaudeRecording, ClaudeSceneData } from "@/lib/claude-runs";
-import deWith2 from "./de-trauen-with-2.json";
-import deWith3 from "./de-trauen-with-3.json";
-import deWith6 from "./de-trauen-with-6.json";
-import deWithout1 from "./de-trauen-without-1.json";
-import deWithout6 from "./de-trauen-without-6.json";
-import deWithout7 from "./de-trauen-without-7.json";
-import deWannWith2 from "./de-wann-with-2.json";
-import deWannWithout1 from "./de-wann-without-1.json";
-import enWith1 from "./en-trust-with-1.json";
-import enWithout2 from "./en-trust-without-2.json";
-import enWhenWith1 from "./en-when-with-1.json";
-import enWhenWithout1 from "./en-when-without-1.json";
+import deWith2 from "../../../../content/recordings/ki-prognosen-einschaetzen/claude-runs/de-trauen-with-2.json";
+import deWith3 from "../../../../content/recordings/ki-prognosen-einschaetzen/claude-runs/de-trauen-with-3.json";
+import deWith6 from "../../../../content/recordings/ki-prognosen-einschaetzen/claude-runs/de-trauen-with-6.json";
+import deWithout1 from "../../../../content/recordings/ki-prognosen-einschaetzen/claude-runs/de-trauen-without-1.json";
+import deWithout6 from "../../../../content/recordings/ki-prognosen-einschaetzen/claude-runs/de-trauen-without-6.json";
+import deWithout7 from "../../../../content/recordings/ki-prognosen-einschaetzen/claude-runs/de-trauen-without-7.json";
+import deWannWith2 from "../../../../content/recordings/ki-prognosen-einschaetzen/claude-runs/de-wann-with-2.json";
+import deWannWithout1 from "../../../../content/recordings/ki-prognosen-einschaetzen/claude-runs/de-wann-without-1.json";
+import enWith1 from "../../../../content/recordings/ki-prognosen-einschaetzen/claude-runs/en-trust-with-1.json";
+import enWithout2 from "../../../../content/recordings/ki-prognosen-einschaetzen/claude-runs/en-trust-without-2.json";
+import enWhenWith1 from "../../../../content/recordings/ki-prognosen-einschaetzen/claude-runs/en-when-with-1.json";
+import enWhenWithout1 from "../../../../content/recordings/ki-prognosen-einschaetzen/claude-runs/en-when-without-1.json";
 
 export const SCENE: ClaudeSceneData | null = {
   slug: "ki-prognosen-einschaetzen",

@@ -19,7 +19,7 @@ import { ROOT_CAUSE_WORKSHOP } from "./workshops-root-cause";
 
 const slug = "ursachen-mit-ki-finden";
 const root = resolve(process.cwd(), "public", "workshops", slug);
-const runs = resolve(process.cwd(), "src", "lib", "demo-cases", slug, "claude-runs");
+const runs = resolve(process.cwd(), "content", "recordings", slug, "claude-runs");
 const recordedTakes = (() => {
   try {
     return readdirSync(runs).filter((file) => file.endsWith(".json")).length;

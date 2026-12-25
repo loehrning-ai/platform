@@ -3,8 +3,8 @@
  * demo: the types, the honesty rules as code, and the labels. A recording is
  * a real run of Claude Code (headless, `claude -p`) with the workshop's skill
  * and kit files, made by scripts/demos/record-claude-run.mjs and never
- * edited. Each demo keeps its takes in src/lib/demo-cases/<slug>/claude-runs/
- * and exports SCENE from claude-runs/index.ts.
+ * edited. The takes live in content/recordings/<slug>/claude-runs/, and each
+ * demo exports SCENE from src/lib/demo-cases/<slug>/claude-runs.ts.
  */
 
 import type { Locale } from "@/lib/i18n/locale";
@@ -114,7 +114,7 @@ export interface ScenePrompt {
   readonly notes?: readonly string[];
 }
 
-/** What a demo exports as SCENE from claude-runs/index.ts. */
+/** What a demo exports as SCENE from claude-runs.ts. */
 export interface ClaudeSceneData {
   readonly slug: string;
   readonly prompts: readonly ScenePrompt[];

@@ -106,7 +106,7 @@ test("the command lines take the prompts out of the zip, never from a copy, and 
 test("the generated index is null without a take and lists the takes, the follow-up label and the rejected count with one", () => {
   assert.match(indexSource([], []), /SCENE: ClaudeSceneData \| null = null/);
   const source = indexSource(["en-chain-1", "en-chain-2", "en-withheld-1"], ["en-chain-3"]);
-  assert.match(source, /import enChain1 from "\.\/en-chain-1\.json"/);
+  assert.match(source, /import enChain1 from "(?:\.\.\/)+content\/recordings\/ursachen-mit-ki-finden\/claude-runs\/en-chain-1\.json"/);
   assert.match(source, /withoutSkill: \["en-chain-1","en-chain-2"\]/);
   assert.match(source, /followUpLabel/);
   assert.match(source, /rejected: 1,/);

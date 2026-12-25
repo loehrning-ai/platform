@@ -755,6 +755,7 @@ test("discovery covers workshop HTML, locale copy modules and the workshop regis
   assert.ok(isLearnerFacingFile("public/workshops/ki-prognosen-einschaetzen/case-study/index.html"));
   assert.ok(!isLearnerFacingFile("public/workshops/datenbereitschaft-fuer-ki/lib/deck-runtime.js"), "scripts stay out of scope");
   assert.ok(!isLearnerFacingFile("public/index.html"), "only workshop materials are read under public/");
+  assert.ok(!isLearnerFacingFile("content/recordings/ki-prognosen-einschaetzen/claude-runs/de-trauen-with-2.json"), "recorded Claude runs are never edited");
   const real = collectLearnerFacingFiles(websiteRoot);
   assert.ok(real.includes("src/lib/workshops-data-readiness.ts"));
   assert.ok(real.includes("public/workshops/datenbereitschaft-fuer-ki/slides.html"));

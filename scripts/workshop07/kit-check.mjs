@@ -6,7 +6,7 @@
  *   2. the dictionaries, the answer key, the example briefings and the internal digest outputs are up to date (write-dictionary, write-expected)
  *   3. the independent recount equals answers/expected.json (recount.mjs)
  *   4. verify-kit.mjs finds no problem in either zip
- *   5. verify-recordings.mjs holds the stored takes, claude-runs/index.ts and measured.ts to the kit (no take yet is fine)
+ *   5. verify-recordings.mjs holds the stored takes, claude-runs.ts and measured.ts to the kit (no take yet is fine)
  *   6. every shipped zip is unpacked into a temporary folder and kit-gen/check_db.py runs on it under every Python
  *      found (python3, the system's and 3.13): the kit's tools/build_db.py builds a database that equals the CSV
  *      files, and answers/solution.sql returns the values of expected.json

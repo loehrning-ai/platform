@@ -18,7 +18,7 @@ import { turnMismatches } from "../recordings/check-take.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "../../..");
-export const TAKES_DIR = path.join(REPO, "packages/website/src/lib/demo-cases/audit-vorbereitung-mit-ki/claude-runs");
+export const TAKES_DIR = path.join(REPO, "packages/website/content/recordings/audit-vorbereitung-mit-ki/claude-runs");
 export const TAKES_JSON = path.join(HERE, "takes.json");
 /** Words per display row (the deck rule allows 16; 11 fill one window line at 27 px). */
 export const WORDS_PER_ROW = 11;

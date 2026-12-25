@@ -6,18 +6,18 @@
  */
 
 import type { ClaudeRecording, ClaudeSceneData } from "@/lib/claude-runs";
-import deKontenWith1 from "./de-konten-with-1.json";
-import deKontenWithout1 from "./de-konten-without-1.json";
-import deMonatWith1 from "./de-monat-with-1.json";
-import deMonatWithout1 from "./de-monat-without-1.json";
-import enAccountsWith1 from "./en-accounts-with-1.json";
-import enAccountsWithout1 from "./en-accounts-without-1.json";
-import enMonthWith1 from "./en-month-with-1.json";
-import enMonthWithout1 from "./en-month-without-1.json";
-import deSichtWith1 from "./de-sicht-with-1.json";
-import deSichtWithout1 from "./de-sicht-without-1.json";
-import enViewWith1 from "./en-view-with-1.json";
-import enViewWithout1 from "./en-view-without-1.json";
+import deKontenWith1 from "../../../../content/recordings/datenbereitschaft-fuer-ki/claude-runs/de-konten-with-1.json";
+import deKontenWithout1 from "../../../../content/recordings/datenbereitschaft-fuer-ki/claude-runs/de-konten-without-1.json";
+import deMonatWith1 from "../../../../content/recordings/datenbereitschaft-fuer-ki/claude-runs/de-monat-with-1.json";
+import deMonatWithout1 from "../../../../content/recordings/datenbereitschaft-fuer-ki/claude-runs/de-monat-without-1.json";
+import enAccountsWith1 from "../../../../content/recordings/datenbereitschaft-fuer-ki/claude-runs/en-accounts-with-1.json";
+import enAccountsWithout1 from "../../../../content/recordings/datenbereitschaft-fuer-ki/claude-runs/en-accounts-without-1.json";
+import enMonthWith1 from "../../../../content/recordings/datenbereitschaft-fuer-ki/claude-runs/en-month-with-1.json";
+import enMonthWithout1 from "../../../../content/recordings/datenbereitschaft-fuer-ki/claude-runs/en-month-without-1.json";
+import deSichtWith1 from "../../../../content/recordings/datenbereitschaft-fuer-ki/claude-runs/de-sicht-with-1.json";
+import deSichtWithout1 from "../../../../content/recordings/datenbereitschaft-fuer-ki/claude-runs/de-sicht-without-1.json";
+import enViewWith1 from "../../../../content/recordings/datenbereitschaft-fuer-ki/claude-runs/en-view-with-1.json";
+import enViewWithout1 from "../../../../content/recordings/datenbereitschaft-fuer-ki/claude-runs/en-view-without-1.json";
 
 const takes = [
   deMonatWith1,

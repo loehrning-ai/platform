@@ -13,7 +13,7 @@ const WEBSITE = join(__dirname, "../..");
 const sha = (bytes: Uint8Array | Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 function runsDir(slug: string) {
-  return join(WEBSITE, "src/lib/demo-cases", slug, "claude-runs");
+  return join(WEBSITE, "content/recordings", slug, "claude-runs");
 }
 
 describe("recorded Claude runs (claude-desktop-spec 12: real runs only)", () => {

@@ -9,7 +9,7 @@
  * changes; the prompt and every follow-up equal the kit's prompt files byte for byte; the take belongs to its edition. Per
  * folder: at most three accepted takes per edition and recording; a rejected take has a one-line reason next to it; every
  * accepted take passes the acceptance rules (grade-recordings.mjs, no failure; a numbers-only difference is reported, not
- * failed). Last: claude-runs/index.ts and the generated block of measured.ts equal what record-runs.mjs --write-index writes.
+ * failed). Last: claude-runs.ts and the generated block of measured.ts equal what record-runs.mjs --write-index writes.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -95,9 +95,9 @@ export function recordingProblems({ runsDir = RUNS_DIR, rejectedDir = REJECTED_D
   }
   if (existsSync(INDEX_PATH) && existsSync(MEASURED_PATH)) {
     const planned = plannedFiles({ runsDir, rejectedDir });
-    if (readFileSync(INDEX_PATH, "utf8") !== planned.index) problems.push("claude-runs/index.ts is stale (run record-runs.mjs --write-index)");
+    if (readFileSync(INDEX_PATH, "utf8") !== planned.index) problems.push("claude-runs.ts is stale (run record-runs.mjs --write-index)");
     if (readFileSync(MEASURED_PATH, "utf8") !== planned.measured) problems.push("measured.ts is stale (run record-runs.mjs --write-index)");
-  } else problems.push("claude-runs/index.ts or measured.ts is missing");
+  } else problems.push("claude-runs.ts or measured.ts is missing");
   return problems;
 }
 

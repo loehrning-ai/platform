@@ -27,8 +27,8 @@
  * user setting, hook, plugin, MCP server and memory, timestamps every line on
  * receipt, scrubs machine paths, checks the isolation, and writes
  *
- *   packages/website/src/lib/demo-cases/<slug>/claude-runs/<id>.json
- *   packages/website/src/lib/demo-cases/<slug>/claude-runs/<id>.<produced file>
+ *   packages/website/content/recordings/<slug>/claude-runs/<id>.json
+ *   packages/website/content/recordings/<slug>/claude-runs/<id>.<produced file>
  *
  * The raw stream (session ids, thinking signatures) goes to --raw-dir, by
  * default the system temp dir, never into the repo. The workspace and the
@@ -402,7 +402,7 @@ async function main() {
   const skillDir = join(WEBSITE, "content/skills", options.skill);
   if (!existsSync(kitZip)) throw new Error(`no kit zip at ${options.kitZip}`);
   if (!existsSync(join(skillDir, "SKILL.md"))) throw new Error(`no skill at content/skills/${options.skill}`);
-  const outDir = join(WEBSITE, "src/lib/demo-cases", options.slug, "claude-runs");
+  const outDir = join(WEBSITE, "content/recordings", options.slug, "claude-runs");
   const prompt = readFileSync(options.promptFile, "utf8").trim();
   const followUps = options.followUps.map((file) => readFileSync(file, "utf8").trim());
   const persist = followUps.length > 0;

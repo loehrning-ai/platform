@@ -9,16 +9,16 @@
  */
 import type { ClaudeRecording, RecordingTurn } from "@/lib/claude-runs";
 import { APP_STEPS, typedPrompt, type AppStep, type StepId } from "./app-steps";
-import deRegister from "./claude-app/de-register.json";
-import de1 from "./claude-app/de-schritt-1.json";
-import de2 from "./claude-app/de-schritt-2.json";
-import de3 from "./claude-app/de-schritt-3.json";
-import de4 from "./claude-app/de-schritt-4.json";
-import enRegister from "./claude-app/en-register.json";
-import en1 from "./claude-app/en-schritt-1.json";
-import en2 from "./claude-app/en-schritt-2.json";
-import en3 from "./claude-app/en-schritt-3.json";
-import en4 from "./claude-app/en-schritt-4.json";
+import deRegister from "../../../../content/recordings/esg-berichte-mit-ki/claude-app/de-register.json";
+import de1 from "../../../../content/recordings/esg-berichte-mit-ki/claude-app/de-schritt-1.json";
+import de2 from "../../../../content/recordings/esg-berichte-mit-ki/claude-app/de-schritt-2.json";
+import de3 from "../../../../content/recordings/esg-berichte-mit-ki/claude-app/de-schritt-3.json";
+import de4 from "../../../../content/recordings/esg-berichte-mit-ki/claude-app/de-schritt-4.json";
+import enRegister from "../../../../content/recordings/esg-berichte-mit-ki/claude-app/en-register.json";
+import en1 from "../../../../content/recordings/esg-berichte-mit-ki/claude-app/en-schritt-1.json";
+import en2 from "../../../../content/recordings/esg-berichte-mit-ki/claude-app/en-schritt-2.json";
+import en3 from "../../../../content/recordings/esg-berichte-mit-ki/claude-app/en-schritt-3.json";
+import en4 from "../../../../content/recordings/esg-berichte-mit-ki/claude-app/en-schritt-4.json";
 
 export type Edition = "de" | "en";
 

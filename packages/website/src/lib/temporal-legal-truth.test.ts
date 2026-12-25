@@ -21,7 +21,7 @@ function collectTextFiles(path: string, result: string[] = []): string[] {
   }
 
   for (const entry of readdirSync(path)) {
-    if (["node_modules", ".next"].includes(entry)) continue;
+    if (["node_modules", ".next", "recordings"].includes(entry)) continue;
     collectTextFiles(resolve(path, entry), result);
   }
   return result;

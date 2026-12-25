@@ -84,10 +84,14 @@ function walkDir(dir, predicate, results = []) {
   return results;
 }
 
+// Recorded Claude runs (content/recordings) are kept byte for byte as Claude
+// wrote them, so the editorial rules for authored content do not apply.
+const RECORDINGS_DIR = join(ROOT, "content", "recordings") + "/";
+const isAuthored = (f) => !f.startsWith(RECORDINGS_DIR);
 const contentJsonFiles = walkDir(join(ROOT, "content"), (f) =>
-  f.endsWith(".json"),
+  f.endsWith(".json") && isAuthored(f),
 );
-const contentMdFiles = walkDir(join(ROOT, "content"), (f) => f.endsWith(".md"));
+const contentMdFiles = walkDir(join(ROOT, "content"), (f) => f.endsWith(".md") && isAuthored(f));
 // Question-sheet templates (CC BY 4.0) under content/vorlagen. The template
 // rules below (sources, freshness, metadata, placeholder exemptions) apply to
 // them.

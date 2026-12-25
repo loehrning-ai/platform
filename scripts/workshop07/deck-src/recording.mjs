@@ -2,7 +2,7 @@
  * The recorded takes the Workshop 07 deck replays, and the label every replay carries. One accepted take is one session
  * (claude-recording/v1, prompt_id "chain", file <locale>-chain-<take>.json): step 1 (which loads the data) is its final_text,
  * steps 2 to 5 and the meeting notes are its follow_ups in order; the withheld run is a take of its own (prompt_id "withheld":
- * step 3 first, the question without the courier tables as its follow-up, whose answer the deck replays). Takes live next to the demo (src/lib/demo-cases/<slug>/claude-runs/, rejected ones in claude-runs/rejected/,
+ * step 3 first, the question without the courier tables as its follow-up, whose answer the deck replays). Takes live in packages/website/content/recordings/<slug>/claude-runs/ (rejected ones in claude-runs/rejected/,
  * written by scripts/workshop07/record-runs.mjs) and their counts in measured.ts (its generated TAKES and REJECTED block);
  * the deck reads both, never writes them.
  *
@@ -17,7 +17,7 @@ import { LIVE_CHAIN } from "../kit-lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const CASE_DIR = path.resolve(HERE, "../../../packages/website/src/lib/demo-cases", SLUG);
-export const RUNS_DIR = path.join(CASE_DIR, "claude-runs");
+export const RUNS_DIR = path.resolve(HERE, "../../../packages/website/content/recordings", SLUG, "claude-runs");
 export const MEASURED = path.join(CASE_DIR, "measured.ts");
 /** The live prompts in session order (kit-lib.mjs LIVE_CHAIN): step 1 is the take's first turn, steps 2 to 5 and the meeting notes its follow-ups. */
 export const SESSION = LIVE_CHAIN;
