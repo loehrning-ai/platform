@@ -1,15 +1,19 @@
 name: Extended
 
-# The daily extended run: everything that left the pull-request path. The
+# The weekly extended run: everything that left the pull-request path. The
 # full desktop Chromium suite, the capability baseline on iPhone WebKit, the mocked
-# /konto DOM suite and the full advisory and licence audits. It never blocks a
+# /konto DOM suite and the advisory and licence audits. It never blocks a
 # merge. A red test remains a visible defect until its cause is repaired.
+#
+# Weekly, not daily: a daily run repeats the same failure email for a commit
+# that has not changed. The file keeps its name because the release command and
+# `gh workflow run` address it as nightly.yml.
 #
 # Run it on demand before a risky release:  gh workflow run nightly.yml --ref main
 # No job here may be called `verify`: that name is the release signal in ci.yml.
 on:
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "17 5 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -120,5 +124,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      # The full advisory audit (every level) and the licence audit.
+      # High and critical advisories, and the licence audit. GitHub's Dependabot
+      # alerts list the lower levels.
       - run: bun run ci:hygiene

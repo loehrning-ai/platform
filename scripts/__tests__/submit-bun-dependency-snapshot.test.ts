@@ -434,17 +434,22 @@ describe("Supply-chain install contract", () => {
     expect(workflow).not.toContain("pull_request_target:");
     expect(workflow).toMatch(/permissions:\s*\n\s*contents: read/);
     expect(workflow).toContain("actions/dependency-review-action@");
-    // The live audit runs weekly through `ci:hygiene`. It may carry --ignore
-    // for advisories with no published fix, but only for specific GHSA ids:
-    // --audit-level or a bare skip would silently stop gating everything else.
+    // `audit` prints every level for a person. It may carry --ignore for
+    // advisories with no published fix, but only for specific GHSA ids.
     expect(scripts.audit).toMatch(/^bun audit(\s+--ignore=GHSA-[\w-]+)*$/);
     expect(scripts.audit).not.toContain("--audit-level");
+    // The weekly `ci:hygiene` fails on high and critical advisories. Lower
+    // levels stay visible in GitHub's Dependabot alerts (docs/ci-contract.md).
+    // The threshold must not rise above high.
+    expect(scripts["audit:high"]).toMatch(
+      /^bun audit --audit-level=high(\s+--ignore=GHSA-[\w-]+)*$/,
+    );
     // The PR gate blocks on critical advisories, with the same escape hatch.
     expect(scripts["audit:critical"]).toMatch(
       /^bun audit --audit-level=critical(\s+--ignore=GHSA-[\w-]+)*$/,
     );
     const ci = await repositoryFile("scripts/ci.mjs");
-    expect(ci).toContain('root("audit", "audit")');
+    expect(ci).toContain('root("audit:high", "audit:high")');
     expect(ci).toContain('root("audit:critical", "audit:critical")');
   });
 
