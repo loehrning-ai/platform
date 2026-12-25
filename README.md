@@ -128,6 +128,10 @@ packages/
     content/       Authored courses, books, and templates
     public/        Public static assets and imported-course proof
     src/           Next.js application and tests
+      app/         Routes
+      features/    One folder for each product area (courses, books, open source, KI-Check)
+      components/  Shared interface parts
+      lib/         Shared code without an interface
     tests/e2e/     Playwright browser tests
 scripts/           Root verification, release, and packaging gates
 LICENSES/          License texts referenced by LICENSE_POLICY.md

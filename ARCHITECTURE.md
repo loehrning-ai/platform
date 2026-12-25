@@ -10,14 +10,36 @@ The root `workspaces` array is an explicit allowlist, not a glob. Every direct r
 
 The root `bun.lock` is the only JavaScript dependency lockfile. The platform scanner rejects Bun, npm, pnpm, and Yarn lockfiles at every other path, as well as alternative JavaScript lockfiles at the root. Frozen installation is the reproducibility gate for JavaScript packages. A future non-JavaScript workspace may carry its ecosystem-specific lockfile after scanner and license review. Clean production builds use repository-local and system fonts and do not download Google Fonts. Provider credentials are not a build dependency.
 
+## Source layout
+
+`packages/website/src` has four layers. Imports only point downwards.
+
+| Layer | Holds | May import |
+| --- | --- | --- |
+| `app/` | Routes, metadata, route handlers. `app/en/` is generated. | everything below |
+| `features/<area>/` | One product area: its components, logic, copy and tests. | `components/`, `lib/`, and the features listed for it in `eslint.config.mjs` |
+| `components/` | Shared interface parts: navigation, footer, `ui/`, `werk/`, `plakat/`. | `lib/` |
+| `lib/` | Shared code without an interface: languages, security, Supabase, search data. | `lib/` |
+
+The product areas so far:
+
+- `features/courses/`: `catalog/` (which courses exist, tracks, completion), `core/` (types, content loading, quizzes), `components/` (readers, certificates), `lesson-engine/`, `widgets/`, `projects/`, `progress/`, and one folder for each course with its own code (`ai-native/`, `ai-native-operator/`, `data-infrastructure/`, `data-engineering-fundamentals/`, `data-science/`).
+- `features/books/`: `reader/`, `figures/`, `explorer/`, `book-pdf/`, `lib/`.
+- `features/open-source/`: the tool pages and the artifact registry.
+- `features/ki-check/`: the self-assessment.
+
+Workshops, demos, the account area and the blog still live in `components/`, `lib/` and `app/`. They move the same way, one area for each pull request.
+
+Lint enforces the direction (`no-restricted-imports` in `packages/website/eslint.config.mjs`). The shared modules that still read a feature are listed there by name; that list may only shrink. A new area, such as a set of published tests, starts as its own folder under `features/`, with its content under `content/<area>/` and its routes in `app/<area>/`.
+
 Content registries are the source of truth:
 
-- `src/lib/courses/catalog.ts` for native courses and linked technical labs;
-- `src/lib/books.ts` for books;
+- `src/features/courses/catalog/catalog.ts` for native courses and linked technical labs;
+- `src/features/books/lib/books.ts` for books;
 - `src/lib/demos.ts` for demonstrations;
 - `src/lib/vorlagen.ts` for templates;
 - `src/lib/blog-metadata.ts` for articles;
-- `src/lib/open-source/artifacts.ts` for future tools, projects, and videos published under the `loehrning-ai` GitHub organization (imported labs stay in `src/lib/courses/catalog.ts`);
+- `src/features/open-source/lib/artifacts.ts` for future tools, projects, and videos published under the `loehrning-ai` GitHub organization (imported labs stay in `src/features/courses/catalog/catalog.ts`);
 - `src/lib/crawl/contract.ts` for public indexing behavior.
 
 New routes must be registered consistently in navigation, crawl policy, sitemap, machine-readable discovery, and tests.
