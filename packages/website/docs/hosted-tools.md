@@ -8,8 +8,10 @@ host we operate. Same code as the repository, our accounts, our server.
 That host does not exist yet. `cv.loehrning.ai` has no DNS record and nothing
 answers on it, so this file is a plan for a deployment rather than a
 description of one, and no surface of the platform offers the hosted instance:
-`/open-source` publishes cv-engine as source-only, and the account handoff
-route answers 404 while its two variables are unset. Nothing here is live until
+`/open-source` publishes the source of cv-engine and an example that was rendered
+ahead of time, the Werkzeuge card on `/konto` links only the repository and the
+self-host guide, and the account handoff route answers 404 while its two
+variables are unset. Nothing here is live until
 the checklist below has actually been worked through.
 
 This file is the operator runbook for that host. cv-engine ships its own
@@ -610,8 +612,9 @@ required together:
 
 Unset either one in the Vercel project (preview and production) and redeploy.
 `cvEngineHandoffOrigin()` returns null, so the handoff route answers `404` and
-the account surface that submits to it renders nothing. That is the whole
-rollback for the account side: one deploy, no code change, no data movement.
+the Werkzeuge card on `/konto` falls back to the repository and the self-host
+guide, without the form that submits to it. That is the whole rollback for the
+account side: one deploy, no code change, no data movement.
 Data stays in the shared Supabase project, and the VM keeps running or is
 stopped independently, as you prefer.
 

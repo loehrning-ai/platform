@@ -275,13 +275,16 @@ together:
 Both belong in Vercel preview and production, and both sit behind the complete
 Supabase account group: without accounts there is nobody to hand a session to.
 With either one absent or malformed the readiness predicate returns false and
-the handoff route answers 404. Both are unset, so it does today. There is also
-no Werkzeuge card yet: the route exists, the account surface that will POST to
-it does not. Removing the two variables is therefore the whole rollback for the
-account side, one deploy and no code change.
+the handoff route answers 404. The Werkzeuge card on `/konto`
+(`src/features/account/overview/components/werkzeuge.tsx`) reads the same
+predicate: while it is false, the card offers only the repository and the
+self-host guide, and no form that posts to the route. Removing the two variables
+is therefore the whole rollback for the account side, one deploy and no code
+change.
 
 `/open-source` is a separate decision and separate work. It lists cv-engine as
-`delivery: "source-only"`, a build-time constant in
+`delivery: "internal-route"`, because the site shows an example that was rendered
+ahead of time. The value is a build-time constant in
 `src/features/open-source/lib/artifacts.ts` rather than an environment read, so the
 sitemap, `llms.txt` and the knowledge-graph endpoint stay identical across
 environments. Setting the two variables does not change that page, and must

@@ -99,7 +99,7 @@ const templateMdFiles = walkDir(join(ROOT, "content", "vorlagen"), (f) =>
   f.endsWith(".md"),
 );
 
-// TSX files in app/, components/ and features/ (not test files)
+// TSX files in app/, components/, features/ and lib/ (not test files)
 const tsxFiles = [
   ...walkDir(
     join(ROOT, "src", "app"),
@@ -111,6 +111,10 @@ const tsxFiles = [
   ),
   ...walkDir(
     join(ROOT, "src", "features"),
+    (f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"),
+  ),
+  ...walkDir(
+    join(ROOT, "src", "lib"),
     (f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"),
   ),
 ];

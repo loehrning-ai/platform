@@ -8,7 +8,7 @@ import { DEMO_SLUGS } from "@/features/workshops/catalog/demos";
 import { listZipEntries } from "@/lib/zip/read";
 
 /**
- * The folder contract every demo lane fulfils, walked over the five folders:
+ * The folder contract every demo lane fulfils, walked over every workshop:
  *
  *   src/features/workshops/<slug>/demo/index.tsx        server: picks the locale pack, renders the client demo
  *   src/features/workshops/<slug>/demo/tile.tsx         server: the hub miniature, default export, ({locale, reducedMotion?})

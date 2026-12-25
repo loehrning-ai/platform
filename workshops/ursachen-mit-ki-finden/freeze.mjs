@@ -3,8 +3,8 @@
  * The freeze guard: a new workshop may add its own files and edit a few shared wiring files, but it must not change
  * anything that belongs to an earlier workshop. It protects content, wherever the files live.
  *
- *   node scripts/workshop07/freeze.mjs          exits 1 and lists every violation; exits 2 when the merge base is
- *                                               unknown or the relocation table is not usable
+ *   node workshops/ursachen-mit-ki-finden/freeze.mjs   exits 1 and lists every violation; exits 2 when the
+ *                                                      merge base is unknown or the relocation table is not usable
  *
  * This is workshop 07's guard, so workshop 07's own paths are not "earlier", also after it has been merged and shows
  * up in the merge base (OWN below). Everything of every other workshop stays frozen.
@@ -179,14 +179,15 @@ const REWRITABLE = /\.(?:ts|tsx|mjs|cjs|js|css|py|md)$/;
 const EXACT = [new RegExp(`^${WEB}/(?:public|content/(?:skills|vorlagen))/`), /^(?:scripts|workshops)\/(?:.+\/)?kit(?:-de|-src)?\//];
 const isExactPlace = (file) => !REWRITABLE.test(file) || matches(EXACT, file);
 
-/** The allowlist must stay small and exact: one test or one named builder script per entry, each with its reason. */
+/** The allowlist must stay small and exact: one line of one test or named builder script per entry, with its reason. */
 function checkHandEdited(entries) {
   const problems = [];
-  for (const { file, reason, builder } of entries) {
+  for (const { file, reason, builder, before, after } of entries) {
     const isTest = /\.test\.(?:ts|tsx|mjs)$/.test(file ?? "");
     const isBuilder = builder === true && /^(?:scripts|workshops)\/.+\/[^/]+\.(?:mjs|py)$/.test(file ?? "");
     if (!isTest && !isBuilder) problems.push(`${file}: only a test (*.test.ts, *.test.tsx, *.test.mjs), or a builder script (.mjs, .py) with builder: true, can be edited by hand`);
     else if (/[*\\]/.test(file) || isExactPlace(file)) problems.push(`${file}: name one file; published files and kit folders cannot be listed`);
+    if (![before, after].every((line) => typeof line === "string" && line.trim() !== "")) problems.push(`${file}: give the exact old and new line as before and after`);
     if (typeof reason !== "string" || reason.trim().length < 10) problems.push(`${file}: say in the reason why the table cannot explain the edit`);
   }
   if (problems.length) throw new Error(`freeze guard: the HAND_EDITED list is not usable:\n  ${problems.join("\n  ")}`);
@@ -221,6 +222,8 @@ export function classify({ changes: rawChanges, baseFiles, read, published = new
     else head.add(file);
   }
   const { isOwn, isShared, rootOf, labelOf } = ownership(baseFiles, table);
+  /** Who owns what once this change is merged and its table lines are spent. */
+  const later = ownership([...head], tableOf([]));
   const text = pathText({ table, baseFiles, headFiles: [...head] });
   const isGone = (file) => base.has(file) && !head.has(file);
   /** The declared new place of a merge-base file, or undefined when no live table line moves it. */
@@ -249,10 +252,11 @@ export function classify({ changes: rawChanges, baseFiles, read, published = new
     ));
     if (lines.length === 0) return undefined;
     // The allowlist exists for the length of a move. Without a live table line it is spent, like the table itself.
-    const entry = text.active.size > 0 && handEdited.find(({ file }) => file === from || file === to);
-    if (!entry) return violate(text.active.size > 0 ? "more changed than the path text that the table explains" : "its content changed", lines);
-    usedEntries.add(entry);
-    handEdits.push({ path: to, reason: entry.reason, lines });
+    const entries = text.active.size > 0 ? handEdited.filter(({ file }) => file === from || file === to) : [];
+    const entryOf = (line) => entries.find((entry) => entry.before.trim() === line.before?.trim() && entry.after.trim() === line.after?.trim());
+    if (!lines.every(entryOf)) return violate(text.active.size > 0 ? "more changed than the path text that the table explains" : "its content changed", lines);
+    for (const line of lines) usedEntries.add(entryOf(line));
+    handEdits.push({ path: to, reason: entryOf(lines[0]).reason, lines });
     return undefined;
   }
 
@@ -288,6 +292,7 @@ export function classify({ changes: rawChanges, baseFiles, read, published = new
       violate(alike.length ? `${place}; a file of the same name was added at ${alike.slice(0, 3).join(", ")}` : place);
     } else if (base.has(to)) violate(`its declared new place ${to} already had a file at the merge base`);
     else if (isOwn(to)) violate(`its declared new place ${to} belongs to workshop 07, where nothing protects it`);
+    else if (!later.labelOf(to)) violate(`its declared new place ${to} is one that no rule of this guard protects after the merge`);
     else if (table.origins(to).filter((origin) => isGone(origin) && newPlace(origin) === to).length > 1) violate(`the table sends more than one file to ${to}`);
     else {
       relocated += 1;

@@ -16,7 +16,7 @@ import { SLUG } from "./data.mjs";
 import { LIVE_CHAIN } from "../kit-lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const CASE_DIR = path.resolve(HERE, "../../../packages/website/src/lib/demo-cases", SLUG);
+export const CASE_DIR = path.resolve(HERE, "../../../packages/website/src/features/workshops", SLUG, "case");
 export const RUNS_DIR = path.resolve(HERE, "../../../packages/website/content/recordings", SLUG, "claude-runs");
 export const MEASURED = path.join(CASE_DIR, "measured.ts");
 /** The live prompts in session order (kit-lib.mjs LIVE_CHAIN): step 1 is the take's first turn, steps 2 to 5 and the meeting notes its follow-ups. */
@@ -87,14 +87,7 @@ export function loadTakes(lang) {
  * classifier read in each accepted take; slide 19's headline counts the withheld run's).
  */
 export function loadMeasured() {
-  let text;
-  try {
-    text = readFileSync(MEASURED, "utf8");
-  } catch (error) {
-    if (error.code === "ENOENT") return null;
-    throw error;
-  }
-  return parseMeasured(text);
+  return parseMeasured(readFileSync(MEASURED, "utf8"));
 }
 /** loadMeasured on the text of a measured.ts. */
 export function parseMeasured(text) {

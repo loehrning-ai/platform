@@ -38,7 +38,7 @@ export function relocationTable({ src = {}, repo = {} } = {}) {
       if (!isPath(from) || !isPath(to)) problems.push(`${line}: both sides must be plain paths without a leading or trailing slash, "..", a wildcard or a space`);
       else if (from === to) problems.push(`${line}: old and new path are equal`);
       else if (extname(from) !== extname(to)) problems.push(`${line}: a file needs a file as its new path, with the same extension, and a folder needs a folder`);
-      else if ([from, to].some((side) => within(prefix + side, `${WEB}/public`))) problems.push(`${line}: paths under ${WEB}/public are public addresses and never move`);
+      else if ([from, to].some((side) => ["public", "content/skills", "content/vorlagen"].some((folder) => within(prefix + side, `${WEB}/${folder}`)))) problems.push(`${line}: public/, content/skills and content/vorlagen of ${WEB} hold public addresses and never move`);
       else if (seen.has(prefix + from)) problems.push(`${line}: the old path is listed twice`);
       else seen.set(prefix + from, { from: prefix + from, to: prefix + to });
     }
@@ -151,11 +151,11 @@ export function pathText({ table, baseFiles, headFiles }) {
     const alias = ALIASES.find(([prefix]) => token.startsWith(prefix));
     if (alias) return [{ style: alias[0], root: alias[1], target: normalize(alias[1] + token.slice(alias[0].length)) }];
     const dotted = /^\.{1,2}(?:\/|$)/.test(token);
-    const slash = token.startsWith("/") ? "/" : "";
+    if (token.startsWith("/")) return [];
     const roots = dotted ? [["from the file", dirname(file)], ["from the site", WEB]] : [["repository path", ""], ["site path", WEB], ["src path", SRC]];
     return roots.flatMap(([style, root]) => {
-      const target = join(root, slash ? token.slice(1) : token).replace(/^\.$/, "");
-      return target.startsWith("..") ? [] : [{ style: style + slash, root: root && `${root}/`, target }];
+      const target = join(root, token).replace(/^\.$/, "");
+      return target.startsWith("..") ? [] : [{ style, root: root && `${root}/`, target }];
     });
   }
 
@@ -251,7 +251,7 @@ export function pathText({ table, baseFiles, headFiles }) {
         return `${/^\.{1,2}(?:\/|$)/.test(next) ? next : `./${next}`}${tail}`;
       }
       if (!short.startsWith(root)) continue;
-      if (short !== target) return `${style.startsWith("@") ? style : style.endsWith("/") ? "/" : ""}${short.slice(root.length)}${tail}`;
+      if (short !== target) return `${style.startsWith("@") ? style : ""}${short.slice(root.length)}${tail}`;
     }
     return renamed.has(body) ? renamed.get(body) + tail : token;
   }

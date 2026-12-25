@@ -10,8 +10,8 @@
  * statischen Dateien liegen unter public/workshops/<slug>/ und werden vom
  * Next.js-Server ab Site-Root ausgeliefert.
  *
- * Add a new workshop by appending an entry below (or a sibling module, as
- * workshops-data-readiness.ts does); never duplicate this array in a page
+ * Add a new workshop by appending an entry below (or in the
+ * workshop's own folder, as ../datenbereitschaft-fuer-ki/workshop.ts does); never duplicate this array in a page
  * component.
  */
 
@@ -233,7 +233,7 @@ export interface Workshop {
    * The always-visible block under the stage cards: what the kit (or, for a
    * workshop without a kit zip, the lab) is and what you do with it.
    * Heading as a question, two short sentences (about 35 words), and two or
-   * three plain facts. Rendered by components/workshops/stage-explainer.tsx.
+   * three plain facts. Rendered by ../components/stage-explainer.tsx.
    */
   readonly stageExplainer: WorkshopStageExplainer;
   readonly audience: readonly string[];

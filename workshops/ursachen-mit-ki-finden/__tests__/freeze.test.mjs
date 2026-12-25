@@ -447,6 +447,7 @@ test("the longest old path wins, and a line that cannot be meant is refused", ()
     [{ src: { "lib/a.ts": "features/a" } }, /a file needs a file/],
     [{ src: { "lib/a.ts": "features/a.mjs" } }, /same extension/],
     [{ repo: { [`${WEB}/public/workshops/${ESG}`]: `${WEB}/public/workshops/esg` } }, /public addresses/],
+    [{ repo: { [`${WEB}/content/skills/esg-nachweise`]: `${WEB}/content/skills/esg` } }, /public addresses/],
     [{ src: { "lib/a": "lib/b" }, repo: { [`${SRC}/lib/a`]: "scripts/a" } }, /listed twice/],
   ];
   for (const [sections, message] of refused) assert.throws(() => relocationTable(sections), message);
@@ -458,33 +459,60 @@ test("the allowlist lets a named test or builder script change by hand, prints t
   const handEdit = (tree) => { moveAll(tree); edit(tree, file, '"src", "lib", "demo-cases", "esg-berichte-mit-ki"', '"src", "features", "workshops", "esg-berichte-mit-ki", "case"'); };
   assert.deepEqual(touched(guard(handEdit)), [file]);
   const reason = "joins the case folder from single words";
+  const line = {
+    reason,
+    before: 'const RUNS = join(SITE, "src", "lib", "demo-cases", "esg-berichte-mit-ki");',
+    after: 'const RUNS = join(SITE, "src", "features", "workshops", "esg-berichte-mit-ki", "case");',
+  };
   for (const name of [file, old]) {
-    const result = guard(handEdit, { handEdited: [{ file: name, reason }] });
+    const result = guard(handEdit, { handEdited: [{ file: name, ...line }] });
     assert.deepEqual(result.violations, []);
     assert.equal(result.handEdits[0].lines.length, 1);
     assert.match(report({ base: "0".repeat(40), ...result }).join("\n"), /hand edit .*check\.test\.ts {2}\(joins the case folder[^]*line 4 {2}\+ .*"features", "workshops"/);
   }
   // It names one file: the same edit next door still fails.
-  const other = guard((tree) => { handEdit(tree); edit(tree, `${NEW}/${ESG}/demo/index.tsx`, "95", "96"); }, { handEdited: [{ file, reason }] });
+  const other = guard((tree) => { handEdit(tree); edit(tree, `${NEW}/${ESG}/demo/index.tsx`, "95", "96"); }, { handEdited: [{ file, ...line }] });
   assert.deepEqual(touched(other), [`${NEW}/${ESG}/demo/index.tsx`]);
+  // It names one line: a second edit in the same file, or another text in the named line, still fails.
+  for (const [from, to] of [["not yet", "never"], ['"case")', '"case", "x")']]) {
+    assert.deepEqual(touched(guard((tree) => { handEdit(tree); edit(tree, file, from, to); }, { handEdited: [{ file, ...line }] })), [file]);
+  }
   const builder = `workshops/${ESG}/build.mjs`;
-  assert.deepEqual(guard((tree) => { moveAll(tree); edit(tree, builder, "console.log", "console.info"); }, { handEdited: [{ file: builder, builder: true, reason }] }).violations, []);
+  const said = `("run node workshops/${ESG}/build.mjs");`;
+  assert.deepEqual(guard((tree) => { moveAll(tree); edit(tree, builder, "console.log", "console.info"); }, { handEdited: [{ file: builder, builder: true, reason, before: 'console.log("run node scripts/workshop04/build.mjs");', after: `console.info${said}` }] }).violations, []);
 
   const python = "scripts/workshop05/capture.py";
   const withPython = { ...BEFORE, [python]: 'KIT = os.path.join(REPO, "scripts", "workshop04", "kit")\n' };
   const pythonEdit = (tree) => { moveAll(tree, withPython); tree[python] = 'KIT = os.path.join(REPO, "workshops", "esg-berichte-mit-ki", "kit")\n'; };
   assert.deepEqual(touched(guard(pythonEdit, { before: withPython })), [python]);
-  assert.deepEqual(guard(pythonEdit, { before: withPython, handEdited: [{ file: python, builder: true, reason }] }).violations, []);
+  assert.deepEqual(guard(pythonEdit, { before: withPython, handEdited: [{ file: python, builder: true, reason, before: withPython[python], after: 'KIT = os.path.join(REPO, "workshops", "esg-berichte-mit-ki", "kit")' }] }).violations, []);
 
   // Unused: reported as removable, never a failure.
-  const unused = guard((tree) => moveAll(tree), { handEdited: [{ file, reason }] });
+  const unused = guard((tree) => moveAll(tree), { handEdited: [{ file, ...line }] });
   assert.deepEqual(unused.violations, []);
   assert.deepEqual(unused.notes.removableHandEdits, [file]);
   // After the merge a forgotten entry opens nothing.
   const before = {};
   moveAll(before);
-  const later = guard((tree) => { tree[file] += "// neu\n"; }, { before, handEdited: [{ file, reason }] });
+  const later = guard((tree) => { tree[file] += "// neu\n"; }, { before, handEdited: [{ file, reason, before: "// alt", after: "// neu" }] });
   assert.deepEqual(touched(later), [file]);
+});
+
+test("a declared move out of every protected place is refused, and a public address is not a path", () => {
+  const take = `${SRC}/lib/demo-cases/${ESG}/claude-app/de-schritt-1.json`;
+  const out = `${WEB}/content/schritt-1.json`;
+  const moved = guard((tree) => { tree[out] = tree[take]; delete tree[take]; }, { sections: { repo: { [take]: out } } });
+  assert.deepEqual(touched(moved), [take]);
+  assert.match(moved.violations[0].reason, /no rule of this guard protects/);
+
+  const page = `${SRC}/lib/workshops-esg-reporting.ts`;
+  const before = { ...BEFORE, [`workshops/${ESG}/build.mjs`]: "x\n", [page]: `export const base = "/workshops/${ESG}";\n` };
+  const renamed = guard((tree) => {
+    tree["workshops/esg-neu/build.mjs"] = "x\n";
+    delete tree[`workshops/${ESG}/build.mjs`];
+    edit(tree, page, `/workshops/${ESG}`, "/workshops/esg-neu");
+  }, { before, sections: { repo: { [`workshops/${ESG}`]: "workshops/esg-neu" } } });
+  assert.deepEqual(touched(renamed), [page]);
 });
 
 test("the allowlist refuses anything but tests and named builder scripts", () => {
@@ -500,7 +528,11 @@ test("the allowlist refuses anything but tests and named builder scripts", () =>
     { file: "scripts/__tests__/*.test.mjs", reason },
     { file: "scripts/__tests__/workshop05-oracle.test.mjs" },
   ];
-  for (const entry of refused) assert.throws(() => guard(() => {}, { handEdited: [entry] }), /HAND_EDITED list is not usable/, JSON.stringify(entry));
+  const line = { before: "alt", after: "neu" };
+  for (const entry of refused) assert.throws(() => guard(() => {}, { handEdited: [{ ...line, ...entry }] }), /HAND_EDITED list is not usable/, JSON.stringify(entry));
+  const good = { file: "scripts/__tests__/workshop05-oracle.test.mjs", reason };
+  assert.doesNotThrow(() => guard(() => {}, { handEdited: [{ ...line, ...good }] }));
+  assert.throws(() => guard(() => {}, { handEdited: [good] }), /exact old and new line/);
 });
 
 test("the committed table and allowlist are usable and send every frozen file to a place that is guarded without them", () => {

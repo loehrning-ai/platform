@@ -209,20 +209,57 @@ export const REPO_MOVES = {
 };
 
 /**
- * Files of earlier workshops whose path logic has to change by hand because they build a path at runtime, so no line
- * of the table explains the edit. Allowed: a test (*.test.ts, *.test.tsx, *.test.mjs), or one builder script (.mjs,
- * .py) when the entry says `builder: true`. `file` is the old or the new path from the repository root. The guard prints
- * every used entry with its changed lines on every run, and an entry counts only while a relocation is under way.
+ * Single lines of earlier workshops whose path logic has to change by hand because they build a path at runtime, so no
+ * line of the table explains the edit. `before` and `after` are the exact lines (indentation aside); any other edit to
+ * the file still fails. Allowed in a test (*.test.ts, *.test.tsx, *.test.mjs), or in a builder script (.mjs, .py) when
+ * the entry says `builder: true`. `file` is the old or the new path from the repository root. The guard prints every
+ * used entry on every run, and an entry counts only while a relocation is under way.
  */
 export const HAND_EDITED = [
-  { file: "packages/website/src/lib/workshops-audit-deck.test.ts", reason: "a comment names the builder tests with a wildcard" },
   {
-    file: "packages/website/src/components/demos/audit-vorbereitung-mit-ki/static-privacy.test.ts",
+    file: "packages/website/src/features/workshops/audit-vorbereitung-mit-ki/demo/static-privacy.test.ts",
     reason: "a regex names the case folder; left alone it would match no import any more and the test would pass unseen",
+    before: String.raw`if (/demo-cases\/audit-vorbereitung-mit-ki\/(kit|oracle|vocab|lines|copy|model)$/.test(from as string)) {`,
+    after: String.raw`if (/audit-vorbereitung-mit-ki\/case\/(kit|oracle|vocab|lines|copy|model)$/.test(from as string)) {`,
   },
-  { file: "scripts/workshop01/build-kit.mjs", builder: true, reason: "joins the path of kit-series.ts from SLUG at runtime" },
-  { file: "scripts/workshop05/build-kit.mjs", builder: true, reason: "joins the path of kit.ts from SLUG at runtime" },
-  { file: "scripts/workshop05/recordings/recipe.mjs", builder: true, reason: "joins the path of the claude-runs folder from SLUG at runtime" },
-  { file: "scripts/__tests__/workshop05-takes.test.mjs", reason: "a regex names the recordings folder of the builder" },
-  { file: "scripts/course03/demo/capture.py", builder: true, reason: "joins the path of the builder kit from single folder names" },
+  {
+    file: "packages/website/src/features/workshops/audit-vorbereitung-mit-ki/deck.test.ts",
+    reason: "a comment names the builder tests with a wildcard",
+    before: String.raw`* scripts/__tests__/workshop05-*.test.mjs.`,
+    after: String.raw`* workshops/audit-vorbereitung-mit-ki/__tests__/.`,
+  },
+  {
+    file: "workshops/audit-vorbereitung-mit-ki/__tests__/takes.test.mjs",
+    reason: "a regex names the recordings folder of the builder",
+    before: String.raw`assert.match(plain[0], /--prompt-file scripts\/workshop05\/recordings\/prompts\/prompt-en-chain-1\.txt/);`,
+    after: String.raw`assert.match(plain[0], /--prompt-file workshops\/audit-vorbereitung-mit-ki\/recordings\/prompts\/prompt-en-chain-1\.txt/);`,
+  },
+  {
+    file: "workshops/ki-prognosen-einschaetzen/build-kit.mjs",
+    builder: true,
+    reason: "joins the path of kit-series.ts from SLUG at runtime",
+    before: String.raw`out.set(path.join(SITE, "src/lib/demo-cases", SLUG, "kit-series.ts"), Buffer.from(kitSeriesSource(), "utf8"));`,
+    after: String.raw`out.set(path.join(SITE, "src/features/workshops", SLUG, "case/kit-series.ts"), Buffer.from(kitSeriesSource(), "utf8"));`,
+  },
+  {
+    file: "workshops/audit-vorbereitung-mit-ki/build-kit.mjs",
+    builder: true,
+    reason: "joins the path of kit.ts from SLUG at runtime",
+    before: String.raw`export const KIT_TS_PATH = path.join(WEBSITE, "src/lib/demo-cases", SLUG, "kit.ts");`,
+    after: String.raw`export const KIT_TS_PATH = path.join(WEBSITE, "src/features/workshops", SLUG, "case/kit.ts");`,
+  },
+  {
+    file: "workshops/audit-vorbereitung-mit-ki/recordings/recipe.mjs",
+    builder: true,
+    reason: "joins the path of the claude-runs folder from SLUG at runtime",
+    before: String.raw`export const RUNS_DIR = path.join(REPO_ROOT, "packages/website/src/lib/demo-cases", SLUG, "claude-runs");`,
+    after: String.raw`export const RUNS_DIR = path.join(REPO_ROOT, "packages/website/content/recordings", SLUG, "claude-runs");`,
+  },
+  {
+    file: "workshops/datenbereitschaft-fuer-ki/demo/capture.py",
+    builder: true,
+    reason: "joins the path of the builder kit from single folder names",
+    before: String.raw`KIT = os.path.join(REPO, "scripts", "course03", "builder", "kit", "builder")`,
+    after: String.raw`KIT = os.path.join(REPO, "workshops", "datenbereitschaft-fuer-ki", "builder", "kit", "builder")`,
+  },
 ];

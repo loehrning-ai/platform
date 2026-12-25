@@ -72,7 +72,8 @@ copy moved.
 5. Commit in the mirror with a message naming the source commit of this
    repository, then push.
 6. Verify the installable path once from a scratch directory with
-   `npx skills add loehrning-ai/skills`, and confirm the three skills appear.
+   `npx skills add loehrning-ai/skills`, and confirm that every skill in
+   `packages/website/content/skills` appears.
 
 ## After a deployment
 

@@ -27,6 +27,7 @@ Marketing describes the product. It does not redefine it.
 | Course inventory and routes | `packages/website/src/features/courses/catalog/catalog.ts` |
 | Core path versus deep dives | `packages/website/src/features/courses/catalog/tracks.ts` |
 | Books | `packages/website/src/features/books/lib/books.ts` |
+| Workshops | `packages/website/src/features/workshops/catalog/workshops.ts` |
 | Demonstrations | `packages/website/src/features/workshops/catalog/demos.ts` |
 | Blog articles | `packages/website/src/features/blog/lib/blog-metadata.ts` |
 | Open-source artifacts | `packages/website/src/features/open-source/lib/artifacts.ts` |

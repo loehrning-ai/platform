@@ -46,6 +46,6 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: packages/website/.next/cache
-        key: next-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ hashFiles('packages/website/src/**', 'packages/website/next.config.ts') }}
+        key: next-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ hashFiles('packages/website/src/**', 'packages/website/content/recordings/**', 'packages/website/next.config.ts') }}
         restore-keys: |
           next-${{ runner.os }}-${{ hashFiles('bun.lock') }}-

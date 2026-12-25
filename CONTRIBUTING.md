@@ -8,6 +8,7 @@ Contributions that improve correctness, accessibility, teaching quality, tests, 
 - Keep security reports private and follow [SECURITY.md](SECURITY.md).
 - Open a focused change. Do not combine unrelated formatting, content, and dependency work.
 - Do not commit credentials, personal data, generated output, internal plans, or local machine paths.
+- Put new files where [ARCHITECTURE.md](ARCHITECTURE.md#source-layout) says they belong. Each product area is one folder in `packages/website/src/features/`, and lint rejects an import that crosses a boundary in the wrong direction.
 
 ## Development setup
 
@@ -71,6 +72,7 @@ The E2E tiers and their commands are summarized in
 - Write German prose with real umlauts and clear source attribution for factual claims.
 - Keep legal and regulatory claims dated and linked to primary sources.
 - Update catalog metadata, review dates, crawl policy, sitemap tests, and machine-readable discovery together.
+- Never edit a file under `packages/website/public/workshops/` by hand. Change its source in `workshops/` and run the builder. Earlier workshops are frozen and a CI check guards them; [workshops/README.md](workshops/README.md) explains both.
 - Preserve the distinction between educational information and legal advice.
 
 ## License of contributions

@@ -1,5 +1,6 @@
 // Flat ESLint config for @loehrning/website (ESLint 9).
 // Correctness-oriented: real-bug rules are errors, stylistic noise is warn/off.
+import { readdirSync } from "node:fs";
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -83,6 +84,26 @@ const restrictedImports = (...patterns) => [
   },
 ];
 
+/** One entry per feature: the other features it may read. Its own files use relative paths or its own alias. */
+const FEATURES = [
+  { feature: "courses", reads: ["workshops/catalog"] },
+  { feature: "books", reads: ["courses/progress"] },
+  { feature: "open-source", reads: [] },
+  { feature: "ki-check", reads: ["courses/catalog", "courses/core"] },
+  { feature: "blog", reads: ["courses/catalog"] },
+  { feature: "about", reads: [] },
+  { feature: "feedback", reads: [] },
+  { feature: "workshops", reads: ["courses/core"] },
+  { feature: "account", reads: ["courses/catalog", "courses/core", "courses/progress", "open-source/lib"] },
+  {
+    feature: "ai-access",
+    reads: ["books/lib", "courses/catalog", "courses/core", "courses/progress", "open-source/lib", "workshops/catalog"],
+  },
+];
+for (const feature of readdirSync(new URL("./src/features", import.meta.url))) {
+  if (!FEATURES.some((entry) => entry.feature === feature)) throw new Error(`eslint.config.mjs: src/features/${feature} needs an entry in FEATURES that says which features it may read.`);
+}
+
 export default tseslint.config(
   {
     // Not linted: build output, deps, generated, data, tests, configs.
@@ -159,22 +180,7 @@ export default tseslint.config(
       "no-restricted-imports": restrictedImports(featureImports(SHARED_IMPORTS_FEATURE_MESSAGE)),
     },
   },
-  ...[
-    // One entry per feature: the other features it may read. Its own files use relative paths or its own alias.
-    { feature: "courses", reads: ["workshops/catalog"] },
-    { feature: "books", reads: ["courses/progress"] },
-    { feature: "open-source", reads: [] },
-    { feature: "ki-check", reads: ["courses/catalog", "courses/core"] },
-    { feature: "blog", reads: ["courses/catalog"] },
-    { feature: "about", reads: [] },
-    { feature: "feedback", reads: [] },
-    { feature: "workshops", reads: ["courses/core"] },
-    { feature: "account", reads: ["courses/catalog", "courses/core", "courses/progress", "open-source/lib"] },
-    {
-      feature: "ai-access",
-      reads: ["books/lib", "courses/catalog", "courses/core", "courses/progress", "open-source/lib", "workshops/catalog"],
-    },
-  ].map(({ feature, reads }) => ({
+  ...FEATURES.map(({ feature, reads }) => ({
     files: [`src/features/${feature}/**/*.{ts,tsx}`],
     rules: {
       "no-restricted-imports": restrictedImports(

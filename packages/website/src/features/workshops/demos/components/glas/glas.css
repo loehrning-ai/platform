@@ -2,7 +2,7 @@
  * Glas: the design language of the demos only (src/features/workshops/demos/lib/glas.ts has the
  * numbers and the contrast proof; glas.test.ts reads every alpha below back
  * and fails when one drifts). Everything here is scoped under [data-glas],
- * which only the demo routes and src/components/demos/** render, so nothing
+ * which only the demo routes and src/features/workshops/ render, so nothing
  * leaks into the rest of the site (contract test in glas.test.ts).
  *
  * Layers: the field (ground and pools, no filter) and the data are content;

@@ -47,7 +47,7 @@ const HERO_SCENES: Readonly<Partial<Record<HeroSceneKey, () => ReactNode>>> = {
   roots: RootsScene,
 };
 
-/** Workshop slug to scene key. All six workshops have one; unwired keys render nothing yet. */
+/** Workshop slug to scene key. Every workshop has one. */
 export const HERO_MOTION: Readonly<Record<string, HeroSceneKey>> = {
   "ki-prognosen-einschaetzen": "cone",
   "geschaeftsberichte-mit-ki-lesen": "trace",
