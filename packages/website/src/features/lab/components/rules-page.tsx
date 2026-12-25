@@ -68,6 +68,7 @@ const RULES: readonly {
     text: [
       "Die Tests sollen ohne Geld und ohne Gratiszugänge der getesteten Anbieter auskommen. Geld verdienen möchte ich mit KI-Tests und Workshops für Firmen.",
       "Claude, eine KI von Anthropic, hilft mir bei der Website, den Aufgaben und den Texten. Deshalb teste ich Claude in der ersten Runde nicht mit. Bei Meta war ich angestellt, auch Meta AI ist deshalb nicht dabei.",
+      "Für OpenAI, Google und Microsoft habe ich nie gearbeitet. Anteile an ihnen oder an Meta habe ich nicht.",
       "Die Chats führe ich selbst, und die Antworten bewerte ich selbst.",
     ],
   },
