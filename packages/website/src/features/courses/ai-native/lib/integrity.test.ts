@@ -205,12 +205,3 @@ describe("Module 1 hostile framing removed", () => {
   });
 });
 
-// ─── 8. TierChip PREMIUM removed ─────────────────────────────────────────────
-
-describe("TierChip PREMIUM removed", () => {
-  it("primitives.tsx does not export PREMIUM tier", () => {
-    const text = readText("src/features/courses/ai-native/components/primitives.tsx");
-    expect(text).not.toContain('"PREMIUM"');
-    expect(text).not.toContain("'PREMIUM'");
-  });
-});

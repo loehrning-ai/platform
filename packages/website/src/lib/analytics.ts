@@ -33,25 +33,14 @@ export function track(event: string, props?: TrackProps): void {
 }
 
 /*
- * RETAINED BUT UNREGISTERED. trackTermOpened, trackExternalBenchmarkVisible,
- * trackDemoOpen, trackDemoFilter, trackDemoEngagedSeconds and
- * trackDemoEmptyState keep their signatures, bodies and call sites, but their
- * event names are not in the registry, so the dispatcher drops them and they
- * never leave the browser in production. They stay observable in development.
- * Why they are not registered: glossary ids are auto-slugged from German
- * labels, dwell seconds is a number, and the filter and empty-state events
- * carry three properties, above the two-property cap.
+ * RETAINED BUT UNREGISTERED. trackDemoOpen, trackDemoFilter,
+ * trackDemoEngagedSeconds and trackDemoEmptyState keep their signatures, bodies
+ * and call sites, but their event names are not in the registry, so the
+ * dispatcher drops them and they never leave the browser in production. They
+ * stay observable in development. Why they are not registered: dwell seconds is
+ * a number, and the filter and empty-state events carry three properties, above
+ * the two-property cap.
  */
-
-/** Fired once per <Term> instance when the user opens its definition popover. */
-export function trackTermOpened(termId: string): void {
-  track("term_opened", { term_id: termId });
-}
-
-/** Fired when an <ExternalBenchmarkStrip> becomes visible on screen. */
-export function trackExternalBenchmarkVisible(benchmarkId: string): void {
-  track("external_benchmark_visible", { benchmark_id: benchmarkId });
-}
 
 /* ────────────────────────────────────────────────────────────────────────── */
 /* Demos gallery (demo analytics)                                                   */

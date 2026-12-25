@@ -9,23 +9,9 @@ import { render, screen, fireEvent } from "@testing-library/react";
  * (grouped browse view) and otherwise a case-insensitive term-OR-definition
  * substring filter across every entry. We drive the real search box and assert
  * which terms survive, the empty-state, the Clear reset, and the related-term
- * anchor id derivation. framer-motion-free primitives + next/link are stubbed
- * to bare host elements so we exercise GlossaryView's own filtering, nothing
- * else.
+ * anchor id derivation. next/link is stubbed to a bare host element so we
+ * exercise GlossaryView's own filtering, nothing else.
  */
-
-vi.mock("@/features/courses/ai-native/components/primitives", async () => {
-  const { createElement } = await import("react");
-  return {
-    __esModule: true,
-    ClipHeading: ({ children, as }: { children: unknown; as?: string }) =>
-      createElement(as ?? "h2", null, children as never),
-    Eyebrow: ({ children }: { children: unknown }) =>
-      createElement("p", null, children as never),
-    FadeBlock: ({ children }: { children: unknown }) =>
-      createElement("div", null, children as never),
-  };
-});
 
 vi.mock("next/link", async () => {
   const { createElement } = await import("react");
