@@ -2,7 +2,7 @@
   "id": "/en/",
   "name": "loehrning.ai",
   "short_name": "loehrning",
-  "description": "Open AI and data learning platform with courses, books, workshops, demos, and source material in English and German.",
+  "description": "A test lab for AI in everyday life: eight tasks with a picture, a question and the right answer, plus workshops, courses and apps.",
   "lang": "en",
   "start_url": "/en/",
   "scope": "/",

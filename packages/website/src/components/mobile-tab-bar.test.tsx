@@ -47,8 +47,9 @@ import { MobileTabBar, buildMobileTabs } from "./mobile-tab-bar";
 import { isActiveTab } from "./mobile-tab-bar-links";
 import {
   ACCOUNT_ROUTES,
+  LAB_ROUTES,
   LEARNING_ROUTES,
-  PRACTICE_ROUTES,
+  WORKSHOP_ROUTES,
 } from "@/lib/navigation/site-sections";
 
 const SESSION_COOKIE = "sb-abcdefghijklmnopqrst-auth-token";
@@ -85,23 +86,25 @@ afterEach(() => {
 });
 
 describe("mobile tab bar destinations and copy", () => {
-  it("renders four German tabs on unprefixed destinations for a signed-out visitor", async () => {
+  it("renders five German tabs on unprefixed destinations for a signed-out visitor", async () => {
     await renderTabBar({ locale: "de" });
 
     const bar = screen.getByRole("navigation", { name: "Schnellnavigation" });
     const links = within(bar).getAllByRole("link");
 
-    // The two middle tabs are the header's two groups, under the same names.
+    // The three middle tabs are places the header names with the same words.
     expect(links.map((link) => link.textContent)).toEqual([
       "Start",
+      "Tests",
+      "Workshops",
       "Lernen",
-      "Praxis",
       "Konto",
     ]);
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/",
-      "/kurse",
+      "/tests",
       "/workshops",
+      "/kurse",
       "/konto",
     ]);
   });
@@ -114,14 +117,16 @@ describe("mobile tab bar destinations and copy", () => {
 
     expect(links.map((link) => link.textContent)).toEqual([
       "Home",
+      "Tests",
+      "Workshops",
       "Learning",
-      "Practice",
       "Account",
     ]);
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/en",
-      "/en/kurse",
+      "/en/tests",
       "/en/workshops",
+      "/en/kurse",
       "/en/konto",
     ]);
     for (const link of links) {
@@ -140,15 +145,15 @@ describe("mobile tab bar destinations and copy", () => {
     ).toBe(tabBar());
   });
 
-  it("lands the Praxis tab on the workshops, a public page, never on an account anchor", async () => {
+  it("lands every tab on a page of its own, never on an anchor", async () => {
     // `/konto#werkzeuge` was an earlier signed-in destination and no element
     // on the account page carries that id, so it resolved to the top of
     // `/konto` - the Konto tab's own destination.
     await renderTabBar({ locale: "de" });
 
-    const praxis = screen.getByRole("link", { name: "Praxis" });
-    expect(praxis).toHaveAttribute("href", "/workshops");
-    expect(praxis.getAttribute("href")).not.toContain("#");
+    for (const link of within(tabBar()).getAllByRole("link")) {
+      expect(link.getAttribute("href")).not.toContain("#");
+    }
   });
 });
 
@@ -171,8 +176,9 @@ describe("mobile tab bar cache variance", () => {
     const links = within(tabBar()).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/",
-      "/kurse",
+      "/tests",
       "/workshops",
+      "/kurse",
       "/konto",
     ]);
   });
@@ -183,8 +189,9 @@ describe("mobile tab bar cache variance", () => {
     const links = within(tabBar()).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/en",
-      "/en/kurse",
+      "/en/tests",
       "/en/workshops",
+      "/en/kurse",
       "/en/konto",
     ]);
   });
@@ -217,7 +224,7 @@ describe("mobile tab bar active state", () => {
     expect(current.map((link) => link.textContent)).toEqual(["Lernen"]);
     // The active tab is a scene-line rule plus weight, so the state is not
     // carried by colour alone and the persistent chrome spends no Mennige.
-    expect(current[0]).toHaveClass("border-scene-line", "font-semibold");
+    expect(current[0]).toHaveClass("border-scene-line", "font-bold");
     expect(current[0]).toHaveAttribute("aria-current", "page");
     expect(current[0]).not.toHaveClass("border-foreground");
     expect(current[0].className).not.toContain("brand-orange");
@@ -255,6 +262,10 @@ describe("mobile tab bar active state", () => {
   const SECTION_CASES = [
     ["/", "Start"],
     ["/en", "Home"],
+    ["/tests", "Tests"],
+    ["/tests/fahrplan", "Tests"],
+    ["/so-teste-ich", "Tests"],
+    ["/en/tests/mail", "Tests"],
     ["/kurse", "Lernen"],
     ["/kurse/open-source/data-infrastructure/kurs/mental-model", "Lernen"],
     ["/ki-fuehrerschein", "Lernen"],
@@ -265,14 +276,13 @@ describe("mobile tab bar active state", () => {
     ["/buecher/ki-landschaft", "Lernen"],
     ["/ki-check", "Lernen"],
     ["/en/kurse", "Learning"],
-    ["/workshops", "Praxis"],
-    ["/workshops/esg-berichte-mit-ki", "Praxis"],
-    ["/en/workshops", "Practice"],
-    ["/demos", "Praxis"],
-    ["/demos/ki-prognosen-einschaetzen", "Praxis"],
-    ["/en/demos/esg-berichte-mit-ki", "Practice"],
-    ["/open-source", "Praxis"],
-    ["/open-source/lizenzrichtlinie", "Praxis"],
+    ["/workshops", "Workshops"],
+    ["/workshops/esg-berichte-mit-ki", "Workshops"],
+    ["/en/workshops", "Workshops"],
+    ["/demos", "Lernen"],
+    ["/demos/ki-prognosen-einschaetzen", "Lernen"],
+    ["/en/demos/esg-berichte-mit-ki", "Learning"],
+    ["/blog", "Lernen"],
     ["/konto", "Konto"],
     ["/login", "Konto"],
   ] as const;
@@ -294,8 +304,8 @@ describe("mobile tab bar active state", () => {
     });
   }
 
-  it("marks no tab on pages outside the four sections", async () => {
-    for (const pathname of ["/blog", "/ueber-mich", "/impressum", "/hilfe"]) {
+  it("marks no tab on pages outside the five sections", async () => {
+    for (const pathname of ["/open-source", "/ueber-mich", "/impressum", "/hilfe"]) {
       await renderTabBar({ locale: "de", pathname });
       expect(
         within(tabBar()).queryAllByRole("link", { current: "page" }),
@@ -309,13 +319,17 @@ describe("mobile tab bar active state", () => {
     const tabs = buildMobileTabs("de");
     const byId = Object.fromEntries(tabs.map((tab) => [tab.id, tab]));
 
-    // The Lernen and Praxis tabs are exactly the header's Lernen and Praxis
-    // groups, so the tab bar, the header, the menu sheet and the footer group
-    // every page the same way.
+    // Lernen is exactly the header's Lernen menu, so the tab bar, the header
+    // and the menu sheet group every page the same way.
+    expect(byId.tests.matchPaths).toEqual([...LAB_ROUTES]);
+    expect(byId.workshops.matchPaths).toEqual([...WORKSHOP_ROUTES]);
     expect(byId.lernen.matchPaths).toEqual([...LEARNING_ROUTES]);
-    expect(byId.praxis.matchPaths).toEqual([...PRACTICE_ROUTES]);
     expect(byId.konto.matchPaths).toEqual([...ACCOUNT_ROUTES]);
-    for (const route of [...LEARNING_ROUTES, ...PRACTICE_ROUTES]) {
+    for (const route of [
+      ...LAB_ROUTES,
+      ...WORKSHOP_ROUTES,
+      ...LEARNING_ROUTES,
+    ]) {
       expect(
         tabs.filter((tab) => isActiveTab(tab.matchPaths, route)),
         route,
@@ -403,7 +417,7 @@ describe("mobile tab bar shell contract", () => {
     const bar = tabBar();
 
     const icons = bar.querySelectorAll("svg");
-    expect(icons).toHaveLength(4);
+    expect(icons).toHaveLength(5);
     for (const icon of icons) {
       expect(icon).toHaveAttribute("aria-hidden", "true");
     }
@@ -423,8 +437,9 @@ describe("mobile tab bar shell contract", () => {
   it("builds one tab per destination with a stable identity", () => {
     expect(buildMobileTabs("de").map((tab) => tab.id)).toEqual([
       "start",
+      "tests",
+      "workshops",
       "lernen",
-      "praxis",
       "konto",
     ]);
     // Every destination is the first path of the tab's own section, locale
@@ -434,8 +449,9 @@ describe("mobile tab bar shell contract", () => {
     }
     expect(buildMobileTabs("en").map((tab) => tab.href)).toEqual([
       "/en",
-      "/en/kurse",
+      "/en/tests",
       "/en/workshops",
+      "/en/kurse",
       "/en/konto",
     ]);
   });

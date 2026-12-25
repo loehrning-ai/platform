@@ -4,6 +4,7 @@ import robots from "../robots";
 import { BLOG_POSTS } from "@/lib/blog-metadata";
 import { books } from "@/lib/books";
 import { getBookChapterList } from "@/lib/book-reader-content";
+import { LAB_TASKS } from "@/features/lab/lib/tasks";
 import { demos } from "@/lib/demos";
 import { ALL_COURSE_CATALOG } from "@/lib/courses/catalog";
 import { OPEN_SOURCE_ARTIFACTS } from "@/lib/open-source/artifacts";
@@ -35,7 +36,8 @@ describe("sitemap()", () => {
   it("returns only public indexable routes", () => {
     // Sitemap composition (public-content contract):
     //   every non-dynamic public-indexable contract entry
-    //   + catalog detail pages (books, published book chapters, demos, workshops)
+    //   + catalog detail pages (books, published book chapters, demos, lab tasks,
+    //     workshops)
     //   + every published open-source artifact (tools, projects, and videos)
     //     from the canonical registry
     //   + BLOG_POSTS.length (manifest-driven)
@@ -43,6 +45,7 @@ describe("sitemap()", () => {
       books.length +
       publishedBookChapters.length +
       demos.length +
+      LAB_TASKS.length +
       getWorkshopSlugs().length +
       getWorkshopKitSlugs().length;
     const expectedStatic = CRAWL_CONTRACT.filter(

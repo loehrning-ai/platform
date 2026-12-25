@@ -81,8 +81,8 @@ const nextConfig: NextConfig = {
     // with readFile(process.cwd() + ...) at request time, because they read
     // the request locale; list the files so the trace never misses them.
     // Keys are picomatch globs, so a dynamic segment's brackets are escaped.
-    "/opengraph-image": ["./src/fonts/Figtree-*.ttf"],
-    "/en/opengraph-image": ["./src/fonts/Figtree-*.ttf"],
+    "/opengraph-image": ["./src/fonts/FamiljenGrotesk-SemiBold.ttf", "./public/lab/papers/fahrplan.png"],
+    "/en/opengraph-image": ["./src/fonts/FamiljenGrotesk-SemiBold.ttf", "./public/lab/papers/fahrplan.png"],
     "/einstieg/opengraph-image": ["./src/fonts/Figtree-*.ttf"],
     "/en/einstieg/opengraph-image": ["./src/fonts/Figtree-*.ttf"],
     "/kurse/opengraph-image": ["./src/fonts/Figtree-*.ttf"],

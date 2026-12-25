@@ -76,14 +76,14 @@ describe("root layout locale", () => {
       "de",
       "de_DE",
       "en_GB",
-      "Freie KI- und Daten-Lernplattform",
+      "Testlabor für KI im Alltag",
       "/site.webmanifest",
     ],
     [
       "en",
       "en_GB",
       "de_DE",
-      "Open AI and data learning platform",
+      "Tim Löhr's test lab for AI in everyday life",
       "/site.en.webmanifest",
     ],
   ] as const)(

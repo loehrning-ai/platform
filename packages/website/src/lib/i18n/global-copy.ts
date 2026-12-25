@@ -14,28 +14,24 @@ export interface GlobalNavigationCopy {
   readonly switchToGerman: string;
   readonly switchToEnglish: string;
   readonly learning: string;
-  readonly practice: string;
+  readonly tests: string;
   readonly allCourses: string;
-  readonly foundations: string;
-  readonly technicalCourses: string;
   readonly aiCheck: string;
   readonly learningBooks: string;
   readonly workshops: string;
   readonly appliedExamples: string;
   readonly blog: string;
   readonly aboutTim: string;
-  readonly openSource: string;
+  /** The open-source surface, named for what a visitor finds there. */
+  readonly apps: string;
   /**
-   * Tab-bar labels. Short by contract: each one has a quarter of a 320px
-   * viewport, which `home` ("Startseite") does not fit. The two middle tabs
-   * reuse the group labels `learning` and `practice`, so the bar names the
-   * same groups as the header; `account` is the fourth tab label and is
-   * shared.
+   * Tab-bar labels. Short by contract: each one has a fifth of a 320px
+   * viewport, which `home` ("Startseite") does not fit. The middle tabs reuse
+   * the header's own labels, so both name the same places.
    */
   readonly start: string;
   readonly account: string;
   readonly login: string;
-  readonly githubOrganisation: string;
 }
 
 export const GLOBAL_NAVIGATION_COPY: Readonly<
@@ -54,21 +50,18 @@ export const GLOBAL_NAVIGATION_COPY: Readonly<
     switchToGerman: "DE, deutsche Oberfläche öffnen",
     switchToEnglish: "EN, englische Oberfläche öffnen",
     learning: "Lernen",
-    practice: "Praxis",
+    tests: "Tests",
     allCourses: "Alle Kurse",
-    foundations: "Grundlagenpfad",
-    technicalCourses: "Visuelles Lernen",
     aiCheck: "KI-Check",
     learningBooks: "Lernbücher",
     workshops: "Workshops",
     appliedExamples: "Praxisbeispiele",
     blog: "Blog",
     aboutTim: "Über mich",
-    openSource: "Open Source",
+    apps: "Apps",
     start: "Start",
     account: "Konto",
     login: "Anmelden",
-    githubOrganisation: "loehrning-ai auf GitHub",
   },
   en: {
     skipToContent: "Skip to content",
@@ -83,20 +76,17 @@ export const GLOBAL_NAVIGATION_COPY: Readonly<
     switchToGerman: "DE, open the German interface",
     switchToEnglish: "EN, open the English interface",
     learning: "Learning",
-    practice: "Practice",
+    tests: "Tests",
     allCourses: "All courses",
-    foundations: "Foundations",
-    technicalCourses: "Visual learning",
     aiCheck: "AI check",
     learningBooks: "Learning books",
     workshops: "Workshops",
     appliedExamples: "Applied examples",
     blog: "Blog",
     aboutTim: "About me",
-    openSource: "Open source",
+    apps: "Apps",
     start: "Home",
     account: "Account",
     login: "Log in",
-    githubOrganisation: "loehrning-ai on GitHub",
   },
 };

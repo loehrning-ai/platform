@@ -16,8 +16,8 @@ describe("homepage locale metadata", () => {
   });
 
   it.each([
-    ["de", "/", "KI-Kurse, Workshops und offene Lernmaterialien", "de_DE"],
-    ["en", "/en", "AI courses, workshops and open learning materials", "en_GB"],
+    ["de", "/", "Prüf deine KI an acht Alltagsaufgaben", "de_DE"],
+    ["en", "/en", "Test your AI on eight everyday tasks", "en_GB"],
   ] as const)(
     "uses the %s copy and its own canonical route",
     async (locale, canonical, title, openGraphLocale) => {

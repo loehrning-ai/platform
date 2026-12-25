@@ -55,7 +55,7 @@ const KEY_ROUTES = [
 // stop proving that the default interface is the one being measured.
 const LERNEN_TRIGGER = 'button[aria-controls="lernen-nav-menu"]';
 const HAMBURGER_NAME = /Menü öffnen/i;
-const NAV_ROW = "[data-nav-header-row]";
+const NAV_BAR = "nav.no-js-primary-nav";
 
 // Tailwind's stock `lg`, in CSS pixels. The CSS theme overrides no breakpoint,
 // so 64rem at the 16px root size is 1024.
@@ -99,10 +99,10 @@ async function setCssViewportWidth(
  * the pixel figures the tokens own.
  */
 async function readShellGeometry(page: Page) {
-  return page.evaluate((rowSelector) => {
-    const row = document.querySelector(rowSelector);
+  return page.evaluate((barSelector) => {
+    const bar = document.querySelector(barSelector);
     const main = document.getElementById("main-content");
-    if (!row) throw new Error("nav header row missing");
+    if (!bar) throw new Error("site header missing");
     if (!main) throw new Error("#main-content missing");
 
     const probe = document.createElement("div");
@@ -122,18 +122,17 @@ async function readShellGeometry(page: Page) {
     const desktopToken = tokenPx("var(--nav-h)");
     probe.remove();
 
-    const rect = row.getBoundingClientRect();
+    const rect = bar.getBoundingClientRect();
     return {
       compactToken,
       desktopToken,
       barTop: rect.top,
       barBottom: rect.bottom,
       barWidth: rect.width,
-      cornerRadius: getComputedStyle(row).borderTopLeftRadius,
       mainOffset: Number.parseFloat(getComputedStyle(main).paddingTop),
       cssViewportWidth: document.documentElement.clientWidth,
     };
-  }, NAV_ROW);
+  }, NAV_BAR);
 }
 
 // Table chapter: the route and title are sourced from the public catalog rather
@@ -296,8 +295,8 @@ test.describe("responsive: navigation hamburger breakpoint", () => {
   });
 });
 
-test.describe("responsive: compact companion top bar", () => {
-  test("is flush and exactly --nav-h-compact below lg, an inset pill from lg", async ({
+test.describe("responsive: the top bar", () => {
+  test("is flush and exactly as tall as the offset main reserves at every width", async ({
     page,
   }) => {
     // Six measured widths on one loaded page. Nothing here depends on lazy
@@ -305,11 +304,20 @@ test.describe("responsive: compact companion top bar", () => {
     // is a token and the offsets are computed styles.
     test.setTimeout(60_000);
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await page.locator(NAV_ROW).waitFor({ state: "visible" });
+    await page.locator(NAV_BAR).waitFor({ state: "visible" });
 
-    for (const cssWidth of [320, 390, 768, LG_BREAKPOINT - 1] as const) {
+    for (const cssWidth of [
+      320,
+      390,
+      768,
+      LG_BREAKPOINT - 1,
+      LG_BREAKPOINT,
+      1440,
+    ] as const) {
       await setCssViewportWidth(page, cssWidth);
       const shell = await readShellGeometry(page);
+      const token =
+        cssWidth < LG_BREAKPOINT ? shell.compactToken : shell.desktopToken;
 
       expect(shell.barTop, `bar is not flush at ${cssWidth}px`).toBeCloseTo(
         0,
@@ -317,46 +325,16 @@ test.describe("responsive: compact companion top bar", () => {
       );
       expect(
         shell.barBottom,
-        `bar is ${shell.barBottom}px tall at ${cssWidth}px, expected --nav-h-compact (${shell.compactToken}px)`,
-      ).toBeCloseTo(shell.compactToken, 0);
+        `bar is ${shell.barBottom}px tall at ${cssWidth}px, expected ${token}px`,
+      ).toBeCloseTo(token, 0);
       expect(
         shell.mainOffset,
-        `content starts at ${shell.mainOffset}px at ${cssWidth}px, expected the compact band`,
-      ).toBeCloseTo(shell.compactToken, 0);
+        `content starts at ${shell.mainOffset}px at ${cssWidth}px, expected ${token}px`,
+      ).toBeCloseTo(token, 0);
       expect(
         shell.barWidth,
         `bar is not full bleed at ${cssWidth}px`,
       ).toBeCloseTo(shell.cssViewportWidth, 0);
-      expect(
-        shell.cornerRadius,
-        `a flush bar must not keep the pill rounding at ${cssWidth}px`,
-      ).toBe("0px");
-    }
-
-    for (const cssWidth of [LG_BREAKPOINT, 1440] as const) {
-      await setCssViewportWidth(page, cssWidth);
-      const shell = await readShellGeometry(page);
-
-      expect(
-        shell.barTop,
-        `the studio pill lost its outer inset at ${cssWidth}px`,
-      ).toBeGreaterThan(0);
-      expect(
-        shell.mainOffset,
-        `content starts at ${shell.mainOffset}px at ${cssWidth}px, expected --nav-h (${shell.desktopToken}px)`,
-      ).toBeCloseTo(shell.desktopToken, 0);
-      expect(
-        shell.barBottom,
-        `the pill overlaps the content offset at ${cssWidth}px`,
-      ).toBeLessThanOrEqual(shell.mainOffset + 0.5);
-      expect(
-        shell.barWidth,
-        `the pill runs edge to edge at ${cssWidth}px`,
-      ).toBeLessThan(shell.cssViewportWidth);
-      expect(
-        shell.cornerRadius,
-        `the pill lost its rounding at ${cssWidth}px`,
-      ).not.toBe("0px");
     }
   });
 });
@@ -369,23 +347,10 @@ test.describe("responsive: hero on a narrow viewport", () => {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto("/", { waitUntil: "load" });
 
-    // The hero is anchored by its stable data-section attribute, not headline
-    // prose, so a copy change cannot break this layout guard.
-    const hero = page.locator('[data-section="hero"]');
-    await expect(hero).toBeVisible();
-
-    // Measure the HEADLINE, not the section wrapper: the [data-section="hero"]
-    // element is a scroll-linked parallax anchor whose own getBoundingClientRect
-    // can compute to zero width (its visible content is laid out by descendants),
-    // so measuring the wrapper is not a real overflow signal. The h1 is the
-    // longest single line - if IT stays inside 320px, the hero does not overflow.
-    // getBoundingClientRect() is read in-page (Locator.boundingBox() can return
-    // null under the <html>/<body> `overflow-x: clip` ancestors, responsive-layout hardening).
-    const headline = hero.getByRole("heading", { level: 1 });
+    const headline = page.getByRole("heading", { level: 1 });
     await expect(headline).toBeVisible();
-    // Under reduced-motion the headline reveal settles from a collapsed 0x0
-    // initial box to its final size over ~1s (verified), so poll until it has a
-    // real width before measuring - measuring mid-reveal is a false 0.
+    // getBoundingClientRect() is read in-page: Locator.boundingBox() can
+    // return null under the `overflow-x: clip` ancestors.
     const readBox = () =>
       headline.evaluate((el) => {
         const rect = el.getBoundingClientRect();

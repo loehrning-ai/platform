@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { BLOG_POSTS } from "@/lib/blog-metadata";
 import { books } from "@/lib/books";
 import { getBookChapterList } from "@/lib/book-reader-content";
+import { LAB_TASKS, labTaskHref } from "@/features/lab/lib/tasks";
 import { demos } from "@/lib/demos";
 import { getWorkshopKitSlugs, getWorkshopSlugs } from "@/lib/workshops";
 import { CRAWL_CONTRACT, getCrawlRoute, SITE_ORIGIN } from "@/lib/crawl/contract";
@@ -145,6 +146,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ).flat()
     : [];
 
+  const labEntries: Entry[] = contractIncludesPattern("/tests/:slug")
+    ? LAB_TASKS.map((task) => makeEntry(labTaskHref(task.slug), 0.8, "monthly"))
+    : [];
+
   const demoEntries: Entry[] = contractIncludesPattern("/demos/:slug")
     ? demos.map((demo) => makeEntry(`/demos/${demo.slug}`, 0.6, "monthly"))
     : [];
@@ -172,6 +177,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return expandLocalizedEntries([
     ...publicPages,
+    ...labEntries,
     ...bookEntries,
     ...bookChapterEntries,
     ...demoEntries,

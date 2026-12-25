@@ -74,6 +74,31 @@
   font-weight: 400;
 }
 
+/* Familjen Grotesk (SIL OFL 1.1, public/fonts/familjen-grotesk-OFL.txt): the
+   headline face of the homepage and the test lab, one variable file with the
+   weights 400 to 700. The layout preloads it. `swap` keeps the face
+   on a slow first visit, and the fallback below has the same width and height,
+   so the lines do not move when it arrives. */
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("/fonts/familjen-grotesk-v1.woff2") format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400 700;
+}
+
+/* Familjen Grotesk's advance width over Arial Bold's on the site's headlines
+   (600 weight), and its 1230/270 ascent and descent divided by it. */
+@font-face {
+  font-family: "Familjen Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Arimo Bold");
+  font-weight: 400 700;
+  ascent-override: 112.95%;
+  descent-override: 24.79%;
+  line-gap-override: 0%;
+  size-adjust: 90.75%;
+}
+
 /* The metric fallback while Figtree loads (optional font display).
    Liberation Sans and Arimo share Arial's metrics, so Linux and Android get
    the face the overrides were tuned for instead of a wider system face; the
@@ -141,7 +166,7 @@
   --color-inset: #ece5d8; /* Beton: recessed bands (decision lab, code, table heads) */
   --color-pass: #205b46; /* Befund grün: always with the pass icon and a word */
 
-  /* Alias of Bogen kept for existing classes (.berlin-hero, bg-paper). */
+  /* Alias of Bogen kept for existing classes (bg-paper). */
   --color-paper: #fffcf5;
   /* Retired risograph accents. Still defined because home, books and
      open-source routes use them; new code and the learning surfaces
@@ -228,6 +253,7 @@
   --font-loehrning-sans: "Figtree", "Figtree Fallback";
   --font-sans: var(--font-loehrning-sans), "Inter", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
+  --font-headline: "Familjen Grotesk", "Familjen Fallback", system-ui, sans-serif;
 
   /* Type scale derived from the deck (104/60/40/32/26/24/22 at 1920px,
      times 0.75 for 1440px), tuned for reading. Clamp-based, no abrupt @media
@@ -302,8 +328,8 @@
    Creme, Ocker), Sage (Salbei, Tanne, Bernstein), Kraft (Kraft, Druckschwarz, Mennige) for Workshop 06.
    Mennige stays the one red: the lemons and kraft mid is Mennige.
    `static` keeps every value in the compiled :root even before a utility
-   uses it, because CSS files outside this entry (phone-hero.css,
-   blog-index.css) and inline SVG styles read them through var(), which
+   uses it, because CSS files outside this entry
+   (blog-index.css) and inline SVG styles read them through var(), which
    Tailwind's usage scan does not see. The TypeScript twin of these values is
    src/lib/plakat/palettes.ts; palettes.test.ts keeps both equal. Every
    pairing and ratio: docs/plakat-pairings.md. Ratios below are against
@@ -555,28 +581,6 @@
       linear-gradient(rgba(39, 71, 181, 0.06) 1px, transparent 1px),
       linear-gradient(90deg, rgba(165, 55, 15, 0.045) 1px, transparent 1px);
     background-size: 64px 64px;
-  }
-
-  /* Keep the hero on plain paper. The globe owns its warm-neutral volume
-     inside the SVG, which avoids a large coloured background wash and keeps
-     the above-the-fold paint surface cheap. */
-  .berlin-hero {
-    background: var(--color-paper);
-  }
-
-  /* Paper-grain overlay, used by the hero. Was formerly shared with the
-     retired .site-atmosphere fixed backdrop via a comma-joined selector --
-     kept standalone so removing that backdrop cannot silently take the
-     hero's grain texture with it. */
-  .berlin-grain::after {
-    position: absolute;
-    inset: 0;
-    content: "";
-    pointer-events: none;
-    opacity: 0.22;
-    background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='1' cy='2' r='.45' fill='%2319232d' fill-opacity='.2'/%3E%3Ccircle cx='7' cy='5' r='.35' fill='%2319232d' fill-opacity='.13'/%3E%3Ccircle cx='4' cy='9' r='.3' fill='%2319232d' fill-opacity='.1'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    mix-blend-mode: multiply;
   }
 
   .glow-orange {
@@ -1116,21 +1120,6 @@
   svg animateMotion,
   svg animateTransform {
     display: none;
-  }
-}
-
-/* The desktop globe is absent below lg. Keep its composite mask inside the
-   same media query so hidden mobile markup has no unnecessary computed mask. */
-@media (min-width: 1024px) {
-  .home-hero-network-mask {
-    mask-image:
-      linear-gradient(to right, transparent 0%, black 25%),
-      linear-gradient(to bottom, black 0%, black 75%, transparent 92%);
-    mask-composite: intersect;
-    -webkit-mask-image:
-      linear-gradient(to right, transparent 0%, black 25%),
-      linear-gradient(to bottom, black 0%, black 75%, transparent 92%);
-    -webkit-mask-composite: source-in;
   }
 }
 

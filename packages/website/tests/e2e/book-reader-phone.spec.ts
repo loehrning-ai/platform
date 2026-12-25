@@ -44,18 +44,6 @@ test("chapter: the stage starts high, the pause switch is a 48px labelled switch
   await expect(label).toContainText(/Start/);
 });
 
-test("header lockup: the tile and the word never overlap once scrolled", async ({ page }) => {
-  await page.goto(`${BOOK}/04_stellen_namen`);
-  await page.evaluate(() => window.scrollTo(0, 420));
-  await page.waitForTimeout(600);
-  const boxes = await page.evaluate(() => {
-    const mark = document.querySelector("[data-logo-mark]")!.getBoundingClientRect();
-    const word = document.querySelector("[data-logo-wordmark-remainder]")!.getBoundingClientRect();
-    return { markRight: mark.right, wordLeft: word.left };
-  });
-  expect(boxes.wordLeft).toBeGreaterThan(boxes.markRight);
-});
-
 test("explorer /en: English words and numbers, keyboard path through the text-length chips", async ({ page }) => {
   await page.goto(`/en${BOOK}/08_dein_zug`);
   const root = page.locator("[data-explorer]");

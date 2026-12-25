@@ -49,17 +49,17 @@ describe("Footer locale and information architecture", () => {
       screen
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(["Lernen", "Praxis", "Blog und Kontakt"]);
+    ).toEqual(["Tests", "Workshops und Apps", "Lernen", "Kontakt"]);
     expect(screen.getByRole("link", { name: "Alle Kurse" })).toHaveAttribute(
       "href",
       "/kurse",
     );
     expect(
-      screen.getByRole("link", { name: "Grundlagenpfad" }),
-    ).toHaveAttribute("href", "/kurse#lernpfad");
-    expect(screen.getByRole("link", { name: "Visuelles Lernen" })).toHaveAttribute(
+      screen.getByRole("link", { name: "Alle acht Aufgaben" }),
+    ).toHaveAttribute("href", "/tests");
+    expect(screen.getByRole("link", { name: "So teste ich" })).toHaveAttribute(
       "href",
-      "/kurse#tiefer-gehen",
+      "/so-teste-ich",
     );
     expect(screen.getByRole("link", { name: "Blog" })).toHaveAttribute(
       "href",
@@ -91,7 +91,7 @@ describe("Footer locale and information architecture", () => {
       screen
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(["Learning", "Practice", "Blog and contact"]);
+    ).toEqual(["Tests", "Workshops and apps", "Learning", "Contact"]);
     expect(
       screen.queryByText(/Free courses, workshops, and open-source materials/),
     ).not.toBeInTheDocument();
@@ -99,12 +99,10 @@ describe("Footer locale and information architecture", () => {
       "href",
       "/en/kurse",
     );
+    // The test pages exist in German only, and the link says so.
     expect(
-      screen.getByRole("link", { name: "Foundation path" }),
-    ).toHaveAttribute("href", "/en/kurse#lernpfad");
-    expect(
-      screen.getByRole("link", { name: "Visual learning" }),
-    ).toHaveAttribute("href", "/en/kurse#tiefer-gehen");
+      screen.getByRole("link", { name: "All eight tasks (German)" }),
+    ).toHaveAttribute("href", "/en/tests");
     expect(screen.getByRole("link", { name: "AI check" })).toHaveAttribute(
       "href",
       "/en/ki-check",
@@ -179,61 +177,37 @@ describe("Footer semantics and stable public dates", () => {
     }
   });
 
-  it("sits on the 75rem page column and starts every desktop column on one rule", async () => {
+  it("sits on the same page column as the header", async () => {
     await renderFooter("de");
 
     const inner = document.querySelector("footer > div");
-    expect(inner).toHaveClass("max-w-[75rem]", "px-4", "sm:px-6");
-    expect(inner).not.toHaveClass("max-w-6xl");
-    const brandColumn = screen
-      .getByText("Freie Lernplattform")
-      .closest("div");
-    expect(brandColumn).toHaveClass("lg:border-t", "lg:border-border/50");
+    expect(inner).toHaveClass("max-w-[80rem]", "px-5", "sm:px-8", "lg:px-12");
   });
 
-  it("sets the old wordmark: ink with the .ai in Mennige", async () => {
+  it("sets the wordmark in ink with the .ai in the accent", async () => {
     await renderFooter("de");
 
     const home = screen.getByRole("link", { name: "loehrning.ai - Startseite" });
     expect(home).toHaveTextContent(/^loehrning\.ai$/);
-    expect(home).toHaveClass("font-bold", "text-foreground");
+    expect(home).toHaveClass("font-headline", "text-foreground");
     const suffix = home.querySelector("span");
     expect(suffix).toHaveTextContent(".ai");
     expect(suffix).toHaveClass("text-brand-orange");
   });
 
-  it("is a light pastel band, never black or graphit, with the old geometry at its edges", async () => {
+  it("continues the page's own ground and is never black or graphit", async () => {
     await renderFooter("de");
 
     const footer = document.querySelector("footer");
-    expect(footer).not.toBeNull();
-    expect(footer?.textContent).not.toMatch(
-      /Freie Kurse, Workshops und quelloffene Materialien/,
-    );
+    expect(footer).toHaveClass("bg-background", "text-foreground", "border-t");
     expect(footer?.innerHTML).not.toMatch(/text-\[(?:9|10|11)px\]/);
-    // The warm Pfirsich-Wash ground with ink text (never the sky wash of a
-    // band above it); no graphit scope, no dark token and no black fill
-    // anywhere inside.
-    expect(footer).toHaveClass("bg-peach-wash", "text-foreground");
-    expect(footer).not.toHaveClass("bg-sky-wash");
-    expect(footer?.className).not.toMatch(/dark-section|plakat-footer/);
     expect(footer?.outerHTML).not.toMatch(
       /\bbg-(?:foreground|black|graphit|dark-bg|neutral-9\d\d|zinc-9\d\d|stone-9\d\d)\b|#141414|#111111|#1a1a1a/,
     );
-    // The pastel geometry is decorative: hidden from assistive technology,
-    // never interactive, kept out of the phone layout, and never a negative
-    // top offset that would let the band's overflow cut a shape flat.
-    const shapes = footer?.querySelectorAll("[data-footer-shape]") ?? [];
-    expect(shapes.length).toBeGreaterThan(0);
-    for (const shape of shapes) {
-      expect(shape).toHaveAttribute("aria-hidden", "true");
-      expect(shape).toHaveClass("pointer-events-none", "absolute", "hidden");
-      expect(shape.className).toMatch(/\bbg-brand-(?:pink|acid|peach|sky)\//);
-      expect(shape.className).not.toMatch(/(?:^|\s)-top-/);
-    }
-    // Column heads and the kicker are the old mono caps in Mennige tief.
+    // Column heads are plain words, not small capitals.
     for (const heading of footer?.querySelectorAll("h2") ?? []) {
-      expect(heading).toHaveClass("font-ui-mono", "uppercase", "text-kupfer-dark");
+      expect(heading).toHaveClass("text-base", "font-bold");
+      expect(heading).not.toHaveClass("uppercase");
     }
   });
 
@@ -277,7 +251,7 @@ describe("Footer link disclosure below lg", () => {
     getRequestLocaleMock.mockReset();
   });
 
-  it("collapses the three link columns into a disclosure that starts closed", async () => {
+  it("collapses the four link columns into a disclosure that starts closed", async () => {
     await renderFooter("de");
 
     const disclosure = screen.getByTestId("footer-group-disclosure");
@@ -315,18 +289,18 @@ describe("Footer link disclosure below lg", () => {
 
     const disclosure = screen.getByTestId("footer-group-disclosure");
     for (const name of [
+      "Alle acht Aufgaben",
+      "So teste ich",
+      "Workshops",
+      "Apps",
       "Alle Kurse",
-      "Grundlagenpfad",
-      "Visuelles Lernen",
       "KI-Check",
       "Lernbücher",
-      "Workshops",
       "Praxisbeispiele",
-      "Open Source",
       "Blog",
       "Über mich",
+      "Schreib mir",
       "Hilfe",
-      "Kontakt",
     ]) {
       expect(disclosure).toContainElement(screen.getByRole("link", { name }));
     }
@@ -373,7 +347,7 @@ describe("Footer link disclosure below lg", () => {
 
     const grid = disclosure.querySelector("summary + div");
     expect(grid?.className).toContain("grid-cols-2");
-    expect(grid?.className).toContain("md:grid-cols-3");
+    expect(grid?.className).toContain("md:grid-cols-4");
     // Open-state breathing room below lg only; desktop spacing is untouched.
     expect(grid?.className).toContain("lg:pt-0");
   });
@@ -381,9 +355,9 @@ describe("Footer link disclosure below lg", () => {
   it("sets the wordmark and two profile squares on one phone row and restores the column from sm", async () => {
     await renderFooter("de");
 
-    const kicker = screen.getByText("Freie Lernplattform");
-    expect(kicker).toHaveClass("hidden", "sm:block");
-    const brandColumn = kicker.closest("div");
+    const brandColumn = screen
+      .getByRole("link", { name: "loehrning.ai - Startseite" })
+      .closest("div");
     expect(brandColumn).toHaveClass(
       "flex",
       "items-center",
@@ -396,7 +370,7 @@ describe("Footer link disclosure below lg", () => {
       "LinkedIn (öffnet in einem neuen Tab)",
     ]) {
       const link = screen.getByRole("link", { name });
-      expect(brandColumn).toContainElement(link);
+      expect(brandColumn as HTMLElement).toContainElement(link);
       // A 44px square below sm; the visible word returns from sm, and the
       // accessible name never depends on it.
       expect(link.className).toContain("min-h-11");
@@ -432,40 +406,11 @@ describe("Footer link disclosure below lg", () => {
     expect(stand).not.toHaveClass("font-ui-mono");
   });
 
-  it("sizes the phone wordmark like the header's lockup and restores it from sm", async () => {
+  it("sizes the wordmark like the header's", async () => {
     await renderFooter("de");
 
     const home = screen.getByRole("link", { name: "loehrning.ai - Startseite" });
-    expect(home).toHaveClass("text-xl", "sm:text-[2rem]");
-    expect(home.className).not.toContain("text-[1.75rem]");
-  });
-
-  it("groups Praxis exactly as the header does", async () => {
-    await renderFooter("de");
-
-    const praxis = screen
-      .getByRole("heading", { level: 2, name: "Praxis" })
-      .closest("section");
-    expect(
-      Array.from(praxis?.querySelectorAll("a") ?? []).map((link) =>
-        link.getAttribute("href"),
-      ),
-    ).toEqual(["/workshops", "/demos", "/open-source"]);
-  });
-
-  it("opens the phone disclosure as two columns plus one contact row", async () => {
-    await renderFooter("de");
-
-    const contact = screen
-      .getByRole("heading", { level: 2, name: "Blog und Kontakt" })
-      .closest("section");
-    expect(contact).toHaveClass("col-span-2", "sm:col-span-1");
-    const list = contact?.querySelector("ul");
-    expect(list).toHaveClass("flex", "flex-wrap", "sm:block");
-    for (const link of contact?.querySelectorAll("a") ?? []) {
-      expect(link.className).toContain("min-h-11");
-      expect(link.className).toContain("min-w-11");
-    }
+    expect(home).toHaveClass("text-[1.375rem]", "sm:text-[1.625rem]");
   });
 
   it("opens and closes without any JavaScript in the footer", () => {

@@ -6,7 +6,7 @@ Research evidence informs the learning behaviors and safeguards. Palette, geomet
 
 ## Product Position
 
-loehrning.ai is an open collection of learning instruments. A screen earns space by doing at least one job:
+loehrning.ai is a test lab for AI on everyday tasks, and an open collection of learning instruments. The homepage, `/tests` and `/so-teste-ich` belong to the lab; courses, workshops, demos, the book and the blog are the collection. A screen earns space by doing at least one job:
 
 1. orient the learner;
 2. require a decision or construction;
@@ -16,9 +16,29 @@ loehrning.ai is an open collection of learning instruments. A screen earns space
 
 Content that does none of these jobs is removed or placed in an on-demand reference.
 
+## The test lab and the homepage
+
+These pages, the header, the footer and the tab bar carry the site's current look. The rest of the site keeps the Werkzeichnung and poster layers below until it moves over.
+
+- **Ground.** White on the lab's pages (`data-white-ground` on the outermost wrapper switches `--color-background` for the whole document). Colour comes in full-width bands, never as a tint behind single cards.
+- **Colour means time of day.** `src/features/lab/components/day.css` holds four `data-day` scopes: Morgen (apricot), Mittag (sky), Nachmittag (pink), Abend (blue with white text). A scope sets the ground and the ink that belong together. The acid yellow marks solutions and the letter section. There is no black ground here either.
+- **Type.** Familjen Grotesk 600 for headlines and the wordmark (`font-headline`), Figtree 400 and 700 for everything else (the two weights the root layout preloads). Sentence case everywhere; no small capitals, no monospaced labels, no numbered sections. Shared class strings live in `src/features/lab/components/classes.ts`.
+- **Pictures.** The eight test papers are the pictures of the site. They are drawn from `scripts/lab-materials/materials.html` and lie on the page with square corners and one soft shadow. Nothing decorative stands next to them.
+- **Shape.** Lines separate rows. Buttons have a 6px radius; there are no pills, no cards around text and no offset shadows.
+- **Results.** A round is a file under `content/lab/` (format in its README). Results are counts and full answers. Never a percentage, a ranking or a winner, because three runs carry neither. A page without a round says that Tim has not tested the task yet.
+
+### The globe
+
+The homepage opens with a globe that shows where the sun stands over Germany, a 24-hour ring around it, and the task that belongs to the hour (`src/features/home/`).
+
+- The server renders a still picture for 13:00. After hydration the ring moves to the present time in Germany, wherever the visitor is.
+- Nothing moves on its own, so there is no pause control. A stop on the ring, the arrow keys, Page Up and Page Down, and dragging the sun move it; a jump takes 600ms and is instant under `prefers-reduced-motion`.
+- The renderer is one WebGL 2 shader in a separate chunk that loads after the first paint. It draws one frame per change. Without WebGL 2, with Save-Data and without scripting the still picture stays.
+- The terrain data requires a credit, which stands at the end of the homepage.
+
 ## Identity
 
-The visual language has two layers.
+The visual language of the pages outside the test lab has two layers.
 
 - **Werkzeichnung** (paper, ink, one Mennige accent), taken from the Workshop 03 deck (`public/workshops/datenbereitschaft-fuer-ki/lib/tokens.css`): calm paper, precise ink, one red pencil. It carries every reading and working surface and all chrome.
 - **The poster layer ("Plakat")** carries bands, covers, thumbnails, social cards and deck covers. It is five poster scenes: four screen-printed ones, sampled from the owner's four reference posters, and Sage, taken from the soft look of the Workshop 05 deck.
@@ -26,8 +46,8 @@ The visual language has two layers.
 ### Werkzeichnung
 
 - Kalkweiß `#f7f1e7` ground (the old site's warm cream, not a grey), Druckschwarz `#121212` ink, Schiefer `#4f4640` secondary text, and Mennige `#b73a15` as the only accent on paper. At most one Mennige group per section: one filled Mennige button per page, one Mennige mark per drawing.
-- **No black grounds, anywhere.** The owner's rule: never a black, graphit or near-black background. The graphit band (`.dark-section`, `--color-dark-*`) is retired. The footer is the Pfirsich-Wash (`--color-peach-wash`, brand-peach over Bogen) with ink text and the old site's pastel geometry, whole and clear of text, at its outer edges; warm so it never merges with a sky, acid or paper band above it. Code blocks, logs, consoles and terminal replays are Beton (`--color-inset`) with ink type, centrally for every `.prose` block. A selected tab, chip or option is the Himmel-Blatt (`--color-sky-sheet`) with an ink edge and a 3px ink foot, never an ink fill. A filled action that is not the page's one Mennige primary is Kobalt with paper text (the `ink` ButtonLink variant), and a Mennige button deepens to Mennige tief on hover, never to ink. A filled scene button is `--color-scene-button` with `--color-scene-button-text`, never the scene ink when that ink is dark: Bloom fills with Terrakotta tief and a Bogen label, not Aubergine. The scroll progress thread is Mennige on a faint Mennige track, as on the old site. Scrims are the Himmel-Wash, not a black veil. Ink stays for text, lines and small marks (route stations, bullets, 2px progress fills, chart dots). Poster grounds (Ultramarin, Rost, Aubergine) are colours, not black, and stay where the owner kept the posters. Ratios: [`plakat-pairings.md`](./plakat-pairings.md), Light grounds. **One documented exception: `/login`.** The owner asked for that page's background explicitly: a near-black `#050505` scene with a static 14px dot grid, a vignette and drifting dot-matrix shapes under a dark rounded card. It is scoped to `.login-scene` in `src/app/login/login-scene.css`, which redefines the theme tokens for its contents (AA ratios in that file) and is clipped to the login section, so the nav (opaque Kalkweiß on that route) and the Pfirsich-Wash footer stay paper.
-- The risograph accents (acid, sky, pink, peach, cobalt, teal) and `kupfer-mist` stay defined for routes not yet migrated (home, books, open source) but are not used on courses, workshops or demos, and not in new code.
+- **No black grounds, anywhere.** The owner's rule: never a black, graphit or near-black background. The graphit band (`.dark-section`, `--color-dark-*`) is retired. The footer stands on the page's own ground with an ink line above it. Code blocks, logs, consoles and terminal replays are Beton (`--color-inset`) with ink type, centrally for every `.prose` block. A selected tab, chip or option is the Himmel-Blatt (`--color-sky-sheet`) with an ink edge and a 3px ink foot, never an ink fill. A filled action that is not the page's one Mennige primary is Kobalt with paper text (the `ink` ButtonLink variant), and a Mennige button deepens to Mennige tief on hover, never to ink. A filled scene button is `--color-scene-button` with `--color-scene-button-text`, never the scene ink when that ink is dark: Bloom fills with Terrakotta tief and a Bogen label, not Aubergine. The scroll progress thread is Mennige on a faint Mennige track, as on the old site. Scrims are the Himmel-Wash, not a black veil. Ink stays for text, lines and small marks (route stations, bullets, 2px progress fills, chart dots). Poster grounds (Ultramarin, Rost, Aubergine) are colours, not black, and stay where the owner kept the posters. Ratios: [`plakat-pairings.md`](./plakat-pairings.md), Light grounds. **One documented exception: `/login`.** The owner asked for that page's background explicitly: a near-black `#050505` scene with a static 14px dot grid, a vignette and drifting dot-matrix shapes under a dark rounded card. It is scoped to `.login-scene` in `src/app/login/login-scene.css`, which redefines the theme tokens for its contents (AA ratios in that file) and is clipped to the login section, so the header and the footer stay on the page's own ground.
+- The risograph accents (acid, sky, pink, peach, cobalt, teal) and `kupfer-mist` stay defined for routes not yet migrated (books, open source) but are not used on courses, workshops or demos, and not in new code.
 - Figtree for reading; headlines 700, sentence case, tracked no tighter than -0.015em. The one exception is the poster headline (`.poster-title`, below). Labels are sentence case, 600, +0.02em (`text-label`, `.kicker`). Geist Mono only for data: file names, code, IDs, timestamps.
 - Structure comes from lines: a 2px Kopflinie above section heads (`.kopflinie`, `<SectionHead>`) and 1px Leinen hairlines (`--color-hairline`) between rows. The Kopflinie is the scene line (`--color-scene-line`): Druckschwarz on a plain paper page, the scene's paper ink below a poster band.
 - Deck pictograms (`src/components/werk/pictogram.tsx`) are the one icon family on learning surfaces.
@@ -38,16 +58,16 @@ Shared primitives live in `src/components/werk/` (Kicker, SectionHead, CoverBand
 ### Poster layer
 
 1. **Five scenes**, each with exactly three colours (ground, ink, mid): `.plakat-lemons` (Ultramarin `#152a79`, Butter `#fceeaf`, Mennige `#b73a15`), `.plakat-idea` (Kreide `#ecebdd`, Kobalt `#2e4d90`, Himbeere `#c94a7f`), `.plakat-bloom` (Sand `#e6d3af`, Aubergine `#3b1f45`, Terrakotta `#d1733d`) `.plakat-autumn` (Rost `#944d44`, Creme `#f0e1ca`, Ocker `#e4a057`) and `.plakat-sage` (Salbei `#dce6d4`, Tanne `#1f4a38`, Bernstein `#d9a441`). Sage carries no special rules beyond the shared ones: Bernstein is decoration only (1.75 on Salbei), so a meaningful mark and the filled button take the Tanne ink. Each scope redefines the semantic tokens, so components built on `text-foreground`, `border-border` or the focus ring inherit tested pairs. Every pairing and its ratio is listed in [`plakat-pairings.md`](./plakat-pairings.md), generated from the CSS and the palettes.
-2. **Assignment** happens only through `src/lib/plakat/palettes.ts`: one palette per workshop (01 Lemons, 02 IDEA, 03 Bloom, 04 Autumn, 05 Sage), one per course track (Grundlagenpfad Lemons, prompting and agents IDEA, data Bloom) and fixed route scenes (home Lemons, demos and blog IDEA). The deck, the social card, the OG image and the static materials of a workshop use the same entry; no second mapping exists. A page opts its paper into the scene with `data-plakat-page` on the outermost wrapper the route owns inside `<main>`.
+2. **Assignment** happens only through `src/lib/plakat/palettes.ts`: one palette per workshop (01 Lemons, 02 IDEA, 03 Bloom, 04 Autumn, 05 Sage), one per course track (Grundlagenpfad Lemons, prompting and agents IDEA, data Bloom) and fixed route scenes (demos and blog IDEA). The deck, the social card, the OG image and the static materials of a workshop use the same entry; no second mapping exists. A page opts its paper into the scene with `data-plakat-page` on the outermost wrapper the route owns inside `<main>`.
 3. **One scene per poster.** A page shows several scenes side by side only as separate posters (the workshop list, course thumbnails). A scene is never a card inside a paper grid, and rows are never tinted. Palette colour on paper is limited to posters and thumbnails, the scene line (Kopflinie, tab-bar marker, StatRow values, lesson H1) and the result chart. Kreide, Sand, Butter and Creme are never card fills on paper (posters and thumbnails carry their own scene).
-4. **Palette grounds replace graphit** on bands and covers, and paper or a pastel wash replace it everywhere else: the footer (Pfirsich-Wash), the AI-Native demo engines and the home fallback (`HOME_SCENE` is `lemons` or `paper`, never graphit).
-5. **Mennige** remains the only accent on paper and the brand red everywhere; the lemons mid is Mennige itself, so the site never shows two reds. Inside a scene the ink is the accent and the focus ring. The header, the Mennige L tile, the menu and the tab-bar ground never change colour.
+4. **Palette grounds replace graphit** on bands and covers, and paper or a pastel wash replace it everywhere else: the AI-Native demo engines.
+5. **Mennige** remains the only accent on paper and the brand red everywhere; the lemons mid is Mennige itself, so the site never shows two reds. Inside a scene the ink is the accent and the focus ring. The header, the menu and the tab bar never take a scene's colour.
 6. **Typography.** No new face: Figtree 400 and 700 carry the posters.
    - One `.plakat-caps` line per scene: 14px (17px in autumn), 600, +0.16em (+0.12em in autumn), uppercase by CSS from sentence-case text. Allowed only inside a scene, and never for UI labels or buttons.
    - Display tracking down to -0.04em, at 36px (2.25rem) or more, allowed only through `.poster-title` (`--text-poster`, line height 0.92, sized so the longest word fits its column). Everywhere else the -0.015em floor stays.
    - At most three type sizes per band: the caps line, the poster title and one 17px body size for the lede, the subtitle, the buttons and a short access line. No `text-caption` or `text-label`, no hairline, box, card, question card or meta list inside a band; facts move to paper directly below.
 7. **Numerals** only where a sequence exists: workshops 01 to 04 and the Grundlagenpfad 01 to 04. Visual-learning courses carry none.
-8. **The globe** is the home hero only. The line globe (`GlobeLines`) draws in ink at low opacity on paper, as on the old site; there is no graphit fallback. Workshop covers use posters.
+8. **The globe** is on the homepage only. Workshop covers use posters.
 9. **Focus.** The ring follows the ground: each scope sets `--color-brand-orange` to its ink (Butter 10.97, Kobalt 6.78, Aubergine 9.74, Creme 4.80 on the ground). A control that is full-bleed, full-height or within 5px of a band edge uses an inset ring (`focus-visible:outline-offset-[-3px]`), so the ring never lands on paper, where Butter and Creme fall to 1.03 and 1.13.
 10. **Rost rules** (autumn scope, binding). Creme on Rost is 4.80:1, only 0.30 above AA.
     1. Text inside `.plakat-autumn` is 17px (1.0625rem) or larger at weight 400 or more. The only exception is the SVG numeral, which is display size.
@@ -86,7 +106,7 @@ Four `globals.css` `@theme` tokens own the shell's geometry. Nothing inside the 
 
 | Token             | Value                                     | Meaning                                                                                                     |
 | ----------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `--nav-h`         | 64px                                      | Desktop offset: the 48px floating header pill plus the 8px inset above it and the 8px breathing gap below.    |
+| `--nav-h`         | 64px                                      | The desktop header, its bottom hairline included.                                                            |
 | `--nav-h-compact` | 48px                                      | Everything the compact top bar occupies below `lg`, outer inset included. Content begins directly beneath it. |
 | `--tabbar-h`      | 56px                                      | The tab bar row, device insets excluded.                                                                     |
 | `--tabbar-band-h` | `--tabbar-h` plus `--safe-area-bottom`    | The whole band the tab bar covers on screen.                                                                 |
@@ -100,7 +120,7 @@ The root layout declares `width=device-width, initial-scale=1, viewport-fit=cove
 ### What the shell does below lg
 
 - The top bar is compact: wordmark, language switch, menu button, `--nav-h-compact` tall in total. The existing menu dialog and its focus trap are kept as they are.
-- A bottom tab bar carries exactly four destinations: Start (`/`), Lernen (`/kurse`), Praxis (`/workshops`), Konto (`/konto`). Lernen and Praxis are the header's two task groups, read from the same section table (`src/lib/navigation/site-sections.ts`), so the header, the menu sheet, the footer and the tab bar group every page the same way. Every destination is a pure function of the locale, which middleware derives from the request path. Nothing in the bar reads the auth cookie or any other request state, and that is a cache contract: the bar sits in the root layout, so it is part of every public document, and `src/proxy.ts` caches those for an hour in the shared cache without `Vary: Cookie`. A cookie-dependent destination would let one cached entry serve either audience the other's variant, and adding `Vary: Cookie` to every public document to compensate would give up that cacheability. The signed-in tools workbench stays one tap away on the Konto tab.
+- A bottom tab bar carries exactly five destinations: Start (`/`), Tests (`/tests`), Workshops (`/workshops`), Lernen (`/kurse`), Konto (`/konto`). They are the header's own words, read from the same section table (`src/lib/navigation/site-sections.ts`). Lernen is the header's one menu and holds everything that teaches: courses, the KI-Check, the book, the demos and the blog. The apps (`/open-source`) and Über mich are direct links in the header and have no tab. Every destination is a pure function of the locale, which middleware derives from the request path. Nothing in the bar reads the auth cookie or any other request state, and that is a cache contract: the bar sits in the root layout, so it is part of every public document, and `src/proxy.ts` caches those for an hour in the shared cache without `Vary: Cookie`. A cookie-dependent destination would let one cached entry serve either audience the other's variant, and adding `Vary: Cookie` to every public document to compensate would give up that cacheability. The signed-in tools workbench stays one tap away on the Konto tab.
 - The active tab is taken from the request path and marked with `aria-current="page"`. A server component is the intended implementation. A client island is acceptable only where the path cannot reach a server component, and it must then render identical markup on the server and add nothing beyond the link list and the pathname hook.
 - Every internal href stays locale prefixed through `localizeHref`, and every label comes from `GLOBAL_NAVIGATION_COPY`.
 - The first decision on a route comes before its explanation, and long stacks of identical cards become horizontal rails with scroll snap and `content-visibility: auto`. Rails keep a visible edge and stay reachable by keyboard. A rail lists items; it does not close with a tile for the subject's own landing page when a section that renders at every width already links there, because that would be the same destination twice in one document.
@@ -135,7 +155,7 @@ In focus mode:
 
 The compact bar hides its menu button (`js-mobile-nav-toggle`) and the complete static link list (`no-js-mobile-nav`) takes over, as it did before the shell existed. The top bar drops out of fixed positioning (`no-js-primary-nav`) and `#main-content` loses its top offset.
 
-The tab bar deliberately has no rule in `src/lib/a11y/no-script.ts`. It is four links and CSS, it needs no scripting, and it stays fixed, which makes it the persistent navigation once the top bar goes static. The reserved bottom band therefore stays reserved. The sheet is one flat rule list injected inside `<noscript>` and stays free of media queries: a rule there applies at every width, so forcing the tab bar visible would also show it on desktop. A shell control that genuinely needs scripting carries `js-shell-only` and is removed rather than left inert.
+The tab bar deliberately has no rule in `src/lib/a11y/no-script.ts`. It is five links and CSS, it needs no scripting, and it stays fixed, which makes it the persistent navigation once the top bar goes static. The reserved bottom band therefore stays reserved. The sheet is one flat rule list injected inside `<noscript>` and stays free of media queries: a rule there applies at every width, so forcing the tab bar visible would also show it on desktop. A shell control that genuinely needs scripting carries `js-shell-only` and is removed rather than left inert.
 
 ### Not allowed
 
@@ -183,37 +203,9 @@ WCAG 2.2 requires Pause, Stop, Hide at Level A for qualifying automatic motion o
 - Learner-triggered state transitions take 120–200ms; finite structural reveals take 250–450ms.
 - Animate transforms and opacity. Do not use `transition: all`.
 - One region may carry meaningful motion at a time.
-- Infinite tickers, status pulses, decorative loops, and universal reveal-on-scroll effects are removed. Three narrow exceptions are defined below: the homepage globe (the desktop projection from 1024px, the phone horizon globe below it, never both), the `/login` dot field, which the owner requested as that page's background, and the five workshop scenes on the stage under the poster band (each stoppable by the on-page pause control).
+- Infinite tickers, status pulses, decorative loops, and universal reveal-on-scroll effects are removed. Two narrow exceptions are defined below: the `/login` dot field, which the owner requested as that page's background, and the five workshop scenes on the stage under the poster band (each stoppable by the on-page pause control).
 - Every gesture and animated comparison has a keyboard, tap, and static reduced-motion equivalent.
 - The data book (`/buecher/ki-landschaft`) adds two documented scroll-linked exceptions, C2 and C4, and a one-shot cover settle. They are the only scroll-linked motion on the site; see "Data book" below.
-- Homepage boards (course route, resources): under a mouse a card tilts at most 4 degrees towards the pointer and a soft paper light follows it, behind the text. Touch and pen get no tilt; reduced motion holds the cards flat. The route's lesson count ticks up once (450ms) when it first scrolls into view; the server renders the final number, and a count already on screen never restarts.
-
-### Homepage globe: narrow continuous-motion exception
-
-The desktop homepage globe may rotate continuously because its movement carries the route map: each pan connects one of six public-resource words to a geographic position. Freezing after the first word makes that relationship unavailable and turns the globe into a large decorative wireframe. This exception does not permit ambient motion elsewhere. The globe remains the only moving region in the hero.
-
-The exception has four enforced boundaries:
-
-- It exists only from `lg` (64rem, 1024px at the default font size). The desktop globe, the phone band and the phone renderer all switch on that one rem query, so the two globes never run at once, whatever the browser's default font size. The projection module and SVG tree are not loaded or rendered on mobile, where they compete with the first action and can overlap the headline.
-- `prefers-reduced-motion: reduce` produces a static desktop composition. The animation effect checks the media query directly, so it cannot run a live frame while React synchronizes the preference. Leaving the hero viewport, hiding the document, or scrolling through the hero also suspends projection work.
-- A visible 44px pause control sits beside the primary action whenever the globe moves: a toggle button with a fixed localized name ("Globus anhalten" / "Pause the globe"), `aria-pressed` for its state, `aria-controls` naming the globe and a visible focus indicator. It is the same control as on the phone band. The globe itself is not a target.
-- Projection work follows the historical production cadence: a 60fps cap, a 7-second location cycle, a 78% dwell, and a 2-second opening delay. This replaces the visibly stepped 10fps ambient mode and the accelerated 4.6-second cycle. Unit sphere vectors are precomputed, frame rotation trigonometry runs once per frame, and high-refresh displays remain capped. Check total blocking time by hand with the Lighthouse checklist in `../perf-budgets.md` before a release that touches the hero.
-
-A CSS rotation of one pre-rendered disc was rejected because it breaks the country projection and disconnects the typed resource word from the destination pan. Keeping the real projection with desktop-only loading, viewport suspension, scroll suspension, document-visibility suspension, and a 60fps cap preserves the information while bounding unnecessary main-thread and paint work.
-
-### Phone globe: narrow continuous-motion exception
-
-The homepage hero is one band at every width, in the home scene (`HOME_SCENE` in `src/lib/plakat/palettes.ts`): the lemons band with a flat Mennige globe, Germany and the route in Butter, or the paper fallback with the ink line globe (never graphit). From 1024px it is a cover: the text on the left and the desktop projection running off the right edge. Below 1024px its identity anchor is the horizon globe: the globe seen from orbit, only its upper limb crossing the band, Europe below the horizon and Germany marked. It is a separate module from the desktop projection (`werk/horizon-globe-frame.tsx`, `werk/horizon-globe-renderer.ts`, `home/phone-globe.tsx`, `home/phone-hero.css`) and uses its own attribute namespace, `data-home-globe*`. The desktop globe's `data-hero-*` attributes never appear below 1024px. It is decorative (`aria-hidden`, nothing focusable inside) and carries no information that the page does not state in text.
-
-The exception has these enforced boundaries:
-
-- **The first frame is server-rendered SVG** in its exact final position, so the band is complete at first paint, the H1 stays the LCP element and nothing shifts. Reduced motion, `prefers-reduced-data`, Save-Data and no-JS visitors keep this frame: they download no renderer and get no pause control.
-- **The opening is finite and CSS only.** The limb draws out from the apex, the graticule opens radially from Germany, Germany traces last, and one light sweep runs along the horizon. It lasts 3.3 seconds, runs once, exists only under `prefers-reduced-motion: no-preference`, and every animation ends in the frame's natural state.
-- **The live renderer loads last.** A dynamic import after `load` plus an idle callback, after the opening has finished, and only below lg (re-evaluated when the viewport crosses the breakpoint; crossing it destroys the renderer and every listener). It draws the same frame into one canvas before hiding the SVG, so the handover is invisible.
-- **The drift is slow and bounded.** About 3 degrees per second, eased in, time-based, capped at 60fps on high-refresh screens, backing store capped at DPR 2. A frame governor steps down to DPR 1.5, then 30fps, then DPR 1 at 20fps, and finally freezes on the current frame. Nothing is drawn while the page scrolls (one moving region), while the band is off screen, while the document is hidden or after `pagehide`.
-- **It has a pause control** (WCAG 2.2.2, because the drift lasts longer than five seconds): a real 44px button after the primary action, with a localized name, `aria-pressed`, and a choice remembered in this browser. It exists only while the renderer runs.
-- **Touch never blocks scrolling.** The globe sets `touch-action: pan-y`; only a clearly horizontal drag spins it, with inertia that decays within about 1.2 seconds.
-- **The signal from Berlin plays once, then gets out of the way.** Over the globe window a server-rendered SVG layer (`home/hero-signal-frame.tsx`, same viewBox and slice as the globe frame) sends a ping from Berlin and ten flight arcs to places on the visible face of the globe; a light runs each arc and each lands on a node. It is CSS only (dashes, opacity and transforms in `home/phone-hero.css`), lasts about five and a half seconds and fades while the globe still rests on Berlin. Its resting state is invisible: it plays only after `home/phone-globe.tsx` sets `data-home-intro="play"`, which it does once per page view and only for a browser that would also get the moving globe (below lg, no reduced motion, no reduced data, no Save-Data, no remembered pause). Pausing the globe settles it at once. No text, nothing focusable, a few kilobytes of HTML.
 
 ### Login dot field: narrow continuous-motion exception
 
@@ -301,7 +293,8 @@ Each demo lives at `/demos/<workshop-slug>` (and `/en/demos/<workshop-slug>`) in
 
 ## Route Responsibilities
 
-- **Home:** establish identity and route the learner. Keep the globe, core claim, one supporting sentence, and one primary action.
+- **Home:** say what the lab does and hand over one task right away, the one that belongs to the hour. The papers, the first round, workshops, apps and the letter follow in this order.
+- **Test tasks:** the picture, the question to copy and the solution work before any result exists. The results of a round follow below the steps once Tim has published one.
 - **Course atlas:** select a goal, expose relationships, and provide one recommended next proof. Full metadata stays available on demand.
 - **Lessons:** put the active decision before reference prose. Keep reference material crawlable and keyboard-accessible.
 - **Workshops:** open with a real bounded decision, then expose reusable material and sources.

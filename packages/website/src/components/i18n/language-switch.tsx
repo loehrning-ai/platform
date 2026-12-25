@@ -19,13 +19,9 @@ interface SwitchLinksProps extends LanguageSwitchProps {
 }
 
 /**
- * The DE/EN pill: a paper capsule with an acid chip behind the current
- * language and a cobalt underline under it, so the state never rests on
- * colour alone (aria-current carries it for assistive technology).
- *
- * Each link is a full 44px target. The chips are drawn 3px inside that target,
- * which keeps the capsule at 46px, inside the 48px header row, while the
- * visible chip keeps its breathing room from the capsule's border.
+ * DE and EN side by side. The current language is underlined, so the state
+ * never rests on colour alone (aria-current carries it for assistive
+ * technology). Each link is a full 44px target.
  */
 function SwitchLinks({
   className,
@@ -41,7 +37,7 @@ function SwitchLinks({
       aria-label={copy.language}
       data-language-switch
       className={cn(
-        "relative isolate inline-flex min-h-11 shrink-0 items-center overflow-hidden rounded-xl border border-foreground/15 bg-paper",
+        "inline-flex min-h-11 shrink-0 items-center",
         className,
       )}
     >
@@ -70,30 +66,13 @@ function SwitchLinks({
               // inset-ring, never ring-inset: with the --color-inset theme
               // token, Tailwind v4 also reads `ring-inset` as a ring colour
               // and it wins over the intended one.
-              "group relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-[0.6rem] px-2 font-ui-mono text-sm font-bold uppercase tracking-[0.08em] outline-none transition-colors duration-150 focus-visible:z-10 focus-visible:inset-ring-2 focus-visible:inset-ring-brand-cobalt motion-reduce:transition-none",
+              "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-base underline-offset-[6px] outline-none transition-colors duration-150 focus-visible:inset-ring-2 focus-visible:inset-ring-brand-orange motion-reduce:transition-none",
               active
-                ? "text-foreground"
+                ? "font-bold text-foreground underline decoration-2"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <span
-              aria-hidden="true"
-              data-language-chip={active ? "active" : undefined}
-              className={cn(
-                "absolute inset-[3px] -z-10 rounded-[0.5rem] transition-colors duration-150 motion-reduce:transition-none",
-                active
-                  ? "bg-brand-acid/85"
-                  : "bg-transparent group-hover:bg-brand-pink/45",
-              )}
-            />
             {targetLocale.toUpperCase()}
-            {active ? (
-              <span
-                aria-hidden="true"
-                data-language-underline
-                className="absolute bottom-2 left-1/2 h-0.5 w-4 -translate-x-1/2 bg-brand-cobalt"
-              />
-            ) : null}
           </a>
         );
       })}

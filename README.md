@@ -1,6 +1,8 @@
-# loehrning.ai Learning Platform
+# loehrning.ai
 
-Open-source application code for [loehrning.ai](https://loehrning.ai), a free German-language platform for practical AI literacy and EU AI Act learning.
+Open-source application code for [loehrning.ai](https://loehrning.ai), a German test lab for AI on everyday tasks, with workshops, apps and free courses on AI literacy and the EU AI Act.
+
+The lab has eight tasks. Each one is a picture, a question to copy and a solution worked out beforehand. The papers are drawn by `packages/website/scripts/lab-materials`, the tasks live in `packages/website/src/features/lab/lib/tasks.ts`, and a published test round is one JSON file under `packages/website/content/lab`.
 
 The application includes four native account-backed German learning paths, four native visual-learning courses (data infrastructure, data engineering, data science, AI operating models), three browser-readable books, governance templates, interactive demonstrations, and public learning APIs. Books, demos, templates, the visual-learning courses, course landing pages, and verification pages work without an account. The four native core curricula require a configured Supabase learning account for their lesson readers, quizzes, progress, and certificates. Analytics, observability, and AI-assisted features remain disabled when their environment variables are absent. Anthropic-backed exercises additionally require the complete Supabase quota backend; production rate limiting fails closed without it.
 

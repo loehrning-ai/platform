@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { HOME_COPY } from "@/components/home/home-copy";
+import { HOME_COPY } from "@/features/home/lib/home-copy";
 import { COURSE_HUB_COPY } from "@/lib/courses/course-hub-copy";
 
 describe("German discovery record copy", () => {
-  it("keeps the homepage access description factual", () => {
+  it("describes the homepage by what a visitor can do there", () => {
     const description = HOME_COPY.de.metadata.description;
 
-    expect(description).toContain("Kostenfreie KI-Kurse");
-    expect(description).toContain("klaren Zugangsregeln");
-    expect(description).not.toMatch(/zertifiziert/i);
+    expect(description).toContain("Acht Aufgaben");
+    expect(description).toContain("richtiger Antwort");
+    // No round is published yet, so the search snippet must not promise one.
+    expect(description).not.toMatch(/Testsieger|Vergleichstest|Rangliste/i);
   });
 
   it("states the course catalogue scope accurately in metadata", () => {

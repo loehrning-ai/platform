@@ -19,11 +19,13 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 
 ## Indexable pages (class: public-indexable)
 
-### Static pages (26)
+### Static pages (28)
 
 | Canonical URL | Source/proof asset | Freshness evidence | In sitemap | Owner |
 | --- | --- | --- | --- | --- |
 | https://loehrning.ai | src/app/page.tsx | canonical content date 2026-09-27 | yes | Tim Löhr |
+| https://loehrning.ai/tests | src/app/tests/page.tsx | canonical content date 2026-09-27 | yes | Tim Löhr |
+| https://loehrning.ai/so-teste-ich | src/app/so-teste-ich/page.tsx | canonical content date 2026-09-27 | yes | Tim Löhr |
 | https://loehrning.ai/einstieg | src/app/einstieg/page.tsx | canonical content date 2026-09-27 | yes | Tim Löhr |
 | https://loehrning.ai/ki-check | src/app/ki-check/page.tsx | canonical content date 2026-09-27 | yes | Tim Löhr |
 | https://loehrning.ai/kurse | src/app/kurse/page.tsx | canonical content date 2026-09-27 | yes | Tim Löhr |
@@ -186,11 +188,13 @@ _None._
 | `/imported-courses/:path*` | Public static proof or platform asset. |
 | `/artifacts/:path*` | Public static proof or platform asset. |
 | `/ueber-mich/tim-loehr.jpg` | Public static proof or platform asset. |
+| `/lab/globe/:path*` | Public static proof or platform asset. |
 | `/logo/:path*` | Public static proof or platform asset. |
 | `/workshops/:slug/assets/:path*` | Public static proof or platform asset. |
 | `/_next/:path*` | Public static proof or platform asset. |
 | `/opengraph-image` | Public static proof or platform asset. |
-| `/workshops/:slug/:path*` | Public workshop bundle file, republished in place; revalidates instead of caching immutably. |
+| `/workshops/:slug/:path*` | Public workshop bundle file or test paper, republished in place; revalidates instead of caching immutably. |
+| `/lab/papers/:path*` | Public workshop bundle file or test paper, republished in place; revalidates instead of caching immutably. |
 
 ## Protected patterns
 

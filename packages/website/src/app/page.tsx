@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import { HeroSection } from "@/components/home/hero";
-import { MobileRails } from "@/components/home/mobile-rails";
-import { Offering } from "@/components/home/offering";
-import { Workflow } from "@/components/home/workflow";
-import { HOME_COPY } from "@/components/home/home-copy";
-import { HeroGlobeFrame } from "@/components/home/hero-globe-frame";
-import { HeroSignalFrame } from "@/components/home/hero-signal-frame";
+import { HomePage } from "@/features/home/components/home-page";
+import { HOME_COPY } from "@/features/home/lib/home-copy";
+import { getRounds } from "@/features/lab/lib/rounds";
+import { LAB_TASKS } from "@/features/lab/lib/tasks";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
@@ -48,31 +45,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function HomePage() {
-  const locale = await getRequestLocale();
-
-  return (
-    <>
-      {/* 1. Hero — the promise, stated once, on paper. Below lg it holds the
-             promise, the primary action and a window onto the line globe,
-             whose first frame is computed here on the server, with the
-             one-time signal from Berlin over it. */}
-      <HeroSection
-        locale={locale}
-        phoneGlobe={<HeroGlobeFrame />}
-        phoneIntro={<HeroSignalFrame />}
-      />
-
-      {/* 2. Kurse — the learning path + deeper labs */}
-      <Offering locale={locale} />
-
-      {/* 3. Companion shell only (below lg): the applied examples and the
-             learning books as horizontal rails, where the wide layout gives
-             each of them a card inside the Ressourcen section below. */}
-      <MobileRails locale={locale} />
-
-      {/* 4. Ressourcen — supporting material, one clear home */}
-      <Workflow locale={locale} />
-    </>
+export default async function HomeRoute() {
+  const latest = Object.fromEntries(
+    LAB_TASKS.map((task) => [task.slug, getRounds(task.slug)[0]]),
   );
+  return <HomePage locale={await getRequestLocale()} latest={latest} />;
 }

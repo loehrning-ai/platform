@@ -210,7 +210,7 @@ test.describe("workshop stage first screen", () => {
     const context = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
     await open(page, "/workshops/ki-prognosen-einschaetzen");
-    const mark = (await page.locator("[data-logo-wordmark-remainder]:visible").first().boundingBox())!;
+    const mark = (await page.locator("[data-wordmark]:visible").first().boundingBox())!;
     const pill = (await page.locator("[data-language-switch]:visible").first().boundingBox())!;
     expect(mark.x + mark.width + 4).toBeLessThanOrEqual(pill.x);
     await context.close();

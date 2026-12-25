@@ -217,6 +217,7 @@ test.describe("reader focus mode: lesson shell below lg", () => {
       const geometry = await page.evaluate(() => {
         const header = document
           .querySelector("[data-nav-header-row]")
+          ?.closest("nav")
           ?.getBoundingClientRect();
         const stickies = Array.from(
           document.querySelectorAll<HTMLElement>("[data-lesson-shell] *"),
