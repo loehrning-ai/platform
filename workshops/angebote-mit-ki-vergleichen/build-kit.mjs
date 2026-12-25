@@ -22,7 +22,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inspectZipArchive } from "../../packages/website/scripts/open-source/zip-inspection.mjs";
-import { claudeUiMarkdown } from "../../packages/website/src/lib/claude-ui.ts";
+import { claudeUiMarkdown } from "../../packages/website/src/features/workshops/demos/lib/claude-ui.ts";
 import { zipStore } from "../../packages/website/src/lib/zip/store.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));

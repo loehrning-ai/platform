@@ -52,7 +52,7 @@ vi.mock("@/lib/security/rate-limit", () => ({
     async (namespace: string) => `${namespace}:ip-hmac`,
   ),
 }));
-vi.mock("./pre-delete", async (importOriginal) => ({
+vi.mock("@/features/account/privacy/lib/pre-delete", async (importOriginal) => ({
   // The route narrows a step failure with `instanceof PreDeleteStepError`, so
   // the real class has to stay; only the runner is replaced.
   ...(await importOriginal<Record<string, unknown>>()),

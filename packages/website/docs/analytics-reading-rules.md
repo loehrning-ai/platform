@@ -11,9 +11,9 @@ Every fact below comes from the code in this tree. The source of truth is:
 - `src/lib/analytics/dispatch.ts`: the runtime filter in front of the Vercel SDK
 - `src/lib/analytics/events.ts`: the typed helpers the components call
 - `src/lib/analytics/url-policy.ts`: what the page URL on every record may contain
-- `src/lib/admin/analytics-aggregates.ts` and `src/lib/admin/vercel-analytics.ts`:
+- `src/features/account/statistics/analytics-aggregates.ts` and `src/features/account/statistics/vercel-analytics.ts`:
   the two readers behind the statistics page
-- `src/lib/auth/admin-identity.ts`: the owner gate
+- `src/features/account/statistics/admin-identity.ts`: the owner gate
 - `src/app/konto/statistik/page.tsx`: the statistics page
 
 When those files change, update this note. The rules in sections 3, 6 and 7 are

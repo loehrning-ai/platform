@@ -11,7 +11,7 @@
  *          the workshop's format; the tile would vanish on Rost (1.07:1)
  *          and Ultramarin (2.21:1), so it keeps its paper
  *
- * Copy comes from src/lib/workshops.ts (German, the site's default locale),
+ * Copy comes from src/features/workshops/catalog/workshops.ts (German, the site's default locale),
  * colours, motifs and numerals from src/lib/plakat, the type is Figtree
  * from public/fonts. Chromium (Playwright) renders the card at twice the size;
  * sharp scales it down and encodes WebP.
@@ -54,7 +54,7 @@ const STRIP_RULE_BELOW = 1.5;
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-// src/lib/workshops.ts imports its siblings without an extension, as the Next
+// src/features/workshops/catalog/workshops.ts imports its siblings without an extension, as the Next
 // toolchain allows; resolve those to .ts for Node's type stripping.
 register(
   `data:text/javascript,${encodeURIComponent(`
@@ -69,8 +69,8 @@ export async function resolve(specifier, context, next) {
   }
 }`)}`,
 );
-const { getWorkshops } = await import(pathToFileURL(join(WEBSITE, "src/lib/workshops.ts")).href);
-const { splitTitle } = await import(pathToFileURL(join(WEBSITE, "src/app/workshops/workshop-title.ts")).href);
+const { getWorkshops } = await import(pathToFileURL(join(WEBSITE, "src/features/workshops/catalog/workshops.ts")).href);
+const { splitTitle } = await import(pathToFileURL(join(WEBSITE, "src/features/workshops/components/workshop-title.ts")).href);
 
 const FONTS = [
   [400, "figtree-regular-v1.woff2"],

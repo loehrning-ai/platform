@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GET as getKnowledgeGraph } from "@/app/api/knowledge-graph.json/route";
 import { GET as getLlmsTxt } from "@/app/llms.txt/route";
 import sitemap from "@/app/sitemap";
-import { COURSES_GRAPH, createCoursesGraph } from "@/lib/seo/course-discovery";
+import { COURSES_GRAPH, createCoursesGraph } from "@/features/courses/discovery/course-discovery";
 import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
 import { getCrawlRoute } from "@/lib/crawl/contract";

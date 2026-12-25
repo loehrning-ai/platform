@@ -18,7 +18,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * cookie-authenticated account routes server to server, where it would act
  * with the learner's full rights, far beyond the read-only access the consent
  * screen promised. Every place where a cookie session authorizes something
- * checks the verified claims with this module first. `@/lib/mcp/auth` remains
+ * checks the verified claims with this module first. `@/features/ai-access/mcp/auth` remains
  * the only place an OAuth client token is accepted, and only for the
  * read-only agent tools.
  */

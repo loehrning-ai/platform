@@ -14,7 +14,7 @@ import { deckData } from "../deck-src/data.mjs";
 import { fixtureTakes } from "../deck-src/fixture-takes.mjs";
 import { MAX_LINES, modelName, recordedOn, takeRows, turnOf, wrapLine } from "../deck-src/take.mjs";
 import { hasClass, slidesOf, textOf } from "../deck-src/deck-html.mjs";
-import { modelName as siteModelName, recordedOn as siteRecordedOn } from "../../../packages/website/src/lib/claude-runs.ts";
+import { modelName as siteModelName, recordedOn as siteRecordedOn } from "../../../packages/website/src/features/workshops/demos/lib/claude-runs.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DECK_CSS = readFileSync(path.resolve(HERE, "../../../packages/website/public/workshops/audit-vorbereitung-mit-ki/lib/deck.css"), "utf8");

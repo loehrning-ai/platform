@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { CommandCopyButton } from "@/features/open-source/components/command-copy-button";
-import { AGENT_HELP_PATH } from "@/features/courses/components/open-with-your-ai-copy";
+import { AGENT_HELP_PATH } from "@/lib/mcp/open-with-your-ai-copy";
 import {
   ACCOUNT_CHAT_MAX_MESSAGE_BYTES,
   ACCOUNT_CHAT_MAX_TOOL_CALLS,
   ACCOUNT_CHAT_USER_RATE_LIMIT_MAX,
-} from "@/lib/anthropic-chat/config";
+} from "@/features/ai-access/chat/lib/config";
 import {
   MAX_ACTIVE_TOKENS,
   TOKEN_NAME_MAX_LENGTH,
-} from "@/app/konto/ki/agent-account-contract";
+} from "@/features/ai-access/settings/lib/agent-account-contract";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
   buildLocaleAlternates,
@@ -26,7 +26,7 @@ import {
   MCP_SEARCH_MAX_QUERY_LENGTH,
   MCP_SEARCH_RESULT_LIMIT,
 } from "@/lib/mcp/config";
-import { MCP_TOOLS } from "@/lib/mcp/tools/registry";
+import { MCP_TOOLS } from "@/features/ai-access/mcp/tools/registry";
 import {
   getAgentRuntimeFeatures,
   type AgentRuntimeFeatures,
@@ -40,7 +40,7 @@ import {
   type AgentHelpCopy,
   type AgentHelpSectionKey,
   type AgentHelpWalkthrough,
-} from "./eigene-ki-copy";
+} from "@/features/ai-access/help/eigene-ki-copy";
 
 const PATH = AGENT_HELP_PATH;
 const ACCOUNT_AGENT_PATH = "/konto/ki";

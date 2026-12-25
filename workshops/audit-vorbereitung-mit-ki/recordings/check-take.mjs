@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { RECORDING_FORBIDDEN, validateRecording } from "../../../packages/website/src/lib/claude-runs.ts";
+import { RECORDING_FORBIDDEN, validateRecording } from "../../../packages/website/src/features/workshops/demos/lib/claude-runs.ts";
 import { REGISTER_TODAY, askPerson, buildRegister } from "../oracle/oracle.mjs";
 import { loadKitFiles } from "../oracle/load.mjs";
 import { LOCALES, MAX_TAKES, PROMPT_IDS, RECORDINGS, RUNS_DIR, SKILL } from "./recipe.mjs";

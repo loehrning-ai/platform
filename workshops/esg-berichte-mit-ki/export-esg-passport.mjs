@@ -5,7 +5,7 @@
  *
  * The input is the course source's built deck folder (German at the root, English in en/). Only
  * the allowlisted files leave it. The export fills two placeholders the source leaves open:
- *   {{claude-ui:<path>}}  one string from src/lib/claude-ui.ts (CLAUDE_UI_DE or CLAUDE_UI_EN by edition)
+ *   {{claude-ui:<path>}}  one string from src/features/workshops/demos/lib/claude-ui.ts (CLAUDE_UI_DE or CLAUDE_UI_EN by edition)
  *   {{qr:<url>}}          an inline SVG QR code for a loehrning.ai URL
  * and adds lib/deck-keys.js from workshops/shared/deck-keys.js, the cover block of lib/tokens.css
  * the shared deck engine from workshops/shared/deck-engine/ (deck-stage.js, scenes.js, globe.js, geo.js,
@@ -25,7 +25,7 @@ import { closeSync, constants, existsSync, fstatSync, mkdirSync, openSync, readF
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { CLAUDE_UI_DE, CLAUDE_UI_EN } from "../../packages/website/src/lib/claude-ui.ts";
+import { CLAUDE_UI_DE, CLAUDE_UI_EN } from "../../packages/website/src/features/workshops/demos/lib/claude-ui.ts";
 import { KIT_NAME, readKitArchive, ZIP_NAME } from "./kit-archive.mjs";
 import { ENGINE_FILES, engineSourcePath } from "../shared/sync-deck-engine.mjs";
 
@@ -192,7 +192,7 @@ const escapeHtml = (value) => String(value).replace(/&/g, "&amp;").replace(/</g,
 /** The string at a dotted path of the edition's Claude UI copy ("app.steps.0"). */
 export function claudeUi(lang, dotted) {
   const value = dotted.split(".").reduce((node, key) => (node == null ? undefined : node[key]), lang === "en" ? CLAUDE_UI_EN : CLAUDE_UI_DE);
-  if (typeof value !== "string") throw new Error(`{{claude-ui:${dotted}}} names no string in src/lib/claude-ui.ts`);
+  if (typeof value !== "string") throw new Error(`{{claude-ui:${dotted}}} names no string in src/features/workshops/demos/lib/claude-ui.ts`);
   return value;
 }
 

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { demoShell } from "../../src/lib/demo-intros";
-import { demos } from "../../src/lib/demos";
+import { demoShell } from "../../src/features/workshops/demos/lib/demo-intros";
+import { demos } from "../../src/features/workshops/catalog/demos";
 import { expectGlasBudget } from "./fixtures/glas-budget";
 
 /**

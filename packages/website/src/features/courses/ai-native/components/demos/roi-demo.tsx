@@ -2,7 +2,7 @@
 
 import { useState, type JSX } from "react";
 import { DemoOverline } from "./_shared";
-import { useDemoLocale } from "@/components/demos/demo-locale";
+import { useDemoLocale } from "@/features/courses/components/demo-locale";
 import { cn } from "@/lib/utils";
 
 /**

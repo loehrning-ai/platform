@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { getWorkshops } from "@/lib/workshops";
-import { WorkshopsContent } from "./workshops-content";
+import { getWorkshops } from "@/features/workshops/catalog/workshops";
+import { WorkshopsContent } from "@/features/workshops/components/workshops-content";
 import { JsonLd, ORG_ID, SITE_URL } from "@/lib/seo/json-ld";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { WORKSHOP_PAGE_COPY } from "./workshop-copy";
+import { WORKSHOP_PAGE_COPY } from "@/features/workshops/components/workshop-copy";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();

@@ -36,9 +36,9 @@ Content registries are the source of truth:
 
 - `src/features/courses/catalog/catalog.ts` for native courses and linked technical labs;
 - `src/features/books/lib/books.ts` for books;
-- `src/lib/demos.ts` for demonstrations;
-- `src/lib/vorlagen.ts` for templates;
-- `src/lib/blog-metadata.ts` for articles;
+- `src/features/workshops/catalog/demos.ts` for demonstrations;
+- `src/lib/vorlagen/registry.ts` for templates;
+- `src/features/blog/lib/blog-metadata.ts` for articles;
 - `src/features/open-source/lib/artifacts.ts` for future tools, projects, and videos published under the `loehrning-ai` GitHub organization (imported labs stay in `src/features/courses/catalog/catalog.ts`);
 - `src/lib/crawl/contract.ts` for public indexing behavior.
 

@@ -19,7 +19,7 @@ import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { getModules } from "@/features/courses/ai-native/lib/data";
 import { TechnicalCourseFrame } from "@/features/courses/components/technical-course-landing";
 import { LessonFlow } from "@/features/courses/lesson-engine/components/lesson-flow";
-import { KursContent } from "./kurs/kurs-content";
+import { KursContent } from "@/features/courses/ai-native/components/kurs/kurs-content";
 import LandingPage, {
   generateMetadata as generateLandingMetadata,
 } from "./page";

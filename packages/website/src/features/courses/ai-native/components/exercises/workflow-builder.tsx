@@ -5,9 +5,9 @@ import { m, AnimatePresence } from "framer-motion";
 import { ArrowDown, CheckCircle2, Trash2, XCircle } from "lucide-react";
 import { ExerciseShell, ExerciseResetButton, submitExercise } from "./_shell";
 import type { ModuleId } from "@/features/courses/ai-native/lib/types";
-import { EASE_OUT_EXPO } from "@/lib/animations";
+import { EASE_OUT_EXPO } from "@/features/courses/components/animations";
 import { cn } from "@/lib/utils";
-import { useDemoLocale } from "@/components/demos/demo-locale";
+import { useDemoLocale } from "@/features/courses/components/demo-locale";
 
 /**
  * Workflow-Builder — simplified n8n-style ordered-list builder.

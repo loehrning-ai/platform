@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BLOG_POSTS } from "@/lib/blog-metadata";
+import { BLOG_POSTS } from "@/features/blog/lib/blog-metadata";
 
 const { getRequestLocaleMock } = vi.hoisted(() => ({
   getRequestLocaleMock: vi.fn(),

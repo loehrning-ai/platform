@@ -15,7 +15,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { books } from "@/features/books/lib/books";
-import { demos } from "@/lib/demos";
+import { demos } from "@/features/workshops/catalog/demos";
 import type { BaseLesson } from "@/features/courses/core/types";
 import { validateEngineLesson } from "@/features/courses/lesson-engine/lib/lesson";
 
@@ -235,7 +235,7 @@ const ALLOWED_EVIDENCE_MODES = new Set([
   "recorded_trace",
 ]);
 
-describe("Demo manifest schema (src/lib/demos.ts)", () => {
+describe("Demo manifest schema (src/features/workshops/catalog/demos.ts)", () => {
   it("exports a non-empty demos array", () => {
     expect(Array.isArray(demos)).toBe(true);
     expect(demos.length).toBeGreaterThan(0);

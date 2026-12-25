@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getCrawlRoute } from "@/lib/crawl/contract";
 import { RETIRED_DEMO_REDIRECTS } from "@/lib/demo-redirects";
-import { DEMO_SLUGS, isDemoSlug } from "@/lib/demos";
+import { DEMO_SLUGS, isDemoSlug } from "@/features/workshops/catalog/demos";
 
 /** Every slug the twelve-demo gallery ever published. */
 const OLD_SLUGS = [

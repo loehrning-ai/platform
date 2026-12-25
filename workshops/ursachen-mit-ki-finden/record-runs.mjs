@@ -23,7 +23,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { classifyCause } from "../../packages/website/src/lib/demo-cases/ursachen-mit-ki-finden/measured.ts";
+import { classifyCause } from "../../packages/website/src/features/workshops/ursachen-mit-ki-finden/case/measured.ts";
 import { LIVE_CHAIN, SKILL_NAMES } from "./kit-lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -31,7 +31,7 @@ export const REPO_ROOT = path.resolve(HERE, "../..");
 export const SLUG = "ursachen-mit-ki-finden";
 export const SKILL = "ursachen-pruefen";
 export const PUBLIC_DIR = path.join(REPO_ROOT, "packages/website/public/workshops", SLUG);
-export const LIB_DIR = path.join(REPO_ROOT, "packages/website/src/lib/demo-cases", SLUG);
+export const LIB_DIR = path.join(REPO_ROOT, "packages/website/src/features/workshops", SLUG, "case");
 export const RUNS_DIR = path.join(REPO_ROOT, "packages/website/content/recordings", SLUG, "claude-runs");
 export const REJECTED_DIR = path.join(RUNS_DIR, "rejected");
 export const INDEX_PATH = path.join(LIB_DIR, "claude-runs.ts");
@@ -175,7 +175,7 @@ export function indexSource(accepted, rejected) {
 `;
   if (accepted.length === 0) {
     return `${header}
-import type { ClaudeSceneData } from "@/lib/claude-runs";
+import type { ClaudeSceneData } from "@/features/workshops/demos/lib/claude-runs";
 
 export const SCENE: ClaudeSceneData | null = null;
 `;
@@ -206,7 +206,7 @@ export const SCENE: ClaudeSceneData | null = null;
     }
   }
   return `${header}
-import type { ClaudeRecording, ClaudeSceneData } from "@/lib/claude-runs";
+import type { ClaudeRecording, ClaudeSceneData } from "@/features/workshops/demos/lib/claude-runs";
 ${imports}
 
 const take = (json: unknown) => json as ClaudeRecording;

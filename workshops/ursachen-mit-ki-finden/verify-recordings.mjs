@@ -15,7 +15,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateRecording } from "../../packages/website/src/lib/claude-runs.ts";
+import { validateRecording } from "../../packages/website/src/features/workshops/demos/lib/claude-runs.ts";
 import { checkTake, loadExpected } from "./grade-recordings.mjs";
 import {
   EDITIONS, INDEX_PATH, MEASURED_PATH, PROMPT_IDS, REJECTED_DIR, RUNS_DIR, SKILL, SLUG, TAKES, idParts, kitFilesFor, plannedFiles, promptText, readJson, rejectedReason, takeFiles, zipEntries, zipPath,

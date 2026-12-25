@@ -7,7 +7,7 @@
  * then open the student's stored key and talk to the provider.
  *
  * The operator's Anthropic credential is unreachable from here. Nothing in
- * this route or in `@/lib/anthropic-chat` imports `@/lib/anthropic` or reads
+ * this route or in `@/features/ai-access/chat/lib` imports `@/lib/anthropic` or reads
  * `ANTHROPIC_API_KEY`; the provider client is constructed once per request
  * from the key this account stored, and refuses to be constructed without it.
  *
@@ -27,7 +27,7 @@ import {
 } from "@/lib/security/rate-limit";
 import { byoChatAllowedModels, isByoChatReady } from "@/lib/provider-readiness";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locale";
-import { resolveAccountChatKey } from "@/lib/anthropic-chat/account-key";
+import { resolveAccountChatKey } from "@/features/ai-access/chat/lib/account-key";
 import {
   ACCOUNT_CHAT_CLIENT_RATE_LIMIT_MAX,
   ACCOUNT_CHAT_IP_RATE_LIMIT_NAMESPACE,
@@ -36,26 +36,26 @@ import {
   ACCOUNT_CHAT_RATE_LIMIT_WINDOW_SECONDS,
   ACCOUNT_CHAT_ROUTE,
   ACCOUNT_CHAT_USER_RATE_LIMIT_MAX,
-} from "@/lib/anthropic-chat/config";
-import { startAccountChat } from "@/lib/anthropic-chat/conversation";
+} from "@/features/ai-access/chat/lib/config";
+import { startAccountChat } from "@/features/ai-access/chat/lib/conversation";
 import {
   isAccountChatError,
   type AccountChatError,
   type AccountChatErrorCode,
-} from "@/lib/anthropic-chat/errors";
-import { accountChatSystemPrompt } from "@/lib/anthropic-chat/prompt";
+} from "@/features/ai-access/chat/lib/errors";
+import { accountChatSystemPrompt } from "@/features/ai-access/chat/lib/prompt";
 import {
   AccountChatKeyRequiredError,
   createAccountChatProvider,
-} from "@/lib/anthropic-chat/provider";
+} from "@/features/ai-access/chat/lib/provider";
 import {
   parseAccountChatRequest,
   resolveChatModel,
-} from "@/lib/anthropic-chat/request";
+} from "@/features/ai-access/chat/lib/request";
 import {
   accountChatStreamResponse,
   createAccountChatAbortHandles,
-} from "@/lib/anthropic-chat/stream";
+} from "@/features/ai-access/chat/lib/stream";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;

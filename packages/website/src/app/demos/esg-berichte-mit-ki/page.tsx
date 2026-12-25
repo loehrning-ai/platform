@@ -1,5 +1,5 @@
-import Demo from "@/components/demos/esg-berichte-mit-ki";
-import { BEATS } from "@/lib/demo-cases/esg-berichte-mit-ki/beats";
+import Demo from "@/features/workshops/esg-berichte-mit-ki/demo";
+import { BEATS } from "@/features/workshops/esg-berichte-mit-ki/case/beats";
 import { demoMetadata, renderDemoRoute } from "../_lib/demo-route";
 
 const SLUG = "esg-berichte-mit-ki";

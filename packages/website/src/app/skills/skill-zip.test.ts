@@ -6,8 +6,8 @@
 
 import { describe, expect, it } from "vitest";
 import { GET, dynamicParams, generateStaticParams } from "@/app/skills/[name]/route";
-import { listSkillNames, readSkillDocument } from "@/app/skills/_lib/registry";
-import { skillNameFromZipSegment } from "@/app/skills/_lib/skill-zip";
+import { listSkillNames, readSkillDocument } from "@/lib/skills/registry";
+import { skillNameFromZipSegment } from "@/lib/skills/skill-zip";
 import { listZipEntries, readZipText } from "@/lib/zip/read";
 import {
   checkUploadLimits,

@@ -3,7 +3,7 @@ export const runtime = "nodejs";
 import {
   listSkillNames,
   readSkillDocument,
-} from "@/app/skills/_lib/registry";
+} from "@/lib/skills/registry";
 
 /**
  * GET /skills/<name>/SKILL.md

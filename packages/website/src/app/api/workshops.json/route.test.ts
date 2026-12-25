@@ -3,8 +3,8 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GET } from "./route";
 import { SITE_CONTENT_DATE } from "@/lib/content-freshness";
-import { getMachineWorkshop } from "@/lib/machine-surfaces";
-import { WORKSHOPS } from "@/lib/workshops";
+import { getMachineWorkshop } from "@/features/workshops/catalog/machine-surface";
+import { WORKSHOPS } from "@/features/workshops/catalog/workshops";
 
 interface ServedMaterial {
   readonly label: string;

@@ -14,14 +14,14 @@ rotfaden example too; item 7 is this site's frame.
 
 1. **The demo is a React port.** `/demos/angebote-mit-ki-vergleichen` runs on the site's v3 demo shell instead of
    rotfaden's `demo.html`. It imports `demo.json` with one caption shortened (item 5)
-   (`packages/website/src/lib/demo-cases/angebote-mit-ki-vergleichen/demo.json`) and reads the case from the kit's
+   (`packages/website/src/features/workshops/angebote-mit-ki-vergleichen/case/demo.json`) and reads the case from the kit's
    `kostenzeilen.csv` with the same parser and the same rule: a line one offer lacks is open, never 0. Like the kit, it
    counts one year; rotfaden's horizon switch is left out.
 2. **The skill speaks both languages.** `content/skills/angebote-vergleichen/SKILL.md` adds an English trigger clause
    to the description (187 characters, the claude.ai limit is 200), one line with the English words for the cost lines,
    two rules under "Nie" (a missing line is never counted as 0; keys and tokens are never repeated) and an English
    section, as every skill on this site has. The kit carries this skill.
-3. **`take-home/INSTALL.md` uses the site's install text** (`src/lib/claude-ui.ts`), in German and in English, so the
+3. **`take-home/INSTALL.md` uses the site's install text** (`src/features/workshops/demos/lib/claude-ui.ts`), in German and in English, so the
    kit, the demo page in both languages and every other workshop say the same steps.
 4. **No zip inside the zip.** The site's zip check forbids nested archives, so `take-home/angebote-vergleichen.zip`
    left the kit. The same skill is one tap away at `/skills/angebote-vergleichen.zip`; `INSTALL.md` says where.

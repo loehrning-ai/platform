@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { AGENT_ACCOUNT_COPY } from "./ki-copy";
+import { AGENT_ACCOUNT_COPY } from "@/features/ai-access/settings/lib/ki-copy";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();

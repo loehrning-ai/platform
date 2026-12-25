@@ -14,14 +14,14 @@ import {
   readAuthorizationId,
   resolveAuthorizationRequest,
   type ConsentDetails,
-} from "./authorization";
+} from "@/features/ai-access/consent/authorization";
 import {
   CONSENT_COPY,
   isConsentErrorKind,
   scopeLine,
   type ConsentErrorKind,
   type ConsentPageCopy,
-} from "./consent-copy";
+} from "@/features/ai-access/consent/consent-copy";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();

@@ -10,7 +10,7 @@ import { chapters } from "./fixtures/book";
  * /buecher library index deep-dive (regression coverage). The existing
  * buecher.spec.ts is a light gate (login-free access, auth-gated PDF route,
  * API shape). This spec covers the SHELF rendered by
- * src/app/buecher/buecher-content.tsx from the src/features/books/lib/books.ts catalog: the
+ * src/features/books/library/buecher-content.tsx from the src/features/books/lib/books.ts catalog: the
  * Lemons band with the H1, one hub-style row per published book (cover tile,
  * meta line, title, hook), the two cards that open chapter 1 and the book in
  * one tap, the visible chapter list, no collapsible UI, and no horizontal

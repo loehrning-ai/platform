@@ -114,7 +114,7 @@ test("the generated index is null without a take and lists the takes, the follow
 });
 
 test("the generated block of measured.ts is replaced and nothing else", () => {
-  const current = readFileSync(new URL("../../../packages/website/src/lib/demo-cases/ursachen-mit-ki-finden/measured.ts", import.meta.url), "utf8");
+  const current = readFileSync(new URL("../../../packages/website/src/features/workshops/ursachen-mit-ki-finden/case/measured.ts", import.meta.url), "utf8");
   const next = measuredSource(current, [{ id: "en-chain-1", locale: "en", recording: "chain", cause: "delivery" }], { "en-chain": 2 });
   assert.match(next, /"cause":"delivery"/);
   assert.match(next, /\{"en-chain":2\}/);
@@ -204,7 +204,7 @@ test("the notes turn names the decision, the weekly meeting's guess and the cour
 });
 
 test("slide 19 reads its rings and its headline from the generated block of measured.ts", () => {
-  const current = readFileSync(new URL("../../../packages/website/src/lib/demo-cases/ursachen-mit-ki-finden/measured.ts", import.meta.url), "utf8");
+  const current = readFileSync(new URL("../../../packages/website/src/features/workshops/ursachen-mit-ki-finden/case/measured.ts", import.meta.url), "utf8");
   const block = (takes, rejected = {}) => parseMeasured(measuredSource(current, takes, rejected));
   const t = (id, cause) => ({ id, locale: id.slice(0, 2), recording: id.split("-")[1], cause });
   assert.equal(block([]), null);

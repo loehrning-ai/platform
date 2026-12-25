@@ -12,9 +12,9 @@ import { track as sdkTrack } from "@vercel/analytics";
 import type { DemoCtaTarget } from "@/lib/analytics";
 import { COURSE_SLUGS, type CourseSlug } from "@/features/courses/core/types";
 import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
-import { demos } from "@/lib/demos";
+import { demos } from "@/features/workshops/catalog/demos";
 import type { ProgressSyncFailure } from "@/features/courses/progress/lib/sync-status";
-import { WORKSHOPS_BY_LOCALE, type WorkshopMaterial } from "@/lib/workshops";
+import { WORKSHOPS_BY_LOCALE, type WorkshopMaterial } from "@/features/workshops/catalog/workshops";
 import { dispatchTrackedEvent } from "./dispatch";
 import {
   ANALYTICS_BLOCK_COURSE_SLUGS,
@@ -389,7 +389,7 @@ describe("analytics lint boundaries", () => {
   const touchRuntimeComputed = `export const g = ${runtimeRoot}["${["v", "a"].join("")}"];\n`;
 
   it("rejects the SDK outside the two permitted files", async () => {
-    const elsewhere = "src/components/demos/somewhere.ts";
+    const elsewhere = "src/features/workshops/demos/components/somewhere.ts";
     for (const code of [importAnalytics, importAnalyticsNext, importServer, importSpeed]) {
       expect(await ruleIds(code, elsewhere)).toContain("no-restricted-imports");
     }

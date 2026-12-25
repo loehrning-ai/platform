@@ -2329,7 +2329,7 @@
       "redistribution": "Personenbezogenes Bild; keine Weiterverwendung ausserhalb dieses Repositories"
     },
     {
-      "path": "packages/website/src/components/demos/esg-berichte-mit-ki/invoice-de.webp",
+      "path": "packages/website/src/features/workshops/esg-berichte-mit-ki/demo/invoice-de.webp",
       "sizeBytes": 61694,
       "sha256": "3adedc7ac8c7f8d6d97a0a9bf6c2d59d5d49eacdba469307e12d65e98e68768e",
       "owner": "Tim L\u00f6hr",
@@ -2338,7 +2338,7 @@
       "redistribution": "Included for repository operation; reuse is not granted"
     },
     {
-      "path": "packages/website/src/components/demos/esg-berichte-mit-ki/invoice-en.webp",
+      "path": "packages/website/src/features/workshops/esg-berichte-mit-ki/demo/invoice-en.webp",
       "sizeBytes": 60460,
       "sha256": "f0fd29747ea5fa01966278d6b4428b5509108874ce53189d5372a5b75699167d",
       "owner": "Tim L\u00f6hr",

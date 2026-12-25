@@ -15,14 +15,14 @@ import {
 import { reportApiError } from "@/lib/observability/api-error";
 import { fetchUnifiedProgressForUser } from "@/features/courses/progress/lib/server-store";
 import type { UnifiedProgress } from "@/features/courses/progress/lib/types";
-import { ProgressSyncNotice } from "@/components/auth/progress-sync-notice";
+import { ProgressSyncNotice } from "@/features/account/progress-sync/progress-sync-notice";
 import { localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { createNoindexPageMetadata } from "@/lib/seo/page-metadata";
 import { isAgentAccessReady } from "@/lib/provider-readiness";
 import { configuredAdminUserId } from "@/lib/auth/admin-config";
-import { requireAdminUser } from "@/lib/auth/admin-identity";
-import { ACCOUNT_COPY } from "./account-copy";
+import { requireAdminUser } from "@/features/account/statistics/admin-identity";
+import { ACCOUNT_COPY } from "@/features/account/overview/lib/account-copy";
 import {
   KONTO_SECTION_IDS,
   buildAccountCourses,
@@ -32,18 +32,18 @@ import {
   orderCatalog,
   selectNextCourse,
   type CourseSort,
-} from "./sections/account-data";
-import { WeiterlernenSection } from "./sections/weiterlernen";
-import { MeineKurseSection } from "./sections/meine-kurse";
-import { WerkzeugeSection } from "./sections/werkzeuge";
+} from "@/features/account/overview/lib/account-data";
+import { WeiterlernenSection } from "@/features/account/overview/components/weiterlernen";
+import { MeineKurseSection } from "@/features/account/overview/components/meine-kurse";
+import { WerkzeugeSection } from "@/features/account/overview/components/werkzeuge";
 import {
   WERKZEUGE_COPY,
   WERKZEUGE_SECTION_ID,
-} from "./sections/werkzeuge-copy";
-import { DEINE_KI_SECTION_ID, DeineKiSection } from "./sections/deine-ki";
-import { AGENT_ACCESS_COPY } from "./sections/region-copy";
-import { TeilnahmebestaetigungenSection } from "./sections/teilnahmebestaetigungen";
-import { KontoVerwaltenSection } from "./sections/verwalten";
+} from "@/features/account/overview/lib/werkzeuge-copy";
+import { DEINE_KI_SECTION_ID, DeineKiSection } from "@/features/account/overview/components/deine-ki";
+import { AGENT_ACCESS_COPY } from "@/features/account/overview/lib/region-copy";
+import { TeilnahmebestaetigungenSection } from "@/features/account/overview/components/teilnahmebestaetigungen";
+import { KontoVerwaltenSection } from "@/features/account/overview/components/verwalten";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();

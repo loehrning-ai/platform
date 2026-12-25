@@ -8,8 +8,8 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 }));
 
 import DemosPage, { generateMetadata } from "./page";
-import { getDemosForLocale } from "@/lib/demos";
-import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
+import { getDemosForLocale } from "@/features/workshops/catalog/demos";
+import { DEMOS_PAGE_COPY } from "@/features/workshops/demos/lib/demos-ui-copy";
 
 describe("/demos hub", () => {
   for (const locale of ["de", "en"] as const) {

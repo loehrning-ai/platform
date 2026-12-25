@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { KitPage } from "@/components/workshops/kit-page";
+import { KitPage } from "@/features/workshops/components/kit-page";
 import { trackMaterialOpened } from "@/lib/analytics/events";
 import { readZipText } from "@/lib/zip/read";
-import { getWorkshopBySlug } from "@/lib/workshops";
-import { bandLede, WorkshopDetailContent } from "./workshop-detail-content";
+import { getWorkshopBySlug } from "@/features/workshops/catalog/workshops";
+import { bandLede, WorkshopDetailContent } from "@/features/workshops/components/workshop-detail-content";
 
 vi.mock("@/lib/analytics/events", () => ({ trackMaterialOpened: vi.fn() }));
 const trackMock = vi.mocked(trackMaterialOpened);

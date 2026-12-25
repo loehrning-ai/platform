@@ -12,7 +12,7 @@ vi.mock("@/lib/i18n/request-locale", () => ({
   getRequestLocale: vi.fn(() => Promise.resolve(localeState.value)),
 }));
 
-vi.mock("./learning-atlas", () => ({
+vi.mock("@/features/courses/components/hub/learning-atlas", () => ({
   LearningAtlas: ({ locale, access }: {
     readonly locale: "de" | "en";
     readonly access: Readonly<Record<string, string>>;
@@ -27,7 +27,7 @@ vi.mock("./learning-atlas", () => ({
 }));
 
 import KursePage from "./page";
-import { getWorkshops } from "@/lib/workshops";
+import { getWorkshops } from "@/features/workshops/catalog/workshops";
 import { numberWord } from "@/features/courses/catalog/course-hub-copy";
 
 describe("course hub introduction", () => {

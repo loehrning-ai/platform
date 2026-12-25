@@ -591,7 +591,8 @@ which uses no `eval` and has no property access.
   unfinished lesson, module cards with rings and lesson rows, the shared
   `CourseAssessmentCta`, progress-link import/share and a scope notice.
   `app/<slug>/kurs/page.tsx` passes slim `ModuleOverviewModule[]`, and
-  `kurs-content.tsx` adds the tagline and notice copy.
+  `src/features/courses/<slug>/components/kurs-content.tsx` adds the tagline
+  and notice copy.
 - `ModuleOverview` builds lesson links from `lessonLinks`: `"block-hash"`
   (default) gives `<coursePath>/<moduleId>#lesson=<lessonId>`, `"segment"`
   gives `<coursePath>/<moduleId>/<lessonId>` for one route per lesson
@@ -689,8 +690,9 @@ boxes, no poster numerals and no scene-coloured headings.
      course order).
 6. **Resume routing**: check that the ids follow the `-<module>-<lesson>` rule
    (`src/features/courses/catalog/resume.ts`).
-7. **Hub**: make `app/<slug>/kurs/page.tsx` and `kurs-content.tsx` render
-   `ModuleOverview`, as in `app/ki-fuehrerschein/kurs/`.
+7. **Hub**: make `app/<slug>/kurs/page.tsx` and
+   `src/features/courses/<slug>/components/kurs-content.tsx` render
+   `ModuleOverview`, as in `ki-fuehrerschein`.
 8. **Counts and copy**:
    - `app/<slug>/page.tsx`: facts, outcomes, `courseWorkload` (`PT45M` style)
      and metadata.

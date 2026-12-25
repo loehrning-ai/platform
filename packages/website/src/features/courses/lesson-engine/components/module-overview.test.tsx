@@ -22,7 +22,7 @@ vi.mock("@/features/courses/core/progress", async (importOriginal) => ({
   buildProgressUrl: buildProgressUrlMock,
 }));
 
-import { KursContent } from "@/app/ki-fuehrerschein/kurs/kurs-content";
+import { KursContent } from "@/features/courses/ki-fuehrerschein/components/kurs-content";
 import { ModuleOverview, type ModuleOverviewModule } from "./module-overview";
 
 const MODULES: readonly ModuleOverviewModule[] = [

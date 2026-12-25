@@ -4,7 +4,7 @@ import { lazy, Suspense, type ComponentType } from "react";
 import type { Widget, WidgetKind } from "@/features/courses/widgets/lib/types";
 import { isWidgetKind, isWidgetPlacement } from "@/features/courses/widgets/lib/types";
 import type { Locale } from "@/lib/i18n/locale";
-import { DemoLocaleProvider } from "@/components/demos/demo-locale";
+import { DemoLocaleProvider } from "@/features/courses/components/demo-locale";
 import { MotionProvider } from "@/components/motion-provider";
 
 /**

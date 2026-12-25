@@ -309,7 +309,7 @@ expect("ruleWords", [rulesEn.slice(3, 7).map(([, text]) => text.split(":")[0]), 
 for (const [name, text, locale] of [["project-instructions.md", read("project-instructions.md"), "en"], ["projektanweisungen.md", readDe("projektanweisungen.md"), "de"]]) {
   expect(`${name} last line`, text.trimEnd().split("\n").at(-1), STEP4[locale].line);
 }
-const registryFile = path.join(WEBSITE, "src/lib/workshops-audit-kit.ts");
+const registryFile = path.join(WEBSITE, "src/features/workshops/audit-vorbereitung-mit-ki/kit.ts");
 if (existsSync(registryFile)) {
   const registry = readFileSync(registryFile, "utf8");
   if (registry.includes("gradba-audit-kit")) {

@@ -7,7 +7,7 @@ vi.mock("@/lib/i18n/request-locale", () => ({
   getRequestLocale: getRequestLocaleMock,
 }));
 
-vi.mock("./datenschutz-client", () => ({
+vi.mock("@/features/account/privacy/components/datenschutz-client", () => ({
   DatenschutzClient: ({ locale }: { locale: string }) => locale,
 }));
 

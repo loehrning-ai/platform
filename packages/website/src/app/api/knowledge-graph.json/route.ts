@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { BLOG_POSTS } from "@/lib/blog-metadata";
+import { BLOG_POSTS } from "@/features/blog/lib/blog-metadata";
 import { books } from "@/features/books/lib/books";
 import { getBookDisplay } from "@/features/books/lib/book-copy";
 import { SITE_CONTENT_DATE } from "@/lib/content-freshness";
@@ -7,7 +7,7 @@ import { IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { localizeCatalogCourse } from "@/features/courses/catalog/catalog-copy";
 import { getCrawlRoute } from "@/lib/crawl/contract";
-import { demos, getDemoForLocale } from "@/lib/demos";
+import { demos, getDemoForLocale } from "@/features/workshops/catalog/demos";
 import { ENTRY_COPY } from "@/lib/i18n/public-info-copy";
 import { KI_CHECK_PAGE_COPY } from "@/features/ki-check/lib/localization";
 import { LEARNING_EDGES, LEARNING_NODES } from "@/lib/learning-graph";
@@ -18,7 +18,7 @@ import {
   SITE_ENTITY,
 } from "@/lib/seo/entity";
 import { KNOWLEDGE_GRAPH_SCHEMA_ID } from "@/lib/seo/knowledge-graph-schema";
-import { getWorkshopBySlug, WORKSHOPS, workshopFileMaterials } from "@/lib/workshops";
+import { getWorkshopBySlug, WORKSHOPS, workshopFileMaterials } from "@/features/workshops/catalog/workshops";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 

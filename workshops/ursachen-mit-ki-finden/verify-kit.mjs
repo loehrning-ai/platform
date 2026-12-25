@@ -47,7 +47,7 @@ const GENERATED = [/^sivec\.db$/];
 const FORBIDDEN_IN_PUBLIC = [
   new RegExp(["CLAUDE", "md"].join("\\.")),
   new RegExp(["AGENTS", "md"].join("\\.")),
-  // `.claude/skills/` is allowed: it is the skill install path of the shared Claude UI block (src/lib/claude-ui.ts), the same
+  // `.claude/skills/` is allowed: it is the skill install path of the shared Claude UI block (src/features/workshops/demos/lib/claude-ui.ts), the same
   // exception the repository's zip inspection makes; every other `.claude/` path stays forbidden.
   new RegExp(`\\.${"claude"}/(?!skills/)`),
   new RegExp(["mavengence", "obsidian"].join("_")),

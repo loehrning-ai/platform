@@ -11,8 +11,8 @@
  *     content/recordings/** (recorded Claude runs, kept as Claude wrote them)
  *   - src/features/courses/<technical course>/lib/** TypeScript (lessons, modules, config, copy)
  *   - src/lib/**, src/features/** and src/app/** modules named *-copy.ts, *-copy.de.ts, *-copy.en.ts
- *   - src/lib/workshops.ts, src/lib/workshops-data-readiness.ts,
- *     src/lib/workshops-esg-reporting.ts (once it exists), src/features/books/lib/books.ts,
+ *   - src/features/workshops/catalog/workshops.ts, src/features/workshops/datenbereitschaft-fuer-ki/workshop.ts,
+ *     src/features/workshops/esg-berichte-mit-ki/workshop.ts (once it exists), src/features/books/lib/books.ts,
  *     src/features/courses/catalog/catalog.ts
  *   - public/workshops/<slug>/**.html (workshop decks, guides and handouts;
  *     visible text only, and every finding there is a warning)
@@ -92,11 +92,11 @@ export const TECHNICAL_COURSE_DIRS = [
 export const EXTRA_COPY_MODULE_FILES = [
   "src/features/books/lib/books.ts",
   "src/features/courses/catalog/catalog.ts",
-  "src/lib/workshops.ts",
-  "src/lib/workshops-data-readiness.ts",
+  "src/features/workshops/catalog/workshops.ts",
+  "src/features/workshops/datenbereitschaft-fuer-ki/workshop.ts",
   // Workshop 04. Discovery only picks up files that exist, so listing it
   // ahead of time is harmless and keeps the module from shipping unchecked.
-  "src/lib/workshops-esg-reporting.ts",
+  "src/features/workshops/esg-berichte-mit-ki/workshop.ts",
 ];
 
 /** Static workshop materials: HTML pages below public/workshops/<slug>/. */

@@ -2,16 +2,16 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { splitTitle } from "@/app/workshops/workshop-title";
+import { splitTitle } from "@/features/workshops/components/workshop-title";
 import { BOOK_PAGE_COPY } from "@/features/books/lib/book-copy";
 import { ENTRY_COPY } from "@/lib/i18n/public-info-copy";
-import { PROFILE_COPY } from "@/lib/i18n/profile-copy";
+import { PROFILE_COPY } from "@/features/about/lib/profile-copy";
 import { COURSE_HUB_COPY } from "@/features/courses/catalog/course-hub-copy";
 import { getAiNativeOperatorCourseCopy } from "@/features/courses/ai-native-operator/lib/course-copy";
 import { getDataEngineeringFundamentalsCourseCopy } from "@/features/courses/data-engineering-fundamentals/lib/course-copy";
 import { getDataInfraCourseCopy } from "@/features/courses/data-infrastructure/lib/course-copy";
-import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
-import { getWorkshops } from "@/lib/workshops";
+import { DEMOS_PAGE_COPY } from "@/features/workshops/demos/lib/demos-ui-copy";
+import { getWorkshops } from "@/features/workshops/catalog/workshops";
 import {
   breakSegments,
   fallbackFitEm,
@@ -110,7 +110,7 @@ const SURFACES: readonly Surface[] = ([
   {
     name: "workshop detail bands",
     layout: "band-art",
-    files: ["src/app/workshops/[slug]/workshop-detail-content.tsx"],
+    files: ["src/features/workshops/components/workshop-detail-content.tsx"],
     titles: LOCALES.flatMap((locale) =>
       getWorkshops(locale).map((workshop) => ({
         id: `${workshop.slug} ${locale}`,
@@ -141,8 +141,8 @@ const SURFACES: readonly Surface[] = ([
     name: "paper page headlines",
     layout: "band",
     files: [
-      "src/app/ueber-mich/ueber-mich-content.tsx",
-      "src/app/buecher/buecher-content.tsx",
+      "src/features/about/components/ueber-mich-content.tsx",
+      "src/features/books/library/buecher-content.tsx",
       "src/app/einstieg/page.tsx",
     ],
     titles: LOCALES.flatMap((locale) => [

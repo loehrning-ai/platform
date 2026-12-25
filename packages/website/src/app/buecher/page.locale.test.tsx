@@ -15,7 +15,7 @@ vi.mock("next/font/local", () => ({
   default: () => ({ className: "book-display-font" }),
 }));
 
-vi.mock("./buecher-content", () => ({
+vi.mock("@/features/books/library/buecher-content", () => ({
   BuecherContent: ({
     locale,
     headingFontClassName,

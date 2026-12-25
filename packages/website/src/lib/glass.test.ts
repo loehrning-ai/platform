@@ -140,13 +140,13 @@ function walk(dir: string, out: string[] = []): string[] {
 const FILES = walk(SRC).map((path) => ({ file: relative(SRC, path), text: readFileSync(path, "utf8") }));
 
 /**
- * The demos' own design language, Glas (src/components/demos/glas/, glass-spec),
+ * The demos' own design language, Glas (src/features/workshops/demos/components/glas/, glass-spec),
  * is the one exception: it may set backdrop-filter in glas.css, and only on
  * a live surface under [data-glas-mode="live"]. Everything else on the site
  * keeps Werkglas as its only glass.
  */
-const GLAS_CSS = "components/demos/glas/glas.css";
-const GLAS_MODULE = /^(?:components\/demos\/glas\/|lib\/glas(?:-motion)?\.ts$)/;
+const GLAS_CSS = "features/workshops/demos/components/glas/glas.css";
+const GLAS_MODULE = /^features\/workshops\/demos\/(?:components\/glas\/|lib\/glas(?:-motion)?\.ts$)/;
 
 describe("Werkglas is the only glass on the site, apart from the demos' Glas", () => {
   it("has no backdrop-filter outside .glass (and the demo Glas) except switching one off", () => {

@@ -1,5 +1,5 @@
-import Demo from "@/components/demos/geschaeftsberichte-mit-ki-lesen";
-import { BEATS } from "@/lib/demo-cases/geschaeftsberichte-mit-ki-lesen/beats";
+import Demo from "@/features/workshops/geschaeftsberichte-mit-ki-lesen/demo";
+import { BEATS } from "@/features/workshops/geschaeftsberichte-mit-ki-lesen/case/beats";
 import { demoMetadata, renderDemoRoute } from "../_lib/demo-route";
 
 const SLUG = "geschaeftsberichte-mit-ki-lesen";

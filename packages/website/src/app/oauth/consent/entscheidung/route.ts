@@ -17,9 +17,9 @@ import {
   readAuthorizationId,
   submitConsentDecision,
   type ConsentDecision,
-} from "../authorization";
-import type { ConsentErrorKind } from "../consent-copy";
-import { hasFormContentType, readBoundedForm } from "../form-body";
+} from "@/features/ai-access/consent/authorization";
+import type { ConsentErrorKind } from "@/features/ai-access/consent/consent-copy";
+import { hasFormContentType, readBoundedForm } from "@/features/ai-access/consent/form-body";
 
 const MAX_FORM_BYTES = 2_048;
 const RATE_LIMIT_WINDOW_SECONDS = 60;

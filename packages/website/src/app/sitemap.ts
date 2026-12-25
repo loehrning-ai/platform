@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { BLOG_POSTS } from "@/lib/blog-metadata";
+import { BLOG_POSTS } from "@/features/blog/lib/blog-metadata";
 import { books } from "@/features/books/lib/books";
 import { getBookChapterList } from "@/features/books/lib/book-reader-content";
-import { demos } from "@/lib/demos";
-import { getWorkshopKitSlugs, getWorkshopSlugs } from "@/lib/workshops";
+import { demos } from "@/features/workshops/catalog/demos";
+import { getWorkshopKitSlugs, getWorkshopSlugs } from "@/features/workshops/catalog/workshops";
 import { CRAWL_CONTRACT, getCrawlRoute, SITE_ORIGIN } from "@/lib/crawl/contract";
 import { SITE_CONTENT_DATE } from "@/lib/content-freshness";
 import { OPEN_SOURCE_ARTIFACTS } from "@/features/open-source/lib/artifacts";
@@ -73,7 +73,7 @@ function contractIncludesPattern(pattern: string): boolean {
   return CRAWL_CONTRACT.some((entry) => entry.pattern === pattern && entry.includeInSitemap);
 }
 
-// Blog posts are now driven entirely by the manifest in src/lib/blog-metadata.ts.
+// Blog posts are now driven entirely by the manifest in src/features/blog/lib/blog-metadata.ts.
 // This eliminates date drift between sitemap, JSON-LD, and llms.txt.
 // The filesystem scan is kept only as a safety check — if a post directory
 // exists that is not in the manifest, it is excluded from the sitemap

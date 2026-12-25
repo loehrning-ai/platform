@@ -8,7 +8,7 @@
  *
  * and writes the files the site derives from the same sources, so nothing can drift:
  *
- *   src/lib/demo-cases/ki-prognosen-einschaetzen/kit-series.ts   both kit CSVs and their SHA-256 for the demo
+ *   src/features/workshops/ki-prognosen-einschaetzen/case/kit-series.ts   both kit CSVs and their SHA-256 for the demo
  *   content/vorlagen/pruefregel.md, content/vorlagen/en/release-rule.md   the blank rule as a template
  *
  * Generated members of each zip:
@@ -16,7 +16,7 @@
  *   claude/prognose-pruefen/SKILL.md    content/skills/prognose-pruefen/SKILL.md, byte for byte
  *   (no nested skill zip: the publication scanner forbids archives in archives; the
  *    install doc points at /skills/prognose-pruefen.zip, built from the same SKILL.md)
- *   {{CLAUDE_UI}} in START-*.md         claudeUiMarkdown(locale, "prognose-pruefen") from src/lib/claude-ui.ts
+ *   {{CLAUDE_UI}} in START-*.md         claudeUiMarkdown(locale, "prognose-pruefen") from src/features/workshops/demos/lib/claude-ui.ts
  *
  * The CSVs in workshops/ki-prognosen-einschaetzen/data/ are the source of truth for every number; they are
  * not regenerated. The English one has English column names and notes and the same
@@ -32,7 +32,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { zipStore } from "../../packages/website/src/lib/zip/store.ts";
-import { claudeUiMarkdown } from "../../packages/website/src/lib/claude-ui.ts";
+import { claudeUiMarkdown } from "../../packages/website/src/features/workshops/demos/lib/claude-ui.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "../..");
@@ -164,7 +164,7 @@ export function outputs() {
     const template = readFileSync(path.join(HERE, "kit", locale, edition.template));
     out.set(path.join(SITE, "content/vorlagen", locale === "de" ? "" : "en", edition.template), template);
   }
-  out.set(path.join(SITE, "src/lib/demo-cases", SLUG, "kit-series.ts"), Buffer.from(kitSeriesSource(), "utf8"));
+  out.set(path.join(SITE, "src/features/workshops", SLUG, "case/kit-series.ts"), Buffer.from(kitSeriesSource(), "utf8"));
   return out;
 }
 

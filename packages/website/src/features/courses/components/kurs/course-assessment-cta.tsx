@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { m } from "framer-motion";
 import { Award, GraduationCap, LockKeyhole, Trophy } from "lucide-react";
-import { EASE_OUT_EXPO } from "@/lib/animations";
+import { EASE_OUT_EXPO } from "@/features/courses/components/animations";
 import { getCourseConfig } from "@/features/courses/core/config";
 import type { CourseSlug } from "@/features/courses/core/types";
 import {

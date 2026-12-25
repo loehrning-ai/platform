@@ -10,8 +10,8 @@ import {
 } from ".";
 import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { books } from "@/features/books/lib/books";
-import { demos } from "@/lib/demos";
-import { WORKSHOPS } from "@/lib/workshops";
+import { demos } from "@/features/workshops/catalog/demos";
+import { WORKSHOPS } from "@/features/workshops/catalog/workshops";
 
 describe("learning graph", () => {
   it("validates without orphan nodes or broken edges", () => {

@@ -22,10 +22,10 @@ import {
   readCache,
   reservedGradeTokenBudget,
   writeCache,
-} from "./engine";
-import { resolveCanonicalExercise } from "./canonical-exercise";
+} from "@/features/courses/ai-native/lib/grade-exercise/engine";
+import { resolveCanonicalExercise } from "@/features/courses/ai-native/lib/grade-exercise/canonical-exercise";
 import type { GradeError, GradeErrorCode, GradeResponse } from "@/features/courses/ai-native/lib/grade-exercise-types";
-import { gradeRequestSchema } from "./validation";
+import { gradeRequestSchema } from "@/features/courses/ai-native/lib/grade-exercise/validation";
 
 export const runtime = "edge";
 

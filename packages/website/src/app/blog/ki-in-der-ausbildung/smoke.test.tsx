@@ -1,6 +1,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { BLOG_POSTS } from "@/lib/blog-metadata";
+import { BLOG_POSTS } from "@/features/blog/lib/blog-metadata";
 import { loadQuestionSheet } from "@/lib/vorlagen/registry";
 
 const { getRequestLocaleMock } = vi.hoisted(() => ({
@@ -12,7 +12,7 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 }));
 
 import KiInDerAusbildungPage, { generateMetadata } from "./page";
-import { SECTION_IDS } from "./post-copy";
+import { SECTION_IDS } from "@/features/blog/articles/ki-in-der-ausbildung/post-copy";
 
 const POST = BLOG_POSTS.find((post) => post.slug === "ki-in-der-ausbildung")!;
 

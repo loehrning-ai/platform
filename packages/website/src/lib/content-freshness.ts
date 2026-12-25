@@ -10,7 +10,7 @@
  *   - src/app/api/knowledge-graph.json/route.ts   generatedAt
  *   - src/lib/content-meta.ts                     LAST_UPDATED (footer, books.json)
  *
- * The blog manifest (src/lib/blog-metadata.ts) is the fourth machine
+ * The blog manifest (src/features/blog/lib/blog-metadata.ts) is the fourth machine
  * surface. Its per-post dateModified values stay honest and are NOT
  * overwritten by this constant; instead the divergence guard in
  * scripts/content-lint.mjs fails when any post dateModified is newer than

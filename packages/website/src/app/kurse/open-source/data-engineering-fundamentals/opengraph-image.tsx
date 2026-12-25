@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { getDataEngineeringFundamentalsCourseCopy } from "@/features/courses/data-engineering-fundamentals/lib/course-copy";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { COURSE_PLAKAT } from "@/lib/plakat/palettes";
-import { CourseOgCard, courseOgFonts } from "../../course-og-card";
+import { CourseOgCard, courseOgFonts } from "../../../../lib/plakat/course-og-card";
 
 // ─── OG/Twitter image ────────────────────────────
 // This course resolves as a static folder, shadowing the [slug]

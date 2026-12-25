@@ -21,7 +21,7 @@ import { createHash } from "node:crypto";
 import { closeSync, constants, existsSync, fstatSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { claudeUiMarkdown } from "../../packages/website/src/lib/claude-ui.ts";
+import { claudeUiMarkdown } from "../../packages/website/src/features/workshops/demos/lib/claude-ui.ts";
 import { assertClean, assertPlainPng, listFiles } from "./export-esg-passport.mjs";
 import { buildKitArchive, readKitArchive } from "./kit-archive.mjs";
 import { prepareCaseGuide, prepareStartGuide } from "./kit-guide.mjs";

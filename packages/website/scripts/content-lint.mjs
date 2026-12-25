@@ -1199,7 +1199,7 @@ const FRESHNESS_SURFACE_FILES = [
   // that is where the date is read; the routes receive it through the builder.
   "src/lib/machine-surfaces/envelope.ts",
 ];
-const BLOG_MANIFEST_FILE = "src/lib/blog-metadata.ts";
+const BLOG_MANIFEST_FILE = "src/features/blog/lib/blog-metadata.ts";
 const ISO_DATE_PATTERN = /\d{4}-\d{2}-\d{2}/;
 
 function isCodeCommentLine(line) {

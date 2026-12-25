@@ -9,15 +9,15 @@ detail.
 
 | What | Path |
 |---|---|
-| Material, tones, contrast proofs, budget, radii | `src/lib/glas.ts` |
-| Springs and their CSS `linear()` twins | `src/lib/glas-motion.ts` |
-| Components and the only stylesheet that may draw glass | `src/components/demos/glas/` (`index.ts` exports everything, `glas.css` holds the look) |
-| v4 page, stage and dock | `src/components/demos/shell/demo-page-v4.tsx`, `glas-demo-stage.tsx`, `shell-v4.css` |
-| Intro card data per demo, and which shell it runs | `src/lib/demo-cases/<slug>/intro.ts` (`SHELL`, `INTRO`), collected in `src/lib/demo-intros.ts` |
-| Claude scene (replay of a recorded run) | `src/components/demos/claude-scene/` |
-| Recordings | `content/recordings/<slug>/claude-runs/`, listed in `src/lib/demo-cases/<slug>/claude-runs.ts` (registry: `src/lib/claude-scenes.ts`) |
+| Material, tones, contrast proofs, budget, radii | `src/features/workshops/demos/lib/glas.ts` |
+| Springs and their CSS `linear()` twins | `src/features/workshops/demos/lib/glas-motion.ts` |
+| Components and the only stylesheet that may draw glass | `src/features/workshops/demos/components/glas/` (`index.ts` exports everything, `glas.css` holds the look) |
+| v4 page, stage and dock | `src/features/workshops/demos/components/shell/demo-page-v4.tsx`, `glas-demo-stage.tsx`, `shell-v4.css` |
+| Intro card data per demo, and which shell it runs | `src/features/workshops/<slug>/case/intro.ts` (`SHELL`, `INTRO`), collected in `src/features/workshops/demos/lib/demo-intros.ts` |
+| Claude scene (replay of a recorded run) | `src/features/workshops/demos/components/claude-scene/` |
+| Recordings | `content/recordings/<slug>/claude-runs/`, listed in `src/features/workshops/<slug>/case/claude-runs.ts` (registry: `src/features/workshops/demos/lib/claude-scenes.ts`) |
 | Recorder | `workshops/shared/record-claude-run.mjs` (repo root) |
-| Hub in Glas | `src/app/demos/page.tsx`, `src/components/demos/hub/hub-glas.css`, `demo-tile.css` |
+| Hub in Glas | `src/app/demos/page.tsx`, `src/features/workshops/demos/components/hub/hub-glas.css`, `demo-tile.css` |
 
 ## Glas in one paragraph
 
@@ -34,8 +34,8 @@ are never animated, nothing loops, and every spring jumps (or crossfades in
 
 Glas overrides the brand's hard-edge rules on demo routes only. The tests
 keep the rest of the site as it was: `src/lib/glass.test.ts` lets only
-`components/demos/glas/glas.css` set a live `backdrop-filter` (under
-`[data-glas-mode="live"] .glas[data-live="on"]`), and `src/lib/glas.test.ts`
+`features/workshops/demos/components/glas/glas.css` set a live `backdrop-filter` (under
+`[data-glas-mode="live"] .glas[data-live="on"]`), and `src/features/workshops/demos/lib/glas.test.ts`
 fails when a `--glas-` token or `data-glas` appears outside `app/demos/`,
 `components/demos/`, `lib/demo-cases/` and `lib/glas*.ts`.
 
@@ -53,7 +53,7 @@ then renders `DemoPageV4` instead of `DemoPageV3`. The clock gains a phase:
 
 The v3 keys, deep links (`?beat=`), "Von vorn" and reduced-motion behaviour
 carry over unchanged. Beats on v4 follow `validateBeatsV4` in
-`src/lib/demo-beats.ts`: a commit first, exactly one own beat, the takehome
+`src/features/workshops/demos/lib/demo-beats.ts`: a commit first, exactly one own beat, the takehome
 last, at most three apply beats and eight in all.
 
 ## The Claude scene
@@ -73,14 +73,14 @@ counted. The scene shows no Anthropic logo and is labelled "Darstellung".
 `scripts/copy-lint.mjs` runs the v4 language rules (`v4-symbol`, `v4-caps`,
 `v4-calque`, `v4-tipp`, `v4-jargon`, `v4-long`) on every `intro.ts`, on the
 folders of demos whose `SHELL` is `"v4"`, and on the `v4`, `claudeScene`,
-`catalog` and `hub` blocks of `src/lib/demos-ui-copy.ts`. Labels may use the
+`catalog` and `hub` blocks of `src/features/workshops/demos/lib/demos-ui-copy.ts`. Labels may use the
 middle dot; sentences may not.
 
 ## Checks
 
-- Unit: `src/lib/glas.test.ts`, `src/components/demos/glas/glas.test.tsx`,
-  `src/components/demos/shell/beat-clock-v4.test.tsx`, `src/lib/demo-intro.test.ts`,
-  `src/lib/claude-runs.test.ts`, `src/components/demos/claude-scene/claude-scene.test.tsx`.
+- Unit: `src/features/workshops/demos/lib/glas.test.ts`, `src/features/workshops/demos/components/glas/glas.test.tsx`,
+  `src/features/workshops/demos/components/shell/beat-clock-v4.test.tsx`, `src/features/workshops/demos/lib/demo-intro.test.ts`,
+  `src/features/workshops/demos/lib/claude-runs.test.ts`, `src/features/workshops/demos/components/claude-scene/claude-scene.test.tsx`.
 - Scripts: `bun run test:claude-recorder`, `bun run test:copy-lint`.
 - Browser: `tests/e2e/claude-scene.spec.ts`, `tests/e2e/demos.spec.ts`,
   `tests/e2e/demo-v3-shell.spec.ts`; `tests/e2e/fixtures/glas-budget.ts`

@@ -19,7 +19,7 @@ import {
   buildTechnicalCourseMetadata,
   technicalCourseHref,
 } from "@/features/courses/technical/routes";
-import { DataScienceLandingReaderShell } from "./landing-reader-shell";
+import { DataScienceLandingReaderShell } from "@/features/courses/data-science/components/landing-reader-shell";
 
 const CANONICAL_PATH = "/kurse/open-source/data-science";
 

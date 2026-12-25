@@ -402,7 +402,7 @@ test("file discovery is deterministic and never picks up test fixtures", () => {
   assert.ok(real.length > 100);
   assert.ok(real.every((relFile) => !relFile.includes("__tests__") && !relFile.includes("fixtures")));
   assert.ok(real.every((relFile) => !relFile.endsWith(".test.ts")));
-  assert.ok(real.includes("src/lib/workshops.ts"));
+  assert.ok(real.includes("src/features/workshops/catalog/workshops.ts"));
   assert.ok(real.includes("content/books/ki-landschaft/en/01_zweimal_gemessen.md"));
 });
 
@@ -419,8 +419,8 @@ test("path classification maps every surface and language", () => {
     ["src/features/courses/ai-native-operator/lib/modules/de/m01-mindset.ts", "src/features/courses/ai-native-operator/lib/de", "de"],
     ["src/features/courses/data-infrastructure/lib/config.ts", "src/features/courses/data-infrastructure/lib", "mixed"],
     ["src/features/courses/data-infrastructure/lib/course-copy.ts", "src/features/courses/data-infrastructure/lib", "mixed"],
-    ["src/lib/workshops.ts", "copy modules", "mixed"],
-    ["src/app/login/login-copy.ts", "copy modules", "mixed"],
+    ["src/features/workshops/catalog/workshops.ts", "copy modules", "mixed"],
+    ["src/features/account/login/lib/login-copy.ts", "copy modules", "mixed"],
   ];
   for (const [relFile, surface, lang] of cases) {
     const actual = classifyLearnerFile(relFile);
@@ -747,19 +747,19 @@ test("discovery covers workshop HTML, locale copy modules and the workshop regis
     SLOP_EN,
     SLOP_HTML,
     SLOP_COPY,
-    "src/lib/workshops-data-readiness.ts",
-    "src/lib/workshops-esg-reporting.ts",
+    "src/features/workshops/datenbereitschaft-fuer-ki/workshop.ts",
+    "src/features/workshops/esg-berichte-mit-ki/workshop.ts",
   ]);
   assert.deepEqual(classifyLearnerFile(SLOP_HTML), { kind: "html", lang: "mixed", surface: "public/workshops/fixture-deck" });
-  assert.equal(classifyLearnerFile("src/app/hilfe/eigene-ki/eigene-ki-copy.de.ts").surface, "copy modules");
+  assert.equal(classifyLearnerFile("src/features/ai-access/help/eigene-ki-copy.de.ts").surface, "copy modules");
   assert.ok(isLearnerFacingFile("public/workshops/ki-prognosen-einschaetzen/case-study/index.html"));
   assert.ok(!isLearnerFacingFile("public/workshops/datenbereitschaft-fuer-ki/lib/deck-runtime.js"), "scripts stay out of scope");
   assert.ok(!isLearnerFacingFile("public/index.html"), "only workshop materials are read under public/");
   assert.ok(!isLearnerFacingFile("content/recordings/ki-prognosen-einschaetzen/claude-runs/de-trauen-with-2.json"), "recorded Claude runs are never edited");
   const real = collectLearnerFacingFiles(websiteRoot);
-  assert.ok(real.includes("src/lib/workshops-data-readiness.ts"));
+  assert.ok(real.includes("src/features/workshops/datenbereitschaft-fuer-ki/workshop.ts"));
   assert.ok(real.includes("public/workshops/datenbereitschaft-fuer-ki/slides.html"));
-  assert.ok(real.includes("src/app/hilfe/eigene-ki/eigene-ki-copy.de.ts"));
+  assert.ok(real.includes("src/features/ai-access/help/eigene-ki-copy.de.ts"));
 });
 
 test("prose tags are removed in one pass, so the text around a removed inline tag never becomes a tag", () => {

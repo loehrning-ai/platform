@@ -22,8 +22,8 @@
 import { existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { RECORDING_FORBIDDEN, validateRecording } from "../../packages/website/src/lib/claude-runs.ts";
-import { classifyCause } from "../../packages/website/src/lib/demo-cases/ursachen-mit-ki-finden/measured.ts";
+import { RECORDING_FORBIDDEN, validateRecording } from "../../packages/website/src/features/workshops/demos/lib/claude-runs.ts";
+import { classifyCause } from "../../packages/website/src/features/workshops/ursachen-mit-ki-finden/case/measured.ts";
 import { EDITIONS, PROMPT_IDS, REJECTED_DIR, RUNS_DIR, idParts, readJson, zipText } from "./record-runs.mjs";
 
 export const BANNED = [

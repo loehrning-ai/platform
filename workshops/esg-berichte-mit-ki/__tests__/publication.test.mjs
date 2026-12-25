@@ -190,7 +190,7 @@ test("each kit ships its own language skill and links to the matching upload arc
 test("the objective is word for word the same in deck, kit and demo, in both languages", () => {
   // The demo types no objective of its own: card-words.ts reads it from the
   // kit's start file, so deck and kit agreeing is the whole check.
-  const words = readFileSync(path.join(REPO_ROOT, "packages/website/src/lib/demo-cases/esg-berichte-mit-ki/card-words.ts"), "utf8");
+  const words = readFileSync(path.join(REPO_ROOT, "packages/website/src/features/workshops/esg-berichte-mit-ki/case/card-words.ts"), "utf8");
   assert.match(words, /OBJECTIVE = \{ de: objectiveFrom\(startFile\("de"\)\), en: objectiveFrom\(startFile\("en"\)\) \}/, "demo reads the objective from the kit");
   const labels = { de: "**Lernziel:**", en: "**Learning objective:**" };
   for (const [locale, file] of Object.entries(EDITIONS)) {

@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 import { COURSE_PLAKAT } from "@/lib/plakat/palettes";
-import { CourseOgCard, courseOgFonts } from "../kurse/course-og-card";
+import { CourseOgCard, courseOgFonts } from "../../lib/plakat/course-og-card";
 
 export const alt = "KI-Führerschein / Everyday AI Literacy course on loehrning.ai";
 export const size = { width: 1200, height: 630 };

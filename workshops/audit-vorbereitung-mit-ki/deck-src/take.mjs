@@ -9,7 +9,7 @@
  *
  * No takes.json, or no entry for a locale and recording, means "no accepted take yet": the slides then show the labelled
  * empty frame. An entry whose recording file is missing or does not fit the slot is an error, never a fallback.
- * The helpers modelName and recordedOn equal the ones of packages/website/src/lib/claude-runs.ts (checked by a test).
+ * The helpers modelName and recordedOn equal the ones of packages/website/src/features/workshops/demos/lib/claude-runs.ts (checked by a test).
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";

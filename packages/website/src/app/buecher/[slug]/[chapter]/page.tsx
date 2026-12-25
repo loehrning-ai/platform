@@ -14,9 +14,9 @@ import { renderChapterSegments } from "@/features/books/reader/chapter-markdown"
 import { DirectiveError, hasDirectives } from "@/features/books/lib/book-directives";
 import { FigureLoadError } from "@/features/books/lib/book-figures";
 import { TokenError } from "@/lib/figures";
-import { OpenWithYourAiRegion } from "@/features/courses/components/open-with-your-ai-region";
+import { OpenWithYourAiRegion } from "@/components/open-with-your-ai/open-with-your-ai-region";
 import { isInsightBook } from "@/features/books/lib/book-experience";
-import { ResourceContextBanner } from "@/components/learning/resource-context-banner";
+import { ResourceContextBanner } from "@/features/books/reader/resource-context-banner";
 import { bookUri } from "@/lib/mcp/uris";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {

@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Dateline } from "./_components/dateline";
-import { claimRange } from "./ki-in-der-ausbildung/_sections/dates";
+import { Dateline } from "@/features/blog/components/dateline";
+import { claimRange } from "@/features/blog/articles/ki-in-der-ausbildung/sections/dates";
 import {
   JAV_ELECTION_END,
   JAV_ELECTION_START,
-} from "./ki-in-der-ausbildung/post-copy";
+} from "@/features/blog/articles/ki-in-der-ausbildung/post-copy";
 import {
   BLOG_POSTS,
   BLOG_LAST_MODIFIED,
   type BlogPost,
-} from "@/lib/blog-metadata";
+} from "@/features/blog/lib/blog-metadata";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
   buildLocaleAlternates,
