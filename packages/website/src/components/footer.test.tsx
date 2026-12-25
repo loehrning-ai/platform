@@ -295,7 +295,7 @@ describe("Footer link disclosure below lg", () => {
       "Apps",
       "Alle Kurse",
       "KI-Check",
-      "Lernbücher",
+      "Buch",
       "Praxisbeispiele",
       "Blog",
       "Über mich",

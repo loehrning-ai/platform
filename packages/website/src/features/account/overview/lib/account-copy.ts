@@ -103,8 +103,8 @@ export const ACCOUNT_COPY = {
     resume: "Weiterlernen",
     start: "Starten",
     allComplete:
-      "Du hast alle Kursnachweise erreicht. Zum Vertiefen gibt es die Lernbücher.",
-    booksLink: "Zu den Büchern",
+      "Du hast alle Kursnachweise erreicht. Zum Weiterlesen gibt es ein Buch.",
+    booksLink: "Zum Buch",
     coursesHeading: "Meine Kurse",
     availableCoursesHeading: "Weitere Kurse",
     accountRequiredNote:
@@ -138,8 +138,8 @@ export const ACCOUNT_COPY = {
     resources: [
       {
         key: "books",
-        title: "Lernbücher",
-        body: "Längere Texte zum Nachlesen.",
+        title: "Buch",
+        body: "Was 25.581 Firmenwebsites über KI verraten.",
         href: "/buecher",
       },
       {
@@ -195,8 +195,8 @@ export const ACCOUNT_COPY = {
     resume: "Continue",
     start: "Start",
     allComplete:
-      "You have earned every course record. The learning books go deeper.",
-    booksLink: "Open books",
+      "You have earned every course record. There is a book to read next.",
+    booksLink: "Open the book",
     coursesHeading: "My courses",
     availableCoursesHeading: "Available courses",
     accountRequiredNote:
@@ -230,8 +230,8 @@ export const ACCOUNT_COPY = {
     resources: [
       {
         key: "books",
-        title: "Learning books",
-        body: "Longer texts to read up on a topic.",
+        title: "Book",
+        body: "What 25,581 company websites say about AI.",
         href: "/buecher",
       },
       {

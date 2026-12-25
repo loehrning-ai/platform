@@ -404,7 +404,7 @@ describe("KontoPage course resume integration", () => {
     // Reference material and the data controls do not depend on the record, so
     // an unreadable record must not take them off the page with it.
     expect(
-      screen.getByRole("link", { name: /Lernbücher/ }),
+      screen.getByRole("link", { name: /^Buch/ }),
     ).toHaveAttribute("href", "/buecher");
     expect(
       screen.getByRole("link", { name: "Datenschutz und Datenverwaltung" }),

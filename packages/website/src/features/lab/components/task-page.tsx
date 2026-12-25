@@ -133,7 +133,7 @@ export function TaskPage({
             {task.promptOnly ? (
               <p>Für diese Aufgabe brauchst du kein Bild.</p>
             ) : null}
-            <blockquote className="border-l-2 border-foreground pl-4 text-lg">
+            <blockquote className="rounded-md border border-foreground px-4 py-3 text-lg">
               {task.prompt}
             </blockquote>
             <CopyPrompt prompt={task.prompt} />

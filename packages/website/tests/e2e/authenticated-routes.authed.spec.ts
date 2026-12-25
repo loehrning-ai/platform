@@ -262,7 +262,7 @@ test.describe("authenticated /konto (requires a live session)", () => {
     // grid, not the site chrome.
     const main = page.getByRole("main");
     await expect(
-      main.getByRole("link", { name: /Lernbücher/i }),
+      main.getByRole("link", { name: /^Buch/ }),
     ).toHaveAttribute("href", "/buecher");
     await expect(
       main.getByRole("link", { name: /Praxisbeispiele/i }),

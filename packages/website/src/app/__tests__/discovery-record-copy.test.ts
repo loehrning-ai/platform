@@ -17,7 +17,7 @@ describe("German discovery record copy", () => {
 
     expect(description).toContain("Acht Kurse auf Deutsch und Englisch");
     expect(description).toContain("Quellstand");
-    expect(description).toContain("Workshops und Lernbücher");
+    expect(description).toContain("Workshops und ein Buch");
     expect(description).not.toMatch(/\bZertifikat\b/i);
   });
 });

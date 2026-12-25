@@ -19,7 +19,7 @@ export const COURSE_HUB_COPY = {
   de: {
     metadataTitle: "KI-Kurse: Grundlagen, visuelles Lernen und Workshops",
     metadataDescription:
-      "Acht Kurse auf Deutsch und Englisch, alle kostenlos, dazu Workshops und Lernbücher. Jeder Kurs nennt Dauer, Stufe und Kontopflicht, die Kurse zum visuellen Lernen ihren Quellstand auf GitHub.",
+      "Acht Kurse auf Deutsch und Englisch, alle kostenlos, dazu Workshops und ein Buch. Jeder Kurs nennt Dauer, Stufe und Kontopflicht, die Kurse zum visuellen Lernen ihren Quellstand auf GitHub.",
     metadataImageAlt:
       "loehrning.ai Kursübersicht mit Grundlagenpfad und visuellem Lernen",
     kicker: (count: number) => `${count} Kurse · Deutsch und Englisch`,
@@ -47,7 +47,7 @@ export const COURSE_HUB_COPY = {
   en: {
     metadataTitle: "AI courses: foundations, visual learning, and workshops",
     metadataDescription:
-      "Eight free AI courses in English and German, plus workshops and learning books. Each course lists duration, level and whether you need an account.",
+      "Eight free AI courses in English and German, plus workshops and a book. Each course lists duration, level and whether you need an account.",
     metadataImageAlt:
       "loehrning.ai course catalogue with a foundation path and visual learning",
     kicker: (count: number) => `${count} courses · English and German`,

@@ -17,7 +17,7 @@ const RULES: readonly {
   {
     title: "Die Lösung steht vorher fest",
     text: [
-      "Zu jeder Aufgabe ist aufgeschrieben, woran man eine richtige Antwort erkennt. Claude hat mir geholfen, die Blätter und Lösungen vorzubereiten. Bei sieben Aufgaben vergleicht ein Programm die Lösung mit dem Blatt. Beim Ausweis steht sie im Gesetz, die Links sind bei der Lösung.",
+      "Zu jeder Aufgabe ist aufgeschrieben, woran man eine richtige Antwort erkennt. Bei sieben Aufgaben vergleicht ein Programm die Lösung mit dem Blatt. Beim Ausweis steht sie im Gesetz, die Links sind bei der Lösung.",
       "Die Frist in der E-Mail und der Preis des Ausweises müssen am Tag des Chats noch gelten. Ändert sich etwas an Blatt, Frage oder Lösung, beginnt die Aufgabe von vorn.",
     ],
   },
@@ -47,6 +47,7 @@ const RULES: readonly {
       "Jede Lösung hat drei bis fünf Punkte. Fehlt einer, gilt die Antwort als falsch, und ich schreibe dazu, welcher.",
       "Weitere richtige Angaben schaden nicht. Ein zusätzlicher Fehler macht die Antwort falsch, wenn jemand deshalb etwas Falsches tun würde.",
       "Den Link zum Preis des Ausweises öffne ich am Tag des Chats. Ist die Seite der Behörde gestört, versuche ich es am nächsten Tag noch einmal. Die Störung zählt nicht gegen die App.",
+      "Ist der Preis in der Antwort falsch, schreibe ich dazu, ob auf der verlinkten Seite der richtige steht. An der Wertung ändert das nichts.",
     ],
   },
   {
@@ -65,8 +66,9 @@ const RULES: readonly {
   {
     title: "Ohne Geld der Anbieter",
     text: [
-      "Die Tests sollen ohne Geld und ohne Gratiszugänge der getesteten Anbieter auskommen.",
-      "Claude hilft mir auch, diese Seite zu bauen. Deshalb teste ich Claude in der ersten Runde nicht mit. Bei Meta war ich angestellt, auch Meta AI ist deshalb nicht dabei.",
+      "Die Tests sollen ohne Geld und ohne Gratiszugänge der getesteten Anbieter auskommen. Geld verdienen möchte ich mit KI-Tests und Workshops für Firmen.",
+      "Claude, eine KI von Anthropic, hilft mir bei der Website, den Aufgaben und den Texten. Deshalb teste ich Claude in der ersten Runde nicht mit. Bei Meta war ich angestellt, auch Meta AI ist deshalb nicht dabei.",
+      "Die Chats führe ich selbst, und die Antworten bewerte ich selbst.",
     ],
   },
 ];
