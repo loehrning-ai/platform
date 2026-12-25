@@ -1,8 +1,9 @@
 # loehrning.ai Marketing
 
 This directory is the public editorial operating system for loehrning.ai.
-Its purpose is distribution of free learning, not demand generation for a
-consultancy.
+Its purpose is to bring readers to the AI test lab and to the free learning
+material. Offers to companies are marked as offers and never mixed with test
+results.
 
 Everything committed here is public. Do not store unpublished partner
 conversations, contact lists, personal data, provider evidence, credentials,
@@ -10,9 +11,11 @@ performance exports, or local working paths here.
 
 ## Mission
 
-loehrning.ai helps German-speaking people understand, use, verify, and shape
-AI. The platform is free to read and use. Its application code is open source.
-Individual learning texts and brand assets have separate licenses.
+loehrning.ai tests what AI apps can really do in everyday life and publishes
+every answer. Around the lab it helps German-speaking people understand, use,
+verify, and shape AI. The site is free to read and use. Its application code is
+open source. Individual learning texts and brand assets have separate licenses.
+How the site earns money is stated in `strategy/positioning.md`.
 
 The operating thesis is:
 
@@ -24,6 +27,8 @@ Marketing describes the product. It does not redefine it.
 
 | Subject | Canonical source |
 | --- | --- |
+| Test tasks | `packages/website/src/features/lab/lib/tasks.ts` |
+| Test results | `packages/website/content/lab` |
 | Course inventory and routes | `packages/website/src/features/courses/catalog/catalog.ts` |
 | Core path versus deep dives | `packages/website/src/features/courses/catalog/tracks.ts` |
 | Books | `packages/website/src/features/books/lib/books.ts` |
@@ -51,7 +56,7 @@ Draft copy may not promote a pending item as released.
 
 ## Workflow
 
-1. Start with a learner problem, not a channel format.
+1. Start with a test result or a learner problem, not a channel format.
 2. Check whether a strong public resource already solves it. Link instead of
    duplicating.
 3. Write the canonical website resource with primary sources, one exercise,
@@ -72,11 +77,13 @@ Draft copy may not promote a pending item as released.
 - External learning platforms: deeper material when they already teach the
   topic better.
 
-Calls to action are limited to public-benefit actions: read, test, verify,
-correct, reuse, teach, or contribute.
+Calls to action beside test results are limited to public-benefit actions: try,
+read, verify, correct, reuse, teach, or contribute. A call to book a company
+test or a workshop belongs in a marked offer of its own.
 
 ## Current product language
 
+- A test round is described as done only when all its answers are public.
 - Four German core courses form the ordered learning path.
 - Four "Visuelles Lernen" (visual learning) courses cover data infrastructure,
   data engineering, data science and AI operating models.

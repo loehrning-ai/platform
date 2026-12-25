@@ -1,7 +1,20 @@
 # Audiences and learning jobs
 
-The primary segmentation is the learner's job, not age, company size, or
+The primary segmentation is the reader's job, not age, company size, or
 purchase intent.
+
+The test lab comes first. Its reader uses a free AI app now and then and wants
+to know when to trust it. The learning jobs below follow from there.
+
+## 0. Everyday user of an AI app
+
+**Job:** Find out whether the app gets an ordinary task right, before relying
+on it.
+
+**Needs:** a task they know, the full answers, the right solution, one habit
+for checking.
+
+**Best entry:** `/tests`.
 
 ## 1. Curious beginner
 
@@ -68,8 +81,17 @@ media, routes to primary sources.
 
 **Best entry:** `/ki-und-gesellschaft` and the public blog.
 
+## 8. Company with an AI tool that nobody uses
+
+**Job:** Find out whether the tool can do one task of their own.
+
+**Needs:** a test with their own cases, a clear verdict, no licence sales.
+
+**Best entry:** the public results. An offer never goes out as a cold email,
+call or message.
+
 ## Excluded segmentation
 
-Do not create content for "leads," "decision makers with budget," or funnel
-stages. A learner can later become a contributor, teacher, or returning reader.
-They do not become a sales opportunity inside this system.
+Do not write test results or learning material for "leads," "decision makers
+with budget," or funnel stages. A company's interest never changes which tasks
+are tested or how an answer is judged.

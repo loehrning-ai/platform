@@ -1,9 +1,17 @@
 # Measurement
 
-Marketing succeeds when more people learn, verify, reuse, and improve the
-material. Reach is diagnostic, not the mission.
+Marketing succeeds when people come back for the next test round, check their
+own AI app, and learn from the material. Reach is diagnostic, not the mission.
 
 ## Outcome hierarchy
+
+### Test lab
+
+- rounds finished with all answers public;
+- readers who return for the next round;
+- tasks suggested by readers;
+- reports in the press that link to the answers;
+- mistakes in a test that were reported and corrected.
 
 ### Learning
 
@@ -59,7 +67,7 @@ canonical.
 
 Answer five questions:
 
-1. Which learning job brought people to the platform?
+1. Which test or learning job brought people to the site?
 2. Did they reach a useful next step?
 3. What was misunderstood or corrected?
 4. Which external resource deserved a stronger referral?

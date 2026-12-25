@@ -2,8 +2,9 @@
 
 ## Website
 
-The website is canonical. Long-form material, citations, review dates,
-corrections, structured data, and durable links live there.
+The website is canonical. Test results with all answers, long-form material,
+citations, review dates, corrections, structured data, and durable links live
+there.
 
 One strong article is worth more than five near-duplicate posts.
 
@@ -15,6 +16,7 @@ resource when one exists.
 
 Post forms:
 
+- one test task with its solution and what each app answered;
 - one claim, its source, and its practical consequence;
 - a native document with a checklist or diagram;
 - a 30–90 second demonstration;
@@ -49,7 +51,11 @@ OERSI or WirLernenOnline. Submission requires license and metadata review.
 
 ## Cadence
 
-The eight-week program uses:
+The test lab sets the rhythm: first the rules and tasks, then a round, then its
+results, then the posts and messages that point to them. Nothing about a result
+goes out before the answers are public.
+
+The eight-week program of summer 2026 used:
 
 - one canonical website asset per week;
 - two founder-profile derivatives per week;
@@ -61,6 +67,8 @@ false claim.
 
 ## Distribution rules
 
+- Tell editors only about results that hold up: a mistake that an app repeated,
+  with every answer open to check.
 - No engagement bait, reaction voting, attention tagging, or pods.
 - No claims about optimal posting time or link penalties without current
   platform evidence.
