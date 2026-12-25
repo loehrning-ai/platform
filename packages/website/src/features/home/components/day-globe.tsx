@@ -319,7 +319,12 @@ export function DayGlobe({
                   </button>
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 text-[0.9375rem] font-bold leading-none sm:text-lg"
+                    // On a phone the ring is so small that the sun would cut
+                    // the number in half. The hour stands below the globe.
+                    className={cx(
+                      "pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 text-[0.9375rem] font-bold leading-none sm:text-lg",
+                      sunCovers(minute, entry.hour * 60) && "max-sm:hidden",
+                    )}
                     style={label}
                   >
                     {entry.hour}
