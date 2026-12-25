@@ -6,17 +6,15 @@ credentials. Deployment is a separate exact-SHA release operation.
 
 ## Pipeline
 
-One workflow verifies the application, one runs the weekly extended matrix, and
-dependency/security workflows enforce their separate merge contracts. The scripts a job calls are
-the scripts a contributor runs: `scripts/ci.mjs` owns the step lists, and the
-root `ci*` commands run it inside the provider-free environment scrubber.
+One workflow verifies the application, and two small ones cover dependencies.
+Nothing runs on a schedule. `scripts/ci.mjs` owns the step lists, and the root
+`ci*` commands run it inside the provider-free environment scrubber.
 
 | Workflow file                | Name                      | Runs on                                   | Role                                                                  |
 | ---------------------------- | ------------------------- | ----------------------------------------- | --------------------------------------------------------------------- |
-| `ci.yml`                     | Verify                    | pull requests, push to `main`             | The application gate. Its `verify` check is the release signal.     |
-| `nightly.yml`                | Extended                  | Mondays 05:17 UTC, manual dispatch        | Full public regression coverage, mobile baseline, account DOM and hygiene. |
+| `ci.yml`                     | Verify                    | pull requests, push to `main`             | The application gate. Its `verify` check is the release signal.       |
 | `dependency-review.yml`      | Dependency Review         | pull requests                             | GitHub's dependency-graph diff. Informational for deploys.            |
-| `dependency-submission.yml`  | Bun Dependency Submission | `bun.lock` or `package.json` change on `main`, weekly | Feeds the dependency graph. Ignored by deploys. |
+| `dependency-submission.yml`  | Bun Dependency Submission | `bun.lock` or `package.json` change on `main` | Feeds the dependency graph and its alerts. Ignored by deploys.    |
 
 CodeQL runs as GitHub's default setup (a repository setting, no workflow file).
 CodeQL and dependency review are required by merge rules; the release command
@@ -28,70 +26,29 @@ are disabled so an unverified push does not build or publish a deployment.
 
 ## The blocking gate (`ci.yml`)
 
-Three jobs start together; there is no `needs` between them and no path filter.
-The shared bootstrap (Node, checksum-verified Bun,
-`bun install --frozen-lockfile --ignore-scripts`, optional Playwright browser)
-is the composite action at `.github/actions/setup`.
+One job, `verify`, runs `bun run ci`. It is deliberately short (decided
+2026-12-25): a check belongs here only if its failure means the application
+itself is broken. The shared bootstrap (Node, checksum-verified Bun,
+`bun install --frozen-lockfile --ignore-scripts`, the Next.js compiler cache) is
+the composite action at `.github/actions/setup`. Every repository-owned job uses
+`ubuntu-24.04`.
 
-Every repository-owned job uses `ubuntu-24.04`, the validated OS baseline. An
-OS-major migration requires a reviewed workflow change and passing Verify and
-Extended on that commit. Hosted-image patch updates still apply.
+| Job       | Check name | Command      | What it proves                                                                  |
+| --------- | ---------- | ------------ | ------------------------------------------------------------------------------- |
+| `verify`  | `verify`   | `bun run ci` | Application types, lint, the unit tests of the application and one production build. |
 
-| Job       | Check name       | Command            | What it proves                                                                                                                                                                                                                              |
-| --------- | ---------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `static`  | `static checks`  | `bun run ci:static`  | Types (app and tests), lint, the public-leak scan and its tests, content and marketing rules, route and generated-file drift, the workshop decks and kits against their sources, the freeze guard for earlier workshops (it needs the full history and `origin/main`), workspace and migration contracts, the deploy script, `bun audit --audit-level=critical` (a critical advisory blocks the PR), and that `git diff --exit-code` finds no regenerated file. |
-| `unit`    | `unit tests`     | `bun run ci:unit`    | The complete Vitest suite.                                                                                                                                                                                                                   |
-| `browser` | `browser smoke`  | `bun run ci:browser` | One production build and privacy probe, then twenty capability cases in desktop Chromium and the same twenty in five fresh-process WebKit batches. |
-| `verify`  | `verify`         | inline shell       | Aggregation only. Red unless each of the three results is exactly `success`; failure, cancelled and skipped are all red.                                                                                                                    |
+The unit tests are those selected by `packages/website/vitest.core.config.ts`:
+everything except the content folders for blog, books, courses, open source and
+workshops. A new feature folder is included automatically.
 
-A critical advisory turns `static` red on every pull request, and with it
-`verify` and the deploy gate; that is intended. The fix is a bump or an
-override. When no fixed version exists yet, add `--ignore=GHSA-...` to the
-`audit:critical` script and a dated line here naming the advisory and the
-reason, and remove both once a fix ships. Never drop the step. An outage of
-the npm advisory API also turns `static` red; re-run the job.
+`verify` must stay the only job with that name in any workflow.
 
-The weekly `ci:hygiene` fails on high and critical advisories (`audit:high`),
-with the same `--ignore=GHSA-...` escape hatch. Moderate and low ones do not fail
-it (decided 2026-12-25): many have no compatible fix for weeks, and a run that is
-always red hides the ones that matter. GitHub's Dependabot alerts list every
-level, and `bun run audit` prints them locally.
-
-`verify` declares `if: always()`. That is load-bearing: a job that is skipped
-when a dependency fails would not be a red check. It is the only job called
-`verify` in any workflow.
-
-The smoke list is `packages/website/tests/e2e/smoke.list`. It selects the dedicated
-`baseline-smoke.spec.ts`: ten capabilities in DE and EN, twenty logical cases.
-Both browser engines run that same contract. The cases cover navigation and
-locale URL state; a real public lesson checkpoint; W04/W05 entry, kit download
-hashes, deck/presenter and recorded demo handoffs; book navigation; glossary
-search/reset; three representative phone axe/reflow checks; and public/protected
-HTTP boundaries. The exhaustive route, axe, SEO, legal and workshop specs remain
-in the full Extended suite.
-
-The baseline has zero automatic retries and fails on flaky tests. Its coverage
-reporter rejects missing, duplicate or unknown capability tags, skips, expected
-failures and retry results. A partial green-looking run cannot satisfy it.
-WebKit runs five consecutive batches of four cases; each invocation starts a
-new server/browser process against the same unchanged build receipt. Each batch
-has its own artifact directory. No engine instance accumulates an entire site's
-navigation history. Helpers wait for actual hydration before actions, use real
-user scrolling and keep each course handoff in a fresh page. Network idle is
-not an application-readiness contract.
-
-`verify:release` consumes the same shared cross-engine step list after its
-provider-free build and privacy probe. It pins that receipt through all six
-baseline invocations and the unchanged launch gate, then validates the final
-configured-provider build against the same source set and toolchain.
-
-Changing baseline scope requires updating its capability contract and preserving
-the displaced behavior coverage in Extended. A failing test is a defect to
-investigate, with its failed trace retained. Do not hide it with quarantine,
-larger timeouts, repeated forced clicks or removal of the owning test/job.
-
-If the `browser` job's 90th-percentile duration stays above about 10 minutes,
-split it into two shards in `ci.yml`; do not re-add whole browser projects.
+GitHub does not run the content and generated-file checks, the script tests, the
+complete Vitest suite, the browser suites or the advisory and licence audits.
+They stay available as local commands (below). Run the ones that match a change:
+`bun run ci:static` after editing workshops, decks, kits or release scripts, and
+`bun run ci:browser` after changing navigation, layout or shared page code.
+GitHub's Dependabot alerts list security advisories of every level.
 
 A pull request runs its own copy of `ci.yml`. When it edits `.github/`, the
 scripts the workflows call, the lockfile, a `package.json`, `bunfig.toml`,
@@ -101,7 +58,7 @@ merging.
 
 ### Release signal
 
-`scripts/deploy-production.mjs` consumes the `verify` check-run created by GitHub Actions on the exact selected branch-head commit, completed and successful. Production always selects `main`; `deploy:preview` selects the current branch or an explicit `--ref`. Other workflow results do not substitute for this application gate. The separate optional `--require-extended` flag requires a successful extended run on the same commit. After a re-run the newest `verify` decides.
+`scripts/deploy-production.mjs` consumes the `verify` check-run created by GitHub Actions on the exact selected branch-head commit, completed and successful. Production always selects `main`; `deploy:preview` selects the current branch or an explicit `--ref`. Other workflow results do not substitute for this application gate. After a re-run the newest `verify` decides.
 
 The release runner checks the branch again after waiting and immediately before creation or promotion, validates deployment provenance, and reuses healthy/in-flight builds. Production is staged and checked through authenticated unique-deployment access before promotion, then checked on both canonical domains. Smoke checks use source and asset metadata from the exact GitHub commit. A healthy already-current release succeeds without another build. [Deployment](deployment.md) defines the operator commands and failure behavior.
 
@@ -111,32 +68,8 @@ configured code-scanning policy. It enforces squash pull requests, linear
 history, resolved conversations and no force-push/deletion. These controls must
 remain intact; a release-script change does not authorize weakening merge rules.
 
-For a risky release (CSP, fonts, layout primitives, a workshop launch), run the
-full matrix on the exact commit first:
-
-```bash
-gh workflow run nightly.yml --ref main
-bun run deploy:production -- --require-extended --wait --yes
-```
-
-`--require-extended` refuses unless the latest run of `nightly.yml` is
-green on that commit. A pending or failing latest run is rejected. Without the
-flag, Extended is not required. `--require-nightly` remains a compatibility alias.
-
-## Weekly extended run (`nightly.yml`)
-
-Runs on Mondays at 05:17 UTC and on `workflow_dispatch`. It is weekly because a
-daily run repeats the same failure email for a commit that has not changed; the
-file keeps its name because the release command addresses it. It runs the full desktop
-Chromium suite (two shards, one build each), five small mobile WebKit baseline
-batches against one build, the mocked-session `/konto` DOM suite, and
-`bun run ci:hygiene` (high and critical advisories, and the licence audit). Every
-existing public spec remains included; there is no quarantine exclusion.
-Automatic retries are disabled and flaky results fail. The address-dependent
-`@launch-gate` remains a separate explicit release tier. Failures retain their
-artifacts and require a cause-specific fix; the test/job is not deleted to make
-the dashboard green. Run this workflow on the final exact commit after changing
-shared browser helpers, dependencies, layout or release infrastructure.
+Before a risky release (CSP, fonts, layout primitives, a workshop launch), run
+`bun run ci:full` and `bun run test:e2e` locally on the merge commit.
 
 ## Token permissions
 
@@ -155,11 +88,16 @@ instead of adding a third-party action.
 
 | Command             | Runs                                                                 |
 | ------------------- | -------------------------------------------------------------------- |
-| `bun run ci`        | `static` and `unit` in parallel, then `browser`. `bun run verify` is the same command. |
-| `bun run ci:static` | The `static` job. Afterwards `git status --short` shows any drift CI would reject. |
-| `bun run ci:unit`   | The `unit` job.                                                      |
-| `bun run ci:browser`| The `browser` job. Needs the locked Chromium and WebKit builds; honours `E2E_PORT` when 3000 is taken. |
-| `bun run ci:hygiene`| The scheduled advisory (high and critical) and licence audits.       |
+| `bun run ci`        | The GitHub gate. `bun run verify` is the same command.               |
+| `bun run ci:full`   | `ci:static` and `ci:unit` in parallel, then `ci:browser`.            |
+| `bun run ci:static` | Types (app and tests), lint, public-leak scan, content, route and generated-file checks, workshop decks and kits, the freeze guard (needs `origin/main`), every script test and the critical advisory audit. |
+| `bun run ci:unit`   | The complete Vitest suite.                                           |
+| `bun run ci:browser`| One production build, the privacy probe, then the twenty cases in `tests/e2e/smoke.list` on Chromium and WebKit. Needs both locked browsers; honours `E2E_PORT` when 3000 is taken. |
+| `bun run ci:hygiene`| The advisory (high and critical) and licence audits.                 |
+
+When an advisory has no fixed version yet, add `--ignore=GHSA-...` to the
+`audit:critical` or `audit:high` script with a dated line here, and remove both
+once a fix ships.
 
 The root workflow and Vercel install with
 `bun install --frozen-lockfile --ignore-scripts`. Root `bunfig.toml` enforces
@@ -190,7 +128,7 @@ layout, and route contracts remain runnable without provider credentials.
 | ------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Live session integration | `bun run test:e2e:authenticated-live` | Requires an intentionally configured, dedicated disposable Supabase test project, a public Turnstile test site key, and makes a live password-grant request. | Server-validated session handling, protected account pages, and authenticated client round-trips. It bypasses the magic-link/Turnstile/PKCE login journey. |
 
-The live tier is fail-closed and is not part of credential-free CI; the scheduled
+The live tier is fail-closed and is not part of credential-free CI; the local
 `konto-dom-mocked` project is DOM coverage, never authentication proof. The live tier requires all nine variables below:
 
 ```text

@@ -38,9 +38,9 @@ A clean production build uses only repository-local and system fonts. It does no
 bun run ci
 ```
 
-`bun run ci` (also `bun run verify`) is the same gate pull requests and `main` must pass: static checks and the full unit suite, then one production build, the server-log privacy probe and twenty capability cases in both languages on Chromium and WebKit. The forty browser executions include learning progress, navigation, reader/glossary controls, accessibility and W04/W05 kit/deck/demo handoffs. The baseline rejects missing, skipped, retried and flaky cases. WebKit runs in small fresh batches against the same build.
+`bun run ci` (also `bun run verify`) is the gate pull requests and `main` must pass: application types, lint, the unit tests of the application and one production build.
 
-Run one part with `bun run ci:static`, `bun run ci:unit` or `bun run ci:browser`. The full public browser suite, mocked account DOM and advisory/licence audits remain in the weekly and manually dispatched `Extended` workflow. See [the CI contract](packages/website/docs/ci-contract.md) and [the change workflow](CONTRIBUTING.md).
+The broader checks run locally, not on GitHub: `bun run ci:static` (content, workshop and script checks), `bun run ci:unit` (every unit test), `bun run ci:browser` (twenty cases on Chromium and WebKit), or all three with `bun run ci:full`. See [the CI contract](packages/website/docs/ci-contract.md) and [the change workflow](CONTRIBUTING.md).
 
 `bun run test:e2e` builds, then runs every desktop and phone Chromium spec. Direct
 production-browser commands build first, preventing stale `.next` output from
@@ -97,7 +97,7 @@ bun run deploy:production -- --wait --yes  # checked main, staged build, smoke, 
 
 The release command checks the linked team/project, exact branch head, successful GitHub Actions `verify` and deployment source. It rechecks the branch after waiting and before publication. Production builds are staged without the live domains, checked through authenticated deployment access, and promoted as the same tested production build. The live domains are checked afterward. An already-current healthy release succeeds without rebuilding; in-flight or staged builds are reused. A failed staged check leaves the existing production deployment in place.
 
-Before dependency, workflow, shared-layout or other broad changes, run `gh workflow run nightly.yml --ref main` on the intended merge commit and add `--require-extended` to the production command. The command refuses a mismatched or failing extended run. Main's existing ruleset separately requires `verify`, dependency review and CodeQL before normal merges. No build is retried automatically. [The CI contract](packages/website/docs/ci-contract.md) describes the release and authentication proof boundaries.
+Before releasing a dependency, workflow, shared-layout or other broad change, run `bun run ci:full` locally on the merge commit. Main's existing ruleset separately requires `verify`, dependency review and CodeQL before normal merges. No build is retried automatically. [The CI contract](packages/website/docs/ci-contract.md) describes the release and authentication proof boundaries.
 
 ## Optional provider activation
 
@@ -143,7 +143,7 @@ workshops/         Sources, builders and tests of the workshop decks and kits, o
 scripts/           Root verification, release, and packaging gates
 marketing/         Public editorial plan, templates, and drafts
 LICENSES/          License texts referenced by LICENSE_POLICY.md
-.github/           CI workflows (Verify, Extended) and issue templates
+.github/           CI workflow (Verify) and issue templates
 ```
 
 The section "Source layout" in [ARCHITECTURE.md](ARCHITECTURE.md) describes each folder, the import rules between them, and where a new workshop, demo, course, article, or account page goes. [workshops/README.md](workshops/README.md) describes how to build and check the workshop files.

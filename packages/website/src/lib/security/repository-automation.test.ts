@@ -6,7 +6,7 @@ import matter from "gray-matter";
 import { describe, expect, it } from "vitest";
 
 // Contracts for the repository's GitHub automation: Dependabot's release
-// cooldown and grouping, the shape of the Verify and Extended workflows, and the
+// cooldown and grouping, the shape of the Verify workflow, and the
 // CI contract document that describes the release signal and token permissions.
 
 const repoRoot = fileURLToPath(new URL("../../../../../", import.meta.url));
@@ -35,14 +35,9 @@ type Job = {
   readonly name?: string;
   readonly "runs-on"?: string | readonly string[];
   readonly if?: string;
-  readonly needs?: readonly string[];
   readonly "continue-on-error"?: unknown;
   readonly permissions?: Permissions;
   readonly steps?: readonly Step[];
-  readonly strategy?: {
-    readonly "fail-fast"?: boolean;
-    readonly matrix?: Readonly<Record<string, readonly string[]>>;
-  };
 };
 type Workflow = {
   readonly permissions?: Permissions;
@@ -162,11 +157,10 @@ describe("workflow shape", () => {
     }
   });
 
-  it("keeps verify as the only aggregate and the only job with that name", () => {
-    expect(Object.keys(ci.jobs).sort()).toEqual(["browser", "static", "unit", "verify"]);
+  it("runs the gate as one job, the only one called verify", () => {
+    expect(Object.keys(ci.jobs)).toEqual(["verify"]);
     expect(ci.jobs.verify.name).toBe("verify");
-    expect(ci.jobs.verify.if).toBe("${{ always() }}");
-    expect([...(ci.jobs.verify.needs ?? [])].sort()).toEqual(["browser", "static", "unit"]);
+    expect((ci.jobs.verify.steps ?? []).flatMap((step) => step.run ?? [])).toEqual(["bun run ci"]);
     for (const file of workflowFiles) {
       for (const [id, job] of Object.entries(workflow(file).jobs)) {
         if (file === "ci.yml" && id === "verify") continue;
@@ -176,38 +170,15 @@ describe("workflow shape", () => {
     }
   });
 
-  it("lets no gate hide a failure", () => {
-    for (const [id, job] of Object.entries(ci.jobs)) {
-      expect(job["continue-on-error"], id).toBeUndefined();
-    }
-    for (const id of ["static", "unit", "browser"]) {
-      // Only verify may be conditional; a skipped gate would count as red there.
-      expect(ci.jobs[id].if, id).toBeUndefined();
-      expect(ci.jobs[id].needs, id).toBeUndefined();
-    }
+  it("lets the gate hide no failure", () => {
+    expect(ci.jobs.verify["continue-on-error"]).toBeUndefined();
+    expect(ci.jobs.verify.if).toBeUndefined();
+    for (const step of ci.jobs.verify.steps ?? []) expect(step.if).toBeUndefined();
   });
 
-  it("runs complete Extended coverage weekly without retry or quarantine suppression", () => {
-    const extended = workflow("nightly.yml");
-    expect(extended.on?.schedule).toEqual([{ cron: "17 5 * * 1" }]);
-    expect(Object.hasOwn(extended.on ?? {}, "workflow_dispatch")).toBe(true);
-    expect(Object.keys(extended.jobs).sort()).toEqual(["browser", "hygiene", "konto-dom", "webkit"]);
-    expect(extended.jobs.browser.strategy?.["fail-fast"]).toBe(false);
-    expect(extended.jobs.browser.strategy?.matrix?.shard).toEqual(["1/2", "2/2"]);
-    const commands = (job: Job) => (job.steps ?? []).map((step) => step.run ?? "").join("\n");
-    const desktop = commands(extended.jobs.browser);
-    expect(desktop).toContain("e2e:shard:built test");
-    expect(desktop).toContain("--project=chromium");
-    expect(desktop).toContain("--shard=${{ matrix.shard }}");
-    expect(desktop).toContain("--retries=0");
-    expect(desktop).toContain("--fail-on-flaky-tests");
-    expect(desktop).not.toMatch(/--grep(?:-invert)?|@quarantine/);
-    expect(commands(extended.jobs.webkit)).toContain("run-provider-free.mjs node scripts/ci.mjs mobile-smoke");
-    expect(commands(extended.jobs["konto-dom"])).toContain("test:e2e:konto-dom-mocked");
-    expect(commands(extended.jobs.hygiene)).toContain("bun run ci:hygiene");
-    for (const [id, job] of Object.entries(extended.jobs)) {
-      expect(job["continue-on-error"], id).toBeUndefined();
-      expect(commands(job), id).not.toMatch(/--retries=[1-9]/);
+  it("schedules nothing", () => {
+    for (const file of workflowFiles) {
+      expect(Object.hasOwn(workflow(file).on ?? {}, "schedule"), file).toBe(false);
     }
   });
 
@@ -242,15 +213,6 @@ describe("docs/ci-contract.md", () => {
     expect(workflow("ci.yml").jobs.verify.name).toBe("verify");
     // CodeQL runs as GitHub's default setup, not from a workflow here.
     expect(workflowFiles.filter((file) => /codeql/i.test(file))).toEqual([]);
-  });
-
-  it("documents weekly coverage, first-attempt failures and the optional latest-run release gate", () => {
-    expect(doc).toMatch(/Mondays 05:17 UTC, manual dispatch/);
-    expect(doc).toMatch(/zero automatic retries and fails on flaky tests/);
-    expect(doc).toMatch(/failed trace retained/);
-    expect(doc).toMatch(/there is no quarantine exclusion/);
-    expect(doc).toMatch(/`--require-extended` refuses unless the latest run of `nightly\.yml` is\s+green on that commit/);
-    expect(doc).toMatch(/Without the\s+flag, Extended is not required/);
   });
 
   it("lists every Verify job and every workflow file", () => {

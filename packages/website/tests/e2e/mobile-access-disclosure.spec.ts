@@ -104,7 +104,7 @@ for (const locale of ["de", "en"] as const) {
       const atlasRoute = `${prefix}/kurse`;
 
       // The spec sets its own phone so it runs in any project, including the
-      // weekly desktop Chromium suite.
+      // full desktop Chromium suite.
       test.use({
         viewport: { width, height: 844 },
         isMobile: true,

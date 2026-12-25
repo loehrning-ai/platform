@@ -1,21 +1,5 @@
 name: Set up toolchain
-description: Checkout-adjacent Node + verified Bun + workspace install, shared by every Verify job.
-
-inputs:
-  playwright-browsers:
-    description: >-
-      Space-separated Playwright browsers to install (for example "chromium" or
-      "chromium webkit"). Empty installs none.
-    required: false
-    default: ""
-
-  next-build-cache:
-    description: >-
-      "true" restores and saves packages/website/.next/cache (compiler caches
-      only). The build-freshness receipt excludes that directory and the build
-      script preserves it, so the receipt still covers every output file.
-    required: false
-    default: "false"
+description: Checkout-adjacent Node + verified Bun + workspace install, used by the Verify job.
 
 runs:
   using: composite
@@ -32,17 +16,10 @@ runs:
       shell: bash
       run: bun install --frozen-lockfile --ignore-scripts
 
-    # Not cached: Playwright advises against caching browsers, and
-    # `--with-deps` runs apt every time anyway.
-    - name: Install Playwright browsers
-      if: inputs.playwright-browsers != ''
-      shell: bash
-      run: bun run --cwd packages/website playwright install --with-deps ${{ inputs.playwright-browsers }}
-
+    # Compiler caches only: the build-freshness receipt excludes this directory.
     # Keyed on the lockfile plus the source, so a code change starts from the
     # nearest lockfile-matching cache instead of a cold compile.
     - name: Restore Next.js build cache
-      if: inputs.next-build-cache == 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: packages/website/.next/cache

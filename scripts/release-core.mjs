@@ -19,8 +19,6 @@ const HELP = `Usage: deploy-production.mjs [--preview] [--ref branch] [--sha sha
   --wait                Wait for exact-commit verify (default limit: 30 minutes).
   --yes                 Authorize creating/staging and promoting this release.
   --observe dpl_id      Validate/smoke an existing release without promotion.
-  --require-extended    Require successful Extended validation on this commit.
-  --require-nightly     Compatibility alias for --require-extended.
   --deploy-timeout-min  Build/promotion observation limit (default: 12 minutes).
   --wait-timeout-min    CI wait limit (default: 30 minutes).
 Smokes are mandatory. Existing builds are reused; mutation commands are never retried.`;
@@ -34,7 +32,7 @@ export function validateRef(ref) {
 
 export function parseArguments(argv) {
   const options = { sha: null, observe: null, ref: null, preview: false, wait: false, yes: false,
-    smoke: true, requireExtended: false, requireNightly: false, deployTimeoutMin: 12, waitTimeoutMin: 30 };
+    smoke: true, deployTimeoutMin: 12, waitTimeoutMin: 30 };
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
     const value = () => { const v = argv[++i]; if (!v || v.startsWith("--")) throw new Error("Release option needs a value"); return v; };
@@ -44,7 +42,6 @@ export function parseArguments(argv) {
     else if (flag === "--preview") options.preview = true;
     else if (flag === "--wait") options.wait = true;
     else if (flag === "--yes") options.yes = true;
-    else if (flag === "--require-extended" || flag === "--require-nightly") options.requireExtended = options.requireNightly = true;
     else if (flag === "--deploy-timeout-min") options.deployTimeoutMin = Number(value());
     else if (flag === "--wait-timeout-min") options.waitTimeoutMin = Number(value());
     else if (flag === "--help" || flag === "-h") options.help = true;
@@ -71,22 +68,6 @@ export function evaluateCheckRuns(checkRuns, sha) {
     .filter((r) => r.status !== "completed" || r.conclusion !== "success")
     .map((r) => `${r.name} (${r.status === "completed" ? r.conclusion : r.status})`);
   return { ready: pending.length === 0 && failed.length === 0, pending, failed, informational, total: checkRuns.length };
-}
-
-export function evaluateNightlyRun(run, sha) {
-  if (!run) return { ok: false, reason: "no Extended validation run has completed yet" };
-  if (run.status !== undefined && run.status !== "completed") return { ok: false, reason: `Extended validation is ${run.status}` };
-  if (run.headSha !== sha) return { ok: false, reason: "Extended validation belongs to an older commit" };
-  if (run.conclusion !== "success") return { ok: false, reason: `Extended validation ended ${run.conclusion}` };
-  return { ok: true, reason: "Extended validation on this exact commit succeeded" };
-}
-
-export function describeNightly(run, sha, now = Date.now()) {
-  if (!run) return "Extended validation: not recorded (optional)";
-  if (run.headSha !== sha) return "Extended validation: an older-commit result is not evidence for this release (optional)";
-  const hours = Math.max(0, Math.round((now - Date.parse(run.createdAt)) / 3_600_000));
-  const age = Number.isFinite(hours) ? hours < 48 ? `${hours}h ago` : `${Math.round(hours / 24)}d ago` : "age unknown";
-  return `Extended validation: ${run.status === "completed" ? run.conclusion : run.status} ${age}, this commit`;
 }
 
 function targetMatches(deployment, target) {
@@ -189,10 +170,6 @@ export async function executeRelease(options, io) {
     await assertHead();
   }
   await assertHead();
-  if (options.requireExtended || options.requireNightly) {
-    const verdict = evaluateNightlyRun(await io.getExtendedRun(ref), sha);
-    if (!verdict.ok) throw new Error(verdict.reason);
-  }
   const context = { project, repository, sha, ref, target };
   const contract = await io.readSmokeContract(repository, sha);
   const currentProject = validateProjectMetadata(await io.getProject(project), project, repository);
@@ -311,7 +288,6 @@ export function createDefaultAdapters(root = ROOT, { exec = execFileSync, execAs
     getProject: (p) => api(p, `/v9/projects/${p.projectId}`),
     getBranchHead: (r, ref) => JSON.parse(gh(`repos/${r.full_name}/git/ref/heads/${ref.split("/").map(encodeURIComponent).join("/")}`)).object.sha,
     getCheckRuns: (r, sha) => JSON.parse(gh(`repos/${r.full_name}/commits/${sha}/check-runs?per_page=100`)).check_runs,
-    getExtendedRun: async (ref) => JSON.parse(run("gh", ["run", "list", "--workflow=nightly.yml", `--branch=${ref}`, "--limit=1", "--json=status,conclusion,headSha,createdAt,url"]))[0] ?? null,
     getDeployment: (p, id) => api(p, `/v13/deployments/${id}`),
     getAlias: (p, domain) => {
       if (!CANONICAL_DOMAINS.includes(domain)) throw new Error("Unexpected canonical alias lookup");

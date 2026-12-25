@@ -5,9 +5,7 @@ import test from "node:test";
 import {
   deploymentRequestBody,
   createDefaultAdapters,
-  describeNightly,
   evaluateCheckRuns,
-  evaluateNightlyRun,
   findLiveDeploymentForSha,
   executeRelease,
   parseArguments,
@@ -33,7 +31,6 @@ test("parseArguments defaults to a dry run of the head of main", () => {
   assert.equal(options.wait, false);
   assert.equal(options.sha, null);
   assert.equal(options.smoke, true);
-  assert.equal(options.requireNightly, false);
   assert.equal(options.waitTimeoutMin, 30);
 });
 
@@ -43,17 +40,13 @@ test("parseArguments accepts the documented flags", () => {
     SHA,
     "--wait",
     "--yes",
-    "--require-extended",
     "--deploy-timeout-min",
     "20",
   ]);
   assert.equal(options.sha, SHA);
   assert.equal(options.wait && options.yes, true);
   assert.equal(options.smoke, true);
-  assert.equal(options.requireNightly, true);
   assert.equal(options.deployTimeoutMin, 20);
-  assert.equal(options.requireExtended, true);
-  assert.equal(parseArguments(["--require-nightly"]).requireExtended, true);
   assert.equal(parseArguments(["--preview", "--ref", "fix/course"]).ref, "fix/course");
 });
 
@@ -153,34 +146,6 @@ test("evaluateCheckRuns resolves a re-run to the newest verify", () => {
   assert.deepEqual(newestRed.failed, ["verify (failure)"]);
 });
 
-test("evaluateNightlyRun accepts only a completed success on this exact commit", () => {
-  const nightly = (extra = {}) => ({
-    status: "completed",
-    conclusion: "success",
-    headSha: SHA,
-    ...extra,
-  });
-  assert.equal(evaluateNightlyRun(nightly(), SHA).ok, true);
-  assert.equal(evaluateNightlyRun(nightly({ conclusion: "failure" }), SHA).ok, false);
-  assert.match(evaluateNightlyRun(nightly({ conclusion: "failure" }), SHA).reason, /ended failure/);
-  assert.match(evaluateNightlyRun(null, SHA).reason, /no Extended validation/);
-  assert.match(evaluateNightlyRun(nightly({ headSha: "b".repeat(40) }), SHA).reason, /older commit/);
-  const running = evaluateNightlyRun(nightly({ status: "in_progress", conclusion: "" }), SHA);
-  assert.equal(running.ok, false);
-  assert.match(running.reason, /in_progress/);
-});
-
-test("describeNightly prints one line and never throws on a missing run", () => {
-  const now = Date.parse("2026-10-20T12:00:00Z");
-  const base = { status: "completed", conclusion: "success", headSha: SHA, createdAt: "2026-10-20T02:30:00Z" };
-  assert.equal(describeNightly(base, SHA, now), "Extended validation: success 10h ago, this commit");
-  assert.equal(
-    describeNightly({ ...base, conclusion: "failure", headSha: "b".repeat(40), createdAt: "2026-10-16T12:00:00Z" }, SHA, now),
-    "Extended validation: an older-commit result is not evidence for this release (optional)",
-  );
-  assert.equal(describeNightly(null, SHA, now), "Extended validation: not recorded (optional)");
-});
-
 test("findLiveDeploymentForSha ignores failed builds and other commits", () => {
   const deployments = [
     { uid: "dpl_error", target: "production", state: "ERROR", meta: { githubCommitSha: SHA } },
@@ -249,7 +214,6 @@ function fixture({ existing = null, current = false, deployment = readyDeploymen
     getProject: async () => ({ ...projectMetadata(), ...(current ? { targets: { production: { id: value.id } } } : {}) }),
     getBranchHead: async () => { const count = ++branchReads; events.push(["head", count]); return head ? head(count) : SHA; },
     getCheckRuns: async () => { const count = ++checkReads; events.push(["checks", count]); return checks ? checks(count) : [run("verify")]; },
-    getExtendedRun: async () => ({ status: "completed", conclusion: "success", headSha: SHA }),
     readSmokeContract: async (repo, sha) => { events.push(["contract", repo.full_name, sha]); return [{ route: "/", kind: "html" }]; },
     listDeployments: async (_project, target) => { events.push(["list", target]); return existing ? [existing] : []; },
     getDeployment: async (_project, id) => { deploymentReads++; events.push(["get", id]); return structuredClone(value); },
@@ -542,16 +506,12 @@ test("alias adapter reads only the two canonical records under the linked team s
   assert.equal(calls.length, 2);
 });
 
-test("failed or missing exact-commit verify and Extended cannot mutate", async () => {
+test("a failed or missing exact-commit verify cannot mutate", async () => {
   for (const checks of [[], [run("verify", "completed", "failure")], [run("verify", "completed", "success", OTHER_SHA)], [run("verify", "completed", "success", SHA, { app: undefined })]]) {
     const f = fixture({ checks: () => checks });
     await assert.rejects(executeRelease(options(["--yes"]), f.io), /checks|Checks/);
     assert.deepEqual(mutations(f), []);
   }
-  const f = fixture();
-  f.io.getExtendedRun = async () => ({ status: "completed", conclusion: "success", headSha: OTHER_SHA });
-  await assert.rejects(executeRelease(options(["--yes", "--require-extended"]), f.io), /older commit/);
-  assert.deepEqual(mutations(f), []);
 });
 
 test("adapter loads every smoke source through GitHub at the exact SHA and creates once via stdin", async () => {
