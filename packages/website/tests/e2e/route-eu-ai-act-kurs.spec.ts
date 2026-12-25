@@ -20,9 +20,9 @@ import {
 const LANDING = "/eu-ai-act-kurs";
 const HUB = "/eu-ai-act-kurs/kurs";
 const BLOCK = "/eu-ai-act-kurs/kurs/block_1"; // first real blockId, always prerendered
-const LANDING_HEADING = "Rollen, Risiken und Pflichten einordnen.";
-const CURRICULUM_HEADING = "Lehrplan";
-const START_CTA = "Kurs mit Lernkonto starten";
+const LANDING_HEADING = "Rollen, Risiken und Pflichten im EU AI Act";
+const CURRICULUM_HEADING = "Die zehn Lektionen";
+const START_CTA = "Mit Lernkonto starten";
 
 test.describe("/eu-ai-act-kurs landing", () => {
   test("loads without login, shows the h1, and logs no console error", async ({

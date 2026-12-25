@@ -18,21 +18,6 @@ export function chapterIndexAt(
   return index;
 }
 
-const SECONDS = {
-  de: new Intl.NumberFormat("de-DE", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  }),
-  en: new Intl.NumberFormat("en-GB", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  }),
-} as const;
-
-export function formatSeconds(locale: Locale, s: number): string {
-  return `${SECONDS[locale].format(s)} s`;
-}
-
 /** Up to hundredths, so a scrubbed 2.75 s is spoken as 2,75 s, not 2,8 s. */
 const PRECISE = {
   de: new Intl.NumberFormat("de-DE", {
@@ -59,16 +44,6 @@ export function valueText(
   return locale === "de"
     ? `Kapitel ${index + 1} von ${n}: ${chapters[index].label}, ${at}`
     : `Chapter ${index + 1} of ${n}: ${chapters[index].label}, ${at}`;
-}
-
-/** Length of each chapter in seconds, the last one ending at `endS`. */
-export function chapterLengths(
-  chapters: readonly SpecimenChapter[],
-  endS: number,
-): readonly number[] {
-  return chapters.map((chapter, index) =>
-    (chapters[index + 1]?.atS ?? endS) - chapter.atS,
-  );
 }
 
 /**

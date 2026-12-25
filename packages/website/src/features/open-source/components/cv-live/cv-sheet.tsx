@@ -6,9 +6,7 @@ import {
   CV_LIVE_DATA,
   cvLiveWrapper,
 } from "@/features/open-source/lib/cv-live/live-data";
-
-/** A4 at 96 dpi: 210 mm wide. The page height comes from WeasyPrint. */
-export const SHEET_WIDTH_PX = 793.7;
+import { SHEET_WIDTH_PX } from "@/features/open-source/lib/cv-live/sheet-size";
 
 /**
  * The page is laid out at four times its size and scaled back down. WebKit

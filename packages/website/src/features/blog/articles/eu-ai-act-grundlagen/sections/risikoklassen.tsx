@@ -1,113 +1,133 @@
-import type { CSSProperties } from "react";
-
-interface RiskStage {
-  readonly stage: number;
-  readonly title: string;
-  readonly range: string;
-  readonly desc: string;
-}
-
-const STAGES: readonly RiskStage[] = [
-  {
-    stage: 1,
-    title: "Unannehmbares Risiko",
-    range: "Art. 5 · verboten seit 2. Februar 2025",
-    desc:
-      "Komplett verboten: Social Scoring, Emotionserkennung am Arbeitsplatz und in Schulen (außer aus medizinischen oder Sicherheitsgründen), ungezieltes Auslesen von Gesichtsbildern aus dem Internet für Erkennungsdatenbanken, manipulative Techniken, die Entscheidungen spürbar verzerren. (Quelle: EU AI Act Art. 5 Abs. 1 lit. a bis h)",
-  },
-  {
-    stage: 2,
-    title: "Hochrisiko",
-    range: "Art. 6 + Anhang III · Termine verschoben, siehe Abschnitt 04",
-    desc:
-      "Systeme mit erheblichem Einfluss auf dein Leben: Bewerbungsscreening, Kreditscoring, Prüfungsbewertung, kritische Infrastruktur. Pflichten: Risikomanagement, Datenqualität, Protokollierung, menschliche Aufsicht, Registrierung in einer EU-Datenbank.",
-  },
-  {
-    stage: 3,
-    title: "Begrenztes Risiko",
-    range: "Art. 50 · Transparenzpflichten ab 2. August 2026",
-    desc:
-      "Erlaubt, aber kennzeichnungspflichtig: Chatbots müssen als KI erkennbar sein, generierte Inhalte maschinenlesbar markiert, Deepfakes offengelegt werden.",
-  },
-  {
-    stage: 4,
-    title: "Minimales Risiko",
-    range: "Keine neuen Pflichten",
-    desc:
-      "Die große Mehrheit der Anwendungen: Spamfilter, Navigations-Apps, Rechtschreibkorrektur, Empfehlungslisten. Hier gelten nur freiwillige Verhaltenskodizes und das übrige Recht, etwa Datenschutz.",
-  },
-];
+import {
+  Ref,
+  Row,
+  Rows,
+  Section,
+  SubHeading,
+  Text,
+} from "@/features/blog/components/article";
 
 export function Risikoklassen() {
   return (
-    <section className="section" id="risikoklassen">
-      <div className="kicker">
-        <span className="kicker__num">02</span>Risikoklassen
-        <span className="kicker__line" />
-      </div>
-      <h2 className="heading">
-        Vier Stufen und <span className="em">ein Sonderfall.</span>
-      </h2>
-      <p className="dek">
-        Es zählt der Einsatzzweck: Dieselbe Modellfamilie kann in einem
-        Produkt harmlos sein und in einem anderen unter die strengsten
-        Pflichten fallen.
-      </p>
+    <Section id="risikoklassen" title="Vier Risikoklassen und ein Sonderfall">
+      <Text
+        notes={[
+          {
+            title: "Einordnung im Alltag",
+            text: "Ein FAQ-Chatbot ist Stufe\u00a03. Dieselbe Sprach-KI, die Bewerbungen bewertet, ist Stufe\u00a02.",
+          },
+        ]}
+      >
+        <p className="art-lead">
+          Es zählt der Einsatzzweck: Dieselbe Modellfamilie kann in einem
+          Produkt harmlos sein und in einem anderen unter die strengsten
+          Pflichten fallen.
+        </p>
+      </Text>
 
-      <div className="ladder reveal">
-        {STAGES.map((s, i) => (
-          <div
-            key={s.stage}
-            className="ladder__step"
-            data-stage={String(s.stage)}
-            style={{ "--i": i } as CSSProperties}
-          >
-            <div className="ladder__num">{s.stage}</div>
-            <div>
-              <div className="ladder__title">{s.title}</div>
-              <div className="ladder__range">{s.range}</div>
-            </div>
-            <div className="ladder__desc">{s.desc}</div>
-          </div>
-        ))}
-      </div>
+      <Rows ordered>
+        <Row
+          heading="Stufe 1: Unannehmbares Risiko"
+          margin={
+            <>
+              <b>Art. 5</b>, verboten seit 2. Februar 2025, zwei weitere Verbote
+              seit 2. Dezember 2026
+            </>
+          }
+        >
+          <p>
+            Komplett verboten: Social Scoring, Emotionserkennung am
+            Arbeitsplatz und in Schulen (außer aus medizinischen oder
+            Sicherheitsgründen), ungezieltes Auslesen von Gesichtsbildern aus
+            dem Internet für Erkennungsdatenbanken, manipulative Techniken, die
+            Entscheidungen spürbar verzerren. Seit dem 2. Dezember 2026 sind
+            auch KI-Systeme verboten, die intime Inhalte über erkennbare
+            Personen ohne deren Zustimmung oder Darstellungen sexuellen
+            Kindesmissbrauchs erzeugen.{" "}
+            <Ref>(Quelle: EU AI Act Art. 5 Abs. 1 lit. a bis h)</Ref>
+          </p>
+        </Row>
+        <Row
+          heading="Stufe 2: Hochrisiko"
+          margin={
+            <>
+              <b>Art. 6 und Anhang III</b>, Termine verschoben, siehe{" "}
+              <a href="#stand">AI Omnibus</a>
+            </>
+          }
+        >
+          <p>
+            Systeme mit erheblichem Einfluss auf dein Leben:
+            Bewerbungsscreening, Kreditscoring, Prüfungsbewertung, kritische
+            Infrastruktur. Pflichten: Risikomanagement, Datenqualität,
+            Protokollierung, menschliche Aufsicht, Registrierung in einer
+            EU-Datenbank.
+          </p>
+        </Row>
+        <Row
+          heading="Stufe 3: Begrenztes Risiko"
+          margin={
+            <>
+              <b>Art. 50</b>, Transparenzpflichten seit 2. August 2026
+            </>
+          }
+        >
+          <p>
+            Erlaubt, aber kennzeichnungspflichtig: Chatbots müssen als KI
+            erkennbar sein, generierte Inhalte maschinenlesbar markiert,
+            Deepfakes offengelegt werden.
+          </p>
+        </Row>
+        <Row
+          heading="Stufe 4: Minimales Risiko"
+          margin={<>Keine neuen Pflichten</>}
+        >
+          <p>
+            Die große Mehrheit der Anwendungen: Spamfilter, Navigations-Apps,
+            Rechtschreibkorrektur, Empfehlungslisten. Hier gelten nur
+            freiwillige Verhaltenskodizes und das übrige Recht, etwa
+            Datenschutz.
+          </p>
+        </Row>
+      </Rows>
 
-      <div className="premise" style={{ marginTop: 64 }}>
-        <div className="premise__body">
-          <p>
-            Der Sonderfall sind <strong>KI-Modelle mit allgemeinem
-            Verwendungszweck</strong> (GPAI), also die Modelle hinter
-            Werkzeugen wie ChatGPT, Claude oder Gemini. Für sie gilt
-            unabhängig vom Einsatzzweck ein eigenes Kapitel: Ihre Anbieter
-            müssen seit dem 2. August 2025 technische
-            Dokumentation bereitstellen, das EU-Urheberrecht achten und eine
-            Zusammenfassung der Trainingsdaten veröffentlichen. (Quelle: EU
-            AI Act Art. 51 bis 56, Art. 113)
-          </p>
-          <p>
-            Am 10. Juli 2025 veröffentlichte die Kommission einen freiwilligen
-            GPAI-Verhaltenskodex, den unter anderem OpenAI, Anthropic, Google
-            und Microsoft unterzeichnet haben. Er hilft beim Nachweis, ersetzt
-            aber keine Konformitätsprüfung. Durchsetzen kann die Kommission die
-            GPAI-Pflichten ab dem 2. August 2026. (Quelle: Europäische
-            Kommission, General-Purpose AI Code of Practice, 10. Juli 2025)
-          </p>
-        </div>
-        <aside className="premise__stats">
-          <div className="margin-note">
-            <b>Einordnung im Alltag</b>
-            Ein FAQ-Chatbot ist Stufe 3.
-            Dieselbe Sprach-KI, die Bewerbungen
-            bewertet, ist Stufe 2.
-          </div>
-          <div className="margin-note">
-            <b>GPAI · Art. 51 bis 56</b>
-            Anbieterpflichten seit 2. August 2025.
-            Kommission kann ab 2. August 2026
-            durchsetzen.
-          </div>
-        </aside>
-      </div>
-    </section>
+      <SubHeading>Der Sonderfall: große KI-Modelle (GPAI)</SubHeading>
+      <Text
+        notes={[
+          {
+            title: "GPAI, Art. 51 bis 56",
+            text: "Anbieterpflichten seit 2. August 2025. Kommission kann sie seit 2. August 2026 durchsetzen.",
+            repeats: true,
+          },
+        ]}
+      >
+        <p>
+          Der Sonderfall sind <strong>KI-Modelle mit allgemeinem
+          Verwendungszweck</strong> (GPAI), also die Modelle hinter
+          Werkzeugen wie ChatGPT, Claude oder Gemini. Für sie gilt
+          unabhängig vom Einsatzzweck ein eigenes Kapitel: Ihre Anbieter
+          müssen seit dem 2. August 2025 technische
+          Dokumentation bereitstellen, das EU-Urheberrecht achten und eine
+          Zusammenfassung der Trainingsdaten veröffentlichen. Für Modelle,
+          die schon vor diesem Tag auf dem Markt waren, läuft die Frist bis
+          zum 2. August 2027.{" "}
+          <Ref>
+            (Quelle: EU AI Act Art. 51 bis 56, Art. 111 Abs. 3, Art. 113)
+          </Ref>
+        </p>
+        <p>
+          Am 10. Juli 2025 veröffentlichte die Kommission einen freiwilligen
+          GPAI-Verhaltenskodex, den unter anderem OpenAI, Anthropic, Google
+          und Microsoft unterzeichnet haben. Die Kommission stuft ihn als
+          geeignetes freiwilliges Mittel ein, mit dem Anbieter die
+          Einhaltung der Regeln nachweisen können. Durchsetzen kann sie die
+          GPAI-Pflichten seit dem 2. August 2026.{" "}
+          <Ref>
+            (Quelle: Europäische Kommission, General-Purpose AI Code of
+            Practice, 10. Juli 2025)
+          </Ref>
+        </p>
+      </Text>
+    </Section>
   );
 }

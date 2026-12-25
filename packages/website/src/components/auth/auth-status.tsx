@@ -74,9 +74,9 @@ export function AuthStatus({
   const label = signedIn ? copy.account : copy.login;
   const Icon = signedIn ? UserRound : LogIn;
 
-  // The cobalt pill of the studio header. It never turns black: hover lifts
-  // the pill and deepens its shadow instead of swapping the fill for ink.
-  // min-w fits the widest label ("ANMELDEN") so the control keeps its width
+  // An outlined button: signing in is for learners, so it stays quieter than
+  // the page's own main action.
+  // min-w fits the widest label ("Anmelden") so the control keeps its width
   // when the session resolves to "Konto" and nothing beside it shifts. In the
   // desktop header, a desktop-nav container narrower than 44rem (only reached
   // when the page is zoomed while the lg layout still applies) keeps the
@@ -88,13 +88,13 @@ export function AuthStatus({
       onClick={onNavigate}
       data-auth-status={mobile ? "mobile" : "desktop"}
       className={cn(
-        "inline-flex min-h-11 min-w-[7.5rem] items-center justify-center gap-2 rounded-xl border border-brand-cobalt bg-brand-cobalt px-3 py-2 font-ui-mono text-xs font-bold uppercase tracking-[0.08em] text-white outline-none transition-[box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:ring-2 focus-visible:ring-brand-cobalt focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transform-none motion-reduce:transition-none",
+        "inline-flex min-h-11 min-w-[7.5rem] items-center justify-center gap-2 rounded-md border border-foreground px-3 py-2 text-base font-bold text-foreground outline-none transition-colors duration-150 hover:bg-card-hover focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none",
         mobile
-          ? "mt-3 w-full justify-between px-4"
+          ? "mt-3 w-full"
           : "@max-[44rem]/desktop-nav:min-w-11 @max-[44rem]/desktop-nav:px-0",
       )}
     >
-      <Icon size={14} aria-hidden="true" />
+      <Icon size={16} aria-hidden="true" />
       <span className={cn(!mobile && "@max-[44rem]/desktop-nav:sr-only")}>
         {label}
       </span>

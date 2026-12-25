@@ -18,8 +18,8 @@ const POST = BLOG_POSTS.find((post) => post.slug === "ki-in-der-ausbildung")!;
 
 /** Rendered article text with a space between text nodes. */
 function articleText(): string {
-  const article = document.querySelector("article.post-wz");
-  if (!article) throw new Error("article.post-wz missing");
+  const article = document.querySelector("article.art");
+  if (!article) throw new Error("article.art missing");
   const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
   const parts: string[] = [];
   while (walker.nextNode()) parts.push(walker.currentNode.textContent ?? "");
@@ -82,7 +82,7 @@ describe("KiInDerAusbildungPage", () => {
       screen.getByRole("button", { name: "Fragenliste drucken" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("navigation", { name: "§ Lesepunkte" }),
+      screen.getByRole("navigation", { name: "Inhalt" }),
     ).toBeInTheDocument();
 
     const text = articleText();
@@ -90,8 +90,10 @@ describe("KiInDerAusbildungPage", () => {
     expect(text).toMatch(/§\s37\sAbs\.\s6/);
     expect(text).toMatch(/1\.\sOktober\s2026/);
     expect(text).toMatch(/30\.\sNovember\s2026/);
+    // The election window has closed.
+    expect(text).toMatch(/30\.\sNovember\s2026\sliefen die regelmäßigen Wahlen/);
     expect(text).toMatch(/2\.\sDezember\s2027/);
-    expect(text).toMatch(/Stand:\s27\.\sSeptember\s2026\.\sKeine Rechtsberatung\./);
+    expect(text).toMatch(/Stand:\s25\.\sDezember\s2026\.\sKeine Rechtsberatung\./);
     expect(text).not.toContain("Weiterlesen");
     expect(text).not.toContain("Zertifikat erforderlich");
     expect(text).not.toContain("sicherstellen");
@@ -106,19 +108,16 @@ describe("KiInDerAusbildungPage", () => {
 
     const hero = document.getElementById("hero")!;
     // The reason to visit is in the first view: jump, print, download.
-    const actions = hero.querySelector(".wz-hero__actions")!;
     expect(
-      within(actions as HTMLElement).getByRole("link", { name: /Zur Fragenliste/ }),
+      within(hero).getByRole("link", { name: "Zur Fragenliste" }),
     ).toHaveAttribute("href", "#fragen");
     expect(
-      within(actions as HTMLElement).getByRole("button", { name: "Drucken" }),
-    ).not.toHaveClass("wz-btn--primary");
+      within(hero).getByRole("button", { name: "Drucken" }),
+    ).toHaveAttribute("data-tone", "secondary");
     expect(
-      within(actions as HTMLElement).getByRole("link", { name: "Markdown" }),
+      within(hero).getByRole("link", { name: "Herunterladen" }),
     ).toHaveAttribute("download");
-    // One lede sentence; the audience is the "Für" fact only.
-    expect(hero.querySelectorAll(".wz-hero__lede")).toHaveLength(1);
-    expect(hero.querySelector(".wz-hero__intro")).toBeNull();
+    // The audience is the "Für" fact only.
     expect(within(hero).queryByRole("link", { name: "zum Drucken und Herunterladen" })).toBeNull();
     expect(hero).not.toHaveTextContent("Vorwissen brauchst du keins");
     const grenzen = document.getElementById("grenzen")!.textContent ?? "";
@@ -129,9 +128,7 @@ describe("KiInDerAusbildungPage", () => {
         name: "Was die JAV kann und welche Rechte der Betriebsrat hat",
       }),
     ).toBeInTheDocument();
-    // The exercise lines up with the title column like every other block.
-    expect(document.querySelector(".wz-task")?.parentElement).toHaveClass("wz-body");
-    expect(document.querySelector("#fragen .wz-caption")).toHaveTextContent(
+    expect(document.getElementById("fragen")).toHaveTextContent(
       "Druckt auf A4, keine Frage wird auf zwei Seiten getrennt.",
     );
   });
@@ -155,28 +152,34 @@ describe("KiInDerAusbildungPage", () => {
     );
   });
 
-  it("derives the Route from the registry and the sheet's review date", async () => {
+  it("takes the dates from the legal registry", async () => {
     getRequestLocaleMock.mockResolvedValue("de");
     render(await KiInDerAusbildungPage());
 
-    const route = screen.getByRole("list", { name: "Termine" });
-    const stations = within(route).getAllByRole("listitem");
-    expect(stations.map((station) => station.getAttribute("data-state"))).toEqual([
-      "past",
-      "past",
-      "future",
-      "future",
-    ]);
-    expect(stations[2]).toHaveTextContent(
+    const dates = within(screen.getByRole("list", { name: "Termine" }))
+      .getAllByRole("heading", { level: 3 })
+      .map((heading) => heading.textContent?.replaceAll("\u00a0", " "));
+    expect(dates).toEqual([
+      "2. Februar 2025",
+      "27. Juli 2026",
       "1. Oktober 2026 bis 30. November 2026",
-    );
-    expect(stations[2]).toHaveTextContent("(kommt noch)");
-    expect(stations[0]).toHaveTextContent("(gilt schon)");
-    expect(route.querySelector('[data-state="current"]')).toBeNull();
-    // The legend names the date the stations are drawn for.
-    expect(route.nextElementSibling).toHaveTextContent(
-      /^Stationen mit Stand 27\.\sSeptember\s2026\. .*Markiert heißt, sie läuft gerade\./,
-    );
+      "2. Dezember 2027",
+    ]);
+  });
+
+  it("lists every section and every question group in the contents", async () => {
+    getRequestLocaleMock.mockResolvedValue("de");
+    render(await KiInDerAusbildungPage());
+    const sheet = await loadQuestionSheet("ki-in-der-ausbildung-fragen", "de");
+
+    const links = within(
+      screen.getByRole("navigation", { name: "Inhalt" }),
+    ).getAllByRole("link");
+    expect(links).toHaveLength(SECTION_IDS.length - 1 + sheet.groups.length);
+    for (const link of links) {
+      const id = link.getAttribute("href")!.slice(1);
+      expect(document.getElementById(id), `#${id}`).not.toBeNull();
+    }
   });
 
   it("links statutes, the exercise questions and the catalog courses", async () => {
@@ -195,7 +198,7 @@ describe("KiInDerAusbildungPage", () => {
     );
     // One tap target for the three questions (44px rule): the phrase links
     // to the first of them.
-    const exercise = document.querySelector(".wz-task")!;
+    const exercise = document.querySelector("[data-exercise]")!;
     expect(
       [...exercise.querySelectorAll("a")].map((link) => [
         link.textContent,
@@ -239,22 +242,22 @@ describe("KiInDerAusbildungPage", () => {
       "/vorlagen/ki-in-der-ausbildung-fragen.en.md",
     );
     expect(
-      screen.getByRole("navigation", { name: "§ Reading points" }),
+      screen.getByRole("navigation", { name: "Contents" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Print the question list" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Back to the blog" }),
+      screen.getByRole("link", { name: "All articles" }),
     ).toHaveAttribute("href", "/en/blog");
 
     const text = articleText();
     for (const german of ["Rechtsgrundlage", "Fragenliste drucken", "Übung"]) {
       expect(text).not.toContain(german);
     }
-    expect(text).toMatch(/Status:\s27\sSeptember\s2026\.\sNot legal advice\./);
+    expect(text).toMatch(/Status:\s25\sDecember\s2026\.\sNot legal advice\./);
     expect(text).toMatch(/1\sOctober\s2026\sto\s30\sNovember\s2026/);
-    expect(text).toMatch(/Milestones as of 27\sSeptember\s2026\./);
+    expect(text).toMatch(/or JAV, ran from 1\sOctober\sto\s30\sNovember\s2026/);
     expect(text).toContain("Instead, the law gives it a fixed place");
     expect(text).toContain("see to it that laws, collective agreements");
     expect(text).not.toContain("You need no prior knowledge");
@@ -271,7 +274,7 @@ describe("KiInDerAusbildungPage", () => {
     ).toHaveAttribute("href", "#fragen");
 
     // German terms carry lang="de" (WCAG 3.1.2); axe does not check this.
-    const german = [...document.querySelectorAll('article.post-wz [lang="de"]')]
+    const german = [...document.querySelectorAll('article.art [lang="de"]')]
       .filter((node) => node.tagName === "SPAN")
       .map((node) => node.textContent);
     expect(german).toEqual(
@@ -291,13 +294,13 @@ describe("KiInDerAusbildungPage", () => {
       "https://www.gesetze-im-internet.de/betrvg/",
       "https://www.bibb.de/de/207534.php",
     ]) {
-      const row = document.querySelector(`article.post-wz a.wz-row[href="${href}"]`);
+      const row = document.querySelector(`article a[href="${href}"]`);
       expect(row, href).toHaveAttribute("hreflang", "de");
       expect(row, href).toHaveTextContent("in German");
     }
     expect(
       document.querySelector(
-        'a.wz-row[href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj"]',
+        '#quellen a[href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj"]',
       ),
     ).not.toHaveTextContent("in German");
     for (const pattern of DROPPED_OR_REPLACED) {

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { CapsLine, PlakatBand, PosterNumeral } from "@/components/plakat";
-import { posterTitleFallbackStyle } from "@/lib/plakat/fit";
+import { posterTitleStyle } from "@/lib/plakat/fit";
 import type { ChapterBand as ChapterBandData } from "@/features/books/lib/book-reader-content";
 import type { Locale } from "@/lib/i18n/locale";
 
@@ -77,7 +77,7 @@ export function ChapterBand({
       <h1
         id={headingId}
         className="poster-title mt-2 max-w-[16ch] max-sm:text-[2.25rem] text-scene-ink sm:mt-4"
-        style={posterTitleFallbackStyle(title)}
+        style={posterTitleStyle(title)}
       >
         {title}
       </h1>

@@ -21,6 +21,8 @@ test.describe("QA sweep - public reputation routes", () => {
 
   for (const route of [
     "/",
+    "/tests",
+    "/so-teste-ich",
     "/ueber-mich",
     "/open-source",
     "/kurse",
@@ -37,10 +39,16 @@ test.describe("QA sweep - public reputation routes", () => {
     });
   }
 
-  test("homepage links to public reputation resources", async ({ page }) => {
+  test("homepage links to the lab, the workshops and the apps", async ({ page }) => {
     await gotoAndAssertOk(page, "/");
     const main = page.getByRole("main");
-    for (const href of ["/kurse", "/buecher", "/demos", "/open-source"] as const) {
+    for (const href of [
+      "/tests",
+      "/so-teste-ich",
+      "/workshops/angebote-mit-ki-vergleichen",
+      "/open-source/tools/cv-engine/live",
+      "/ueber-mich",
+    ] as const) {
       await expect(main.locator(`a[href="${href}"]`).first()).toBeVisible();
     }
   });

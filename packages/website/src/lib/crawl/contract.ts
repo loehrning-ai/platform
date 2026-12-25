@@ -40,6 +40,11 @@ export const NOINDEX_HEADER = "noindex, nofollow, noarchive";
 
 const PUBLIC_INDEXABLE_PATHS = [
   "/",
+  // The test lab: the eight everyday tasks, one lasting page per task, and
+  // the rules Tim tests by.
+  "/tests",
+  "/tests/:slug",
+  "/so-teste-ich",
   "/einstieg",
   "/ki-check",
   "/kurse",
@@ -274,6 +279,7 @@ const PUBLIC_ASSET_PATHS = [
   "/imported-courses/:path*",
   "/artifacts/:path*",
   "/ueber-mich/tim-loehr.jpg",
+  "/lab/globe/:path*",
   "/logo/:path*",
   // Workshop fonts and images keep the year-long immutable class: their
   // content never changes under the same name. This entry must precede the
@@ -288,7 +294,11 @@ const PUBLIC_ASSET_PATHS = [
 // would keep a returning learner or presenter on an old deck runtime, old
 // speaker notes or an old guide. They stay public assets for crawling but
 // revalidate hourly. Only /workshops/:slug/assets/ above stays immutable.
-const REVALIDATING_ASSET_PATHS = ["/workshops/:slug/:path*"] as const;
+// The test papers are redrawn in place too when a task is corrected.
+const REVALIDATING_ASSET_PATHS = [
+  "/workshops/:slug/:path*",
+  "/lab/papers/:path*",
+] as const;
 
 // File-convention OG/Twitter images emit as .png, both at the root and under
 // dynamic page prefixes (e.g. /blog/<slug>/opengraph-image.png). They must be
@@ -770,8 +780,12 @@ export const CRAWL_CONTRACT: readonly CrawlRoute[] = [
   ),
   ...PUBLIC_INDEXABLE_PATHS.map((path) =>
     route(path, "public-indexable", "Public canonical HTML for search and AI retrieval.", {
-      priority: path === "/" ? 1 : path === "/kurse" ? 0.85 : 0.6,
-      changeFrequency: path === "/" || path === "/kurse" || path === "/blog" ? "weekly" : "monthly",
+      priority:
+        path === "/" ? 1 : path === "/tests" ? 0.9 : path === "/kurse" ? 0.85 : 0.6,
+      changeFrequency:
+        path === "/" || path === "/tests" || path === "/kurse" || path === "/blog"
+          ? "weekly"
+          : "monthly",
     }),
   ),
   // Published book chapter readers carry index metadata and are enumerated
@@ -798,7 +812,7 @@ export const CRAWL_CONTRACT: readonly CrawlRoute[] = [
     }),
   ),
   ...REVALIDATING_ASSET_PATHS.map((path) =>
-    route(path, "public-assets", "Public workshop bundle file, republished in place; revalidates instead of caching immutably.", {
+    route(path, "public-assets", "Public workshop bundle file or test paper, republished in place; revalidates instead of caching immutably.", {
       includeInSitemap: false,
       cache: "public-short",
     }),

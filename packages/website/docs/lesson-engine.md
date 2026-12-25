@@ -48,7 +48,7 @@ projection. Engine lessons get no auto-injected glossary flashcards.
 | Course hub with progress rings | `src/features/courses/lesson-engine/components/module-overview.tsx` |
 | Lab widgets | `src/features/courses/widgets/components/lab/*.tsx` (primitives in `_lab.tsx`) |
 | Widget kinds and registry | `src/features/courses/widgets/lib/types.ts` (`LAB_KINDS`), `src/features/courses/widgets/components/registry.tsx` |
-| Design tokens | `src/app/globals.css` (`--shadow-lab*`, `--color-lab-*`, `.lab-wash-*`, `.lab-grid-paper`) |
+| Design tokens | `src/app/globals.css` (`--shadow-lab*`, `--color-lab-*`, `.lab-wash-*`) |
 | Live-region and completion contract | `src/features/courses/lesson-engine/components/lesson-engine-design-contract.test.ts` |
 | Pilot content | `content/ki-fuehrerschein/block-{1..4}-*-lessons.json` and `en/` |
 
@@ -606,8 +606,7 @@ The lesson surface is calm and premium, not the poster look. The rules:
 - Figtree type, paper grounds only (never black or near-black).
 - Rounded 16-24px sheets (`rounded-2xl`, `rounded-3xl`).
 - Depth only through `shadow-lab-sm`, `shadow-lab` and `shadow-lab-lg`.
-- Brand washes: `lab-wash-sky`, `lab-wash-peach`, `lab-wash-acid` and
-  `lab-grid-paper`.
+- Brand washes: `lab-wash-sky`, `lab-wash-peach` and `lab-wash-acid`.
 - Kobalt (`lab-accent`) as the interactive accent; good, bad and warn tones
   with soft backgrounds. Colour is never the only signal (icon plus word).
 - Motion through `m.*` inside a `MotionProvider` (`LessonFlow`,
@@ -701,7 +700,7 @@ boxes, no poster numerals and no scene-coloured headings.
    - `src/features/courses/catalog/catalog.ts` (`duration`, `durationMinutes`,
      `totalLessons`, `unitLabel`, `unitCount`, description) and
      `catalog-copy.ts` (EN).
-   - `src/components/home/home-copy.ts` and, if needed,
+   - `src/features/home/lib/home-copy.ts` and, if needed,
      `course-hub-copy.ts` promises.
 9. **Lint config**: rename the file entries in
    `scripts/content-lint.voice-scope.json`.

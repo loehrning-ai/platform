@@ -25,7 +25,7 @@ describe("root layout locale", () => {
     // Poster scenes are fixed colour pairs; a browser dark mode must not
     // recolour form controls or scrollbars under them (meta color-scheme).
     expect(viewport.colorScheme).toBe("light");
-    expect(viewport.themeColor).toBe("#f7f1e7");
+    expect(viewport.themeColor).toBe("#ffffff");
   });
 
   it.each(["de", "en"] as const)(
@@ -76,14 +76,14 @@ describe("root layout locale", () => {
       "de",
       "de_DE",
       "en_GB",
-      "Freie KI- und Daten-Lernplattform",
+      "Testlabor für KI im Alltag",
       "/site.webmanifest",
     ],
     [
       "en",
       "en_GB",
       "de_DE",
-      "Open AI and data learning platform",
+      "Tim Löhr's test lab for AI in everyday life",
       "/site.en.webmanifest",
     ],
   ] as const)(

@@ -16,7 +16,6 @@ export interface AgentAccountCopy {
     readonly title: string;
     readonly description: string;
   };
-  readonly eyebrow: string;
   readonly title: string;
   readonly intro: string;
   readonly backToAccount: string;

@@ -1,6 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import {
+  SITE_BUTTON,
+  SITE_BUTTON_QUIET,
+  SITE_CONTAINER,
+  SITE_H3,
+  SITE_LINK,
+} from "@/components/site/classes";
+import { PageHead } from "@/components/site/page-head";
+import { cx } from "@/components/werk/cx";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { reportApiError } from "@/lib/observability/api-error";
@@ -28,49 +37,43 @@ export async function generateMetadata(): Promise<Metadata> {
   return createNoindexPageMetadata(CONSENT_COPY[locale].metadata);
 }
 
-const FIELD_LABEL_CLASS =
-  "font-mono text-xs font-bold uppercase tracking-[0.12em] text-brand-orange";
+/** A line across the page, the heading on the left, the facts on the right. */
+const ROW_CLASS =
+  "grid gap-x-16 gap-y-4 border-t border-foreground py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:py-12";
 
-/** 44px minimum target, shared by both decision buttons. */
-const DECISION_BUTTON_CLASS =
-  "inline-flex min-h-11 w-full items-center justify-center rounded-xl border px-6 py-3 text-sm font-semibold tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-auto";
+const NOTE_CLASS =
+  "max-w-[62ch] break-words text-[1.0625rem] leading-relaxed text-muted-foreground";
 
 function PageShell({
   copy,
   locale,
-  eyebrow,
   title,
+  lead,
   children,
 }: {
   readonly copy: ConsentPageCopy;
   readonly locale: Locale;
-  readonly eyebrow: string;
   readonly title: string;
+  readonly lead?: string;
   readonly children: React.ReactNode;
 }) {
   return (
-    <section className="py-8 sm:py-12">
-      <div className="mx-auto w-full min-w-0 max-w-3xl px-4 sm:px-6">
-        <header className="border-b border-border pb-6">
-          <div className="h-[3px] w-16 bg-brand-orange" />
-          <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[0.16em] text-brand-orange">
-            {eyebrow}
-          </p>
-          <h1 className="mt-3 text-pretty text-[clamp(1.75rem,3.2vw,2.75rem)] font-bold leading-[1.02] tracking-[-0.035em] text-foreground">
-            {title}
-          </h1>
-        </header>
+    <>
+      <PageHead
+        title={title}
+        lead={lead}
+        titleClassName="max-w-[18ch] break-words"
+      />
+      <div className={cx(SITE_CONTAINER, "pb-16 lg:pb-28")}>
         {children}
-        <p className="mt-8 border-t border-border pt-6 text-sm leading-relaxed">
-          <Link
-            href={localizeHref("/konto", locale)}
-            className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4 hover:text-brand-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            {copy.accountLink}
-          </Link>
-        </p>
+        <Link
+          href={localizeHref("/konto", locale)}
+          className={cx(SITE_LINK, "mt-6 text-[1.0625rem]")}
+        >
+          {copy.accountLink}
+        </Link>
       </div>
-    </section>
+    </>
   );
 }
 
@@ -84,22 +87,12 @@ function ConsentError({
   readonly kind: ConsentErrorKind;
 }) {
   return (
-    <PageShell
-      copy={copy}
-      locale={locale}
-      eyebrow={copy.errorEyebrow}
-      title={copy.errorHeading}
-    >
-      <div
-        role="alert"
-        className="mt-6 border border-border border-l-[3px] border-l-brand-orange bg-card p-4 sm:p-6"
-      >
-        <p className="max-w-2xl break-words text-base leading-relaxed text-foreground">
+    <PageShell copy={copy} locale={locale} title={copy.errorHeading}>
+      <div role="alert" className="border-t border-foreground pt-8">
+        <p className="max-w-[56ch] break-words text-xl leading-relaxed">
           {copy.errorBodies[kind]}
         </p>
-        <p className="mt-3 max-w-2xl break-words text-sm leading-relaxed text-muted-foreground">
-          {copy.errorNextStep}
-        </p>
+        <p className={cx(NOTE_CLASS, "mt-3")}>{copy.errorNextStep}</p>
       </div>
     </PageShell>
   );
@@ -115,12 +108,10 @@ function RequestField({
   readonly mono?: boolean;
 }) {
   return (
-    <div className="grid gap-1 py-3">
-      <dt className={FIELD_LABEL_CLASS}>{label}</dt>
+    <div className="grid gap-x-6 gap-y-0.5 border-t border-hairline py-3 text-[1.0625rem] leading-relaxed first:border-t-0 first:pt-0 sm:grid-cols-[12rem_minmax(0,1fr)]">
+      <dt className="text-muted-foreground">{label}</dt>
       <dd
-        className={`min-w-0 break-words text-sm leading-relaxed text-foreground${
-          mono ? " font-mono" : ""
-        }`}
+        className={cx("min-w-0 break-words font-bold", mono && "break-all font-mono font-normal")}
       >
         {value}
       </dd>
@@ -142,86 +133,75 @@ function ConsentScreen({
     <PageShell
       copy={copy}
       locale={locale}
-      eyebrow={copy.eyebrow}
       title={copy.title}
+      lead={[
+        copy.introduction(clientName),
+        details.userEmail ? copy.signedInAs(details.userEmail) : "",
+      ]
+        .join(" ")
+        .trim()}
     >
-      <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-        {copy.introduction(clientName)}
-      </p>
-      {details.userEmail ? (
-        <p className="mt-3 break-words text-sm leading-relaxed text-muted-foreground">
-          {copy.signedInAs(details.userEmail)}
-        </p>
-      ) : null}
-
-      <section
-        aria-labelledby="oauth-consent-request"
-        className="mt-6 border border-border border-l-[3px] border-l-brand-orange bg-card p-4 sm:p-6"
-      >
-        <h2
-          id="oauth-consent-request"
-          className="text-lg font-bold tracking-[-0.02em] text-foreground"
-        >
+      <section aria-labelledby="oauth-consent-request" className={ROW_CLASS}>
+        <h2 id="oauth-consent-request" className={SITE_H3}>
           {copy.requestHeading}
         </h2>
-        <dl className="mt-4 divide-y divide-border border-y border-border">
-          <RequestField label={copy.clientNameLabel} value={clientName} />
-          <RequestField label={copy.clientIdLabel} value={details.clientId} mono />
-          <RequestField
-            label={copy.clientSiteLabel}
-            value={details.clientSite ?? copy.clientSiteUnknown}
-          />
-          <RequestField
-            label={copy.redirectHostLabel}
-            value={details.redirectHost ?? copy.redirectHostUnknown}
-            mono
-          />
-        </dl>
-        <p className="mt-4 max-w-2xl break-words text-sm leading-relaxed text-muted-foreground">
-          {copy.redirectHostNote}
-        </p>
+        <div className="min-w-0">
+          <dl>
+            <RequestField label={copy.clientNameLabel} value={clientName} />
+            <RequestField
+              label={copy.clientIdLabel}
+              value={details.clientId}
+              mono
+            />
+            <RequestField
+              label={copy.clientSiteLabel}
+              value={details.clientSite ?? copy.clientSiteUnknown}
+            />
+            <RequestField
+              label={copy.redirectHostLabel}
+              value={details.redirectHost ?? copy.redirectHostUnknown}
+              mono
+            />
+          </dl>
+          <p className={cx(NOTE_CLASS, "mt-4")}>{copy.redirectHostNote}</p>
+        </div>
       </section>
 
-      <section aria-labelledby="oauth-consent-scopes" className="mt-6">
-        <h2
-          id="oauth-consent-scopes"
-          className="text-lg font-bold tracking-[-0.02em] text-foreground"
-        >
+      <section aria-labelledby="oauth-consent-scopes" className={ROW_CLASS}>
+        <h2 id="oauth-consent-scopes" className={SITE_H3}>
           {copy.scopesHeading}
         </h2>
-        {details.scopes.length > 0 ? (
-          <ul className="mt-4 divide-y divide-border border-y border-border">
-            {details.scopes.map((scope) => (
-              <li
-                key={scope}
-                className="grid min-w-0 gap-1 py-3 text-sm leading-relaxed"
-              >
-                <span className="font-mono text-xs text-brand-orange">
-                  {scope}
-                </span>
-                <span className="min-w-0 break-words text-foreground">
-                  {scopeLine(scope, copy)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-4 max-w-2xl break-words text-sm leading-relaxed text-foreground">
-            {copy.noScopes}
-          </p>
-        )}
-        <p className="mt-4 max-w-2xl break-words text-sm leading-relaxed text-muted-foreground">
-          {copy.platformAccess}
-        </p>
-        <p className="mt-3 max-w-2xl break-words text-sm leading-relaxed text-muted-foreground">
-          {copy.tokenPower}
-        </p>
+        <div className="min-w-0">
+          {details.scopes.length > 0 ? (
+            <ul>
+              {details.scopes.map((scope) => (
+                <li
+                  key={scope}
+                  className="grid min-w-0 gap-x-6 gap-y-0.5 border-t border-hairline py-3 text-[1.0625rem] leading-relaxed first:border-t-0 first:pt-0 sm:grid-cols-[12rem_minmax(0,1fr)]"
+                >
+                  <span className="break-all font-mono text-muted-foreground">
+                    {scope}
+                  </span>
+                  <span className="min-w-0 break-words">
+                    {scopeLine(scope, copy)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="max-w-[62ch] break-words text-[1.0625rem] leading-relaxed">
+              {copy.noScopes}
+            </p>
+          )}
+          <p className={cx(NOTE_CLASS, "mt-4")}>{copy.platformAccess}</p>
+          <p className={cx(NOTE_CLASS, "mt-3")}>{copy.tokenPower}</p>
+        </div>
       </section>
 
       <form
         method="post"
         action="/oauth/consent/entscheidung"
-        className="mt-8 border-t border-border pt-6"
+        className="border-t border-foreground pt-8 lg:pt-12"
       >
         <input
           type="hidden"
@@ -234,7 +214,7 @@ function ConsentScreen({
             type="submit"
             name="entscheidung"
             value="zustimmen"
-            className={`${DECISION_BUTTON_CLASS} border-brand-orange bg-brand-orange text-white hover:border-kupfer-dark hover:bg-kupfer-dark`}
+            className={cx(SITE_BUTTON, "sm:min-w-52")}
           >
             {copy.approve}
           </button>
@@ -242,12 +222,12 @@ function ConsentScreen({
             type="submit"
             name="entscheidung"
             value="ablehnen"
-            className={`${DECISION_BUTTON_CLASS} border-border bg-background text-foreground hover:border-foreground hover:bg-card`}
+            className={cx(SITE_BUTTON_QUIET, "sm:min-w-52")}
           >
             {copy.deny}
           </button>
         </div>
-        <p className="mt-4 max-w-2xl break-words text-sm leading-relaxed text-muted-foreground">
+        <p className={cx(NOTE_CLASS, "mt-4")}>
           {copy.denyNote}
         </p>
       </form>

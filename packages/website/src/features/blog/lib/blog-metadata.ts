@@ -39,14 +39,14 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     titleDe: "Der EU AI Act: was er bedeutet, wenn du keine Juristin bist",
     titleEn: "The EU AI Act: what it means if you are not a lawyer",
     summary:
-      "Was schon gilt und was ab 2. August 2026 dazukommt. Stand: AI Omnibus, Juli 2026.",
+      "Was heute gilt und was ab Dezember 2027 dazukommt. Stand: Dezember 2026.",
     summaryEn:
-      "What already applies and what changes on 2 August 2026. As of the AI Omnibus, July 2026.",
+      "What applies today and what follows from December 2027. As of December 2026.",
     datePublished: "2026-07-16",
-    dateModified: "2026-07-28",
+    dateModified: "2026-12-25",
     tags: ["EU AI Act", "Rechtliche Grundlagen"],
     tagsEn: ["EU AI Act", "Legal foundations"],
-    readingTimeMin: 11,
+    readingTimeMin: 13,
     postNumber: 1,
   },
   {
@@ -59,7 +59,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     summaryEn:
       "Rights of youth reps and works councils, 20 printable questions, with sources.",
     datePublished: "2026-09-27",
-    dateModified: "2026-09-27",
+    dateModified: "2026-12-25",
     tags: ["KI in der Ausbildung", "Mitbestimmung"],
     tagsEn: ["AI in apprenticeships", "Co-determination"],
     // German page: about 3,800 rendered words with the sheet, 16.5 minutes

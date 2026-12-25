@@ -1,7 +1,8 @@
 import type { Locale } from "@/lib/i18n/locale";
 import { CommandCopyButton } from "./command-copy-button";
 
-const SHA = /^[a-f0-9]{40}$/;
+/** The pin, also as the last word of a `(subshell)`. */
+const SHA = /^[a-f0-9]{40}\)*$/;
 
 const depth = (text: string) =>
   (text.match(/\(/g)?.length ?? 0) - (text.match(/\)/g)?.length ?? 0);
@@ -92,7 +93,7 @@ export function CommandBlock({
 }) {
   const lines = commandLines(command);
   return (
-    <div className="flow-root border border-foreground bg-background p-1.5">
+    <div className="flow-root rounded-md border border-border bg-white p-2 text-foreground">
       <CommandCopyButton
         command={command}
         label={label}
@@ -100,7 +101,7 @@ export function CommandBlock({
         className="float-right ml-2"
       />
       <pre
-        className="whitespace-pre-wrap px-1.5 py-2 font-mono text-[0.8125rem] leading-relaxed sm:text-sm"
+        className="whitespace-pre-wrap px-2 py-2.5 font-mono text-[0.9375rem] leading-relaxed"
       >
         <code data-quickstart={quickstart ? "" : undefined}>
           {lines.map((line, index) => (

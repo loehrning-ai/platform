@@ -1,11 +1,18 @@
-import { GraduationCap, Home, UserRound, Wrench } from "lucide-react";
+import {
+  GraduationCap,
+  Home,
+  ListChecks,
+  Presentation,
+  UserRound,
+} from "lucide-react";
 import { GLOBAL_NAVIGATION_COPY } from "@/lib/i18n/global-copy";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import {
   ACCOUNT_ROUTES,
+  LAB_ROUTES,
   LEARNING_ROUTES,
-  PRACTICE_ROUTES,
+  WORKSHOP_ROUTES,
 } from "@/lib/navigation/site-sections";
 import {
   MobileTabBarLinks,
@@ -16,7 +23,7 @@ import {
  * Bottom tab bar of the mobile companion shell (see docs/experience-system.md,
  * "Mobile Companion Shell").
  *
- * Below `lg` this is the persistent navigation: four destinations, fixed to the
+ * Below `lg` this is the persistent navigation: five destinations, fixed to the
  * bottom edge, `--tabbar-h` tall plus the device inset. At `lg` and above it is
  * `display: none` and the desktop header is unchanged. It renders on the server,
  * so it is present in the first response and nothing about it appears, moves or
@@ -47,17 +54,14 @@ import {
  * for both audiences, and the signed-in workbench stays one tap away on the
  * Konto tab.
  *
- * The two middle tabs are the header's two task groups, Lernen and Praxis,
- * with the same labels and the same section table behind them, so the
- * header, the menu sheet, the footer and this bar group every page the same
- * way. Lernen lands on the course hub and Praxis on the workshops, the first
- * page of its group. No path belongs to two tabs.
+ * Tests and Workshops land on the pages the header links under the same
+ * words, and Lernen covers exactly what the header's Lernen menu holds. No
+ * path belongs to two tabs.
  */
 export function buildMobileTabs(locale: Locale): readonly MobileTab[] {
   // Every label, this landmark's accessible name included, comes from
   // GLOBAL_NAVIGATION_COPY. `start` is the short tab-bar form of `home`,
-  // which does not fit a quarter of a 320px viewport; `learning` and
-  // `practice` are the header's own group labels.
+  // which does not fit a fifth of a 320px viewport.
   const globalCopy = GLOBAL_NAVIGATION_COPY[locale];
   const iconClassName = "size-5 shrink-0";
 
@@ -70,18 +74,25 @@ export function buildMobileTabs(locale: Locale): readonly MobileTab[] {
       icon: <Home aria-hidden="true" className={iconClassName} />,
     },
     {
+      id: "tests",
+      href: localizeHref("/tests", locale),
+      matchPaths: LAB_ROUTES,
+      label: globalCopy.tests,
+      icon: <ListChecks aria-hidden="true" className={iconClassName} />,
+    },
+    {
+      id: "workshops",
+      href: localizeHref("/workshops", locale),
+      matchPaths: WORKSHOP_ROUTES,
+      label: globalCopy.workshops,
+      icon: <Presentation aria-hidden="true" className={iconClassName} />,
+    },
+    {
       id: "lernen",
       href: localizeHref("/kurse", locale),
       matchPaths: LEARNING_ROUTES,
       label: globalCopy.learning,
       icon: <GraduationCap aria-hidden="true" className={iconClassName} />,
-    },
-    {
-      id: "praxis",
-      href: localizeHref("/workshops", locale),
-      matchPaths: PRACTICE_ROUTES,
-      label: globalCopy.practice,
-      icon: <Wrench aria-hidden="true" className={iconClassName} />,
     },
     {
       id: "konto",

@@ -1,6 +1,8 @@
 "use client";
 
-import { Download } from "lucide-react";
+import type { ReactNode } from "react";
+import { SITE_BUTTON_QUIET, SITE_H2, SITE_H3 } from "@/components/site/classes";
+import { CodeText } from "@/features/open-source/components/code-text";
 import { CommandBlock } from "@/features/open-source/components/command-block";
 import { CommandCopyButton } from "@/features/open-source/components/command-copy-button";
 import type { Locale } from "@/lib/i18n/locale";
@@ -19,7 +21,24 @@ function download(name: string, text: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** The take-home for the state on screen: PDF, cv.yaml, build command, prompt. */
+const TEXT = "max-w-[60ch] text-pretty text-[1.0625rem] leading-relaxed";
+
+function Row({
+  title,
+  children,
+}: {
+  readonly title: string;
+  readonly children: ReactNode;
+}) {
+  return (
+    <div className="grid gap-x-16 gap-y-3 border-t border-foreground py-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-9">
+      <h3 className={SITE_H3}>{title}</h3>
+      <div className="min-w-0 space-y-4">{children}</div>
+    </div>
+  );
+}
+
+/** What a visitor takes along: PDF, cv.yaml, build command, text for Claude. */
 export function CvLiveTakeHome({
   locale,
   state,
@@ -30,78 +49,60 @@ export function CvLiveTakeHome({
   readonly yaml: string;
 }) {
   const copy = CV_LIVE_COPY[locale];
-  const row =
-    "grid gap-3 border-t border-foreground py-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:gap-6";
-  const title = "text-base font-bold tracking-[-0.01em]";
-  const detail = "text-pretty text-sm leading-relaxed text-muted-foreground";
-  const action =
-    "inline-flex min-h-11 w-fit items-center gap-2 border-2 border-foreground bg-background px-4 text-sm font-semibold text-foreground transition-colors duration-100 hover:bg-foreground hover:text-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange";
   const pdfName = state.pdf?.href.split("/").at(-1) ?? "";
 
   return (
-    <section aria-labelledby="cv-live-take-home" className="mt-12 sm:mt-16" data-cv-take-home="">
-      <h2 id="cv-live-take-home" className="text-xl font-bold tracking-[-0.03em] sm:text-2xl">
+    <section aria-labelledby="cv-live-take-home" data-cv-take-home="">
+      <h2 id="cv-live-take-home" className={SITE_H2}>
         {copy.takeHome}
       </h2>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        {copy.takeHomeLead}
-      </p>
-      <div className="mt-6 border-b border-foreground">
-        <div className={row}>
-          <h3 className={title}>{copy.pdfTitle}</h3>
-          <div className="flex flex-col gap-3">
-            {state.pdf ? (
-              <>
-                <p className={`${detail} break-all`}>
-                  {copy.pdfFile(pdfName, Math.round(state.pdf.sizeBytes / 1024))}
-                </p>
-                <a href={state.pdf.href} download className={action} data-cv-pdf="">
-                  <Download size={16} aria-hidden="true" />
-                  {copy.pdfButton}
-                </a>
-              </>
-            ) : (
-              <p className={detail}>{state.exitCode === 1 ? copy.noPdf : copy.pdfMissing}</p>
-            )}
+      <p className="mt-5 max-w-[56ch] text-lg leading-relaxed">{copy.takeHomeLead}</p>
+      <div className="mt-8 border-b border-foreground lg:mt-10">
+        <Row title={copy.pdfTitle}>
+          {state.pdf ? (
+            <>
+              <p className={`${TEXT} break-words`}>
+                {copy.pdfFile(pdfName, Math.round(state.pdf.sizeBytes / 1024))}
+              </p>
+              <a href={state.pdf.href} download className={SITE_BUTTON_QUIET} data-cv-pdf="">
+                {copy.pdfButton}
+              </a>
+            </>
+          ) : (
+            <p className={TEXT}>{state.exitCode === 1 ? copy.noPdf : copy.pdfMissing}</p>
+          )}
+        </Row>
+        <Row title={copy.yamlTitle}>
+          <p className={TEXT}>{copy.yamlDetail}</p>
+          <button
+            type="button"
+            className={SITE_BUTTON_QUIET}
+            data-cv-yaml=""
+            onClick={() => download("cv.yaml", yaml)}
+          >
+            {copy.yamlButton}
+          </button>
+        </Row>
+        <Row title={copy.promptTitle}>
+          <p className={TEXT}>{copy.promptDetail}</p>
+          <div className="flow-root rounded-md border border-border p-2">
+            <CommandCopyButton
+              command={copy.prompt}
+              label={copy.promptLabel}
+              locale={locale}
+              className="float-right ml-3"
+            />
+            <p className="px-2 py-2 text-[1.0625rem] leading-relaxed">{copy.prompt}</p>
           </div>
-        </div>
-        <div className={row}>
-          <h3 className={`${title} font-mono`}>{copy.yamlTitle}</h3>
-          <div className="flex flex-col gap-3">
-            <p className={detail}>{copy.yamlDetail}</p>
-            <button
-              type="button"
-              className={action}
-              data-cv-yaml=""
-              onClick={() => download("cv.yaml", yaml)}
-            >
-              <Download size={16} aria-hidden="true" />
-              {copy.yamlButton}
-            </button>
-          </div>
-        </div>
-        <div className={row}>
-          <h3 className={title}>{copy.cliTitle}</h3>
-          <div className="flex min-w-0 flex-col gap-3">
-            <p className={detail}>{copy.cliDetail}</p>
-            <CommandBlock command={CV_LIVE_COMMAND} label={copy.cliLabel} locale={locale} />
-          </div>
-        </div>
-        <div className={row}>
-          <h3 className={title}>{copy.promptTitle}</h3>
-          <div className="flex min-w-0 flex-col gap-3">
-            <p className={detail}>{copy.promptDetail}</p>
-            <div className="flow-root border border-foreground bg-background p-1.5">
-              <CommandCopyButton
-                command={copy.prompt}
-                label={copy.promptLabel}
-                locale={locale}
-                className="float-right ml-2"
-              />
-              <p className="px-1.5 py-2 text-sm leading-relaxed">{copy.prompt}</p>
-            </div>
-          </div>
-        </div>
+        </Row>
+        <Row title={copy.cliTitle}>
+          {copy.cliDetail.map((text) => (
+            <p key={text} className={TEXT}>
+              <CodeText text={text} />
+            </p>
+          ))}
+          <CommandBlock command={CV_LIVE_COMMAND} label={copy.cliLabel} locale={locale} />
+        </Row>
       </div>
     </section>
   );

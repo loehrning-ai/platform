@@ -1,43 +1,33 @@
-import { BLOG_POSTS } from "@/features/blog/lib/blog-metadata";
-import { formatSheetDate } from "@/lib/vorlagen/question-sheet";
+import { SITE_BUTTON, SITE_BUTTON_QUIET } from "@/components/site/classes";
 import { downloadPathFor } from "@/lib/vorlagen/registry";
-import { keepLegalRefsTogether } from "../../../components/legal-text";
-import { PostHead } from "../../../components/post-head";
-import { PrintSheetButton } from "../../../components/print-sheet-button";
+import { ArticleHead } from "@/features/blog/components/article";
+import { QuestionsPaper } from "@/features/blog/components/papers";
+import { postBySlug } from "@/features/blog/components/posts";
+import { PrintSheetButton } from "@/features/blog/components/print-sheet-button";
 import { POST_SLUG, SHEET_SLUG } from "../post-copy";
 import { Rich } from "./rich";
 import { copyFor, type SectionProps } from "./shared";
 
-/**
- * The shared post header plus the reason to visit, in the first phone view:
- * one action row (jump to the sheet, print it, download it) above a
- * one-sentence lede, then the three facts.
- */
-export function Hero({ locale, context }: SectionProps) {
+/** The article head with the reason to visit: jump to the list, print it, download it. */
+export function Hero({ locale, sheet, context }: SectionProps) {
   const copy = copyFor(locale);
-  const post = BLOG_POSTS.find((entry) => entry.slug === POST_SLUG);
-  if (!post) throw new Error(`blog manifest has no entry for ${POST_SLUG}`);
-  const byline = [
-    "Tim Löhr",
-    keepLegalRefsTogether(formatSheetDate(post.dateModified, locale)),
-    `${post.readingTimeMin} ${copy.metaReading}`,
-  ];
 
   return (
-    <PostHead
-      slug={POST_SLUG}
+    <ArticleHead
+      post={postBySlug(POST_SLUG)}
+      locale={locale}
       title={copy.title}
-      byline={byline}
+      lead={<Rich source={copy.lede} context={context} />}
+      paper={<QuestionsPaper sheet={sheet} />}
       actions={
         <>
-          <a className="wz-btn" href="#fragen">
+          <a className={SITE_BUTTON} href="#fragen">
             {copy.heroActions.jump}
-            <span aria-hidden="true">↓</span>
           </a>
           <PrintSheetButton label={copy.heroActions.print} tone="secondary" />
           {/* A route handler serves the file, so this is a plain download link, never localized. */}
           <a
-            className="wz-btn"
+            className={SITE_BUTTON_QUIET}
             href={downloadPathFor(SHEET_SLUG, locale)}
             download
             type="text/markdown"
@@ -46,18 +36,6 @@ export function Hero({ locale, context }: SectionProps) {
           </a>
         </>
       }
-      lede={<Rich source={copy.lede} context={context} />}
-    >
-      <dl className="wz-hero__facts">
-        {copy.facts.map((fact) => (
-          <div className="wz-hero__fact" key={fact.label}>
-            <dt>{fact.label}</dt>
-            <dd>
-              <Rich source={fact.value} context={context} />
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </PostHead>
+    />
   );
 }

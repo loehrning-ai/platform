@@ -77,6 +77,9 @@ export default async function AiNativeOperatorModulePage({
   const meta = getModuleMeta(moduleId, locale);
   const lessons = await getModuleLessons(moduleId, locale);
   const objectives = lessons.filter((lesson) => lesson.kind !== "quiz");
+  const duration = getAiNativeOperatorCourseCopy(locale).lesson.minutes(
+    lessons.reduce((total, lesson) => total + lesson.durationMinutes, 0),
+  );
   const displayModuleNumber = meta.code.replace("M0", "");
 
   return (
@@ -108,7 +111,7 @@ export default async function AiNativeOperatorModulePage({
           {copy.lessonUnit(lessons.length)}
         </span>
         <span aria-hidden="true">·</span>
-        <span>{meta.duration}</span>
+        <span>{duration}</span>
         <span aria-hidden="true">·</span>
         <span>{meta.difficulty}</span>
       </div>
@@ -139,7 +142,7 @@ export default async function AiNativeOperatorModulePage({
           {copy.lessons}
         </p>
         <p className="font-mono text-xs text-muted-foreground">
-          {lessons.length} · {meta.duration}
+          {lessons.length} · {duration}
         </p>
       </div>
       <div className="mt-4 flex min-w-0 flex-col divide-y divide-border border-t border-border">

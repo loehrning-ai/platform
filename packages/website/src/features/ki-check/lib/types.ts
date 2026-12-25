@@ -13,9 +13,6 @@ export type DimensionId =
   | "verantwortung"
   | "praxis";
 
-/** Warm CI accent that ties a dimension to its icon tile and bar colour. */
-export type Accent = "kupfer" | "sand" | "amber";
-
 /** Likert value carried by a single answer option (1 lowest, 4 highest). */
 export type LikertScore = 1 | 2 | 3 | 4;
 
@@ -39,15 +36,9 @@ export interface Question {
 
 export interface DimensionMeta {
   readonly id: DimensionId;
-  /** Full name for the result cards. */
   readonly name: string;
-  /** Short axis label for the radar and the step indicator. */
-  readonly short: string;
   /** One-line promise of what the dimension covers. */
   readonly description: string;
-  readonly accent: Accent;
-  /** lucide-react export name, resolved to a component in the UI layer. */
-  readonly iconName: string;
 }
 
 export interface StageBand {
@@ -64,8 +55,6 @@ export interface RatingBand {
   readonly min: number;
   readonly max: number;
   readonly label: string;
-  /** CSS custom property used to tint the dimension bar and radar. */
-  readonly toneVar: string;
 }
 
 /** A single recorded answer. */
@@ -78,11 +67,8 @@ export interface Answer {
 export interface DimensionResult {
   readonly id: DimensionId;
   readonly name: string;
-  readonly short: string;
   /** One-line promise of what the dimension covers. Set once localized. */
   readonly description?: string;
-  readonly accent: Accent;
-  readonly iconName: string;
   /** Sum of the Likert scores answered in this dimension. */
   readonly rawScore: number;
   /** Highest reachable raw score for this dimension. */
@@ -91,7 +77,6 @@ export interface DimensionResult {
   readonly normalizedScore: number;
   readonly stageLevel: StageLevel;
   readonly ratingLabel: string;
-  readonly ratingToneVar: string;
 }
 
 export interface KiCheckResult {

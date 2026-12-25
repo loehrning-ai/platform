@@ -157,9 +157,8 @@ describe("Data Infrastructure bilingual course contract", () => {
     expect(getDataInfraCourseCopy("en").reader.complete).toBe(
       "Complete lesson",
     );
-    expect(getDataInfraCourseCopy("de").landing.stats[1]).toEqual({
-      value: "14",
-      label: "interaktive Modelle",
-    });
+    expect(getDataInfraCourseCopy("de").landing.lead).toContain(
+      "14 interaktive Modelle",
+    );
   });
 });

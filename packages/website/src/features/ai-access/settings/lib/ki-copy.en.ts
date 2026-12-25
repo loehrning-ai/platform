@@ -7,8 +7,7 @@ export const AGENT_ACCOUNT_COPY_EN: AgentAccountCopy = {
     description:
       "Connect your own AI programs to your learning account: access keys, grants, activity and chat.",
   },
-  eyebrow: "Free learning platform · Account",
-  title: "Your AI.",
+  title: "Your AI",
   intro:
     "Connect your own AI program to the platform and chat about the courses on your Anthropic key.",
   backToAccount: "Back to your record",
@@ -122,7 +121,7 @@ export const AGENT_ACCOUNT_COPY_EN: AgentAccountCopy = {
   grantUnknownError: "The grant could not be revoked.",
   grantsSetupTitle: "Grants are not set up yet.",
   grantsSetupBody:
-    "Until then, connect your program with an access key below.",
+    "Until then, connect your program with an access key above.",
   grantsUnavailable:
     "Your granted clients cannot be loaded right now. Reload the page.",
   grantsListLabel: "Granted clients",

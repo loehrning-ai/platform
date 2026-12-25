@@ -9,6 +9,25 @@ vi.mock("@/lib/i18n/request-locale", () => ({
   getRequestLocale: getRequestLocaleMock,
 }));
 
+const { getCourseAccessMock } = vi.hoisted(() => ({
+  getCourseAccessMock: vi.fn(),
+}));
+
+vi.mock("@/features/courses/catalog/access", () => ({
+  getCourseAccess: getCourseAccessMock,
+}));
+
+const { clientProps } = vi.hoisted(() => ({
+  clientProps: [] as { coursesAvailable?: boolean }[],
+}));
+
+vi.mock("@/features/ki-check/components/ki-check-client", () => ({
+  KiCheckClient: (props: { coursesAvailable?: boolean }) => {
+    clientProps.push(props);
+    return null;
+  },
+}));
+
 import KiCheckPage, { generateMetadata } from "./page";
 
 afterEach(cleanup);
@@ -16,6 +35,8 @@ afterEach(cleanup);
 describe("KI check locale route", () => {
   beforeEach(() => {
     getRequestLocaleMock.mockReset();
+    getCourseAccessMock.mockReturnValue({ "ki-fuehrerschein": "unavailable" });
+    clientProps.length = 0;
   });
 
   it.each([
@@ -48,6 +69,19 @@ describe("KI check locale route", () => {
         url: `https://loehrning.ai${canonical}`,
         inLanguage: locale === "de" ? "de-DE" : "en-GB",
       });
+    },
+  );
+
+  it.each([
+    ["account-required", true],
+    ["unavailable", false],
+  ] as const)(
+    "tells the check whether a course can be started (%s)",
+    async (access, coursesAvailable) => {
+      getRequestLocaleMock.mockResolvedValue("de");
+      getCourseAccessMock.mockReturnValue({ "ki-fuehrerschein": access });
+      render(await KiCheckPage());
+      expect(clientProps).toEqual([{ locale: "de", coursesAvailable }]);
     },
   );
 });

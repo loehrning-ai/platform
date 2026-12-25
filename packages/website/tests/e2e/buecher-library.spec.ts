@@ -9,17 +9,17 @@ import { chapters } from "./fixtures/book";
 /**
  * /buecher library index deep-dive (regression coverage). The existing
  * buecher.spec.ts is a light gate (login-free access, auth-gated PDF route,
- * API shape). This spec covers the SHELF rendered by
+ * API shape). This spec covers the page rendered by
  * src/features/books/library/buecher-content.tsx from the src/features/books/lib/books.ts catalog: the
- * Lemons band with the H1, one hub-style row per published book (cover tile,
- * meta line, title, hook), the two cards that open chapter 1 and the book in
- * one tap, the visible chapter list, no collapsible UI, and no horizontal
- * overflow on a phone. Assertions target roles, test IDs and stable catalog
- * strings, so a prose refresh stays green while a real regression (a dropped
- * row, a dead card, a hidden chapter list) fails.
+ * band with the H1 and the chart of one finding with its source, the two
+ * buttons that open chapter 1 and the book in one tap, no collapsible UI, and
+ * no horizontal overflow on a phone. The chapter list is on the page of the
+ * book, one tap away, and is checked there. Assertions target roles, test IDs
+ * and stable catalog strings, so a prose refresh stays green while a real
+ * regression (a missing chart, a dead button, a hidden chapter list) fails.
  *
  * Only ki-landschaft is in the published catalog (src/features/books/lib/books.ts); the
- * other two books are pending re-review and don't render a row.
+ * other two books are pending re-review and don't show.
  */
 
 const ROUTE = "/buecher";
@@ -28,21 +28,20 @@ const BOOKS = [
   {
     slug: "ki-landschaft",
     title: "Von außen gesehen",
-    meta: "Ausgabe Oktober 2026 · 9 Kapitel · 24 Min.",
   },
 ] as const;
 
-const HERO_HEADLINE = "Bücher zum Nachrechnen";
+const HERO_HEADLINE = "Ein Buch über KI auf Firmenwebsites";
 
-// Scope to one row via its testid + the unique book heading it contains.
+// Scope to one book via its testid + the title its lead names.
 function cardFor(page: Page, title: string) {
   return page
     .getByTestId("book-card")
-    .filter({ has: page.getByRole("heading", { level: 2, name: title }) });
+    .filter({ has: page.locator("[data-book-lead]", { hasText: title }) });
 }
 
 test.describe("/buecher library index", () => {
-  test(`loads without login, shows the h1 in the band and exactly ${BOOKS.length} book row(s)`, async ({
+  test(`loads without login, shows the h1 in the band and exactly ${BOOKS.length} book(s)`, async ({
     page,
   }) => {
     const errors = collectBrowserErrors(page);
@@ -51,7 +50,7 @@ test.describe("/buecher library index", () => {
     expect(response?.status(), `status for ${ROUTE}`).toBe(200);
     await expect(page).not.toHaveURL(/\/login/);
 
-    const band = page.locator('[data-cover-band][data-plakat="lemons"]');
+    const band = page.locator("main [data-band]");
     const h1 = band.getByRole("heading", { level: 1 });
     await expect(h1).toBeVisible();
     await expect(h1).toHaveText(HERO_HEADLINE);
@@ -67,16 +66,17 @@ test.describe("/buecher library index", () => {
   });
 
   for (const book of BOOKS) {
-    test(`row "${book.title}" shows meta, hook, tile, both cards and every chapter`, async ({
+    test(`"${book.title}" shows its finding with the source and both buttons`, async ({
       page,
     }) => {
       await page.goto(ROUTE, { waitUntil: "domcontentloaded" });
       const card = cardFor(page, book.title);
       await expect(card).toBeVisible();
 
-      await expect(card.locator("[data-book-meta]")).toHaveText(book.meta);
-      await expect(card.locator("[data-book-hook]")).toBeVisible();
-      await expect(card.locator("[data-book-cover-tile]")).toBeVisible();
+      const finding = card.locator("[data-book-finding]");
+      await expect(finding.getByRole("heading", { level: 2 })).toBeVisible();
+      await expect(finding.locator("[data-finding-bar]")).toHaveCount(5);
+      await expect(finding.locator("[data-book-source]")).toContainText(/^Quelle: .+ 2026/);
 
       await expect(
         card.getByRole("link", { name: `Kapitel 1 lesen: ${book.title}` }),
@@ -84,11 +84,6 @@ test.describe("/buecher library index", () => {
       await expect(
         card.getByRole("link", { name: `Zum Buch: ${book.title}` }),
       ).toHaveAttribute("href", `/buecher/${book.slug}`);
-      await expect(
-        card
-          .getByRole("navigation", { name: "Alle Kapitel des Buchs" })
-          .getByRole("link"),
-      ).toHaveCount(chapters("de").length);
     });
 
     test(`"Kapitel 1 lesen" on "${book.title}" opens the first chapter`, async ({
@@ -108,7 +103,7 @@ test.describe("/buecher library index", () => {
       );
     });
 
-    test(`"Zum Buch" on "${book.title}" opens /buecher/${book.slug}`, async ({
+    test(`"Zum Buch" on "${book.title}" opens /buecher/${book.slug} with every chapter`, async ({
       page,
     }) => {
       await page.goto(ROUTE, { waitUntil: "domcontentloaded" });
@@ -124,12 +119,17 @@ test.describe("/buecher library index", () => {
       await expect(
         page.getByRole("heading", { level: 1, name: book.title }),
       ).toBeVisible();
+      await expect(
+        page
+          .getByRole("navigation", { name: "Alle Kapitel des Buchs" })
+          .getByRole("link"),
+      ).toHaveCount(chapters("de").length);
     });
   }
 });
 
 test.describe("/buecher mobile", () => {
-  test(`no horizontal overflow at 390px, all ${BOOKS.length} row(s) present, chapter 1 on the first screen`, async ({
+  test(`no horizontal overflow at 390px, all ${BOOKS.length} book(s) present, chapter 1 on the first screen`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });

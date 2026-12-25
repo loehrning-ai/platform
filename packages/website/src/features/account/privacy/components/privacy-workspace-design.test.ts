@@ -8,13 +8,24 @@ const clientSource = readFileSync(
 );
 
 describe("account privacy workspace design contract", () => {
-  it("keeps labels at 12px or larger and every route-owned control at 44px", () => {
-    expect(clientSource).not.toMatch(/\btext-\[(?:9|10|10\.5|11)px\]\b/);
-    const controlCount =
-      clientSource.match(/<(?:button|summary)\b/g)?.length ?? 0;
-    const targetCount = clientSource.match(/min-h-11/g)?.length ?? 0;
-    expect(controlCount).toBeGreaterThan(0);
-    expect(targetCount).toBeGreaterThanOrEqual(controlCount);
+  it("sets no small print and gives every route-owned control a 44px target", () => {
+    expect(clientSource).not.toMatch(/\btext-(?:xs|sm|\[(?:9|1\d)(?:\.5)?px\])/);
+
+    // Every control takes one of the three target classes declared above the
+    // component, and each of those carries the 44px minimum height.
+    for (const name of ["CONTROL", "CONTROL_CANCEL", "DISCLOSURE"]) {
+      const declaration = clientSource.match(
+        new RegExp(`const ${name} = \`([^\`]*)\``),
+      );
+      expect(declaration?.[1], name).toContain("min-h-11");
+    }
+    const controls = clientSource.match(/<(?:button|summary)\b/g) ?? [];
+    const targets =
+      clientSource.match(
+        /className=\{(?:cx\(\s*CONTROL,|CONTROL_CANCEL\}|DISCLOSURE\})/g,
+      ) ?? [];
+    expect(controls.length).toBeGreaterThan(0);
+    expect(targets).toHaveLength(controls.length);
   });
 
   it("keeps the workspace flat and free of decorative motion", () => {

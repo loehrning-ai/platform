@@ -1,181 +1,121 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { allBooks } from "@/features/books/lib/books";
-import type { BookChapterMeta } from "@/features/books/lib/book-reader-content";
 import type { Locale } from "@/lib/i18n/locale";
-import { BuecherContent, type ShelfEntry } from "./buecher-content";
-import { BOOK_PAGE_COPY, getBookDisplay } from "@/features/books/lib/book-copy";
+import { getBookDisplay } from "@/features/books/lib/book-copy";
+import { BuecherContent, type BookEntry } from "./buecher-content";
 
-const [landschaft, arbeitsalltag] = allBooks as [
-  (typeof allBooks)[number],
-  (typeof allBooks)[number],
-];
+const [landschaft] = allBooks as [(typeof allBooks)[number]];
 
-function chaptersFor(bookId: string, count: number): BookChapterMeta[] {
-  return Array.from({ length: count }, (_, index) => ({
-    slug: `${String(index + 1).padStart(2, "0")}_${bookId}`,
-    title: `${bookId} chapter ${index + 1}`,
-    sourceFile: `${index + 1}.md`,
-    band:
-      index === 0
-        ? { kicker: "", numeral: "46 %", claim: "", ref: "" }
-        : undefined,
-  })) as BookChapterMeta[];
+function entry(locale: Locale, over: Partial<BookEntry> = {}): BookEntry {
+  const de = locale === "de";
+  return {
+    book: landschaft,
+    display: getBookDisplay(landschaft, locale),
+    firstChapter: "01_zweimal_gemessen",
+    finding: {
+      bars: [
+        { id: "q1", share: 0.2, value: de ? "0,20 %" : "0.20%", length: de ? "1.000" : "1,000" },
+        { id: "q2", share: 10, value: de ? "10,0 %" : "10.0%", length: de ? "20.000" : "20,000" },
+      ],
+      factor: "50",
+      low: "30",
+      high: "90",
+      pages: de ? "2.500" : "2,500",
+      unread: "400",
+      from: "2026-03",
+      to: "2026-05",
+    },
+    ...over,
+  };
 }
 
-/** Two rows: an insight book with a headline, and one without (field only, subtitle hook). */
-function entries(locale: Locale): ShelfEntry[] {
-  return [
-    {
-      book: landschaft,
-      display: getBookDisplay(landschaft, locale),
-      chapters: chaptersFor(landschaft.id, 9),
-      headline: {
-        value: locale === "de" ? "3,8 %" : "3.8%",
-        share: 0.038,
-        tail: "of the homepages of firms with their own domain write the word AI.",
-      },
-    },
-    {
-      book: arbeitsalltag,
-      display: getBookDisplay(arbeitsalltag, locale),
-      chapters: chaptersFor(arbeitsalltag.id, 3),
-      headline: null,
-    },
-  ];
-}
-
-function renderShelf(locale: Locale, accountEnabled = false) {
+function renderPage(locale: Locale, { accountEnabled = false, over }: { accountEnabled?: boolean; over?: Partial<BookEntry> | null } = {}) {
   return render(
-    <BuecherContent
-      accountEnabled={accountEnabled}
-      locale={locale}
-      entries={entries(locale)}
-    />,
+    <BuecherContent accountEnabled={accountEnabled} locale={locale} entry={over === null ? null : entry(locale, over)} />,
   );
 }
 
-describe("BuecherContent, the shelf", () => {
-  it("puts the H1 in the Lemons band with the caps line stating the band numeral", () => {
-    const { container } = renderShelf("de");
-    const band = container.querySelector("[data-cover-band]");
-
-    expect(band).toHaveAttribute("data-plakat", "lemons");
-    const heading = screen.getByRole("heading", {
-      level: 1,
-      name: "Bücher zum Nachrechnen",
-    });
-    expect(band).toContainElement(heading);
-    const minutes = landschaft.readingTimeMinutes + arbeitsalltag.readingTimeMinutes;
-    expect(band).toHaveTextContent(`Lernbücher · 2 Bücher · ${minutes} Min. Lesezeit`);
-    expect(
-      band?.querySelector("[data-plakat-art] [data-poster-numeral]"),
-    ).toHaveTextContent(String(minutes));
+describe("BuecherContent", () => {
+  it("names the book and its reading time under the one H1, visible at once", () => {
+    const { container } = renderPage("de");
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 1, name: "Ein Buch über KI auf Firmenwebsites" })).toBeVisible();
+    const lead = container.querySelector("[data-book-lead]");
+    expect(lead).toHaveTextContent("„Von außen gesehen“");
+    expect(lead).toHaveTextContent(`etwa ${landschaft.readingTimeMinutes} Minuten`);
     expect(container.querySelectorAll("details, summary, dialog")).toHaveLength(0);
     expect(container.querySelectorAll('[style*="opacity: 0"]')).toHaveLength(0);
   });
 
-  it("lays out one row per book with a level-2 title linking to the landing", () => {
-    renderShelf("de");
-    const cards = screen.getAllByTestId("book-card");
-    expect(cards).toHaveLength(2);
+  it("leads with the finding as a chart whose numbers, source, period and limits are printed", () => {
+    const { container } = renderPage("de");
+    const figure = screen.getByRole("figure", { name: /^Lange Startseiten erwähnen KI 50-mal so oft wie kurze$/ });
+    const bars = figure.querySelectorAll<HTMLElement>("[data-finding-bar]");
+    expect(bars).toHaveLength(2);
+    // The heights are the shares: 0,2 of 10.
+    expect(bars[0]?.style.height).toContain("0.0200");
+    expect(bars[1]?.style.height).toContain("1.0000");
+    expect(within(figure).getByText("Gruppe 1 von 5, im Median 1.000 Zeichen: 0,20 % mit dem Wort KI")).toBeInTheDocument();
+    const source = container.querySelector("[data-book-source]");
+    expect(source).toBeVisible();
+    for (const fact of ["2.500 Startseiten", "März bis Mai 2026", "zwischen 30 und 90", "400 Seiten ohne lesbaren Text", "woran der Abstand liegt, zeigen die Zahlen nicht"]) {
+      expect(source).toHaveTextContent(fact);
+    }
+  });
 
-    const first = within(cards[0] as HTMLElement);
-    const title = first.getByRole("heading", { level: 2, name: "Von außen gesehen" });
-    expect(within(title).getByRole("link")).toHaveAttribute("href", "/buecher/ki-landschaft");
-    expect(cards[0]).toHaveTextContent("Ausgabe Oktober 2026 · 9 Kapitel · 24 Min.");
-    expect(cards[0]?.querySelector("[data-book-hook]")).toHaveTextContent(
-      /^3,8\s%\sof the homepages/,
+  it("shows no chart and invents no number when the figure is missing", () => {
+    renderPage("de", { over: { finding: null } });
+    expect(screen.queryByRole("figure")).toBeNull();
+    expect(screen.getByRole("link", { name: "Kapitel 1 lesen: Von außen gesehen" })).toBeVisible();
+  });
+
+  it("opens chapter 1 and the page of the book in one tap, named after the visible label", () => {
+    renderPage("de");
+    expect(screen.getByRole("link", { name: "Kapitel 1 lesen: Von außen gesehen" })).toHaveAttribute(
+      "href",
+      "/buecher/ki-landschaft/01_zweimal_gemessen",
     );
-    expect(cards[0]?.querySelector("[data-book-tile-numeral]")).toHaveTextContent(/^3,8\s%$/);
-    expect(cards[0]?.querySelector("[data-cover-squares]")).toHaveAttribute("data-cover-squares", "38");
+    expect(screen.getByRole("link", { name: "Zum Buch: Von außen gesehen" })).toHaveAttribute("href", "/buecher/ki-landschaft");
   });
 
-  it("falls back to the subtitle and a plain field for a book without a headline", () => {
-    renderShelf("de");
-    const second = screen.getAllByTestId("book-card")[1] as HTMLElement;
-
-    expect(second.querySelector("[data-book-hook]")).toHaveTextContent(arbeitsalltag.subtitle);
-    expect(second.querySelector("[data-book-tile-numeral]")).toBeNull();
-    expect(second.querySelector("[data-cover-squares]")).toHaveAttribute("data-cover-squares", "0");
+  it("sends the reader on and leaves the chapters, the results and the sources to the page of the book", () => {
+    const { container } = renderPage("de");
+    expect(screen.getAllByRole("link")).toHaveLength(2);
+    expect(screen.queryByRole("navigation")).toBeNull();
+    expect(container.querySelectorAll("[data-band]")).toHaveLength(1);
   });
 
-  it("opens chapter 1 and the landing in one tap, named after the visible label", () => {
-    renderShelf("de");
-    const read = screen.getByRole("link", { name: "Kapitel 1 lesen: Von außen gesehen" });
-    const open = screen.getByRole("link", { name: "Zum Buch: Von außen gesehen" });
-
-    expect(read).toHaveAttribute("href", "/buecher/ki-landschaft/01_ki-landschaft");
-    expect(read).toHaveClass("bl-card", "bl-card--filled");
-    expect(open).toHaveAttribute("href", "/buecher/ki-landschaft");
-    expect(open).toHaveClass("bl-card", "bl-card--outline");
-  });
-
-  it("lists every chapter of each book with its numeral", () => {
-    const { container } = renderShelf("de");
-    const lists = container.querySelectorAll("[data-chapter-list]");
-
-    expect(lists).toHaveLength(2);
-    expect(lists[0]?.querySelectorAll("li")).toHaveLength(9);
-    expect(lists[1]?.querySelectorAll("li")).toHaveLength(3);
-    expect(lists[0]?.querySelector("[data-chapter-numeral]")).toHaveTextContent("46 %");
+  it("offers only the page of the book when the book has no chapters yet", () => {
+    renderPage("de", { over: { firstChapter: null } });
+    expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/buecher/ki-landschaft"]);
   });
 
   it("shows the PDF line only with accounts, and never a not-available note", () => {
-    const off = renderShelf("en", false);
+    const off = renderPage("en");
     expect(screen.queryByRole("link", { name: /PDF/ })).toBeNull();
     expect(off.container).not.toHaveTextContent(/unavailable|nicht verfügbar/i);
     off.unmount();
 
-    renderShelf("en", true);
-    const pdf = screen.getByRole("link", {
-      name: `German PDF, ${landschaft.pageCount} pages, after sign-in: Seen from the outside`,
-    });
-    expect(pdf).toHaveAttribute(
-      "href",
-      "/en/login?next=%2Fapi%2Fbuecher%2Fki-landschaft%2Fdownload.pdf",
-    );
-    // The held book has no PDF.
-    expect(screen.getAllByRole("link", { name: /PDF/ })).toHaveLength(1);
+    renderPage("en", { accountEnabled: true });
+    expect(
+      screen.getByRole("link", { name: `German PDF, ${landschaft.pageCount} pages, after sign-in: Seen from the outside` }),
+    ).toHaveAttribute("href", "/en/login?next=%2Fapi%2Fbuecher%2Fki-landschaft%2Fdownload.pdf");
   });
 
   it("keeps every English link in the English locale", () => {
-    const { container } = renderShelf("en");
-
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Books you can check" }),
-    ).toBeVisible();
-    expect(screen.getByRole("link", { name: "Read chapter 1: Seen from the outside" })).toHaveAttribute(
-      "href",
-      "/en/buecher/ki-landschaft/01_ki-landschaft",
-    );
-    const links = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="/"]'));
+    const { container } = renderPage("en");
+    expect(screen.getByRole("heading", { level: 1, name: "A book about AI on company websites" })).toBeVisible();
+    expect(screen.getByRole("figure", { name: "Long homepages mention AI 50 times as often as short ones" })).toHaveTextContent("March to May 2026");
+    const links = Array.from(container.querySelectorAll<HTMLAnchorElement>("a[href]"));
     expect(links.length).toBeGreaterThan(0);
-    expect(links.every((link) => link.getAttribute("href")?.startsWith("/en"))).toBe(true);
+    expect(links.every((link) => link.getAttribute("href")?.startsWith("/en/"))).toBe(true);
   });
 
-  it("states provenance in one line, with the companion course as a link", () => {
-    renderShelf("de");
-    const first = screen.getAllByTestId("book-card")[0] as HTMLElement;
-    const line = first.querySelector("[data-book-provenance]");
-
-    expect(line).toHaveTextContent(
-      "Tim Löhr · geprüft am 19. Oktober 2026 · nur Aggregate, jede Zahl aus mindestens 5 Treffern · Begleitkurs: EU AI Act",
-    );
-    expect(within(line as HTMLElement).getByRole("link", { name: "EU AI Act" })).toHaveAttribute(
-      "href",
-      "/eu-ai-act-kurs",
-    );
-  });
-
-  it("gives every repeated control a unique accessible name", () => {
-    renderShelf("de", true);
-    const names = screen
-      .getAllByRole("link")
-      .filter((link) => link.classList.contains("bl-card") || link.hasAttribute("data-book-pdf"))
-      .map((link) => link.getAttribute("aria-label"));
-
-    expect(names.every(Boolean)).toBe(true);
-    expect(new Set(names).size).toBe(names.length);
+  it("says so when the book cannot be loaded", () => {
+    renderPage("de", { over: null });
+    expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(screen.getByText("Das Buch lässt sich gerade nicht laden. Versuch es später noch einmal.")).toBeVisible();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });

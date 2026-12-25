@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getCourseAccess } from "@/features/courses/catalog/access";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
@@ -49,10 +50,13 @@ function createKiCheckGraph(locale: "de" | "en") {
 
 export default async function KiCheckPage() {
   const locale = await getRequestLocale();
+  const coursesAvailable = !Object.values(getCourseAccess()).includes(
+    "unavailable",
+  );
   return (
     <>
       <JsonLd data={createKiCheckGraph(locale)} id="ki-check-jsonld" />
-      <KiCheckClient locale={locale} />
+      <KiCheckClient locale={locale} coursesAvailable={coursesAvailable} />
     </>
   );
 }

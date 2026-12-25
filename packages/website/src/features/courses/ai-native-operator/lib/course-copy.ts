@@ -21,20 +21,20 @@ export interface AiNativeOperatorCourseCopy {
   };
   readonly landing: {
     readonly breadcrumbs: readonly [string, string, string];
-    readonly eyebrow: string;
     readonly title: string;
-    readonly start: string;
-    readonly syllabusLink: string;
-    readonly moduleCount: (count: number) => string;
-    readonly lessonCount: (count: number) => string;
-    readonly exerciseCount: (count: number) => string;
-    readonly durationShort: string;
-    readonly outcomesEyebrow: string;
+    readonly lead: string;
+    readonly facts: string;
+    readonly finish: string;
+    readonly progressLabel: string;
+    readonly unitLabel: string;
+    readonly figure: {
+      readonly title: string;
+      readonly text: string;
+      readonly source: string;
+    };
     readonly outcomesTitle: string;
-    readonly syllabusEyebrow: string;
-    readonly syllabusMode: string;
-    readonly syllabusTitle: string;
-    readonly lessonUnit: (count: number) => string;
+    readonly modulesTitle: string;
+    readonly modulesIntro: string;
   };
   readonly module: {
     readonly breadcrumb: string;
@@ -103,20 +103,22 @@ const COPY: Readonly<Record<Locale, AiNativeOperatorCourseCopy>> = {
     },
     landing: {
       breadcrumbs: ["Home", "Courses", "AI-Native Operator"],
-      eyebrow: "Operator course · model-assisted operations",
-      title: "AI-Native Operator",
-      start: "Begin module 01",
-      syllabusLink: "View syllabus",
-      moduleCount: (count) => `${count} modules`,
-      lessonCount: (count) => `${count} lessons`,
-      exerciseCount: (count) => `${count} exercises`,
-      durationShort: "About 4 hours",
-      outcomesEyebrow: "Course outcomes",
-      outcomesTitle: "Practices covered",
-      syllabusEyebrow: "Syllabus",
-      syllabusMode: "In order or in any order",
-      syllabusTitle: "All modules",
-      lessonUnit: (count) => `${count} ${count === 1 ? "lesson" : "lessons"}`,
+      title: "Organize work with AI",
+      lead: "In the AI-Native Operator course you learn to choose, build and control workflows that use AI models. You also measure what they achieve. The course has nine modules with 39 lessons and 30 exercises.",
+      facts:
+        "The course takes just under four hours and is at advanced level. It costs nothing, and you need no account.",
+      finish: "Go to the final quiz",
+      progressLabel: "Lesson progress",
+      unitLabel: "lessons",
+      figure: {
+        title: "How closely do you check an AI result?",
+        text: "An internal draft and a number for the board need different checks. Your choices are saved, so you can carry on with them in the lesson.",
+        source: "From module 1, Mindset & Culture",
+      },
+      outcomesTitle: "What you can do afterwards",
+      modulesTitle: "The nine modules",
+      modulesIntro:
+        "Every module is open. You can take them in order or in any order.",
     },
     module: {
       breadcrumb: "Course",
@@ -217,21 +219,22 @@ const COPY: Readonly<Record<Locale, AiNativeOperatorCourseCopy>> = {
     },
     landing: {
       breadcrumbs: ["Start", "Kurse", "AI-Native Operator"],
-      eyebrow: "Operator-Kurs · modellgestützter Betrieb",
-      title: "AI-Native Operator",
-      start: "Modul 01 beginnen",
-      syllabusLink: "Lehrplan ansehen",
-      moduleCount: (count) => `${count} Module`,
-      lessonCount: (count) => `${count} Lektionen`,
-      exerciseCount: (count) => `${count} Übungen`,
-      durationShort: "Etwa 4 Stunden",
-      outcomesEyebrow: "Kursziele",
-      outcomesTitle: "Behandelte Praktiken",
-      syllabusEyebrow: "Lehrplan",
-      syllabusMode: "Linear oder in eigener Reihenfolge",
-      syllabusTitle: "Alle Module",
-      lessonUnit: (count) =>
-        `${count} ${count === 1 ? "Lektion" : "Lektionen"}`,
+      title: "Arbeit mit KI organisieren",
+      lead: "Im Kurs AI-Native Operator lernst du, Abläufe mit KI-Modellen auszuwählen, zu bauen und zu steuern. Außerdem misst du, was sie bringen. Der Kurs hat neun Module mit 39 Lektionen und 30 Übungen.",
+      facts:
+        "Der Kurs dauert knapp vier Stunden und richtet sich an Fortgeschrittene. Er kostet nichts, und du brauchst kein Konto.",
+      finish: "Zum Abschlussquiz",
+      progressLabel: "Lektionsfortschritt",
+      unitLabel: "Lektionen",
+      figure: {
+        title: "Wie genau prüfst du ein KI-Ergebnis?",
+        text: "Ein interner Entwurf braucht eine andere Prüfung als eine Kennzahl für die Geschäftsführung. Deine Auswahl bleibt gespeichert, du kannst in der Lektion damit weitermachen.",
+        source: "Aus Modul 1, Mindset und Arbeitskultur",
+      },
+      outcomesTitle: "Das kannst du danach",
+      modulesTitle: "Die neun Module",
+      modulesIntro:
+        "Alle Module sind offen. Du kannst sie der Reihe nach oder in eigener Reihenfolge machen.",
     },
     module: {
       breadcrumb: "Kurs",

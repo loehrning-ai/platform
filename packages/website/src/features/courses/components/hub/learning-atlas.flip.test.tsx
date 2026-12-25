@@ -74,9 +74,10 @@ describe("LearningAtlas native-status contract", () => {
       `[data-course-slug="${FLIPPED_SLUG}"]`,
     );
 
-    expect(screen.getByText("Flipped Fixture Course")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Flipped Fixture Course" }),
+    ).toBeInTheDocument();
     expect(row).toHaveAttribute("data-course-status", "complete");
-    expect(row).toHaveAttribute("data-in-path", "false");
     // Real progress still reaches the ledger: it resolves the status attribute
     // above. It is no longer rendered as a meter here, so the row states the
     // course's duration and the numeric readout lives on the account catalog.

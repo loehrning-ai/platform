@@ -18,7 +18,12 @@ test.describe("/impressum", () => {
     await expect(
       page.getByRole("heading", { name: "Anbieter" }),
     ).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Kontakt", exact: true })).toBeVisible();
+    // The footer has a "Kontakt" heading too.
+    await expect(
+      page
+        .locator("main")
+        .getByRole("heading", { name: "Kontakt", exact: true }),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Haftungsausschluss" }),
     ).toBeVisible();

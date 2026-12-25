@@ -2,8 +2,7 @@
  * The site's sections as canonical route prefixes (no locale prefix).
  *
  * One table feeds every piece of chrome that marks "where am I": the header's
- * task groups (Lernen, Praxis) and the companion tab bar below lg, whose
- * Lernen and Praxis tabs are those same two groups. A new course route added
+ * Lernen menu and the companion tab bar below lg. A new course route added
  * here marks the Lernen menu and the Lernen tab together, so the two can
  * never disagree about a page.
  *
@@ -12,7 +11,12 @@
  */
 import { canonicalLocalePathname } from "@/lib/i18n/locale";
 
-/** Courses, the diagnostic and the books: the header's Lernen menu. */
+/** The eight everyday tasks, their results, and the rules behind them. */
+export const LAB_ROUTES = ["/tests", "/so-teste-ich"] as const;
+
+export const WORKSHOP_ROUTES = ["/workshops"] as const;
+
+/** The header's Lernen menu: everything that teaches. */
 export const LEARNING_ROUTES = [
   "/kurse",
   "/ki-fuehrerschein",
@@ -21,24 +25,12 @@ export const LEARNING_ROUTES = [
   "/ki-und-gesellschaft",
   "/ki-check",
   "/buecher",
+  "/demos",
+  "/blog",
 ] as const;
 
-export const WORKSHOP_ROUTES = ["/workshops"] as const;
-
-export const EXAMPLE_ROUTES = ["/demos"] as const;
-
+/** The apps Tim built. A direct link in the header, no tab of its own. */
 export const OPEN_SOURCE_ROUTES = ["/open-source"] as const;
-
-/**
- * Workshops, applied examples and the open-source surface: the header's
- * Praxis menu, the menu sheet's Praxis group, the footer's Praxis column and
- * the Praxis tab. Workshops come first, because the tab lands there.
- */
-export const PRACTICE_ROUTES = [
-  ...WORKSHOP_ROUTES,
-  ...EXAMPLE_ROUTES,
-  ...OPEN_SOURCE_ROUTES,
-] as const;
 
 /**
  * `/konto` sends a signed-out visitor to `/login`, so the sign-in page belongs

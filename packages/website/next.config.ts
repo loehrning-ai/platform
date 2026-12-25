@@ -81,8 +81,8 @@ const nextConfig: NextConfig = {
     // with readFile(process.cwd() + ...) at request time, because they read
     // the request locale; list the files so the trace never misses them.
     // Keys are picomatch globs, so a dynamic segment's brackets are escaped.
-    "/opengraph-image": ["./src/fonts/Figtree-*.ttf"],
-    "/en/opengraph-image": ["./src/fonts/Figtree-*.ttf"],
+    "/opengraph-image": ["./src/fonts/FamiljenGrotesk-SemiBold.ttf", "./public/lab/papers/fahrplan.png"],
+    "/en/opengraph-image": ["./src/fonts/FamiljenGrotesk-SemiBold.ttf", "./public/lab/papers/fahrplan.png"],
     "/einstieg/opengraph-image": ["./src/fonts/Figtree-*.ttf"],
     "/en/einstieg/opengraph-image": ["./src/fonts/Figtree-*.ttf"],
     "/kurse/opengraph-image": ["./src/fonts/Figtree-*.ttf"],
@@ -101,10 +101,10 @@ const nextConfig: NextConfig = {
     "/en/kurse/open-source/data-engineering-fundamentals/opengraph-image": ["./src/fonts/Figtree-*.ttf"],
     "/open-source/\\[kind\\]/\\[slug\\]/opengraph-image": ["./src/fonts/Figtree-*.ttf"],
     "/en/open-source/\\[kind\\]/\\[slug\\]/opengraph-image": ["./src/fonts/Figtree-*.ttf"],
-    "/blog/ki-in-der-ausbildung/opengraph-image": ["./src/fonts/Figtree-*.ttf", "./public/plakat/halftone-blog.png"],
-    "/en/blog/ki-in-der-ausbildung/opengraph-image": ["./src/fonts/Figtree-*.ttf", "./public/plakat/halftone-blog.png"],
-    "/blog/eu-ai-act-grundlagen/opengraph-image": ["./src/fonts/Figtree-*.ttf", "./public/plakat/halftone-blog.png"],
-    "/en/blog/eu-ai-act-grundlagen/opengraph-image": ["./src/fonts/Figtree-*.ttf", "./public/plakat/halftone-blog.png"],
+    "/blog/ki-in-der-ausbildung/opengraph-image": ["./src/fonts/*.ttf", "./public/plakat/halftone-blog.png"],
+    "/en/blog/ki-in-der-ausbildung/opengraph-image": ["./src/fonts/*.ttf", "./public/plakat/halftone-blog.png"],
+    "/blog/eu-ai-act-grundlagen/opengraph-image": ["./src/fonts/*.ttf", "./public/plakat/halftone-blog.png"],
+    "/en/blog/eu-ai-act-grundlagen/opengraph-image": ["./src/fonts/*.ttf", "./public/plakat/halftone-blog.png"],
     "/demos/\\[slug\\]/opengraph-image": ["./src/fonts/Figtree-*.ttf", "./public/plakat/halftone-demos.png"],
     "/en/demos/\\[slug\\]/opengraph-image": ["./src/fonts/Figtree-*.ttf", "./public/plakat/halftone-demos.png"],
   },

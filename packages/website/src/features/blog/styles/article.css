@@ -1,0 +1,689 @@
+/*
+ * Blog articles: one text column of about 65 characters, a margin for law
+ * references and short facts, and the contents beside both. Classes of the
+ * page live here; headings, buttons and bands come from
+ * src/components/site. The question list (.wz-*) also prints on its own, see
+ * the end of the file.
+ */
+
+.art-layout {
+  padding-top: 2.5rem;
+}
+
+/* ---------- contents ---------- */
+.art-toc {
+  margin-bottom: 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+.art-toc__link {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding-block: 0.375rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 4px;
+}
+.art-toc__link:hover {
+  text-decoration-thickness: 2px;
+  text-decoration-color: currentColor;
+}
+.art-toc__sub {
+  padding-left: 1.25rem;
+}
+
+/* ---------- columns ---------- */
+.art-main {
+  min-width: 0;
+}
+.art-section {
+  padding-top: 3.5rem;
+  /* A jump lands near the heading, not on the space above it. */
+  scroll-margin-top: -2rem;
+}
+.art-section > h2 + .art-cols {
+  margin-top: 1.25rem;
+}
+.art-sub {
+  margin-top: 3rem;
+  max-width: 24em;
+}
+.art-sub + .art-cols {
+  margin-top: 0.75rem;
+}
+.art-cols > * {
+  min-width: 0;
+  max-width: 37rem;
+}
+
+/* ---------- running text ---------- */
+.art-prose {
+  font-size: 1.125rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.art-prose > * + * {
+  margin-top: 1.125rem;
+}
+.art-prose .art-lead {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--color-muted-foreground);
+}
+.art-prose a,
+.art-margin a,
+.art-table a,
+.art-facts a,
+.wz-sheet a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.art-prose a:hover,
+.art-margin a:hover,
+.art-table a:hover,
+.art-facts a:hover,
+.wz-sheet a:hover {
+  text-decoration-thickness: 2px;
+}
+.art-prose ol,
+.art-prose ul {
+  padding-left: 1.75rem;
+}
+.art-prose ol {
+  list-style: decimal;
+}
+.art-prose ul {
+  list-style: disc;
+}
+.art-prose li + li {
+  margin-top: 0.75rem;
+}
+.art-prose ul > li + li {
+  margin-top: 0.375rem;
+}
+.art-prose ol > li::marker {
+  font-weight: 700;
+}
+/* The source of a statement, set back so the sentence reads on. */
+.art-ref {
+  font-size: 1rem;
+  color: var(--color-muted-foreground);
+}
+
+/* ---------- margin ---------- */
+.art-notes,
+.art-margin {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.art-notes {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+.art-notes > div {
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.625rem;
+}
+.art-notes dt,
+.art-margin b {
+  font-weight: 700;
+}
+.art-notes dd,
+.art-margin {
+  color: var(--color-muted-foreground);
+}
+.art-margin b,
+.art-margin a {
+  color: var(--color-foreground);
+}
+
+/* ---------- rows ---------- */
+.art-rows {
+  margin-top: 1.75rem;
+}
+.art-row {
+  border-top: 1px solid var(--color-foreground);
+  padding-block: 1.25rem 1.5rem;
+}
+.art-row > * + * {
+  margin-top: 0.5rem;
+}
+/* A row without its own heading is one line of a list. */
+.art-row:not(:has(h3, .art-linkrow)) {
+  border-top-color: var(--color-border);
+  padding-block: 0.875rem;
+}
+.art-row > .art-margin + .art-prose {
+  margin-top: 0.75rem;
+}
+.art-row:has(.art-linkrow) {
+  padding-block: 0;
+}
+.art-linkrow {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 1.125rem 1.25rem;
+}
+.art-linkrow__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.art-linkrow:hover .art-linkrow__title {
+  text-decoration-thickness: 3px;
+}
+.art-linkrow__text {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+/* ---------- facts and table ---------- */
+.art-facts {
+  max-width: 56rem;
+  padding-top: 3.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.art-facts > div {
+  border-top: 1px solid var(--color-border);
+  padding-block: 0.75rem;
+}
+.art-facts > div:last-child {
+  border-bottom: 1px solid var(--color-border);
+}
+.art-facts dt {
+  font-weight: 700;
+}
+.art-table {
+  margin-top: 3rem;
+  width: 100%;
+  max-width: 56rem;
+  border-collapse: collapse;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.art-table + .art-cols {
+  margin-top: 1.25rem;
+}
+.art-table caption {
+  padding-bottom: 1rem;
+  text-align: left;
+  font-family: var(--font-headline);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.art-table th,
+.art-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.875rem 1.5rem 0.875rem 0;
+  font-weight: 400;
+}
+.art-table tr > :last-child {
+  padding-right: 0;
+}
+.art-table thead th {
+  font-weight: 700;
+  border-block: 1px solid var(--color-foreground);
+}
+.art-table tbody tr {
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* ---------- question list ---------- */
+.wz-sheet {
+  margin-top: 3rem;
+}
+.wz-sheet__title,
+.wz-steps__title,
+.wz-group__title,
+.wz-sheet__limits h4 {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.wz-sheet__title {
+  font-size: 1.375rem;
+}
+.wz-sheet__intro,
+.wz-steps,
+.wz-steps__after,
+.wz-sheet__limits p {
+  margin-top: 0.75rem;
+  max-width: 37rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.wz-sheet__status,
+.wz-sheet__licence {
+  margin-top: 0.75rem;
+  max-width: 37rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--color-muted-foreground);
+}
+.wz-steps-block,
+.wz-sheet__limits {
+  margin-top: 2.5rem;
+}
+.wz-steps__title,
+.wz-sheet__limits h4 {
+  font-size: 1.25rem;
+}
+.wz-steps {
+  list-style: decimal;
+  padding-left: 1.75rem;
+}
+.wz-steps li + li {
+  margin-top: 0.625rem;
+}
+.wz-steps li::marker {
+  font-weight: 700;
+}
+.wz-steps__after {
+  font-weight: 700;
+}
+.wz-group {
+  margin-top: 3.5rem;
+}
+.wz-group__title {
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  padding-bottom: 1rem;
+}
+.wz-q {
+  border-top: 1px solid var(--color-foreground);
+  padding-block: 1.25rem 1.75rem;
+}
+.wz-q__head {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.wz-q__num {
+  font-variant-numeric: tabular-nums;
+}
+.wz-q__basis {
+  margin-top: 0.625rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-muted-foreground);
+}
+.wz-q__basis .wz-q__label {
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+.wz-q__answer,
+.wz-q__aside {
+  margin-top: 0.875rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.wz-q__answer .wz-q__label {
+  display: block;
+  font-size: 1rem;
+  color: var(--color-muted-foreground);
+}
+.wz-q__aside b {
+  font-weight: 700;
+}
+.wz-sheet__sources {
+  display: none;
+}
+/* A URL wraps only after a slash (the <wbr> between parts), never at a
+   hyphen, so a wrapped URL cannot be mistaken for a hyphenated word. */
+.wz-url__part {
+  white-space: nowrap;
+}
+
+/* ---------- focus ---------- */
+.art-toc__link:focus-visible,
+.art-prose a:focus-visible,
+.art-margin a:focus-visible,
+.art-table a:focus-visible,
+.art-facts a:focus-visible,
+.art-linkrow:focus-visible,
+.wz-sheet a:focus-visible {
+  outline: 3px solid var(--color-foreground);
+  outline-offset: 2px;
+}
+
+/* ---------- phones ---------- */
+@media screen and (width < 40rem) {
+  .art-prose,
+  .wz-sheet {
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 5;
+  }
+  .art-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .art-table,
+  .art-table caption,
+  .art-table tbody,
+  .art-table tr,
+  .art-table th,
+  .art-table td {
+    display: block;
+  }
+  .art-table caption {
+    border-bottom: 1px solid var(--color-foreground);
+  }
+  .art-table tbody tr {
+    padding-block: 0.875rem;
+  }
+  .art-table tbody th,
+  .art-table td {
+    padding: 0.125rem 0;
+  }
+  .art-table tbody th {
+    font-weight: 700;
+  }
+  .art-table td::before {
+    content: attr(data-label) ": ";
+    color: var(--color-muted-foreground);
+  }
+}
+@media (width < 80rem) {
+  /* Below the text it repeats, a note only says the same thing twice. */
+  .art-notes > [data-repeats] {
+    display: none;
+  }
+  .art-notes:not(:has(> :not([data-repeats]))) {
+    display: none;
+  }
+}
+@media (width >= 40rem) {
+  .art-facts > div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+}
+
+/* ---------- contents beside the text ---------- */
+@media screen and (width >= 64rem) {
+  .art-layout {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    column-gap: 4rem;
+    padding-top: 4rem;
+  }
+  .art-toc {
+    position: sticky;
+    top: calc(var(--nav-h) + 1.5rem);
+    align-self: start;
+    max-height: calc(100svh - var(--nav-h) - 2rem);
+    overflow-y: auto;
+    /* Room for the focus ring inside the scroll box. */
+    margin: -0.375rem;
+    padding: 0.375rem;
+  }
+  .art-toc__link {
+    text-decoration-color: transparent;
+    color: var(--color-muted-foreground);
+  }
+  .art-toc__link[aria-current] {
+    font-weight: 700;
+    color: var(--color-foreground);
+  }
+  .art-toc__sub {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+  .art-main > :first-child {
+    padding-top: 0;
+  }
+  .art-section {
+    padding-top: 5rem;
+    scroll-margin-top: -3.5rem;
+  }
+}
+
+/* ---------- the margin ---------- */
+@media screen and (width >= 80rem) {
+  .art-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 37rem) 15rem;
+    column-gap: 4rem;
+  }
+  .art-cols > * {
+    grid-column: 1;
+  }
+  .art-cols > .art-notes,
+  .art-cols > .art-margin,
+  .art-cols > .wz-q__basis {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    align-self: start;
+    margin-top: 0.25rem;
+  }
+  .art-cols > .art-notes {
+    gap: 1.5rem;
+  }
+  .art-linkrow > .art-margin {
+    grid-row: 1 / span 2;
+  }
+  .art-table {
+    table-layout: fixed;
+  }
+  .art-table th:nth-child(1) {
+    width: 23rem;
+  }
+  .art-table th:nth-child(2) {
+    width: 18rem;
+  }
+}
+
+/* ---------- print ----------
+   The print button sets html[data-print-scope="sheet"]; then only the question
+   list prints, on the named A4 page. A plain browser print prints the whole
+   article. globals.css hides the navigation and greys every border. */
+@page wz-sheet {
+  size: A4;
+  margin: 14mm 14mm 16mm;
+}
+@media print {
+  .art,
+  .art .art-prose,
+  .art .art-facts,
+  .art .art-table,
+  .art .art-linkrow__text {
+    font-size: 10pt;
+    line-height: 1.4;
+    color: #000;
+  }
+  .art-noprint,
+  html[data-print-scope="sheet"] .art-head,
+  html[data-print-scope="sheet"] .art ~ *,
+  html[data-print-scope="sheet"] .art > :not(.art-layout),
+  html[data-print-scope="sheet"] .art-main > :not(#fragen),
+  html[data-print-scope="sheet"] #fragen > :not(.wz-sheet) {
+    display: none !important;
+  }
+  .art-head {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .art > *,
+  .art-head > * {
+    padding: 0 !important;
+    max-width: none !important;
+    display: block !important;
+  }
+  .art h1 {
+    font-size: 22pt;
+  }
+  .art h2 {
+    font-size: 15pt;
+  }
+  .art h3 {
+    font-size: 12pt;
+  }
+  .art :is(h2, h3) {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  #zitieren {
+    break-inside: avoid;
+  }
+  #zitieren p {
+    font-size: 10pt;
+  }
+  .art-section {
+    padding-top: 8mm;
+  }
+  .art-cols > *,
+  .wz-sheet p,
+  .wz-steps {
+    max-width: none;
+  }
+  .art-prose .art-lead {
+    font-size: 11pt;
+  }
+  .art-ref,
+  .art-notes,
+  .art-margin {
+    font-size: 9pt;
+  }
+  .art-row {
+    break-inside: avoid;
+    padding-block: 3mm;
+  }
+  .art-row,
+  .art-table thead th {
+    border-color: #000 !important;
+  }
+
+  /* The question list. No question is split across two pages. The body takes the
+     list's page too, otherwise an empty default page would come first. */
+  html[data-print-scope="sheet"] body {
+    page: wz-sheet;
+  }
+  html[data-print-scope="sheet"] .art-section {
+    padding: 0;
+  }
+  .wz-sheet {
+    page: wz-sheet;
+    margin: 0;
+    font-size: 9pt;
+    line-height: 1.35;
+  }
+  .art .wz-sheet__title {
+    font-size: 15pt;
+  }
+  .wz-sheet__intro,
+  .wz-steps,
+  .wz-steps__after,
+  .wz-sheet__limits p {
+    margin-top: 2mm;
+    font-size: 9pt;
+    line-height: 1.35;
+  }
+  .wz-sheet__status,
+  .wz-sheet__licence {
+    margin-top: 2mm;
+    font-size: 8pt;
+    line-height: 1.35;
+    color: #333;
+  }
+  .wz-steps-block,
+  .wz-sheet__limits {
+    margin-top: 4mm;
+  }
+  .wz-steps__title,
+  .wz-sheet__limits h4 {
+    font-size: 11pt;
+    break-after: avoid;
+  }
+  .wz-steps {
+    padding-left: 5mm;
+    column-count: 2;
+    column-gap: 8mm;
+  }
+  .wz-steps li {
+    break-inside: avoid;
+  }
+  .wz-steps li + li {
+    margin-top: 1.5mm;
+  }
+  .wz-group {
+    margin-top: 5mm;
+  }
+  .wz-group__title {
+    font-size: 12pt;
+    padding-bottom: 2mm;
+    break-after: avoid;
+  }
+  .wz-q {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40mm;
+    column-gap: 5mm;
+    padding-block: 2.2mm;
+    break-inside: avoid;
+    border-color: #999 !important;
+  }
+  .wz-q:first-child {
+    border-color: #000 !important;
+  }
+  .wz-q > * {
+    grid-column: 1;
+  }
+  .wz-q__head {
+    grid-template-columns: 8mm minmax(0, 1fr);
+    font-size: 10pt;
+    line-height: 1.25;
+  }
+  .wz-q > :not(.wz-q__head):not(.wz-q__basis) {
+    margin-left: 8mm;
+  }
+  .wz-q > .wz-q__basis {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    margin-top: 0;
+    font-size: 8pt;
+    line-height: 1.3;
+    color: #333;
+  }
+  .wz-q__answer,
+  .wz-q__aside {
+    margin-top: 1.2mm;
+    font-size: 9pt;
+    line-height: 1.35;
+  }
+  .wz-q__aside {
+    font-size: 8pt;
+    color: #333;
+  }
+  .wz-q__answer .wz-q__label,
+  .wz-q__answer p {
+    display: inline;
+    font-size: 9pt;
+  }
+  .wz-sheet__limits,
+  .wz-sheet__sources {
+    break-inside: avoid;
+  }
+  .wz-sheet__sources {
+    display: block;
+    margin-top: 4mm;
+    font-size: 8pt;
+  }
+  .wz-sheet a {
+    text-decoration: none;
+  }
+}

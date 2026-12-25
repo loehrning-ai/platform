@@ -1,8 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { BrandButton } from "@/components/ui/brand-button";
+import {
+  SITE_BUTTON,
+  SITE_BUTTON_QUIET,
+  SITE_CONTAINER,
+  SITE_H1,
+  SITE_LEAD,
+} from "@/components/site/classes";
 import { localizeHref, parseLocalePathname } from "@/lib/i18n/locale";
 import { reportClientBoundaryError } from "@/lib/observability/client-boundary-error";
 
@@ -33,27 +40,18 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
-      <span className="mb-6 block h-[2px] w-10 bg-brand-orange" />
-      <h1 className="text-4xl font-bold tracking-[-0.04em] text-foreground">
-        {copy.title}
-      </h1>
-      <p className="mt-4 max-w-md text-muted-foreground">{copy.body}</p>
-      <div className="mt-8 flex flex-wrap justify-center gap-4">
-        <button
-          type="button"
-          onClick={() => reset()}
-          className="border-2 border-border px-6 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-brand-orange"
-        >
+    <div className={`${SITE_CONTAINER} pb-20 pt-10 lg:pb-28 lg:pt-20`}>
+      <h1 className={`${SITE_H1} max-w-[18ch]`}>{copy.title}</h1>
+      <p className={`${SITE_LEAD} mt-6 max-w-[52ch] text-muted-foreground`}>
+        {copy.body}
+      </p>
+      <div className="mt-7 flex flex-wrap gap-3">
+        <button type="button" onClick={() => reset()} className={SITE_BUTTON}>
           {copy.retry}
         </button>
-        <BrandButton
-          href={localizeHref("/", locale)}
-          variant="primary"
-          surface="light"
-        >
+        <Link href={localizeHref("/", locale)} className={SITE_BUTTON_QUIET}>
           {copy.home}
-        </BrandButton>
+        </Link>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ContentsTable } from "@/features/open-source/components/contents-table";
 import { LiveExample } from "@/features/open-source/components/live-example";
 import { OutputFilm } from "@/features/open-source/components/output-film";
@@ -17,6 +17,15 @@ import {
   ROTFADEN_PENDING_TOOL,
   composeForValidation,
 } from "./rotfaden";
+
+// jsdom measures nothing; the CV page only needs the observer to exist.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    disconnect() {}
+  },
+);
 
 /** The only place a 40-character hex string may appear: an obvious fixture. */
 const FIXTURE_REVISION = "0123456789abcdef0123456789abcdef01234567";

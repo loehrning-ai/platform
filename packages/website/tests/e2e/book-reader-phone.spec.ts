@@ -11,22 +11,13 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true
 
 const BOOK = "/buecher/ki-landschaft";
 
-test("cover: the first screen holds the numeral, the claim and the caveat; the pause button is a 44px icon inside the box, Kapitel 1 lesen is pinned above the tab bar", async ({ page }) => {
+test("book page: the first screen holds the numeral, the claim and the caveat above the tab bar", async ({ page }) => {
   await page.goto(BOOK);
-  await page.waitForTimeout(2800);
-  const numeral = page.locator("[data-cover-reel] .rt-numeral, [data-book-numeral]").first();
-  await expect(numeral).toBeAttached();
+  await expect(page.locator("[data-book-numeral]")).toBeVisible();
   const caveat = page.locator("[data-book-source]");
   const box = await caveat.boundingBox();
   expect(box).not.toBeNull();
   expect(box!.y + box!.height).toBeLessThan(844 - 56);
-  const pause = page.locator(".cr-pause");
-  if (await pause.isVisible()) {
-    const p = await pause.boundingBox();
-    expect(p!.height).toBeGreaterThanOrEqual(44);
-    expect(p!.width).toBeGreaterThanOrEqual(44);
-    expect(p!.x + p!.width).toBeLessThanOrEqual(390);
-  }
 });
 
 test("chapter: the stage starts high, the pause switch is a 48px labelled switch with a state", async ({ page }) => {
@@ -42,18 +33,6 @@ test("chapter: the stage starts high, the pause switch is a 48px labelled switch
   await label.click();
   await expect(toggle).toBeChecked();
   await expect(label).toContainText(/Start/);
-});
-
-test("header lockup: the tile and the word never overlap once scrolled", async ({ page }) => {
-  await page.goto(`${BOOK}/04_stellen_namen`);
-  await page.evaluate(() => window.scrollTo(0, 420));
-  await page.waitForTimeout(600);
-  const boxes = await page.evaluate(() => {
-    const mark = document.querySelector("[data-logo-mark]")!.getBoundingClientRect();
-    const word = document.querySelector("[data-logo-wordmark-remainder]")!.getBoundingClientRect();
-    return { markRight: mark.right, wordLeft: word.left };
-  });
-  expect(boxes.wordLeft).toBeGreaterThan(boxes.markRight);
 });
 
 test("explorer /en: English words and numbers, keyboard path through the text-length chips", async ({ page }) => {

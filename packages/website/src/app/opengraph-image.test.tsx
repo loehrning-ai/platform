@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { PAPER, PLAKAT } from "@/lib/plakat/palettes";
 // The card reads its font from src/fonts on the Node runtime. Any fetch that
 // leaves the process (the edge-era font URL fetch failed with "Failed to
 // parse URL" during the build and on the first render) fails the render and
@@ -46,11 +45,10 @@ function rgb(hex: string): readonly [number, number, number] {
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 }
 
-// The one red (SPEC D2): the globe disc and the colophon's L tile.
-const MENNIGE = rgb(PAPER.mennige);
-const ULTRAMARIN = rgb(PLAKAT.lemons.ground);
-const BUTTER = rgb(PLAKAT.lemons.ink);
-const KALKWEISS = rgb(PAPER.kalkweiss);
+const SKY = rgb("#a9ddfc");
+const INK = rgb("#121212");
+/** The test paper's timetable yellow. */
+const BOARD = rgb("#ffd91c");
 
 async function renderPixels(requestLocale: "de" | "en" = "de") {
   locale.current = requestLocale;
@@ -88,48 +86,40 @@ async function renderPixels(requestLocale: "de" | "en" = "de") {
 }
 
 describe("root social image", () => {
-  it("renders the lemons poster card that stays readable at thumbnail size", async () => {
+  it("shows the headline and a test paper that stay readable as a thumbnail", async () => {
     const { count, at } = await renderPixels();
     const total = size.width * size.height;
 
-    // Ultramarin is the ground: the largest single colour on the card.
-    expect(count(ULTRAMARIN)).toBeGreaterThan(total * 0.4);
-    // The flat Mennige globe disc bleeding off the right and bottom edges,
-    // plus the L tile, is a large solid red shape (about 135k pixels).
-    expect(count(MENNIGE)).toBeGreaterThan(80_000);
-    expect(count(MENNIGE)).toBeLessThan(total * 0.35);
-    // The Butter headline and Germany.
-    expect(count(BUTTER)).toBeGreaterThan(20_000);
-    // The Kalkweiß colophon strip sits at the bottom left, the ground at the
-    // top left and the globe at the bottom right.
-    expect(count(KALKWEISS)).toBeGreaterThan(30_000);
-    expect(at(8, size.height - 8)).toEqual([...KALKWEISS]);
-    expect(at(8, 8)).toEqual([...ULTRAMARIN]);
-    expect(at(size.width - 8, size.height - 8)).toEqual([...MENNIGE]);
+    // The noon sky is the ground, the yellow timetable the one large shape.
+    expect(count(SKY)).toBeGreaterThan(total * 0.35);
+    expect(count(BOARD)).toBeGreaterThan(total * 0.08);
+    // The headline alone sets tens of thousands of ink pixels.
+    expect(count(INK)).toBeGreaterThan(15_000);
+    // The paper runs off the bottom right corner.
+    expect(at(8, 8)).toEqual([...SKY]);
+    expect(at(8, size.height - 8)).toEqual([...SKY]);
+    expect(at(size.width - 8, size.height - 8)).toEqual([...BOARD]);
   });
 
-  it("renders the English card for the /en mirror with the same poster layout", async () => {
+  it("renders the English card for the /en mirror with the same layout", async () => {
     const [de, en] = [await renderPixels("de"), await renderPixels("en")];
-    // The English headline is set smaller (96px), so it covers fewer Butter
-    // pixels, but the card keeps the same ground, globe and strip.
-    expect(en.count(BUTTER)).toBeGreaterThan(20_000);
-    expect(en.count(BUTTER)).not.toBe(de.count(BUTTER));
-    expect(en.count(MENNIGE)).toBe(de.count(MENNIGE));
-    expect(en.at(8, size.height - 8)).toEqual([...KALKWEISS]);
+    expect(en.count(INK)).toBeGreaterThan(15_000);
+    expect(en.count(INK)).not.toBe(de.count(INK));
+    expect(en.count(BOARD)).toBe(de.count(BOARD));
   });
 
   it("renders on the Node runtime and ships its font with the function", () => {
     // No edge runtime export on the card or on its generated /en mirror: the
-    // default Node runtime reads src/fonts with readFile.
+    // default Node runtime reads the font and the paper with readFile.
     expect("runtime" in route).toBe(false);
     expect("runtime" in englishRoute).toBe(false);
     expect(englishRoute.default).toBe(Image);
     // readFile(process.cwd() + ...) is invisible to the tracer, so both
-    // locale routes list the font in outputFileTracingIncludes.
+    // locale routes list both files in outputFileTracingIncludes.
     const config = readFileSync(resolve(process.cwd(), "next.config.ts"), "utf8");
     for (const routeKey of ["/opengraph-image", "/en/opengraph-image"]) {
       expect(config).toContain(
-        `"${routeKey}": ["./src/fonts/Figtree-*.ttf"]`,
+        `"${routeKey}": ["./src/fonts/FamiljenGrotesk-SemiBold.ttf", "./public/lab/papers/fahrplan.png"]`,
       );
     }
   });
@@ -137,8 +127,8 @@ describe("root social image", () => {
   it("keeps metadata aligned with the rendered subject", () => {
     expect(size).toEqual({ width: 1200, height: 630 });
     expect(contentType).toBe("image/png");
-    expect(alt).toContain("KI verstehen. Sicher anwenden.");
-    expect(alt).toContain("Understand AI. Apply it safely.");
+    expect(alt).toContain("Prüf deine KI an acht Alltagsaufgaben.");
+    expect(alt).toContain("Test your AI on eight everyday tasks.");
     expect(alt).toContain("loehrning.ai");
   });
 });

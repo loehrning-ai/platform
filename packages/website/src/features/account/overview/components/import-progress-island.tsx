@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BrandButton } from "@/components/ui/brand-button";
+import { SITE_BUTTON_QUIET } from "@/components/site/classes";
+import { cx } from "@/components/werk/cx";
 import {
   summarizeImport,
   type ImportSummary,
@@ -55,6 +56,7 @@ import {
  * preview.
  */
 
+const PANEL = "border-b border-foreground py-8 lg:py-10";
 const PROGRESS_ENDPOINT = "/api/progress";
 const IMPORT_ENDPOINT = "/api/progress/import";
 
@@ -187,14 +189,12 @@ export function ImportProgressIsland({ locale }: { readonly locale: Locale }) {
     const { merged } = status;
     const nothingMoved = merged.courses === 0 && merged.lessons === 0;
     return (
-      <div
-        data-progress-import="done"
-        className="mt-4 border border-border border-l-[3px] border-l-brand-orange bg-kupfer-mist p-4"
-      >
-        <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-brand-orange">
-          {copy.successLabel}
-        </p>
-        <p role="status" className="mt-2 text-sm leading-relaxed text-foreground">
+      <div data-progress-import="done" className={PANEL}>
+        <p className="text-xl font-bold">{copy.successLabel}</p>
+        <p
+          role="status"
+          className="mt-2 max-w-[60ch] text-[1.0625rem] leading-relaxed"
+        >
           {nothingMoved
             ? copy.successNothing
             : copy.successBody(
@@ -202,15 +202,13 @@ export function ImportProgressIsland({ locale }: { readonly locale: Locale }) {
                 countLabel(locale, merged.lessons, "lessons"),
               )}
         </p>
-        <div className="mt-4">
-          <BrandButton
-            variant="outline"
-            size="sm"
-            onClick={() => window.location.reload()}
-          >
-            {copy.reload}
-          </BrandButton>
-        </div>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className={cx(SITE_BUTTON_QUIET, "mt-5")}
+        >
+          {copy.reload}
+        </button>
       </div>
     );
   }
@@ -220,43 +218,37 @@ export function ImportProgressIsland({ locale }: { readonly locale: Locale }) {
   return (
     <div
       data-progress-import={status.kind === "sending" ? "sending" : "offer"}
-      className="mt-4 border border-border border-l-[3px] border-l-brand-orange p-4"
+      className={PANEL}
     >
-      <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-brand-orange">
-        {copy.label}
-      </p>
-      <p className="mt-2 text-sm leading-relaxed text-foreground">
+      <p className="text-xl font-bold">{copy.label}</p>
+      <p className="mt-2 max-w-[60ch] text-[1.0625rem] leading-relaxed">
         {copy.offerBody(
           countLabel(locale, offer.preview.courses, "courses"),
           countLabel(locale, offer.preview.lessons, "lessons"),
-        )}
-      </p>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        )}{" "}
         {copy.offerNote}
       </p>
       {status.kind === "failed" ? (
-        <div role="alert" className="mt-4 border-t border-border pt-4">
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-foreground">
-            {copy.failedLabel}
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-foreground">
-            {status.message}
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            {copy.keepsLocal}
-          </p>
+        <div
+          role="alert"
+          className="mt-5 max-w-[60ch] border-t border-foreground pt-4 text-[1.0625rem] leading-relaxed"
+        >
+          <p className="font-bold">{copy.failedLabel}</p>
+          <p className="mt-1">{status.message}</p>
+          <p className="mt-1 text-muted-foreground">{copy.keepsLocal}</p>
         </div>
       ) : null}
-      <div className="mt-4">
-        <BrandButton
-          variant="primary"
-          size="sm"
-          onClick={confirmImport}
-          disabled={status.kind === "sending"}
-        >
-          {status.kind === "sending" ? copy.sending : copy.action}
-        </BrandButton>
-      </div>
+      <button
+        type="button"
+        onClick={confirmImport}
+        disabled={status.kind === "sending"}
+        className={cx(
+          SITE_BUTTON_QUIET,
+          "mt-5 disabled:cursor-not-allowed disabled:border-track disabled:bg-track disabled:text-muted-foreground",
+        )}
+      >
+        {status.kind === "sending" ? copy.sending : copy.action}
+      </button>
     </div>
   );
 }

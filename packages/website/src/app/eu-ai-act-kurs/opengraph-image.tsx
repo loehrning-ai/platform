@@ -8,7 +8,7 @@ export const alt = "EU AI Act Kurs / EU AI Act course on loehrning.ai";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Grundlagenpfad 03 in the Lemons scene (SPEC §2.2, §3.15). */
+/** The share card: course name, the page's own title, length and cost. */
 export default async function Image() {
   const locale = resolveFoundationCourseContentLocale(
     "eu-ai-act-kurs",
@@ -17,16 +17,16 @@ export default async function Image() {
   const copy =
     locale === "en"
       ? {
-          caps: "EU AI Act Course · Foundation course",
-          title: "Map roles, risks, and duties.",
-          subtitle: "5 modules, 10 hands-on lessons, about 1 hr.",
+          caps: "EU AI Act Course",
+          title: "Roles, risks and duties under the EU AI Act",
+          subtitle: "A free course of ten lessons, about an hour in total.",
           trailing: "/en/eu-ai-act-kurs",
           titleSize: 68,
         }
       : {
-          caps: "EU AI Act Kurs · Grundlagenkurs",
-          title: "Rollen, Risiken und Pflichten einordnen.",
-          subtitle: "5 Module, 10 Lektionen mit Übung, ca. 1 Std.",
+          caps: "EU AI Act Kurs",
+          title: "Rollen, Risiken und Pflichten im EU AI Act",
+          subtitle: "Ein kostenloser Kurs mit zehn Lektionen, zusammen etwa eine Stunde.",
           trailing: "/eu-ai-act-kurs",
           titleSize: 68,
         };

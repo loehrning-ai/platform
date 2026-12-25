@@ -2,13 +2,13 @@
   "id": "/",
   "name": "loehrning.ai",
   "short_name": "loehrning",
-  "description": "Offene KI- und Daten-Lernplattform mit Kursen, Büchern, Workshops, Demos und Quellmaterial auf Deutsch und Englisch.",
+  "description": "Testlabor für KI im Alltag: acht Aufgaben mit Bild, Frage und richtiger Antwort, dazu Workshops, Kurse und Apps.",
   "lang": "de",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f7f1e7",
-  "theme_color": "#f7f1e7",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "/icon-192.png",

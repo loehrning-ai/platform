@@ -1,11 +1,6 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* `.overline` is the site's kicker class (below). Tailwind would also read it
-   as its `overline` text-decoration utility and draw a second rule over every
-   kicker, so the utility is never generated. */
-@source not inline("overline");
-
 /* The site has one light theme. Tailwind's default `dark:` variant follows
    prefers-color-scheme, so single `dark:` utilities flipped on a phone in dark
    mode while the page around them stayed paper. `dark:` now needs an explicit
@@ -74,10 +69,35 @@
   font-weight: 400;
 }
 
+/* Familjen Grotesk (SIL OFL 1.1, public/fonts/familjen-grotesk-OFL.txt): the
+   headline face of the whole site, one variable file with the weights 400 to
+   700. The layout preloads it. `swap` keeps the face
+   on a slow first visit, and the fallback below has the same width and height,
+   so the lines do not move when it arrives. */
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("/fonts/familjen-grotesk-v1.woff2") format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400 700;
+}
+
+/* Familjen Grotesk's advance width over Arial Bold's on the site's headlines
+   (600 weight), and its 1230/270 ascent and descent divided by it. */
+@font-face {
+  font-family: "Familjen Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Arimo Bold");
+  font-weight: 400 700;
+  ascent-override: 112.95%;
+  descent-override: 24.79%;
+  line-gap-override: 0%;
+  size-adjust: 90.75%;
+}
+
 /* The metric fallback while Figtree loads (optional font display).
    Liberation Sans and Arimo share Arial's metrics, so Linux and Android get
    the face the overrides were tuned for instead of a wider system face; the
-   700 face keeps poster titles in a real bold rather than a synthetic one.
+   700 face keeps bold text in a real bold rather than a synthetic one.
    size-adjust is Figtree's advance width over Arial's on mixed German and
    English copy, per weight; the overrides are Figtree's 950/250 hhea
    ascent/descent divided by it. */
@@ -102,15 +122,14 @@
 }
 
 @theme {
-  /* Werkzeichnung palette, taken from the Workshop 03 deck
-     (public/workshops/datenbereitschaft-fuer-ki/lib/tokens.css): calm paper,
-     precise ink and one red pencil. Mennige is the only accent. Contrast
-     ratios in these comments were measured on the cooler Kalkweiß #f3f0e9
-     unless stated; every dark text colour gains a little on the warmer
-     #f7f1e7 ground, and docs/plakat-pairings.md has the current values. */
+  /* The paper palette of the course and book readers and of the demos: calm
+     paper, precise ink and one red pencil, Mennige. Every other page stands on
+     white; the base layer below swaps the grounds there. Contrast ratios in
+     these comments were measured on a slightly cooler paper (#f3f0e9) unless
+     stated; every dark text colour gains a little on #f7f1e7 and more on
+     white, and docs/plakat-pairings.md has the current values. */
   --color-brand-orange: #b73a15; /* Mennige, 5.08:1 as text. Poster scenes swap it to their ink. */
-  /* The unscoped Mennige for non-text marks and fills that must stay Mennige
-     inside a poster scene (question-card bar, globe trace, primary button). */
+  /* The unscoped Mennige, which no poster scene redefines. */
   --color-mennige: #b73a15;
   /* Foreground-safe status/accent tones for light surfaces. These values also
      remain AA when the same tone is used over its own 20% tint on Bogen cards.
@@ -120,10 +139,9 @@
   --color-brand-amber: #78350f;
   --color-destructive: #991b1b;
 
-  /* Paper, ink and slate. Elevation is tone: Bogen (+1), Kalkweiß (0), Beton (-1).
-     The warm cream of the old site (6f2617a), not a grey: Kalkweiß #f7f1e7,
-     Bogen #fffcf5, and a Beton that stays in the same warm family. */
-  --color-background: #f7f1e7; /* Kalkweiß: page ground */
+  /* Paper, ink and slate. Elevation is tone: Bogen (+1), Kalkweiß (0), Beton (-1),
+     all in one warm family. */
+  --color-background: #f7f1e7; /* Kalkweiß: the ground of the readers */
   --color-foreground: #121212; /* Druckschwarz: text, strokes, ink button, 16.46:1 */
   --color-muted: #655c54; /* Schiefer hell: captions, future Route labels, 5.74:1 */
   --color-muted-foreground: #4f4640; /* Schiefer: secondary text, 8.08:1 (AAA) */
@@ -136,44 +154,32 @@
   --color-border: #827970;
   --color-track: #d4cec5;
   --color-hairline: #d4cec5;
-  --color-card: #fffcf5; /* Bogen: raised sheet (question card, previews) */
+  --color-card: #fffcf5; /* Bogen: raised sheet */
   --color-card-hover: #f0e7d7;
   --color-inset: #ece5d8; /* Beton: recessed bands (decision lab, code, table heads) */
   --color-pass: #205b46; /* Befund grün: always with the pass icon and a word */
 
-  /* Alias of Bogen kept for existing classes (.berlin-hero, bg-paper). */
+  /* Alias of Bogen kept for existing classes (bg-paper). */
   --color-paper: #fffcf5;
-  /* Retired risograph accents. Still defined because home, books and
-     open-source routes use them; new code and the learning surfaces
-     (courses, workshops, demos) do not. */
+  /* The clear accents of the readers' callouts and marks. Pages take their
+     colour bands from components/site/bands.css instead. */
   --color-brand-acid: #ddf45a;
   --color-brand-sky: #a9ddfc;
-  --color-brand-pink: #ffb8c8;
   --color-brand-peach: #ffb38a;
   --color-brand-cobalt: #2747b5;
-  --color-brand-teal: #006c67;
 
   /* Mennige scale */
   --color-kupfer: #b73a15;
   --color-kupfer-dark: #97300f; /* Mennige tief: hover and pressed; Mennige text on Beton (6.02:1) */
-  --color-kupfer-light: #e07050; /* marks and bars only: 3.18:1 on paper, never text */
   --color-kupfer-mist: #f5e8e2; /* retired on learning surfaces */
 
-  /* No black grounds. The graphit band (.dark-section, --color-dark-*) is
-     retired: the site is paper with pastel blocks, and a surface that was
-     graphit (footer, terminal, log, engine canvas) is now paper, Beton or a
-     pastel wash with ink text. Himmel-Wash is a tinted band or panel ground:
-     brand-sky at 28% over the old Kalkweiß, solid so every text token
+  /* No black grounds: a tinted panel is a pastel wash with ink text.
+     Himmel-Wash: brand-sky at 28% over the paper, solid so every text token
      resolves for axe (ink 15.1:1, Schiefer 7.4:1, Mennige 4.68:1, Kante
      3.45:1). */
   --color-sky-wash: #dde9ef;
-  /* Pfirsich-Wash, the footer ground: brand-peach at 28% over Bogen, solid.
-     Warm, so the footer never merges with a sky, acid or paper band above
-     it (ink 15.9:1, Schiefer 7.8:1, Mennige tief 6.5:1, Mennige 4.90:1,
-     Kante 3.61:1). */
-  --color-peach-wash: #ffe8d7;
-  /* Himmel-Blatt: brand-sky at 40% over Bogen, the pastel sheet of a
-     QuestionCard or a formerly graphit panel (ink 15.4:1, Schiefer 7.6:1). */
+  /* Himmel-Blatt: brand-sky at 40% over Bogen, the ground of a selected item
+     or a console head (ink 15.4:1, Schiefer 7.6:1). */
   --color-sky-sheet: #d9ecf6;
 
   /* Functional */
@@ -186,13 +192,8 @@
   --color-risk-red: #991b1b;
 
   /* Flat: structure comes from lines and tone. Shadows belong to floating
-     overlays (menus, dialogs, popovers). shadow-card and shadow-card-hover
-     remain for routes that have not moved to Werkzeichnung yet. */
+     overlays (menus, dialogs, popovers). */
   --shadow-overlay: 0 1px 2px rgba(18, 18, 18, 0.06), 0 12px 32px rgba(18, 18, 18, 0.1);
-  --shadow-card:
-    0 2px 8px rgba(18, 18, 18, 0.05), 0 16px 44px rgba(18, 18, 18, 0.07);
-  --shadow-card-hover:
-    0 4px 12px rgba(18, 18, 18, 0.07), 0 24px 56px rgba(18, 18, 18, 0.12);
 
   /* Lesson engine ("Lab"): the lesson reader and its exercise widgets are a
      calm, elevated learning surface, deliberately unlike the flat poster and
@@ -218,8 +219,7 @@
   --ease-deck: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-fade: cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* Typography — Figtree primary (the token keeps its historical name),
-     Inter/system fallback.
+  /* Typography: Figtree for reading, Familjen Grotesk for every headline.
      Geist Mono is bundled rather than resolved from an OS stack. Course and
      demo layouts are laid out against its advance widths, and a system stack
      resolves to a wider face on Linux than on macOS, so prompt and code blocks
@@ -228,17 +228,12 @@
   --font-loehrning-sans: "Figtree", "Figtree Fallback";
   --font-sans: var(--font-loehrning-sans), "Inter", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
+  --font-headline: "Familjen Grotesk", "Familjen Fallback", system-ui, sans-serif;
 
-  /* Type scale derived from the deck (104/60/40/32/26/24/22 at 1920px,
-     times 0.75 for 1440px), tuned for reading. Clamp-based, no abrupt @media
-     jumps. Headlines are 700 and never tracked below -0.015em; the one
-     exception is the poster headline (--text-poster, only through
-     .poster-title). Available as `text-*` utilities and as var(--text-*) in
-     CSS modules. */
-  --text-display: clamp(2.75rem, 1.6rem + 4.2vw, 4.75rem);
-  --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.015em;
-  --text-display--font-weight: 700;
+  /* Type scale of the readers, the demos and the account pages. Pages outside
+     them take their headline classes from components/site/classes.ts.
+     Clamp-based, no abrupt @media jumps. Available as `text-*` utilities and
+     as var(--text-*) in CSS modules. */
   --text-fluid-h1: clamp(2.25rem, 1.5rem + 2.6vw, 3.25rem);
   --text-fluid-h1--line-height: 1.05;
   --text-fluid-h1--letter-spacing: -0.012em;
@@ -252,7 +247,6 @@
   --text-lead--line-height: 1.45;
   --text-body: 1.0625rem;
   --text-body--line-height: 1.6;
-  /* Sentence-case labels replace mono-uppercase eyebrows. */
   --text-label: 0.875rem;
   --text-label--line-height: 1.3;
   --text-label--letter-spacing: 0.02em;
@@ -262,12 +256,12 @@
   --text-num-lg: 2.5rem;
   --text-num-lg--line-height: 1;
   --text-num-lg--letter-spacing: -0.01em;
-  /* Poster headline: 50px at 390, 96px from 1280. Band H1s only, set through
-     .poster-title below, which adds the word-fit rule. The -0.04em tracking is
-     allowed nowhere else (docs/experience-system.md, Poster layer). */
-  --text-poster: clamp(3.125rem, 1.9rem + 5.2vw, 6rem);
-  --text-poster--line-height: 0.92;
-  --text-poster--letter-spacing: -0.04em;
+  /* Poster headline: 44px on a phone, 80px from 1240px. The chapter bands of
+     the book set it through .poster-title below, which adds the word-fit rule;
+     a workshop page sets its own steps in this variable. */
+  --text-poster: clamp(2.75rem, 1.75rem + 4.2vw, 5rem);
+  --text-poster--line-height: 1;
+  --text-poster--letter-spacing: -0.018em;
 
   /* Nav height token — fixed so every sticky offset shares one geometry. */
   --nav-h: 4rem;
@@ -276,7 +270,7 @@
      compact top bar occupies, outer inset included, and --tabbar-h is the tab
      bar row without device insets. These two are the only source of the
      shell's 48px/56px geometry; see docs/experience-system.md, "Mobile
-     Companion Shell". */
+     companion shell". */
   --nav-h-compact: 3rem;
   --tabbar-h: 3.5rem;
   --lesson-toolbar-h: 3rem;
@@ -297,14 +291,14 @@
 
 /* Poster layer ("Plakat"): seven scenes of three colours each, four sampled from
    the reference posters, Sage from the Workshop 05 deck, Kraft for Workshop 06
-   and Tide (Nebel, Tiefsee, Koralle) for Workshop 07. Lemons (Ultramarin, Butter, Mennige), IDEA (Kreide,
+   and Tide for Workshop 07: Lemons (Ultramarin, Butter, Mennige), IDEA (Kreide,
    Kobalt, Himbeere), Bloom (Sand, Aubergine, Terrakotta), Autumn (Rost,
-   Creme, Ocker), Sage (Salbei, Tanne, Bernstein), Kraft (Kraft, Druckschwarz, Mennige) for Workshop 06.
+   Creme, Ocker), Sage (Salbei, Tanne, Bernstein), Kraft (Kraft, Druckschwarz,
+   Mennige) and Tide (Nebel, Tiefsee, Koralle).
    Mennige stays the one red: the lemons and kraft mid is Mennige.
    `static` keeps every value in the compiled :root even before a utility
-   uses it, because CSS files outside this entry (phone-hero.css,
-   blog-index.css) and inline SVG styles read them through var(), which
-   Tailwind's usage scan does not see. The TypeScript twin of these values is
+   uses it, because the demos' own CSS files and inline SVG styles read them
+   through var(), which Tailwind's usage scan does not see. The TypeScript twin of these values is
    src/lib/plakat/palettes.ts; palettes.test.ts keeps both equal. Every
    pairing and ratio: docs/plakat-pairings.md. Ratios below are against
    Kalkweiß unless stated. */
@@ -342,13 +336,13 @@
   --color-scene-ink: #121212; /* the one strong pair: type, outlines, ring */
   /* The filled scene button and its label. Never the ink when the ink is
      dark: an Aubergine or Druckschwarz fill reads as a black button. Paper
-     default: the old site's Kobalt with a Bogen label (7.72:1). */
+     default: Kobalt with a Bogen label (7.72:1). */
   --color-scene-button: #2747b5;
   --color-scene-button-text: #fffcf5;
   --color-scene-mid: #b73a15; /* decorative shapes, never text */
   --color-scene-mark: #b73a15; /* a shape that carries meaning, 3:1 or more on the ground */
   --color-scene-accent-text: #97300f; /* text in the mid hue, 4.5:1 or more */
-  --color-scene-line: #121212; /* Kopflinie and tab marker; page scenes set it below */
+  --color-scene-line: #121212; /* section lines, tab marker, lesson H1; page scenes set it below */
 }
 
 @layer base {
@@ -364,70 +358,55 @@
     color-scheme: light;
   }
 
-  /* The page scene line. Below a band, the Kopflinie, the StatRow values and
-     the active tab-bar marker take the scene's paper ink, 4.85:1 or more on
-     Kalkweiß, Bogen and Beton. The header and the L tile never change. The tab
-     bar sits in the root layout, outside the page tree, hence :root:has() on
-     the route's own [data-plakat-page] wrapper. Without :has() support the
-     line stays Druckschwarz. */
-  /* Anti colours: what a state change (hover, press, focus offset) brings in
-     on top of a stage card. Per plakat, one for card A (the outlined card on
-     the scene ground) and one for card B (the filled card on the scene ink).
-     Rule: never the card's own colour; a palette
-     accent (--color-scene-mid) or a brand colour (Mennige #b73a15,
-     Druckschwarz #121212); at least 3:1 luminance contrast against the card
-     or at least 60 degrees of hue apart. Contrast against the card (page
-     Kalkweiß #f3f0e9 in brackets):
-       lemons A Ultramarin -> Mennige 2.21, blue vs orange 146 deg (5.08)
-       lemons B Butter     -> Mennige 4.96 (5.08)
-       idea   A Kreide     -> Himbeere 3.67 (3.87)
-       idea   B Kobalt     -> Himbeere 1.85, 114 deg apart (3.87)
-       bloom  A Sand       -> Mennige 3.94 (5.08)
-       bloom  B Aubergine  -> Terrakotta 4.24 (2.96)
-       autumn A Rost       -> Druckschwarz 3.04 (16.46)
-       autumn B Creme      -> Mennige 4.50 (5.08)
-       sage   A Salbei     -> Mennige 4.49, red vs green 80 deg (5.08)
-       sage   B Tanne      -> Bernstein 4.46 (1.98)
-       kraft  A Kraft      -> Druckschwarz 9.49 (16.46)
-       kraft  B Druckschwarz -> Mennige 3.24 (5.08)
-       tide   A Nebel      -> Koralle 3.16 (3.75)
-       tide   B Tiefsee    -> Koralle 3.17 (3.75)
-     Defined twice, like --color-scene-line: on the page root (so a list item
-     outside the .plakat scope sees it) and in the .plakat scope. */
+  /* The ground of every page outside the readers: white, with neutral tones
+     for hover, recessed areas and lines. The @theme values above stay the
+     paper of the course and book readers, where people read for a long time.
+     Without :has() support the site stays on paper. */
+  :root:not(:has([data-reader="focus"])) {
+    --color-background: #ffffff;
+    --color-card: #ffffff;
+    --color-paper: #ffffff;
+    --color-card-hover: #f3f3f1;
+    --color-inset: #f3f2ee;
+    --color-hairline: #dcdad6;
+    --color-track: #dcdad6;
+    --color-scene-ground: #ffffff;
+  }
+
+  /* One headline face. Weight and size come from the utilities. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-headline);
+    font-variant-numeric: proportional-nums;
+  }
+
+  /* The page scene line: the active tab-bar marker, the lesson H1 and the
+     lines of the course projects take the paper ink of the page's poster
+     scene, 4.85:1 or more on white and on the readers' paper. The tab bar sits
+     in the root layout, outside the page tree, hence :root:has() on the
+     route's own [data-plakat-page] wrapper. Without :has() support the line
+     stays Druckschwarz. */
   :root:has([data-plakat-page="lemons"]) {
     --color-scene-line: #152a79;
-    --color-scene-anti-a: #b73a15;
-    --color-scene-anti-b: #b73a15;
   }
   :root:has([data-plakat-page="idea"]) {
     --color-scene-line: #2e4d90;
-    --color-scene-anti-a: #c94a7f;
-    --color-scene-anti-b: #c94a7f;
   }
   :root:has([data-plakat-page="bloom"]) {
     --color-scene-line: #3b1f45;
-    --color-scene-anti-a: #b73a15;
-    --color-scene-anti-b: #d1733d;
   }
   :root:has([data-plakat-page="autumn"]) {
     --color-scene-line: #944d44;
-    --color-scene-anti-a: #121212;
-    --color-scene-anti-b: #b73a15;
   }
   :root:has([data-plakat-page="sage"]) {
     --color-scene-line: #1f4a38;
-    --color-scene-anti-a: #b73a15;
-    --color-scene-anti-b: #d9a441;
   }
   :root:has([data-plakat-page="kraft"]) {
     --color-scene-line: #121212;
-    --color-scene-anti-a: #121212;
-    --color-scene-anti-b: #b73a15;
   }
   :root:has([data-plakat-page="tide"]) {
     --color-scene-line: #14323c;
-    --color-scene-anti-a: #d44e29;
-    --color-scene-anti-b: #d44e29;
   }
 
   html {
@@ -489,8 +468,8 @@
 
   /* One focus treatment for the whole site: a 3px Mennige ring held 2px off
      the element, drawn instantly. The gap keeps it legible around a
-     Mennige-filled button, where ring and fill share a hue. Mennige is 5.08:1
-     on Kalkweiß, 5.40:1 on Bogen and 4.68:1 on the Himmel-Wash footer, and
+     Mennige-filled button, where ring and fill share a hue. Mennige is 5.79:1
+     on white, 5.15:1 on Kalkweiß and 5.65:1 on Bogen, and
      each .plakat-* scene swaps it to its ink (Butter 10.97, Kobalt 6.78, Aubergine
      9.74, Creme 4.80 on the scene ground). A control at a scene edge uses an
      inset ring, so the ring never lands on paper. The offset stays at 2px
@@ -523,78 +502,13 @@
 }
 
 @layer utilities {
-  /* Editorial labels and navigation need a mono rhythm, not the 71 kB course
-     typeface. System mono keeps the public shell fast; `font-mono` remains
-     Geist-backed for code, prompts, and learning workspaces. */
-  .font-ui-mono {
-    font-family:
-      ui-monospace, SFMono-Regular, "Roboto Mono", Menlo, Monaco,
-      "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace;
-  }
-
-  /* CI v3.0: flat Kupfer — no gradients on text */
-  .text-gradient {
-    color: var(--color-brand-orange);
-  }
-
-  .text-gradient-static {
-    color: var(--color-brand-orange);
-  }
-
-  /* Dark dots on light background — warm, paper-like texture */
+  /* Dark dots on a light ground: the AI-Native lessons' figures. */
   .bg-dot-pattern {
     background-image: radial-gradient(
       rgba(39, 71, 181, 0.09) 1px,
       transparent 1px
     );
     background-size: 24px 24px;
-  }
-
-  .bg-grid {
-    background-image:
-      linear-gradient(rgba(39, 71, 181, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(165, 55, 15, 0.045) 1px, transparent 1px);
-    background-size: 64px 64px;
-  }
-
-  /* Keep the hero on plain paper. The globe owns its warm-neutral volume
-     inside the SVG, which avoids a large coloured background wash and keeps
-     the above-the-fold paint surface cheap. */
-  .berlin-hero {
-    background: var(--color-paper);
-  }
-
-  /* Paper-grain overlay, used by the hero. Was formerly shared with the
-     retired .site-atmosphere fixed backdrop via a comma-joined selector --
-     kept standalone so removing that backdrop cannot silently take the
-     hero's grain texture with it. */
-  .berlin-grain::after {
-    position: absolute;
-    inset: 0;
-    content: "";
-    pointer-events: none;
-    opacity: 0.22;
-    background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='1' cy='2' r='.45' fill='%2319232d' fill-opacity='.2'/%3E%3Ccircle cx='7' cy='5' r='.35' fill='%2319232d' fill-opacity='.13'/%3E%3Ccircle cx='4' cy='9' r='.3' fill='%2319232d' fill-opacity='.1'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    mix-blend-mode: multiply;
-  }
-
-  .glow-orange {
-    box-shadow: 0 0 60px -12px rgba(196, 67, 26, 0.25);
-  }
-
-  .glow-sand {
-    box-shadow: 0 0 60px -12px rgba(168, 144, 112, 0.15);
-  }
-
-  /* Editorial overline — used across all sections */
-  .overline {
-    font-family: var(--font-sans);
-    font-size: 0.875rem;
-    line-height: 1.4;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--color-muted-foreground);
   }
 
   /* `bg-border` historically served both 1px dividers and passive progress
@@ -604,38 +518,20 @@
   .bg-border {
     background-color: var(--color-track);
   }
-  .bg-border\/30 {
-    background-color: color-mix(in srgb, var(--color-track) 30%, transparent);
-  }
-  .bg-border\/60 {
-    background-color: color-mix(in srgb, var(--color-track) 60%, transparent);
-  }
   :where(.grid.gap-px, .h-px, .w-px).bg-border {
     background-color: var(--color-border);
-  }
-
-  /* Editorial link — underline reveals on hover (Berlin press style) */
-  .link-editorial {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    text-decoration-color: transparent;
-    transition:
-      color 150ms ease,
-      text-decoration-color 150ms ease;
-  }
-  .link-editorial:hover {
-    text-decoration-color: currentColor;
   }
 
   /* Plakat scenes: one ground, one ink, one mid. Every text token is the ink
      (no muted tier on a poster), every control edge is the ink, hairlines are
      decorative (below 2:1). The focus ring (--color-brand-orange) is the ink.
      Paper and Mennige are never redefined, so bg-mennige text-paper stays
-     5.40:1 wherever it lands. The second selector lets a server component opt
-     a band into its page's scene without React context. Assign a scene only
-     through src/lib/plakat/palettes.ts. Ratios: docs/plakat-pairings.md. */
-  .plakat-lemons,
-  [data-plakat-page="lemons"] [data-plakat-band] {
+     5.65:1 wherever it lands. Assign a scene only through
+     src/lib/plakat/palettes.ts. --color-scene-anti-a is the colour a link's
+     underline takes on hover, press and focus: a palette accent or a brand
+     colour with at least 3:1 luminance contrast against the ground or at least
+     60 degrees of hue apart. Ratios: docs/plakat-pairings.md. */
+  .plakat-lemons {
     --color-background: #152a79;
     --color-foreground: #fceeaf; /* 10.97 */
     --color-muted-foreground: #fceeaf;
@@ -664,14 +560,12 @@
     --color-scene-line: #fceeaf;
     --color-scene-button: #fceeaf; /* Butter fill, Ultramarin label 10.97 */
     --color-scene-button-text: #152a79;
-    --color-scene-anti-a: #b73a15; /* see the anti-colour table above */
-    --color-scene-anti-b: #b73a15;
+    --color-scene-anti-a: #b73a15;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
 
-  .plakat-idea,
-  [data-plakat-page="idea"] [data-plakat-band] {
+  .plakat-idea {
     --color-background: #ecebdd;
     --color-foreground: #2e4d90; /* 6.78 */
     --color-muted-foreground: #2e4d90;
@@ -694,14 +588,12 @@
     --color-scene-line: #2e4d90;
     --color-scene-button: #2e4d90; /* Kobalt fill, Kreide label 6.78 */
     --color-scene-button-text: #ecebdd;
-    --color-scene-anti-a: #c94a7f; /* see the anti-colour table above */
-    --color-scene-anti-b: #c94a7f;
+    --color-scene-anti-a: #c94a7f;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
 
-  .plakat-bloom,
-  [data-plakat-page="bloom"] [data-plakat-band] {
+  .plakat-bloom {
     --color-background: #e6d3af;
     --color-foreground: #3b1f45; /* 9.74 */
     --color-muted-foreground: #3b1f45;
@@ -726,8 +618,7 @@
        with a Bogen label (6.61), 4.61 against the Sand ground. */
     --color-scene-button: #964305;
     --color-scene-button-text: #fffcf5;
-    --color-scene-anti-a: #b73a15; /* see the anti-colour table above */
-    --color-scene-anti-b: #d1733d;
+    --color-scene-anti-a: #b73a15;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
@@ -737,8 +628,7 @@
      opacity, no hover tint (a hover underlines or inverts the pair); no
      question card, status or pass chip, badge, form field, progress bar,
      text-caption, text-label or text-xs; a meaningful shape uses Ocker hell. */
-  .plakat-autumn,
-  [data-plakat-page="autumn"] [data-plakat-band] {
+  .plakat-autumn {
     --color-background: #944d44;
     --color-foreground: #f0e1ca; /* 4.80: 17px+ and 400+ only */
     --color-muted-foreground: #f0e1ca;
@@ -769,8 +659,7 @@
     --color-scene-line: #f0e1ca;
     --color-scene-button: #f0e1ca; /* Creme fill, Rost label 4.80 */
     --color-scene-button-text: #944d44;
-    --color-scene-anti-a: #121212; /* see the anti-colour table above */
-    --color-scene-anti-b: #b73a15;
+    --color-scene-anti-a: #121212;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
@@ -778,8 +667,7 @@
   /* Sage (Workshop 05): Tanne on Salbei, 7.79. Bernstein is decoration only
      (1.75), so a meaningful mark takes the ink. The status tones keep their
      paper values: 5.94 to 7.08 on Salbei. */
-  .plakat-sage,
-  [data-plakat-page="sage"] [data-plakat-band] {
+  .plakat-sage {
     --color-background: #dce6d4;
     --color-foreground: #1f4a38; /* 7.79 */
     --color-muted-foreground: #1f4a38;
@@ -801,8 +689,7 @@
     --color-scene-line: #1f4a38;
     --color-scene-button: #1f4a38; /* Tanne fill, Bogen label 9.78; a clear green, luminance 0.055 */
     --color-scene-button-text: #fffcf5;
-    --color-scene-anti-a: #b73a15; /* see the anti-colour table above */
-    --color-scene-anti-b: #d9a441;
+    --color-scene-anti-a: #b73a15;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
@@ -812,8 +699,7 @@
      label 9.13), so it never reads as a black block; a meaningful mark takes
      the ink. Kraft is the darkest light ground: four status tones take a
      deeper shade of the same hue to stay at 4.5 or more. */
-  .plakat-kraft,
-  [data-plakat-page="kraft"] [data-plakat-band] {
+  .plakat-kraft {
     --color-background: #d2b48a;
     --color-foreground: #121212; /* 9.49 */
     --color-muted-foreground: #121212;
@@ -840,8 +726,7 @@
     --color-scene-line: #121212;
     --color-scene-button: #82270b; /* Mennige dunkel fill, Bogen label 9.13 */
     --color-scene-button-text: #fffcf5;
-    --color-scene-anti-a: #121212; /* see the anti-colour table above */
-    --color-scene-anti-b: #b73a15;
+    --color-scene-anti-a: #121212;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
@@ -850,8 +735,7 @@
      shapes only); the button is Koralle tief (Bogen label 7.34), so it never
      reads as a black block; a meaningful mark takes the ink. The status tones
      keep their paper values: every one stays above 5 on Nebel. */
-  .plakat-tide,
-  [data-plakat-page="tide"] [data-plakat-band] {
+  .plakat-tide {
     --color-background: #d3e0e4;
     --color-foreground: #14323c; /* 10.03 */
     --color-muted-foreground: #14323c;
@@ -873,127 +757,34 @@
     --color-scene-line: #14323c;
     --color-scene-button: #9a2f14; /* Koralle tief fill, Bogen label 7.34 */
     --color-scene-button-text: #fffcf5;
-    --color-scene-anti-a: #d44e29; /* see the anti-colour table above */
-    --color-scene-anti-b: #d44e29;
+    --color-scene-anti-a: #d44e29;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
 
-  /* A text link whose state change brings in the anti colour: a thick
-     Mennige underline (5.08:1 on Kalkweiß) on hover, press and focus, never a
-     darker shade of the link's own colour. Hover only for a fine pointer, so
-     a tap never leaves it stuck; a press answers on its own. */
-  .anti-link {
-    text-decoration-line: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: var(--color-border);
-    text-underline-offset: 4px;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .anti-link:active,
-  .anti-link:focus-visible {
-    text-decoration-color: var(--color-mennige);
-    text-decoration-thickness: 3px;
-  }
-  .anti-link:focus-visible {
-    outline: 3px solid var(--color-mennige);
-    outline-offset: 3px;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .anti-link:hover {
-      text-decoration-color: var(--color-mennige);
-      text-decoration-thickness: 3px;
-    }
-  }
-
-  /* A button whose state change brings in the anti colour as a solid 4px
-     offset block (--anti, Mennige or Druckschwarz, set by the button): it
-     lifts 2px on hover (fine pointer only) and on focus, and a press shows
-     3px. The block is a box-shadow here, switched without a transition; the
-     lift is a transform. Focus adds a 3px Druckschwarz ring 6px out. */
-  .anti-btn {
-    --anti: var(--color-scene-anti-a);
-    -webkit-tap-highlight-color: transparent;
-  }
-  .anti-btn:focus-visible {
-    transform: translate(-2px, -2px);
-    box-shadow: 4px 4px 0 var(--anti);
-    outline: 3px solid var(--color-lab-ink);
-    outline-offset: 6px;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .anti-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 4px 4px 0 var(--anti);
-    }
-  }
-  .anti-btn:active {
-    transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 var(--anti);
-  }
-
-  /* Werkzeichnung helpers. Tailwind recipes live in src/components/werk. */
-  /* Sentence-case label (kicker): Schiefer, 14px, 600, +0.02em. */
-  .kicker {
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--color-muted-foreground);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Kopflinie: the 2px rule above a section head, in the scene line: ink on
-     paper, the scene's paper ink below a band, the band's ink inside one. */
-  .kopflinie {
-    border-top: 2px solid var(--color-scene-line);
-    padding-top: 1rem;
-  }
-
-  /* The poster's one line of small spaced caps, set once per scene as a
-     graphic element. Never a UI label or a button, and only inside a
-     .plakat-* scope. The DOM text stays sentence case, so screen readers and
-     copy-paste get normal words. */
+  /* The one line above a poster's title: plain sentence case in the scene
+     ink. 17px, which is also the smallest size allowed on Rost. */
   .plakat-caps {
-    font-size: 0.875rem; /* 14px */
-    line-height: 1.3;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    font-variant-numeric: tabular-nums;
+    font-size: 1.0625rem;
+    line-height: 1.35;
     color: var(--color-scene-ink);
-  }
-  .plakat-autumn .plakat-caps,
-  [data-plakat-page="autumn"] [data-plakat-band] .plakat-caps {
-    font-size: 1.0625rem; /* 17px: the Rost rule */
-    letter-spacing: 0.12em;
   }
 
   /* Poster headline: the longest unbreakable word always fits its column.
      --fit is the em width of that word (src/lib/plakat/fit.ts), set inline by
      the component. The column must be an inline-size container (@container).
      The 2.125rem floor holds the display size for the longest German words:
-     "Geschäftsberichte" on the Arial-metric fallback face still fits 288px
-     at 320 (the optional font display can leave a first visit on it). */
+     "Geschäftsberichte" still fits 288px at 320 (fit.test.ts). */
   .poster-title {
     font-size: max(2.125rem, min(var(--text-poster), calc(100cqi / var(--fit, 0.01))));
     line-height: var(--text-poster--line-height);
     letter-spacing: var(--text-poster--letter-spacing);
-    font-weight: 700;
+    font-family: var(--font-headline);
+    font-weight: 600;
     text-wrap: balance;
-    padding-bottom: 0.06em; /* descenders survive line-height 0.92 in overflow-hidden bands */
+    padding-bottom: 0.06em; /* descenders survive the tight line height in overflow-hidden bands */
   }
 
-  .card-hover {
-    transition:
-      background-color 150ms ease,
-      border-color 150ms ease,
-      color 150ms ease;
-  }
-  .card-hover:hover {
-    border-color: var(--color-brand-orange);
-    background-color: var(--color-card-hover);
-  }
   .arrow-nudge {
     transition: transform 150ms ease;
   }
@@ -1119,21 +910,6 @@
   }
 }
 
-/* The desktop globe is absent below lg. Keep its composite mask inside the
-   same media query so hidden mobile markup has no unnecessary computed mask. */
-@media (min-width: 1024px) {
-  .home-hero-network-mask {
-    mask-image:
-      linear-gradient(to right, transparent 0%, black 25%),
-      linear-gradient(to bottom, black 0%, black 75%, transparent 92%);
-    mask-composite: intersect;
-    -webkit-mask-image:
-      linear-gradient(to right, transparent 0%, black 25%),
-      linear-gradient(to bottom, black 0%, black 75%, transparent 92%);
-    -webkit-mask-composite: source-in;
-  }
-}
-
 @media print {
   body {
     background-color: #ffffff !important;
@@ -1142,17 +918,8 @@
 
   nav,
   footer,
-  .no-print,
-  .print\:hidden {
+  .no-print {
     display: none !important;
-  }
-
-  .print\:space-y-6 > * + * {
-    margin-top: 1.5rem;
-  }
-
-  .text-gradient-static {
-    color: #c4431a;
   }
 
   .text-muted-foreground {
@@ -1204,13 +971,6 @@
     rgba(221, 244, 90, 0.38) 0%,
     rgba(255, 252, 245, 0) 55%
   );
-}
-
-.lab-grid-paper {
-  background-image:
-    linear-gradient(rgba(39, 71, 181, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(39, 71, 181, 0.06) 1px, transparent 1px);
-  background-size: 24px 24px;
 }
 
 /* Course app ground: the in-course surfaces (hub, lesson reader, quiz,
@@ -1291,114 +1051,5 @@
   [data-course-lesson-header][data-stuck]::before,
   [data-course-app-cap]::before {
     height: var(--nav-h);
-  }
-}
-
-/* ── .glass: Werkglas, the one floating-chrome material (amendment 27) ───
-   For chrome that floats over moving content: the desktop nav over the
-   posters and demo stages. At most two visible at once on a desktop and one
-   on a phone, never nested, never on a card, a stage or body copy, never a
-   fixed bar below 1024px. Kalkweiß at 0.80 over a blur (src/lib/glass.ts
-   proves Druckschwarz and Schiefer text stay at 4.5:1 over a black frame
-   behind it, with no credit for the blur; Mennige is for marks only), a hard
-   1px hairline and a 1px light edge on top, square corners, no gradient, no
-   glow. The filter is never transitioned or animated: a surface fades by its
-   own opacity. Opaque paper wherever backdrop-filter is missing, and for
-   reduced transparency, more contrast, forced colours and print. */
-.glass {
-  background-color: var(--color-background);
-  border: 1px solid rgb(18 18 18 / 0.14);
-  border-radius: 0;
-  color: var(--color-foreground);
-}
-
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass {
-    background-color: rgb(247 241 231 / 0.8);
-    -webkit-backdrop-filter: blur(16px) saturate(1.2);
-    backdrop-filter: blur(16px) saturate(1.2);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass {
-    background-color: var(--color-background);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-  }
-}
-
-/* More contrast: solid paper and a full ink edge, drawn as border plus an
-   inset line so the surface reads as 2px without moving its content. */
-@media (prefers-contrast: more) {
-  .glass {
-    background-color: var(--color-background);
-    border-color: var(--color-foreground);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: inset 0 0 0 1px var(--color-foreground);
-  }
-}
-
-@media (forced-colors: active) {
-  .glass {
-    background-color: Canvas;
-    border-color: CanvasText;
-    color: CanvasText;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-  }
-}
-
-@media print {
-  .glass {
-    background-color: var(--color-background);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-  }
-}
-
-/* ── Workshop kit page: the explainer's motion ───────────────────────────
-   Pure CSS, run when a step's panel mounts (the stepper keys the panel on the
-   selected step). Finite reveals of 250 to 450 ms, no loops. Inside
-   prefers-reduced-motion: no-preference, so under `reduce` everything is
-   simply there. */
-.kit-hatch {
-  background-color: transparent;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 2l4-4M0 8l8-8M6 10l4-4' stroke='%23B73A15' stroke-width='1.2'/%3E%3C/svg%3E");
-}
-@media (prefers-reduced-motion: no-preference) {
-  .kit-rise {
-    animation: kit-rise 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 70ms);
-  }
-  .kit-grow {
-    transform-origin: left center;
-    animation: kit-grow 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(120ms + var(--i, 0) * 45ms);
-  }
-}
-@keyframes kit-rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes kit-grow {
-  from {
-    opacity: 0;
-    transform: scaleX(0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }

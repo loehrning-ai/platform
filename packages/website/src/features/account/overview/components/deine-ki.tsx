@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SITE_H3, SITE_LINK } from "@/components/site/classes";
+import { cx } from "@/components/werk/cx";
 import { isAgentAccessReady } from "@/lib/provider-readiness";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locale";
 import {
@@ -7,6 +9,7 @@ import {
   agentMcpEndpoint,
 } from "../lib/region-copy";
 import { CopyValueButton } from "./copy-value-button";
+import { KONTO_TEXT, KontoSectionFrame } from "./section-frame";
 
 /**
  * Deine KI: the connection panel for the platform's own agent access.
@@ -48,67 +51,47 @@ export function DeineKiSection({
   const endpoint = agentMcpEndpoint();
 
   return (
-    <section
+    <KontoSectionFrame
       id={DEINE_KI_SECTION_ID}
-      aria-labelledby="konto-deine-ki-heading"
-      className="mt-12 scroll-mt-24"
+      title={copy.heading}
+      intro={copy.intro}
     >
-      <h2
-        id="konto-deine-ki-heading"
-        className="text-2xl font-bold tracking-[-0.03em] text-foreground"
-      >
-        {copy.heading}
-      </h2>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        {copy.intro}
-      </p>
-
       {/* The endpoint itself. One value, copied far more often than read. */}
-      <div className="mt-4 border border-border border-l-[3px] border-l-brand-orange p-4">
-        <p className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground">
-          {copy.endpointLabel}
-        </p>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <code className="min-w-0 break-all font-mono text-sm text-foreground">
-            {endpoint}
-          </code>
-          <CopyValueButton
-            value={endpoint}
-            label={copy.endpointCopyLabel}
-            copyAction={copy.copyAction}
-            copiedAction={copy.copiedAction}
-          />
-        </div>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          {copy.endpointNote}
-        </p>
+      <h3 className={SITE_H3}>{copy.endpointLabel}</h3>
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <code className="min-w-0 break-all font-mono text-[1.0625rem]">
+          {endpoint}
+        </code>
+        <CopyValueButton
+          value={endpoint}
+          label={copy.endpointCopyLabel}
+          copyAction={copy.copyAction}
+          copiedAction={copy.copiedAction}
+        />
       </div>
+      {/* The note ends with what the endpoint does before a grant exists. */}
+      <p className={cx(KONTO_TEXT, "mt-3")}>
+        {copy.endpointNote} {copy.status}
+      </p>
 
       {/* One snippet per client. Three alternatives, not three steps. */}
       <h3
         id="konto-deine-ki-install"
-        className="mt-8 scroll-mt-24 text-lg font-bold tracking-[-0.02em] text-foreground"
+        className={cx(SITE_H3, "mt-12 scroll-mt-24")}
       >
         {copy.installHeading}
       </h3>
-      <ul className="mt-4 grid gap-px border border-border bg-border">
+      <ul className="mt-5 border-b border-hairline">
         {copy.clients.map((client) => {
           const snippet = agentInstallSnippet(client.id, endpoint);
           return (
-            <li
-              key={client.id}
-              className="border-l-[3px] border-l-brand-orange bg-background p-4"
-            >
-              <p className="text-sm font-semibold text-foreground">
-                {client.client}
-              </p>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                {client.where}
-              </p>
-              <pre className="mt-3 overflow-x-auto border border-border bg-card p-3 font-mono text-xs leading-relaxed text-foreground">
-                <code>{snippet}</code>
-              </pre>
-              <div className="mt-2">
+            <li key={client.id} className="border-t border-hairline py-6">
+              <p className="text-lg font-bold">{client.client}</p>
+              <p className={cx(KONTO_TEXT, "mt-1")}>{client.where}</p>
+              <div className="mt-3 flex flex-wrap items-start gap-x-5 gap-y-3">
+                <pre className="min-w-0 max-w-full flex-1 basis-80 whitespace-pre-wrap break-words border border-hairline px-4 py-3 font-mono text-[0.9375rem] leading-relaxed">
+                  <code>{snippet}</code>
+                </pre>
                 <CopyValueButton
                   value={snippet}
                   label={copy.snippetCopyLabel(client.client)}
@@ -121,36 +104,24 @@ export function DeineKiSection({
         })}
       </ul>
 
-      {/* What the endpoint does before a grant exists. */}
-      <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        <span className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-brand-orange">
-          {copy.statusLabel}
-        </span>{" "}
-        {copy.status}
-      </p>
-
-      <ul className="mt-4 space-y-1 border-t border-border pt-4">
-        <li className="text-sm leading-relaxed text-muted-foreground">
-          <Link
-            href={localizeHref("/konto/ki", locale)}
-            className="inline-flex min-h-11 items-center font-mono text-xs font-bold uppercase tracking-[0.08em] text-brand-orange underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-          >
-            {copy.grantsLink}
-          </Link>
-          {": "}
-          {copy.grantsSummary}
-        </li>
-        <li className="text-sm leading-relaxed text-muted-foreground">
-          <Link
-            href={localizeHref("/hilfe/eigene-ki", locale)}
-            className="inline-flex min-h-11 items-center font-mono text-xs font-bold uppercase tracking-[0.08em] text-brand-orange underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-          >
-            {copy.helpLink}
-          </Link>
-          {": "}
-          {copy.helpSummary}
-        </li>
+      <ul className="mt-8 space-y-4">
+        {(
+          [
+            ["/konto/ki", copy.grantsLink, copy.grantsSummary],
+            ["/hilfe/eigene-ki", copy.helpLink, copy.helpSummary],
+          ] as const
+        ).map(([href, label, summary]) => (
+          <li key={href}>
+            <Link
+              href={localizeHref(href, locale)}
+              className={cx(SITE_LINK, "text-[1.0625rem]")}
+            >
+              {label}
+            </Link>
+            <p className={KONTO_TEXT}>{summary}</p>
+          </li>
+        ))}
       </ul>
-    </section>
+    </KontoSectionFrame>
   );
 }

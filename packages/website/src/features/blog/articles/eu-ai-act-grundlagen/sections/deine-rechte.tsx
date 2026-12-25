@@ -1,13 +1,24 @@
+import type { ReactNode } from "react";
+import {
+  Row,
+  Rows,
+  Section,
+  SubHeading,
+  Text,
+} from "@/features/blog/components/article";
+
 interface Recht {
   readonly frage: string;
-  readonly artikel: string;
-  readonly antwort: React.ReactNode;
+  readonly law: string;
+  readonly since: string;
+  readonly antwort: ReactNode;
 }
 
 const RECHTE: readonly Recht[] = [
   {
     frage: "Muss mir ein Chatbot sagen, dass er kein Mensch ist?",
-    artikel: "Art. 50 Abs. 1 · ab 2. August 2026",
+    law: "Art. 50 Abs. 1",
+    since: "seit 2. August 2026",
     antwort: (
       <>
         Grundsätzlich ja. Systeme, die direkt mit Menschen interagieren,
@@ -19,63 +30,76 @@ const RECHTE: readonly Recht[] = [
   },
   {
     frage: "Müssen Deepfakes gekennzeichnet sein?",
-    artikel: "Art. 50 Abs. 2 und 4 · ab 2. August 2026",
+    law: "Art. 50 Abs. 2 und 4",
+    since: "seit 2. August 2026",
     antwort: (
       <>
         Ja, auf zwei Ebenen: Anbieter generativer Systeme müssen Ausgaben
         maschinenlesbar markieren (Abs. 2), und wer einen Deepfake
         veröffentlicht, muss die künstliche Erzeugung offenlegen (Abs. 4),
         mit Erleichterungen für erkennbar künstlerische oder satirische
-        Inhalte. Für bestimmte Altsysteme gilt bei der technischen Markierung
-        eine Übergangsfrist bis zum 2. Dezember 2026.
+        Inhalte. Seit dem 2. Dezember 2026 gilt die technische Markierung
+        auch für Systeme, die schon vor dem 2. August 2026 auf dem Markt
+        waren.
       </>
     ),
   },
   {
     frage: "Kann ich eine Erklärung verlangen, wenn KI über mich mitentscheidet?",
-    artikel: "Art. 86 · ab 2. August 2026",
+    law: "Art. 86",
+    since: "anwendbar seit 2. August 2026",
     antwort: (
       <>
-        Ja. Trifft ein Betreiber auf Basis der Ausgabe eines
-        Hochrisiko-Systems nach Anhang III eine Entscheidung mit rechtlicher
+        Ja, in der Praxis aber wohl erst ab dem 2. Dezember 2027. Trifft ein
+        Betreiber auf Basis der Ausgabe eines Hochrisiko-Systems nach
+        Anhang III eine Entscheidung mit rechtlicher
         oder ähnlich erheblicher Wirkung für dich, etwa bei Kredit,
         Einstellung oder Sozialleistungen, kannst du eine klare und
-        aussagekräftige Erklärung zur Rolle des Systems verlangen. Praktisch
-        greift das Recht, soweit die Hochrisiko-Pflichten anwendbar werden,
-        nach dem beschlossenen Zeitplan also schrittweise ab Ende 2027.
+        aussagekräftige Erklärung zur Rolle des Systems verlangen. Die
+        Regeln, nach denen ein System nach Anhang III als hochriskant gilt,
+        sind aber erst ab dem 2. Dezember 2027 anwendbar.
       </>
     ),
   },
   {
     frage: "Wovor schützt mich das Gesetz schon heute?",
-    artikel: "Art. 5 · seit 2. Februar 2025",
+    law: "Art. 5",
+    since: "seit 2. Februar 2025",
     antwort: (
       <>
         Vor den verbotenen Praktiken: Social Scoring, Emotionserkennung am
         Arbeitsplatz und in Schulen (außer Medizin und Sicherheit),
         ungezieltem Aufbau von Gesichtsdatenbanken, gezielter Manipulation
-        und der Ausnutzung von Schutzbedürftigkeit. Für sie gilt der höchste
+        und der Ausnutzung von Schutzbedürftigkeit. Seit dem 2. Dezember 2026
+        sind auch KI-Systeme verboten, die intime Inhalte über dich ohne
+        deine Zustimmung erzeugen. Für alle Verbote gilt der höchste
         Bußgeldrahmen des Gesetzes.
       </>
     ),
   },
   {
     frage: "Wo kann ich mich beschweren?",
-    artikel: "Art. 85 · ab 2. August 2026",
+    law: "Art. 85, § 8 KI-MIG",
+    since: "seit 2. August 2026",
     antwort: (
       <>
         Bei der zuständigen Marktüberwachungsbehörde deines Landes, wenn du
-        einen Verstoß gegen die Verordnung vermutest. In Deutschland macht
-        das seit dem 29. Juli 2026 geltende KI-MIG die Bundesnetzagentur zur
-        zentralen Anlaufstelle und Beschwerdestelle, soweit keine Fachbehörde
-        zuständig ist; nutze den offiziell veröffentlichten Weg.
-        Verbraucherzentralen helfen bei rechtlicher Erstberatung.
+        einen Verstoß gegen die Verordnung vermutest. In Deutschland ist die
+        Bundesnetzagentur die zentrale Beschwerdestelle. Sie nimmt
+        Beschwerden kostenfrei und nur über ihr Online-Formular an und leitet
+        sie weiter, wenn eine andere Behörde zuständig ist. Stammt das
+        KI-System vom selben Unternehmen wie das große KI-Modell dahinter,
+        oder gehört es zu einer sehr großen Online-Plattform oder
+        Suchmaschine, reichst du die Beschwerde beim AI Act Service Desk der
+        Europäischen Kommission ein. Verbraucherzentralen helfen bei
+        rechtlicher Erstberatung.
       </>
     ),
   },
   {
     frage: "Und das Recht auf einen Menschen statt der Maschine?",
-    artikel: "Art. 22 DSGVO · gilt seit 2018",
+    law: "Art. 22 DSGVO",
+    since: "gilt seit 2018",
     antwort: (
       <>
         Das regelt die DSGVO: Art. 22 gibt dir bei rein automatisierten
@@ -90,38 +114,38 @@ const RECHTE: readonly Recht[] = [
 
 export function DeineRechte() {
   return (
-    <section className="section" id="rechte">
-      <div className="kicker">
-        <span className="kicker__num">05</span>Deine Rechte
-        <span className="kicker__line" />
-      </div>
-      <h2 className="heading">
-        Sechs Fragen, sechs <span className="em">Artikel.</span>
-      </h2>
-      <p className="dek">
-        Was du verlangen kannst, mit Artikel und Datum. Im Einzelfall gelten
-        Ausnahmen und Übergangsregeln.
-      </p>
+    <Section id="rechte" title="Deine Rechte in sechs Fragen">
+      <Text>
+        <p className="art-lead">
+          Was du verlangen kannst, mit Artikel und Datum. Im Einzelfall gelten
+          Ausnahmen und Übergangsregeln.
+        </p>
+      </Text>
 
-      <div className="qa">
-        {RECHTE.map((r) => (
-          <div className="qa__item" key={r.frage}>
-            <div className="qa__mark">§</div>
-            <div>
-              <div className="qa__q">{r.frage}</div>
-              <div className="qa__from">{r.artikel}</div>
-              <div className="qa__a">{r.antwort}</div>
-            </div>
-          </div>
+      <Rows>
+        {RECHTE.map((recht) => (
+          <Row
+            key={recht.frage}
+            heading={recht.frage}
+            margin={
+              <>
+                <b>{recht.law}</b>, {recht.since}
+              </>
+            }
+          >
+            <p>{recht.antwort}</p>
+          </Row>
         ))}
-      </div>
+      </Rows>
 
-      <div className="margin-note" style={{ maxWidth: 720, margin: "40px auto 0" }}>
-        <b>Bei konkreten Rechtsfragen</b>
-        Diese Erklärung ersetzt keine Rechtsberatung. Erste Anlaufstellen:
-        Verbraucherzentrale (verbraucherzentrale.de) oder eine Kanzlei für
-        IT- und Medienrecht.
-      </div>
-    </section>
+      <SubHeading>Bei konkreten Rechtsfragen</SubHeading>
+      <Text>
+        <p>
+          Diese Erklärung ersetzt keine Rechtsberatung. Erste Anlaufstellen:
+          Verbraucherzentrale (verbraucherzentrale.de) oder eine Kanzlei für
+          IT- und Medienrecht.
+        </p>
+      </Text>
+    </Section>
   );
 }

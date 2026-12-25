@@ -67,7 +67,6 @@ export interface AiNativeOperatorModuleMeta {
   readonly code: string;
   readonly name: string;
   readonly tagline: string;
-  readonly duration: string;
   readonly difficulty: string;
   readonly lessonCount: number;
 }
@@ -78,8 +77,8 @@ export const MODULE_META: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     id: "mindset",
     code: "M01",
     name: "Mindset & Culture",
-    tagline: "Select tasks by error cost, evidence, and review requirements.",
-    duration: "85 min",
+    tagline:
+      "Choose tasks by what a mistake costs and how well you can check the result.",
     difficulty: "Foundational",
     lessonCount: 5,
   },
@@ -88,8 +87,7 @@ export const MODULE_META: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M02",
     name: "Engineering Practices",
     tagline:
-      "Write specs and evals, work in isolation and own the release review.",
-    duration: "110 min",
+      "Write clear specs and tests, keep parallel work apart and check every release yourself.",
     difficulty: "Core",
     lessonCount: 5,
   },
@@ -98,8 +96,7 @@ export const MODULE_META: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M03",
     name: "Product Building",
     tagline:
-      "Define boundaries, fallbacks, evals and monitoring for model-dependent products.",
-    duration: "95 min",
+      "Decide what the model may do in your product, what happens when it fails and how you monitor it.",
     difficulty: "Core",
     lessonCount: 5,
   },
@@ -108,8 +105,7 @@ export const MODULE_META: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M04",
     name: "Operations & Workflows",
     tagline:
-      "Pick coordination formats, draft under control and triage by risk.",
-    duration: "78 min",
+      "Know when a meeting is worth it, write drafts from clear briefs and sort support tickets by risk.",
     difficulty: "Foundational",
     lessonCount: 4,
   },
@@ -118,8 +114,7 @@ export const MODULE_META: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M05",
     name: "Talent & Skills",
     tagline:
-      "Hire with work samples, clarify roles and justify pay with evidence.",
-    duration: "88 min",
+      "Hire with work samples, set expectations for each role and pay for results.",
     difficulty: "Leadership",
     lessonCount: 4,
   },
@@ -128,8 +123,7 @@ export const MODULE_META: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M06",
     name: "Org Structure",
     tagline:
-      "Set team boundaries, checkpoints and decision rights by workload and risk.",
-    duration: "90 min",
+      "Decide how big a team is, who checks its work and who may approve what.",
     difficulty: "Leadership",
     lessonCount: 4,
   },
@@ -138,8 +132,7 @@ export const MODULE_META: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M07",
     name: "Data & Infrastructure",
     tagline:
-      "Build authorized retrieval with provenance, freshness contracts, and deletion handling.",
-    duration: "102 min",
+      "Let AI search company data without anyone seeing too much or getting outdated data.",
     difficulty: "Core",
     lessonCount: 4,
   },
@@ -148,8 +141,7 @@ export const MODULE_META: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M08",
     name: "Governance & Safety",
     tagline:
-      "Maintain inventories, release controls, workload identities, and audit evidence.",
-    duration: "95 min",
+      "Keep a register of your AI systems, approve changes by risk and log what agents do.",
     difficulty: "Leadership",
     lessonCount: 4,
   },
@@ -158,8 +150,7 @@ export const MODULE_META: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M09",
     name: "Measurement & ROI",
     tagline:
-      "Measure adoption and outcomes separately and back claims with credible comparisons.",
-    duration: "82 min",
+      "Measure use and results separately and compare them with a baseline from before the rollout.",
     difficulty: "Leadership",
     lessonCount: 4,
   },
@@ -171,8 +162,7 @@ export const MODULE_META_DE: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M01",
     name: "Mindset und Arbeitskultur",
     tagline:
-      "Aufgaben anhand von Fehlerkosten, Belegen und Prüfanforderungen auswählen.",
-    duration: "85 Min.",
+      "Aufgaben danach auswählen, was ein Fehler kostet und wie gut sich das Ergebnis prüfen lässt.",
     difficulty: "Grundlagen",
     lessonCount: 5,
   },
@@ -181,8 +171,7 @@ export const MODULE_META_DE: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M02",
     name: "Technische Praxis",
     tagline:
-      "Spezifikationen und Evals schreiben, isoliert arbeiten und Freigaben verantwortlich prüfen.",
-    duration: "110 Min.",
+      "Klare Vorgaben und Tests schreiben, parallele Arbeiten trennen und jede Freigabe selbst prüfen.",
     difficulty: "Kern",
     lessonCount: 5,
   },
@@ -191,8 +180,7 @@ export const MODULE_META_DE: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M03",
     name: "Produktentwicklung",
     tagline:
-      "Produktgrenzen, Ausweichpfade, Evaluation und Monitoring für modellabhängige Funktionen festlegen.",
-    duration: "95 Min.",
+      "Festlegen, was das Modell im Produkt tun darf, was bei einem Ausfall passiert und wie du es überwachst.",
     difficulty: "Kern",
     lessonCount: 5,
   },
@@ -201,8 +189,7 @@ export const MODULE_META_DE: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M04",
     name: "Betrieb und Abläufe",
     tagline:
-      "Abstimmungsformen, kontrollierte Entwürfe und risikobasierte Ticket-Sichtung gestalten.",
-    duration: "78 Min.",
+      "Wissen, wann sich eine Besprechung lohnt, Texte nach klarem Auftrag entwerfen und Tickets nach Risiko sortieren.",
     difficulty: "Grundlagen",
     lessonCount: 4,
   },
@@ -211,8 +198,7 @@ export const MODULE_META_DE: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M05",
     name: "Personal und Kompetenzen",
     tagline:
-      "Rollen mit Arbeitsproben besetzen, Erwartungen klären und Vergütung belegen.",
-    duration: "88 Min.",
+      "Stellen mit Arbeitsproben besetzen, Erwartungen an jede Rolle klären und nach Ergebnissen bezahlen.",
     difficulty: "Führung",
     lessonCount: 4,
   },
@@ -221,8 +207,7 @@ export const MODULE_META_DE: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M06",
     name: "Organisationsstruktur",
     tagline:
-      "Teamgrenzen, Prüfpunkte und Entscheidungsrechte nach Arbeitslast und Risiko festlegen.",
-    duration: "90 Min.",
+      "Entscheiden, wie groß ein Team ist, wer seine Arbeit prüft und wer was freigeben darf.",
     difficulty: "Führung",
     lessonCount: 4,
   },
@@ -231,8 +216,7 @@ export const MODULE_META_DE: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M07",
     name: "Daten und Infrastruktur",
     tagline:
-      "Berechtigten Abruf mit Herkunft, Aktualitätszusagen und Löschbehandlung aufbauen.",
-    duration: "102 Min.",
+      "KI in Firmendaten suchen lassen, ohne dass jemand zu viel sieht oder veraltete Daten bekommt.",
     difficulty: "Kern",
     lessonCount: 4,
   },
@@ -241,8 +225,7 @@ export const MODULE_META_DE: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M08",
     name: "Steuerung und Sicherheit",
     tagline:
-      "Register, Freigabekontrollen, Dienstidentitäten und Prüfbelege führen.",
-    duration: "95 Min.",
+      "Ein Register der KI-Systeme führen, Änderungen nach Risiko freigeben und protokollieren, was Agenten tun.",
     difficulty: "Führung",
     lessonCount: 4,
   },
@@ -251,8 +234,7 @@ export const MODULE_META_DE: Record<ModuleId, AiNativeOperatorModuleMeta> = {
     code: "M09",
     name: "Messung und Wirtschaftlichkeit",
     tagline:
-      "Nutzung und Wirkung getrennt messen und Aussagen mit belastbaren Vergleichen belegen.",
-    duration: "82 Min.",
+      "Nutzung und Ergebnis getrennt messen und mit dem Stand vor der Einführung vergleichen.",
     difficulty: "Führung",
     lessonCount: 4,
   },
@@ -276,33 +258,30 @@ export function orderedModuleMetas(
 export interface AiNativeOperatorCourseMeta {
   readonly title: string;
   readonly subtitle: string;
-  readonly duration: string;
   readonly outcomes: readonly string[];
 }
 
 export const COURSE_META: AiNativeOperatorCourseMeta = {
   title: "AI-Native Operator",
   subtitle:
-    "Learn to pick, build and govern model-assisted workflows and measure their effect.",
-  duration: "About 4 hours of reading and 30 exercises",
+    "Learn to choose, build and control workflows that use AI models and to measure what they achieve.",
   outcomes: [
-    "Decide which tasks a model may take on",
-    "Write specs, evaluations, release controls, and rollback criteria",
-    "Set workflow, team, retrieval, authorization, and decision boundaries",
-    "Keep registries, audit trails, guardrails, and credible outcome comparisons",
+    "You decide which tasks an AI model may take on.",
+    "You write specs and tests, and you know when to stop or roll back a change.",
+    "You settle what teams and AI agents may decide and which data they may see.",
+    "You keep a register of your AI systems and show with a before and after comparison what they achieve.",
   ],
 };
 
 export const COURSE_META_DE: AiNativeOperatorCourseMeta = {
   title: "AI-Native Operator",
   subtitle:
-    "Du lernst, modellgestützte Abläufe auszuwählen, zu bauen, zu steuern und ihre Wirkung zu messen.",
-  duration: "Etwa 4 Stunden Lesezeit und 30 Übungen",
+    "Du lernst, Abläufe mit KI-Modellen auszuwählen, zu bauen und zu steuern. Außerdem misst du, was sie bringen.",
   outcomes: [
-    "Entscheiden, welche Aufgaben ein Modell übernehmen darf",
-    "Spezifikationen, Evaluationen, Freigaben und Rücknahmekriterien schreiben",
-    "Grenzen für Abläufe, Teams, Abruf, Berechtigungen und Entscheidungen setzen",
-    "Register, Prüfpfade, Schutzgrößen und belastbare Ergebnisvergleiche führen",
+    "Du entscheidest, welche Aufgaben ein KI-Modell übernehmen darf.",
+    "Du schreibst Vorgaben und Tests und weißt, wann du eine Änderung stoppst oder zurücknimmst.",
+    "Du legst fest, was Teams und KI-Agenten entscheiden dürfen und welche Daten sie sehen.",
+    "Du führst ein Register deiner KI-Systeme und zeigst mit einem Vorher-nachher-Vergleich, was sie bringen.",
   ],
 };
 

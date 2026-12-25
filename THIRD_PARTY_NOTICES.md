@@ -6,6 +6,18 @@ This file records third-party material distributed or transformed by the reposit
 
 The site's sans-serif face is Figtree by Erik Kennedy, copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree), redistributed under SIL Open Font License 1.1. `packages/website/public/fonts/figtree-*-v1.woff2` (weights 400 to 900 and a 400 italic) and `packages/website/src/fonts/Figtree-{Regular,Bold}.ttf` (for the share images) are static weight instances of the Google Fonts release `Figtree[wght].ttf` and `Figtree-Italic[wght].ttf`, version 2.002, converted to WOFF2 or TrueType without other changes. The licence text ships next to the web faces as `packages/website/public/fonts/figtree-OFL.txt`; hashes are in `ASSET_MANIFEST.json`.
 
+## Familjen Grotesk
+
+The headlines of the homepage, the test pages and the wordmark are set in Familjen Grotesk, copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk), redistributed under SIL Open Font License 1.1. `packages/website/public/fonts/familjen-grotesk-v1.woff2` is a Latin subset of the Google Fonts release `FamiljenGrotesk[wght].ttf`, and `packages/website/src/fonts/FamiljenGrotesk-SemiBold.ttf` is its weight 600 for the share images. The licence text ships next to it as `packages/website/public/fonts/familjen-grotesk-OFL.txt`.
+
+## Test papers
+
+The pictures in `packages/website/public/lab/papers/` are drawn from `packages/website/scripts/lab-materials/materials.html`. They are set in Figtree, Caveat, PT Sans, Lora and Playfair Display, all under SIL Open Font License 1.1. The font files themselves are not in this repository; `scripts/lab-materials/build.mjs` names them and their source.
+
+## Globe pictures
+
+The relief in `packages/website/public/lab/globe/` is drawn from Terrain Tiles by Mapzen, hosted in the Registry of Open Data on AWS. At this scale the tiles hold ETOPO1 (U.S. National Oceanic and Atmospheric Administration) and GMTED2010 (courtesy of the U.S. Geological Survey). Coastlines, the outline of Germany and the city lights come from Natural Earth, which is in the public domain. The homepage carries the credit.
+
 ## Inter-derived fonts
 
 `Typing` is a modified, renamed derivative of Inter by Rasmus Andersson and The Inter Project Authors. It is redistributed under SIL Open Font License 1.1. See `LICENSES/OFL-1.1.txt` and `ASSET_MANIFEST.json`.
@@ -20,7 +32,7 @@ The application uses the `geist` package, distributed under the SIL Open Font Li
 
 ## Geographic outline data
 
-`packages/website/src/lib/country-polylines-3d.ts` contains transformed geographic outline data from `world-atlas`'s `countries-50m.json`, processed with `topojson-client`. Both packages are distributed under the ISC License. The generated file retains source and transformation attribution. The complete upstream notices, including their distinct copyright years, are reproduced in `LICENSES/world-atlas-ISC.txt` and `LICENSES/topojson-client-ISC.txt`.
+`workshops/ursachen-mit-ki-finden/deck-src/europe-50m.json` and `workshops/shared/deck-engine/geo.js` contain transformed geographic outline data from `world-atlas` 2.0.2, which packages Natural Earth data (public domain). The workshop decks carry copies of `geo.js`. `world-atlas` is distributed under the ISC License; each file names its source. The complete upstream notices of `world-atlas` and of the development dependency `topojson-client`, including their distinct copyright years, are reproduced in `LICENSES/world-atlas-ISC.txt` and `LICENSES/topojson-client-ISC.txt`.
 
 ## Workshop bundles
 

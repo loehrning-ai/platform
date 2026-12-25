@@ -191,12 +191,6 @@ export const ROTFADEN_PENDING_TOOL = {
         href: "/workshops",
       },
     ],
-    formula: {
-      input: "Thema und Marke",
-      process:
-        "Der Agent schneidet die Geschichte auf eine Frage und baut Deck, Kit und Demo; Skripte und Chromium prüfen",
-      output: "geprüfter Workshop",
-    },
     specimen: {
       kind: "film",
       film: {
@@ -403,11 +397,6 @@ export const ROTFADEN_ENGLISH_COPY: ArtifactEnglishCopy = {
           "All workshops with deck and kit; Workshop 06 was built with rotfaden.",
       },
     ],
-    formula: {
-      process:
-        "The agent cuts the story to one question and builds deck, kit and demo; scripts and Chromium check",
-      output: "checked workshop",
-    },
     quickstartNote:
       "Needs Python 3.9 or newer. check ends with 26 errors, exit 1: the TODO markers for your content. For the check in a browser, run bin/rotfaden setup once (about 200 MB). In Claude Code: /plugin marketplace add loehrning-ai/rotfaden",
     specimenAlt:

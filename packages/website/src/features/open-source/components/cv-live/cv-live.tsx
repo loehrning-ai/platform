@@ -1,7 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Maximize2, Minus, Plus, RotateCcw, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  SITE_BUTTON,
+  SITE_BUTTON_QUIET,
+  SITE_CONTAINER,
+  SITE_PAPER,
+} from "@/components/site/classes";
 import type { Locale } from "@/lib/i18n/locale";
 import {
   CV_LIVE_DENSITIES,
@@ -25,13 +30,21 @@ import {
   cvLiveChangedLines,
   type CvLiveChange as Change,
 } from "@/features/open-source/lib/cv-live/story";
-import { CvSheet, SHEET_WIDTH_PX, type SheetMeasure } from "./cv-sheet";
+import { SHEET_WIDTH_PX } from "@/features/open-source/lib/cv-live/sheet-size";
+import { toolBand } from "@/features/open-source/lib/tool-band";
+import { CvSheet, type SheetMeasure } from "./cv-sheet";
 import { CvLiveTakeHome } from "./cv-take-home";
+import "@/components/site/bands.css";
 
 const PAGE_PX = CV_LIVE_DATA.pagePx;
 /** The gauge runs to a quarter page past the edge. */
 const GAUGE_MAX_PX = PAGE_PX * 1.25;
 
+const FOCUS =
+  "focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-[var(--day-ink,#121212)]";
+/** A button that cannot be used now: no fill, still readable. */
+const OFF =
+  "disabled:cursor-not-allowed disabled:border disabled:border-[var(--day-line)] disabled:bg-transparent disabled:text-[var(--day-soft)]";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -75,19 +88,17 @@ function Segmented<T extends string>({
 }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
-        {legend}
-      </legend>
-      <div className="flex flex-wrap gap-px border border-foreground bg-foreground">
+      <legend className="mb-1.5 text-base font-bold">{legend}</legend>
+      <div className="flex flex-wrap overflow-hidden rounded-md border border-[var(--day-ink)]">
         {options.map((option) => {
           const active = option === value;
           return (
             <label
               key={option}
-              className={`relative inline-flex min-h-11 flex-auto cursor-pointer items-center justify-center px-2.5 font-mono text-[0.8125rem] transition-colors duration-100 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-4 has-[:focus-visible]:outline-brand-orange ${
+              className={`relative inline-flex min-h-11 flex-auto cursor-pointer items-center justify-center px-2.5 text-base has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-solid has-[:focus-visible]:-outline-offset-3 has-[:focus-visible]:outline-[var(--day-ink)] ${
                 active
-                  ? "bg-foreground font-bold text-background"
-                  : "bg-background text-foreground hover:bg-foreground hover:text-background"
+                  ? "bg-white font-bold underline decoration-2 underline-offset-4"
+                  : "hover:bg-white/50"
               }`}
             >
               <input
@@ -108,9 +119,9 @@ function Segmented<T extends string>({
 }
 
 /**
- * The CLI's verdict for the state on screen. The pill stamps when the exit
- * code flips; the gauge fills to where the text ends, Mennige past the A4
- * edge. Numbers never count: they switch to the engine's value at once.
+ * What the program says about the page on screen. The bar fills to where the
+ * text ends and turns red past the end of the page. Numbers never count:
+ * they switch to the engine's value at once.
  */
 function Readout({
   state,
@@ -123,17 +134,6 @@ function Readout({
 }) {
   const copy = CV_LIVE_COPY[locale];
   const failed = state.exitCode === 1;
-  const pill = useRef<HTMLParagraphElement>(null);
-  const previous = useRef(state.exitCode);
-  useEffect(() => {
-    if (previous.current === state.exitCode) return;
-    previous.current = state.exitCode;
-    if (reducedMotion()) return;
-    pill.current?.animate(
-      [{ transform: "scale(1.18)" }, { transform: "scale(0.97)" }, { transform: "none" }],
-      { duration: 240, easing: "cubic-bezier(0.2, 0, 0, 1)" },
-    );
-  }, [state.exitCode]);
   const detail = !failed
     ? copy.textEnds(state.mainPx, PAGE_PX, locale)
     : state.gate === "clipped"
@@ -153,44 +153,37 @@ function Readout({
       data-cv-status={failed ? "exit-1" : "exit-0"}
       className="flex flex-col gap-2"
     >
-      <p className="font-mono text-xs leading-snug text-muted-foreground">$ build.py</p>
       <p
-        ref={pill}
-        className={`inline-flex w-fit items-center border-2 px-2 py-1 font-mono text-lg font-bold leading-none sm:text-2xl ${
-          failed
-            ? "border-brand-orange bg-brand-orange text-white"
-            : "border-foreground bg-background text-foreground"
+        className={`font-headline text-3xl font-semibold leading-none proportional-nums ${
+          failed ? "text-[var(--day-button-hover)]" : ""
         }`}
       >
-        exit {state.exitCode}
-      </p>
-      <p className="text-sm font-semibold leading-snug text-foreground">
         {copy.pages(Math.max(1, state.pages))}
       </p>
-      <div
-        aria-hidden="true"
-        data-cv-gauge=""
-        className="relative mt-1 h-2 border border-foreground bg-background"
-      >
-        <div className={`absolute inset-y-0 left-0 bg-foreground ${fill}`} style={{ width: `${ink}%` }} />
+      <div aria-hidden="true" data-cv-gauge="" className="relative mt-1.5 h-2 bg-white">
         <div
-          className={`absolute inset-y-0 bg-brand-orange ${fill}`}
+          className={`absolute inset-y-0 left-0 bg-[var(--day-ink)] ${fill}`}
+          style={{ width: `${ink}%` }}
+        />
+        <div
+          className={`absolute inset-y-0 bg-[var(--day-button)] ${fill}`}
           style={{ left: `${edgeAt}%`, width: `${over}%` }}
         />
         <div
-          className="absolute -inset-y-1.5 w-0.5 bg-brand-orange"
+          className="absolute -inset-y-1.5 w-0.5 bg-[var(--day-ink)]"
           style={{ left: `calc(${edgeAt}% - 1px)` }}
         />
       </div>
-      <p className="text-pretty text-[0.8125rem] leading-snug text-muted-foreground sm:text-sm">
-        {detail}
+      <p className="mt-1 text-pretty text-base leading-snug">{detail}</p>
+      <p className="flex flex-wrap gap-x-4 font-mono text-[0.9375rem] leading-snug">
+        <span>$ build.py</span> <b>exit {state.exitCode}</b>
       </p>
     </div>
   );
 }
 
 /**
- * The A4 sheet, its Mennige edge and the spill below it. The frame grows
+ * The A4 sheet and, once the text is too long, the part of page two below it. The frame grows
  * with the spill, so the overflowing lines appear as the zone opens.
  */
 function SheetFrame({
@@ -216,13 +209,13 @@ function SheetFrame({
     >
       <div
         aria-hidden="true"
-        className="absolute left-0 top-0 border border-foreground bg-white"
+        className={`absolute left-0 top-0 ${SITE_PAPER}`}
         style={{ width: SHEET_WIDTH_PX * scale, height: PAGE_PX * scale }}
       />
       <div
         aria-hidden="true"
         data-cv-spill={spillPx > 0 ? "" : undefined}
-        className={`absolute left-0 border-x border-b border-dashed border-brand-orange bg-brand-orange/10 ${grow} ${
+        className={`absolute left-0 border-x border-b border-dashed border-[#b73a15] bg-white ${grow} ${
           spillPx > 0 ? "" : "invisible"
         }`}
         style={{ top: PAGE_PX * scale, width: SHEET_WIDTH_PX * scale, height: spillPx * scale }}
@@ -241,7 +234,7 @@ function SheetFrame({
       <div
         aria-hidden="true"
         data-cv-edge=""
-        className="absolute left-0 h-0.5 bg-brand-orange"
+        className={`absolute left-0 h-0.5 bg-[#b73a15] ${spillPx > 0 ? "" : "invisible"}`}
         style={{ top: PAGE_PX * scale - 1, width: SHEET_WIDTH_PX * scale }}
       />
     </div>
@@ -280,30 +273,27 @@ function ZoomDialog({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-background p-0 text-foreground backdrop:bg-foreground/70 sm:m-auto sm:h-[min(92dvh,72rem)] sm:w-[min(92vw,56rem)] sm:border-2 sm:border-foreground"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-white p-0 text-foreground backdrop:bg-white/80 sm:m-auto sm:h-[min(92dvh,72rem)] sm:w-[min(92vw,56rem)] sm:border sm:border-foreground"
     >
       <div className="flex h-full flex-col">
-        <div className="flex items-center justify-between gap-3 border-b border-foreground py-1 pl-4 pr-1">
-          <h2 id="cv-zoom-title" className="text-sm font-bold">
+        <div className="flex items-center justify-between gap-3 border-b border-border py-2 pl-4 pr-2">
+          <h2 id="cv-zoom-title" className="text-[1.0625rem] font-bold">
             {copy.zoomTitle}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={copy.close}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center text-foreground transition-colors duration-100 hover:bg-foreground hover:text-background focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-orange"
-          >
-            <X size={20} aria-hidden="true" />
+          <button type="button" onClick={onClose} className={SITE_BUTTON_QUIET}>
+            {copy.close}
           </button>
         </div>
         <div
           tabIndex={0}
           role="region"
           aria-label={copy.zoomTitle}
-          className="min-h-0 flex-1 overflow-auto overscroll-contain p-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-orange"
+          className={`min-h-0 flex-1 overflow-auto overscroll-contain p-4 outline-none focus-visible:-outline-offset-3 ${FOCUS}`}
         >
           {open ? (
-            <SheetFrame body={body} choice={choice} scale={1} spillPx={spillPx} animate={false} />
+            <div className="mx-auto w-fit">
+              <SheetFrame body={body} choice={choice} scale={1} spillPx={spillPx} animate={false} />
+            </div>
           ) : null}
         </div>
       </div>
@@ -336,19 +326,17 @@ function YamlPane({
     node.scrollTo({ top, behavior: reducedMotion() ? "auto" : "smooth" });
   }, [first, yaml]);
   return (
-    <figure className="min-w-0 border border-foreground bg-background" data-cv-yaml-pane="">
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-foreground px-3 py-2">
-        <span className="font-mono text-xs font-bold uppercase tracking-[0.14em]">
-          {copy.yamlPane}
-        </span>
-        <span className="text-xs text-muted-foreground">{copy.yamlPaneNote}</span>
+    <figure className="min-w-0" data-cv-yaml-pane="">
+      <figcaption className="mb-3 text-base leading-snug">
+        <b className="block">{copy.yamlPane}</b>
+        {copy.yamlPaneNote}
       </figcaption>
       <div
         ref={box}
         tabIndex={0}
         role="region"
         aria-label={copy.yamlPane}
-        className="relative h-48 overflow-auto overscroll-contain py-2 font-mono text-xs leading-5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-orange lg:h-56"
+        className={`relative h-56 overflow-auto overscroll-contain py-3 font-mono text-[0.9375rem] leading-6 outline-none focus-visible:outline-offset-2 lg:h-64 ${SITE_PAPER} ${FOCUS}`}
       >
         <pre className="min-w-max">
           {lines.map((line, index) => {
@@ -358,13 +346,11 @@ function YamlPane({
                 key={index}
                 data-line={index}
                 data-marked={on ? "" : undefined}
-                className={`block pr-3 ${
-                  on ? "bg-brand-orange/10 shadow-[inset_3px_0_0_var(--color-brand-orange)]" : ""
-                }`}
+                className={`block pr-3 ${on ? "bg-[var(--day-ground)] font-bold" : ""}`}
               >
                 <span
                   aria-hidden="true"
-                  className="mr-3 inline-block w-8 select-none pr-1 text-right text-muted-foreground"
+                  className="mr-3 inline-block w-9 select-none text-right font-normal text-[var(--day-soft)]"
                 >
                   {index + 1}
                 </span>
@@ -381,10 +367,13 @@ function YamlPane({
 export function CvLive({
   locale,
   initialBody,
+  children,
 }: {
   readonly locale: Locale;
   /** The default state's body, rendered on the server so the first paint needs no fetch. */
   readonly initialBody: string;
+  /** The page's heading and lead; they stand above the controls. */
+  readonly children: ReactNode;
 }) {
   const copy = CV_LIVE_COPY[locale];
   const defaults = cvLiveDefaultChoice(locale === "en" ? "en" : "de");
@@ -502,7 +491,7 @@ export function CvLive({
   const canAdd = !pageFull && choice.stations < CV_LIVE_MAX_STATIONS;
 
   // After "one more job", bring the A4 edge into view once, so the effect of
-  // the tap is on screen; the sticky column with the button stays put.
+  // the tap is on screen; the button beside it stays in view.
   const followed = useRef<string | null>(null);
   useEffect(() => {
     if (!current || shown.change !== "more" || followed.current === current.key) return;
@@ -522,67 +511,55 @@ export function CvLive({
 
   return (
     <>
-      <section
-        data-cv-live=""
-        data-state={state.key}
-        data-exit={state.exitCode}
-        data-engine-main-px={state.mainPx}
-        data-engine-natural-px={state.naturalPx}
-        data-measured-state={current?.key}
-        data-measured-main-px={current ? current.mainPx.toFixed(1) : undefined}
-        data-measured-natural-px={current ? current.naturalPx.toFixed(1) : undefined}
-        aria-busy={loading}
-        aria-label={copy.title}
-        className="mt-6 grid grid-cols-[minmax(0,1fr)_8.25rem] gap-x-3.5 gap-y-4 [grid-template-areas:'controls_controls'_'sheet_readout'_'lever_lever'_'advice_advice'_'yaml_yaml'] sm:grid-cols-[minmax(0,1fr)_12rem] lg:mt-10 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-x-12 lg:[grid-template-areas:'left_sheet']"
-      >
-        <div className="contents lg:sticky lg:top-24 lg:flex lg:flex-col lg:gap-5 lg:self-start lg:[grid-area:left]">
-          <div className="flex min-w-0 flex-col gap-4 [grid-area:controls]">
-            <Segmented
-              legend={copy.controls.template}
-              name="cv-template"
-              options={CV_LIVE_TEMPLATES}
-              value={choice.template}
-              onChange={(template) => update({ template }, "template")}
-            />
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+      <div data-band={toolBand("tool:cv-engine")}>
+        <section
+          data-cv-live=""
+          data-state={state.key}
+          data-exit={state.exitCode}
+          data-engine-main-px={state.mainPx}
+          data-engine-natural-px={state.naturalPx}
+          data-measured-state={current?.key}
+          data-measured-main-px={current ? current.mainPx.toFixed(1) : undefined}
+          data-measured-natural-px={current ? current.naturalPx.toFixed(1) : undefined}
+          aria-busy={loading}
+          aria-label={copy.title}
+          className={`${SITE_CONTAINER} grid gap-x-10 gap-y-7 pb-12 pt-4 [grid-template-areas:'head'_'controls'_'sheet'_'readout'_'lever'_'advice'_'yaml'] sm:grid-cols-[minmax(0,1fr)_13rem] sm:[grid-template-areas:'head_head'_'controls_controls'_'sheet_readout'_'lever_lever'_'advice_advice'_'yaml_yaml'] lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:pb-20 lg:pt-8 lg:[grid-template-areas:'left_sheet'] xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] xl:gap-x-16`}
+        >
+          <div className="contents lg:flex lg:flex-col lg:gap-7 lg:[grid-area:left]">
+            <div className="min-w-0 [grid-area:head]">{children}</div>
+
+            <div className="flex min-w-0 flex-col gap-4 [grid-area:controls]">
               <Segmented
-                legend={copy.controls.lang}
-                name="cv-lang"
-                options={CV_LIVE_LANGUAGES}
-                value={choice.lang}
-                labelOf={(lang) => copy.langNames[lang]}
-                onChange={(lang) => update({ lang }, "lang")}
+                legend={copy.controls.template}
+                name="cv-template"
+                options={CV_LIVE_TEMPLATES}
+                value={choice.template}
+                onChange={(template) => update({ template }, "template")}
               />
-              <Segmented
-                legend={copy.controls.density}
-                name="cv-density"
-                options={CV_LIVE_DENSITIES}
-                value={choice.density}
-                onChange={(density) => update({ density }, "density")}
-              />
+              <div className="grid gap-4 min-[30rem]:grid-cols-2">
+                <Segmented
+                  legend={copy.controls.density}
+                  name="cv-density"
+                  options={CV_LIVE_DENSITIES}
+                  value={choice.density}
+                  onChange={(density) => update({ density }, "density")}
+                />
+                <Segmented
+                  legend={copy.controls.lang}
+                  name="cv-lang"
+                  options={CV_LIVE_LANGUAGES}
+                  value={choice.lang}
+                  labelOf={(lang) => copy.langNames[lang]}
+                  onChange={(lang) => update({ lang }, "lang")}
+                />
+              </div>
             </div>
-          </div>
 
-          <div className="min-w-0 self-start [grid-area:readout]">
-            <Readout state={state} textPx={textPx} locale={locale} />
-          </div>
+            <div className="min-w-0 self-start [grid-area:readout] lg:self-stretch">
+              <Readout state={state} textPx={textPx} locale={locale} />
+            </div>
 
-          <div className="flex flex-col gap-2 [grid-area:lever]">
-            <div className="flex gap-2">
-              <button
-                type="button"
-                data-cv-less=""
-                aria-label={copy.less}
-                title={copy.less}
-                disabled={choice.stations === 0}
-                onClick={(event) => {
-                  event.currentTarget.blur();
-                  update({ stations: Math.max(0, choice.stations - 1) }, "less");
-                }}
-                className="inline-flex min-h-14 w-12 shrink-0 items-center justify-center border-2 border-foreground bg-background text-foreground transition-colors duration-100 hover:bg-foreground hover:text-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange disabled:cursor-not-allowed disabled:border-[var(--color-hairline)] disabled:text-muted-foreground disabled:hover:bg-background"
-              >
-                <Minus size={18} aria-hidden="true" />
-              </button>
+            <div className="flex flex-wrap gap-2 [grid-area:lever]">
               <button
                 type="button"
                 data-cv-more=""
@@ -594,88 +571,86 @@ export function CvLive({
                     "more",
                   );
                 }}
-                className="inline-flex min-h-14 min-w-0 flex-1 items-center gap-3 border-2 border-foreground bg-foreground px-4 text-left text-base font-bold text-background transition-colors duration-100 hover:bg-background hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange disabled:cursor-not-allowed disabled:border-[var(--color-hairline)] disabled:bg-background disabled:text-muted-foreground"
+                className={`${SITE_BUTTON} ${OFF} basis-full flex-wrap gap-x-2`}
               >
-                <Plus size={18} aria-hidden="true" className="shrink-0" />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="leading-tight">
-                    {pageFull ? copy.pageFull : canAdd ? copy.more : copy.full}
-                  </span>
-                  <span className="font-mono text-xs font-normal tabular-nums">
-                    {copy.stationsCount(choice.stations, CV_LIVE_MAX_STATIONS)}
-                  </span>
+                {pageFull ? copy.pageFull : canAdd ? copy.more : copy.full}
+                <span className="font-normal">
+                  ({copy.stationsCount(choice.stations, CV_LIVE_MAX_STATIONS)})
                 </span>
+              </button>
+              <button
+                type="button"
+                data-cv-less=""
+                disabled={choice.stations === 0}
+                onClick={(event) => {
+                  event.currentTarget.blur();
+                  update({ stations: Math.max(0, choice.stations - 1) }, "less");
+                }}
+                className={`${SITE_BUTTON_QUIET} ${OFF} flex-auto`}
+              >
+                {copy.less}
               </button>
               <button
                 type="button"
                 data-cv-restart=""
                 onClick={restart}
                 aria-keyshortcuts="r Shift+R"
-                className="inline-flex min-h-14 shrink-0 items-center gap-2 border-2 border-foreground bg-background px-3 text-sm font-semibold text-foreground transition-colors duration-100 hover:bg-foreground hover:text-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
+                title={copy.keyHint}
+                className={`${SITE_BUTTON_QUIET} flex-auto`}
               >
-                <RotateCcw size={16} aria-hidden="true" />
                 {copy.restart}
               </button>
             </div>
-            <p className="hidden text-xs text-muted-foreground lg:block">{copy.keyHint}</p>
-          </div>
 
-          <p
-            aria-live="polite"
-            data-cv-advice=""
-            className="min-h-11 text-pretty text-sm font-semibold leading-snug text-foreground [grid-area:advice]"
-          >
-            {advice}
-          </p>
-
-          <div className="min-w-0 [grid-area:yaml]">
-            <YamlPane yaml={yaml} marked={marked} copy={copy} />
-          </div>
-        </div>
-
-        <div ref={cellRef} className="min-w-0 [grid-area:sheet]">
-          {/* The page is a picture of the PDF, outside the button so its text
-              never becomes the button's name; the button lies over it. */}
-          <div className="group relative">
-            <SheetFrame
-              body={shown.body}
-              choice={shown.choice}
-              scale={scale}
-              spillPx={spill}
-              animate
-              onMeasured={setMeasure}
-            />
-            <button
-              type="button"
-              data-cv-zoom-open=""
-              aria-haspopup="dialog"
-              aria-label={`${copy.zoomChip} ${copy.zoom}. ${copy.sheetLabel(shown.choice.template, shown.choice.density)}`}
-              onClick={() => setZoomed(true)}
-              className="absolute inset-0 block cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-orange"
+            <p
+              aria-live="polite"
+              data-cv-advice=""
+              className="min-h-[3.25rem] max-w-[56ch] text-pretty text-[1.0625rem] font-bold leading-normal [grid-area:advice]"
             >
-              <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 border border-foreground bg-background px-1.5 py-0.5 font-mono text-xs font-bold text-foreground transition-colors duration-100 group-hover:bg-foreground group-hover:text-background">
-                <Maximize2 size={12} aria-hidden="true" />
-                {copy.zoomChip}
-              </span>
-            </button>
+              {advice}
+            </p>
+
+            <div className="min-w-0 [grid-area:yaml]">
+              <YamlPane yaml={yaml} marked={marked} copy={copy} />
+            </div>
           </div>
-          <div
-            aria-hidden="true"
-            className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs uppercase tracking-[0.12em]"
-          >
-            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-              <span className="h-0.5 w-5 bg-brand-orange" />
-              {copy.edge}
-            </span>
+
+          <div ref={cellRef} className="min-w-0 [grid-area:sheet] lg:pt-4">
+            {/* The page is a picture of the PDF, outside the button so its text
+                never becomes the button's name; the button lies over it. The
+                height is reserved until the sheet knows its size. */}
+            <div className="relative pb-12">
+              <div style={{ aspectRatio: `${SHEET_WIDTH_PX} / ${PAGE_PX}` }}>
+                <SheetFrame
+                  body={shown.body}
+                  choice={shown.choice}
+                  scale={scale}
+                  spillPx={spill}
+                  animate
+                  onMeasured={setMeasure}
+                />
+              </div>
+              <button
+                type="button"
+                data-cv-zoom-open=""
+                aria-haspopup="dialog"
+                aria-label={`${copy.zoom}. ${copy.sheetLabel(shown.choice.template, shown.choice.density)}`}
+                onClick={() => setZoomed(true)}
+                className={`group absolute inset-0 flex cursor-zoom-in items-end outline-none focus-visible:outline-offset-4 ${FOCUS}`}
+              >
+                <span className="flex min-h-11 items-center text-[1.0625rem] font-bold underline decoration-1 underline-offset-[5px] group-hover:decoration-[3px]">
+                  {copy.zoom}
+                </span>
+              </button>
+            </div>
             {spill > 0 ? (
-              <span className="inline-flex items-center gap-1.5 text-brand-orange">
-                <span className="h-2.5 w-4 border border-dashed border-brand-orange bg-brand-orange/10" />
+              <p aria-hidden="true" className="text-base leading-snug">
                 {copy.page2}
-              </span>
+              </p>
             ) : null}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <ZoomDialog
         open={zoomed}
@@ -686,22 +661,24 @@ export function CvLive({
         copy={copy}
       />
 
-      <div className="mt-8 grid max-w-3xl gap-3">
-        <p className="text-pretty text-sm leading-relaxed text-muted-foreground">{copy.privacy}</p>
-        <p className="text-pretty text-xs leading-relaxed text-muted-foreground">
-          {copy.provenance(CV_LIVE_SHORT_REVISION, CV_LIVE_DATA.states.length)}{" "}
-          <a
-            href={CV_LIVE_ENGINE.pullRequestHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-foreground"
-          >
-            {copy.pending(CV_LIVE_ENGINE.pullRequest)}
-          </a>
-        </p>
+      <div className={`${SITE_CONTAINER} py-14 lg:py-24`}>
+        <CvLiveTakeHome locale={locale} state={state} yaml={yaml} />
+        <div className="mt-8 max-w-[62ch] space-y-3 text-base leading-relaxed text-muted-foreground lg:mt-10">
+          <p>{copy.privacy}</p>
+          <p>
+            {copy.provenance(CV_LIVE_SHORT_REVISION, CV_LIVE_DATA.states.length)}{" "}
+            <a
+              href={CV_LIVE_ENGINE.pullRequestHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              {copy.pullRequest(CV_LIVE_ENGINE.pullRequest)}
+              <span className="sr-only">{copy.newTab}</span>
+            </a>
+          </p>
+        </div>
       </div>
-
-      <CvLiveTakeHome locale={locale} state={state} yaml={yaml} />
     </>
   );
 }

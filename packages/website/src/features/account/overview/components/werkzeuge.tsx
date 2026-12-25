@@ -1,7 +1,11 @@
 import { Suspense, use } from "react";
-import { ArrowUpRight, FileText } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { BrandButton } from "@/components/ui/brand-button";
+import Link from "next/link";
+import {
+  SITE_BUTTON_QUIET,
+  SITE_H3,
+  SITE_LINK,
+} from "@/components/site/classes";
+import { cx } from "@/components/werk/cx";
 import { DEFAULT_LOCALE, localizeHref, type Locale } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { reportApiError } from "@/lib/observability/api-error";
@@ -16,7 +20,8 @@ import {
   WERKZEUGE_SECTION_ID,
   type CvEngineDocuments,
   type WerkzeugeCopy,
-} from "../lib/werkzeuge-copy";
+} from "@/features/account/overview/lib/werkzeuge-copy";
+import { KONTO_TEXT, KontoSectionFrame } from "./section-frame";
 
 /**
  * ─── Werkzeuge: the tools a learner opens with their own account ──
@@ -89,14 +94,6 @@ const HEALTH_CACHE_MS = 60_000;
 /** The title is learner-authored, so it is bounded before it reaches a layout. */
 const MAX_DOCUMENT_TITLE_LENGTH = 80;
 
-/**
- * Primary control rendered as a native submit button. BrandButton renders
- * `type="button"` and cannot submit a form; this mirrors its primary look with
- * the same 44px minimum height and without decorative lift.
- */
-const OPEN_BUTTON_CLASS =
-  "inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-xl border border-brand-orange bg-brand-orange px-4 py-2 text-center text-xs font-semibold tracking-[-0.01em] text-white hover:border-kupfer-dark hover:bg-kupfer-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background";
-
 interface CvEngineTool {
   readonly sourceHref: string;
   readonly guideHref: string;
@@ -158,7 +155,7 @@ function readStringField(row: unknown, field: string): string | null {
  * with a `USING (true)` policy, would otherwise print a cross-tenant row count
  * and somebody else's document title on a learner's account page. The same
  * `user_id` column is what the DSGVO export filters on
- * (features/account/privacy/lib/owned-rows.ts), so this is the repository's standing
+ * (api/account/export/owned-rows.ts), so this is the repository's standing
  * assumption about the table rather than a new one.
  *
  * `userId` is required, not optional, so no call site can reach the unfiltered
@@ -358,18 +355,10 @@ function DocumentSummary({
   readonly documents: CvEngineDocuments;
 }) {
   if (documents.kind === "unavailable") {
-    return (
-      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        {copy.documentsUnavailable}
-      </p>
-    );
+    return <p className={cx(KONTO_TEXT, "mt-3")}>{copy.documentsUnavailable}</p>;
   }
   if (documents.count === 0) {
-    return (
-      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        {copy.noDocuments}
-      </p>
-    );
+    return <p className={cx(KONTO_TEXT, "mt-3")}>{copy.noDocuments}</p>;
   }
   const editedOn = documents.latest
     ? new Date(documents.latest.updatedAt).toLocaleDateString(
@@ -378,21 +367,16 @@ function DocumentSummary({
     : null;
   const title = documents.latest?.title ?? null;
   return (
-    <p className="mt-3 text-sm leading-relaxed text-foreground">
-      <span className="font-semibold">
-        {copy.documentCount(documents.count)}
-      </span>
-      {editedOn ? (
-        <span className="text-muted-foreground">
-          {" · "}
-          {title ? copy.lastEditNamed(title, editedOn) : copy.lastEdit(editedOn)}
-        </span>
-      ) : null}
+    <p className="mt-3 max-w-[62ch] break-words text-[1.0625rem] leading-relaxed">
+      <span className="font-bold">{copy.documentCount(documents.count)}</span>
+      {editedOn
+        ? `, ${title ? copy.lastEditNamed(title, editedOn) : copy.lastEdit(editedOn)}`
+        : null}
     </p>
   );
 }
 
-function CvEngineCard({
+function CvEngineEntry({
   state,
   copy,
   locale,
@@ -404,29 +388,18 @@ function CvEngineCard({
   readonly tool: CvEngineTool | null;
 }) {
   return (
-    <Card accent="sand" className="mt-4">
-      <div className="flex items-start gap-3">
-        <FileText
-          size={20}
-          aria-hidden="true"
-          className="mt-1 shrink-0 text-brand-orange"
-        />
-        <div className="min-w-0">
-          <h3 className="text-lg font-bold tracking-[-0.02em] text-foreground">
-            {copy.cvEngineTitle}
-          </h3>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            {state.kind === "source-only"
-              ? copy.cvEngineSourceBody
-              : copy.cvEngineHostedBody}
-          </p>
-        </div>
-      </div>
+    <>
+      <h3 className={SITE_H3}>{copy.cvEngineTitle}</h3>
+      <p className={cx(KONTO_TEXT, "mt-2")}>
+        {state.kind === "source-only"
+          ? copy.cvEngineSourceBody
+          : copy.cvEngineHostedBody}
+      </p>
 
       {state.kind === "unreachable" ? (
         <p
           role="status"
-          className="mt-3 border-l-[3px] border-l-brand-orange bg-kupfer-mist px-3 py-2 text-sm leading-relaxed text-foreground"
+          className="mt-3 max-w-[62ch] text-[1.0625rem] font-bold leading-relaxed"
         >
           {copy.unreachable}
         </p>
@@ -440,35 +413,34 @@ function CvEngineCard({
         />
       )}
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-x-7 gap-y-2 text-[1.0625rem]">
         {state.kind === "hosted" ? (
           <form method="post" action={CV_ENGINE_HANDOFF_ACTION}>
-            <button type="submit" className={OPEN_BUTTON_CLASS}>
-              {copy.open} <ArrowUpRight size={15} aria-hidden="true" />
+            <button type="submit" className={SITE_BUTTON_QUIET}>
+              {copy.open}
             </button>
           </form>
         ) : null}
         {tool ? (
           <>
-            <BrandButton
+            <a
               href={tool.sourceHref}
-              external
-              variant="outline"
-              size="sm"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={SITE_LINK}
             >
-              {copy.source} <ArrowUpRight size={15} aria-hidden="true" />
-            </BrandButton>
-            <BrandButton
+              {copy.source}
+            </a>
+            <Link
               href={localizeHref(tool.guideHref, locale)}
-              variant="outline"
-              size="sm"
+              className={SITE_LINK}
             >
               {copy.selfHost}
-            </BrandButton>
+            </Link>
           </>
         ) : null}
       </div>
-    </Card>
+    </>
   );
 }
 
@@ -479,23 +451,14 @@ export function WerkzeugeRegionView({
 }: WerkzeugeRegionState) {
   const copy = WERKZEUGE_COPY[locale];
   return (
-    <section
+    <KontoSectionFrame
       id={WERKZEUGE_SECTION_ID}
-      aria-labelledby="konto-werkzeuge-heading"
+      title={copy.heading}
+      intro={copy.intro}
       data-konto-werkzeuge={cvEngine.kind}
-      className="mt-12 scroll-mt-24"
     >
-      <h2
-        id="konto-werkzeuge-heading"
-        className="text-2xl font-bold tracking-[-0.03em] text-foreground"
-      >
-        {copy.heading}
-      </h2>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        {copy.intro}
-      </p>
-      <CvEngineCard state={cvEngine} copy={copy} locale={locale} tool={tool} />
-    </section>
+      <CvEngineEntry state={cvEngine} copy={copy} locale={locale} tool={tool} />
+    </KontoSectionFrame>
   );
 }
 

@@ -66,12 +66,10 @@ const APP_IMPORTS = {
 const SHARED_IMPORTS_FEATURE_MESSAGE =
   "src/lib and src/components are shared: they must not import a feature. Move the code into src/features/<area>, or pass the data in from the route.";
 /**
- * Shared modules that still read a feature. The list may only shrink: the home
- * composes features until it becomes one, the others name every feature's
- * events, lessons or private fields in one place.
+ * Shared modules that still read a feature. The list may only shrink: they
+ * name every feature's events, lessons or private fields in one place.
  */
 const SHARED_IMPORTS_FEATURE_LEGACY = [
-  "src/components/home/**",
   "src/lib/analytics/events.ts",
   "src/lib/learning-graph/**",
   "src/lib/observability/sentry-privacy.ts",
@@ -90,6 +88,8 @@ const FEATURES = [
   { feature: "books", reads: ["courses/progress"] },
   { feature: "open-source", reads: [] },
   { feature: "ki-check", reads: ["courses/catalog", "courses/core"] },
+  { feature: "lab", reads: ["workshops/demos"] },
+  { feature: "home", reads: ["lab", "workshops/catalog"] },
   { feature: "blog", reads: ["courses/catalog"] },
   { feature: "about", reads: [] },
   { feature: "feedback", reads: [] },
