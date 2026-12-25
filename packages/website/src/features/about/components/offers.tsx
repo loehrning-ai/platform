@@ -66,7 +66,7 @@ export function Offers({ locale }: { readonly locale: Locale }) {
         {copy.items.map((offer) => (
           <li
             key={offer.id}
-            className="grid gap-x-16 gap-y-6 border-t border-foreground py-8 sm:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(0,1fr)_20rem] lg:py-10 xl:grid-cols-[20rem_minmax(0,1fr)_20rem]"
+            className="grid gap-x-16 gap-y-6 border-t border-foreground py-8 sm:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(0,1fr)_20rem] lg:py-10 xl:grid-cols-[minmax(0,10fr)_minmax(0,13fr)_minmax(0,10fr)]"
           >
             <h3 className={`${SITE_H3} text-balance sm:col-span-2 lg:text-3xl xl:col-span-1`}>
               {offer.title}
