@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { classify, frozenRoots, mergeBase, report, runFreezeGuard } from "../freeze.mjs";
 import { pathText, relocationTable } from "../relocated-text.mjs";
 import { HAND_EDITED, REPO_MOVES, SRC_MOVES } from "../relocations.mjs";
@@ -535,18 +536,25 @@ test("the allowlist refuses anything but tests and named builder scripts", () =>
   assert.throws(() => guard(() => {}, { handEdited: [good] }), /exact old and new line/);
 });
 
-test("the committed table and allowlist are usable and send every frozen file to a place that is guarded without them", () => {
-  const table = relocationTable({ src: SRC_MOVES, repo: REPO_MOVES });
-  const slugs = Object.keys(SRC_MOVES).filter((from) => /^lib\/demo-cases\/[^/.]+$/.test(from)).map((from) => from.split("/")[2]);
-  assert.equal(slugs.length, 7);
-  const files = Object.keys(SRC_MOVES).map((from) => (path.extname(from) ? `${SRC}/${from}` : `${SRC}/${from}/a.ts`)).concat(slugs.map((slug) => `${WEB}/public/workshops/${slug}/slides.html`));
-  const frozen = (list, sections) => {
-    const changes = list.map((file) => ({ status: "M", path: file }));
-    return classify({ changes, baseFiles: list, table: relocationTable(sections) }).violations.map((violation) => violation.path);
-  };
-  const before = frozen(files, {});
-  assert.ok(before.length > 40);
-  assert.deepEqual(frozen(files.map(table.relocate), {}).sort(), before.map(table.relocate).sort());
+test("every file of the six earlier workshops is guarded where it lies today, and workshop 07 is not", () => {
+  const root = fileURLToPath(new URL("../../../", import.meta.url));
+  const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).split("\0").filter(Boolean);
+  const own = "ursachen-mit-ki-finden";
+  const homes = ["workshops", `${WEB}/src/features/workshops`, `${WEB}/content/recordings`, `${WEB}/public/workshops`];
+  const slugs = readdirSync(path.join(root, `${WEB}/public/workshops`), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).filter((name) => name !== own);
+  const inHomes = (slug) => tracked.filter((file) => homes.some((home) => file.startsWith(`${home}/${slug}/`)));
+  const touchedBy = (list) => classify({ changes: list.map((file) => ({ status: "M", path: file })), baseFiles: tracked }).violations.map((violation) => violation.path);
+  assert.equal(slugs.length, 6);
+  for (const slug of slugs) {
+    const files = inHomes(slug);
+    assert.ok(files.length > 20, `${slug} has files`);
+    assert.deepEqual(touchedBy(files).sort(), files.sort(), slug);
+  }
+  assert.deepEqual(touchedBy(inHomes(own)), []);
+});
+
+test("the committed table and list are usable", () => {
+  assert.doesNotThrow(() => relocationTable({ src: SRC_MOVES, repo: REPO_MOVES }));
   assert.doesNotThrow(() => classify({ changes: [], baseFiles: [], handEdited: HAND_EDITED }));
 });
 
