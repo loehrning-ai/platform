@@ -2,14 +2,14 @@ import Link from "next/link";
 import type { BookChapterMeta } from "@/features/books/lib/book-reader-content";
 import { SITE_H2, SITE_ROW, SITE_ROW_TITLE } from "@/components/site/classes";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
-import { chapterAnswer } from "./book-landing-copy";
+import { FactorText } from "./factor-text";
 
 /**
  * The chapters of the book as a visible list of links. `ChapterList` is the
  * compact list at the end of a chapter: it replaces the contents sheet of the
  * phone reader, which was a collapsible, and marks the current chapter with
- * aria-current. `ChapterRows` is the wide list of the two pages about the
- * book. Server markup, no script.
+ * aria-current. `ChapterRows` is the wide list on the page about the book.
+ * Server markup, no script.
  */
 
 const COPY = {
@@ -57,62 +57,53 @@ export function ChapterList({
   );
 }
 
+/** A finding, with the part between `**` in bold. */
+function Finding({ text }: { readonly text: string }) {
+  return text.split("**").map((part, index) => {
+    const words = <FactorText key={index} text={part} />;
+    return index % 2 === 1 ? <strong key={index}>{words}</strong> : words;
+  });
+}
+
 /**
- * One row per chapter. `show="answers"` (/buecher) says which question the
- * chapter answers. `show="findings"` (the page of the book) prints its hero
- * number and the claim that belongs to it, both from the manifest.
+ * One row per chapter on the page of the book: its title, and beside it the
+ * main result as sentences that explain their own number. A chapter without a
+ * sentence here prints the claim of its manifest entry.
  */
 export function ChapterRows({
   bookId,
   chapters,
   locale,
   heading,
-  show,
+  findings,
 }: {
   readonly bookId: string;
   readonly chapters: readonly BookChapterMeta[];
   readonly locale: Locale;
   readonly heading: string;
-  readonly show: "answers" | "findings";
+  /** By chapter slug, with the number tokens resolved. */
+  readonly findings: Readonly<Record<string, string>>;
 }) {
-  const findings = show === "findings";
   return (
     <nav aria-label={COPY[locale].aria} data-chapter-list="">
       <h2 className={`${SITE_H2} max-w-[20ch]`}>{heading}</h2>
-      <ol className="mt-8 border-b border-foreground lg:mt-12">
+      <ol className="mt-8 lg:mt-12">
         {chapters.map((chapter) => {
-          const text = findings ? (chapter.band?.claim ?? chapterAnswer(chapter.slug, locale)) : (chapterAnswer(chapter.slug, locale) ?? chapter.band?.claim);
+          const text = findings[chapter.slug] ?? chapter.band?.claim;
           return (
             <li key={chapter.slug} className="border-t border-foreground">
               <Link
                 href={localizeHref(`/buecher/${bookId}/${chapter.slug}`, locale)}
                 hrefLang={locale}
                 lang={locale}
-                className={`${SITE_ROW} grid gap-x-10 gap-y-1.5 py-5 lg:py-6 ${
-                  findings
-                    ? "sm:grid-cols-[11rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)]"
-                    : "md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-x-16"
-                }`}
+                className={`${SITE_ROW} grid gap-x-16 gap-y-1.5 py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:py-6`}
               >
-                {findings ? (
-                  <span
-                    className="font-headline text-[2.25rem] font-semibold leading-none tracking-[-0.018em] proportional-nums lg:text-[3.25rem]"
-                    data-chapter-numeral={chapter.band ? "" : undefined}
-                  >
-                    {chapter.band?.numeral}
+                <span className={`${SITE_ROW_TITLE} block`}>{chapter.title}</span>
+                {text ? (
+                  <span className="block max-w-[65ch] text-[1.0625rem] leading-relaxed text-pretty md:pt-0.5" data-chapter-finding="">
+                    <Finding text={text} />
                   </span>
                 ) : null}
-                {findings ? (
-                  <span className="block min-w-0">
-                    <span className={`${SITE_ROW_TITLE} block`}>{chapter.title}</span>
-                    {text ? <span className="mt-1.5 block max-w-[62ch] text-[1.0625rem] leading-relaxed text-muted-foreground text-pretty">{text}</span> : null}
-                  </span>
-                ) : (
-                  <>
-                    <span className={`${SITE_ROW_TITLE} block`}>{chapter.title}</span>
-                    {text ? <span className="block max-w-[62ch] text-[1.0625rem] leading-relaxed text-muted-foreground text-pretty md:pt-0.5">{text}</span> : null}
-                  </>
-                )}
               </Link>
             </li>
           );

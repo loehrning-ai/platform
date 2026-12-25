@@ -7,7 +7,7 @@ export function GrundlagenEn() {
         notes={[
           {
             title: "Regulation (EU) 2024/1689",
-            text: "113 articles, 13 annexes, and 180 recitals. In force since 1 August 2024, with application staged through 2027/2028.",
+            text: "In the 2024 version: 113 articles, 13 annexes, and 180 recitals. In force since 1 August 2024, with application staged through 2028.",
           },
         ]}
       >
@@ -53,16 +53,17 @@ export function GrundlagenEn() {
         notes={[
           {
             title: "Article 4, AI literacy",
-            text: "Applies since 2 February 2025; measures must fit the context. National authorities supervise from 2 August 2026.",
+            text: "Applies since 2 February 2025; measures must fit the context. National authorities have supervised it since 2 August 2026.",
           },
         ]}
       >
         <p>
           One obligation still affects individuals indirectly:{" "}
           <strong>Article 4</strong> has required providers and deployers
-          since 2 February 2025 to take measures that support an adequate
-          level of AI literacy among their staff, taking account of prior
-          knowledge, the context of use, and the people affected.
+          since 2 February 2025 to take measures that support the development
+          of AI literacy among their staff and other people who use AI on
+          their behalf. They must consider technical knowledge, experience,
+          education and training, the context of use, and the people affected.
         </p>
         <p>
           Since the amendment by Regulation (EU) 2026/1744, an organisation
@@ -72,7 +73,7 @@ export function GrundlagenEn() {
           required; a record without a measure is not enough.{" "}
           <Ref>
             (Source: Article 4 as amended by Regulation (EU) 2026/1744;
-            Commission Q&amp;A on Article 4, accessed 28 July 2026)
+            Commission Q&amp;A on Article 4, version of 26 November 2026)
           </Ref>
         </p>
       </Text>

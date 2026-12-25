@@ -32,7 +32,7 @@ The application uses the `geist` package, distributed under the SIL Open Font Li
 
 ## Geographic outline data
 
-`packages/website/src/lib/country-polylines-3d.ts` contains transformed geographic outline data from `world-atlas`'s `countries-50m.json`, processed with `topojson-client`. Both packages are distributed under the ISC License. The generated file retains source and transformation attribution. The complete upstream notices, including their distinct copyright years, are reproduced in `LICENSES/world-atlas-ISC.txt` and `LICENSES/topojson-client-ISC.txt`.
+`scripts/workshop07/deck-src/europe-50m.json` and `scripts/workshops/deck-engine/geo.js` contain transformed geographic outline data from `world-atlas` 2.0.2, which packages Natural Earth data (public domain). The workshop decks carry copies of `geo.js`. `world-atlas` is distributed under the ISC License; each file names its source. The complete upstream notices of `world-atlas` and of the development dependency `topojson-client`, including their distinct copyright years, are reproduced in `LICENSES/world-atlas-ISC.txt` and `LICENSES/topojson-client-ISC.txt`.
 
 ## Workshop bundles
 

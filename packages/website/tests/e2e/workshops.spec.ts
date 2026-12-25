@@ -55,7 +55,7 @@ test.describe("workshop self-study journey", () => {
     await expect(page.getByRole("list", { name: "Ablauf" })).toHaveCount(0);
     await expect(page.locator("[data-workshop-redline]")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Nach dem Workshop" })).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 2, name: "Der Fall: NORTHWIND GmbH" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Der Übungsfall: NORTHWIND GmbH" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Schritt für Schritt" })).toBeVisible();
     await expect(page.locator("main details, main summary")).toHaveCount(0);
   });

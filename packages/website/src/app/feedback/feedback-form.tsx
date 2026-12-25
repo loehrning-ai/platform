@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { TEXT_LINK } from "@/app/hilfe/text-layout";
+import { TEXT_LINK } from "@/components/site/text-layout";
 import { SITE_BUTTON, SITE_H2, SITE_LINK } from "@/components/site/classes";
 import {
   localizeHref,

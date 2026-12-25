@@ -41,8 +41,12 @@ export interface CourseRowCopy {
 }
 
 /** Picture and text of a wide row; the group's head stands on the same lines. */
-export const WIDE_COLUMNS =
+const WIDE_COLUMNS =
   "sm:grid-cols-[15rem_minmax(0,1fr)] sm:gap-x-7 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-x-10 xl:grid-cols-[29rem_minmax(0,1fr)]";
+
+/** The group's head over these rows: on a tablet its title needs the width. */
+export const WIDE_HEAD_COLUMNS =
+  "lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-x-10 xl:grid-cols-[29rem_minmax(0,1fr)]";
 
 export function isLiveCourse(course: Course): course is CatalogCourse {
   return course.nativeStatus === "live";
@@ -97,7 +101,11 @@ function durationInWords(label: string, locale: Locale): string {
           .replace(/\bMin\./, "Minuten")
           .replace(/\b1 Std\./, "1 Stunde")
           .replace(/\bStd\./, "Stunden");
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  // The number and its unit stay on one line.
+  return (words.charAt(0).toUpperCase() + words.slice(1)).replace(
+    /(\d) /,
+    "$1\u00a0",
+  );
 }
 
 /** Length and level as one phrase: "Etwa 45 Minuten, für den Einstieg". */

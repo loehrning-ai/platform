@@ -11,17 +11,15 @@ const COPY = {
     recommendation: "Ohne Konto kannst du hiermit anfangen",
     groupUnavailable: "die Anmeldung ist hier nicht verfügbar",
     overviewAction: "Kurs ansehen",
-    alternative: "Ohne Konto anfangen: Data Infrastructure",
+    alternative: "Workshop öffnen: Sind deine Daten bereit für KI?",
     foundation: "KI-Führerschein",
-    openCourse: "Data Infrastructure",
   },
   en: {
     recommendation: "You can start here without an account",
     groupUnavailable: "sign-in isn't available here",
     overviewAction: "View course",
-    alternative: "Start without an account: Data Infrastructure",
+    alternative: "Open the workshop: Are your data ready for AI?",
     foundation: "Everyday AI Literacy",
-    openCourse: "Data Infrastructure",
   },
 } as const;
 
@@ -100,7 +98,7 @@ for (const locale of ["de", "en"] as const) {
     test.describe(`provider-free access: ${locale} at ${width}px`, () => {
       const copy = COPY[locale];
       const prefix = locale === "en" ? "/en" : "";
-      const lesson = `${prefix}/kurse/open-source/data-infrastructure/kurs/mental-model`;
+      const workshop = `${prefix}/workshops/datenbereitschaft-fuer-ki`;
       const overview = `${prefix}/ki-fuehrerschein`;
       const atlasRoute = `${prefix}/kurse`;
 
@@ -117,21 +115,18 @@ for (const locale of ["de", "en"] as const) {
         await page.addInitScript(() => localStorage.clear());
       });
 
-      test("the unchosen atlas default offers a disclosed open course", async ({
+      test("the unchosen atlas default names its course and offers an open workshop", async ({
         page,
       }, testInfo) => {
         const errors = collectBrowserErrors(page);
         await openHydrated(page, atlasRoute);
         const proof = page.getByTestId("next-proof");
         await expect(
-          proof.getByRole("heading", { name: copy.openCourse }),
+          proof.getByRole("heading", { name: copy.foundation, exact: true }),
         ).toBeVisible();
         await expect(
           proof.getByText(copy.recommendation, { exact: true }),
         ).toBeVisible();
-        await expect(
-          proof.locator("[data-open-course-alternative]"),
-        ).toHaveCount(0);
         const unavailable = page.locator(
           '[data-course-slug="ki-fuehrerschein"]',
         );
@@ -154,13 +149,17 @@ for (const locale of ["de", "en"] as const) {
         // The paragraph around it: a wrapped inline element has gaps between
         // its lines.
         await expectReadable(groupAccess.locator("xpath=.."));
-        const action = proof.getByRole("link");
-        await expect(action).toHaveAttribute("href", lesson);
-        await proof.scrollIntoViewIfNeeded();
+        const action = proof.locator("[data-open-course-alternative]");
+        await expect(action).toHaveText(copy.alternative);
+        await expect(action).toHaveAttribute("href", workshop);
+        const recommendation = proof.getByText(copy.recommendation, {
+          exact: true,
+        });
+        await recommendation.scrollIntoViewIfNeeded();
         await settleFontsAndFrame(page);
-        await expectReadable(
-          proof.getByText(copy.recommendation, { exact: true }),
-        );
+        await expectReadable(recommendation);
+        await action.scrollIntoViewIfNeeded();
+        await settleFontsAndFrame(page);
         await expectReadable(action);
         await expectTapTarget(action);
         await page.screenshot({
@@ -171,10 +170,8 @@ for (const locale of ["de", "en"] as const) {
           contentType: "image/png",
         });
         await action.tap();
-        await expectDestination(page, lesson);
-        await expect(
-          page.locator('[data-lesson-mission="data-infrastructure"]'),
-        ).toBeVisible();
+        await expectDestination(page, workshop);
+        await expect(page.locator("main h1")).toBeVisible();
         expect(meaningfulBrowserErrors(errors)).toEqual([]);
       });
 
@@ -196,10 +193,12 @@ for (const locale of ["de", "en"] as const) {
         await expect(action).toContainText(copy.overviewAction);
         const alternative = proof.locator("[data-open-course-alternative]");
         await expect(alternative).toHaveText(copy.alternative);
-        await expect(alternative).toHaveAttribute("href", lesson);
-        await proof.scrollIntoViewIfNeeded();
+        await expect(alternative).toHaveAttribute("href", workshop);
+        await action.scrollIntoViewIfNeeded();
         await settleFontsAndFrame(page);
         await expectReadable(action);
+        await alternative.scrollIntoViewIfNeeded();
+        await settleFontsAndFrame(page);
         await expectReadable(alternative);
         await expectTapTarget(action);
         await expectTapTarget(alternative);
@@ -219,10 +218,8 @@ for (const locale of ["de", "en"] as const) {
           proof.getByRole("heading", { name: copy.foundation, exact: true }),
         ).toBeVisible();
         await alternative.tap();
-        await expectDestination(page, lesson);
-        await expect(
-          page.locator('[data-lesson-mission="data-infrastructure"]'),
-        ).toBeVisible();
+        await expectDestination(page, workshop);
+        await expect(page.locator("main h1")).toBeVisible();
         expect(meaningfulBrowserErrors(errors)).toEqual([]);
       });
     });

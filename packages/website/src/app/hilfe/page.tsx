@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_CONTAINER, SITE_H2, SITE_H3 } from "@/components/site/classes";
 import { PageHead } from "@/components/site/page-head";
+import { TEXT_GRID } from "@/components/site/text-layout";
 import { books } from "@/features/books/lib/books";
 import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { getWorkshopTimeLimitMinutes } from "@/features/courses/core/config";
@@ -22,11 +23,8 @@ import {
 } from "@/lib/runtime-features";
 import { createPublicPageMetadata } from "@/lib/seo/page-metadata";
 import { helpText, type HelpFacts, type HelpText } from "./hilfe-copy";
-import { TEXT_LINK } from "./text-layout";
 
 const PATH = "/hilfe";
-const ARTICLE_4_SOURCE =
-  "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -86,12 +84,6 @@ function helpFacts(features: RuntimeFeatures): HelpFacts {
   };
 }
 
-/** One question or limitation: a line, the heading, the text beside it. */
-const ROW =
-  "grid gap-x-16 gap-y-2 border-t border-foreground py-6 lg:grid-cols-2 lg:py-8";
-const ROW_TITLE = `${SITE_H3} max-w-[28ch] text-balance`;
-const ROW_TEXT = "max-w-[56ch] text-lg leading-relaxed";
-
 function HilfeContent({
   locale,
   text,
@@ -99,11 +91,7 @@ function HilfeContent({
   readonly locale: Locale;
   readonly text: HelpText;
 }) {
-  const { limits } = text;
-  const topics = [
-    ...text.groups.flatMap((group) => group.questions),
-    { id: "grenzen", topic: limits.topic, question: limits.question },
-  ];
+  const topics = text.groups.flatMap((group) => group.questions);
 
   return (
     <article className="pb-20 lg:pb-28">
@@ -146,42 +134,22 @@ function HilfeContent({
           <h2 className={SITE_H2}>{group.title}</h2>
           <div className="mt-6 lg:mt-9">
             {group.questions.map((item) => (
-              <div key={item.id} id={item.id} className={ROW}>
-                <h3 className={ROW_TITLE}>{item.question}</h3>
-                <div className={ROW_TEXT}>{item.answer}</div>
+              <div
+                key={item.id}
+                id={item.id}
+                className={`${TEXT_GRID} gap-y-2 border-t border-foreground py-6 lg:py-7`}
+              >
+                <h3 className={`${SITE_H3} max-w-[28ch] text-balance`}>
+                  {item.question}
+                </h3>
+                <div className="max-w-[60ch] text-lg leading-relaxed">
+                  {item.answer}
+                </div>
               </div>
             ))}
           </div>
         </section>
       ))}
-
-      <section
-        id="grenzen"
-        aria-labelledby="grenzen-titel"
-        className={`${SITE_CONTAINER} pt-12 lg:pt-20`}
-        data-limit-anchor="true"
-        data-limitations-ledger
-      >
-        <h2 id="grenzen-titel" className={`${SITE_H2} max-w-[20ch]`}>
-          {limits.question}
-        </h2>
-        <p className={`${ROW_TEXT} mt-4`}>
-          {limits.reviewed(
-            <time dateTime="2026-08-08">{limits.reviewedDate}</time>,
-            <a href={ARTICLE_4_SOURCE} className={TEXT_LINK}>
-              EUR-Lex
-            </a>,
-          )}
-        </p>
-        <ol className="mt-6 lg:mt-9">
-          {limits.items.map((item) => (
-            <li key={item.title} className={ROW}>
-              <h3 className={ROW_TITLE}>{item.title}</h3>
-              <p className={ROW_TEXT}>{item.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
 
       <aside className={SITE_CONTAINER}>
         <p className="border-t border-foreground pt-6 text-lg leading-relaxed">

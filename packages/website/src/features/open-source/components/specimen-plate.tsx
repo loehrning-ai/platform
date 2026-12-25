@@ -30,8 +30,6 @@ export interface PlateCopy {
   readonly again: string;
   readonly ruler: string;
   readonly chapters: string;
-  /** Leads into the scene names of a film: "Die Szenen heißen". */
-  readonly scenes: string;
 }
 
 /** The drawn specimen's toy: where it holds and what it says. */
@@ -53,14 +51,15 @@ const RUNNING: readonly Mode[] = ["rewind", "play", "tween"];
  */
 const AUTOPLAY_HOLD_MS = 300;
 
-/** The scene on screen is underlined, in the sentence and in the list. */
+/** The step on screen is underlined in the list. */
 const SCENE =
   "decoration-2 underline-offset-4 data-[current]:text-[var(--day-ink,#121212)] data-[current]:underline";
 
 /**
  * A tool's stage with its timeline, play button and text equivalent. A film
- * names its scenes in the caption below it. A drawn build stands beside
- * `aside` and a list of its steps, one line each.
+ * names its scenes for screen readers only, because their names say nothing
+ * to someone who sees them. A drawn build stands beside `aside` and a list of
+ * its steps, one line each.
  */
 export function SpecimenPlate({
   id,
@@ -530,19 +529,15 @@ export function SpecimenPlate({
         ) : null}
       </div>
       <div className="mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--day-soft,#4f4640)]">
-        <p className="inline">{caption}</p>
+        <p>{caption}</p>
         {aside ? null : (
-          <>
-            {` ${copy.scenes} `}
-            <ol ref={scenesRef} aria-label={copy.chapters} className="inline">
-              {chapters.map((chapter, index) => (
-                <li key={chapter.label} className="inline">
-                  <span className={SCENE}>{chapter.label}</span>
-                  {index < lastIndex ? ", " : "."}
+            <ol ref={scenesRef} aria-label={copy.chapters} className="sr-only">
+              {chapters.map((chapter) => (
+                <li key={chapter.label}>
+                  <span>{chapter.label}</span>
                 </li>
               ))}
             </ol>
-          </>
         )}
       </div>
       {toy ? <p ref={liveRef} aria-live="polite" className="sr-only" /> : null}

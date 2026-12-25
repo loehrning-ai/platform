@@ -228,8 +228,8 @@ for (const localeCase of LOCALES) {
       page.getByRole("link", {
         name:
           localeCase.locale === "de"
-            ? "das Feedback-Formular"
-            : "the feedback form",
+            ? "die Kontaktseite"
+            : "the contact page",
       }),
     ).toHaveAttribute("href", localeCase.feedback);
     await expect(
@@ -335,7 +335,7 @@ test("locale switch and internal links support keyboard activation", async ({
     LOCALES[1].h1,
   );
 
-  const feedback = page.getByRole("link", { name: "the feedback form" });
+  const feedback = page.getByRole("link", { name: "the contact page" });
   await feedback.focus();
   await expect(feedback).toBeFocused();
   await page.keyboard.press("Enter");

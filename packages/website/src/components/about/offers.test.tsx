@@ -18,8 +18,9 @@ describe("<Offers>", () => {
     expect(offers).toHaveLength(3);
     for (const offer of offers) {
       expect(within(offer).getByRole("heading", { level: 3 })).toBeVisible();
-      expect(within(offer).getByText(/^Schreib mir, wenn /)).toBeVisible();
     }
+    // One invitation for all three.
+    expect(within(section).getByText(/Schreib mir, wenn /)).toBeVisible();
     expect(
       within(section)
         .getAllByRole("link")

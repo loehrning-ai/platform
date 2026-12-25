@@ -4,6 +4,7 @@ import {
   clockLabel,
   minuteAt,
   momentAt,
+  nearestTask,
   outlinePath,
   ringAngle,
   ringPoint,
@@ -11,6 +12,7 @@ import {
   subsolarPoint,
   sunCovers,
 } from "./day";
+import { LAB_TASKS } from "@/features/lab/lib/tasks";
 import germany from "./germany.json";
 
 const DEGREE = Math.PI / 180;
@@ -34,6 +36,14 @@ describe("the ring", () => {
     expect(shortestWay(23 * 60, 60)).toBe(120);
     expect(shortestWay(60, 23 * 60)).toBe(-120);
     expect(shortestWay(600, 600)).toBe(0);
+  });
+
+  it("finds the task closest to a time, also across midnight", () => {
+    const nearest = (minute: number) => nearestTask(LAB_TASKS, minute).slug;
+    expect(nearest(7 * 60)).toBe("nachschlagen");
+    expect(nearest(16 * 60 + 50)).toBe("fahrplan");
+    expect(nearest(1)).toBe("nachrichten");
+    expect(nearest(4 * 60)).toBe("nachschlagen");
   });
 
   it("labels a time with two digits each", () => {

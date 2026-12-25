@@ -23,23 +23,26 @@ export const COURSE_HUB_COPY = {
     metadataImageAlt:
       "loehrning.ai Kursübersicht mit Grundlagenpfad und visuellem Lernen",
     kicker: (count: number) => `${count} Kurse · Deutsch und Englisch`,
-    heading: "Kostenlose KI-Kurse für den Arbeitsalltag.",
+    heading: "Kostenlose KI-Kurse für den Arbeitsalltag",
     intro:
-      "Vier Grundlagenkurse für alle, die KI im Job nutzen, und vier Kurse zum visuellen Lernen über Daten und KI-Betrieb.",
+      "Vier Grundlagenkurse helfen dir bei der Arbeit mit KI. Vier weitere behandeln Daten und KI-Betrieb mit vielen Übungen.",
     firstStep: "Unsicher, wo du stehst?",
     /** The same question on a phone under 430px, so it and the link share one line. */
     firstStepShort: "Unsicher?",
-    checkLabel: "In fünf Minuten einordnen",
+    checkLabel: (count: number) =>
+      `Zum KI-Check mit ${numberWord("de", count)} Fragen`,
     workshopsHeading: "Lieber an einem Fall arbeiten?",
     workshopsBody: (count: number) =>
       `In jedem der ${numberWord("de", count)} Workshops arbeitest du mit einer erfundenen Firma, ihren Zahlen und Dateien zum Herunterladen.`,
-    workshopsNote: "Material ohne Konto.",
     workshopsAction: "Workshops ansehen",
     accessHeading: "Kosten und Konto",
     /** One cost note at every width: price, the two reasons for an account, the certificate status. */
     accessBody:
-      "Alle Kurse sind kostenlos und nicht akkreditiert. Ein Konto brauchst du nur für die vier Grundlagenkurse, damit dein Fortschritt bleibt, und für das Buch-PDF.",
+      "Alle Kurse sind kostenlos, ihre Bestätigungen sind nicht akkreditiert. Ein Konto brauchst du nur für die vier Grundlagenkurse, damit dein Fortschritt bleibt, und für das Buch-PDF.",
     accessAction: "Lernkonto anlegen",
+    /** In place of the action where this deployment has no sign-in. */
+    accessUnavailable:
+      "Die Anmeldung ist hier nicht verfügbar. Alles andere kannst du ohne Konto nutzen.",
   },
   en: {
     metadataTitle: "AI courses: foundations, visual learning, and workshops",
@@ -48,21 +51,23 @@ export const COURSE_HUB_COPY = {
     metadataImageAlt:
       "loehrning.ai course catalogue with a foundation path and visual learning",
     kicker: (count: number) => `${count} courses · English and German`,
-    heading: "Free AI courses for everyday work.",
+    heading: "Free AI courses for everyday work",
     intro:
-      "Four foundation courses for anyone using AI at work, plus four visual-learning courses on data and AI operations.",
+      "Four foundation courses help you work with AI. Four more cover data and AI operations with plenty of exercises.",
     firstStep: "Unsure where you stand?",
     firstStepShort: "Unsure?",
-    checkLabel: "Find out in five minutes",
+    checkLabel: (count: number) =>
+      `Take the AI check, ${numberWord("en", count)} questions`,
     workshopsHeading: "Rather work through a case?",
     workshopsBody: (count: number) =>
       `Each of the ${numberWord("en", count)} workshops gives you a made-up company, its numbers and files to download.`,
-    workshopsNote: "Materials open without an account.",
     workshopsAction: "See the workshops",
     accessHeading: "Cost and account",
     accessBody:
-      "All courses are free and not accredited. You need an account only for the four foundation courses, to keep your progress, and the book PDF.",
+      "All courses are free, and their certificates are not accredited. You need an account only for the four foundation courses, to keep your progress, and the book PDF.",
     accessAction: "Create a learning account",
+    accessUnavailable:
+      "Sign-in isn't available here. Everything else works without an account.",
   },
 } as const satisfies Readonly<
   Record<Locale, Record<string, string | ((count: number) => string)>>
@@ -80,11 +85,11 @@ export const COURSE_PROMISES: Readonly<
 > = {
   de: {
     "ki-fuehrerschein":
-      "Du weißt, welche Daten ins KI-Tool dürfen, und prüfst Antworten vorm Weitergeben.",
+      "Du weißt, welche Daten ins KI-Tool dürfen, und prüfst Antworten, bevor du sie weitergibst.",
     "ki-und-gesellschaft":
       "Du entschlüsselst Jobschlagzeilen, prüfst ein virales Video und rechnest nach, was ein Detektoralarm wert ist.",
     "eu-ai-act-kurs":
-      "Risikoklasse, Rolle, Pflichten und Fristen eines KI-Tools bestimmen.",
+      "Du bestimmst für ein KI-Tool Risikoklasse, Rolle, Pflichten und Fristen.",
     "ai-native":
       "Du misst, ob KI sich lohnt, und testest einen Ablauf mit Freigabe.",
     "data-infrastructure":
@@ -98,11 +103,11 @@ export const COURSE_PROMISES: Readonly<
   },
   en: {
     "ki-fuehrerschein":
-      "You know what data AI may see and check answers before sharing.",
+      "You know which data may go into an AI tool, and you check answers before passing them on.",
     "ki-und-gesellschaft":
       "You decode jobs headlines, verify a viral video and work out what a detector alert is worth.",
     "eu-ai-act-kurs":
-      "Determine an AI tool's risk class, role, duties and deadlines.",
+      "You determine the risk class, role, duties and deadlines for an AI tool.",
     "ai-native":
       "You measure whether AI pays off and test a workflow with sign-off.",
     "data-infrastructure":
@@ -121,60 +126,4 @@ export function coursePromise(
   locale: Locale,
 ): string | undefined {
   return COURSE_PROMISES[locale][slug];
-}
-
-/**
- * The phone preview of each promise: one clause of at most 45 characters,
- * so a ledger row states what the course is about without an ellipsis. The
- * full promise stays in the accessibility tree and prints from sm.
- */
-export const COURSE_PROMISES_SHORT: Readonly<
-  Record<Locale, Readonly<Record<string, string>>>
-> = {
-  de: {
-    "ki-fuehrerschein": "Daten richtig einsetzen, KI-Antworten prüfen",
-    "ki-und-gesellschaft": "Jobzahlen, Fakes und Fairness prüfen",
-    "eu-ai-act-kurs": "Risikoklasse, Rolle und Pflichten bestimmen",
-    "ai-native": "Nutzen messen, Abläufe absichern",
-    "data-infrastructure": "Design einer Datenplattform begründen",
-    "data-engineering-fundamentals": "Pipelines zeichnen, Bruchstellen kennen",
-    "data-science": "Kennzahlen und A/B-Tests hinterfragen",
-    "ai-native-operator": "KI-Aufgaben, Freigaben und Nutzen festlegen",
-  },
-  en: {
-    "ki-fuehrerschein": "Share data safely, check AI answers",
-    "ki-und-gesellschaft": "Check jobs figures, fakes and fairness",
-    "eu-ai-act-kurs": "Name risk class, role and duties",
-    "ai-native": "Measure the payoff, safeguard workflows",
-    "data-infrastructure": "Justify a data platform's design choices",
-    "data-engineering-fundamentals": "Sketch pipelines, know where they break",
-    "data-science": "Question metrics and A/B tests",
-    "ai-native-operator": "Decide what AI does and who signs off",
-  },
-};
-
-export function coursePromiseShort(
-  slug: string,
-  locale: Locale,
-): string | undefined {
-  return COURSE_PROMISES_SHORT[locale][slug];
-}
-
-/**
- * A phone-length duration where the catalog label would wrap the facts
- * caption. Only courses listed here differ; the rest print their catalog
- * duration at every width.
- */
-export const COURSE_DURATIONS_SHORT: Readonly<
-  Record<Locale, Readonly<Record<string, string>>>
-> = {
-  de: {},
-  en: {},
-};
-
-export function courseDurationShort(
-  slug: string,
-  locale: Locale,
-): string | undefined {
-  return COURSE_DURATIONS_SHORT[locale][slug];
 }

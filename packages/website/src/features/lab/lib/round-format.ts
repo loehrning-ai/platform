@@ -31,6 +31,8 @@ export interface LabAppResult {
   readonly runs: readonly LabRun[];
   readonly right: number;
   readonly counted: number;
+  /** Runs the app did not accept at all. */
+  readonly blocked: number;
 }
 
 function text(value: unknown, field: string, where: string): string {
@@ -93,6 +95,7 @@ export function resultsByApp(round: LabRound): readonly LabAppResult[] {
       runs,
       right: counted.filter((run) => run.verdict === "richtig").length,
       counted: counted.length,
+      blocked: runs.length - counted.length,
     };
   });
 }

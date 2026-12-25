@@ -63,33 +63,82 @@ const row = (container: HTMLElement, slug: string) => {
 };
 const nextProof = () => screen.getByTestId("next-proof");
 const nextLinks = () => within(nextProof()).getAllByRole("link");
-const OPEN_START = "/kurse/open-source/data-infrastructure/kurs/mental-model";
+const OPEN_START = {
+  href: "/workshops/offen",
+  title: "Offener Workshop",
+  text: "Ein Fall ohne Konto.",
+  facts: "Etwa 75 Minuten.",
+} as const;
 
 describe("LearningAtlas recommendation", () => {
-  it.each(["de", "en"] as const)("offers an open cold-start course in provider-free %s", (locale) => {
-    render(<LearningAtlas locale={locale} access={getCourseAccess(false)} />);
-    expect(nextLinks()).toHaveLength(1);
-    expect(nextLinks()[0]).toHaveAttribute("href", `${locale === "en" ? "/en" : ""}${OPEN_START}`);
+  it.each(["de", "en"] as const)("names the course that fits and offers something open in provider-free %s", (locale) => {
+    const prefix = locale === "en" ? "/en" : "";
+    render(
+      <LearningAtlas locale={locale} access={getCourseAccess(false)} openStart={OPEN_START} />,
+    );
+    // The fitting course stays the recommendation, and the page says that it
+    // cannot be started here.
+    expect(
+      within(nextProof()).getByRole("heading", {
+        level: 3,
+        name: locale === "de" ? "KI-Führerschein" : "Everyday AI Literacy",
+      }),
+    ).toBeInTheDocument();
+    expect(nextProof()).toHaveTextContent(
+      locale === "de"
+        ? "die Anmeldung ist hier nicht verfügbar"
+        : "sign-in isn't available here",
+    );
+    expect(nextLinks()).toHaveLength(2);
+    expect(nextLinks()[0]).toHaveAttribute("href", `${prefix}/ki-fuehrerschein`);
+
     expect(nextProof()).toHaveTextContent(
       locale === "de" ? "Ohne Konto kannst du hiermit anfangen" : "You can start here without an account",
     );
-    // It says why it offers a course off the path, and the path still marks
-    // its own first course as current.
-    expect(nextProof()).toHaveTextContent(
-      locale === "de"
-        ? "KI-Führerschein ist hier nicht verfügbar."
-        : "Everyday AI Literacy isn't available here.",
+    const offer = nextLinks()[1] as HTMLElement;
+    expect(offer).toHaveAttribute("data-open-course-alternative");
+    expect(offer).toHaveAttribute("href", OPEN_START.href);
+    expect(offer).toHaveAccessibleName(
+      locale === "de" ? "Workshop öffnen: Offener Workshop" : "Open the workshop: Offener Workshop",
     );
+    expect(nextProof()).toHaveTextContent(OPEN_START.text);
+    expect(nextProof()).toHaveTextContent(OPEN_START.facts);
+
     const path = screen.getByTestId("selected-path-sequence").querySelectorAll("li");
     expect(path[0]).toHaveAttribute("data-state", "current");
     expect(path[0]?.querySelector("a")).toHaveAttribute("aria-current", "step");
+  });
+
+  it.each([false, true])("never offers a course outside the chosen path (accounts %s)", (accounts) => {
+    render(<LearningAtlas access={getCourseAccess(accounts)} openStart={OPEN_START} />);
+    for (const button of within(
+      screen.getByRole("group", { name: "Lernziel auswählen" }),
+    ).getAllByRole("button")) {
+      fireEvent.click(button);
+      const path = within(screen.getByTestId("selected-path-sequence"))
+        .getAllByRole("link")
+        .map((link) => link.textContent);
+      for (const link of nextLinks()) {
+        const title = link.textContent?.split(": ").at(-1);
+        expect([...path, OPEN_START.title]).toContain(title);
+      }
+    }
+  });
+
+  it("recommends the first foundation course, and nothing beside it, when accounts are on", () => {
+    render(<LearningAtlas access={getCourseAccess(true)} openStart={OPEN_START} />);
+    expect(nextLinks()).toHaveLength(1);
+    expect(nextLinks()[0]).toHaveAccessibleName("Kurs starten: KI-Führerschein");
+    expect(nextProof()).not.toHaveTextContent(OPEN_START.title);
   });
 
   it.each(["de", "en"] as const)("preserves an explicit unavailable goal and target in %s", (locale) => {
     const prefix = locale === "en" ? "/en" : "";
     const url = `${prefix}/kurse?goal=build&thread=retained#selected-learning-path`;
     window.history.replaceState({}, "", url);
-    const { container } = render(<LearningAtlas locale={locale} access={getCourseAccess(false)} />);
+    const { container } = render(
+      <LearningAtlas locale={locale} access={getCourseAccess(false)} openStart={OPEN_START} />,
+    );
     const links = nextLinks();
     expect(links).toHaveLength(2);
     expect(links[0]).toHaveAttribute("href", `${prefix}/ai-native`);
@@ -103,13 +152,17 @@ describe("LearningAtlas recommendation", () => {
     );
     expect(links[1]).toHaveAttribute("data-open-course-alternative");
     expect(links[1]).toHaveAttribute("href", `${prefix}/kurse/open-source/ai-native-operator/mindset/1`);
-    expect(links[1]).toHaveTextContent(locale === "de" ? "Ohne Konto anfangen" : "Start without an account");
+    // An open course of the same path comes before the open start.
+    expect(links[1]).toHaveAccessibleName(
+      locale === "de" ? "Kurs starten: The AI-Native Operator" : "Start course: The AI-Native Operator",
+    );
+    expect(nextProof()).not.toHaveTextContent(OPEN_START.title);
     expect(window.location.pathname + window.location.search + window.location.hash).toBe(url);
     expect(container.querySelector('[data-learning-goal="build"]')).toHaveAttribute("aria-pressed", "true");
   });
 
   it("honors a selected goal even when the learner explicitly chooses the default", () => {
-    render(<LearningAtlas access={getCourseAccess(false)} />);
+    render(<LearningAtlas access={getCourseAccess(false)} openStart={OPEN_START} />);
     fireEvent.click(screen.getByRole("button", { name: "Ich nutze KI im Job" }));
     expect(nextLinks()[0]).toHaveAttribute("href", "/ki-fuehrerschein");
     expect(nextLinks()[1]).toHaveAttribute("data-open-course-alternative");
@@ -154,7 +207,7 @@ describe("LearningAtlas recommendation", () => {
       storeMock.subscribe.mock.calls.at(-1)?.[0](storeMock.progressState.current);
     });
     expect(nextLinks()).toHaveLength(1);
-    expect(nextLinks()[0]).toHaveAttribute("href", OPEN_START);
+    expect(nextLinks()[0]).toHaveAttribute("href", "/ki-fuehrerschein");
   });
 
   it.each([
@@ -375,7 +428,10 @@ describe("LearningAtlas course list", () => {
     }
     expect(
       within(row(container, "data-infrastructure")).getByRole("link", { name: "Kurs starten: Data Infrastructure" }),
-    ).toHaveAttribute("href", OPEN_START);
+    ).toHaveAttribute(
+      "href",
+      "/kurse/open-source/data-infrastructure/kurs/mental-model",
+    );
   });
 
   it("names the source, the pinned commit and the licence of the imported courses once", () => {

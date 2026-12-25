@@ -57,7 +57,7 @@ test.describe("data book cover", () => {
     );
     // rest + solid + partial squares make up the 1.000.
     expect(counts.reduce((a, b) => a + b, 0)).toBe(1000);
-    await expect(stage.getByText(/^1 Quadrat = 0,1 % der [\d.]+ Firmen$/)).toBeVisible();
+    await expect(stage.getByText(/^Jedes der 1\.000 Quadrate steht für 0,1\s% der Firmen\.$/)).toBeVisible();
     await expect(page.getByText("Vorläufig")).toHaveCount(0);
   });
 

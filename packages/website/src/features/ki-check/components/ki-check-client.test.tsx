@@ -21,10 +21,13 @@ import {
 vi.mock("@/lib/analytics/events", () => ({ trackKiCheck: vi.fn() }));
 
 const trackKiCheckMock = vi.mocked(trackKiCheck);
+const scrollToMock = vi.fn();
+vi.stubGlobal("scrollTo", scrollToMock);
 
 afterEach(() => {
   cleanup();
   trackKiCheckMock.mockClear();
+  scrollToMock.mockClear();
 });
 
 /** Answer the current question with its first option, then advance. */
@@ -106,7 +109,7 @@ describe("KiCheckClient", () => {
     expect(screen.getByRole("button", { name: "Weiter" })).toBeEnabled();
   });
 
-  it("moves focus to each new question and then to the result heading", () => {
+  it("moves focus and the page to the top of each new question and of the result", () => {
     render(<KiCheckClient />);
 
     for (let i = 0; i < QUESTIONS.length; i += 1) {
@@ -115,12 +118,18 @@ describe("KiCheckClient", () => {
         name: QUESTIONS[i].text,
       });
       if (i > 0) expect(heading).toHaveFocus();
+      expect(scrollToMock).toHaveBeenCalledTimes(i);
       answerFirstAndAdvance(QUESTIONS[i], i === QUESTIONS.length - 1);
     }
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Hier stehst du gerade" }),
     ).toHaveFocus();
+    expect(scrollToMock).toHaveBeenCalledTimes(QUESTIONS.length);
+    expect(scrollToMock).toHaveBeenLastCalledWith({
+      top: 0,
+      behavior: "instant",
+    });
   });
 
   it("renders a composite score, a stage and a course recommendation", () => {
@@ -179,6 +188,34 @@ describe("KiCheckClient", () => {
     );
   });
 
+  it.each([
+    [0, "Das fehlt dir noch", "Das kannst du schon"],
+    [3, "Das kannst du schon", "Das fehlt dir noch"],
+  ] as const)(
+    "shows no empty list when every answer is option %i",
+    (option, shown, hidden) => {
+      render(<KiCheckClient />);
+      QUESTIONS.forEach((question, i) => {
+        fireEvent.click(
+          screen.getByRole("radio", { name: question.options[option].text }),
+        );
+        fireEvent.click(
+          screen.getByRole("button", {
+            name: i === QUESTIONS.length - 1 ? "Zum Ergebnis" : "Weiter",
+          }),
+        );
+      });
+      const list = screen.getByRole("heading", { level: 2, name: shown })
+        .parentElement as HTMLElement;
+      expect(within(list).getAllByRole("listitem")).toHaveLength(
+        QUESTIONS.length,
+      );
+      expect(
+        screen.queryByRole("heading", { level: 2, name: hidden }),
+      ).not.toBeInTheDocument();
+    },
+  );
+
   it("gives every topic its score and rating as text", () => {
     render(<KiCheckClient />);
     for (let i = 0; i < QUESTIONS.length; i += 1) {
@@ -211,6 +248,62 @@ describe("KiCheckClient", () => {
       screen.getByRole("link", { name: "Zur Aufgabe mit den Nachrichten" }),
     ).toHaveAttribute("href", "/tests/nachrichten");
   });
+
+  it.each([
+    [
+      "de",
+      "Zur Aufgabe mit dem Ausweis",
+      "/tests/nachschlagen",
+      "Mehr über den Kurs",
+      "Kurs starten",
+      /Zurzeit ist keine Anmeldung freigeschaltet/,
+    ],
+    [
+      "en",
+      "Go to the ID card task",
+      "/en/tests/nachschlagen",
+      "More about the course",
+      "Start course",
+      /Sign-in is switched off at the moment/,
+    ],
+  ] as const)(
+    "puts an open task first while no course can be started (%s)",
+    (locale, taskName, taskHref, overviewName, startName, note) => {
+      render(<KiCheckClient locale={locale} coursesAvailable={false} />);
+      const questions = KI_CHECK_CONTENT[locale].questions;
+      questions.forEach((question, i) => {
+        fireEvent.click(
+          screen.getByRole("radio", { name: question.options[0].text }),
+        );
+        const [advance] = document.querySelectorAll("[data-primary-action]");
+        fireEvent.click(advance);
+        if (i < questions.length - 1) {
+          expect(
+            screen.getByRole("heading", { name: questions[i + 1].text }),
+          ).toBeInTheDocument();
+        }
+      });
+
+      const primary = document.querySelectorAll(
+        '[data-diagnostic-state="result"] [data-primary-action]',
+      );
+      expect(primary).toHaveLength(1);
+      expect(primary[0]).toHaveAccessibleName(taskName);
+      expect(primary[0]).toHaveAttribute("href", taskHref);
+      // The course stays visible as the last step, without its dead start link.
+      const course = document.querySelector(
+        "[data-ki-check-course]",
+      ) as HTMLElement;
+      expect(course.nextElementSibling).toBeNull();
+      expect(course).toHaveTextContent(note);
+      expect(
+        within(course).getByRole("link", { name: overviewName }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: startName }),
+      ).not.toBeInTheDocument();
+    },
+  );
 
   it("returns focus to the first question after a restart", () => {
     render(<KiCheckClient />);

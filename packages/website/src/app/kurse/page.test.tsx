@@ -14,9 +14,10 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 }));
 
 vi.mock("./learning-atlas", () => ({
-  LearningAtlas: ({ locale, access, intro, help }: {
+  LearningAtlas: ({ locale, access, openStart, intro, help }: {
     readonly locale: "de" | "en";
     readonly access: Readonly<Record<string, string>>;
+    readonly openStart?: Readonly<Record<string, string>>;
     readonly intro: ReactNode;
     readonly help: ReactNode;
   }) => (
@@ -28,6 +29,10 @@ vi.mock("./learning-atlas", () => ({
     >
       {intro}
       {help}
+      <a href={openStart?.href} data-testid="open-start">
+        {openStart?.title}
+      </a>
+      <p>{openStart?.facts}</p>
     </div>
   ),
 }));
@@ -48,7 +53,7 @@ describe("course hub introduction", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Kostenlose KI-Kurse für den Arbeitsalltag.",
+        name: "Kostenlose KI-Kurse für den Arbeitsalltag",
       }),
     ).toBeVisible();
     expect(
@@ -57,7 +62,7 @@ describe("course hub introduction", () => {
     const atlas = within(screen.getByTestId("learning-atlas"));
     expect(atlas.getByRole("heading", { level: 1 })).toBeVisible();
     expect(
-      atlas.getByRole("link", { name: "In fünf Minuten einordnen" }),
+      atlas.getByRole("link", { name: "Zum KI-Check mit zehn Fragen" }),
     ).toHaveAttribute("href", "/ki-check");
 
     // Workshops appear once, with the registry's count, and the cost note
@@ -76,10 +81,7 @@ describe("course hub introduction", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Kosten und Konto" }),
     ).toBeInTheDocument();
-    // The cost note stands before the workshops and offers one action.
-    expect(
-      screen.getByRole("link", { name: "Lernkonto anlegen" }),
-    ).toHaveAttribute("href", "/konto");
+    // The cost note stands before the workshops.
     expect(screen.queryByRole("link", { name: "Über mich" })).toBeNull();
     const accessHeading = screen.getByRole("heading", { level: 2, name: "Kosten und Konto" });
     const workshops = document.querySelector("[data-kurse-workshops]") as HTMLElement;
@@ -106,18 +108,49 @@ describe("course hub introduction", () => {
       screen.queryByText(/Four foundation courses establish the base/),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Find out in five minutes" }),
+      screen.getByRole("link", { name: "Take the AI check, ten questions" }),
     ).toHaveAttribute("href", "/en/ki-check");
     expect(screen.getByTestId("learning-atlas")).toHaveAttribute(
       "data-locale",
       "en",
     );
     expect(
-      screen.getByRole("heading", { level: 1, name: "Free AI courses for everyday work." }),
+      screen.getByRole("heading", { level: 1, name: "Free AI courses for everyday work" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "See the workshops" }),
     ).toHaveAttribute("href", "/en/workshops");
+  });
+
+  it("offers the account only where one can be created, and says so where not", async () => {
+    const { unmount } = render(await KursePage());
+    expect(screen.queryByRole("link", { name: "Lernkonto anlegen" })).toBeNull();
+    expect(screen.getByText(/Die Anmeldung ist hier nicht verfügbar\./)).toBeInTheDocument();
+    unmount();
+
+    runtime.account = true;
+    render(await KursePage());
+    expect(
+      screen.getByRole("link", { name: "Lernkonto anlegen" }),
+    ).toHaveAttribute("href", "/konto");
+    expect(screen.queryByText(/Die Anmeldung ist hier nicht verfügbar/)).toBeNull();
+  });
+
+  it.each(["de", "en"] as const)("hands over an open workshop from the registry in %s", async (locale) => {
+    localeState.value = locale;
+    render(await KursePage());
+    const workshop = getWorkshops(locale).find(
+      ({ slug }) => slug === "datenbereitschaft-fuer-ki",
+    );
+    const offer = screen.getByTestId("open-start");
+    expect(offer).toHaveAttribute(
+      "href",
+      `${locale === "en" ? "/en" : ""}/workshops/datenbereitschaft-fuer-ki`,
+    );
+    expect(offer).toHaveTextContent(workshop?.title as string);
+    expect(
+      screen.getByText(new RegExp(`${workshop?.minutesSelfStudy}\\s(Minuten|minutes)`)),
+    ).toBeInTheDocument();
   });
 
   it.each([false, true])("passes public access facts from server readiness %s", async (ready) => {

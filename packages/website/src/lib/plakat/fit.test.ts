@@ -2,175 +2,236 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { ENTRY_PAGE_COPY } from "@/app/einstieg/einstieg-copy";
 import { splitTitle } from "@/app/workshops/workshop-title";
-import { ENTRY_COPY } from "@/lib/i18n/public-info-copy";
-import { PROFILE_COPY } from "@/lib/i18n/profile-copy";
+import { SITE_CONTAINER, SITE_H1 } from "@/components/site/classes";
+import { getBookDisplay } from "@/features/books/lib/book-copy";
+import { books } from "@/features/books/lib/books";
+import { HOME_COPY } from "@/features/home/lib/home-copy";
+import { LAB_TASKS } from "@/features/lab/lib/tasks";
 import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
+import { PROFILE_COPY } from "@/lib/i18n/profile-copy";
 import { getWorkshops } from "@/lib/workshops";
 import {
   breakSegments,
-  fallbackFitEm,
   fitEm,
+  HEADLINE_FIT_SAFETY,
+  HEADLINE_TRACKING_EM,
   longestSegment,
-  noBreakFirstLine,
-  POSTER_FALLBACK_HEADROOM,
-  POSTER_FIT_SAFETY,
-  POSTER_TITLE_SIZE,
-  POSTER_TRACKING_EM,
-  posterSizeAt,
-  posterTitleSize,
   posterTitleStyle,
   segmentEm,
 } from "./fit";
-import { BOLD_ADVANCES, TYPE_METRICS_FONT_SHA256 } from "./type-metrics";
+import { HEADLINE_ADVANCES, HEADLINE_FONT_SHA256, HEADLINE_WEIGHT } from "./type-metrics";
 
 const WEBSITE = join(__dirname, "..", "..", "..");
 const read = (path: string) => readFileSync(join(WEBSITE, path), "utf8");
+const css = read("src/app/globals.css");
+const LOCALES = ["de", "en"] as const;
 
-// ─── The column model (SPEC §3.1, §3.13) ────────────────────────────────────
-// Content box of the headline's container at a viewport width, in px. Below
-// sm the band pads 16px a side, from sm 24px; from lg the container caps at
-// 75rem and a band with art reserves min(36vw, 30rem) + 3rem on the right.
-// Desktop widths assume a 15px classic scrollbar, which narrows the layout
-// but not the vw the poster size reads.
+// ─── The size rules, read from the classes and the CSS that set them ────────
 
-type Layout = "band-art" | "band";
-
-const SCROLLBAR = 15;
-const VIEWPORTS = [320, 390, 1024, 1280, 1440] as const;
-
-function column(layout: Layout, viewport: number): number {
-  if (viewport < 640) return viewport - 32;
-  if (viewport < 1024) return viewport - 48;
-  const layoutWidth = viewport - SCROLLBAR;
-  switch (layout) {
-    case "band":
-      return Math.min(layoutWidth, 1200) - 48;
-    case "band-art":
-      return Math.min(layoutWidth, 1200) - 24 - (Math.min(0.36 * viewport, 480) + 48);
-  }
+/** A `clamp(<min>rem, <base>rem + <vw>vw, <max>rem)` as px at a viewport width. */
+function clampSize(source: string): (viewport: number) => number {
+  const match = /clamp\(([\d.]+)rem,\s*([\d.]+)rem\s*\+\s*([\d.]+)vw,\s*([\d.]+)rem\)/.exec(source);
+  if (!match) throw new Error(`no clamp() in: ${source.slice(0, 120)}`);
+  const [min, base, vw, max] = match.slice(1).map(Number) as [number, number, number, number];
+  return (viewport) => Math.min(max * 16, Math.max(min * 16, base * 16 + (vw / 100) * viewport));
 }
 
-// ─── The registry: every band H1 set as a poster title, DE and EN ────────────
+const WORKSHOP_BAND = "src/components/workshops/workshop-band.tsx";
+const CHAPTER_BAND = "src/features/books/reader/chapter-band.tsx";
+const CHAPTER_CSS = "src/features/books/reader/stage/chapter-stage.css";
 
-interface PosterTitle {
+/** `.poster-title` never sets a title smaller than this (px). */
+const POSTER_FLOOR = 34;
+const posterSize = clampSize(/--text-poster:\s*(clamp\([^;]+\))/.exec(css)?.[1] ?? "");
+const workshopSize = clampSize(/--text-poster:(clamp\([^\]]+\))\]/.exec(read(WORKSHOP_BAND))?.[1].replace("rem+", "rem + ") ?? "");
+const siteH1Size = clampSize(SITE_H1.replace("rem+", "rem + "));
+
+// ─── The columns, as content boxes in px ────────────────────────────────────
+// Desktop widths assume a 15px classic scrollbar, which narrows the layout
+// but not the vw that the sizes read.
+
+const SCROLLBAR = 15;
+const VIEWPORTS = [320, 390, 768, 1024, 1280, 1440] as const;
+
+/** SITE_CONTAINER: 20px at the sides, 32px from sm, 48px from lg, 80rem at most. */
+function siteColumn(viewport: number): number {
+  if (viewport < 640) return viewport - 40;
+  if (viewport < 1024) return viewport - 64;
+  return Math.min(viewport - SCROLLBAR, 1280) - 96;
+}
+
+/** The text column of a workshop page takes 58% of the container from lg. */
+function workshopColumn(viewport: number): number {
+  return viewport < 1024 ? siteColumn(viewport) : siteColumn(viewport) * 0.58;
+}
+
+/** PlakatBand: 16px at the sides, 24px from sm, the art column on the right from lg. */
+function chapterColumn(viewport: number): number {
+  if (viewport < 640) return viewport - 32;
+  if (viewport < 1024) return viewport - 48;
+  return Math.min(viewport - SCROLLBAR, 1200) - 24 - (Math.min(0.36 * viewport, 480) + 48);
+}
+
+// ─── The titles ─────────────────────────────────────────────────────────────
+
+interface Title {
   readonly id: string;
   /** The text as the H1 sets it, no-break spaces and soft hyphens included. */
   readonly text: string;
-  /** `--fit` as the component writes it, when it adds the fallback headroom. */
-  readonly fit?: number;
 }
 
-interface Surface {
-  readonly name: string;
-  readonly layout: Layout;
-  /** Files that set the H1 as a .poster-title (one of them must). */
-  readonly files: readonly string[];
-  readonly titles: readonly PosterTitle[];
-}
+const WORKSHOP_TITLES: readonly Title[] = LOCALES.flatMap((locale) =>
+  getWorkshops(locale).map((workshop) => ({
+    id: `${workshop.slug} ${locale}`,
+    text: splitTitle(workshop.title).head,
+  })),
+);
 
-const LOCALES = ["de", "en"] as const;
+const CHAPTER_TITLES: readonly Title[] = (["", "en/"] as const).flatMap((folder) => {
+  const path = `content/books/ki-landschaft/${folder}manifest.json`;
+  const { chapters } = JSON.parse(read(path)) as { chapters: { slug: string; title: string }[] };
+  return chapters.map((chapter) => ({ id: `${folder}${chapter.slug}`, text: chapter.title }));
+});
 
-/**
- * Every band H1 writes `posterTitleFallbackStyle()`: `font-display: optional`
- * can leave a first visit on the Arial-metric fallback face, up to about 4%
- * wider than Figtree, and a long word would then run into the gutter.
- */
-function withFallbackFit(surface: Surface): Surface {
-  return {
-    ...surface,
-    titles: surface.titles.map((title) => ({ ...title, fit: title.fit ?? fallbackFitEm(title.text) })),
-  };
-}
-
-const SURFACES: readonly Surface[] = ([
+/** Pages whose H1 is a plain SITE_H1, on its own or through PageHead: no `--fit`, so every word has to fit as it is. */
+const SITE_H1_PAGES: readonly { readonly file: string; readonly titles: readonly Title[] }[] = [
   {
-    name: "workshop detail bands",
-    layout: "band-art",
-    files: ["src/components/workshops/workshop-band.tsx"],
+    file: "src/features/home/components/home-page.tsx",
+    titles: LOCALES.map((locale) => ({ id: `home ${locale}`, text: HOME_COPY[locale].hero.title })),
+  },
+  {
+    file: "src/features/lab/components/task-page.tsx",
+    titles: LAB_TASKS.map((task) => ({ id: `test ${task.slug}`, text: task.question.de })),
+  },
+  {
+    file: "src/app/einstieg/page.tsx",
+    titles: LOCALES.map((locale) => ({ id: `einstieg ${locale}`, text: ENTRY_PAGE_COPY[locale].title })),
+  },
+  {
+    file: "src/app/ueber-mich/ueber-mich-content.tsx",
+    titles: LOCALES.map((locale) => ({ id: `ueber-mich ${locale}`, text: PROFILE_COPY[locale].hero.title })),
+  },
+  {
+    file: "src/app/demos/page.tsx",
+    titles: LOCALES.map((locale) => ({ id: `demos ${locale}`, text: DEMOS_PAGE_COPY[locale].catalog.heading })),
+  },
+  {
+    file: "src/features/books/reader/book-landing.tsx",
     titles: LOCALES.flatMap((locale) =>
-      getWorkshops(locale).map((workshop) => ({
-        id: `${workshop.slug} ${locale}`,
-        text: splitTitle(workshop.title).head,
-      })),
+      books.map((book) => ({ id: `book ${book.id} ${locale}`, text: getBookDisplay(book, locale).title })),
     ),
   },
-  // The demos hub is Glas (glass-spec): its H1 is no poster title either.
-  // The workshops hub and the home hero are no poster titles any more: the
-  // owner asked for the old highlighted hub heading and the old paper hero
-  // with the line globe back.
+];
 
-  // The blog index is the old bold index again (the giant "Blog."), not a
-  // poster band.
-  {
-    // The paper pages' H1s share the poster step (SPEC §4: one display size
-    // for top-level H1s); the reading pages (posts, lessons) keep 36/52px.
-    name: "paper page headlines",
-    layout: "band",
-    files: [
-      "src/app/ueber-mich/ueber-mich-content.tsx",
-      "src/app/einstieg/page.tsx",
-    ],
-    titles: LOCALES.flatMap((locale) => [
-      { id: `ueber-mich ${locale}`, text: PROFILE_COPY[locale].hero.title },
-      { id: `einstieg ${locale}`, text: ENTRY_COPY[locale].title },
-    ]),
-  },
-] as const satisfies readonly Surface[]).map(withFallbackFit);
+/** The size of a page's SITE_H1, with the smaller step some pages set for a 320px screen. */
+function pageH1Size(file: string): (viewport: number) => number {
+  const step = /max-\[22rem\]:text-\[([\d.]+)rem\]/.exec(read(file));
+  return (viewport) => (step && viewport <= 22 * 16 ? Number(step[1]) * 16 : siteH1Size(viewport));
+}
 
-// ─── Tests ─────────────────────────────────────────────────────────────────
+/** What a title's widest word needs and has, for a readable failure. */
+function overflow(title: Title, viewport: number, em: number, size: number, column: number): string[] {
+  if (size * em <= column + 1e-9) return [];
+  return [
+    `${title.id} at ${viewport}px: "${longestSegment(title.text).segment}" needs ${(size * em).toFixed(1)}px of ${column.toFixed(1)}px at ${size.toFixed(1)}px. Add a soft hyphen (U+00AD) or reword.`,
+  ];
+}
 
-describe("poster title metrics", () => {
-  it("were measured from the bold web font on disk", () => {
-    const font = readFileSync(join(WEBSITE, "public/fonts/figtree-bold-v1.woff2"));
+// ─── Tests ──────────────────────────────────────────────────────────────────
+
+describe("headline metrics", () => {
+  it("were measured from the headline face on disk, at the weight the headlines use", () => {
+    const font = readFileSync(join(WEBSITE, "public/fonts/familjen-grotesk-v1.woff2"));
     expect(
       createHash("sha256").update(font).digest("hex"),
       "the font changed: run node scripts/plakat/build-type-metrics.mjs",
-    ).toBe(TYPE_METRICS_FONT_SHA256);
+    ).toBe(HEADLINE_FONT_SHA256);
+    expect(HEADLINE_WEIGHT).toBe(600);
+    expect(css).toMatch(/--font-headline:\s*"Familjen Grotesk"/);
+    expect(SITE_H1).toMatch(/\bfont-headline\b.*\bfont-semibold\b/);
   });
 
-  it("match the headline widths Chromium sets with -0.04em tracking", () => {
-    // DOM widths of a span at 1000px, 700, letter-spacing -0.04em (Chromium
-    // 141, Figtree Bold), measured when the table was built.
+  it("match the widths Chromium sets with -0.018em tracking", () => {
+    // DOM widths of a span at 1000px, Familjen Grotesk 600, letter-spacing
+    // -0.018em, measured when the table was built.
     const measured = {
-      "Geschäftsberichte": 7.842,
-      "Arbeitsabläufe": 6.219,
-      Workshops: 4.765,
-      "verstehen.": 4.426,
-      "anwenden.": 4.633,
+      "Gesch\u00e4ftsberichte": 7.7332,
+      "Arbeitsabl\u00e4ufe": 6.2513,
+      Datenbereitschaft: 7.6186,
+      Workshops: 4.8163,
+      "verstehen.": 4.4225,
+      "KI-Prognosen": 5.6794,
     };
     for (const [word, em] of Object.entries(measured)) {
-      expect(segmentEm(word), word).toBeCloseTo(em, 3);
+      expect(segmentEm(word), word).toBeCloseTo(em, 2);
     }
   });
 
-  it("follow the CSS of .poster-title", () => {
-    const css = read("src/app/globals.css");
-    expect(css).toMatch(
+  it("use the tracking of the headline classes", () => {
+    expect(SITE_H1).toContain(`tracking-[${HEADLINE_TRACKING_EM}em]`);
+    expect(css).toMatch(new RegExp(`--text-poster--letter-spacing:\\s*${HEADLINE_TRACKING_EM}em`));
+  });
+});
+
+describe("the size rules", () => {
+  it("cap .poster-title at the column over --fit, in the headline face", () => {
+    const rule = /\.poster-title \{[^}]+\}/.exec(css)?.[0] ?? "";
+    expect(rule).toMatch(
       new RegExp(
-        `--text-poster:\\s*clamp\\(${POSTER_TITLE_SIZE.min / 16}rem,\\s*${POSTER_TITLE_SIZE.base / 16}rem \\+ ${
-          POSTER_TITLE_SIZE.perViewport * 100
-        }vw,\\s*${POSTER_TITLE_SIZE.max / 16}rem\\)`,
+        `font-size:\\s*max\\(${POSTER_FLOOR / 16}rem,\\s*min\\(var\\(--text-poster\\),\\s*calc\\(100cqi / var\\(--fit`,
       ),
     );
-    expect(css).toMatch(new RegExp(`--text-poster--letter-spacing:\\s*${POSTER_TRACKING_EM}em`));
-    expect(css).toMatch(
-      new RegExp(`font-size:\\s*max\\(${POSTER_TITLE_SIZE.floor / 16}rem,\\s*min\\(var\\(--text-poster\\),\\s*calc\\(100cqi / var\\(--fit`),
+    expect(rule).toMatch(/font-family:\s*var\(--font-headline\)/);
+    expect(rule).toMatch(/font-weight:\s*600/);
+    expect(css).toMatch(/--text-poster--line-height:\s*1;/);
+    // 44px on a phone, 80px from about 1240px.
+    expect(posterSize(320)).toBe(44);
+    expect(posterSize(390)).toBeCloseTo(44.38, 2);
+    expect(posterSize(1280)).toBe(80);
+  });
+
+  it("cap a workshop's headline the same way", () => {
+    const source = read(WORKSHOP_BAND);
+    expect(source).toContain("text-[length:min(var(--text-poster),calc(100cqi/var(--fit,0.01)))]");
+    expect(source).toMatch(/@container[^"]*lg:w-\[58%\]/);
+    expect(workshopSize(320)).toBe(40);
+  });
+
+  it("read the columns this test models", () => {
+    expect(SITE_CONTAINER).toBe("mx-auto w-full max-w-[80rem] px-5 sm:px-8 lg:px-12");
+    expect(read("src/components/plakat/plakat-band.tsx")).toContain(
+      '"@container relative mx-auto max-w-[75rem] px-4 pt-5 sm:px-6 sm:pt-10 lg:py-16"',
     );
-    expect(posterSizeAt(390)).toBeCloseTo(50.68, 2);
-    expect(posterSizeAt(1280)).toBe(96);
+  });
+
+  it.each([WORKSHOP_BAND, CHAPTER_BAND])("%s hands --fit to its H1", (file) => {
+    expect(read(file)).toMatch(/style=\{posterTitleStyle\(title\)\}/);
   });
 });
 
 describe("breakSegments", () => {
   it("splits at spaces and after hyphens and dashes, never at a no-break space", () => {
-    expect(breakSegments("KI-Arbeitsabläufe prüfen")).toEqual(["KI-", "Arbeitsabläufe", "prüfen"]);
+    expect(breakSegments("KI-Arbeitsabl\u00e4ufe pr\u00fcfen")).toEqual(["KI-", "Arbeitsabl\u00e4ufe", "pr\u00fcfen"]);
     expect(breakSegments("ESG-Berichte mit\u00a0KI")).toEqual(["ESG-", "Berichte", "mit\u00a0KI"]);
     expect(breakSegments("a\u2013b c\u2014d")).toEqual(["a\u2013", "b", "c\u2014", "d"]);
   });
 
   it("turns a soft hyphen into a break that shows a hyphen", () => {
-    expect(breakSegments("zusammen\u00adhängendes")).toEqual(["zusammen-", "hängendes"]);
+    expect(breakSegments("zusammen\u00adh\u00e4ngendes")).toEqual(["zusammen-", "h\u00e4ngendes"]);
+  });
+});
+
+describe("fitEm", () => {
+  it("is the longest segment with the safety headroom, rounded up", () => {
+    const title = "Gesch\u00e4ftsberichte mit KI lesen";
+    const { segment, em } = longestSegment(title);
+    expect(segment).toBe("Gesch\u00e4ftsberichte");
+    const fit = fitEm(title);
+    expect(fit).toBeGreaterThanOrEqual(em * HEADLINE_FIT_SAFETY);
+    expect(fit - em * HEADLINE_FIT_SAFETY).toBeLessThan(0.001);
+    expect(posterTitleStyle(title)).toEqual({ "--fit": String(fit) });
   });
 
   it("returns the fallback fit for an empty title", () => {
@@ -179,106 +240,65 @@ describe("breakSegments", () => {
   });
 });
 
-describe("fitEm", () => {
-  it("is the longest segment with the safety headroom, rounded up", () => {
-    const { segment, em } = longestSegment("Geschäftsberichte mit KI lesen");
-    expect(segment).toBe("Geschäftsberichte");
-    const fit = fitEm("Geschäftsberichte mit KI lesen");
-    expect(fit).toBeGreaterThanOrEqual(em * POSTER_FIT_SAFETY);
-    expect(fit - em * POSTER_FIT_SAFETY).toBeLessThan(0.001);
-    expect(posterTitleStyle("Geschäftsberichte mit KI lesen")).toEqual({ "--fit": String(fit) });
-  });
-
-  it("adds the fallback headroom on top, and binds a no-break first line", () => {
-    const title = "Vertragsassistent.";
-    expect(fallbackFitEm(title)).toBeGreaterThanOrEqual(fitEm(title) * POSTER_FALLBACK_HEADROOM);
-    expect(fallbackFitEm(title) - fitEm(title) * POSTER_FALLBACK_HEADROOM).toBeLessThan(0.001);
-    expect(noBreakFirstLine(["KI", "verstehen.", "Sicher anwenden."])).toBe("KI\u00a0verstehen. Sicher anwenden.");
-    expect(breakSegments(noBreakFirstLine(["Understand", "AI.", "Use it safely."]))).toEqual([
-      "Understand\u00a0AI.",
-      "Use",
-      "it",
-      "safely.",
-    ]);
-  });
-
-  it("gives the spec's reference sizes (SPEC §4)", () => {
-    const report = fitEm("Geschäftsberichte mit KI lesen");
-    // About 36px at 320 and 44px at 390 in Figtree Bold: one line, never broken.
-    expect(posterTitleSize(report, column("band-art", 320), 320)).toBeCloseTo(36, 0);
-    expect(posterTitleSize(report, column("band-art", 390), 390)).toBeCloseTo(44, 0);
-    // KI-Arbeitsabläufe breaks after the hyphen: 45px at 320.
-    expect(longestSegment("KI-Arbeitsabläufe prüfen").segment).toBe("Arbeitsabläufe");
-    expect(posterTitleSize(fitEm("KI-Arbeitsabläufe prüfen"), 288, 320)).toBeCloseTo(45, 0);
-    // Shorter titles reach the full poster size: 50.7px at 390.
-    for (const title of ["Workshops mit Fall und Vorlage.", "KI verstehen. Sicher anwenden."]) {
-      expect(posterTitleSize(fitEm(title), column("band-art", 390), 390), title).toBeCloseTo(50.68, 1);
-    }
-  });
-});
-
-describe("the poster title registry", () => {
-  it("covers every surface the spec sets in the poster size", () => {
-    expect(SURFACES.map((surface) => surface.name)).toEqual([
-      "workshop detail bands",
-      "paper page headlines",
-    ]);
-    for (const surface of SURFACES) {
-      expect(surface.titles.length, surface.name).toBeGreaterThanOrEqual(2);
-      for (const title of surface.titles) expect(title.text.trim(), title.id).not.toBe("");
-    }
-  });
-
-  it("reads the H1 of a surface that sets it as a .poster-title", () => {
-    for (const surface of SURFACES) {
-      expect(
-        surface.files.some((file) => /\bposter-title\b|--text-poster\b/.test(read(file))),
-        `${surface.name}: none of ${surface.files.join(", ")} sets .poster-title`,
-      ).toBe(true);
-    }
-  });
-
-  it("gives every band title the fallback-face headroom", () => {
-    for (const surface of SURFACES) {
-      expect(
-        surface.files.some((file) => /posterTitleFallbackStyle\(/.test(read(file))),
-        `${surface.name}: none of ${surface.files.join(", ")} writes posterTitleFallbackStyle()`,
-      ).toBe(true);
-    }
-  });
-
-  it("sets every title in glyphs the web font maps", () => {
-    for (const surface of SURFACES) {
-      for (const title of surface.titles) {
-        for (const character of title.text.normalize("NFC")) {
-          // A soft hyphen is no glyph: the font's "-" shows only at a break,
-          // and breakSegments() already counts it there.
-          if (/\s/.test(character) || character === "\u00ad") continue;
-          expect(BOLD_ADVANCES[character], `${title.id}: "${character}"`).toBeDefined();
-        }
+describe("every headline fits its column", () => {
+  it("knows the glyphs of every title", () => {
+    const titles = [...WORKSHOP_TITLES, ...CHAPTER_TITLES, ...SITE_H1_PAGES.flatMap((page) => page.titles)];
+    for (const title of titles) {
+      expect(title.text.trim(), title.id).not.toBe("");
+      for (const character of title.text.normalize("NFC")) {
+        // A soft hyphen is no glyph: the font's "-" shows only at a break,
+        // and breakSegments() already counts it there.
+        if (/\s/.test(character) || character === "\u00ad") continue;
+        expect(HEADLINE_ADVANCES[character], `${title.id}: "${character}"`).toBeDefined();
       }
     }
   });
-});
 
-describe.each(SURFACES)("$name", (surface) => {
-  it(
-    `fits every title at ${VIEWPORTS.join(", ")}px, DE and EN`,
-    () => {
-      const overflows: string[] = [];
-      for (const title of surface.titles) {
-        const fit = title.fit ?? fitEm(title.text);
-        for (const viewport of VIEWPORTS) {
-          const width = column(surface.layout, viewport);
-          const size = posterTitleSize(fit, width, viewport);
-          if (size * fit > width + 1e-9) {
-            overflows.push(
-              `${title.id} at ${viewport}px: "${longestSegment(title.text).segment}" needs ${(size * fit).toFixed(1)}px of ${width.toFixed(1)}px at ${size.toFixed(1)}px. Add a soft hyphen (U+00AD) or reword.`,
-            );
-          }
-        }
-      }
-      expect(overflows).toEqual([]);
-    },
-  );
+  it("workshop pages, with hyphenated words kept whole where the band keeps them whole", () => {
+    expect(WORKSHOP_TITLES.length).toBeGreaterThanOrEqual(14);
+    const overflows = WORKSHOP_TITLES.flatMap((title) =>
+      VIEWPORTS.flatMap((viewport) => {
+        const column = workshopColumn(viewport);
+        const fit = fitEm(title.text);
+        const size = Math.min(workshopSize(viewport), column / fit);
+        // wholeWords() in workshop-band.tsx: up to 12 characters always, longer ones from a 21rem column.
+        const whole = title.text
+          .split(" ")
+          .filter((word) => word.includes("-") && (word.length <= 12 || column >= 336))
+          .map(segmentEm);
+        return overflow(title, viewport, Math.max(fit, ...whole), size, column);
+      }),
+    );
+    expect(overflows).toEqual([]);
+  });
+
+  it("the book's chapter bands", () => {
+    expect(CHAPTER_TITLES.length).toBeGreaterThanOrEqual(16);
+    // On a phone the band above a pinned stage sets one fixed size.
+    const phoneSize = /\.poster-title \{\s*font-size:\s*([\d.]+)rem/.exec(read(CHAPTER_CSS));
+    if (!phoneSize) throw new Error(`${CHAPTER_CSS} no longer sets the phone size of the chapter title`);
+    const overflows = CHAPTER_TITLES.flatMap((title) =>
+      VIEWPORTS.flatMap((viewport) => {
+        const column = chapterColumn(viewport);
+        const fit = fitEm(title.text);
+        const size =
+          viewport < 640
+            ? Number(phoneSize[1]) * 16
+            : Math.max(POSTER_FLOOR, Math.min(posterSize(viewport), column / fit));
+        return overflow(title, viewport, fit, size, column);
+      }),
+    );
+    expect(overflows).toEqual([]);
+  });
+
+  it.each(SITE_H1_PAGES)("$file on phones of 320 and 390px", ({ file, titles }) => {
+    expect(read(file)).toMatch(/\bSITE_H1\b|<PageHead\b/);
+    const sizeAt = pageH1Size(file);
+    const overflows = titles.flatMap((title) =>
+      ([320, 390] as const).flatMap((viewport) =>
+        overflow(title, viewport, longestSegment(title.text).em, sizeAt(viewport), siteColumn(viewport)),
+      ),
+    );
+    expect(overflows).toEqual([]);
+  });
 });

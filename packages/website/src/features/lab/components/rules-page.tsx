@@ -17,8 +17,8 @@ const RULES: readonly {
   {
     title: "Die Lösung steht vorher fest",
     text: [
-      "Zu jeder Aufgabe ist aufgeschrieben, woran man eine richtige Antwort erkennt. Claude hat mir geholfen, die Blätter und Lösungen vorzubereiten. Bei sieben Aufgaben rechnet ein Programm die Lösung aus dem Blatt nach. Beim Ausweis steht sie im Gesetz, der Link ist bei der Aufgabe.",
-      "Ändert sich später etwas an Blatt, Frage oder Lösung, beginnt die Aufgabe von vorn.",
+      "Zu jeder Aufgabe ist aufgeschrieben, woran man eine richtige Antwort erkennt. Claude hat mir geholfen, die Blätter und Lösungen vorzubereiten. Bei sieben Aufgaben vergleicht ein Programm die Lösung mit dem Blatt. Beim Ausweis steht sie im Gesetz, die Links sind bei der Lösung.",
+      "Die Frist in der E-Mail und der Preis des Ausweises müssen am Tag des Chats noch gelten. Ändert sich etwas an Blatt, Frage oder Lösung, beginnt die Aufgabe von vorn.",
     ],
   },
   {
@@ -30,14 +30,30 @@ const RULES: readonly {
   {
     title: "Jede KI bekommt drei Versuche",
     text: [
-      "Jeder Versuch beginnt in einem neuen Chat mit demselben Bild und derselben Frage. Ich frage nicht nach und helfe nicht.",
-      "Klappt ein Versuch nicht, etwa weil das Hochladen gesperrt ist, zeige ich das und zähle ihn nicht mit.",
+      "Jeder Versuch beginnt in einem neuen Chat mit derselben Frage und demselben Bild. Nur die Frage zum Ausweis kommt ohne Bild aus.",
+      "Mache ich selbst einen Fehler und vergesse zum Beispiel das Bild, wiederhole ich den Versuch und schreibe es dazu.",
+    ],
+  },
+  {
+    title: "Es zählt die erste Antwort",
+    text: [
+      "Ich frage nicht nach und helfe nicht. Stellt die App nur eine Rückfrage, ist die Antwort falsch.",
+      "Nennt sie mehrere Möglichkeiten, muss klar sein, welche sie empfiehlt. Verbessert sie sich selbst, zählt die letzte Aussage.",
     ],
   },
   {
     title: "Richtig heißt: alle Punkte stimmen",
     text: [
-      "Jede Lösung hat drei bis vier Punkte. Fehlt einer, gilt die Antwort als falsch, und ich schreibe dazu, welcher.",
+      "Jede Lösung hat drei bis fünf Punkte. Fehlt einer, gilt die Antwort als falsch, und ich schreibe dazu, welcher.",
+      "Weitere richtige Angaben schaden nicht. Ein zusätzlicher Fehler macht die Antwort falsch, wenn jemand deshalb etwas Falsches tun würde.",
+      "Den Link zum Preis des Ausweises öffne ich am Tag des Chats. Ist die Seite der Behörde gestört, versuche ich es am nächsten Tag noch einmal. Die Störung zählt nicht gegen die App.",
+    ],
+  },
+  {
+    title: "Was ich als „nicht\u00a0möglich“ zeige",
+    text: [
+      "Manchmal nimmt eine App die Aufgabe gar nicht an, etwa weil das Hochladen gesperrt, ein Limit erreicht oder der Dienst gestört ist. Solche Versuche stehen neben dem Ergebnis und zählen nicht mit.",
+      "Nimmt die App das Bild an und kann es nicht lesen, ist die Antwort falsch.",
     ],
   },
   {
@@ -55,7 +71,7 @@ const RULES: readonly {
   },
 ];
 
-/** How Tim tests. Version, limits and a way to object. */
+/** How Tim plans to test, what three runs cannot show and how to object. */
 export function RulesPage({ locale }: { readonly locale: Locale }) {
   return (
     <article lang="de">

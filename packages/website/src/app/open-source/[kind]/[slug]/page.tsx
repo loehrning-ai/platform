@@ -11,7 +11,6 @@ import {
   SITE_LEAD,
   SITE_LINK,
 } from "@/components/site/classes";
-import { CommandBlock } from "@/features/open-source/components/command-block";
 import {
   CvExampleNote,
   CvExamplePage,
@@ -45,7 +44,6 @@ import {
   CV_EXAMPLE_COPY,
   localizeOpenSourceArtifact,
   OPEN_SOURCE_DETAIL_COPY,
-  SOFTWARE_GUIDE_COPY,
   SPECIMEN_COPY,
 } from "@/features/open-source/lib/display-copy";
 import { shelveFilms } from "@/features/open-source/lib/film-shelf";
@@ -69,6 +67,17 @@ const DETAIL_ARTIFACTS = [
   ...OPEN_SOURCE_PROJECT_ARTIFACTS,
   ...OPEN_SOURCE_VIDEO_ARTIFACTS,
 ] as const;
+
+/** Stills that CV Engine's head shows already, live and larger. */
+const SHOWN_IN_HEAD: readonly string[] = [
+  "docs/screenshots/yaml-view.png",
+  "docs/screenshots/cv.png",
+];
+
+/** The last row of this contact sheet is mostly empty, so it is cut off. */
+const STILL_CROP: Readonly<Record<string, string>> = {
+  "docs/media/contact-example.jpg": "aspect-[6/5] object-cover object-top",
+};
 
 export const dynamicParams = false;
 
@@ -239,11 +248,19 @@ export default async function OpenSourceArtifactDetailPage({
                     </Link>
                   )
                 ) : null}
+                {software?.guide.quickstart ? (
+                  <a
+                    href="#quickstart"
+                    className={launchHref ? SITE_BUTTON_QUIET : SITE_BUTTON}
+                  >
+                    {copy.install}
+                  </a>
+                ) : null}
                 <a
                   href={artifact.source.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={SITE_BUTTON_QUIET}
+                  className={SITE_LINK}
                 >
                   {copy.source}
                   <span className="sr-only">{copy.externalTab}</span>
@@ -286,26 +303,13 @@ export default async function OpenSourceArtifactDetailPage({
             {drawn ? (
               <CvPair locale={locale} />
             ) : software && number ? (
-              <>
-                <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-4">
-                  <ToolPicture
-                    artifact={software}
-                    number={number}
-                    locale={locale}
-                  />
-                </div>
-                {software.guide.quickstart ? (
-                  <section
-                    aria-labelledby="quickstart"
-                    className="min-w-0 lg:col-start-1"
-                  >
-                    <QuickstartText artifact={software} locale={locale} />
-                    <div className="mt-6">
-                      <QuickstartCommand artifact={software} locale={locale} />
-                    </div>
-                  </section>
-                ) : null}
-              </>
+              <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-4">
+                <ToolPicture
+                  artifact={software}
+                  number={number}
+                  locale={locale}
+                />
+              </div>
             ) : null}
           </div>
         </div>
@@ -344,33 +348,6 @@ type SoftwareProps = {
   readonly locale: Locale;
 };
 
-/** What the one command does and what has to be there before. */
-function QuickstartText({ artifact, locale }: SoftwareProps) {
-  const copy = OPEN_SOURCE_DETAIL_COPY[locale];
-  return (
-    <>
-      <h2 id="quickstart" className={SITE_H2}>
-        {copy.oneCommand}
-      </h2>
-      <p className="mt-4 max-w-[56ch] text-lg leading-relaxed">
-        {copy.oneCommandLead} {artifact.guide.quickstart?.note}
-      </p>
-    </>
-  );
-}
-
-function QuickstartCommand({ artifact, locale }: SoftwareProps) {
-  const { quickstart } = artifact.guide;
-  return quickstart ? (
-    <CommandBlock
-      command={quickstart.command}
-      label={SOFTWARE_GUIDE_COPY[locale].copyCommand(artifact.title)}
-      locale={locale}
-      quickstart
-    />
-  ) : null;
-}
-
 function SoftwareDetail({
   artifact,
   number,
@@ -380,37 +357,15 @@ function SoftwareDetail({
   const { guide } = artifact;
   const drawn = guide.specimen?.kind === "drawn";
   const films = shelveFilms(guide.outputFilms ?? []);
-  // Only what the head does not show already: with a film there, the promo
-  // screenshot adds nothing; without one it is the head picture itself. The
-  // finished A4 page stands in the head of CV Engine.
-  const stills = [
-    ...(drawn
-      ? [{ ...guide.screenshot, caption: guide.screenshot.alt, alt: "" }]
-      : []),
-    ...(guide.demo ?? []).filter(
-      (still) => !drawn || still.width > still.height,
-    ),
-  ];
+  const stills = (guide.demo ?? []).filter(
+    (still) => !SHOWN_IN_HEAD.includes(still.sourcePath),
+  );
   const caption =
     "mt-4 max-w-[56ch] text-base leading-relaxed text-muted-foreground";
   const block = `${SITE_CONTAINER} pt-14 lg:pt-24`;
 
   return (
     <>
-      {drawn && guide.quickstart ? (
-        <section
-          aria-labelledby="quickstart"
-          className={`${block} grid gap-x-16 gap-y-6 lg:grid-cols-2`}
-        >
-          <div>
-            <QuickstartText artifact={artifact} locale={locale} />
-          </div>
-          <div className="min-w-0">
-            <QuickstartCommand artifact={artifact} locale={locale} />
-          </div>
-        </section>
-      ) : null}
-
       {drawn ? (
         <section aria-labelledby="second-page" className={block}>
           <DrawnBuild artifact={artifact} number={number} locale={locale} />
@@ -450,7 +405,7 @@ function SoftwareDetail({
                     width={still.width}
                     height={still.height}
                     unoptimized
-                    className="h-auto w-full"
+                    className={`h-auto w-full ${STILL_CROP[still.sourcePath] ?? ""}`.trim()}
                   />
                   <figcaption className={caption}>{still.caption}</figcaption>
                 </figure>

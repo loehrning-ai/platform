@@ -31,7 +31,7 @@ export const FEEDBACK_PAGE_COPY: Readonly<
     lead: "Am meisten hilft mir ein Satz dazu, auf welcher Seite du warst und was nicht stimmt.",
     replyHeading: "Du möchtest eine Antwort?",
     reply:
-      "Das Formular fragt weder Namen noch E-Mail-Adresse ab, deshalb kann ich dir darauf nicht antworten. Schreib mir dann direkt:",
+      "Das Formular fragt weder nach deinem Namen noch nach deiner Mailadresse, deshalb kann ich dir darauf nicht antworten. Schreib mir dann direkt:",
     sentHeading: "Was gesendet wird",
     sent: "Gesendet werden die Art der Rückmeldung und deine Nachricht. Kommst du von einer anderen Seite auf loehrning.ai, geht auch deren Pfad mit, zum Beispiel /tests/fahrplan. Was in der Adresse hinter ? oder # steht, wird nicht gesendet.",
     keepOut:

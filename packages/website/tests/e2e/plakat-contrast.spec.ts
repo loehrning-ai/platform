@@ -1,5 +1,7 @@
 /**
- * Poster scenes: text contrast over bands, shapes and posters (SPEC §8.3).
+ * Coloured grounds: text contrast over the site's colour bands, the poster
+ * bands, shapes and posters (SPEC §8.3; docs/experience-system.md, "Colour
+ * bands and posters").
  *
  * axe leaves text over SVG art "incomplete", and Lighthouse cannot see a
  * shape behind a headline. This check reads the real pixels instead: it
@@ -56,24 +58,13 @@ interface Target {
 const BODY_SHARE = 0.04;
 const NUMERAL_SHARE = 0.25;
 /**
- * Routes whose H1 sits on paper, with no poster band (docs/experience-system.md:
- * the home hero is the line globe on paper, the workshop hub header is on
- * paper, /kurse keeps its H1 on paper per SPEC §3.4, §4). Their posters, where
- * they have any, are still scenes.
- *
- * The /demos hub has its H1 on white and no poster band; its pictures are
- * aria-hidden drawings. Band or poster text added to the hub later is still
- * measured here.
+ * The /demos hub stands on white, with no band; its pictures are aria-hidden
+ * drawings. The check still runs there, so a band or a poster text added later
+ * is measured. Every other route must have a band with text.
  */
-const PAPER_HERO_ROUTES = new Set<string>(["/", "/workshops", "/kurse", "/demos"]);
-/**
- * Routes with no scene text to measure: home shows no band or poster at all,
- * and the /kurse posters are text-free art. The check still runs there, so a
- * band or a poster text added later is measured.
- */
-const NO_SCENE_TEXT_ROUTES = new Set<string>(["/", "/kurse", "/demos"]);
+const NO_BAND_ROUTES = new Set<string>(["/demos"]);
 
-test.describe("poster scenes keep text contrast over bands and posters", () => {
+test.describe("coloured bands and posters keep their text contrast", () => {
   test.skip(
     ({ browserName }) => browserName !== "chromium",
     "pixel sampling runs in Chromium (desktop 1440x900, phone 390x844)",
@@ -127,11 +118,8 @@ test.describe("poster scenes keep text contrast over bands and posters", () => {
       );
       expect(
         targets.filter((target) => target.kind === "band").length,
-        `${route} must render a poster band`,
-      ).toBeGreaterThanOrEqual(PAPER_HERO_ROUTES.has(route) ? 0 : 1);
-      if (!NO_SCENE_TEXT_ROUTES.has(route)) {
-        expect(targets.length, `${route} must render a band or a poster`).toBeGreaterThan(0);
-      }
+        `${route} must render a band`,
+      ).toBeGreaterThanOrEqual(NO_BAND_ROUTES.has(route) ? 0 : 1);
 
       const boxes: TextBox[] = await page.evaluate(() => {
         const canvas = document.createElement("canvas");
@@ -224,7 +212,7 @@ test.describe("poster scenes keep text contrast over bands and posters", () => {
       expect(
         boxes.filter((box) => !box.numeral).length,
         `${route} bands must contain text to check`,
-      ).toBeGreaterThanOrEqual(PAPER_HERO_ROUTES.has(route) ? 0 : 1);
+      ).toBeGreaterThanOrEqual(NO_BAND_ROUTES.has(route) ? 0 : 1);
 
       // Paint every glyph transparent (layout unchanged) and take chrome
       // that floats over the page out of the picture.
@@ -286,7 +274,7 @@ svg text, svg tspan { fill: transparent !important; stroke: transparent !importa
         body: report.join("\n"),
         contentType: "text/plain",
       });
-      if (!NO_SCENE_TEXT_ROUTES.has(route)) {
+      if (!NO_BAND_ROUTES.has(route)) {
         expect(report.length, `${route}: no text box was sampled`).toBeGreaterThan(0);
       }
       expect(failures, `${route} text below its contrast floor`).toEqual([]);

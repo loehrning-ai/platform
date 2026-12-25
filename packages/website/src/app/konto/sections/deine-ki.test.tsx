@@ -89,14 +89,14 @@ describe("Deine KI region", () => {
     ]);
   });
 
-  it("states that the endpoint answers nothing without a grant", () => {
+  it("says that the learning progress needs a grant", () => {
     const { container } = render(<DeineKiSection />);
 
     const region = container.querySelector(
       `#${DEINE_KI_SECTION_ID}`,
     ) as HTMLElement;
     expect(region).toHaveTextContent(
-      "Ohne einen Zugang aus deinem Konto beantwortet er keine Anfrage",
+      "Deinen Lernstand gibt er nur mit einem Zugang aus deinem Konto heraus",
     );
     expect(
       within(region).getByRole("link", { name: "Zugänge und Protokoll" }),

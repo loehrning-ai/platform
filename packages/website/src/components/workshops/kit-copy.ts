@@ -1,4 +1,6 @@
+import { workshopText } from "@/app/workshops/workshop-copy";
 import type { Locale } from "@/lib/i18n/locale";
+import type { Workshop } from "@/lib/workshops";
 
 /**
  * The words around a workshop kit page that do not change from workshop to
@@ -63,3 +65,8 @@ export const KIT_PAGE_COPY: Readonly<Record<Locale, KitPageCopy>> = {
     fileLabel: "File",
   },
 };
+
+/** The first sentences of a kit page, also its description for search engines. */
+export function kitLead(workshop: Workshop, locale: Locale): string {
+  return workshopText(workshop, locale).kitLead ?? workshop.kit?.lead ?? workshop.summary;
+}

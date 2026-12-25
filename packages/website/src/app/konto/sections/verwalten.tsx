@@ -74,14 +74,13 @@ export function KontoVerwaltenSection({
       <h3 className={cx(SITE_H3, "mt-12")}>{copy.localDataHeading}</h3>
       <p className={cx(KONTO_TEXT, "mt-2")}>{copy.localDataBody}</p>
 
-      <nav aria-label={copy.privacyNavigationLabel} className="mt-6">
+      <nav aria-label={copy.privacyNavigationLabel} className="mt-3">
         <Link
           href={privacyHref}
           className={cx(SITE_LINK, "text-[1.0625rem]")}
         >
           {copy.privacyLink}
         </Link>
-        <p className={KONTO_TEXT}>{copy.privacySummary}</p>
       </nav>
     </KontoSectionFrame>
   );

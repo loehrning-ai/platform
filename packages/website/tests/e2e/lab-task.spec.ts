@@ -14,11 +14,12 @@ test.describe("test task page", () => {
 
     const pending = page.waitForEvent("download");
     await page.getByRole("link", { name: "Bild speichern" }).click();
-    expect((await pending).suggestedFilename()).toBe("loehrning-fahrplan.png");
+    expect((await pending).suggestedFilename()).toBe("fahrplan.png");
 
     const answer = page.getByText("Er ist um 17:56 Uhr in Neustadt.");
-    await expect(answer).toBeHidden();
-    await page.getByText("Lösung zeigen").click();
+    await expect(answer).toHaveCount(0);
+    await page.locator("summary", { hasText: "Lösung zeigen" }).focus();
+    await page.keyboard.press("Enter");
     await expect(answer).toBeVisible();
 
     const boxes = page.getByRole("checkbox");
@@ -26,6 +27,20 @@ test.describe("test task page", () => {
     await expect(
       page.getByText("Alles richtig. Deine KI hat die Aufgabe gelöst."),
     ).toBeVisible();
+  });
+
+  // An AI app with web search reads the response, not the opened page.
+  test("the response holds no readable solution", async ({ request }) => {
+    for (const [path, secret] of [
+      ["/tests/nachschlagen", "27,60"],
+      ["/tests/mail", "22. Januar"],
+      ["/tests/fahrplan", "17:26"],
+    ] as const) {
+      const html = await (await request.get(path)).text();
+      expect(html, path).toContain("Lösung zeigen");
+      expect(html.includes(secret), `${secret} in ${path}`).toBe(false);
+      expect(html, path).not.toContain("in die Irre führt");
+    }
   });
 
   for (const path of ["/tests", "/tests/mathe", "/so-teste-ich"]) {
@@ -58,5 +73,17 @@ test.describe("test task page", () => {
       /\/tests\/fahrplan$/,
     );
     await expect(page.locator('main [lang="de"]').first()).toBeVisible();
+  });
+});
+
+test.describe("test task page without scripting", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("says why the solution stays closed", async ({ page }) => {
+    await page.goto("/tests/fahrplan");
+    await page.locator("summary", { hasText: "Lösung zeigen" }).click();
+    await expect(
+      page.getByText("Dein Browser muss JavaScript erlauben"),
+    ).toBeVisible();
   });
 });

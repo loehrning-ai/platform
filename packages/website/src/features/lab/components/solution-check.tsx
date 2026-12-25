@@ -1,15 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import type { LabCheck } from "../lib/tasks";
+import type { LabCheck } from "../lib/seal";
+import { keepUnits } from "../lib/units";
 
 /** The solution's points as a list to tick off, with a plain count. */
 export function SolutionCheck({
   checks,
-  children,
 }: {
   readonly checks: readonly LabCheck[];
-  readonly children?: React.ReactNode;
 }) {
   const [ticked, setTicked] = useState<ReadonlySet<number>>(new Set());
   const total = checks.length;
@@ -34,10 +33,10 @@ export function SolutionCheck({
                 }}
               />
               <span>
-                <span className="font-bold">{check.label}</span>
+                <span className="font-bold">{keepUnits(check.label)}</span>
                 {check.why ? (
                   <span className="block text-muted-foreground">
-                    {check.why}
+                    {keepUnits(check.why)}
                   </span>
                 ) : null}
               </span>
@@ -50,9 +49,8 @@ export function SolutionCheck({
           ? `Noch nichts abgehakt, ${total} Punkte sind möglich.`
           : ticked.size === total
             ? "Alles richtig. Deine KI hat die Aufgabe gelöst."
-            : `${ticked.size} von ${total} Punkten stimmen. Gelöst ist die Aufgabe erst, wenn alle stimmen.`}
+            : `${ticked.size} von ${total} Punkten ${ticked.size === 1 ? "stimmt" : "stimmen"}. Gelöst ist die Aufgabe erst, wenn alle stimmen.`}
       </p>
-      {children}
     </fieldset>
   );
 }

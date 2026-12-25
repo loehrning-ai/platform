@@ -19,8 +19,8 @@ const POST_FACES: Readonly<Record<string, PostFace>> = {
   "ki-in-der-ausbildung": {
     band: "acid",
     question: {
-      de: "Welche Rechte haben Betriebsrat und Jugend- und Auszubildendenvertretung (JAV), wenn KI in die Ausbildung kommt? Mit 20 Fragen zum Drucken.",
-      en: "Which rights do works councils and youth representatives (JAV) in Germany have when AI enters apprenticeship training? With 20 questions to print.",
+      de: "Welche Rechte haben Betriebsrat und Jugend- und Auszubildendenvertretung (JAV), wenn KI in die Ausbildung kommt? Dazu gibt es 20 Fragen zum Ausdrucken.",
+      en: "Which rights do works councils and youth representatives (JAV) in Germany have when AI enters apprenticeship training? The article comes with 20 questions to print.",
     },
   },
 };

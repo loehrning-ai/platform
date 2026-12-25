@@ -29,6 +29,17 @@ import {
  * notes. Each page opens in its own way and shows its own piece of the course.
  */
 
+/**
+ * Keeps a number with its unit and a legal reference in one piece at a line
+ * end: "45 Minuten", "92 %", "Art. 50 Abs. 4".
+ */
+export function unbroken(text: string): string {
+  return text
+    .replace(/(\d) (?=(?:%|Prozent|percent|Min\.|Minuten|minutes|mm)(?!\w))/g, "$1\u00a0")
+    .replace(/\b((?:Art|Abs|Nr|lit)\.) (?=[\da-z]+\b)/g, "$1\u00a0")
+    .replace(/\b(Artikel|Article|Anhang|Annex) (?=(?:\d+|[IVX]+)\b)/g, "$1\u00a0");
+}
+
 export function CourseLanding({
   courseId,
   lang,
@@ -51,12 +62,15 @@ export function CourseStart({
   label,
   secondary,
   facts,
+  signInNote,
   progress,
 }: {
   readonly href: string;
   readonly label: string;
   readonly secondary?: { readonly href: string; readonly label: string };
   readonly facts: string;
+  /** Says so where the course cannot be opened (`courseSignInNote`). */
+  readonly signInNote?: string;
   /** Renders nothing until the reader has finished a lesson. */
   readonly progress: ReactNode;
 }): JSX.Element {
@@ -77,8 +91,16 @@ export function CourseStart({
         ) : null}
       </div>
       <p className="mt-5 max-w-[50ch] text-[1.0625rem] leading-relaxed">
-        {facts}
+        {unbroken(facts)}
       </p>
+      {signInNote ? (
+        <p
+          data-course-sign-in-note
+          className="mt-3 max-w-[50ch] text-[1.0625rem] font-bold leading-relaxed"
+        >
+          {signInNote}
+        </p>
+      ) : null}
       <div className="mt-5 max-w-sm empty:hidden" data-course-progress-card>
         {progress}
       </div>
@@ -152,7 +174,7 @@ export function CourseOutcomes({
             key={item}
             className="border-t border-border py-4 text-lg leading-snug text-pretty"
           >
-            {item}
+            {unbroken(item)}
           </li>
         ))}
       </ul>
@@ -160,6 +182,10 @@ export function CourseOutcomes({
     </div>
   );
 }
+
+/** The title of a course row that is a link. */
+export const COURSE_ROW_TITLE =
+  "text-lg font-bold leading-snug underline decoration-1 underline-offset-[5px] group-hover:decoration-[3px]";
 
 export interface CoursePlanLesson {
   readonly id: string;
@@ -184,7 +210,9 @@ export function lessonTask(lesson: BaseLesson): string | undefined {
 }
 
 /**
- * Every lesson as a row under its module. The lessons sit behind the free
+ * Every lesson as a row under its module. Each row is a link, and the thin
+ * underline of its title says so without a hover; the module names and the
+ * list of outcomes above are plain text. The lessons sit behind the free
  * account, so the rows are plain links without prefetch: `src/proxy.ts` sends
  * a signed-out reader to the login and back, and the intro says so.
  */
@@ -226,7 +254,7 @@ export function CourseLessonPlan({
                     prefetch={false}
                     className={`${SITE_ROW} grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 gap-y-1 py-4 sm:py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_4.5rem]`}
                   >
-                    <span className="text-lg font-bold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
+                    <span className={COURSE_ROW_TITLE}>
                       {lesson.title}
                     </span>
                     {lesson.task ? (
@@ -234,7 +262,7 @@ export function CourseLessonPlan({
                         {lesson.task}
                       </span>
                     ) : null}
-                    <span className="col-start-2 row-start-1 text-right text-[1.0625rem] text-muted-foreground lg:col-start-3">
+                    <span className="col-start-2 row-start-1 whitespace-nowrap text-right text-[1.0625rem] text-muted-foreground lg:col-start-3">
                       {lesson.minutes}
                     </span>
                   </Link>

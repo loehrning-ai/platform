@@ -53,7 +53,11 @@ type ProfileCopy = Readonly<{
     intro: readonly string[];
     write: string;
   }>;
-  offers: Readonly<{ title: string; items: readonly ProfileOffer[] }>;
+  offers: Readonly<{
+    title: string;
+    intro: string;
+    items: readonly ProfileOffer[];
+  }>;
   timeline: Readonly<{
     title: string;
     ariaLabel: string;
@@ -99,14 +103,14 @@ export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
     metadata: {
       title: "Über Tim Löhr",
       description:
-        "Profil von Tim Löhr, Kurator von loehrning.ai: berufliche Stationen, Ausbildung und Kontakt.",
-      socialTitle: "Tim Löhr · Kurator von loehrning.ai",
+        "Ich bin Tim Löhr und baue loehrning.ai. Hier stehen meine beruflichen Stationen, mein Studium, wobei ich dir helfen kann und wie du mich erreichst.",
+      socialTitle: "Tim Löhr von loehrning.ai",
       portraitAlt: "Tim Löhr vor der Golden Gate Bridge",
     },
     breadcrumbHome: "Start",
     personJobTitle: "Kurator von loehrning.ai",
     personDescription:
-      "Tim Löhr entwickelt loehrning.ai: frei zugängliche Kurse, Praxisbeispiele und Notizen zu KI, Datenarbeit und technischer Praxis.",
+      "Tim Löhr baut loehrning.ai: acht Aufgaben, mit denen man eine KI prüft, dazu Workshops, Kurse, Apps, ein Buch und ein Blog.",
     knowsAbout: [
       "KI-Kompetenz",
       "Data Engineering",
@@ -117,20 +121,21 @@ export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
     hero: {
       title: `Ich bin Tim${NBSP}Löhr`,
       intro: [
-        "Ich habe an der FAU Erlangen-Nürnberg Informatik studiert und als Data Scientist bei Apple und Red Bull und als Data Engineer bei Meta gearbeitet. Angefangen habe ich 2021 als Werkstudent bei Amazon.",
+        "Ich habe an der FAU Erlangen-Nürnberg Informatik studiert. Angefangen habe ich 2021 als Werkstudent bei Amazon, danach war ich Data Scientist bei Apple und Red Bull und zuletzt Data Engineer bei Meta.",
         "Seit 2026 baue ich loehrning.ai. Hier findest du acht Aufgaben, mit denen du deine KI prüfst, dazu Workshops, Kurse und Apps von mir.",
       ],
       write: "Schreib mir",
     },
     offers: {
       title: "Was ich für dich tun kann",
+      intro: "Bei diesen drei Dingen helfe ich gern. Schreib mir, wenn eins davon zu euch passt.",
       items: [
         {
           id: "test",
           title: "Eine Aufgabe für deine KI testen",
           text: [
-            "Schreib mir, wenn ihr überlegt, eine Arbeit an eine KI abzugeben. Ich teste sie mit euren Beispielen und schreibe auf, was schiefgeht.",
-            "Wie so eine Aufgabe aussieht, siehst du am Fahrplan. Es gibt ein Blatt, eine Frage und eine Lösung, die vorher feststeht.",
+            "Wenn ihr überlegt, eine Arbeit an eine KI abzugeben, kann ich das vorher mit euren Beispielen ausprobieren und aufschreiben, was dabei schiefgeht.",
+            "Wie so eine Aufgabe aussieht, siehst du am Fahrplan. Dazu gehören ein Blatt, eine Frage und eine Lösung, die vorher feststeht.",
           ],
           links: [
             { label: "Aufgabe mit dem Fahrplan", href: "/tests/fahrplan" },
@@ -141,7 +146,7 @@ export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
           id: "workshop",
           title: "Einen Workshop mit deinem Team machen",
           text: [
-            "Schreib mir, wenn dein Team den Umgang mit KI an einem Fall üben soll. Das Thema kommt aus meiner Liste oder aus eurem Betrieb.",
+            "Dein Team übt an einem Fall, was KI bei der Arbeit kann und wo man nachprüfen muss. Das Thema kommt aus meiner Liste oder aus eurem Betrieb.",
             `Den Workshop „Sind deine Daten bereit für KI?“ habe ich am 25.${NBSP}September 2026 live gehalten. Die Folien und das Material kannst du dir kostenlos ansehen.`,
           ],
           links: [
@@ -156,8 +161,8 @@ export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
           id: "app",
           title: "Eine kleine App bauen",
           text: [
-            "Schreib mir, wenn bei euch jede Woche dieselbe Arbeit anfällt und es dafür noch kein passendes Werkzeug gibt.",
-            "CV Engine habe ich zum Beispiel für Lebensläufe gebaut. Du füllst eine Textdatei aus und bekommst ein PDF. Passt der Lebenslauf nicht auf eine Seite, bricht die App ab und sagt dir das.",
+            "Vielleicht fällt bei euch jede Woche dieselbe Arbeit an, und kein Werkzeug passt richtig dazu. Dann kann schon eine kleine App helfen.",
+            "Für Lebensläufe habe ich zum Beispiel CV Engine gebaut. Du füllst eine Textdatei aus und bekommst ein PDF. Passt der Text nicht auf eine Seite, sagt dir die App Bescheid.",
           ],
           links: [
             {
@@ -180,7 +185,7 @@ export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
           role: "Mein eigenes Projekt",
           company: "loehrning.ai",
           description:
-            "Aufgaben zum Prüfen von KI, Workshops, Kurse, Apps, ein Buch und ein Blog.",
+            "Hier entstehen Aufgaben, mit denen du eine KI prüfst, dazu Workshops, Kurse, Apps, ein Buch und ein Blog.",
         },
         {
           period: "2025 bis 2026",
@@ -228,7 +233,7 @@ export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
         {
           id: "pisa",
           place: "Pisa",
-          title: "Scuola Superiore Sant'Anna",
+          title: "Scuola Superiore Sant’Anna",
           detail: "Innovation Management (EELISA).",
         },
       ],
@@ -254,7 +259,7 @@ export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
     contact: {
       title: "Schreib mir",
       intro:
-        "Am besten schreibst du gleich dazu, worum es geht und wer damit arbeiten soll. Der Knopf öffnet dein Mailprogramm, der Betreff steht schon drin.",
+        "Schreib am besten gleich dazu, worum es geht und wer damit arbeiten soll. Der Knopf öffnet dein Mailprogramm.",
       subject: "Beratung, Workshop oder App",
       email: "E-Mail schreiben",
       direct: "Meine Adresse:",
@@ -262,22 +267,22 @@ export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
       linkedIn: "Auf LinkedIn schreiben",
       linkedInCompany: "loehrning.ai auf LinkedIn",
       github: "Mein GitHub-Profil",
-      feedbackPrefix: "Einen Fehler auf der Seite meldest du über",
-      feedbackLabel: "das Feedback-Formular",
+      feedbackPrefix: "Hast du einen Fehler gefunden? Dann melde ihn über",
+      feedbackLabel: "die Kontaktseite",
     },
   },
   en: {
     metadata: {
       title: "About Tim Löhr",
       description:
-        "Profile of Tim Löhr, curator of loehrning.ai: previous roles, education, and contact details.",
-      socialTitle: "Tim Löhr · Curator of loehrning.ai",
+        "I am Tim Löhr and I build loehrning.ai. Here are my past jobs, my studies, what I can help you with and how to reach me.",
+      socialTitle: "Tim Löhr of loehrning.ai",
       portraitAlt: "Tim Löhr in front of the Golden Gate Bridge",
     },
     breadcrumbHome: "Home",
     personJobTitle: "Curator of loehrning.ai",
     personDescription:
-      "Tim Löhr develops loehrning.ai: freely available courses, applied examples, and notes on AI, data work, and technical practice.",
+      "Tim Löhr builds loehrning.ai: eight tasks for testing an AI, along with workshops, courses, apps, a book and a blog.",
     knowsAbout: [
       "AI literacy",
       "Data engineering",
@@ -288,20 +293,21 @@ export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
     hero: {
       title: `I am Tim${NBSP}Löhr`,
       intro: [
-        "I studied computer science at FAU Erlangen-Nuremberg and worked as a data scientist at Apple and Red Bull and as a data engineer at Meta. I started in 2021 as a working student at Amazon.",
+        "I studied computer science at FAU Erlangen-Nuremberg. I started in 2021 as a working student at Amazon, then worked as a data scientist at Apple and Red Bull and most recently as a data engineer at Meta.",
         "I have been building loehrning.ai since 2026. It has eight tasks you can test your AI with, and workshops, courses and apps I made.",
       ],
       write: "Write to me",
     },
     offers: {
       title: "What I can do for you",
+      intro: "I am happy to help with these three things. Write to me if one of them suits you.",
       items: [
         {
           id: "test",
           title: "Test a task for your AI",
           text: [
-            "Write to me if you are thinking about handing a piece of work to an AI. I test it with your examples and write down what goes wrong.",
-            "The timetable shows what such a task looks like. There is a sheet, a question and a solution that is fixed beforehand.",
+            "If you are thinking about handing a piece of work to an AI, I can try it with your examples first and write down what goes wrong.",
+            "The timetable shows what such a task looks like. It has a sheet, a question and a solution that is fixed beforehand.",
           ],
           links: [
             {
@@ -315,7 +321,7 @@ export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
           id: "workshop",
           title: "Run a workshop with your team",
           text: [
-            "Write to me if your team should practise working with AI on a case. The topic comes from my list or from your own company.",
+            "Your team works through a case and practises what AI can do at work and where people need to check it. The topic comes from my list or from your own company.",
             `I ran the workshop “Are your data ready for AI?” live on 25${NBSP}September 2026. You can look at the slides and the material for free.`,
           ],
           links: [
@@ -330,8 +336,8 @@ export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
           id: "app",
           title: "Build a small app",
           text: [
-            "Write to me if the same work comes up every week and there is no tool that fits it yet.",
-            "One example is CV Engine, which I built for CVs. You fill in a text file and get a PDF. If the CV does not fit on one page, the app stops and tells you.",
+            "Maybe the same work comes up every week and no tool really fits it. Even a small app can help then.",
+            "For CVs, for example, I built CV Engine. You fill in a text file and get a PDF. If the text does not fit on one page, the app tells you.",
           ],
           links: [
             {
@@ -402,7 +408,7 @@ export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
         {
           id: "pisa",
           place: "Pisa",
-          title: "Scuola Superiore Sant'Anna",
+          title: "Scuola Superiore Sant’Anna",
           detail: "Innovation Management (EELISA).",
         },
       ],
@@ -428,7 +434,7 @@ export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
     contact: {
       title: "Write to me",
       intro:
-        "It helps if you say what it is about and who will work with it. The button opens your mail program with the subject already filled in.",
+        "It helps if you say what it is about and who will work with it. The button opens your mail program.",
       subject: "Consulting, workshop or app",
       email: "Send an email",
       direct: "My address:",
@@ -436,8 +442,8 @@ export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
       linkedIn: "Message me on LinkedIn",
       linkedInCompany: "loehrning.ai on LinkedIn",
       github: "My GitHub profile",
-      feedbackPrefix: "You can report a mistake on this site through",
-      feedbackLabel: "the feedback form",
+      feedbackPrefix: "Have you found a mistake? You can report it through",
+      feedbackLabel: "the contact page",
     },
   },
 } as const;

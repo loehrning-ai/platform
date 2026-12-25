@@ -27,7 +27,7 @@ describe("book locale copy", () => {
       "German PDF, 32 pages, after sign-in",
     );
     expect(copy.metadata.detailDescription(display)).toContain(
-      "English HTML reading edition",
+      "Free to read in English in your browser",
     );
     expect(LANDING_COPY.en.pdf(32)).toContain("German PDF");
   });
@@ -42,14 +42,12 @@ describe("book locale copy", () => {
         finding.claim("62"),
         finding.reading,
         finding.bar(1, "921", "1 %"),
-        finding.source({ pages: "1", unread: "1", range: "1 bis 2", period: "x" }),
-        catalog.chaptersHeading,
+        finding.source({ pages: "1", unread: "1", low: "1", high: "2", period: "x" }),
         catalog.readChapter(1),
         catalog.openBook,
         catalog.pdfAfterLogin(32),
-        catalog.reviewed("1 May 2026"),
-        catalog.aggregates(5),
-        catalog.companion("x"),
+        BOOK_PAGE_COPY[locale].metadata.title,
+        BOOK_PAGE_COPY[locale].metadata.description("x", 24),
       ];
       for (const text of strings) expect(text).not.toMatch(/[\u2013\u2014]/);
     }

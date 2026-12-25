@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getSolution } from "@/features/lab/lib/solutions";
 import { LAB_TASKS } from "@/features/lab/lib/tasks";
 import { getWorkshops } from "@/lib/workshops";
 import { TIM_ENTITY } from "@/lib/seo/entity";
@@ -46,6 +47,16 @@ describe("<HomePage />", () => {
     expect(container.textContent).not.toMatch(
       /von \d richtig|Testsieger|\d ?%|Von mir getestet am/,
     );
+  });
+
+  it("holds no solution, neither in the page nor in what the globe receives", () => {
+    const { container } = render(<HomePage locale="de" latest={{}} />);
+    for (const { slug } of LAB_TASKS) {
+      const { answer, checks } = getSolution(slug);
+      for (const text of [answer, ...checks.map(({ label }) => label)]) {
+        expect(container.innerHTML).not.toContain(text);
+      }
+    }
   });
 });
 

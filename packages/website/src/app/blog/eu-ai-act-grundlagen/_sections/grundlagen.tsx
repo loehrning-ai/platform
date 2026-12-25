@@ -7,7 +7,7 @@ export function Grundlagen() {
         notes={[
           {
             title: "Reg. (EU) 2024/1689",
-            text: "113 Artikel, 13 Anhänge, 180 Erwägungsgründe. In Kraft seit 1. August 2024, Anwendung gestaffelt bis 2027/2028.",
+            text: "In der Fassung von 2024: 113 Artikel, 13 Anhänge, 180 Erwägungsgründe. In Kraft seit 1. August 2024, Anwendung gestaffelt bis 2028.",
           },
         ]}
       >
@@ -53,7 +53,7 @@ export function Grundlagen() {
         notes={[
           {
             title: "Art. 4, KI-Kompetenz",
-            text: "Gilt seit 2. Februar 2025, kontextbezogen. Aufsicht ab 2. August 2026 durch nationale Behörden.",
+            text: "Gilt seit 2. Februar 2025, kontextbezogen. Aufsicht seit 2. August 2026 durch nationale Behörden.",
           },
         ]}
       >
@@ -74,7 +74,7 @@ export function Grundlagen() {
           eine Aufzeichnung ohne Maßnahme genügt nicht.{" "}
           <Ref>
             (Quelle: Art. 4 in der Fassung der Verordnung (EU) 2026/1744;
-            Commission Q&amp;A zu Art. 4, abgerufen 28. Juli 2026)
+            Commission Q&amp;A zu Art. 4, Fassung vom 26. November 2026)
           </Ref>
         </p>
       </Text>

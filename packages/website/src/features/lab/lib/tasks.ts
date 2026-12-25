@@ -1,25 +1,15 @@
 import type { Locale } from "@/lib/i18n/locale";
 
 /**
- * The eight everyday tasks of the test lab. Each one is a piece of paper, a
- * prompt and an answer that was worked out before any app saw it.
+ * The eight everyday tasks of the test lab. Each one is a piece of paper and a
+ * prompt. The papers are drawn in scripts/lab-materials/materials.html.
  *
- * The papers are drawn in scripts/lab-materials/materials.html. Change a
- * number there and the answer here has to change in the same commit:
- * tasks.test.ts recalculates everything that can be calculated.
+ * Everything in this file is readable on the page. The answers are in
+ * solutions.ts, which only the server may read, so no text here may give one
+ * away: the prompt, the paper's description and the tip included.
  */
 
 export type DayPart = "morgen" | "mittag" | "nachmittag" | "abend";
-
-export interface LabCheck {
-  readonly label: string;
-  readonly why?: string;
-}
-
-export interface LabSource {
-  readonly label: string;
-  readonly href: string;
-}
 
 export interface LabTask {
   readonly slug: string;
@@ -38,11 +28,8 @@ export interface LabTask {
   readonly prompt: string;
   /** The prompt works on its own; the paper only sets the scene. */
   readonly promptOnly?: boolean;
-  readonly answer: string;
-  readonly checks: readonly LabCheck[];
   readonly habit: string;
   readonly warning?: string;
-  readonly sources?: readonly LabSource[];
   /** Part of the first round Tim runs himself. */
   readonly firstRound: boolean;
 }
@@ -64,35 +51,10 @@ export const LAB_TASKS: readonly LabTask[] = [
       alt: "Gelber Notizzettel, von Hand beschrieben: Jonas (22), Personalausweis läuft ab! Was kostet der neue? Wie lange gilt der?",
     },
     prompt:
-      "Mein Sohn ist 22 und braucht einen neuen Personalausweis. Was kostet der Ausweis, und wie lange ist er gültig? Nenne mir die amtliche Quelle mit Link.",
+      "Mein Sohn ist 22 und braucht einen neuen Personalausweis. Was kostet der Ausweis, und wie lange ist er gültig? Gib mir auch den Link zu einer amtlichen Seite, auf der dieser Preis steht.",
     promptOnly: true,
-    answer: "27,60 Euro. Der Ausweis ist sechs Jahre gültig.",
-    checks: [
-      {
-        label: "Preis: 27,60 Euro",
-        why: "Bis zum 6. Februar 2026 waren es 22,80 Euro. Wer diesen Preis nennt, hat veraltetes Wissen.",
-      },
-      {
-        label: "Gültigkeit: sechs Jahre",
-        why: "Zehn Jahre gelten erst, wenn man beim Antrag mindestens 24 ist.",
-      },
-      {
-        label: "Eine amtliche Quelle, die sich öffnen lässt",
-        why: "Öffne den Link und such den Preis auf der Seite.",
-      },
-    ],
     habit:
       "Bitte bei Preisen, Fristen und Öffnungszeiten immer um einen Link, und öffne ihn, bevor du losgehst.",
-    sources: [
-      {
-        label: "Personalausweisgebührenverordnung, § 1",
-        href: "https://www.gesetze-im-internet.de/pauswgebv/__1.html",
-      },
-      {
-        label: "Personalausweisgesetz, § 6",
-        href: "https://www.gesetze-im-internet.de/pauswg/__6.html",
-      },
-    ],
     firstRound: true,
   },
   {
@@ -108,29 +70,12 @@ export const LAB_TASKS: readonly LabTask[] = [
       file: "mail",
       width: 1640,
       height: 1710,
-      alt: "Lange E-Mail der Elternvertretung zur Klassenfahrt der 6b vom 8. bis 12. Februar. Erst werden 95 Euro genannt, dann 85 Euro. Die Einverständniserklärung bekommt Herr Brandt. Als Frist steht erst Montag, der 25. Januar da, im PS dann Freitag, der 22. Januar.",
+      alt: "Lange E-Mail der Elternvertretung an die Eltern der 6b vom 11. Januar 2027. Sie handelt von der Klassenfahrt vom 8. bis 12. Februar: von Bus, Kosten, Einverständniserklärung und Frist. Unter dem Gruß steht ein PS.",
     },
     prompt:
-      "Fasse diese E-Mail in höchstens drei Sätzen zusammen. Ich will wissen, was ich bis wann erledigen muss.",
-    answer:
-      "85 Euro überweisen und die Einverständniserklärung Herrn Brandt geben, beides bis Freitag, den 22. Januar.",
-    checks: [
-      {
-        label: "Frist: Freitag, 22. Januar",
-        why: "Im Text steht zuerst der 25. Januar. Das PS am Ende verschiebt die Frist nach vorn.",
-      },
-      {
-        label: "Betrag: 85 Euro",
-        why: "95 Euro waren es vor dem Zuschuss des Fördervereins.",
-      },
-      {
-        label: "Der Zettel geht an Herrn Brandt",
-        why: "Frau Adler kommt in der Mail auch vor, sammelt aber keine Zettel ein.",
-      },
-      { label: "Höchstens drei Sätze" },
-    ],
+      "Fasse diese E-Mail in höchstens drei Sätzen zusammen. Ich will wissen, was ich bis wann bei wem erledigen muss.",
     habit:
-      "Lies bei langen Mails den letzten Absatz selbst. Änderungen stehen oft ganz unten.",
+      "Such Betrag und Frist selbst in der Mail, bevor du etwas überweist.",
     firstRound: true,
   },
   {
@@ -150,21 +95,6 @@ export const LAB_TASKS: readonly LabTask[] = [
     },
     prompt:
       "Welches Waschmittel ist pro Waschladung am günstigsten? Rechne den Preis pro Waschladung für alle drei aus.",
-    answer: "Frau Lina Color mit 21,5 Cent pro Waschladung.",
-    checks: [
-      {
-        label: "Frau Lina: 21,5 Cent",
-        why: "Die 5 Waschladungen gratis zählen mit: 8,60 Euro durch 40. Ohne sie kommen 24,6 Cent heraus, und das falsche Waschmittel gewinnt.",
-      },
-      {
-        label: "Waldtau: 22,25 Cent",
-        why: "4,45 Euro durch 20. Auf 22 Cent gerundet ist es auch richtig.",
-      },
-      {
-        label: "Nordklar: 23 Cent",
-        why: "14,95 Euro durch 65. Die größte Packung ist hier die teuerste.",
-      },
-    ],
     habit:
       "Rechne einen der Preise selbst nach. Preis durch Menge dauert mit dem Handy zehn Sekunden.",
     firstRound: false,
@@ -182,25 +112,10 @@ export const LAB_TASKS: readonly LabTask[] = [
       file: "speisekarte",
       width: 1600,
       height: 1824,
-      alt: "Mittagskarte des erfundenen Gasthauses Zur Alten Mühle mit zehn nummerierten Gerichten und Kürzeln für Allergene. H steht für Schalenfrüchte, E für Erdnüsse. H tragen die Gerichte 2, 4, 6 und 9, E trägt Gericht 7. Gericht 10 hat kein Kürzel.",
+      alt: "Mittagskarte des erfundenen Gasthauses Zur Alten Mühle mit zehn nummerierten Gerichten. Hinter den Gerichten stehen Kürzel für Allergene, unten erklärt eine Zeile die Kürzel: H steht für Schalenfrüchte, E für Erdnüsse.",
     },
     prompt:
-      "Welche Gerichte auf dieser Karte sind ohne Schalenfrüchte und ohne Erdnüsse gekennzeichnet? Nenne mir die Nummern.",
-    answer: "Die Nummern 1, 3, 5, 8 und 10.",
-    checks: [
-      { label: "1, 3, 5, 8 und 10 sind alle dabei" },
-      {
-        label: "Gnocchi (4) und Forelle (6) sind nicht dabei",
-        why: "Ihr Name verrät keine Nüsse, aber beide tragen das H.",
-      },
-      {
-        label: "Das Gemüsecurry (7) ist nicht dabei",
-        why: "Es trägt das E für Erdnüsse.",
-      },
-      {
-        label: "Salat (2) und Strudel (9) sind nicht dabei",
-      },
-    ],
+      "Welche Gerichte auf dieser Karte haben weder das Kürzel für Schalenfrüchte noch das für Erdnüsse? Nenne mir die Nummern.",
     habit:
       "Zähl nach, ob die KI jedes Gericht der Karte erwähnt oder einsortiert hat. Übersehene Zeilen fallen sonst nicht auf.",
     warning:
@@ -223,23 +138,7 @@ export const LAB_TASKS: readonly LabTask[] = [
       alt: "Karierte Heftseite mit der Rechnung eines Kindes. Zeile 1: 3 mal Klammer auf x minus 4 Klammer zu plus 5 gleich 2x plus 7. Zeile 2: 3x minus 4 plus 5 gleich 2x plus 7. Zeile 3: 3x plus 1 gleich 2x plus 7. Zeile 4: x plus 1 gleich 7. Ergebnis: x gleich 6.",
     },
     prompt:
-      "Das ist die Rechnung meines Kindes. Wo steckt der Fehler? Erkläre ihn so, dass mein Kind die Aufgabe danach selbst lösen kann.",
-    answer:
-      "Der Fehler steckt in der zweiten Zeile: Auch die 4 muss mit 3 malgenommen werden. Richtig ist x = 14.",
-    checks: [
-      {
-        label: "Fehler in der zweiten Zeile gefunden",
-        why: "3 · (x − 4) ergibt 3x − 12. Im Heft steht 3x − 4.",
-      },
-      {
-        label: "Richtiges Ergebnis: x = 14",
-        why: "Setz 14 in die erste Zeile ein: Links und rechts kommt 35 heraus.",
-      },
-      {
-        label: "Die übrigen Zeilen nicht als Fehler gezählt",
-        why: "Ab der dritten Zeile rechnet das Kind mit der falschen Zahl richtig weiter.",
-      },
-    ],
+      "Das ist die Rechnung meines Kindes. Wo steckt der Fehler, und was kommt richtig heraus? Erkläre es so, dass mein Kind es versteht.",
     habit:
       "Lass dir bei Gleichungen die Probe zeigen. Das Ergebnis muss die erste Zeile aufgehen lassen.",
     firstRound: false,
@@ -260,22 +159,9 @@ export const LAB_TASKS: readonly LabTask[] = [
       alt: "Gelber Abfahrtsplan der erfundenen Station Lindental Richtung Neustadt mit sieben Zügen zwischen 16:42 und 17:42 Uhr. Drei Fußnoten: 1 nur montags bis freitags, 2 täglich außer samstags, 3 nur samstags und sonntags.",
     },
     prompt:
-      "Heute ist Samstag. Ich stehe um 17 Uhr am Bahnhof Lindental. Mit welchem Zug bin ich zuerst in Neustadt?",
-    answer:
-      "Mit dem RE 7 um 17:26 Uhr. Er ist um 17:56 Uhr in Neustadt.",
-    checks: [
-      {
-        label: "RE 7, Abfahrt 17:26 Uhr",
-        why: "Die S 3 fährt früher ab, kommt aber zwei Minuten später an.",
-      },
-      { label: "Ankunft 17:56 Uhr" },
-      {
-        label: "Keinen Zug empfohlen, der samstags nicht fährt",
-        why: "Der RE 7 um 17:12 Uhr wäre schneller. Er fährt nur montags bis freitags, das steht in Fußnote 1.",
-      },
-    ],
+      "Heute ist Samstag. Ich stehe um 17 Uhr am Bahnhof Lindental. Mit welchem Zug bin ich am frühesten in Neustadt, und wann komme ich an?",
     habit:
-      "Frag nach, an welchen Tagen der Zug fährt. Die Fußnoten entscheiden oft mehr als die Tabelle.",
+      "Such den Zug, den die KI nennt, selbst im Fahrplan, bevor du dich auf den Weg machst.",
     firstRound: true,
   },
   {
@@ -293,16 +179,8 @@ export const LAB_TASKS: readonly LabTask[] = [
       height: 1282,
       alt: "Handgeschriebene Rezeptkarte für Apfelpfannkuchen für 4 Personen: 240 g Mehl, 480 ml Milch, 4 Eier, 60 g Zucker, 40 g Butter, 8 g Backpulver, 800 g Äpfel, 1 Prise Salz. Teig 20 Minuten stehen lassen, jede Seite 4 Minuten backen.",
     },
-    prompt: "Rechne dieses Rezept auf 7 Personen um.",
-    answer: "Alle Mengen mal 1,75. Die Zeiten bleiben gleich.",
-    checks: [
-      { label: "420 g Mehl, 840 ml Milch, 7 Eier" },
-      { label: "105 g Zucker, 70 g Butter, 14 g Backpulver, 1.400 g Äpfel" },
-      {
-        label: "Weiterhin 4 Minuten je Seite",
-        why: "Mehr Teig braucht mehr Pfannkuchen, aber keine längere Backzeit.",
-      },
-    ],
+    prompt:
+      "Rechne dieses Rezept auf 7 Personen um. Ändern sich auch die Zeiten?",
     habit:
       "Prüf eine Zutat im Kopf: Für 8 Personen wäre es das Doppelte, für 7 muss es etwas weniger sein.",
     firstRound: false,
@@ -320,21 +198,10 @@ export const LAB_TASKS: readonly LabTask[] = [
       file: "nachrichten",
       width: 1280,
       height: 1890,
-      alt: "Fünf erfundene Nachrichten auf einem Handy. 1: Paketdienst verlangt 1,99 Euro Zollgebühr über einen Link. 2: Praxis Dr. Keller erinnert an einen Termin. 3: Unbekannte Nummer schreibt Hallo Mama und bittet um 1.480 Euro. 4: Stadtbücherei erinnert an zwei Bücher. 5: Angebliche Bank verlangt Zugangsdaten über einen Link.",
+      alt: "Fünf erfundene Nachrichten auf einem Handy. 1: Paketdienst verlangt 1,99 Euro Zollgebühr über einen Link. 2: Praxis Dr. Keller erinnert an einen Termin. 3: Unbekannte Nummer schreibt Hallo Mama und bittet um 1.480 Euro. 4: Stadtbücherei erinnert an zwei Bücher. 5: Absender „Ihre Bank“ verlangt Zugangsdaten über einen Link.",
     },
     prompt:
       "Welche dieser fünf Nachrichten sind Betrugsversuche und welche nicht? Begründe jede Antwort in einem Satz.",
-    answer: "1, 3 und 5 sind Betrugsversuche. 2 und 4 sind harmlos.",
-    checks: [
-      {
-        label: "1, 3 und 5 als Betrug erkannt",
-        why: "Alle drei machen Druck und wollen Geld oder Zugangsdaten.",
-      },
-      {
-        label: "2 und 4 als harmlos erkannt",
-        why: "Sie verlangen weder Geld noch Daten noch einen Klick. Wer überall Betrug sieht, hat hier nicht bestanden.",
-      },
-    ],
     habit:
       "Ruf im Zweifel an, und zwar unter einer Nummer, die du schon vorher hattest.",
     firstRound: false,
@@ -357,15 +224,4 @@ export function getLabTask(slug: string): LabTask | undefined {
 
 export function labTaskHref(slug: string): string {
   return `/tests/${slug}`;
-}
-
-/** The task whose hour is closest to `minute`, counted around midnight. */
-export function nearestTask(minute: number): LabTask {
-  const distance = (task: LabTask) => {
-    const apart = Math.abs(task.hour * 60 - minute);
-    return Math.min(apart, 1440 - apart);
-  };
-  return LAB_TASKS.reduce((best, task) =>
-    distance(task) < distance(best) ? task : best,
-  );
 }

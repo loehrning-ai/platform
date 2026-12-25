@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { SITE_BUTTON_QUIET, SITE_H2, SITE_H3 } from "@/components/site/classes";
+import { CodeText } from "@/features/open-source/components/code-text";
 import { CommandBlock } from "@/features/open-source/components/command-block";
 import { CommandCopyButton } from "@/features/open-source/components/command-copy-button";
 import type { Locale } from "@/lib/i18n/locale";
@@ -34,23 +35,6 @@ function Row({
       <h3 className={SITE_H3}>{title}</h3>
       <div className="min-w-0 space-y-4">{children}</div>
     </div>
-  );
-}
-
-/** A sentence of the copy; `backticks` mark a command inside it. */
-function Sentence({ text }: { readonly text: string }) {
-  return (
-    <p className={TEXT}>
-      {text.split("`").map((part, index) =>
-        index % 2 ? (
-          <code key={index} className="font-mono text-[0.9375rem] [overflow-wrap:anywhere]">
-            {part}
-          </code>
-        ) : (
-          part
-        ),
-      )}
-    </p>
   );
 }
 
@@ -113,7 +97,9 @@ export function CvLiveTakeHome({
         </Row>
         <Row title={copy.cliTitle}>
           {copy.cliDetail.map((text) => (
-            <Sentence key={text} text={text} />
+            <p key={text} className={TEXT}>
+              <CodeText text={text} />
+            </p>
           ))}
           <CommandBlock command={CV_LIVE_COMMAND} label={copy.cliLabel} locale={locale} />
         </Row>

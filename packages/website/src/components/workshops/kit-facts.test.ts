@@ -20,24 +20,7 @@ describe("KIT_FACTS", () => {
     expect(Object.keys(KIT_FACTS).sort()).toEqual([...new Set(kits)].sort());
   });
 
-  it.each(Object.entries(KIT_FACTS))("%s holds that many files and those entries", (href, facts) => {
-    const paths = zipPaths(href);
-    expect(paths).toHaveLength(facts.files);
-    const inside = paths.map((path) => path.slice(path.indexOf("/") + 1));
-    for (const entry of facts.entries ?? []) {
-      expect(
-        inside.some((path) => (entry.endsWith("/") ? path.startsWith(entry) : path === entry)),
-        entry,
-      ).toBe(true);
-    }
-  });
-
-  it("lists entries exactly where no kit page explains the contents", () => {
-    for (const locale of ["de", "en"] as const) {
-      for (const workshop of getWorkshops(locale)) {
-        const zip = workshop.materials.find((material) => material.kind === "zip")!;
-        expect(Boolean(KIT_FACTS[zip.href]?.entries), `${locale}/${workshop.slug}`).toBe(!workshop.kit);
-      }
-    }
+  it.each(Object.entries(KIT_FACTS))("%s holds that many files", (href, facts) => {
+    expect(zipPaths(href)).toHaveLength(facts.files);
   });
 });

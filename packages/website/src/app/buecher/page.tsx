@@ -6,11 +6,7 @@ import { BOOK_PAGE_COPY, getBookDisplay } from "@/features/books/lib/book-copy";
 import { JsonLd, ORG_ID, PERSON_ID, SITE_URL } from "@/lib/seo/json-ld";
 import { defaultSocialImage } from "@/lib/seo/page-metadata";
 import { books, type Book } from "@/features/books/lib/books";
-import {
-  getBookChapterListResolved,
-  loadBookManifest,
-  type BookManifest,
-} from "@/features/books/lib/book-reader-content";
+import { loadBookManifest, type BookManifest } from "@/features/books/lib/book-reader-content";
 import { loadBookFigures } from "@/features/books/lib/book-figures";
 import { resolveToken, type FigureSpec } from "@/lib/figures";
 import { getRuntimeFeatures } from "@/lib/runtime-features";
@@ -66,7 +62,7 @@ async function loadFinding(book: Book, locale: Locale): Promise<BookFinding | nu
     const meta: (FigureSpec["meta"] & { readonly window?: string }) | undefined = spec?.meta;
     const months = /^(\d{4}-\d{2}) bis (\d{4}-\d{2})$/.exec(meta?.window ?? "");
     if (spec?.kind !== "bars" || !months) return null;
-    const read = (key: string, field?: "range", digits?: number) =>
+    const read = (key: string, field?: "lo" | "hi", digits?: number) =>
       resolveToken(spec, key, field, digits, locale);
     return {
       // Below 1 % one digit would hide the difference the factor speaks of; chapter 2 prints two as well.
@@ -77,7 +73,8 @@ async function loadFinding(book: Book, locale: Locale): Promise<BookFinding | nu
         length: read(`median_${id}`),
       })),
       factor: read("ratio"),
-      range: read("ratio", "range"),
+      low: read("ratio", "lo"),
+      high: read("ratio", "hi"),
       pages: read("pages"),
       unread: read("no_text_sites"),
       from: months[1] as string,
@@ -89,32 +86,26 @@ async function loadFinding(book: Book, locale: Locale): Promise<BookFinding | nu
   }
 }
 
-/** What the page shows: the manifest title, the resolved chapter list and the finding of the first published book. */
+/** What the page shows: the first published book with its manifest title, its first chapter and one finding. */
 const loadEntry = cache(async (locale: Locale): Promise<BookEntry | null> => {
   const [published] = await loadLocalizedCatalog(locale);
   if (!published) return null;
   const { book, manifest } = published;
-  try {
-    const [chapters, finding] = await Promise.all([
-      getBookChapterListResolved(book.id, locale),
-      loadFinding(book, locale),
-    ]);
-    return {
-      book,
-      display: { ...getBookDisplay(book, locale), title: manifest.title },
-      chapters,
-      finding,
-    };
-  } catch (error) {
-    console.error(`[buecher] book "${book.id}" failed to load (${locale})`, error);
-    return null;
-  }
+  return {
+    book,
+    display: { ...getBookDisplay(book, locale), title: manifest.title },
+    firstChapter: manifest.chapters[0]?.slug ?? null,
+    finding: await loadFinding(book, locale),
+  };
 });
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
-  const localizedCatalog = await loadLocalizedCatalog(locale);
+  const [published] = await loadLocalizedCatalog(locale);
   const copy = BOOK_PAGE_COPY[locale];
+  const description = published
+    ? copy.metadata.description(published.manifest.title, published.book.readingTimeMinutes)
+    : copy.schema.collectionDescription;
   const localizedPath = localizeHref(CATALOG_PATH, locale);
   const alternates = buildLocaleAlternates(
     CATALOG_PATH,
@@ -123,12 +114,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: copy.metadata.title,
-    description: copy.metadata.description(localizedCatalog.length),
+    description,
     robots: { index: true, follow: true },
     alternates: { ...alternates, canonical: localizedPath },
     openGraph: {
-      title: copy.metadata.openGraphTitle(localizedCatalog.length),
-      description: copy.metadata.openGraphDescription,
+      title: copy.metadata.title,
+      description,
       url: `${SITE_URL}${localizedPath}`,
       locale: locale === "de" ? "de_DE" : "en_GB",
       alternateLocale: [locale === "de" ? "en_GB" : "de_DE"],
@@ -137,8 +128,8 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: copy.metadata.openGraphTitle(localizedCatalog.length),
-      description: copy.metadata.openGraphDescription,
+      title: copy.metadata.title,
+      description,
       images: [defaultSocialImage(locale)],
     },
   };

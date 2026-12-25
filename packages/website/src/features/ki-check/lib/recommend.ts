@@ -9,6 +9,7 @@ import { getCatalogCourse } from "@/features/courses/catalog/catalog";
 import { localizeCatalogCourse } from "@/features/courses/catalog/catalog-copy";
 import type { CourseSlug } from "@/features/courses/core/types";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
+import { localizedDimension } from "./localization";
 import type { DimensionId, DimensionResult, KiCheckResult } from "./types";
 
 /** Below this composite/dimension score the basics count as "not yet solid". */
@@ -47,68 +48,77 @@ export interface KiCheckRecommendation {
   readonly kind: RecommendationKind;
 }
 
-/** Why this field, one line per focus dimension. */
-const WEAKEST: Record<Locale, Record<DimensionId, string>> = {
+/** Why this topic. Several topics can share the lowest score. */
+const WEAK_TOPIC: Record<
+  Locale,
+  { readonly only: string; readonly oneOf: string; readonly none: string }
+> = {
   de: {
-    grundlagen: "„KI verstehen“ ist dein schwächstes Thema.",
-    urteil: "„Kritisch einordnen“ ist dein schwächstes Thema.",
-    recht: "„Regeln kennen“ ist dein schwächstes Thema.",
-    verantwortung: "„Verantwortung tragen“ ist dein schwächstes Thema.",
-    praxis: "„In der Arbeit anwenden“ ist dein schwächstes Thema.",
+    only: "„{topic}“ ist dein schwächstes Thema.",
+    oneOf: "„{topic}“ gehört zu deinen schwächsten Themen.",
+    none: "Du hast in allen Themen den vollen Wert.",
   },
   en: {
-    grundlagen: "“Understand AI” is your weakest topic.",
-    urteil: "“Judge outputs” is your weakest topic.",
-    recht: "“Know the rules” is your weakest topic.",
-    verantwortung: "“Work responsibly” is your weakest topic.",
-    praxis: "“Apply AI at work” is your weakest topic.",
+    only: "“{topic}” is your weakest topic.",
+    oneOf: "“{topic}” is one of your weakest topics.",
+    none: "You have the full score in every topic.",
   },
 };
 
-/** What the recommended course covers, with the course title filled in. */
+/** What the recommended course covers. Its title stands right above. */
 const COURSE_COVERS: Record<Locale, Record<DimensionId, string>> = {
   de: {
     grundlagen:
-      "Der Kurs „{title}“ behandelt Funktionsweise, Fehlertypen und Prüfung.",
+      "In diesem Kurs lernst du, wie KI arbeitet, welche Fehler sie macht und wie du sie prüfst.",
     urteil:
-      "Der Kurs „{title}“ behandelt Deepfakes, Verzerrungen und Quellenprüfung.",
+      "In diesem Kurs geht es um Deepfakes, um Verzerrungen und darum, wie du Quellen prüfst.",
     recht:
-      "Der Kurs „{title}“ ordnet Rollen, Risikoklassen und Pflichten des AI Act ein.",
+      "In diesem Kurs lernst du, welche Rollen, Risikoklassen und Pflichten der AI Act kennt.",
     verantwortung:
-      "Der Kurs „{title}“ behandelt Datenschutz, Transparenz und Nachweise.",
+      "In diesem Kurs geht es um Datenschutz, Transparenz und Nachweise.",
     praxis:
-      "Der Kurs „{title}“ zeigt eine Methode für Prompts, Werkzeuge und Prüfung.",
+      "Dieser Kurs zeigt dir eine Methode für Prompts, Werkzeuge und das Prüfen.",
   },
   en: {
-    grundlagen: "{title} covers how AI works, typical errors and checks.",
-    urteil: "{title} covers deepfakes, bias and source checks.",
-    recht: "{title} explains the AI Act's roles, risk classes and duties.",
-    verantwortung: "{title} covers data protection, transparency and records.",
-    praxis: "{title} shows a method for prompts, tools and checks.",
+    grundlagen:
+      "This course shows how AI works, which mistakes it makes and how you check it.",
+    urteil: "This course covers deepfakes, bias and how you check sources.",
+    recht:
+      "This course explains the roles, risk classes and duties in the AI Act.",
+    verantwortung:
+      "This course covers data protection, transparency and records.",
+    praxis: "This course shows a method for prompts, tools and checks.",
   },
 };
 
 const FOUNDATION_REASONING: Record<Locale, string> = {
-  de: "Beginne mit den Grundlagen. Der Kurs „{title}“ setzt kein Vorwissen voraus und erklärt Funktionsweise, Fehlertypen, Datenschutz und das Prüfen von Ergebnissen.",
-  en: "Start with the basics. {title} needs no prior knowledge and covers how AI works, typical errors, data protection and checking output.",
+  de: "Dir fehlen noch Grundlagen. Der KI-Führerschein setzt kein Vorwissen voraus. Du lernst, wie KI arbeitet, welche Fehler sie macht, wie du Daten schützt und wie du Ergebnisse prüfst.",
+  en: "You are still missing some basics. Everyday AI Literacy needs no prior knowledge. You learn how AI works, which mistakes it makes, how to protect data and how to check results.",
 };
 
-/** With the full score everywhere, no topic is the weakest. */
 function reasoningFor(
   focus: DimensionResult,
   kind: RecommendationKind,
+  dimensions: readonly DimensionResult[],
   locale: Locale,
 ): string {
   if (kind === "foundation") return FOUNDATION_REASONING[locale];
-  const covers = COURSE_COVERS[locale][focus.id];
-  return focus.normalizedScore < 100
-    ? `${WEAKEST[locale][focus.id]} ${covers}`
-    : covers;
+  const isOnlyWeakest = dimensions.every(
+    ({ id, normalizedScore }) =>
+      id === focus.id || normalizedScore > focus.normalizedScore,
+  );
+  const why =
+    WEAK_TOPIC[locale][
+      focus.normalizedScore >= 100 ? "none" : isOnlyWeakest ? "only" : "oneOf"
+    ];
+  const topic = localizedDimension(locale, focus.id).name;
+  return `${why.replace("{topic}", topic)} ${COURSE_COVERS[locale][focus.id]}`;
 }
 
 function build(
   focus: DimensionResult,
   kind: RecommendationKind,
+  dimensions: readonly DimensionResult[],
   locale: Locale,
 ): KiCheckRecommendation {
   const slug = DIMENSION_COURSE[focus.id];
@@ -129,7 +139,7 @@ function build(
     coverImageAlt: course?.coverImageAlt ?? "",
     focusDimensionId: focus.id,
     focusDimensionName: focus.name,
-    reasoning: reasoningFor(focus, kind, locale).replace("{title}", title),
+    reasoning: reasoningFor(focus, kind, dimensions, locale),
     kind,
   };
 }
@@ -147,7 +157,7 @@ export function recommend(
   const grundlagen = dimensions.find((d) => d.id === "grundlagen");
 
   if (grundlagen && grundlagen.normalizedScore < FOUNDATION_THRESHOLD) {
-    return build(grundlagen, "foundation", locale);
+    return build(grundlagen, "foundation", dimensions, locale);
   }
 
   // Grundlagen is solid enough: close the biggest remaining gap.
@@ -160,7 +170,7 @@ export function recommend(
     return PATH_ORDER[a.id] - PATH_ORDER[b.id];
   })[0];
 
-  return build(weakest, "gap", locale);
+  return build(weakest, "gap", dimensions, locale);
 }
 
 export interface PracticeStep {
@@ -250,8 +260,8 @@ const PRACTICE: Record<
 };
 
 /**
- * Two things to try after the course: one for the recommended field and one
- * for the next weakest field.
+ * Two things to try without an account: one for the recommended topic and one
+ * for the next weakest topic.
  */
 export function practiceSteps(
   result: KiCheckResult,

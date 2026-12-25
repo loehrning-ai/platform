@@ -88,12 +88,14 @@ function backgroundToken(): string {
   const css = readFileSync(join(APP_DIRECTORY, "globals.css"), "utf8");
   const root = postcss.parse(css);
   let value: string | undefined;
-  root.walkAtRules("theme", (rule) => {
+  // The ground of every page outside the course and book readers, the start
+  // page included. The @theme value is the readers' paper.
+  root.walkRules(':root:not(:has([data-reader="focus"]))', (rule) => {
     rule.walkDecls("--color-background", (declaration) => {
       value = declaration.value.trim();
     });
   });
-  if (!value) throw new Error("globals.css @theme has no --color-background");
+  if (!value) throw new Error("globals.css sets no --color-background outside the readers");
   return value;
 }
 

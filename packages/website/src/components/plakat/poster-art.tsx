@@ -27,8 +27,7 @@ export type PosterArtProps = {
   readonly format?: PosterFormat;
   /**
    * Corner dots at the poster's corners; defaults to the palette (IDEA).
-   * Pass false for poster art inside a band, whose own corners carry
-   * `CornerDots` instead.
+   * Pass false for poster art inside a band: the dots mark a whole poster.
    */
   readonly cornerDots?: boolean;
   /**

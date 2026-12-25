@@ -107,8 +107,11 @@ function OptionMark({ picked }: { readonly picked: boolean }) {
 
 export function KiCheckClient({
   locale = "de",
+  coursesAvailable = true,
 }: {
   readonly locale?: Locale;
+  /** False while nobody can sign in, so no course behind an account opens. */
+  readonly coursesAvailable?: boolean;
 }) {
   const questions = KI_CHECK_CONTENT[locale].questions;
   const ui = KI_CHECK_UI_COPY[locale];
@@ -119,7 +122,8 @@ export function KiCheckClient({
   const [done, setDone] = useState(false);
 
   // Each question and the result have their own heading element, so the ref
-  // callback runs when the new one mounts and moves the focus there.
+  // callback runs when the new one mounts and moves the focus there. The page
+  // goes back to its top, because a phone is scrolled down to the button.
   const pendingFocus = useRef(false);
   // The start is counted once per document, not once per restart. Only the
   // step label is sent; the answers never leave the browser.
@@ -133,7 +137,8 @@ export function KiCheckClient({
   const focusHeading = useCallback((node: HTMLHeadingElement | null) => {
     if (node && pendingFocus.current) {
       pendingFocus.current = false;
-      node.focus();
+      node.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
   }, []);
 
@@ -247,6 +252,7 @@ export function KiCheckClient({
           .map((q) => findings[q.id].missing)}
         recommendation={recommendation}
         practice={practiceSteps(result, recommendation, locale)}
+        coursesAvailable={coursesAvailable}
         headingRef={focusHeading}
         onRestart={restart}
       />
@@ -264,7 +270,7 @@ export function KiCheckClient({
         className="transition-colors duration-200 motion-reduce:transition-none"
       >
         <div className={cx(SITE_CONTAINER, "pb-7 pt-6 lg:pb-12 lg:pt-12")}>
-          <h1 className="text-xl font-semibold leading-snug">{ui.quizTitle}</h1>
+          <h1 className="text-xl font-bold leading-snug">{ui.quizTitle}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[1.0625rem] lg:mt-10">
             <p role="status" aria-live="polite">
               <span className="font-bold">{position}</span>

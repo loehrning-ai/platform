@@ -96,14 +96,14 @@ describe("AI-Native Operator locale propagation across the course lifecycle", ()
       locale: "de" as const,
       prefix: "",
       landingMarker: "der Reihe nach oder in eigener Reihenfolge",
-      moduleMarker: "Aufgaben anhand von Fehlerkosten",
+      moduleMarker: "Aufgaben danach auswählen, was ein Fehler kostet",
       lessonTitle: "Erst die Aufgabe wählen, dann das Werkzeug",
     },
     {
       locale: "en" as const,
       prefix: "/en",
       landingMarker: "in order or in any order",
-      moduleMarker: "Select tasks by error cost",
+      moduleMarker: "Choose tasks by what a mistake costs",
       lessonTitle: "Choose tasks before choosing tools",
     },
   ])(

@@ -90,8 +90,10 @@ describe("KiInDerAusbildungPage", () => {
     expect(text).toMatch(/§\s37\sAbs\.\s6/);
     expect(text).toMatch(/1\.\sOktober\s2026/);
     expect(text).toMatch(/30\.\sNovember\s2026/);
+    // The election window has closed.
+    expect(text).toMatch(/30\.\sNovember\s2026\sliefen die regelmäßigen Wahlen/);
     expect(text).toMatch(/2\.\sDezember\s2027/);
-    expect(text).toMatch(/Stand:\s27\.\sSeptember\s2026\.\sKeine Rechtsberatung\./);
+    expect(text).toMatch(/Stand:\s25\.\sDezember\s2026\.\sKeine Rechtsberatung\./);
     expect(text).not.toContain("Weiterlesen");
     expect(text).not.toContain("Zertifikat erforderlich");
     expect(text).not.toContain("sicherstellen");
@@ -253,8 +255,9 @@ describe("KiInDerAusbildungPage", () => {
     for (const german of ["Rechtsgrundlage", "Fragenliste drucken", "Übung"]) {
       expect(text).not.toContain(german);
     }
-    expect(text).toMatch(/Status:\s27\sSeptember\s2026\.\sNot legal advice\./);
+    expect(text).toMatch(/Status:\s25\sDecember\s2026\.\sNot legal advice\./);
     expect(text).toMatch(/1\sOctober\s2026\sto\s30\sNovember\s2026/);
+    expect(text).toMatch(/or JAV, ran from 1\sOctober\sto\s30\sNovember\s2026/);
     expect(text).toContain("Instead, the law gives it a fixed place");
     expect(text).toContain("see to it that laws, collective agreements");
     expect(text).not.toContain("You need no prior knowledge");
@@ -356,7 +359,7 @@ describe("KiInDerAusbildungPage", () => {
       encodingFormat: "text/markdown",
       url: "https://loehrning.ai/vorlagen/ki-in-der-ausbildung-fragen.md",
       license: "https://creativecommons.org/licenses/by/4.0/",
-      dateModified: "2026-09-27",
+      dateModified: "2026-12-25",
     });
   });
 });

@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -8,8 +9,12 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 }));
 
 import DemosPage, { generateMetadata } from "./page";
-import { getDemosForLocale } from "@/lib/demos";
+import { TILES } from "@/components/demos/hub/tiles";
+import { DEMO_SLUGS, getDemosForLocale, type DemoSlug } from "@/lib/demos";
 import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
+
+/** The matchers read a non-breaking space as a space. */
+const plain = (text: string) => text.replace(/\u00a0/g, " ");
 
 describe("/demos hub", () => {
   for (const locale of ["de", "en"] as const) {
@@ -21,7 +26,7 @@ describe("/demos hub", () => {
       const minutes = demos.map((demo) => demo.minutes);
 
       const head = screen.getByRole("heading", { level: 1, name: copy.heading }).closest("header") as HTMLElement;
-      expect(within(head).getByText(copy.lede(Math.min(...minutes), Math.max(...minutes)))).toBeVisible();
+      expect(head).toHaveTextContent(plain(copy.lede(Math.min(...minutes), Math.max(...minutes))));
       expect(head.querySelector("[data-demo-privacy]")).toHaveTextContent(copy.privacy);
 
       const tiles = screen.getAllByTestId("demo-tile");
@@ -32,15 +37,18 @@ describe("/demos hub", () => {
         const item = tile.closest("li") as HTMLElement;
         expect(item).toHaveClass("dt-item");
         expect(item).toHaveAttribute("data-scene", `w0${index + 1}`);
-        // The title says what you do in the demo and is its link; the sentence describes it.
+        // The title says what you do in the demo; the visible link says that it opens it, the caption describes it.
         const name = demo.job.replace(/\.$/, "");
         expect(demo.job.length).toBeLessThanOrEqual(56);
-        const link = within(within(tile).getByRole("heading", { level: 3, name })).getByRole("link", { name });
+        expect(within(tile).getByRole("heading", { level: 3, name })).toBeVisible();
+        const link = within(tile).getByRole("link", { name: `${copy.open}: ${name}` });
+        expect(link).toHaveTextContent(copy.open);
         expect(link).toHaveAttribute("href", `${prefix}/demos/${demo.slug}?source=gallery`);
-        expect(link).toHaveAccessibleDescription(demo.tile.hook);
-        expect(tile.querySelector("[data-demo-meta]")).toHaveTextContent(copy.minutes(demo.minutes));
-        // The workshop has a link of its own.
-        expect(tile.querySelector("[data-demo-workshop-link]")).toHaveAttribute("href", `${prefix}/workshops/${demo.workshopSlug}`);
+        expect(link).toHaveAccessibleDescription(copy.captions[demo.slug]);
+        expect(tile.querySelector("[data-demo-meta]")).toHaveTextContent(plain(copy.minutes(demo.minutes)));
+        // The workshop has a link of its own, named after its topic.
+        const toWorkshop = within(tile).getByRole("link", { name: new RegExp(`^${copy.workshop}: .+`) });
+        expect(toWorkshop).toHaveAttribute("href", `${prefix}/workshops/${demo.workshopSlug}`);
         expect(within(tile).getAllByRole("link")).toHaveLength(2);
         // The workshop's scene class colours the picture and nothing else.
         const scene = tile.querySelector(".dt-scene");
@@ -55,6 +63,33 @@ describe("/demos hub", () => {
       expect(container.querySelector("select, details, summary, [role=combobox], [aria-expanded]")).toBeNull();
     });
   }
+
+  it("explains the figures of every picture in its caption, with the same numbers", () => {
+    const figures = {
+      "ki-prognosen-einschaetzen": ["94,2%", "92,6%"],
+      "geschaeftsberichte-mit-ki-lesen": ["2,51", "309", "168"],
+      "datenbereitschaft-fuer-ki": ["75.890", "334.675"],
+      "esg-berichte-mit-ki": ["46", "12", "40"],
+      "audit-vorbereitung-mit-ki": ["13", "2"],
+      "angebote-mit-ki-vergleichen": ["26.554"],
+      "ursachen-mit-ki-finden": ["55%"],
+    } as const satisfies Record<DemoSlug, readonly string[]>;
+    const english = (text: string) => text.replace(/[.,]/g, (sign) => (sign === "." ? "," : "."));
+    const flat = (text: string) => text.replace(/\s+%/g, "%");
+    for (const locale of ["de", "en"] as const) {
+      for (const slug of DEMO_SLUGS) {
+        const Tile = TILES[slug];
+        const picture = flat(renderToStaticMarkup(<Tile locale={locale} />).replace(/<[^>]+>/g, " "));
+        const caption = flat(DEMOS_PAGE_COPY[locale].catalog.captions[slug]);
+        for (const figure of figures[slug]) {
+          const text = locale === "de" ? figure : english(figure);
+          expect(picture, `${locale} ${slug} picture`).toContain(text);
+          expect(caption, `${locale} ${slug} caption`).toContain(text);
+        }
+        expect(caption, `${locale} ${slug}`).not.toMatch(/[\u2013\u2014]/);
+      }
+    }
+  });
 
   it("states the count in the metadata", async () => {
     localeRef.value = "de";

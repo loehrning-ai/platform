@@ -40,8 +40,8 @@ const COPY = {
     all: "Alle Artikel",
     by: "Von",
     published: "erschienen am",
-    both: "erschienen und zuletzt geprüft am",
-    checked: "zuletzt geprüft am",
+    asOf: "Stand:",
+    citedAsOf: "Stand:",
     minutes: (count: number) => `${count}\u00a0Minuten Lesezeit.`,
     contents: "Inhalt",
     cite: "So zitierst du diesen Artikel",
@@ -51,8 +51,8 @@ const COPY = {
     all: "All articles",
     by: "By",
     published: "published on",
-    both: "published and last checked on",
-    checked: "last checked on",
+    asOf: "Current to",
+    citedAsOf: "as of",
     minutes: (count: number) => `${count}\u00a0minute read.`,
     contents: "Contents",
     cite: "How to cite this article",
@@ -138,15 +138,15 @@ export function ArticleHead({
             >
               Tim Löhr
             </Link>
-            , {sameDay ? copy.both : copy.published}{" "}
-            <PostDate iso={post.datePublished} locale={locale} />
+            , {copy.published}{" "}
+            <PostDate iso={post.datePublished} locale={locale} />.{" "}
             {sameDay ? null : (
               <>
-                , {copy.checked}{" "}
-                <PostDate iso={post.dateModified} locale={locale} />
+                {copy.asOf}{" "}
+                <PostDate iso={post.dateModified} locale={locale} />.{" "}
               </>
             )}
-            . {copy.minutes(post.readingTimeMin)}
+            {copy.minutes(post.readingTimeMin)}
           </p>
           {actions ? (
             <div className="art-noprint mt-8 flex flex-wrap gap-3">{actions}</div>
@@ -360,7 +360,7 @@ export function ArticleFoot({
           </h2>
           <p className="mt-3 max-w-[56ch] text-[1.0625rem] leading-relaxed">
             Löhr, Tim ({post.datePublished.slice(0, 4)}): {title}.
-            loehrning.ai, {copy.checked}{" "}
+            loehrning.ai, {copy.citedAsOf}{" "}
             <PostDate iso={post.dateModified} locale={locale} />.{" "}
             <UrlText url={url} />
           </p>

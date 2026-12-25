@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   assertOpenSourceArtifacts,
@@ -147,6 +147,61 @@ describe("SoftwareArtifactGuide", () => {
       "href",
       "/kurse/open-source/data-science",
     );
+  });
+
+  it("shows one install command and folds the steps behind it", () => {
+    const revision = TOOL.source.revision;
+    const command = `git clone ${TOOL.source.href} && cd report-builder && git checkout ${revision} && bun install`;
+    const tool: ToolArtifact = {
+      ...TOOL,
+      guide: { ...TOOL.guide, quickstart: { command, note: "Needs `bun`." } },
+    };
+    assertOpenSourceArtifacts([tool]);
+    const { container } = render(<SoftwareArtifactGuide artifact={tool} />);
+
+    const start = screen.getByRole("region", { name: "Auf deinem Rechner starten" });
+    // The button in the page head jumps to this heading.
+    expect(within(start).getByRole("heading", { level: 2 })).toHaveAttribute(
+      "id",
+      "quickstart",
+    );
+    expect(
+      within(start).getByRole("button", {
+        name: "Befehl für Report Builder: Kopieren",
+      }),
+    ).toBeVisible();
+    const steps = start.querySelector("details")!;
+    expect(steps).not.toHaveAttribute("open");
+    expect(steps.querySelector("summary")).toHaveTextContent(
+      "Schritte einzeln zeigen",
+    );
+    expect(steps.querySelector("pre code")).toHaveTextContent("bun install");
+    expect(
+      screen.queryByRole("heading", { name: "Schritt für Schritt installieren" }),
+    ).toBeNull();
+    // `Backticks` in the copy become code, never visible marks.
+    expect(within(start).getByText("bun", { selector: "p code" })).toBeVisible();
+    expect(container.textContent).not.toContain("`");
+  });
+
+  it("puts the main way of use before the commands and leaves its steps open", () => {
+    const tool: ToolArtifact = {
+      ...TOOL,
+      guide: {
+        ...TOOL.guide,
+        integration: { ...TOOL.guide.integration, title: "Describe the report" },
+      },
+    };
+    const { container } = render(<SoftwareArtifactGuide artifact={tool} />);
+
+    const headings = screen
+      .getAllByRole("heading", { level: 2 })
+      .map((heading) => heading.textContent);
+    expect(headings.indexOf("Describe the report")).toBeLessThan(
+      headings.indexOf("So benutzt du es"),
+    );
+    expect(headings).not.toContain("Mit anderen Programmen");
+    expect(container.querySelector("details")).toBeNull();
   });
 
   it("leaves status, screenshot and demo frames to the detail page", () => {

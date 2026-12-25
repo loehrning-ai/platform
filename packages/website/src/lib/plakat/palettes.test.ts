@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import postcss from "postcss";
 import { describe, expect, it } from "vitest";
 import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
@@ -9,16 +9,11 @@ import { getWorkshops } from "@/lib/workshops";
 import {
   COURSE_PLAKAT,
   coursePlakat,
-  HOME_SCENE,
-  hubPlakat,
-  isPlakatKey,
   MOTIF_IDS,
   PAPER,
   PLAKAT,
   PLAKAT_KEYS,
   plakatClass,
-  ROUTE_PLAKAT,
-  UNSCENED_COURSE_IDS,
   WORKSHOP_PLAKAT,
   workshopPlakat,
 } from "./palettes";
@@ -47,29 +42,6 @@ function themeTokens(): Map<string, string> {
     });
   });
   return found;
-}
-
-/** Every non-test .tsx under src: pages and the components that render a frame for a route. */
-function sourceFiles(directory: string): string[] {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(directory, entry.name);
-    if (entry.isDirectory()) return sourceFiles(path);
-    return entry.name.endsWith(".tsx") && !/\.test\.tsx$/.test(entry.name) ? [path] : [];
-  });
-}
-
-/** Every `<TechnicalCourseFrame courseId=...>` value, resolving a same-file string constant. */
-function technicalCourseIds(): { file: string; courseId: string }[] {
-  return sourceFiles(SRC_DIR).flatMap((file) => {
-    const source = readFileSync(file, "utf8");
-    const frames = [...source.matchAll(/<TechnicalCourseFrame\b[^>]*?\bcourseId=(?:"([^"]+)"|\{([A-Za-z_$][\w$]*)\})/gs)];
-    return frames.map((match) => {
-      if (match[1]) return { file: relative(WEBSITE, file), courseId: match[1] };
-      const constant = new RegExp(`const\\s+${match[2]}\\s*=\\s*"([^"]+)"`).exec(source);
-      if (!constant) throw new Error(`${relative(WEBSITE, file)}: cannot resolve courseId={${match[2]}}`);
-      return { file: relative(WEBSITE, file), courseId: constant[1] };
-    });
-  });
 }
 
 describe("palettes.ts matches the CSS scopes", () => {
@@ -151,11 +123,8 @@ describe("palettes.ts matches the CSS scopes", () => {
     }
   });
 
-  it("exposes the scope class and key guard", () => {
+  it("names the scope class of a scene", () => {
     expect(plakatClass("autumn")).toBe("plakat-autumn");
-    expect(PLAKAT_KEYS.every(isPlakatKey)).toBe(true);
-    expect(isPlakatKey("graphit")).toBe(false);
-    expect(isPlakatKey("toString")).toBe(false);
   });
 });
 
@@ -183,37 +152,15 @@ describe("workshop palettes (locked, decision D3)", () => {
     const motifs = Object.values(WORKSHOP_PLAKAT).map((entry) => entry.motif);
     expect(new Set(motifs).size).toBe(motifs.length);
   });
-
-  it("gives the hub band the newest workshop's palette", () => {
-    expect(hubPlakat(getWorkshops("de"))).toBe("tide");
-    expect(hubPlakat(getWorkshops("en"))).toBe("tide");
-    expect(
-      hubPlakat([
-        { slug: "ki-prognosen-einschaetzen", number: "01" },
-        { slug: "datenbereitschaft-fuer-ki", number: "03" },
-      ]),
-    ).toBe("bloom");
-    // An unmapped or empty list still yields a scene.
-    expect(hubPlakat([{ slug: "unbekannt", number: "09" }])).toBe(ROUTE_PLAKAT.home);
-    expect(hubPlakat([])).toBe(ROUTE_PLAKAT.home);
-  });
 });
 
 describe("course palettes (grouped by track)", () => {
-  it("maps every TechnicalCourseFrame courseId in src, or lists it as paper on purpose", () => {
-    const frames = technicalCourseIds();
-    expect(frames.length).toBeGreaterThanOrEqual(8);
-    const unscened: readonly string[] = UNSCENED_COURSE_IDS;
-    for (const { file, courseId } of frames) {
-      if (unscened.includes(courseId)) {
-        expect(coursePlakat(courseId), `${file}: ${courseId} is listed as paper`).toBeUndefined();
-        continue;
-      }
-      expect(coursePlakat(courseId), `${file}: ${courseId}`).toBeDefined();
-    }
-    // The paper list names only ids a frame really uses, so it cannot hide a typo.
-    const used = new Set(frames.map((frame) => frame.courseId));
-    for (const courseId of UNSCENED_COURSE_IDS) expect(used.has(courseId), courseId).toBe(true);
+  it("maps every course route of the lesson shell", () => {
+    const shell = readFileSync(join(SRC_DIR, "features/courses/components/lesson-shell.tsx"), "utf8");
+    const routes = /const LESSON_COURSE_ROUTES[^=]*= \[([\s\S]*?)\n\];/.exec(shell)?.[1] ?? "";
+    const ids = [...routes.matchAll(/\["\/[^"]+", "([^"]+)"\]/g)].map((match) => match[1]);
+    expect(ids).toHaveLength(COURSE_CATALOG.length);
+    for (const id of ids) expect(coursePlakat(id), id).toBeDefined();
   });
 
   it("maps every catalogue course: Grundlagenpfad Lemons 01 to 04, visual learning without numerals", () => {
@@ -246,12 +193,6 @@ describe("course palettes (grouped by track)", () => {
     for (const retired of ["lines", "branch", "gauge", "bars"]) {
       expect(MOTIF_IDS as readonly string[]).not.toContain(retired);
     }
-  });
-
-  it("keeps the fixed route scenes and a home switch with no graphit ground", () => {
-    expect(ROUTE_PLAKAT).toEqual({ home: "lemons", demos: "idea", blog: "idea" });
-    expect(["lemons", "paper"]).toContain(HOME_SCENE);
-    expect(HOME_SCENE).not.toBe("graphit");
   });
 });
 

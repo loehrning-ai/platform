@@ -10,7 +10,7 @@ const PLAYING = "is-playing";
 
 /**
  * The hub's one client island. Every picture shows its end frame. When a mouse
- * rests on a tile, or the keyboard reaches its title, that picture plays its
+ * rests on a tile, or the keyboard reaches its link, that picture plays its
  * short story once and holds the end frame again. Nothing moves on scroll, on
  * a touch screen, with reduced motion or without script.
  */

@@ -9,8 +9,8 @@ import { PLAKAT, PLAKAT_KEYS, WORKSHOP_PLAKAT } from "@/lib/plakat/palettes";
 import { getWorkshopBySlug, getWorkshops, workshopFileMaterials, type Workshop } from "@/lib/workshops";
 import { workshopStage } from "@/lib/workshop-stage";
 import { expectNoMennigeInScene } from "@/test/plakat-scene";
-import { WORKSHOP_PAGE_COPY } from "../workshop-copy";
-import { bandLede, WorkshopDetailContent } from "./workshop-detail-content";
+import { WORKSHOP_PAGE_COPY, workshopText } from "../workshop-copy";
+import { WorkshopDetailContent } from "./workshop-detail-content";
 
 vi.mock("@/lib/analytics/events", () => ({ trackMaterialOpened: vi.fn() }));
 
@@ -53,8 +53,9 @@ function withRealWorldCase(workshop: Workshop): Workshop {
 describe("<WorkshopDetailContent>", () => {
   for (const locale of ["de", "en"] as const) {
     for (const workshop of getWorkshops(locale)) {
-      const page = WORKSHOP_PAGE_COPY[locale].detail;
+      const { detail: page, labels, time } = WORKSHOP_PAGE_COPY[locale];
       const copy = DETAIL_COPY[locale];
+      const text = workshopText(workshop, locale);
 
       describe(`${locale}/${workshop.slug}`, () => {
         it("sets the band in the workshop's own poster scene, with one poster and no small type", () => {
@@ -68,16 +69,18 @@ describe("<WorkshopDetailContent>", () => {
           // The title is fit to its longest word and reads as the full title.
           expect(h1.textContent).toBe(workshop.title);
           expect(h1.style.getPropertyValue("--fit")).not.toBe("");
-          expect(band).toHaveTextContent(bandLede(workshop.lede ?? workshop.summary).replace(/\s/g, " "));
+          // The sentence that stands under the title on the overview, then how long it takes and what it costs.
+          expect(band).toHaveTextContent(text.sentence);
+          expect(band).toHaveTextContent(
+            `${time(workshop.minutesLive, workshop.minutesSelfStudy)}. ${copy.free}`.replace(/\s/g, " "),
+          );
 
           const posters = band.querySelectorAll("svg[data-poster]");
           expect(posters).toHaveLength(1);
           expect(posters[0]).toHaveAttribute("aria-hidden", "true");
           expect(posters[0]).toHaveAttribute("focusable", "false");
-          // The motion scene belongs to the material, never to the band.
-          for (const motion of container.querySelectorAll("svg[data-hero-motion]")) {
-            expect(motion.closest("[data-workshop-stage]")).not.toBeNull();
-          }
+          // Nothing on the page moves by itself.
+          expect(container.querySelectorAll("svg[data-hero-motion]")).toHaveLength(0);
           // No muted tier, no reduced opacity and no translucent colour on a
           // scene (Rost leaves no room: docs/plakat-pairings.md). A quiet
           // button tints its ground on hover, so none stands here.
@@ -112,15 +115,13 @@ describe("<WorkshopDetailContent>", () => {
           expect(trackMaterialOpened).toHaveBeenCalledWith(workshop.slug, a!.kind === "slides" ? "html" : "zip");
         });
 
-        it("says in this order: the case, the steps, what you practise and need, the material, where it comes from", () => {
+        it("says in this order: the case, what to know before, the steps, the material, where it comes from", () => {
           const { container } = render(<WorkshopDetailContent workshop={workshop} locale={locale} />);
           expect(container.querySelectorAll("details, summary, [aria-expanded]")).toHaveLength(0);
           expect([...container.querySelectorAll("h2")].map((heading) => heading.id)).toEqual([
             "workshop-case-heading",
+            "workshop-before-heading",
             "workshop-steps-heading",
-            "workshop-practise-heading",
-            "workshop-audience-heading",
-            "workshop-needs-heading",
             "workshop-stage-heading",
             "workshop-team-heading",
             "workshop-more-heading",
@@ -134,19 +135,20 @@ describe("<WorkshopDetailContent>", () => {
           expect(steps).toHaveLength(workshop.steps.length);
           workshop.steps.forEach((step, index) => {
             expect(steps[index].querySelector("h3")).toHaveTextContent(`${index + 1}. ${step.title}`);
-            expect(steps[index]).toHaveTextContent(step.description.replace(/\s/g, " "));
+            expect(steps[index]).toHaveTextContent(text.steps![index]);
           });
-          for (const line of [...workshop.outcomes, ...workshop.audience]) expect(container).toHaveTextContent(line);
-          const needs = container.querySelector("[data-workshop-needs]") as HTMLElement;
-          expect(needs).toHaveTextContent(copy.time(workshop.minutesLive, workshop.minutesSelfStudy));
-          for (const line of [...workshop.needs, ...workshop.notNeeded, ...workshop.notCovered]) {
-            expect(needs).toHaveTextContent(line);
-          }
-          if (workshop.accessNote) expect(needs).toHaveTextContent(workshop.accessNote);
-          // Some of these sentences only make sense under their label ("Du brauchst Rechtsberatung …").
-          if (workshop.notForYou) {
-            expect(screen.getByText(copy.notForYou).parentElement).toHaveTextContent(workshop.notForYou);
-          }
+
+          // Under the same labels as on the overview: who, needs, result, limits.
+          const facts = [...container.querySelectorAll("[data-workshop-facts] > div")].map((fact) => [
+            fact.querySelector("dt")!.textContent,
+            [...fact.querySelectorAll("dd")].map((line) => line.textContent!.replace(/\s/g, " ")),
+          ]);
+          expect(facts).toEqual([
+            [labels.who, [text.audience]],
+            [labels.needs, [...text.bring, copy.noNeed]],
+            [labels.takeaway, [text.takeaway]],
+            [labels.notCovered, [text.notCovered]],
+          ]);
         });
 
         it("keeps the honest notes in one place at the end", () => {
@@ -290,28 +292,5 @@ describe("<WorkshopDetailContent>", () => {
     expect(source).not.toMatch(/text-\[(?:9|10|11|12|13|14)(?:\.\d+)?px\]|text-xs|text-sm/);
     expect(source).not.toMatch(/animate-|shadow-|uppercase|font-(?:medium|semibold|black)|border-l-/);
     expect(source).not.toMatch(/<details|<summary|aria-expanded/);
-  });
-});
-
-describe("the band lede", () => {
-  it("keeps a short summary whole and cuts a long one after its first sentence", () => {
-    const short = "In Browser-Laboren rechnest du aus, was eine falsche Prognose kostet.";
-    expect(bandLede(short)).toBe(short);
-    const long =
-      "Eine erfundene nordmazedonische Weinkellerei bekommt drei ESG-Anfragen in einer Woche. Claude beantwortet alle aus denselben Dateien und benennt, was fehlt.";
-    expect(bandLede(long)).toBe(
-      "Eine erfundene nordmazedonische Weinkellerei bekommt drei ESG-Anfragen in einer Woche.",
-    );
-  });
-
-  it("never leaves a band lede over the catalogue summary limit", () => {
-    for (const locale of ["de", "en"] as const) {
-      for (const workshop of getWorkshops(locale)) {
-        const lede = bandLede(workshop.summary);
-        expect(lede.length, `${locale}/${workshop.slug}`).toBeLessThanOrEqual(150);
-        expect(workshop.summary.startsWith(lede)).toBe(true);
-        expect(lede).toMatch(/[.!?]$/);
-      }
-    }
   });
 });

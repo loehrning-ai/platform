@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ComponentProps, ReactNode } from "react";
-import { TEXT_BODY, TEXT_GRID, TEXT_LINK } from "@/app/hilfe/text-layout";
+import { TEXT_BODY, TEXT_GRID, TEXT_LINK } from "@/components/site/text-layout";
 import { SITE_CONTAINER, SITE_H1, SITE_H3 } from "@/components/site/classes";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {

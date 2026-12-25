@@ -157,7 +157,7 @@ export const AGENT_HELP_COPY_EN: AgentHelpCopy = {
   },
   privacy: {
     intro:
-      "Public requests run without an account or identifier. When a program works for you, your account logs its calls.",
+      "Public requests run without an account. When a program reads your learning progress, your account logs it.",
     logged: [
       "Logged: program, tool, success and duration of each call.",
       "The last 50 entries are in your account and are deleted after 30 days.",

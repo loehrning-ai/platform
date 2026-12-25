@@ -15,7 +15,7 @@ describe("<Credentials>", () => {
     ).toEqual([
       "M.Sc. Informatik",
       "Oxford ML Summer School",
-      "Scuola Superiore Sant'Anna",
+      "Scuola Superiore Sant’Anna",
     ]);
     expect(
       within(studies).getByText(

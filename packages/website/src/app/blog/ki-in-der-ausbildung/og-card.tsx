@@ -1,9 +1,8 @@
 import type { ImageResponse } from "next/og";
-import { getPostNumberLabel } from "@/lib/blog-metadata";
 import { OG_SIZE } from "@/lib/plakat/og";
-import { blogStandMonth, renderBlogOgCard } from "../_components/blog-og-card";
+import { blogKindLine, blogStandMonth, renderBlogOgCard } from "../_components/blog-og-card";
 
-// The share card for Nº 02, one layout per locale, in the /blog scene (IDEA,
+// The post's share card, one layout per locale, in the /blog scene (IDEA,
 // blog-og-card.tsx). opengraph-image.tsx serves German; opengraph-image.en.tsx
 // is the sibling the /en mirror re-exports (scripts/generate-english-route-
 // mirror.mjs), so /en/blog/ki-in-der-ausbildung shares an English card.
@@ -41,7 +40,7 @@ export const JAV_OG_SIZE = { ...OG_SIZE };
 export function renderJavOgCard(locale: JavCardLocale): Promise<ImageResponse> {
   const copy = CARD_COPY[locale];
   return renderBlogOgCard({
-    caps: `Blog · Nº ${getPostNumberLabel(SLUG)}`,
+    kind: blogKindLine(SLUG, locale),
     title: copy.title,
     subtitle: copy.subtitle,
     trailing: copy.stand(standLabel(locale)),

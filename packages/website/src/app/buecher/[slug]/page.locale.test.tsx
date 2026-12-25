@@ -33,13 +33,13 @@ describe("book detail locale metadata and UI", () => {
     [
       "de",
       "/buecher/ki-landschaft",
-      "Von außen gesehen · Lernbuch",
+      "Von außen gesehen · Buch",
       "de_DE",
     ],
     [
       "en",
       "/en/buecher/ki-landschaft",
-      "Seen from the outside · Learning book",
+      "Seen from the outside · Book",
       "en_GB",
     ],
   ] as const)(
@@ -82,13 +82,16 @@ describe("book detail locale metadata and UI", () => {
     expect(chapterLinks[0]).toHaveAttribute("hreflang", "en");
     expect(chapterLinks[0]).toHaveAttribute("lang", "en");
     expect(chapterLinks[0]).toHaveTextContent(EN_CHAPTERS[0]!.title);
+    // Every number token of the page's own sentences is resolved from the figure JSON.
+    expect(container).not.toHaveTextContent(/\{\{|\*\*/);
+    expect(container.querySelector("[data-book-scope]")).toHaveTextContent("not to Germany as a whole");
 
     expect(screen.getByRole("link", { name: "Back to books" })).toHaveAttribute(
       "href",
       "/en/buecher",
     );
     expect(
-      screen.getByRole("link", { name: "Open the EU AI Act course" }),
+      screen.getByRole("link", { name: "To the EU AI Act course" }),
     ).toHaveAttribute("href", "/en/eu-ai-act-kurs");
 
     const jsonLd = JSON.parse(

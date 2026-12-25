@@ -2,10 +2,10 @@
  * The poster palettes ("Plakat"), the single TypeScript source for SVG
  * posters, OG images, social cards, deck covers and static generators.
  *
- * Six scenes of three colours each (ground, ink, mid): four sampled from the
- * reference posters (Lemons, IDEA, Bloom and Autumn), Sage, taken from the
- * soft look of the Workshop 05 deck, and Kraft, the brown of a supplier's
- * envelope, for Workshop 06. The CSS twin is the
+ * Seven scenes of three colours each (ground, ink, mid): four sampled from the
+ * owner's reference posters (Lemons, IDEA, Bloom and Autumn), Sage, taken from
+ * the soft look of the Workshop 05 deck, Kraft, the brown of a supplier's
+ * envelope, for Workshop 06, and Tide for Workshop 07. The CSS twin is the
  * `.plakat-*` scopes and the `@theme static` block in `src/app/globals.css`;
  * `palettes.test.ts` keeps both equal, and `docs/plakat-pairings.md` lists
  * every pairing with its contrast ratio.
@@ -34,7 +34,7 @@ export interface PlakatPalette {
   readonly button: string;
   /** The filled button's label (`--color-scene-button-text`): 4.5:1 or more on `button`. */
   readonly buttonText: string;
-  /** The scene's ink on paper: Kopflinie, tab marker, StatRow values, lesson H1. */
+  /** The scene's ink on white and paper: tab marker, lesson H1, the lines of the course projects. */
   readonly line: string;
   /** Weight of the poster numeral: 700, or 400 for the light autumn "04". */
   readonly numWeight: 400 | 700;
@@ -218,8 +218,7 @@ export interface CoursePlakat {
 }
 
 /**
- * Track palettes. Keys equal the `TechnicalCourseFrame` `courseId` values and
- * the course catalogue slugs. Colour groups by track: Grundlagenpfad is
+ * Track palettes. Keys equal the course catalogue slugs. Colour groups by track: Grundlagenpfad is
  * Lemons with its numerals, the visual-learning courses are IDEA (operating
  * model) and Bloom (data), without numerals.
  */
@@ -237,15 +236,6 @@ export const COURSE_PLAKAT = {
 export type CoursePlakatId = keyof typeof COURSE_PLAKAT;
 
 /**
- * `TechnicalCourseFrame` ids that stay paper on purpose, with no scene and no
- * `data-plakat-page` (SPEC §3.1 and §5): the AI-Native glossary is a reading
- * surface. A frame reads its scene through `coursePlakat(courseId)` and renders
- * no scene when it returns undefined; `palettes.test.ts` fails on any other
- * unmapped id.
- */
-export const UNSCENED_COURSE_IDS = ["ai-native-glossary"] as const;
-
-/**
  * The paper and ink of the chrome, for renderers that cannot read CSS tokens
  * (Satori OG images, static generators). Equal to `--color-background`,
  * `--color-paper`, `--color-foreground`, `--color-muted-foreground` and
@@ -259,27 +249,15 @@ export const PAPER = {
   mennige: "#b73a15",
 } as const;
 
-/** Route families with a fixed scene. Workshops and courses use the maps above. */
+/** Share cards with a fixed scene. Workshops and courses use the maps above. */
 export const ROUTE_PLAKAT = {
-  home: "lemons",
   demos: "idea",
   blog: "idea",
 } as const satisfies Record<string, PlakatKey>;
 
-/**
- * The home hero's ground: "lemons" (the Ultramarin poster) or "paper", the
- * old paper hero with the ink line globe that the site keeps. There is no
- * graphit fallback: the site has no black grounds.
- */
-export const HOME_SCENE: "lemons" | "paper" = "paper";
-
 /** The class that scopes an element to a scene, e.g. `plakat-autumn`. */
 export function plakatClass(key: PlakatKey): `plakat-${PlakatKey}` {
   return `plakat-${key}`;
-}
-
-export function isPlakatKey(value: string): value is PlakatKey {
-  return Object.hasOwn(PLAKAT, value);
 }
 
 /** The workshop's scene and motif, or undefined for a slug without a poster. */
@@ -294,22 +272,4 @@ export function coursePlakat(courseId: string): CoursePlakat | undefined {
   return Object.hasOwn(COURSE_PLAKAT, courseId)
     ? COURSE_PLAKAT[courseId as CoursePlakatId]
     : undefined;
-}
-
-/**
- * The workshops hub band takes the newest workshop's palette: the mapped
- * workshop with the highest catalogue number. An empty or unmapped list
- * falls back to the home scene, so the hub never renders without a scene.
- */
-export function hubPlakat(
-  workshops: readonly { readonly slug: string; readonly number: string }[],
-): PlakatKey {
-  let newest: { readonly number: number; readonly plakat: PlakatKey } | undefined;
-  for (const workshop of workshops) {
-    const entry = workshopPlakat(workshop.slug);
-    const number = Number.parseInt(workshop.number, 10);
-    if (!entry || !Number.isFinite(number)) continue;
-    if (!newest || number > newest.number) newest = { number, plakat: entry.plakat };
-  }
-  return newest?.plakat ?? ROUTE_PLAKAT.home;
 }

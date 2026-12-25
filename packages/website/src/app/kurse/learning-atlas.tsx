@@ -48,7 +48,7 @@ import {
   type Course,
   type CourseRowCopy,
   type CourseStat,
-  WIDE_COLUMNS,
+  WIDE_HEAD_COLUMNS,
 } from "./course-ledger-row";
 import { CoursePicture } from "./course-thumb";
 import "@/components/site/bands.css";
@@ -65,10 +65,8 @@ const ATLAS_COPY = {
     nextDone: "Diese Kurse hast du alle abgeschlossen",
     nextOpen: "Ohne Konto kannst du hiermit anfangen",
     nextUnavailable: "Dann passt dieser Kurs",
-    pathStartUnavailable: (title: string) =>
-      `${title} ist hier nicht verfügbar.`,
-    openAlternative: "Ohne Konto anfangen",
-    pathLabel: "Diese Kurse passen dazu, in dieser Reihenfolge:",
+    openWorkshop: "Workshop öffnen",
+    pathLabel: "Diese Kurse passen zu deiner Auswahl, in dieser Reihenfolge:",
     allCourses: "Alle Kurse",
     groupIntro: {
       spine: "Vier kurze Kurse, am besten in dieser Reihenfolge.",
@@ -118,9 +116,8 @@ const ATLAS_COPY = {
     nextDone: "You have completed all of these courses",
     nextOpen: "You can start here without an account",
     nextUnavailable: "Then this course fits",
-    pathStartUnavailable: (title: string) => `${title} isn't available here.`,
-    openAlternative: "Start without an account",
-    pathLabel: "These courses fit, in this order:",
+    openWorkshop: "Open the workshop",
+    pathLabel: "These courses fit your choice, in this order:",
     allCourses: "All courses",
     groupIntro: {
       spine: "Four short courses, best taken in this order.",
@@ -172,6 +169,14 @@ const ATLAS_COPY = {
   >
 >;
 
+/** Something to begin without an account, for a path that has no open course. */
+export interface OpenStart {
+  readonly href: string;
+  readonly title: string;
+  readonly text: string;
+  readonly facts: string;
+}
+
 function isGoalId(value: string | null): value is GoalId {
   return value !== null && GOAL_IDS.includes(value as GoalId);
 }
@@ -197,11 +202,14 @@ function readStat(
 export function LearningAtlas({
   locale = "de",
   access,
+  openStart,
   intro,
   help,
 }: {
   readonly locale?: Locale;
   readonly access: CourseAccessBySlug;
+  /** Offered when no course of the chosen path can be started here. */
+  readonly openStart?: OpenStart;
   readonly intro?: ReactNode;
   /** For a visitor who cannot answer the question: the way to the KI-Check. */
   readonly help?: ReactNode;
@@ -211,9 +219,7 @@ export function LearningAtlas({
   const courses = localizeCatalog(ALL_COURSE_CATALOG, locale);
   const accessOf = (course: Course): CourseAccess =>
     access[course.slug] ?? "unavailable";
-  // Null keeps the default recommendation distinct from an explicit choice
-  // of "start"; only an unchosen, unstarted path may receive an open fallback.
-  const [goalId, setGoalId] = useState<GoalId | null>(null);
+  const [goalId, setGoalId] = useState<GoalId>("start");
   const [stats, setStats] = useState<Record<string, CourseStat>>({});
 
   useEffect(() => {
@@ -237,28 +243,14 @@ export function LearningAtlas({
     const course = courses.find((candidate) => candidate.slug === slug);
     return course && isLiveCourse(course) ? [course] : [];
   });
-  const openCourses = courses
-    .filter(isLiveCourse)
-    .filter((course) => accessOf(course) === "open");
-  const pathNextCourse =
+  const nextCourse =
     pathCourses.find((course) => !(stats[course.slug]?.certified ?? false)) ??
     pathCourses.at(-1);
-  const openDefault =
-    goalId === null &&
-    !Object.values(stats).some((stat) => stat.started || stat.certified) &&
-    pathNextCourse &&
-    accessOf(pathNextCourse) === "unavailable"
-      ? openCourses[0]
-      : undefined;
-  const nextCourse = openDefault ?? pathNextCourse;
-  // An explicit goal still names its own next course. An unavailable reader
-  // opens that course's public page; the open course is a separate choice,
-  // never a silent replacement of the learner's path or progress.
-  const openAlternative =
-    nextCourse && accessOf(nextCourse) === "unavailable"
-      ? (pathCourses.find((course) => accessOf(course) === "open") ??
-        openCourses[0])
-      : undefined;
+  // A finished path has nothing left to start.
+  const nextUnavailable =
+    nextCourse !== undefined &&
+    accessOf(nextCourse) === "unavailable" &&
+    !(stats[nextCourse.slug]?.certified ?? false);
 
   const statOf = (course: CatalogCourse): CourseStat =>
     stats[course.slug] ?? defaultStat(course);
@@ -266,11 +258,32 @@ export function LearningAtlas({
     courseAction(course, statOf(course), locale, copy, accessOf(course));
   const nextAction = nextCourse ? actionOf(nextCourse) : null;
   const nextLead = (course: CatalogCourse): string => {
-    if (openDefault) return copy.nextOpen;
     if (statOf(course).certified) return copy.nextDone;
     if (accessOf(course) === "unavailable") return copy.nextUnavailable;
     return statOf(course).started ? copy.nextContinue : copy.nextStart;
   };
+
+  // The path keeps naming its own course, and the page says that it cannot be
+  // started. What it offers instead fits the same goal: an open course of the
+  // same path, or the open start handed in. Never a course for someone else.
+  const openCourse = nextUnavailable
+    ? pathCourses.find(
+        (course) => accessOf(course) === "open" && !statOf(course).certified,
+      )
+    : undefined;
+  const openAction = openCourse ? actionOf(openCourse) : null;
+  const offer: (OpenStart & { readonly label: string }) | undefined =
+    openCourse && openAction
+      ? {
+          href: openAction.href,
+          label: openAction.label,
+          title: openCourse.title,
+          text: coursePromise(openCourse.slug, locale) ?? openCourse.tagline,
+          facts: `${courseFacts(openCourse, locale, copy)}.`,
+        }
+      : nextUnavailable && openStart
+        ? { ...openStart, label: copy.openWorkshop }
+        : undefined;
 
   // The data goal's path runs from the fundamentals to the advanced courses.
   const deeperOrder =
@@ -381,7 +394,10 @@ export function LearningAtlas({
                   slug={nextCourse.slug}
                   eager
                   sizes="(min-width: 1024px) 50rem, 58rem"
-                  className="aspect-[16/9] max-lg:order-last max-lg:mt-7 lg:mb-6 lg:aspect-[3/2]"
+                  className={cx(
+                    "aspect-[16/9] max-lg:order-last max-lg:mt-7 lg:mb-6",
+                    offer ? "lg:aspect-[21/9]" : "lg:aspect-[3/2]",
+                  )}
                 />
                 <p className="text-lg">{nextLead(nextCourse)}</p>
                 <h3 className={cx(SITE_H2, "mt-1")}>{nextCourse.title}</h3>
@@ -390,30 +406,43 @@ export function LearningAtlas({
                 </p>
                 <p className="mt-2 max-w-[60ch] text-[1.0625rem] leading-relaxed text-[var(--day-soft)] text-pretty">
                   {courseFacts(nextCourse, locale, copy)}.{" "}
-                  {openDefault && pathNextCourse
-                    ? copy.pathStartUnavailable(pathNextCourse.title)
-                    : copy.access[accessOf(nextCourse)]}
+                  {copy.access[accessOf(nextCourse)]}
                 </p>
-                <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-2">
+                <p className={offer ? "mt-1" : "mt-5"}>
                   <Link
                     href={nextAction.href}
                     prefetch={false}
-                    className={SITE_BUTTON}
+                    className={offer ? SITE_LINK : SITE_BUTTON}
                   >
                     {nextAction.label}
                     <span className="sr-only">: {nextCourse.title}</span>
                   </Link>
-                  {openAlternative ? (
-                    <Link
-                      href={actionOf(openAlternative).href}
-                      prefetch={false}
-                      data-open-course-alternative
-                      className={SITE_LINK}
-                    >
-                      {copy.openAlternative}: {openAlternative.title}
-                    </Link>
-                  ) : null}
-                </div>
+                </p>
+                {offer ? (
+                  <div className="mt-5 border-t border-[var(--day-line)] pt-5">
+                    <p className="text-lg">{copy.nextOpen}</p>
+                    <h4 className={cx(SITE_H3, "mt-1 text-balance")}>
+                      {offer.title}
+                    </h4>
+                    <p className="mt-2 max-w-[52ch] text-[1.0625rem] leading-relaxed text-pretty">
+                      {offer.text}
+                    </p>
+                    <p className="mt-2 text-[1.0625rem] leading-relaxed text-[var(--day-soft)]">
+                      {offer.facts}
+                    </p>
+                    <p className="mt-5">
+                      <Link
+                        href={offer.href}
+                        prefetch={false}
+                        data-open-course-alternative
+                        className={SITE_BUTTON}
+                      >
+                        {offer.label}
+                        <span className="sr-only">: {offer.title}</span>
+                      </Link>
+                    </p>
+                  </div>
+                ) : null}
               </div>
             ) : null}
             <div
@@ -430,7 +459,7 @@ export function LearningAtlas({
                       data-state={
                         stat.certified
                           ? "past"
-                          : pathNextCourse?.slug === course.slug
+                          : nextCourse?.slug === course.slug
                             ? "current"
                             : "future"
                       }
@@ -438,7 +467,7 @@ export function LearningAtlas({
                       <Link
                         href={localizeHref(course.href, locale)}
                         aria-current={
-                          pathNextCourse?.slug === course.slug
+                          nextCourse?.slug === course.slug
                             ? "step"
                             : undefined
                         }
@@ -477,7 +506,7 @@ export function LearningAtlas({
                 className={cx(
                   "grid gap-y-3 pb-8 lg:pb-10",
                   group.layout === "wide"
-                    ? WIDE_COLUMNS
+                    ? WIDE_HEAD_COLUMNS
                     : "sm:gap-x-7 lg:grid-cols-2 lg:gap-x-8",
                 )}
               >

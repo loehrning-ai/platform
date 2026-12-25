@@ -319,7 +319,7 @@ const STAGE_BANDS_EN: readonly StageBand[] = [
     min: 0,
     max: 20,
     blurb:
-      "The basic concepts and checks are new. Start with how models work, typical errors and data rules.",
+      "Much about AI is still new to you. The first step below is a good place to start.",
   },
   {
     level: 2,
@@ -327,7 +327,7 @@ const STAGE_BANDS_EN: readonly StageBand[] = [
     min: 20,
     max: 40,
     blurb:
-      "You know several topics but do not yet check output and data with a fixed method.",
+      "You already know some things about AI, and much is still open. The next steps help you with your weaker topics.",
   },
   {
     level: 3,
@@ -335,7 +335,7 @@ const STAGE_BANDS_EN: readonly StageBand[] = [
     min: 40,
     max: 60,
     blurb:
-      "You use AI for everyday tasks and spot several risks. Work on the weaker fields.",
+      "You are sure about some things and still unsure about others. The next steps help you with your weaker topics.",
   },
   {
     level: 4,
@@ -343,7 +343,7 @@ const STAGE_BANDS_EN: readonly StageBand[] = [
     min: 60,
     max: 80,
     blurb:
-      "You use AI deliberately and can explain your checks. Clarify the legal and operational details of your role.",
+      "You already know AI well. With the next steps you catch up on what is still missing.",
   },
   {
     level: 5,
@@ -351,7 +351,7 @@ const STAGE_BANDS_EN: readonly StageBand[] = [
     min: 80,
     max: 100,
     blurb:
-      "You check AI output critically, protect data and document important decisions. Deepen the field with your lowest score.",
+      "By your answers you know AI very well. With the next steps you can check whether that is true.",
   },
 ];
 
@@ -381,16 +381,13 @@ export const KI_CHECK_UI_COPY = {
       `Dein Gesamtwert ist ${score} von 100. Das ist Stufe ${level} von 5: ${label}.`,
     selfAssessment: "Das Ergebnis beruht auf deiner eigenen Einschätzung.",
     canTitle: "Das kannst du schon",
-    canEmpty:
-      "Nach deinen Antworten ist hier noch nichts dabei. Der erste Schritt unten setzt kein Vorwissen voraus.",
     missingTitle: "Das fehlt dir noch",
-    missingEmpty:
-      "Nach deinen Antworten fehlt dir nichts davon. Prüf es an den Schritten unten nach.",
     nextTitle: "Deine nächsten Schritte",
     startCourse: "Kurs starten",
     courseOverview: "Mehr über den Kurs",
-    courseAccess:
-      "Der Kurs ist kostenlos. Du brauchst ein Konto, damit dein Fortschritt bleibt.",
+    courseAccess: "Der Kurs ist kostenlos. Zum Starten brauchst du ein Lernkonto.",
+    courseUnavailable:
+      "Für den Kurs brauchst du ein Lernkonto. Zurzeit ist keine Anmeldung freigeschaltet, deshalb kannst du ihn noch nicht starten.",
     fieldsTitle: "Deine Werte in den fünf Themen",
     outOfHundred: (score: number) => `${score} von 100`,
     methodSummary: "So wird das Ergebnis berechnet",
@@ -415,16 +412,13 @@ export const KI_CHECK_UI_COPY = {
       `Your overall score is ${score} out of 100. That is level ${level} of 5: ${label}.`,
     selfAssessment: "The result is based on your own assessment.",
     canTitle: "What you can already do",
-    canEmpty:
-      "Your answers put nothing in this list yet. The first step below needs no prior knowledge.",
     missingTitle: "What you are still missing",
-    missingEmpty:
-      "By your answers you are missing none of this. Test it with the steps below.",
     nextTitle: "Your next steps",
     startCourse: "Start course",
     courseOverview: "More about the course",
-    courseAccess:
-      "The course is free. You need an account so that your progress is kept.",
+    courseAccess: "The course is free. You need a learning account to start it.",
+    courseUnavailable:
+      "The course needs a learning account. Sign-in is switched off at the moment, so you cannot start it yet.",
     fieldsTitle: "Your scores in the five topics",
     outOfHundred: (score: number) => `${score} out of 100`,
     methodSummary: "How the result is calculated",
@@ -541,13 +535,13 @@ export const KI_CHECK_PAGE_COPY = {
   de: {
     title: "KI-Check: Wo stehst du?",
     description:
-      "Zehn Fragen ordnen fünf Kompetenzfelder ein und führen zu einem passenden Kurs. Kein Login und keine Datenspeicherung.",
+      "Zehn Fragen zu fünf Themen zeigen dir, was du über KI schon weißt und wie du weitermachst. Du brauchst kein Konto, und deine Antworten werden nicht gespeichert.",
     applicationName: "KI-Check",
   },
   en: {
     title: "AI check: assess your current level",
     description:
-      "Ten questions assess five AI competency fields and identify a relevant course. No login and no stored answers.",
+      "Ten questions on five topics show what you already know about AI and how to go on. You need no login, and your answers are not stored.",
     applicationName: "AI competency check",
   },
 } as const;

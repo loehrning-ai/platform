@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { trackMaterialOpened } from "@/lib/analytics/events";
+import { workshopText } from "@/app/workshops/workshop-copy";
 import { getWorkshopBySlug, getWorkshopKitSlugs } from "@/lib/workshops";
+import { kitLead } from "./kit-copy";
 import { KIT_FACTS } from "./kit-facts";
 import { KitPage, resultJoint } from "./kit-page";
 
@@ -30,13 +32,14 @@ describe("<KitPage>", () => {
       describe(`${slug} ${locale}`, () => {
         const workshop = getWorkshopBySlug(slug, locale)!;
         const kit = workshop.kit!;
+        const howTo = workshopText(workshop, locale).kitHowTo ?? kit.howTo;
         const zip = workshop.materials.find((material) => material.kind === "zip")!;
 
         it("has one h1 in the band and the plain poster, with no motion scene", () => {
           const { container } = render(<KitPage workshop={workshop} locale={locale} />);
           const h1 = screen.getByRole("heading", { level: 1 });
           expect(h1).toHaveTextContent(kit.title);
-          expect(h1.closest("[data-cover-band]")).not.toBeNull();
+          expect(h1.closest("[data-cover-band]")).toHaveTextContent(kitLead(workshop, locale));
           expect(container.querySelectorAll("svg[data-hero-motion]")).toHaveLength(0);
           expect(container.querySelectorAll("svg[data-poster]")).toHaveLength(1);
         });
@@ -78,7 +81,7 @@ describe("<KitPage>", () => {
               if (text) expect(row).toHaveTextContent(text);
             }
             for (const segment of step.segments ?? []) {
-              expect(row).toHaveTextContent(`${segment.display ?? segment.value} ${segment.label}`);
+              expect(row).toHaveTextContent(`${segment.label}: ${segment.display ?? segment.value}`);
             }
           });
         });
@@ -96,7 +99,7 @@ describe("<KitPage>", () => {
               "Upload from computer",
               locale === "en" ? "START-HERE.md" : "START-HIER.md",
               locale === "en" ? "answers/" : "loesungen/",
-              kit.howTo,
+              howTo,
             ]) {
               expect(guide).toHaveTextContent(text);
             }
@@ -107,7 +110,7 @@ describe("<KitPage>", () => {
             return;
           }
           expect(list?.tagName).toBe("OL");
-          expect(container).toHaveTextContent(kit.howTo);
+          expect(container).toHaveTextContent(howTo);
           const lines = [...list!.querySelectorAll(":scope > li")].map((item) => item.textContent);
           if (kit.setup) {
             expect(lines).toEqual([...kit.setup]);

@@ -15,8 +15,8 @@ const assetManifest = JSON.parse(readFileSync(path.resolve(process.cwd(), "../..
   assets: Array<{ path: string; sizeBytes: number; sha256: string }>;
 };
 const courses = [
-  { capability: "workshop-w04", slug: "esg-berichte-mit-ki", scene: "weingut", intro: { de: "Crvena Zemja", en: "Crvena Zemja" }, band: { de: "Tim", en: "Tim" } },
-  { capability: "workshop-w05", slug: "audit-vorbereitung-mit-ki", scene: "today", intro: { de: "erfundene Firma", en: "invented firm" }, band: { de: "Am Montag kommt ein Brief", en: "On Monday a letter arrives" } },
+  { capability: "workshop-w04", slug: "esg-berichte-mit-ki", scene: "weingut", intro: { de: "Crvena Zemja", en: "Crvena Zemja" }, band: { de: "drei ESG-Anfragen", en: "three ESG requests" } },
+  { capability: "workshop-w05", slug: "audit-vorbereitung-mit-ki", scene: "today", intro: { de: "erfundene Firma", en: "invented firm" }, band: { de: "Arbeitsinspektor", en: "labour inspector" } },
 ] as const;
 
 for (const locale of ["de", "en"] as const) {

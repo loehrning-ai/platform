@@ -136,7 +136,11 @@ export default async function OpenSourcePage() {
   return (
     <>
       <JsonLd data={graph} id="open-source-jsonld" />
-      <PageHead title={copy.title} lead={copy.introduction} />
+      <PageHead title={copy.title} lead={copy.introduction}>
+        <p className="max-w-[56ch] text-[1.0625rem] leading-relaxed">
+          {copy.note}
+        </p>
+      </PageHead>
       {/* With one or two tools they follow right below; a list of contents
           would only repeat them. */}
       {entries.length >= 3 ? (

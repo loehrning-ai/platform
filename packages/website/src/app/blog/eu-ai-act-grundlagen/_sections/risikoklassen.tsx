@@ -30,7 +30,8 @@ export function Risikoklassen() {
           heading="Stufe 1: Unannehmbares Risiko"
           margin={
             <>
-              <b>Art. 5</b>, verboten seit 2. Februar 2025
+              <b>Art. 5</b>, verboten seit 2. Februar 2025, zwei weitere Verbote
+              seit 2. Dezember 2026
             </>
           }
         >
@@ -39,7 +40,10 @@ export function Risikoklassen() {
             Arbeitsplatz und in Schulen (außer aus medizinischen oder
             Sicherheitsgründen), ungezieltes Auslesen von Gesichtsbildern aus
             dem Internet für Erkennungsdatenbanken, manipulative Techniken, die
-            Entscheidungen spürbar verzerren.{" "}
+            Entscheidungen spürbar verzerren. Seit dem 2. Dezember 2026 sind
+            auch KI-Systeme verboten, die intime Inhalte über erkennbare
+            Personen ohne deren Zustimmung oder Darstellungen sexuellen
+            Kindesmissbrauchs erzeugen.{" "}
             <Ref>(Quelle: EU AI Act Art. 5 Abs. 1 lit. a bis h)</Ref>
           </p>
         </Row>
@@ -64,7 +68,7 @@ export function Risikoklassen() {
           heading="Stufe 3: Begrenztes Risiko"
           margin={
             <>
-              <b>Art. 50</b>, Transparenzpflichten ab 2. August 2026
+              <b>Art. 50</b>, Transparenzpflichten seit 2. August 2026
             </>
           }
         >
@@ -92,7 +96,7 @@ export function Risikoklassen() {
         notes={[
           {
             title: "GPAI, Art. 51 bis 56",
-            text: "Anbieterpflichten seit 2. August 2025. Kommission kann ab 2. August 2026 durchsetzen.",
+            text: "Anbieterpflichten seit 2. August 2025. Kommission kann sie seit 2. August 2026 durchsetzen.",
             repeats: true,
           },
         ]}
@@ -104,15 +108,20 @@ export function Risikoklassen() {
           unabhängig vom Einsatzzweck ein eigenes Kapitel: Ihre Anbieter
           müssen seit dem 2. August 2025 technische
           Dokumentation bereitstellen, das EU-Urheberrecht achten und eine
-          Zusammenfassung der Trainingsdaten veröffentlichen.{" "}
-          <Ref>(Quelle: EU AI Act Art. 51 bis 56, Art. 113)</Ref>
+          Zusammenfassung der Trainingsdaten veröffentlichen. Für Modelle,
+          die schon vor diesem Tag auf dem Markt waren, läuft die Frist bis
+          zum 2. August 2027.{" "}
+          <Ref>
+            (Quelle: EU AI Act Art. 51 bis 56, Art. 111 Abs. 3, Art. 113)
+          </Ref>
         </p>
         <p>
           Am 10. Juli 2025 veröffentlichte die Kommission einen freiwilligen
           GPAI-Verhaltenskodex, den unter anderem OpenAI, Anthropic, Google
-          und Microsoft unterzeichnet haben. Er hilft beim Nachweis, ersetzt
-          aber keine Konformitätsprüfung. Durchsetzen kann die Kommission die
-          GPAI-Pflichten ab dem 2. August 2026.{" "}
+          und Microsoft unterzeichnet haben. Die Kommission stuft ihn als
+          geeignetes freiwilliges Mittel ein, mit dem Anbieter die
+          Einhaltung der Regeln nachweisen können. Durchsetzen kann sie die
+          GPAI-Pflichten seit dem 2. August 2026.{" "}
           <Ref>
             (Quelle: Europäische Kommission, General-Purpose AI Code of
             Practice, 10. Juli 2025)

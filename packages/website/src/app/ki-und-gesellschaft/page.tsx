@@ -19,8 +19,10 @@ import {
   CourseStart,
   finalQuizFacts,
   lessonTask,
+  unbroken,
   type CourseExcerpt,
 } from "@/features/courses/components/course-landing-sections";
+import { courseSignInNote } from "@/features/courses/components/course-sign-in-note";
 import { TechnicalCourseProgressBar } from "@/features/courses/components/technical-course-progress";
 import type {
   ClaimCheckerProps,
@@ -118,7 +120,7 @@ const LANDING_COPY: Readonly<Record<Locale, LandingCopy>> = {
     lessonsLabel: "Lektionen",
     excerpt: {
       heading: "Stimmt dieser Beitrag?",
-      body: "Er wird gerade überall geteilt. Fünf Behauptungen sind unterstrichen. Vergleiche sie mit dem, was die Prüfung ergeben hat.",
+      body: "Stell dir vor, er wird gerade überall geteilt. Fünf Behauptungen sind unterstrichen. Vergleiche sie mit dem, was die Prüfung ergeben hat.",
       checksHeading: "Das hat die Prüfung ergeben",
       show: "Lösung zeigen",
       hide: "Lösung verbergen",
@@ -132,27 +134,27 @@ const LANDING_COPY: Readonly<Record<Locale, LandingCopy>> = {
     },
     outcomesHeading: "Das kannst du danach",
     outcomes: [
-      "Du erkennst, was eine Schlagzeile wie „X % der Jobs“ misst: ob Technik eine Arbeit berührt, ob sie sie ersetzen könnte, was jemand vorhersagt oder was wirklich passiert ist.",
+      "Du erkennst, was hinter einer Schlagzeile wie „X\u00a0% der Jobs“ steckt: Berührt Technik diese Arbeit nur, könnte sie die Arbeit übernehmen, sagt das jemand voraus, oder ist es schon passiert?",
       "Du prüfst ein virales Video in fünf Schritten und meldest es an der richtigen Stelle.",
-      "Du kannst erklären, warum zwei Fairness-Maße nicht zugleich gelten, und fragst nach den Fehlern je Gruppe.",
+      "Du kannst erklären, warum zwei Fairness-Maße nicht zugleich erfüllt sein können, und fragst nach den Fehlern in jeder Gruppe.",
     ],
-    curriculumHeading: "Lehrplan",
+    curriculumHeading: "Die acht Lektionen",
     curriculumIntro:
       "Zu jeder Lektion gehört eine Übung. Die Lektionen öffnen sich, sobald du mit deinem Lernkonto angemeldet bist.",
     minutes: (count) => `${count} Min.`,
     quiz: ({ questions, minutes, percent }) =>
       `Nach der letzten Lektion öffnet sich ein Abschlussquiz mit ${questions} Fragen und ${minutes} Minuten Zeit. Ab ${percent} Prozent hast du bestanden und kannst deinen Lernnachweis als PDF herunterladen.`,
-    nextCourse: "Weiter zum EU AI Act",
+    nextCourse: "Weiter zum EU AI Act Kurs",
     notesHeading: "Lernnachweis und Quellen",
-    evidenceHeading: "Was der Lernnachweis festhält",
+    evidenceHeading: "Was der Lernnachweis zeigt",
     evidence: [
-      "Er dokumentiert den Abschluss dieses Kurses und das Ergebnis des lokal durchgeführten Abschlussquiz.",
-      "Er ist nicht akkreditiert, nicht servergeprüft und keine amtliche oder berufliche Qualifikation.",
+      "Er hält fest, dass du den Kurs abgeschlossen hast und wie dein Abschlussquiz ausgegangen ist. Das Quiz läuft in deinem Browser.",
+      "Er ist nicht akkreditiert, wird von keinem Server geprüft und ist keine amtliche oder berufliche Qualifikation.",
     ],
     limitsHeading: "Quellen und Grenzen",
     limits: [
-      "Quellen und zeitabhängige Aussagen werden in den einzelnen Lektionen ausgewiesen.",
-      "Der Kurs ersetzt keine Rechtsberatung und keine Prüfung eines konkreten Beschäftigungs- oder Diskriminierungsfalls.",
+      "In jeder Lektion stehen die Quellen und die Aussagen, die sich mit der Zeit ändern können.",
+      "Der Kurs ersetzt keine Rechtsberatung. Geht es um deinen Arbeitsplatz oder um eine Diskriminierung, lass den Fall von Fachleuten prüfen.",
     ],
   },
   en: {
@@ -186,7 +188,7 @@ const LANDING_COPY: Readonly<Record<Locale, LandingCopy>> = {
     lessonsLabel: "lessons",
     excerpt: {
       heading: "Is this post true?",
-      body: "It is being shared everywhere. Five claims are underlined. Compare them with what the check found.",
+      body: "Imagine it is being shared everywhere. Five claims are underlined. Compare them with what the check found.",
       checksHeading: "What the check found",
       show: "Show the solution",
       hide: "Hide the solution",
@@ -204,23 +206,23 @@ const LANDING_COPY: Readonly<Record<Locale, LandingCopy>> = {
       "You check a viral video in five steps and report it in the right place.",
       "You can explain why two fairness measures cannot both hold, and you ask for the errors per group.",
     ],
-    curriculumHeading: "Course plan",
+    curriculumHeading: "The eight lessons",
     curriculumIntro:
       "Every lesson comes with an exercise. The lessons open once you are signed in with your learning account.",
     minutes: (count) => `${count} min`,
     quiz: ({ questions, minutes, percent }) =>
       `After the last lesson a final quiz opens, with ${questions} questions and ${minutes} minutes to answer them. You pass with ${percent} percent and can then download your completion record as a PDF.`,
-    nextCourse: "Continue to the EU AI Act",
+    nextCourse: "Continue to the EU AI Act Course",
     notesHeading: "Completion record and sources",
-    evidenceHeading: "What the completion record establishes",
+    evidenceHeading: "What the completion record shows",
     evidence: [
-      "It records completion of this course and the result of the locally administered final quiz.",
-      "It is not accredited, server-verified, or an official or professional qualification.",
+      "It records that you completed the course and how your final quiz went. The quiz runs in your browser.",
+      "It is not accredited, server-verified or an official or professional qualification.",
     ],
     limitsHeading: "Sources and limits",
     limits: [
-      "Sources and time-dependent claims are identified in the individual lessons.",
-      "The course is not legal advice and does not assess a specific employment or discrimination case.",
+      "Each lesson lists its sources and the claims that may change over time.",
+      "The course is not legal advice. If your own job or a case of discrimination is at stake, ask a specialist to assess it.",
     ],
   },
 };
@@ -335,7 +337,7 @@ function PostExercise({
                   key={index}
                   className="underline decoration-[#b73a15] decoration-[3px] underline-offset-[6px]"
                 >
-                  {segment.text}
+                  {unbroken(segment.text)}
                 </span>
               ) : (
                 segment.text
@@ -352,7 +354,7 @@ function PostExercise({
                 className="border-t border-border py-4 text-[1.0625rem] leading-relaxed"
               >
                 <dt className="font-bold">{source.label}</dt>
-                <dd className="mt-1">{source.text}</dd>
+                <dd className="mt-1">{unbroken(source.text)}</dd>
               </div>
             ))}
           </dl>
@@ -371,7 +373,7 @@ function PostExercise({
               key={claim.id}
               className="grid gap-x-8 gap-y-1 border-t border-border py-4 text-[1.0625rem] leading-relaxed lg:grid-cols-[minmax(0,1.1fr)_8rem_minmax(0,2fr)]"
             >
-              <span className="min-w-0">{quoteOf(claim.id)}</span>
+              <span className="min-w-0">{unbroken(quoteOf(claim.id))}</span>
               <strong>{copy.verdicts[claim.verdict]}</strong>
               <span className="min-w-0">{claim.why}</span>
             </li>
@@ -423,6 +425,7 @@ export default async function KiUndGesellschaftLandingPage() {
                     href={localizeHref(coursePath, locale)}
                     label={copy.start}
                     facts={copy.facts}
+                    signInNote={courseSignInNote(COURSE_SLUG, locale)}
                     progress={
                       <TechnicalCourseProgressBar
                         courseSlug={COURSE_SLUG}
@@ -473,7 +476,11 @@ export default async function KiUndGesellschaftLandingPage() {
             })),
           }))}
         >
-          <p>{copy.quiz(finalQuizFacts(getCourseConfig(COURSE_SLUG, locale)))}</p>
+          <p>
+            {unbroken(
+              copy.quiz(finalQuizFacts(getCourseConfig(COURSE_SLUG, locale))),
+            )}
+          </p>
           <CourseNextLink href={localizeHref("/eu-ai-act-kurs", locale)}>
             {copy.nextCourse}
           </CourseNextLink>

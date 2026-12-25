@@ -7,11 +7,11 @@ import { RunMarks } from "./run-marks";
 
 const COPY = {
   de: {
-    caption: "Drei Aufgaben, drei Apps, je drei Durchläufe",
+    caption: "Drei Aufgaben, drei Apps, je drei Versuche",
     task: "Aufgabe",
   },
   en: {
-    caption: "Three tasks, three apps, three runs each",
+    caption: "Three tasks, three apps, three tries each",
     task: "Task",
   },
 } as const;

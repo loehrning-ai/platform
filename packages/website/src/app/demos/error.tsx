@@ -37,8 +37,8 @@ export default function Error({
         <button type="button" onClick={() => reset()} className={SITE_BUTTON}>
           {copy.retry}
         </button>
-        <Link href={localizeHref("/kurse", locale)} className={SITE_BUTTON_QUIET}>
-          {copy.courses}
+        <Link href={localizeHref("/workshops", locale)} className={SITE_BUTTON_QUIET}>
+          {copy.workshops}
         </Link>
       </div>
     </div>

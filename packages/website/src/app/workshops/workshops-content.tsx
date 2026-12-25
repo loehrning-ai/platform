@@ -17,7 +17,14 @@ import {
 } from "@/components/site/classes";
 import { PageHead } from "@/components/site/page-head";
 import { cx } from "@/components/werk/cx";
+import { formatDate } from "@/components/workshops/detail-copy";
+import { wholeWords } from "@/components/workshops/workshop-band";
 import "@/components/site/bands.css";
+import {
+  WORKSHOP_PAGE_COPY,
+  workshopText,
+  type WorkshopGroup,
+} from "./workshop-copy";
 import { splitTitle } from "./workshop-title";
 
 interface Props {
@@ -34,9 +41,6 @@ const NEW_WORKSHOPS: ReadonlySet<WorkshopNumber> = new Set(["07"]);
  */
 const RECOMMENDED_START: WorkshopNumber = "03";
 
-/** What a workshop works on: papers that must prove something, or figures. */
-type WorkshopGroup = "documents" | "figures";
-
 const GROUP_OF: Readonly<Record<WorkshopNumber, WorkshopGroup>> = {
   "01": "figures",
   "02": "figures",
@@ -52,304 +56,6 @@ const GROUP_OF: Readonly<Record<WorkshopNumber, WorkshopGroup>> = {
  * keeps every published workshop mapped, so this only guards new entries.
  */
 const FALLBACK_POSTER: WorkshopPlakat = { plakat: "lemons", motif: "fan" };
-
-interface WorkshopHubText {
-  /** The job it helps with, as the finder beside the title lists it. */
-  readonly task: string;
-  readonly who: string;
-  /** A limit of the case that decides whether it fits. */
-  readonly whoNote?: string;
-  /** One sentence on what you do. */
-  readonly sentence: string;
-  readonly needs: string;
-  readonly takeaway: string;
-}
-
-interface HubCopy {
-  readonly title: string;
-  readonly lead: string;
-  readonly ask: string;
-  /** Split around the linked title of the recommended first workshop. */
-  readonly start: readonly [before: string, after: string];
-  readonly finder: string;
-  readonly empty: string;
-  readonly isNew: string;
-  readonly view: string;
-  readonly groups: Readonly<
-    Record<WorkshopGroup, { readonly title: string; readonly lead: string }>
-  >;
-  readonly labels: {
-    readonly who: string;
-    readonly time: string;
-    readonly needs: string;
-    readonly takeaway: string;
-  };
-  readonly time: (live: number | undefined, self: number) => string;
-  /** Takes an already formatted date. */
-  readonly heldOn: (date: string) => string;
-  /** Said when the slides or the lab are not in the page's language. */
-  readonly foreignSlides: string;
-  readonly foreignLab: string;
-  readonly boundary: string;
-  readonly team: {
-    readonly title: string;
-    readonly text: readonly string[];
-    readonly portraitAlt: string;
-    readonly selfTitle: string;
-    /** Takes the numbers of the workshops whose slides have a presenter view. */
-    readonly selfText: (numbers: readonly string[]) => string;
-  };
-  readonly workshops: Readonly<Record<string, WorkshopHubText>>;
-}
-
-const HUB_COPY: Readonly<Record<Locale, HubCopy>> = {
-  de: {
-    title: "KI-Workshops zum Mitmachen",
-    lead: "Du übst an den Dateien einer erfundenen Firma, was KI bei einer Aufgabe im Büro kann und wo sie sich irrt. Folien, Übungen und Dateien sind kostenlos und ohne Anmeldung offen.",
-    ask: "Workshop anfragen",
-    start: [
-      "Zum Einstieg passt ",
-      ". Dafür reicht ein Browser.",
-    ],
-    finder: "Was steht bei dir an?",
-    empty: "Derzeit ist kein Workshop veröffentlicht.",
-    isNew: "Neu:",
-    view: "Workshop ansehen",
-    groups: {
-      documents: {
-        title: "Angebote, Prüfungen und Fragebögen",
-        lead: "Du arbeitest mit mehreren Dokumenten und belegst jede Antwort mit der Stelle, an der sie steht.",
-      },
-      figures: {
-        title: "Berichte, Prognosen und Auswertungen",
-        lead: "Du prüfst Zahlen aus einer KI oder einem Bericht, bevor jemand danach entscheidet.",
-      },
-    },
-    labels: {
-      who: "Für wen",
-      time: "Dauer",
-      needs: "Du brauchst",
-      takeaway: "Du nimmst mit",
-    },
-    time: (live, self) =>
-      live === undefined
-        ? `Etwa ${self} Minuten allein`
-        : `${live} Minuten in der Gruppe, etwa ${self} allein`,
-    heldOn: (date) => `Live gehalten am ${date}.`,
-    foreignSlides: "Die Folien sind auf Englisch.",
-    foreignLab: "Das Labor im Browser ist auf Englisch.",
-    boundary:
-      "Alle Übungsfirmen sind erfunden, echte Zahlen haben eine Quelle. Die KI-Antworten im Material sind aufgezeichnet oder für die Übung geschrieben.",
-    team: {
-      title: "Ein Workshop für dein Team",
-      text: [
-        "Ich halte ihn selbst, zu einem Thema von dieser Seite oder zu einem Ablauf aus eurem Betrieb. Frag mich auch, wenn ihr dabei mit euren eigenen Dateien arbeiten wollt.",
-        "Schreib mir, worum es geht, wie viele ihr seid und wann es euch passt.",
-      ],
-      portraitAlt: "Tim Löhr vor der Golden Gate Bridge",
-      selfTitle: "Mit den Folien selbst moderieren",
-      selfText: (numbers) =>
-        `Zu ${workshopList(numbers, "und")} gibt es Folien mit einer Moderationsansicht und Notizen. Öffne die Folien am Computer und drück P.`,
-    },
-    workshops: {
-      "ursachen-mit-ki-finden": {
-        task: "Fehlende Bestellungen erklären",
-        who: "Onlinehandel",
-        sentence:
-          "Du verbindest Claude mit der Datenbank eines Onlineshops und prüfst, warum die Bestellungen aus Deutschland zurückgehen.",
-        needs:
-          "Zum Nachmachen Claude Desktop, Node.js und einmal Python. Das geplante Briefing gibt es ab Claude Pro.",
-        takeaway: "Eine belegte Ursache und ein Morgenbriefing aus der Datenbank",
-      },
-      "angebote-mit-ki-vergleichen": {
-        task: "Angebote vergleichen",
-        who: "Einkauf",
-        sentence:
-          "Du bringst drei Angebote für Versandkartons auf dieselbe Basis und findest heraus, welches geliefert und bezahlt am wenigsten kostet.",
-        needs: "Ein Claude-Konto mit Codeausführung, jeder Plan reicht",
-        takeaway:
-          "Eine Vergleichsbasis für den nächsten Einkauf und eine Tabelle, in der jede Zahl ihre Stelle hat",
-      },
-      "audit-vorbereitung-mit-ki": {
-        task: "Eine Prüfung vorbereiten",
-        who: "Büro und Buchhaltung",
-        whoNote: "Der Fall und die Gesetze stammen aus Nordmazedonien.",
-        sentence:
-          "Du ordnest mit Claude die Papiere einer Firma, zu der in vier Tagen der Arbeitsinspektor kommt, und findest die Lücken.",
-        needs: "Ein Claude-Konto mit Codeausführung, jeder Plan reicht",
-        takeaway: "Ein Register der Nachweise, das du wieder nutzen kannst",
-      },
-      "esg-berichte-mit-ki": {
-        task: "ESG-Fragebögen beantworten",
-        who: "Geschäftsführung und Vertrieb",
-        sentence:
-          "Ein Weingut muss drei ESG-Anfragen beantworten. Du prüfst, welche Aussagen seine 13 Dateien belegen und wo ein Dokument fehlt.",
-        needs:
-          "In der Gruppe Stift und Handy, allein ein Claude-Konto mit Codeausführung, jeder Plan reicht",
-        takeaway:
-          "Ein Nachweisregister und einen Claude-Skill, der die nächste Anfrage genauso prüft",
-      },
-      "datenbereitschaft-fuer-ki": {
-        task: "Zahlen aus der KI prüfen",
-        who: "Datenanalyse und Controlling",
-        sentence:
-          "Eine KI rechnet aus richtigen Daten eine falsche Tabelle. Du findest den Fehler und füllst die Fragekarte für eine eigene Zahl aus.",
-        needs: "Einen Browser, Papier und Stift, kein KI-Konto",
-        takeaway: "Eine Fragekarte mit fünf Kästchen für jede Zahl, die du weitergibst",
-      },
-      "geschaeftsberichte-mit-ki-lesen": {
-        task: "Monatsberichte lesen",
-        who: "Controlling und Finanzen",
-        sentence:
-          "Du legst fest, was die Kennzahlen eines Monatsberichts bedeuten, und verfolgst eine Zahl bis zur Datenzeile zurück.",
-        needs: "Die Claude-Desktop-App und einen Plan mit Claude Code (Pro oder Max)",
-        takeaway:
-          "Einen Steckbrief für deine Kennzahlen und einen Claude-Skill für den nächsten Bericht",
-      },
-      "ki-prognosen-einschaetzen": {
-        task: "Prognosen prüfen",
-        who: "Planung und Disposition",
-        sentence:
-          "Du vergleichst eine Wochenprognose mit ihren alten Fehlern und legst fest, welche Menge du planst und wann ein Mensch entscheidet.",
-        needs: "Einen Browser, kein KI-Konto",
-        takeaway: "Eine Prüfregel, nach der du eine Prognose freigibst oder anhältst",
-      },
-    },
-  },
-  en: {
-    title: "Hands-on AI workshops",
-    lead: "You practise on the files of an invented company and see what AI can do with an office task and where it goes wrong. Slides, exercises and files are free and open without an account.",
-    ask: "Ask for a workshop",
-    start: [
-      "A good first one is ",
-      ". A browser is all you need for it.",
-    ],
-    finder: "What are you working on?",
-    empty: "No workshop is currently published.",
-    isNew: "New:",
-    view: "View workshop",
-    groups: {
-      documents: {
-        title: "Offers, audits and questionnaires",
-        lead: "You work with several documents and back every answer with the place it comes from.",
-      },
-      figures: {
-        title: "Reports, forecasts and analyses",
-        lead: "You check figures from an AI or a report before somebody decides on them.",
-      },
-    },
-    labels: {
-      who: "Who it is for",
-      time: "Time",
-      needs: "You need",
-      takeaway: "You take home",
-    },
-    time: (live, self) =>
-      live === undefined
-        ? `About ${self} minutes on your own`
-        : `${live} minutes in a group, about ${self} on your own`,
-    heldOn: (date) => `Run live on ${date}.`,
-    foreignSlides: "The slides are in German.",
-    foreignLab: "The browser lab is in German.",
-    boundary:
-      "All practice companies are invented, and real figures have a source. The AI answers in the materials are recorded or written for the exercise.",
-    team: {
-      title: "A workshop for your team",
-      text: [
-        "I run it myself, on a topic from this page or on a process from your own company. Ask me too if you would like to work with your own files.",
-        "Tell me what it is about, how many of you there are and when it would suit you.",
-      ],
-      portraitAlt: "Tim Löhr in front of the Golden Gate Bridge",
-      selfTitle: "Run it yourself with the slides",
-      selfText: (numbers) =>
-        `${workshopList(numbers, "and")} ${numbers.length === 1 ? "has" : "have"} slides with a presenter view and notes. Open the slides on a computer and press P.`,
-    },
-    workshops: {
-      "ursachen-mit-ki-finden": {
-        task: "Explain missing orders",
-        who: "Online retail",
-        sentence:
-          "You connect Claude to an online shop's database and check why orders from Germany are falling.",
-        needs:
-          "To replay it, Claude Desktop, Node.js and Python once. The scheduled briefing starts with Claude Pro.",
-        takeaway: "A proven cause and a morning briefing from the database",
-      },
-      "angebote-mit-ki-vergleichen": {
-        task: "Compare offers",
-        who: "Purchasing",
-        sentence:
-          "You bring three offers for shipping boxes onto the same basis and find out which one costs least, delivered and paid.",
-        needs: "A Claude account with code execution, any plan will do",
-        takeaway:
-          "A comparison basis for your next purchase and a table in which every number has its source",
-      },
-      "audit-vorbereitung-mit-ki": {
-        task: "Prepare for an audit",
-        who: "Office and accounting",
-        whoNote: "The case and the laws are from North Macedonia.",
-        sentence:
-          "With Claude you sort the papers of a firm that expects the labour inspector in four days, and you find the gaps.",
-        needs: "A Claude account with code execution, any plan will do",
-        takeaway: "A register of the evidence that you can use again",
-      },
-      "esg-berichte-mit-ki": {
-        task: "Answer ESG questionnaires",
-        who: "Management and sales",
-        sentence:
-          "A winery has to answer three ESG requests. You check which statements its 13 files support and where a document is missing.",
-        needs:
-          "In a group a pen and a phone, on your own a Claude account with code execution, any plan will do",
-        takeaway:
-          "An evidence register and a Claude skill that checks the next request the same way",
-      },
-      "datenbereitschaft-fuer-ki": {
-        task: "Check figures from an AI",
-        who: "Data analysis and finance",
-        sentence:
-          "An AI builds a wrong table from correct data. You find the mistake and fill in the question card for a number of your own.",
-        needs: "A browser, paper and a pen, no AI account",
-        takeaway: "A question card with five boxes for every number you pass on",
-      },
-      "geschaeftsberichte-mit-ki-lesen": {
-        task: "Read monthly reports",
-        who: "Finance teams",
-        sentence:
-          "You pin down what the metrics in a monthly report mean and trace one figure back to its data row.",
-        needs: "The Claude desktop app and a plan with Claude Code (Pro or Max)",
-        takeaway:
-          "A card that defines your metrics and a Claude skill for the next report",
-      },
-      "ki-prognosen-einschaetzen": {
-        task: "Check forecasts",
-        who: "Planning and scheduling",
-        sentence:
-          "You compare a weekly forecast with its past errors and set the quantity you plan and when a person decides.",
-        needs: "A browser, no AI account",
-        takeaway: "A rule for when you release a forecast and when you stop it",
-      },
-    },
-  },
-};
-
-/** "Workshop 02" or "den Workshops 02, 03 und 04". */
-function workshopList(numbers: readonly string[], and: "und" | "and"): string {
-  if (numbers.length === 1) return `Workshop ${numbers[0]}`;
-  const list = `${numbers.slice(0, -1).join(", ")} ${and} ${numbers.at(-1)}`;
-  return and === "und" ? `den Workshops ${list}` : `Workshops ${list}`;
-}
-
-/** The hub's words for a workshop; the registry's own until it has some. */
-function hubText(workshop: Workshop, locale: Locale): WorkshopHubText {
-  return (
-    HUB_COPY[locale].workshops[workshop.slug] ?? {
-      task: workshop.topic,
-      who: workshop.audience[0] ?? workshop.topic,
-      sentence: workshop.summary,
-      needs: workshop.needs[0] ?? "",
-      takeaway: workshop.outcome,
-    }
-  );
-}
 
 /**
  * Hub order: newest first, so the latest workshop leads the page. The
@@ -387,21 +93,9 @@ function languageNote(workshop: Workshop, locale: Locale): string | undefined {
     workshop.materials.some(
       (material) => material.role === role && material.language !== locale,
     );
-  if (foreign("deck")) return HUB_COPY[locale].foreignSlides;
-  if (foreign("lab")) return HUB_COPY[locale].foreignLab;
+  if (foreign("deck")) return WORKSHOP_PAGE_COPY[locale].hub.foreignSlides;
+  if (foreign("lab")) return WORKSHOP_PAGE_COPY[locale].hub.foreignLab;
   return undefined;
-}
-
-/** The date stays on one line. */
-function formatDate(iso: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  })
-    .format(new Date(`${iso}T00:00:00Z`))
-    .replaceAll(" ", "\u00a0");
 }
 
 /** Facts read as sentences once a second one follows. */
@@ -423,7 +117,7 @@ const ROW_LINK =
   "after:absolute after:inset-0 supports-[selector(:has(*))]:focus-visible:outline-none";
 
 export function WorkshopsContent({ workshops, locale }: Props) {
-  const copy = HUB_COPY[locale];
+  const copy = WORKSHOP_PAGE_COPY[locale].hub;
   const ordered = orderWorkshopsForHub(workshops);
   const [newest, ...others] = ordered;
   const groups = groupWorkshops(others);
@@ -435,6 +129,10 @@ export function WorkshopsContent({ workshops, locale }: Props) {
   );
   const withPresenter = workshops
     .filter(hasPresenterView)
+    .map((workshop) => workshop.number)
+    .sort();
+  const withoutPresenter = workshops
+    .filter((workshop) => !hasPresenterView(workshop))
     .map((workshop) => workshop.number)
     .sort();
   const askHref = localizeHref(`/#${letterAnchor("workshop")}`, locale);
@@ -519,6 +217,7 @@ export function WorkshopsContent({ workshops, locale }: Props) {
 
       <TeamBand
         withPresenter={withPresenter}
+        withoutPresenter={withoutPresenter}
         askHref={askHref}
         locale={locale}
       />
@@ -540,11 +239,11 @@ function Finder({
   return (
     <nav aria-labelledby="workshop-finder" className="hidden lg:block">
       <p id="workshop-finder" className="pb-3 text-lg font-bold">
-        {HUB_COPY[locale].finder}
+        {WORKSHOP_PAGE_COPY[locale].hub.finder}
       </p>
       <ul className="border-b border-foreground">
         {workshops.map((workshop) => {
-          const text = hubText(workshop, locale);
+          const text = workshopText(workshop, locale);
           return (
             <li key={workshop.slug} className="border-t border-foreground">
               <a
@@ -605,22 +304,22 @@ function Facts({
   readonly locale: Locale;
   readonly className?: string;
 }) {
-  const copy = HUB_COPY[locale];
-  const text = hubText(workshop, locale);
+  const { hub, labels, time } = WORKSHOP_PAGE_COPY[locale];
+  const text = workshopText(workshop, locale);
   const { liveRunAt } = workshop.provenance;
   return (
     <dl className={cx("text-[1.0625rem] leading-normal", className)}>
-      <Fact label={copy.labels.who}>{sentences(text.who, text.whoNote)}</Fact>
-      <Fact label={copy.labels.time}>
+      <Fact label={labels.who}>{sentences(text.who, text.whoNote)}</Fact>
+      <Fact label={labels.time}>
         {sentences(
-          copy.time(workshop.minutesLive, workshop.minutesSelfStudy),
-          liveRunAt ? copy.heldOn(formatDate(liveRunAt, locale)) : undefined,
+          time(workshop.minutesLive, workshop.minutesSelfStudy),
+          liveRunAt ? hub.heldOn(formatDate(liveRunAt, locale)) : undefined,
         )}
       </Fact>
-      <Fact label={copy.labels.needs}>
+      <Fact label={labels.needs}>
         {sentences(text.needs, languageNote(workshop, locale))}
       </Fact>
-      <Fact label={copy.labels.takeaway}>{text.takeaway}</Fact>
+      <Fact label={labels.takeaway}>{text.takeaway}</Fact>
     </dl>
   );
 }
@@ -632,7 +331,7 @@ function NewestWorkshop({
   readonly workshop: Workshop;
   readonly locale: Locale;
 }) {
-  const copy = HUB_COPY[locale];
+  const copy = WORKSHOP_PAGE_COPY[locale].hub;
   const headingId = `workshop-${workshop.slug}-heading`;
   return (
     <article
@@ -640,18 +339,18 @@ function NewestWorkshop({
       data-testid="workshop-row"
       aria-labelledby={headingId}
       className={cx(
-        "relative grid scroll-mt-24 gap-x-16 gap-y-7 outline-offset-4 md:grid-cols-2 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]",
+        "relative grid scroll-mt-24 gap-x-10 gap-y-7 outline-offset-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-x-16 xl:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]",
         ROW_FOCUS,
       )}
     >
       <Poster workshop={workshop} />
-      <div className="lg:self-end">
+      <div>
         <h2 id={headingId} className={SITE_H2}>
           {NEW_WORKSHOPS.has(workshop.number) ? `${copy.isNew} ` : null}
           {workshop.title}
         </h2>
         <p className={`${SITE_LEAD} mt-4 max-w-[46ch]`}>
-          {hubText(workshop, locale).sentence}
+          {workshopText(workshop, locale).sentence}
         </p>
         <Facts workshop={workshop} locale={locale} className="mt-7" />
         <Link
@@ -680,9 +379,9 @@ function WorkshopRow({
   readonly workshop: Workshop;
   readonly locale: Locale;
 }) {
-  const copy = HUB_COPY[locale];
+  const { time } = WORKSHOP_PAGE_COPY[locale];
   const headingId = `workshop-${workshop.slug}-heading`;
-  const text = hubText(workshop, locale);
+  const text = workshopText(workshop, locale);
   const title = splitTitle(workshop.title);
   return (
     <article
@@ -708,7 +407,7 @@ function WorkshopRow({
               ROW_LINK,
             )}
           >
-            {title.head}
+            {wholeWords(title.head, "min-[380px]:whitespace-nowrap")}
             {title.subtitle ? (
               <span className="max-md:sr-only">: {title.subtitle}</span>
             ) : null}
@@ -718,7 +417,7 @@ function WorkshopRow({
           data-workshop-meta=""
           className="mt-2 text-[1.0625rem] leading-snug text-muted-foreground md:hidden"
         >
-          {text.who}. {copy.time(workshop.minutesLive, workshop.minutesSelfStudy)}.
+          {text.who}. {time(workshop.minutesLive, workshop.minutesSelfStudy)}.
         </p>
         <p className="mt-3 max-w-[58ch] text-lg leading-relaxed text-pretty max-md:hidden">
           {text.sentence}
@@ -736,14 +435,16 @@ function WorkshopRow({
 /** Ask Tim for a session, or run one with the slides. */
 function TeamBand({
   withPresenter,
+  withoutPresenter,
   askHref,
   locale,
 }: {
   readonly withPresenter: readonly string[];
+  readonly withoutPresenter: readonly string[];
   readonly askHref: string;
   readonly locale: Locale;
 }) {
-  const copy = HUB_COPY[locale];
+  const copy = WORKSHOP_PAGE_COPY[locale].hub;
   return (
     <section
       aria-labelledby="workshop-team"
@@ -774,7 +475,7 @@ function TeamBand({
             <div className="mt-10 max-w-[36rem] border-t border-[var(--day-ink)] pt-5">
               <h3 className={SITE_H3}>{copy.team.selfTitle}</h3>
               <p className="mt-2 text-lg leading-relaxed">
-                {copy.team.selfText(withPresenter)}
+                {copy.team.selfText(withPresenter, withoutPresenter)}
               </p>
             </div>
           ) : null}

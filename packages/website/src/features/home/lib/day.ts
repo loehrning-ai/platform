@@ -33,6 +33,18 @@ export function sunCovers(sun: number, stop: number): boolean {
   return Math.abs(shortestWay(sun, stop)) < 90;
 }
 
+/** The task whose hour is closest to `minute`, counted around midnight. */
+export function nearestTask<T extends { readonly hour: number }>(
+  tasks: readonly T[],
+  minute: number,
+): T {
+  const distance = (task: T) =>
+    Math.abs(shortestWay(minute, task.hour * 60));
+  return tasks.reduce((best, task) =>
+    distance(task) < distance(best) ? task : best,
+  );
+}
+
 /** Position on the ring as percentages of the square that holds it. */
 export function ringPoint(
   minute: number,

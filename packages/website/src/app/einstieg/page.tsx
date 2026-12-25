@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { TEXT_LINK } from "@/app/hilfe/text-layout";
+import { TEXT_LINK } from "@/components/site/text-layout";
 import { PosterArt } from "@/components/plakat";
 import {
   SITE_BUTTON,
@@ -36,6 +36,7 @@ import { WORKSHOPS } from "@/lib/workshops";
 import { ENTRY_PAGE_COPY } from "./einstieg-copy";
 
 const PATH = "/einstieg";
+const EXPLANATION_ID = "was-ist-ki";
 const AI_ACT_SOURCE = "https://eur-lex.europa.eu/eli/reg/2024/1689/oj";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -81,7 +82,7 @@ function EinstiegContent({ locale }: { readonly locale: Locale }) {
     publisher: { "@id": ORG_ID },
   };
 
-  const { title, lead, starts, ai, author, authorLink } =
+  const { title, lead, leadLink, starts, ai, author, authorLink } =
     ENTRY_PAGE_COPY[locale];
   const word = (count: number) => numberWord(locale, count);
   const learnPicture = coursePeoplePicture("ki-fuehrerschein");
@@ -96,7 +97,18 @@ function EinstiegContent({ locale }: { readonly locale: Locale }) {
       <JsonLd data={article} id="einstieg-article-jsonld" />
 
       <article>
-        <PageHead title={title} lead={lead} />
+        <PageHead
+          title={title}
+          lead={
+            <>
+              {lead}{" "}
+              <a href={`#${EXPLANATION_ID}`} className={TEXT_LINK}>
+                {leadLink}
+              </a>
+              .
+            </>
+          }
+        />
 
         <ol className={SITE_CONTAINER} data-orientation-actions>
           <Start
@@ -210,6 +222,7 @@ function EinstiegContent({ locale }: { readonly locale: Locale }) {
         </ol>
 
         <section
+          id={EXPLANATION_ID}
           aria-labelledby="definition-heading"
           data-band="apricot"
           className="mt-10 lg:mt-16"
@@ -262,7 +275,7 @@ function EinstiegContent({ locale }: { readonly locale: Locale }) {
   );
 }
 
-/** One way in: a picture of it, what the visitor wants, what to do. */
+/** One way in: a picture of it, what the visitor can do, where it is. */
 function Start({
   title,
   text,
@@ -276,7 +289,7 @@ function Start({
 }) {
   return (
     <li className="grid gap-x-10 gap-y-5 border-t border-foreground py-6 sm:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-x-16 lg:py-8">
-      <div className="aspect-[16/10] overflow-hidden sm:self-start">
+      <div className="aspect-[2/1] overflow-hidden sm:aspect-[16/10] sm:self-start">
         {picture}
       </div>
       <div className="grid gap-x-12 gap-y-3 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">

@@ -1,13 +1,6 @@
 import Link from "next/link";
 import type { Book } from "@/features/books/lib/books";
-import type { BookChapterMeta } from "@/features/books/lib/book-reader-content";
-import { MIN_CELL } from "@/features/books/explorer/model";
-import { ChapterRows } from "@/features/books/reader/chapter-list";
-import {
-  BOOK_PAGE_COPY,
-  getCompanionCourse,
-  type LocalizedBookDisplay,
-} from "@/features/books/lib/book-copy";
+import { BOOK_PAGE_COPY, type LocalizedBookDisplay } from "@/features/books/lib/book-copy";
 import {
   SITE_BUTTON,
   SITE_BUTTON_QUIET,
@@ -21,29 +14,21 @@ import { FindingChart, type BookFinding } from "./finding-chart";
 import "@/components/site/bands.css";
 
 /**
- * /buecher while there is one book: what it is about and the way into chapter
- * 1 beside one of its findings as a chart, then what each chapter answers. The
- * page of the book has its headline share, the results and the sources. A
- * second published book needs a new layout, not a second row of this one
- * (page.locale.test.tsx says so).
+ * /buecher while there is one book: one band that says what the book is about,
+ * sends the reader to it, and shows one of its findings as a chart. The
+ * chapters, the results and the sources are on the page of the book. A second
+ * published book needs a list here, not a second band (page.locale.test.tsx
+ * says so).
  */
 
 export interface BookEntry {
   readonly book: Book;
   /** Display copy, with the title from the locale's manifest. */
   readonly display: LocalizedBookDisplay;
-  readonly chapters: readonly BookChapterMeta[];
+  /** Slug of chapter 1, or null for a book without chapters. */
+  readonly firstChapter: string | null;
   /** The chart of the page, or null when the book has no such figure. */
   readonly finding: BookFinding | null;
-}
-
-function formatReviewDate(value: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${value}T00:00:00Z`));
 }
 
 export function BuecherContent({
@@ -66,72 +51,60 @@ export function BuecherContent({
     );
   }
 
-  const { book, display, chapters, finding } = entry;
-  const first = chapters[0];
-  const landingHref = localizeHref(book.readerHref, locale);
+  const { book, display, firstChapter, finding } = entry;
   const pdfLoginHref =
     accountEnabled && book.pdfPath
       ? `${localizeHref("/login", locale)}?next=${encodeURIComponent(book.pdfPath)}`
       : null;
 
   return (
-    <article id={book.id} data-testid="book-card" aria-labelledby="buecher-heading" className="scroll-mt-24">
-      <header data-band="sky">
-        <div className={`${SITE_CONTAINER} grid items-start gap-x-16 gap-y-10 pb-12 pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:pb-20 lg:pt-20`}>
-          <div>
-            <h1 id="buecher-heading" className={`${SITE_H1} max-w-[14ch]`}>
-              {copy.heading}
-            </h1>
-            <p className={`${SITE_LEAD} mt-5 max-w-[44ch]`} data-book-lead="">
-              {copy.lede(display.title, book.readingTimeMinutes)}
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              {first ? (
-                <Link
-                  href={localizeHref(`/buecher/${book.id}/${first.slug}`, locale)}
-                  aria-label={`${copy.readChapter(1)}: ${display.title}`}
-                  className={SITE_BUTTON}
-                  data-book-start=""
-                >
-                  {copy.readChapter(1)}
-                </Link>
-              ) : null}
+    <article
+      id={book.id}
+      data-band="sky"
+      data-testid="book-card"
+      aria-labelledby="buecher-heading"
+      className="scroll-mt-24"
+    >
+      <div className={`${SITE_CONTAINER} grid items-start gap-x-12 gap-y-10 pb-12 pt-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:pb-24 lg:pt-20 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] xl:gap-x-16`}>
+        <div>
+          <h1 id="buecher-heading" className={`${SITE_H1} max-w-[14ch]`}>
+            {copy.heading}
+          </h1>
+          <p className={`${SITE_LEAD} mt-5 max-w-[44ch]`} data-book-lead="">
+            {copy.lede(display.title, book.readingTimeMinutes)}
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link
+              href={localizeHref(book.readerHref, locale)}
+              aria-label={`${copy.openBook}: ${display.title}`}
+              className={SITE_BUTTON}
+              data-book-open=""
+            >
+              {copy.openBook}
+            </Link>
+            {firstChapter ? (
               <Link
-                href={landingHref}
-                aria-label={`${copy.openBook}: ${display.title}`}
+                href={localizeHref(`/buecher/${book.id}/${firstChapter}`, locale)}
+                aria-label={`${copy.readChapter(1)}: ${display.title}`}
                 className={SITE_BUTTON_QUIET}
-                data-book-open=""
+                data-book-start=""
               >
-                {copy.openBook}
-              </Link>
-            </div>
-            {pdfLoginHref ? (
-              <Link
-                href={pdfLoginHref}
-                aria-label={`${copy.pdfAfterLogin(book.pageCount)}: ${display.title}`}
-                className={`${SITE_LINK} mt-3`}
-                data-book-pdf=""
-              >
-                {copy.pdfAfterLogin(book.pageCount)}
+                {copy.readChapter(1)}
               </Link>
             ) : null}
           </div>
-          {finding ? <FindingChart finding={finding} locale={locale} /> : null}
+          {pdfLoginHref ? (
+            <Link
+              href={pdfLoginHref}
+              aria-label={`${copy.pdfAfterLogin(book.pageCount)}: ${display.title}`}
+              className={`${SITE_LINK} mt-3`}
+              data-book-pdf=""
+            >
+              {copy.pdfAfterLogin(book.pageCount)}
+            </Link>
+          ) : null}
         </div>
-      </header>
-
-      <div className={`${SITE_CONTAINER} pb-16 pt-12 lg:pb-28 lg:pt-24`}>
-        <ChapterRows bookId={book.id} chapters={chapters} locale={locale} heading={copy.chaptersHeading} show="answers" />
-
-        <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-1">
-          <p className="max-w-[62ch] text-[1.0625rem] text-muted-foreground" data-book-provenance="">
-            {copy.reviewed(formatReviewDate(book.lastReviewed, locale))}
-            {display.adaptationNote ? ` ${copy.aggregates(MIN_CELL)}` : null}
-          </p>
-          <Link href={localizeHref(book.relatedResourceHref, locale)} className={SITE_LINK}>
-            {copy.companion(getCompanionCourse(book, locale))}
-          </Link>
-        </div>
+        {finding ? <FindingChart finding={finding} locale={locale} /> : null}
       </div>
     </article>
   );

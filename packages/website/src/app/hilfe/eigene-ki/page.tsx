@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ContentsNav, TEXT_GRID } from "@/app/hilfe/text-layout";
+import { ContentsNav, TEXT_GRID } from "@/components/site/text-layout";
 import { SITE_CONTAINER, SITE_H3, SITE_LINK } from "@/components/site/classes";
 import { PageHead } from "@/components/site/page-head";
 import { CommandCopyButton } from "@/features/open-source/components/command-copy-button";

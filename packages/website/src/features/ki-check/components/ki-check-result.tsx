@@ -22,39 +22,149 @@ import type {
 import type { KiCheckResult } from "@/features/ki-check/lib/types";
 import { DimensionBars } from "./dimension-bars";
 
+/** A list that stands alone gets its heading on the left, like other rows. */
 function Findings({
   title,
   sentences,
-  empty,
+  alone,
 }: {
   readonly title: string;
   readonly sentences: readonly string[];
-  readonly empty: string;
+  readonly alone: boolean;
 }) {
   return (
-    <section>
-      <h2 className={SITE_H2}>{title}</h2>
-      {sentences.length > 0 ? (
-        <ul className="mt-6 border-b border-hairline">
-          {sentences.map((sentence) => (
-            <li
-              key={sentence}
-              className="border-t border-hairline py-3.5 text-lg leading-relaxed"
-            >
-              {sentence}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-6 max-w-[56ch] border-t border-hairline pt-3.5 text-lg leading-relaxed text-muted-foreground">
-          {empty}
-        </p>
+    <section
+      className={cx(
+        alone && "lg:col-span-2 lg:grid lg:grid-cols-2 lg:gap-x-16",
       )}
+    >
+      <h2 className={SITE_H2}>{title}</h2>
+      <ul
+        className={cx(
+          "mt-6 border-b border-hairline",
+          alone && "lg:mt-0",
+        )}
+      >
+        {sentences.map((sentence) => (
+          <li
+            key={sentence}
+            className="border-t border-hairline py-3.5 text-lg leading-relaxed"
+          >
+            {sentence}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
-/** The answer to "Wo stehst du?": what works, what is missing, what to do. */
+const STEP_ROW = "grid gap-x-16 border-t border-foreground py-8 lg:py-10";
+
+function CourseStep({
+  locale,
+  recommendation,
+  available,
+}: {
+  readonly locale: Locale;
+  readonly recommendation: KiCheckRecommendation;
+  readonly available: boolean;
+}) {
+  const ui = KI_CHECK_UI_COPY[locale];
+  // Only the derived course slug is sent, never an answer.
+  const overview = (
+    <Link
+      href={recommendation.courseHref}
+      onClick={() => trackKiCheck("cta_course", recommendation.slug)}
+      className={SITE_LINK}
+    >
+      {ui.courseOverview}
+    </Link>
+  );
+
+  return (
+    <li
+      className={cx(
+        STEP_ROW,
+        "items-center gap-y-7",
+        Boolean(recommendation.coverImage) && "lg:grid-cols-2",
+      )}
+      data-ki-check-course
+    >
+      {recommendation.coverImage ? (
+        <Image
+          src={recommendation.coverImage}
+          alt={recommendation.coverImageAlt}
+          width={1440}
+          height={630}
+          sizes="(min-width: 1280px) 35rem, (min-width: 1024px) 45vw, 100vw"
+          className="h-auto w-full"
+        />
+      ) : null}
+      <div>
+        <h3 className={cx(SITE_H3, "lg:text-3xl")}>
+          {recommendation.courseTitle}
+        </h3>
+        <p className="mt-3 max-w-[56ch] text-lg leading-relaxed">
+          {recommendation.reasoning}
+        </p>
+        <p className="mt-2 max-w-[56ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
+          {available ? ui.courseAccess : ui.courseUnavailable}
+        </p>
+        {available ? (
+          <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
+            <Link
+              href={recommendation.startHref}
+              prefetch={false}
+              data-primary-action
+              onClick={() => trackKiCheck("cta_start", recommendation.slug)}
+              className={SITE_BUTTON}
+            >
+              {ui.startCourse}
+            </Link>
+            {overview}
+          </div>
+        ) : (
+          <div className="mt-2">{overview}</div>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function PracticeRow({
+  step,
+  primary,
+}: {
+  readonly step: PracticeStep;
+  readonly primary: boolean;
+}) {
+  return (
+    <li className={cx(STEP_ROW, "gap-y-3 lg:grid-cols-2")}>
+      <h3 className={cx(SITE_H3, "max-w-[26ch] text-balance")}>{step.title}</h3>
+      <div>
+        <p className="max-w-[56ch] text-lg leading-relaxed">{step.body}</p>
+        <Link
+          href={step.href}
+          prefetch={false}
+          data-primary-action={primary ? "" : undefined}
+          className={
+            primary
+              ? cx(SITE_BUTTON, "mt-5")
+              : cx(SITE_LINK, "mt-2 text-[1.0625rem]")
+          }
+        >
+          {step.linkLabel}
+        </Link>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * The answer to "Wo stehst du?": what to do next, then what works and what is
+ * missing. The course comes first. While it cannot be opened, the practice
+ * steps come first, because they work without an account.
+ */
 export function KiCheckResultPage({
   locale,
   result,
@@ -62,6 +172,7 @@ export function KiCheckResultPage({
   missing,
   recommendation,
   practice,
+  coursesAvailable,
   headingRef,
   onRestart,
 }: {
@@ -71,10 +182,18 @@ export function KiCheckResultPage({
   readonly missing: readonly string[];
   readonly recommendation: KiCheckRecommendation;
   readonly practice: readonly PracticeStep[];
+  readonly coursesAvailable: boolean;
   readonly headingRef: Ref<HTMLHeadingElement>;
   readonly onRestart: () => void;
 }) {
   const ui = KI_CHECK_UI_COPY[locale];
+  const courseStep = (
+    <CourseStep
+      locale={locale}
+      recommendation={recommendation}
+      available={coursesAvailable}
+    />
+  );
 
   return (
     <div data-diagnostic-state="result">
@@ -101,96 +220,42 @@ export function KiCheckResultPage({
         </div>
       </header>
 
+      <section className={cx(SITE_CONTAINER, "pt-14 lg:pt-20")}>
+        <h2 className={SITE_H2}>{ui.nextTitle}</h2>
+        <ol className="mt-8 border-b border-foreground">
+          {coursesAvailable ? courseStep : null}
+          {practice.map((step, index) => (
+            <PracticeRow
+              key={step.href}
+              step={step}
+              primary={!coursesAvailable && index === 0}
+            />
+          ))}
+          {coursesAvailable ? null : courseStep}
+        </ol>
+      </section>
+
       <div
         className={cx(
           SITE_CONTAINER,
-          "grid gap-x-16 gap-y-14 py-14 lg:grid-cols-2 lg:py-20",
+          "grid gap-x-16 gap-y-14 pt-16 lg:grid-cols-2 lg:pt-24",
         )}
       >
-        <Findings title={ui.canTitle} sentences={can} empty={ui.canEmpty} />
-        <Findings
-          title={ui.missingTitle}
-          sentences={missing}
-          empty={ui.missingEmpty}
-        />
+        {can.length > 0 ? (
+          <Findings
+            title={ui.canTitle}
+            sentences={can}
+            alone={missing.length === 0}
+          />
+        ) : null}
+        {missing.length > 0 ? (
+          <Findings
+            title={ui.missingTitle}
+            sentences={missing}
+            alone={can.length === 0}
+          />
+        ) : null}
       </div>
-
-      <section className={SITE_CONTAINER}>
-        <h2 className={SITE_H2}>{ui.nextTitle}</h2>
-        <ol className="mt-8 border-b border-foreground">
-          <li
-            className={cx(
-              "grid items-center gap-x-16 gap-y-7 border-t border-foreground py-8 lg:py-10",
-              Boolean(recommendation.coverImage) && "lg:grid-cols-2",
-            )}
-          >
-            {recommendation.coverImage ? (
-              <Image
-                src={recommendation.coverImage}
-                alt={recommendation.coverImageAlt}
-                width={1440}
-                height={630}
-                sizes="(min-width: 1280px) 35rem, (min-width: 1024px) 45vw, 100vw"
-                className="h-auto w-full"
-              />
-            ) : null}
-            <div>
-              <h3 className={cx(SITE_H3, "lg:text-3xl")}>
-                {recommendation.courseTitle}
-              </h3>
-              <p className="mt-3 max-w-[56ch] text-lg leading-relaxed">
-                {recommendation.reasoning}
-              </p>
-              <p className="mt-2 max-w-[56ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
-                {ui.courseAccess}
-              </p>
-              {/* Only the derived course slug is sent, never an answer. */}
-              <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
-                <Link
-                  href={recommendation.startHref}
-                  prefetch={false}
-                  data-primary-action
-                  onClick={() => trackKiCheck("cta_start", recommendation.slug)}
-                  className={SITE_BUTTON}
-                >
-                  {ui.startCourse}
-                </Link>
-                <Link
-                  href={recommendation.courseHref}
-                  onClick={() =>
-                    trackKiCheck("cta_course", recommendation.slug)
-                  }
-                  className={SITE_LINK}
-                >
-                  {ui.courseOverview}
-                </Link>
-              </div>
-            </div>
-          </li>
-          {practice.map((step) => (
-            <li
-              key={step.href}
-              className="grid gap-x-16 gap-y-3 border-t border-foreground py-8 lg:grid-cols-2 lg:py-10"
-            >
-              <h3 className={cx(SITE_H3, "max-w-[26ch] text-balance")}>
-                {step.title}
-              </h3>
-              <div>
-                <p className="max-w-[56ch] text-lg leading-relaxed">
-                  {step.body}
-                </p>
-                <Link
-                  href={step.href}
-                  prefetch={false}
-                  className={cx(SITE_LINK, "mt-2 text-[1.0625rem]")}
-                >
-                  {step.linkLabel}
-                </Link>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
 
       <section className={cx(SITE_CONTAINER, "pb-16 pt-16 lg:pb-28 lg:pt-24")}>
         <h2 className={SITE_H2}>{ui.fieldsTitle}</h2>

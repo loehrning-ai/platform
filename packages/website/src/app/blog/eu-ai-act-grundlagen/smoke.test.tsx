@@ -46,10 +46,18 @@ describe("EuAiActGrundlagenPage", () => {
     expect(text).toContain("27. Juli 2026");
     expect(text).toContain("2. August 2026");
     expect(text).toContain("2. Dezember 2027");
-    expect(text).toContain("28. Juli 2026");
+    expect(text).toContain("2. Dezember 2026");
+    expect(text).toContain("BGBl. 2026 I Nr. 223");
+    expect(text).toContain("Stand 25. Dezember 2026");
+    expect(text).toContain("Stand der Quellen: 25. Dezember 2026.");
     expect(text).toContain(
-      "Von Tim Löhr, erschienen am 16. Juli 2026, zuletzt geprüft am 28. Juli 2026.",
+      "Von Tim Löhr, erschienen am 16. Juli 2026. Stand: 25. Dezember 2026.",
     );
+    // The page says what it rests on, not that a person checked it.
+    expect(text).not.toMatch(/geprüft am|nicht verifiziert/);
+    // 2 August and 2 December 2026 have passed. "statt ab dem" names the old
+    // high-risk date.
+    expect(text).not.toMatch(/(?<!statt )ab (?:dem )?2\. (?:August|Dezember) 2026/);
     expect(text).not.toContain("Weiterlesen");
   });
 
@@ -79,7 +87,7 @@ describe("EuAiActGrundlagenPage", () => {
     render(await EuAiActGrundlagenPage());
 
     expect(document.getElementById("zitieren")).toHaveTextContent(
-      "Löhr, Tim (2026): Der EU AI Act: was er bedeutet, wenn du keine Juristin bist. loehrning.ai, zuletzt geprüft am 28. Juli 2026. https://loehrning.ai/blog/eu-ai-act-grundlagen",
+      "Löhr, Tim (2026): Der EU AI Act: was er bedeutet, wenn du keine Juristin bist. loehrning.ai, Stand: 25. Dezember 2026. https://loehrning.ai/blog/eu-ai-act-grundlagen",
     );
     expect(screen.getByRole("link", { name: "EU AI Act Kurs" })).toHaveAttribute(
       "href",
@@ -107,7 +115,12 @@ describe("EuAiActGrundlagenPage", () => {
     expect(
       screen.getByRole("link", { name: "All articles" }),
     ).toHaveAttribute("href", "/en/blog");
-    expect(pageText()).toContain("Current to 28 July 2026");
+    expect(pageText()).toContain("Current to 25 December 2026");
+    expect(pageText()).toContain(
+      "By Tim Löhr, published on 16 July 2026. Current to 25 December 2026.",
+    );
+    expect(pageText()).not.toMatch(/checked on|not been verified/);
+    expect(pageText()).not.toMatch(/from 2 (?:August|December) 2026/i);
     expect(
       screen.getByRole("link", { name: "EU AI Act course" }),
     ).toHaveAttribute("href", "/en/eu-ai-act-kurs");

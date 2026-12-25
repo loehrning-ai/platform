@@ -1,14 +1,19 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { TEXT_LINK } from "@/components/site/text-layout";
 import { numberWord } from "@/features/courses/catalog/course-hub-copy";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { LEGAL_IDENTITY } from "@/lib/legal-identity";
-import { TEXT_LINK } from "./text-layout";
 
 /**
  * Every answer on /hilfe, in both languages. Whatever can change with the
  * catalog, the published test rounds or the deployment comes in as a fact, so
  * an answer never promises something this deployment does not offer.
+ *
+ * The limits of the documents, the examples, the saved progress and the
+ * content stand in the answers they belong to. `grenzen` is where the retired
+ * /bekannte-grenzen route lands: it answers how far the content can be relied
+ * on.
  */
 export interface HelpFacts {
   /** A round with Tim's own results has been published. */
@@ -33,7 +38,11 @@ export interface HelpFacts {
 }
 
 export interface HelpQuestion {
-  /** The anchor. Links from outside point at it, so it never changes. */
+  /**
+   * The anchor. Links from outside point at it, so it never changes. The
+   * anchor of a question that was merged into another one is the id of the
+   * paragraph that answers it now.
+   */
   readonly id: string;
   /** The short name in the list of topics. */
   readonly topic: string;
@@ -49,18 +58,14 @@ export interface HelpText {
     readonly title: string;
     readonly questions: readonly HelpQuestion[];
   }[];
-  readonly limits: {
-    readonly topic: string;
-    readonly question: string;
-    readonly reviewed: (date: ReactNode, source: ReactNode) => ReactNode;
-    readonly reviewedDate: string;
-    readonly items: readonly {
-      readonly title: string;
-      readonly text: string;
-    }[];
-  };
   readonly updates: ReactNode;
 }
+
+const ARTICLE_4_SOURCE =
+  "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744";
+
+/** The day the statements about Article 4 on this page were last checked. */
+const LEGAL_REVIEW_DATE = "2026-08-08";
 
 function To({
   href,
@@ -88,6 +93,27 @@ const MAIL = (
   </a>
 );
 
+const EUR_LEX = (
+  <a href={ARTICLE_4_SOURCE} className={TEXT_LINK}>
+    EUR-Lex
+  </a>
+);
+
+/** The second half of an answer, with the anchor of the question it took in. */
+function More({
+  id,
+  children,
+}: {
+  readonly id: string;
+  readonly children: ReactNode;
+}) {
+  return (
+    <p id={id} className="mt-3">
+      {children}
+    </p>
+  );
+}
+
 function list(parts: readonly (string | false)[], locale: Locale): string {
   return new Intl.ListFormat(locale === "de" ? "de-DE" : "en-GB", {
     type: "disjunction",
@@ -97,6 +123,7 @@ function list(parts: readonly (string | false)[], locale: Locale): string {
 function germanHelp(facts: HelpFacts): HelpText {
   const word = (count: number) => numberWord("de", count);
   const { signIn, quizMinutes } = facts;
+  const accountNeed = `Nur für die ${word(facts.accountCourses)} Grundlagenkurse und das PDF des Buchs. Testaufgaben, Workshops, Praxisbeispiele, KI-Check, das Buch im Browser und die ${word(facts.openCourses)} Kurse zum visuellen Lernen gehen ohne.`;
 
   return {
     title: "Hilfe und häufige Fragen",
@@ -120,7 +147,8 @@ function germanHelp(facts: HelpFacts): HelpText {
                 <To href="/ki-check" locale="de">
                   KI-Check
                 </To>
-                . Er dauert etwa 5 Minuten und empfiehlt dir einen der{" "}
+                . Er dauert etwa 5&nbsp;Minuten und nennt dir passende Übungen
+                und einen der{" "}
                 <To href="/kurse" locale="de">
                   {word(facts.courseCount)} Kurse
                 </To>
@@ -169,15 +197,15 @@ function germanHelp(facts: HelpFacts): HelpText {
           {
             id: "quiz",
             topic: "Quiz",
-            question: "Wie funktionieren Quiz und Neuversuche?",
-            answer: `Nach jeder Antwort siehst du eine Erklärung, und du kannst ein Quiz wiederholen. Ein Abschlussquiz läuft auf Zeit, je nach Kurs ${quizMinutes.min} bis ${quizMinutes.max} Minuten. Was als Abschluss zählt, hängt vom Kurs ab: das bestandene Abschlussquiz, eine eingereichte Aufgabe oder alle Lektionen.`,
+            question: "Kann ich ein Quiz wiederholen?",
+            answer: `Ja. Nach jeder Antwort siehst du eine Erklärung. Ein Abschlussquiz läuft auf Zeit, je nach Kurs ${quizMinutes.min} bis ${quizMinutes.max}\u00a0Minuten. Was als Abschluss zählt, hängt vom Kurs ab: das bestandene Abschlussquiz, eine eingereichte Aufgabe oder alle Lektionen.`,
           },
           {
             id: "abschlussdokumente",
             topic: "Abschlussdokumente",
             question: "Was bedeuten die Abschlussdokumente?",
             answer:
-              "Hast du einen Kurs abgeschlossen, kannst du dir ein Dokument darüber herunterladen. Der Server prüft es nicht. Als Nachweis für Artikel 4 der KI-Verordnung reicht es allein nicht aus.",
+              "Hast du einen Kurs abgeschlossen, kannst du dir ein Dokument darüber herunterladen. Dein Browser erstellt es, ohne Prüfung durch den Server und ohne Zertifizierungsstelle. Als Nachweis für Artikel 4 der KI-Verordnung reicht es allein nicht aus. Was dafür genügt, muss deine Firma rechtlich prüfen lassen.",
           },
           {
             id: "praxisbeispiel",
@@ -190,7 +218,10 @@ function germanHelp(facts: HelpFacts): HelpText {
                   Praxisbeispiel
                 </To>{" "}
                 zeigt dir im Browser einen Ablauf mit KI. Die Daten sind
-                künstlich, die Abläufe simuliert.
+                künstlich, die Abläufe simuliert, und es wird keine echte E-Mail
+                verschickt. Bevor du so einen Ablauf in deiner Firma einsetzt,
+                lies die Dokumentation des Anbieters und kläre Datenflüsse,
+                Berechtigungen und Freigaben.
               </>
             ),
           },
@@ -205,15 +236,32 @@ function germanHelp(facts: HelpFacts): HelpText {
                   {facts.bookCount === 1 ? "Buch" : "Bücher"}
                 </To>
                 {facts.bookCount === 1 ? " ist" : " sind"} kostenlos im Browser
-                lesbar{facts.account ? ", mit Lernkonto auch als PDF. " : ". "}
+                lesbar
                 {facts.account
-                  ? null
-                  : "Ein PDF-Download ist aktuell nicht verfügbar. "}
+                  ? ", mit Lernkonto auch als PDF. "
+                  : ". Ein PDF-Download ist zurzeit nicht verfügbar. "}
                 Die Folien, Übungen und Daten der{" "}
                 <To href="/workshops" locale="de">
                   Workshops
                 </To>{" "}
                 kannst du ohne Konto ansehen.
+              </>
+            ),
+          },
+          {
+            id: "grenzen",
+            topic: "Aktualität und Recht",
+            question: "Kann ich mich auf die Inhalte verlassen?",
+            answer: (
+              <>
+                Recht, Produkte, Preise und Zahlen ändern sich, und ich
+                überwache die Quellen nicht laufend. Kurse, Artikel und{" "}
+                {facts.bookCount === 1 ? "das Buch" : "die Bücher"} ersetzen
+                keine Rechtsberatung. Sieh vor einer wichtigen Entscheidung in
+                der aktuellen Quelle nach, bei EU-Recht auf {EUR_LEX}. Die
+                Angaben zum Recht auf dieser Seite wurden zuletzt am{" "}
+                <time dateTime={LEGAL_REVIEW_DATE}>8.&nbsp;August 2026</time>{" "}
+                geprüft.
               </>
             ),
           },
@@ -243,62 +291,86 @@ function germanHelp(facts: HelpFacts): HelpText {
         questions: [
           {
             id: "konto",
-            topic: "Konto und Zugang",
+            topic: "Konto",
             question: "Brauche ich ein Konto?",
-            answer: `Nur für die ${word(facts.accountCourses)} Grundlagenkurse und das PDF des Buchs. Testaufgaben, Workshops, Praxisbeispiele, KI-Check, das Buch im Browser und die ${word(facts.openCourses)} Kurse zum visuellen Lernen gehen ohne. ${
-              facts.account
-                ? "Mit Konto wird dein Fortschritt gespeichert und zwischen deinen Geräten abgeglichen."
-                : "Das Lernkonto ist zurzeit nicht verfügbar, deshalb sind die Grundlagenkurse vorübergehend nicht erreichbar."
-            }`,
-          },
-          {
-            id: "anmeldung",
-            topic: "Anmeldung",
-            question: "Wie melde ich mich an?",
             answer: facts.account ? (
-              <>
-                Auf der{" "}
-                <To href="/login" locale="de">
-                  Anmeldeseite
-                </To>{" "}
-                mit{" "}
-                {list(
-                  [
-                    signIn.google && "Google",
-                    signIn.github && "GitHub",
-                    signIn.email && "einem Einmal-Link per E-Mail",
-                  ],
-                  "de",
-                )}
-                .
-                {signIn.email
-                  ? " Ist der Link abgelaufen oder schon benutzt, fordere einen neuen an. Kommt keine E-Mail, sieh im Spam-Ordner nach."
-                  : null}
-              </>
+              `${accountNeed} Mit Konto wird dein Fortschritt gespeichert und zwischen deinen Geräten abgeglichen.`
             ) : (
-              "Zurzeit ist keine Anmeldung freigeschaltet. Alles, wofür du kein Konto brauchst, funktioniert trotzdem."
+              <>
+                <p>{accountNeed}</p>
+                <More id="anmeldung">
+                  Zurzeit ist keine Anmeldung freigeschaltet, deshalb sind die
+                  Grundlagenkurse vorübergehend nicht erreichbar.
+                </More>
+              </>
             ),
           },
+          ...(facts.account
+            ? [
+                {
+                  id: "anmeldung",
+                  topic: "Anmeldung",
+                  question: "Wie melde ich mich an?",
+                  answer: (
+                    <>
+                      Auf der{" "}
+                      <To href="/login" locale="de">
+                        Anmeldeseite
+                      </To>{" "}
+                      mit{" "}
+                      {list(
+                        [
+                          signIn.google && "Google",
+                          signIn.github && "GitHub",
+                          signIn.email && "einem Einmal-Link per E-Mail",
+                        ],
+                        "de",
+                      )}
+                      .
+                      {signIn.email
+                        ? " Ist der Link abgelaufen oder schon benutzt, fordere einen neuen an. Kommt keine E-Mail, sieh im Spam-Ordner nach."
+                        : null}
+                    </>
+                  ),
+                },
+              ]
+            : []),
           {
             id: "fortschritt-weg",
             topic: "Lernfortschritt",
-            question: "Mein Lernfortschritt ist weg.",
-            answer: facts.account
-              ? "Melde dich mit deinem Lernkonto an, dann kommt dein gespeicherter Stand zurück. Hast du ohne Anmeldung gelernt, lag er nur in deinem Browser. Dort verschwindet er, wenn du die Website-Daten löschst, einen privaten Tab benutzt oder den Browser oder das Gerät wechselst."
-              : "Dein Fortschritt liegt nur in dem Browser, in dem du gelernt hast. Er verschwindet, wenn du die Website-Daten löschst, einen privaten Tab benutzt oder den Browser oder das Gerät wechselst.",
-          },
-          {
-            id: "mehrere-geraete",
-            topic: "Mehrere Geräte",
-            question: "Kann ich auf mehreren Geräten lernen?",
-            answer: facts.account
-              ? "Ja. Mit Lernkonto ist dein Stand auf jedem Gerät derselbe. Ohne Anmeldung merkt sich jedes Gerät seinen eigenen."
-              : "Ja, aber jedes Gerät merkt sich seinen eigenen Stand. Abgleichen lassen sie sich zurzeit nicht.",
+            question: "Warum ist mein Lernfortschritt weg?",
+            answer: facts.account ? (
+              <>
+                <p>
+                  Melde dich mit deinem Lernkonto an, dann kommt dein
+                  gespeicherter Stand zurück. Er ist auf jedem Gerät derselbe.
+                </p>
+                <More id="mehrere-geraete">
+                  Hast du ohne Anmeldung gelernt, liegt dein Stand nur in dem
+                  Browser, den du dabei benutzt hast. Löschst du die
+                  Website-Daten oder schließt du einen privaten Tab, ist er weg.
+                </More>
+              </>
+            ) : (
+              <>
+                <p>
+                  Dein Fortschritt liegt nur in dem Browser, in dem du gelernt
+                  hast. Löschst du die Website-Daten oder schließt du einen
+                  privaten Tab, ist er weg, denn eine Kopie gibt es nicht.
+                </p>
+                <More id="mehrere-geraete">
+                  In einem anderen Browser oder auf einem anderen Gerät fängst du
+                  von vorn an. Abgleichen lassen sich die Stände zurzeit nicht.
+                </More>
+              </>
+            ),
           },
           {
             id: "konto-loeschen",
             topic: "Daten löschen",
-            question: "Wie lösche ich mein Konto oder exportiere meine Daten?",
+            question: facts.account
+              ? "Wie lösche ich mein Konto oder exportiere meine Daten?"
+              : "Wie lösche ich meine Daten?",
             answer: facts.account ? (
               <>
                 Beides geht unter{" "}
@@ -309,9 +381,8 @@ function germanHelp(facts: HelpFacts): HelpText {
               </>
             ) : (
               <>
-                Ohne Lernkonto liegt dein Fortschritt nur in deinem Browser. Du
-                löschst ihn dort mit den Website-Daten. Datenschutzanfragen
-                kannst du an {MAIL} schicken.
+                Deinen Lernfortschritt löschst du im Browser mit den
+                Website-Daten. Datenschutzanfragen kannst du an {MAIL} schicken.
               </>
             ),
           },
@@ -326,11 +397,11 @@ function germanHelp(facts: HelpFacts): HelpText {
                   Feedback-Formular
                 </To>
                 . Du brauchst dafür kein Konto und gibst keine E-Mail-Adresse
-                an.
+                an. Möchtest du eine Antwort, schreib mir an {MAIL}.
               </>
             ) : (
               <>
-                Schreib mir an {MAIL}. Am meisten hilft mir der Link zur Seite
+                Schreib mir an {MAIL}. Am meisten helfen mir der Link zur Seite
                 und ein Satz dazu, was nicht stimmt.
               </>
             ),
@@ -338,47 +409,6 @@ function germanHelp(facts: HelpFacts): HelpText {
         ],
       },
     ],
-    limits: {
-      topic: "Einschränkungen",
-      question: "Welche Einschränkungen sind bekannt?",
-      reviewed: (date, source) => (
-        <>
-          Der Rechtsstand auf dieser Seite wurde zuletzt am {date} geprüft. Die
-          amtliche Quelle ist {source}.
-        </>
-      ),
-      reviewedDate: "8. August 2026",
-      items: [
-        {
-          title: "Abschlussdokumente stellst du dir selbst aus",
-          text: "Sie entstehen in deinem Browser, ohne Prüfung durch den Server, ohne Signatur und ohne Zertifizierungsstelle. Allein belegen sie nicht, dass eine Organisation Artikel 4 der KI-Verordnung erfüllt. Welche Nachweise dafür genügen, entscheidet deine Organisation mit rechtlicher Prüfung.",
-        },
-        {
-          title: "Praxisbeispiele sind simuliert",
-          text: "Sie arbeiten mit künstlichen Daten und nachgebauten Schnittstellen. Sie verschicken keine echten E-Mails und berühren keine Produktivsysteme oder Kundendaten. Bevor du so einen Ablauf wirklich einsetzt, prüfe die Dokumentation des Anbieters, Datenflüsse, Berechtigungen, Protokolle und interne Freigaben.",
-        },
-        {
-          title: "Inhalte können veralten",
-          text: "Recht, Produkte, Preise und Statistiken ändern sich, und die Quellen werden nicht laufend überwacht. Ein Prüfdatum sagt nur, wann geprüft wurde. Sieh vor einer Entscheidung in der aktuellen Quelle nach, bei EU-Recht in EUR-Lex und im Amtsblatt.",
-        },
-        {
-          title: "Ohne Anmeldung bleibt dein Fortschritt im Browser",
-          text: `Gelöschte Website-Daten, private Tabs, ein anderer Browser oder ein anderes Gerät können ihn entfernen. ${
-            facts.account
-              ? "Mit angemeldetem Lernkonto liegt er auch auf dem Server."
-              : "Sichere wichtige Ergebnisse sofort, denn eine Kopie gibt es nicht."
-          }`,
-        },
-        {
-          title: "Lernbücher sind keine Rechtsquellen",
-          text: `${
-            facts.bookCount === 1
-              ? "Das Buch ist eine redaktionell bearbeitete Lernfassung und kein amtliches Dokument. Es ersetzt keine Rechtsberatung."
-              : `Die ${facts.bookCount} Bücher sind redaktionell bearbeitete Lernfassungen und keine amtlichen Dokumente. Sie ersetzen keine Rechtsberatung.`
-          } Bei Rechtsfragen zählen der konsolidierte Rechtsakt und das Amtsblatt auf EUR-Lex. Hol dir vor einer rechtlichen Entscheidung qualifizierte Beratung.`,
-        },
-      ],
-    },
     updates: (
       <>
         Was sich auf der Website geändert hat, steht unter{" "}
@@ -394,6 +424,7 @@ function germanHelp(facts: HelpFacts): HelpText {
 function englishHelp(facts: HelpFacts): HelpText {
   const word = (count: number) => numberWord("en", count);
   const { signIn, quizMinutes } = facts;
+  const accountNeed = `Only for the ${word(facts.accountCourses)} foundation courses and the PDF of the book. The test tasks, workshops, practical examples, AI check, the book in the browser and the ${word(facts.openCourses)} visual-learning courses work without one.`;
 
   return {
     title: "Help and frequently asked questions",
@@ -417,11 +448,12 @@ function englishHelp(facts: HelpFacts): HelpText {
                 <To href="/ki-check" locale="en">
                   AI check
                 </To>
-                . It takes about 5 minutes and recommends one of the{" "}
+                . It takes about 5&nbsp;minutes and gives you exercises and one
+                of the{" "}
                 <To href="/kurse" locale="en">
                   {word(facts.courseCount)} courses
-                </To>
-                .
+                </To>{" "}
+                that fit you.
               </>
             ),
           },
@@ -466,15 +498,15 @@ function englishHelp(facts: HelpFacts): HelpText {
           {
             id: "quiz",
             topic: "Quizzes",
-            question: "How do quizzes and retries work?",
-            answer: `You see an explanation after every answer, and you can repeat a quiz. A final quiz has a time limit of ${quizMinutes.min} to ${quizMinutes.max} minutes, depending on the course. What counts as completion also depends on the course: passing the final quiz, submitting a task or finishing all lessons.`,
+            question: "Can I repeat a quiz?",
+            answer: `Yes. You see an explanation after every answer. A final quiz has a time limit of ${quizMinutes.min} to ${quizMinutes.max}\u00a0minutes, depending on the course. What counts as completion also depends on the course: passing the final quiz, submitting a task or finishing all lessons.`,
           },
           {
             id: "abschlussdokumente",
             topic: "Completion documents",
             question: "What do the completion documents mean?",
             answer:
-              "Once you have completed a course, you can download a document about it. The server does not check it. On its own it is not enough as evidence for Article 4 of the AI Act.",
+              "Once you have completed a course, you can download a document about it. Your browser creates it, with no check by the server and no certification body behind it. On its own it is not enough as evidence for Article 4 of the AI Act. Your company needs legal advice on what is enough.",
           },
           {
             id: "praxisbeispiel",
@@ -487,7 +519,10 @@ function englishHelp(facts: HelpFacts): HelpText {
                   practical example
                 </To>{" "}
                 shows you a process with AI in your browser. The data is
-                synthetic and the processes are simulated.
+                synthetic, the processes are simulated, and no real email is
+                sent. Before you use such a process in your company, read the
+                provider&apos;s documentation and sort out data flows,
+                permissions and approvals.
               </>
             ),
           },
@@ -511,6 +546,22 @@ function englishHelp(facts: HelpFacts): HelpText {
                   workshops
                 </To>{" "}
                 without an account.
+              </>
+            ),
+          },
+          {
+            id: "grenzen",
+            topic: "Accuracy and law",
+            question: "Can I rely on the content?",
+            answer: (
+              <>
+                Law, products, prices and figures change, and I do not monitor
+                the sources all the time. The courses, articles and{" "}
+                {facts.bookCount === 1 ? "book" : "books"} do not replace legal
+                advice. Before an important decision, look at the current source,
+                for EU law on {EUR_LEX}. The statements about the law on this
+                page were last checked on{" "}
+                <time dateTime={LEGAL_REVIEW_DATE}>8&nbsp;August 2026</time>.
               </>
             ),
           },
@@ -540,62 +591,86 @@ function englishHelp(facts: HelpFacts): HelpText {
         questions: [
           {
             id: "konto",
-            topic: "Account and access",
+            topic: "Account",
             question: "Do I need an account?",
-            answer: `Only for the ${word(facts.accountCourses)} foundation courses and the PDF of the book. The test tasks, workshops, practical examples, AI check, the book in the browser and the ${word(facts.openCourses)} visual-learning courses work without one. ${
-              facts.account
-                ? "An account stores your progress and syncs it across your devices."
-                : "The learning account is not available at the moment, so the foundation courses are temporarily unavailable."
-            }`,
-          },
-          {
-            id: "anmeldung",
-            topic: "Sign-in",
-            question: "How do I sign in?",
             answer: facts.account ? (
-              <>
-                On the{" "}
-                <To href="/login" locale="en">
-                  sign-in page
-                </To>{" "}
-                with{" "}
-                {list(
-                  [
-                    signIn.google && "Google",
-                    signIn.github && "GitHub",
-                    signIn.email && "a one-time email link",
-                  ],
-                  "en",
-                )}
-                .
-                {signIn.email
-                  ? " If the link has expired or was already used, request a new one. If no email arrives, look in your spam folder."
-                  : null}
-              </>
+              `${accountNeed} An account stores your progress and syncs it across your devices.`
             ) : (
-              "No sign-in method is enabled at the moment. Everything that needs no account still works."
+              <>
+                <p>{accountNeed}</p>
+                <More id="anmeldung">
+                  No sign-in method is enabled at the moment, so the foundation
+                  courses are temporarily unavailable.
+                </More>
+              </>
             ),
           },
+          ...(facts.account
+            ? [
+                {
+                  id: "anmeldung",
+                  topic: "Sign-in",
+                  question: "How do I sign in?",
+                  answer: (
+                    <>
+                      On the{" "}
+                      <To href="/login" locale="en">
+                        sign-in page
+                      </To>{" "}
+                      with{" "}
+                      {list(
+                        [
+                          signIn.google && "Google",
+                          signIn.github && "GitHub",
+                          signIn.email && "a one-time email link",
+                        ],
+                        "en",
+                      )}
+                      .
+                      {signIn.email
+                        ? " If the link has expired or was already used, request a new one. If no email arrives, look in your spam folder."
+                        : null}
+                    </>
+                  ),
+                },
+              ]
+            : []),
           {
             id: "fortschritt-weg",
             topic: "Learning progress",
-            question: "My learning progress has disappeared.",
-            answer: facts.account
-              ? "Sign in with your learning account and your saved progress comes back. If you learned without signing in, it was only in your browser. It disappears there when you clear the site data, use a private tab or switch to another browser or device."
-              : "Your progress is only in the browser you learned in. It disappears when you clear the site data, use a private tab or switch to another browser or device.",
-          },
-          {
-            id: "mehrere-geraete",
-            topic: "Multiple devices",
-            question: "Can I learn on more than one device?",
-            answer: facts.account
-              ? "Yes. With a learning account your progress is the same on every device. Without signing in, each device keeps its own."
-              : "Yes, but each device keeps its own progress. They cannot be synced at the moment.",
+            question: "Why has my learning progress disappeared?",
+            answer: facts.account ? (
+              <>
+                <p>
+                  Sign in with your learning account and your saved progress
+                  comes back. It is the same on every device.
+                </p>
+                <More id="mehrere-geraete">
+                  If you learned without signing in, your progress is only in the
+                  browser you used. It is gone once you clear the site data or
+                  close a private tab.
+                </More>
+              </>
+            ) : (
+              <>
+                <p>
+                  Your progress is only in the browser you learned in. It is gone
+                  once you clear the site data or close a private tab, because
+                  there is no copy.
+                </p>
+                <More id="mehrere-geraete">
+                  In another browser or on another device you start from the
+                  beginning. Progress cannot be synced at the moment.
+                </More>
+              </>
+            ),
           },
           {
             id: "konto-loeschen",
             topic: "Deleting data",
-            question: "How do I delete my account or export my data?",
+            question: facts.account
+              ? "How do I delete my account or export my data?"
+              : "How do I delete my data?",
             answer: facts.account ? (
               <>
                 You can do both under{" "}
@@ -606,9 +681,8 @@ function englishHelp(facts: HelpFacts): HelpText {
               </>
             ) : (
               <>
-                Without a learning account your progress is only in your
-                browser. You delete it there with the site data. You can send
-                privacy requests to {MAIL}.
+                You delete your learning progress in the browser, together with
+                the site data. You can send privacy requests to {MAIL}.
               </>
             ),
           },
@@ -622,7 +696,8 @@ function englishHelp(facts: HelpFacts): HelpText {
                 <To href="/feedback" locale="en">
                   feedback form
                 </To>
-                . You need no account and give no email address.
+                . You need no account and give no email address. If you would
+                like a reply, write to me at {MAIL}.
               </>
             ) : (
               <>
@@ -634,47 +709,6 @@ function englishHelp(facts: HelpFacts): HelpText {
         ],
       },
     ],
-    limits: {
-      topic: "Limitations",
-      question: "Which limitations are known?",
-      reviewed: (date, source) => (
-        <>
-          The legal position on this page was last checked on {date}. The
-          official source is {source}.
-        </>
-      ),
-      reviewedDate: "8 August 2026",
-      items: [
-        {
-          title: "You issue completion documents yourself",
-          text: "Your browser creates them, with no server check, signature or certifier. On their own they do not prove that an organisation meets Article 4 of the AI Act. Your organisation decides, with legal review, which evidence is enough.",
-        },
-        {
-          title: "Practical examples are simulated",
-          text: "They work with synthetic data and simulated interfaces. They send no real email and touch no production systems or customer data. Before you use such a process for real, check the provider's documentation, data flows, permissions, logs and internal approvals.",
-        },
-        {
-          title: "Content can go out of date",
-          text: "Law, products, prices and statistics change, and the sources are not monitored continuously. A review date only says when the check happened. Before a decision, look at the current source, for EU law EUR-Lex and the Official Journal.",
-        },
-        {
-          title: "Without signing in, your progress stays in the browser",
-          text: `Clearing site data, private tabs, another browser or another device can remove it. ${
-            facts.account
-              ? "With a signed-in learning account it is also stored on the server."
-              : "Save important results right away, because there is no copy."
-          }`,
-        },
-        {
-          title: "Learning books are not legal sources",
-          text: `${
-            facts.bookCount === 1
-              ? "The book is an edited learning edition and not an official document. It does not replace legal advice."
-              : `The ${facts.bookCount} books are edited learning editions and not official documents. They do not replace legal advice.`
-          } For legal questions, the consolidated act and the Official Journal on EUR-Lex apply. Get qualified advice before a legal decision.`,
-        },
-      ],
-    },
     updates: (
       <>
         Changes to the website are listed under{" "}

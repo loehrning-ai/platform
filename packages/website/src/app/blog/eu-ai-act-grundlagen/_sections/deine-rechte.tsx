@@ -18,7 +18,7 @@ const RECHTE: readonly Recht[] = [
   {
     frage: "Muss mir ein Chatbot sagen, dass er kein Mensch ist?",
     law: "Art. 50 Abs. 1",
-    since: "ab 2. August 2026",
+    since: "seit 2. August 2026",
     antwort: (
       <>
         Grundsätzlich ja. Systeme, die direkt mit Menschen interagieren,
@@ -31,31 +31,33 @@ const RECHTE: readonly Recht[] = [
   {
     frage: "Müssen Deepfakes gekennzeichnet sein?",
     law: "Art. 50 Abs. 2 und 4",
-    since: "ab 2. August 2026",
+    since: "seit 2. August 2026",
     antwort: (
       <>
         Ja, auf zwei Ebenen: Anbieter generativer Systeme müssen Ausgaben
         maschinenlesbar markieren (Abs. 2), und wer einen Deepfake
         veröffentlicht, muss die künstliche Erzeugung offenlegen (Abs. 4),
         mit Erleichterungen für erkennbar künstlerische oder satirische
-        Inhalte. Für bestimmte Altsysteme gilt bei der technischen Markierung
-        eine Übergangsfrist bis zum 2. Dezember 2026.
+        Inhalte. Seit dem 2. Dezember 2026 gilt die technische Markierung
+        auch für Systeme, die schon vor dem 2. August 2026 auf dem Markt
+        waren.
       </>
     ),
   },
   {
     frage: "Kann ich eine Erklärung verlangen, wenn KI über mich mitentscheidet?",
     law: "Art. 86",
-    since: "ab 2. August 2026",
+    since: "anwendbar seit 2. August 2026",
     antwort: (
       <>
-        Ja. Trifft ein Betreiber auf Basis der Ausgabe eines
-        Hochrisiko-Systems nach Anhang III eine Entscheidung mit rechtlicher
+        Ja, in der Praxis aber wohl erst ab dem 2. Dezember 2027. Trifft ein
+        Betreiber auf Basis der Ausgabe eines Hochrisiko-Systems nach
+        Anhang III eine Entscheidung mit rechtlicher
         oder ähnlich erheblicher Wirkung für dich, etwa bei Kredit,
         Einstellung oder Sozialleistungen, kannst du eine klare und
-        aussagekräftige Erklärung zur Rolle des Systems verlangen. Praktisch
-        greift das Recht, soweit die Hochrisiko-Pflichten anwendbar werden,
-        nach dem beschlossenen Zeitplan also schrittweise ab Ende 2027.
+        aussagekräftige Erklärung zur Rolle des Systems verlangen. Die
+        Regeln, nach denen ein System nach Anhang III als hochriskant gilt,
+        sind aber erst ab dem 2. Dezember 2027 anwendbar.
       </>
     ),
   },
@@ -68,23 +70,29 @@ const RECHTE: readonly Recht[] = [
         Vor den verbotenen Praktiken: Social Scoring, Emotionserkennung am
         Arbeitsplatz und in Schulen (außer Medizin und Sicherheit),
         ungezieltem Aufbau von Gesichtsdatenbanken, gezielter Manipulation
-        und der Ausnutzung von Schutzbedürftigkeit. Für sie gilt der höchste
+        und der Ausnutzung von Schutzbedürftigkeit. Seit dem 2. Dezember 2026
+        sind auch KI-Systeme verboten, die intime Inhalte über dich ohne
+        deine Zustimmung erzeugen. Für alle Verbote gilt der höchste
         Bußgeldrahmen des Gesetzes.
       </>
     ),
   },
   {
     frage: "Wo kann ich mich beschweren?",
-    law: "Art. 85",
-    since: "ab 2. August 2026",
+    law: "Art. 85, § 8 KI-MIG",
+    since: "seit 2. August 2026",
     antwort: (
       <>
         Bei der zuständigen Marktüberwachungsbehörde deines Landes, wenn du
-        einen Verstoß gegen die Verordnung vermutest. In Deutschland macht
-        das seit dem 29. Juli 2026 geltende KI-MIG die Bundesnetzagentur zur
-        zentralen Anlaufstelle und Beschwerdestelle, soweit keine Fachbehörde
-        zuständig ist; nutze den offiziell veröffentlichten Weg.
-        Verbraucherzentralen helfen bei rechtlicher Erstberatung.
+        einen Verstoß gegen die Verordnung vermutest. In Deutschland ist die
+        Bundesnetzagentur die zentrale Beschwerdestelle. Sie nimmt
+        Beschwerden kostenfrei und nur über ihr Online-Formular an und leitet
+        sie weiter, wenn eine andere Behörde zuständig ist. Stammt das
+        KI-System vom selben Unternehmen wie das große KI-Modell dahinter,
+        oder gehört es zu einer sehr großen Online-Plattform oder
+        Suchmaschine, reichst du die Beschwerde beim AI Act Service Desk der
+        Europäischen Kommission ein. Verbraucherzentralen helfen bei
+        rechtlicher Erstberatung.
       </>
     ),
   },

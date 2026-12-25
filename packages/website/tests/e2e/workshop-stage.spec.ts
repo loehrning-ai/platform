@@ -1,9 +1,9 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 /**
- * A workshop page: the poster band with the first actions, the case, the
- * steps, what you practise and need, then the material (`data-workshop-stage`)
- * with the workshop's own motion scene and its one CSS-only pause control.
+ * A workshop page: the poster band with the first actions, the case, what to
+ * know before, the steps, then the material (`data-workshop-stage`) beside one
+ * real file from the kit. Nothing on the page moves by itself.
  */
 
 const WORKSHOPS = [
@@ -19,17 +19,13 @@ const WORKSHOPS = [
 ] as const;
 
 const LOCALES = [
-  { prefix: "", index: 0, more: "Mehr Details", headings: ["Schritt für Schritt", "Das übst du", "Für wen", "Was du brauchst", "Das Material"] },
-  { prefix: "/en", index: 1, more: "More details", headings: ["Step by step", "What you practise", "Who this is for", "What you need", "The material"] },
+  { prefix: "", index: 0, more: "Mehr Details", headings: ["Bevor du anfängst", "Schritt für Schritt", "Das Material"] },
+  { prefix: "/en", index: 1, more: "More details", headings: ["Before you start", "Step by step", "The material"] },
 ] as const;
 
 async function open(page: Page, route: string): Promise<void> {
   await page.goto(route, { waitUntil: "load" });
   await expect(page.locator("[data-workshop-stage]")).toBeVisible();
-}
-
-async function animationName(locator: Locator): Promise<string> {
-  return locator.evaluate((element) => getComputedStyle(element).animationName);
 }
 
 test.describe("workshop page anatomy", () => {
@@ -65,7 +61,7 @@ test.describe("workshop page anatomy", () => {
         await expect(stage.getByRole("link", { name: demoName, exact: true })).toHaveAttribute("href", demoHref);
         const kitPage = stage.locator(`a[href="${locale.prefix}/workshops/${workshop.slug}/kit"]`);
         await expect(kitPage).toHaveCount(workshop.kitPage ? 1 : 0);
-        await expect(stage.locator("[data-stage-kit-files] li")).not.toHaveCount(0);
+        await expect(stage.locator("li[data-material]")).toHaveCount(3);
 
         // Nothing on the page collapses.
         await expect(page.getByText(locale.more, { exact: true })).toHaveCount(0);
@@ -113,25 +109,6 @@ test.describe("workshop page first screen", () => {
     });
   }
 
-  test("the pause control sits in the scene's top-right corner, inside the frame, and is a switch with one stable name", async ({ browser }) => {
-    for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
-      const context = await browser.newContext({ viewport });
-      const page = await context.newPage();
-      await open(page, "/workshops/esg-berichte-mit-ki");
-      const scene = (await page.locator("[data-workshop-scene]").boundingBox())!;
-      const pause = (await page.locator("label.ws-pause").boundingBox())!;
-      // Top right, inside the frame, and a 44px target.
-      expect(pause.y, `pause top at ${viewport.width}`).toBeGreaterThanOrEqual(scene.y);
-      expect(pause.y + pause.height, `pause bottom at ${viewport.width}`).toBeLessThanOrEqual(scene.y + scene.height / 2);
-      expect(pause.x + pause.width, `pause right at ${viewport.width}`).toBeLessThanOrEqual(scene.x + scene.width);
-      expect(pause.x, `pause left at ${viewport.width}`).toBeGreaterThan(scene.x + scene.width / 2);
-      expect(pause.width).toBeGreaterThanOrEqual(44);
-      expect(pause.height).toBeGreaterThanOrEqual(44);
-      await expect(page.getByRole("switch", { name: "Bewegung pausieren" })).toBeAttached();
-      await context.close();
-    }
-  });
-
   test("at 360 the wordmark ends before the language pill", async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
@@ -143,46 +120,7 @@ test.describe("workshop page first screen", () => {
   });
 });
 
-test.describe("workshop stage motion and pause", () => {
-  test("the pause control stops the scene, and starts it again", async ({ page }) => {
-    await open(page, "/workshops/audit-vorbereitung-mit-ki");
-    const stage = page.locator("[data-workshop-stage]");
-    const pause = stage.locator("label.ws-pause");
-    await expect(pause).toBeVisible();
-    const box = (await pause.boundingBox())!;
-    expect(box.height).toBeGreaterThanOrEqual(44);
-    await expect(pause).toContainText("Bewegung anhalten");
-
-    // Playing: the links' sweep moves.
-    const sweep = stage.locator(".hk-scan");
-    await expect(stage).toHaveAttribute("data-stage-scene", "links");
-    expect(await animationName(sweep)).not.toBe("none");
-
-    await pause.click();
-    await expect(stage.locator("input.ws-pause-input")).toBeChecked();
-    await expect(pause).toContainText("Bewegung starten");
-    expect(await animationName(sweep)).toBe("none");
-    // Still frame: the broken links stay broken.
-    await expect(stage.locator(".hk-fail-5")).toHaveCSS("opacity", "1");
-
-    await pause.click();
-    await expect(pause).toContainText("Bewegung anhalten");
-    expect(await animationName(sweep)).not.toBe("none");
-  });
-
-  test("the pause control is reachable by keyboard with a visible ring and toggles with Space", async ({ page }) => {
-    await open(page, "/workshops/audit-vorbereitung-mit-ki");
-    const input = page.locator("input.ws-pause-input");
-    await input.focus();
-    await expect(input).toBeFocused();
-    const outline = await page.locator("label.ws-pause").evaluate((element) => getComputedStyle(element).outlineWidth);
-    expect(outline).toBe("3px");
-    await page.keyboard.press("Space");
-    await expect(input).toBeChecked();
-    await page.keyboard.press("Space");
-    await expect(input).not.toBeChecked();
-  });
-
+test.describe("workshop page focus and widths", () => {
   test("a keyboard focus on the band's main action draws one 3px ring in the scene's ink", async ({ page }) => {
     await open(page, "/workshops/esg-berichte-mit-ki");
     const back = page.locator("[data-cover-back]");
@@ -197,37 +135,16 @@ test.describe("workshop stage motion and pause", () => {
     expect(ring).toEqual({ width: "3px", style: "solid", ink: true });
   });
 
-  test("under reduced motion nothing animates and the pause control is hidden", async ({ browser }) => {
-    const context = await browser.newContext({ reducedMotion: "reduce" });
-    const page = await context.newPage();
-    await open(page, "/workshops/audit-vorbereitung-mit-ki");
-    await expect(page.locator("label.ws-pause")).toBeHidden();
-    for (const selector of [".hk-scan", ".hk-links", ".hk-far"]) {
-      expect(await animationName(page.locator(selector).first()), selector).toBe("none");
-    }
-    await context.close();
-  });
-
-  test("the scene fills the frame of the stage at every width and never overflows the page", async ({ page }) => {
-    for (const width of [390, 768, 1024, 1440]) {
+  test("the kit's file fits the material section at every width and never overflows the page", async ({ page }) => {
+    for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await open(page, "/workshops/audit-vorbereitung-mit-ki");
-      const scene = page.locator("[data-workshop-scene]");
-      await scene.scrollIntoViewIfNeeded();
-      const box = (await scene.boundingBox())!;
-      const svg = (await scene.locator("svg").boundingBox())!;
-      expect(box.width, `scene width at ${width}`).toBeGreaterThan(300);
-      // The 6:5 art is scaled to fill the 4:3 box (workshop-stage.css, --ws-fit):
-      // it covers the frame with no empty strip, and the crop stays under 15%
-      // (the box clips the overflow, so it never reaches the page width).
-      expect(svg.width, `art covers the frame at ${width}`).toBeGreaterThanOrEqual(box.width - 4 - 1);
-      expect(svg.height, `art covers the frame at ${width}`).toBeGreaterThanOrEqual(box.height - 4 - 1);
-      expect(svg.width, `art crop at ${width}`).toBeLessThanOrEqual(box.width * 1.15);
-      expect(svg.height, `art crop at ${width}`).toBeLessThanOrEqual(box.height * 1.15);
-      // Never squashed below 4:3.
-      if (width >= 1024) expect(box.height).toBeGreaterThanOrEqual(box.width * 0.74);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      expect(overflow, `horizontal overflow at ${width}`).toBeLessThanOrEqual(0);
+      for (const workshop of WORKSHOPS) {
+        await open(page, `/workshops/${workshop.slug}`);
+        const sheet = (await page.locator("[data-kit-sheet]").boundingBox())!;
+        expect(sheet.width, `${workshop.slug}: sheet width at ${width}`).toBeGreaterThan(250);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow, `${workshop.slug}: horizontal overflow at ${width}`).toBeLessThanOrEqual(0);
+      }
     }
   });
 });

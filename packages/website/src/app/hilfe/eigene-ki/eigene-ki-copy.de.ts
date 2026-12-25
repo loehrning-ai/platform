@@ -160,7 +160,7 @@ export const AGENT_HELP_COPY_DE: AgentHelpCopy = {
   },
   privacy: {
     intro:
-      "Öffentliche Anfragen laufen ohne Konto und Kennung. Arbeitet ein Programm für dich, protokolliert dein Konto seine Aufrufe.",
+      "Öffentliche Anfragen laufen ohne Konto. Liest ein Programm deinen Lernstand, steht das im Protokoll deines Kontos.",
     logged: [
       "Protokolliert werden Programm, Werkzeug, Erfolg und Dauer jedes Aufrufs.",
       "Die letzten 50 Einträge stehen in deinem Konto und werden nach 30 Tagen gelöscht.",

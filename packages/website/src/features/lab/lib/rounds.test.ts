@@ -78,15 +78,16 @@ describe("resultsByApp", () => {
       "test",
     );
     expect(
-      resultsByApp(parsed).map(({ app, right, counted, runs }) => [
+      resultsByApp(parsed).map(({ app, right, counted, blocked, runs }) => [
         app,
         right,
         counted,
+        blocked,
         runs.map((entry) => entry.run),
       ]),
     ).toEqual([
-      ["App B", 1, 2, [1, 2]],
-      ["App A", 1, 1, [1, 2]],
+      ["App B", 1, 2, 0, [1, 2]],
+      ["App A", 1, 1, 1, [1, 2]],
     ]);
   });
 });

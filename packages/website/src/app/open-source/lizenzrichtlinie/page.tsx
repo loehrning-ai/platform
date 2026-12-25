@@ -6,6 +6,7 @@ import {
   SITE_CONTAINER,
   SITE_H1,
   SITE_H2,
+  SITE_H3,
   SITE_LEAD,
   SITE_LINK,
 } from "@/components/site/classes";
@@ -24,18 +25,56 @@ const LICENSE_PAGE_COPY = {
     description:
       "Welche Lizenz für Code, Kurstexte, Bilder, Schriften und Marken von loehrning.ai gilt.",
     back: "Alle Apps",
-    lead: "Hier steht, was du aus dem Code und den Inhalten dieser Website verwenden darfst. Es gilt der englische Text.",
+    lead: "Hier steht, was du aus dem Code und den Inhalten dieser Website verwenden darfst.",
+    summary: [
+      {
+        title: "Der Code",
+        text: "Den Programmcode der Website darfst du benutzen, ändern und weitergeben. Dafür gilt die MIT-Lizenz.",
+      },
+      {
+        title: "Die Vorlagen",
+        text: "Checklisten und Mailvorlagen darfst du ebenfalls benutzen, ändern und weitergeben, wenn du Tim Löhr und die Quelle nennst (CC BY 4.0).",
+      },
+      {
+        title: "Kurse, Workshops, Bücher und Blog",
+        text: "Du kannst sie lesen und damit lernen. Wenn du sie weitergeben, verkaufen oder umschreiben willst, brauchst du meine Erlaubnis. Übernommene Kurse behalten ihre eigene Lizenz.",
+      },
+      {
+        title: "Name und Logo",
+        text: "Eine eigene Fassung der Website darf nicht so aussehen, als käme sie von loehrning.ai.",
+      },
+    ],
+    fullText: "Verbindlich ist der vollständige englische Text.",
     sourceBefore: "Der Text kommt unverändert aus",
     sourceLink: "LICENSE_POLICY.md auf GitHub",
     digest: "SHA-256 der Datei:",
     externalTab: ", öffnet in neuem Tab",
   },
   en: {
-    title: "License policy",
+    title: "Licence policy",
     description:
       "Which license covers the code, course texts, pictures, fonts and trademarks of loehrning.ai.",
     back: "All apps",
     lead: "This page says what you may use from the code and the content of this website.",
+    summary: [
+      {
+        title: "The code",
+        text: "You may use the program code of the website, change it and pass it on. The MIT license applies to it.",
+      },
+      {
+        title: "The templates",
+        text: "You may also use, change and pass on checklists and email templates if you name Tim Löhr and the source (CC BY 4.0).",
+      },
+      {
+        title: "Courses, workshops, books and blog",
+        text: "You can read them and learn with them. If you want to pass them on, sell them or rewrite them, you need my permission. Imported courses keep their own license.",
+      },
+      {
+        title: "Name and logo",
+        text: "Your own version of the website must not look as if it came from loehrning.ai.",
+      },
+    ],
+    fullText: "This is the full text, and it is the one that applies.",
     sourceBefore: "The text comes unchanged from",
     sourceLink: "LICENSE_POLICY.md on GitHub",
     digest: "SHA-256 of the file:",
@@ -126,7 +165,7 @@ export default async function LicensePolicyPage() {
 
   return (
     <article aria-labelledby="license-policy-title">
-      <header className={`${SITE_CONTAINER} pb-10 pt-4 lg:pb-16 lg:pt-8`}>
+      <header className={`${SITE_CONTAINER} pb-5 pt-4 lg:pt-8`}>
         <Link href={localizeHref("/open-source", locale)} className={SITE_LINK}>
           {copy.back}
         </Link>
@@ -135,6 +174,22 @@ export default async function LicensePolicyPage() {
         </h1>
         <p className={`${SITE_LEAD} mt-5 max-w-[52ch] text-muted-foreground`}>
           {copy.lead}
+        </p>
+        <dl className="mt-8 border-b border-border lg:mt-12">
+          {copy.summary.map(({ title, text }) => (
+            <div
+              key={title}
+              className="grid gap-x-16 gap-y-1 border-t border-border py-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+            >
+              <dt className={SITE_H3}>{title}</dt>
+              <dd className="max-w-[62ch] text-[1.0625rem] leading-relaxed">
+                {text}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-8 text-lg font-bold leading-relaxed lg:mt-12">
+          {copy.fullText}
         </p>
       </header>
 

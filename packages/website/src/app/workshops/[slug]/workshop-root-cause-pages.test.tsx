@@ -6,7 +6,8 @@ import { KitPage } from "@/components/workshops/kit-page";
 import { trackMaterialOpened } from "@/lib/analytics/events";
 import { readZipText } from "@/lib/zip/read";
 import { getWorkshopBySlug } from "@/lib/workshops";
-import { bandLede, WorkshopDetailContent } from "./workshop-detail-content";
+import { workshopText } from "../workshop-copy";
+import { WorkshopDetailContent } from "./workshop-detail-content";
 
 vi.mock("@/lib/analytics/events", () => ({ trackMaterialOpened: vi.fn() }));
 const trackMock = vi.mocked(trackMaterialOpened);
@@ -47,7 +48,7 @@ describe.each(["de", "en"] as const)("Workshop 07 detail page, %s", (locale) => 
 
   it("shows the case sentence and the provenance line, nothing that collapses, and names no paper", () => {
     const { container } = render(<WorkshopDetailContent workshop={workshop} locale={locale} />);
-    expect(screen.getByText(bandLede(workshop.lede ?? workshop.summary))).toBeInTheDocument();
+    expect(screen.getByText(workshopText(workshop, locale).sentence)).toBeInTheDocument();
     expect(container.querySelector("[data-workshop-provenance]")).toHaveTextContent(workshop.provenance.note);
     expect(container.querySelectorAll("details, summary, [aria-expanded]")).toHaveLength(0);
     // Without the links to other workshops, whose titles and sentences are their own.
@@ -56,7 +57,7 @@ describe.each(["de", "en"] as const)("Workshop 07 detail page, %s", (locale) => 
   });
 
   it("keeps the band to one sentence of at most 20 words", () => {
-    expect(words(bandLede(workshop.lede ?? workshop.summary))).toBeLessThanOrEqual(20);
+    expect(words(workshopText(workshop, locale).sentence)).toBeLessThanOrEqual(20);
   });
 });
 

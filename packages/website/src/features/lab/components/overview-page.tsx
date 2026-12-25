@@ -48,8 +48,10 @@ export function OverviewPage({
                 className="grid grid-cols-1 overflow-hidden bg-[var(--day-ground)] text-[var(--day-ink)] sm:h-44 sm:grid-cols-[7.5rem_minmax(0,1fr)] lg:h-52 lg:grid-cols-[10rem_minmax(0,1fr)]"
               >
                 <span className="p-3 font-headline proportional-nums text-3xl font-semibold leading-none sm:p-4 sm:text-5xl lg:text-6xl">
-                  {task.hour}
-                  <span className="sr-only"> Uhr: </span>
+                  {task.hour}{" "}
+                  <span className="mt-1.5 block font-sans text-base font-normal leading-none sm:text-lg">
+                    Uhr<span className="sr-only">: </span>
+                  </span>
                 </span>
                 <Image
                   src={`/lab/papers/${task.paper.file}.webp`}

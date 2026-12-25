@@ -12,11 +12,11 @@ import { chapters } from "./fixtures/book";
  * API shape). This spec covers the page rendered by
  * src/app/buecher/buecher-content.tsx from the src/features/books/lib/books.ts catalog: the
  * band with the H1 and the chart of one finding with its source, the two
- * buttons that open chapter 1 and the book in one tap, the visible chapter
- * list, no collapsible UI, and no horizontal overflow on a phone. Assertions
- * target roles, test IDs and stable catalog strings, so a prose refresh stays
- * green while a real regression (a missing chart, a dead button, a hidden
- * chapter list) fails.
+ * buttons that open chapter 1 and the book in one tap, no collapsible UI, and
+ * no horizontal overflow on a phone. The chapter list is on the page of the
+ * book, one tap away, and is checked there. Assertions target roles, test IDs
+ * and stable catalog strings, so a prose refresh stays green while a real
+ * regression (a missing chart, a dead button, a hidden chapter list) fails.
  *
  * Only ki-landschaft is in the published catalog (src/features/books/lib/books.ts); the
  * other two books are pending re-review and don't show.
@@ -66,7 +66,7 @@ test.describe("/buecher library index", () => {
   });
 
   for (const book of BOOKS) {
-    test(`"${book.title}" shows its finding with the source, both buttons and every chapter`, async ({
+    test(`"${book.title}" shows its finding with the source and both buttons`, async ({
       page,
     }) => {
       await page.goto(ROUTE, { waitUntil: "domcontentloaded" });
@@ -84,11 +84,6 @@ test.describe("/buecher library index", () => {
       await expect(
         card.getByRole("link", { name: `Zum Buch: ${book.title}` }),
       ).toHaveAttribute("href", `/buecher/${book.slug}`);
-      await expect(
-        card
-          .getByRole("navigation", { name: "Alle Kapitel des Buchs" })
-          .getByRole("link"),
-      ).toHaveCount(chapters("de").length);
     });
 
     test(`"Kapitel 1 lesen" on "${book.title}" opens the first chapter`, async ({
@@ -108,7 +103,7 @@ test.describe("/buecher library index", () => {
       );
     });
 
-    test(`"Zum Buch" on "${book.title}" opens /buecher/${book.slug}`, async ({
+    test(`"Zum Buch" on "${book.title}" opens /buecher/${book.slug} with every chapter`, async ({
       page,
     }) => {
       await page.goto(ROUTE, { waitUntil: "domcontentloaded" });
@@ -124,6 +119,11 @@ test.describe("/buecher library index", () => {
       await expect(
         page.getByRole("heading", { level: 1, name: book.title }),
       ).toBeVisible();
+      await expect(
+        page
+          .getByRole("navigation", { name: "Alle Kapitel des Buchs" })
+          .getByRole("link"),
+      ).toHaveCount(chapters("de").length);
     });
   }
 });

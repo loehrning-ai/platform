@@ -25,26 +25,26 @@ export function ClaudeKitSetup({
     {
       title: de ? "Entpacken und öffnen" : "Unzip and open",
       text: de
-        ? `ZIP entpacken. ${start} im Texteditor öffnen. Dort stehen die fünf Prompts.`
+        ? `Entpacke die ZIP-Datei und öffne ${start} in einem Texteditor. Dort stehen die fünf Prompts.`
         : `Unzip the download. Open ${start} in a text editor. It contains the five prompts.`,
     },
     {
       title: de ? "Claude Desktop vorbereiten" : "Prepare Claude Desktop",
       text: de
-        ? "Unter Settings → Capabilities den Schalter Run code in the cloud einschalten. Den Skill einmal als ZIP unter Customize → Skills hochladen und einschalten. Im Modellmenü Haiku wählen."
+        ? "Schalte unter Settings → Capabilities den Schalter Run code in the cloud ein. Lade den Skill einmal als ZIP unter Customize → Skills hoch und schalte ihn ein. Wähle im Modellmenü Haiku."
         : "Enable Run code in the cloud in Settings → Capabilities. Upload the skill ZIP once in Customize → Skills and enable it. Select Haiku in the model menu.",
       skill: true,
     },
     {
       title: de ? "Ein Projekt einrichten" : "Set up one project",
       text: de
-        ? `Projects → + New Project. Text aus ${instructions} unter Instructions → Edit einfügen und speichern. Über Context → Add → Upload from device → Files die 13 Dateien aus ${files} als Projektwissen hinzufügen.`
-        : `Projects → + New Project. Paste the text from ${instructions} into Instructions → Edit and save. Use Context → Add → Upload from device → Files to add the 13 files from ${files} to project knowledge.`,
+        ? `Wähle Projects → + New Project. Füge den Text aus ${instructions} unter Instructions → Edit ein und speichere. Lade über Context → Add → Upload from device → Files die 13 Dateien aus ${files} als Projektwissen hoch.`
+        : `Choose Projects → + New Project. Paste the text from ${instructions} into Instructions → Edit and save. Use Context → Add → Upload from device → Files to add the 13 files from ${files} to project knowledge.`,
     },
     {
       title: de ? "Den ersten Chat starten" : "Start the first chat",
       text: de
-        ? `Im Projekt einen neuen Chat öffnen. Über + → Upload or add files → Upload from computer nur ${request} anhängen. Prompt 1 aus ${start} kopieren und senden. Die Antwort an den Quelldateien prüfen.`
+        ? `Öffne im Projekt einen neuen Chat. Hänge über + → Upload or add files → Upload from computer nur ${request} an. Kopiere Prompt 1 aus ${start} und sende ihn. Prüfe die Antwort an den Quelldateien.`
         : `Open a new chat inside the project. Use + → Upload or add files → Upload from computer to attach only ${request}. Copy and send prompt 1 from ${start}. Check the answer against the source files.`,
     },
   ];
@@ -89,7 +89,7 @@ export function ClaudeKitSetup({
           </ol>
           <p className={cx(BODY, "mt-6 max-w-[60ch]")}>
             {de
-              ? "Nicht ins Projektwissen: anfragen/, loesungen/ und nachreichung/. Anfragen kommen in den jeweiligen Chat; die Rechnung erst in Schritt 5. Prompts 1 bis 4 starten jeweils einen neuen Chat, Prompt 5 bleibt im Chat von Prompt 4."
+              ? "Die Ordner anfragen/, loesungen/ und nachreichung/ gehören nicht ins Projektwissen. Hänge jede Anfrage an ihren eigenen Chat an, die Rechnung erst in Schritt 5. Die Prompts 1 bis 4 starten jeweils einen neuen Chat, Prompt 5 bleibt im Chat von Prompt 4."
               : "Keep requests/, answers/ and late-document/ out of project knowledge. Attach each request to its chat; add the invoice only in step 5. Prompts 1 to 4 each start a new chat; prompt 5 stays in the chat from prompt 4."}
           </p>
           <p className={cx(BODY, "mt-4 max-w-[60ch] text-muted-foreground")}>

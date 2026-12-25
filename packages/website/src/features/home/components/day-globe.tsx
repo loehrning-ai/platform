@@ -12,15 +12,11 @@ import {
   SITE_PAPER,
 } from "@/components/site/classes";
 import {
-  LAB_TASKS,
-  labTaskHref,
-  nearestTask,
-} from "@/features/lab/lib/tasks";
-import {
   berlinOffset,
   clockLabel,
   minuteAt,
   momentAt,
+  nearestTask,
   ringAngle,
   ringPoint,
   shortestWay,
@@ -28,6 +24,21 @@ import {
 } from "../lib/day";
 import type { GlobeRenderer } from "../lib/globe-renderer";
 import { HOME_COPY } from "../lib/home-copy";
+
+/** What the globe shows of a task, in the page's language. */
+export interface GlobeTask {
+  readonly slug: string;
+  readonly hour: number;
+  readonly part: string;
+  readonly name: string;
+  readonly question: string;
+  readonly href: string;
+  readonly paper: {
+    readonly file: string;
+    readonly width: number;
+    readonly height: number;
+  };
+}
 
 /** What the server renders: the globe's still picture shows this time. */
 const FIRST_MINUTE = 13 * 60;
@@ -127,11 +138,13 @@ function useGlobe(minute: number) {
  */
 export function DayGlobe({
   locale,
+  tasks,
   outline,
   tested,
   children,
 }: {
   readonly locale: Locale;
+  readonly tasks: readonly GlobeTask[];
   /** Germany's outline on a globe of radius 1. */
   readonly outline: string;
   /** Slugs of the tasks with a published round. */
@@ -144,7 +157,7 @@ export function DayGlobe({
   const stage = useRef<HTMLDivElement>(null);
   const tween = useRef(0);
   const globe = useGlobe(minute);
-  const task = nearestTask(minute);
+  const task = nearestTask(tasks, minute);
 
   useEffect(() => {
     setMinute(berlinMinute(Date.now()));
@@ -195,7 +208,7 @@ export function DayGlobe({
     moveTo((Math.round(minute / 60) * 60 + hours * 60 + 1440) % 1440);
   }
 
-  const papers = touched ? LAB_TASKS : [task];
+  const papers = touched ? tasks : [task];
 
   return (
     <section
@@ -255,7 +268,7 @@ export function DayGlobe({
             </svg>
 
             <Link
-              href={localizeHref(labTaskHref(task.slug), locale)}
+              href={task.href}
               prefetch={false}
               tabIndex={-1}
               aria-hidden="true"
@@ -280,14 +293,14 @@ export function DayGlobe({
               ))}
             </Link>
 
-            {LAB_TASKS.map((entry) => {
+            {tasks.map((entry) => {
               const label = ringPoint(entry.hour * 60, LABEL);
               return (
                 <span key={entry.slug} className="contents">
                   <button
                     type="button"
                     onClick={() => moveTo(entry.hour * 60)}
-                    aria-label={`${copy.hour(entry.hour)}: ${entry.name[locale]}`}
+                    aria-label={`${copy.hour(entry.hour)}: ${entry.name}`}
                     aria-pressed={entry.slug === task.slug}
                     // The sun lies over this stop, so Tab goes to the sun,
                     // which already reads out the same task or the next one.
@@ -322,7 +335,7 @@ export function DayGlobe({
               aria-valuemin={0}
               aria-valuemax={1439}
               aria-valuenow={Math.floor(minute)}
-              aria-valuetext={`${clockLabel(minute)}, ${task.name[locale]}`}
+              aria-valuetext={`${clockLabel(minute)}, ${task.name}`}
               className="absolute grid size-14 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none place-items-center rounded-full outline-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[var(--day-ink)] active:cursor-grabbing"
               style={ringPoint(minute, RING)}
               onKeyDown={onSunKey}
@@ -345,11 +358,11 @@ export function DayGlobe({
         <div className="mt-7 lg:mt-9 lg:self-start">
           <p className="text-lg">{copy.hour(task.hour)}</p>
           <p className={`${SITE_H3} mt-1 min-h-[2.4em] max-w-[24ch] sm:min-h-0`}>
-            {task.question[locale]}
+            {task.question}
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3">
             <Link
-              href={localizeHref(labTaskHref(task.slug), locale)}
+              href={task.href}
               prefetch={false}
               className={SITE_BUTTON}
             >

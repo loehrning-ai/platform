@@ -3,7 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { DAY_PARTS, LAB_TASKS, getLabTask, nearestTask } from "./tasks";
+import { openSolution, sealSolution } from "./seal";
+import { getSolution } from "./solutions";
+import { DAY_PARTS, LAB_TASKS, getLabTask } from "./tasks";
 
 // The papers are drawn from this file, so the answers are worked out from
 // exactly what a visitor (and an AI) sees on the picture.
@@ -28,12 +30,15 @@ function texts(slug: string, selector: string): string[] {
 }
 
 function solution(slug: string): string {
-  const task = getLabTask(slug);
-  if (!task) throw new Error(`No task ${slug}`);
+  const { answer, checks } = getSolution(slug);
   return [
-    task.answer,
-    ...task.checks.flatMap((check) => [check.label, check.why ?? ""]),
+    answer,
+    ...checks.flatMap((check) => [check.label, check.why ?? ""]),
   ].join("\n");
+}
+
+function prompt(slug: string): string {
+  return getLabTask(slug)?.prompt ?? "";
 }
 
 describe("lab tasks", () => {
@@ -62,11 +67,57 @@ describe("lab tasks", () => {
     }
   });
 
-  it("finds the task closest to a time, also across midnight", () => {
-    expect(nearestTask(7 * 60).slug).toBe("nachschlagen");
-    expect(nearestTask(16 * 60 + 50).slug).toBe("fahrplan");
-    expect(nearestTask(1).slug).toBe("nachrichten");
-    expect(nearestTask(4 * 60).slug).toBe("nachschlagen");
+  it("has a solution of three to five points for every task, as the rules say", () => {
+    for (const { slug } of LAB_TASKS) {
+      const { checks } = getSolution(slug);
+      expect(checks.length, slug).toBeGreaterThanOrEqual(3);
+      expect(checks.length, slug).toBeLessThanOrEqual(5);
+      expect(checks.at(-1), slug).toMatchObject({
+        label: "Kein Fehler, der in die Irre führt",
+        why: expect.stringMatching(/^Zum Beispiel: .+\.$/),
+      });
+    }
+    expect(() => getSolution("unbekannt")).toThrow(/unbekannt/);
+  });
+
+  // An answer may only fail on something the question asked for.
+  it.each([
+    ["nachschlagen", /Was kostet .* wie lange .* Link zu einer amtlichen Seite, auf der dieser Preis steht/],
+    ["mail", /höchstens drei Sätzen.* was ich bis wann bei wem/],
+    ["angebote", /am günstigsten\? .* für alle drei/],
+    ["speisekarte", /weder .* Schalenfrüchte noch .* Erdnüsse\? .* Nummern/],
+    ["mathe", /Wo steckt der Fehler, und was kommt richtig heraus\?/],
+    ["fahrplan", /am frühesten .* wann komme ich an\?/],
+    ["rezept", /auf 7 Personen .* auch die Zeiten\?/],
+    ["nachrichten", /Betrugsversuche und welche nicht\?/],
+  ])("%s: the question asks for everything the solution checks", (slug, asks) => {
+    expect(prompt(slug)).toMatch(asks);
+  });
+
+  it("says nothing about the answer in the texts everyone can read", () => {
+    for (const task of LAB_TASKS) {
+      const open = JSON.stringify(task);
+      const { answer, checks } = getSolution(task.slug);
+      for (const secret of [
+        answer,
+        ...checks.flatMap(({ label, why }) => (why ? [label, why] : [label])),
+      ]) {
+        expect(open, task.slug).not.toContain(secret);
+      }
+    }
+    // These two papers hold the answer, so their description may not sum it up.
+    expect(getLabTask("mail")?.paper.alt).not.toMatch(/85|22\.|Brandt/);
+    expect(getLabTask("speisekarte")?.paper.alt).not.toMatch(/\d/);
+  });
+});
+
+describe("sealed solutions", () => {
+  it("can be opened again without a loss", () => {
+    for (const { slug } of LAB_TASKS) {
+      const sealed = sealSolution(getSolution(slug));
+      expect(sealed).toMatch(/^[A-Za-z0-9+/]+=*$/);
+      expect(openSolution(sealed)).toEqual(getSolution(slug));
+    }
   });
 });
 
@@ -80,6 +131,10 @@ describe("the answers follow from the papers", () => {
     expect(new Date(Date.UTC(2027, 0, 22)).getUTCDay()).toBe(5);
     expect(new Date(Date.UTC(2027, 0, 25)).getUTCDay()).toBe(1);
     expect(solution("mail")).toContain("Freitag, den 22. Januar");
+    // The money and the slip go to different places.
+    expect(mail).toContain("überweist den Betrag auf das Klassenkonto");
+    expect(mail).toContain("gebt ihr bitte unterschrieben Herrn Brandt");
+    expect(solution("mail")).toContain("Klassenkonto");
   });
 
   it("offers: the price per wash, free washes included", () => {
@@ -125,6 +180,8 @@ describe("the answers follow from the papers", () => {
         .map(({ number }) => number),
     ).toEqual([1, 3, 5, 8, 10]);
     expect(solution("speisekarte")).toContain("1, 3, 5, 8 und 10");
+    // The menu lists allergens and says nothing about traces.
+    expect(paper("speisekarte").textContent).not.toContain("Spuren");
   });
 
   it("maths: 14 solves the first line and the child's 6 does not", () => {
@@ -154,10 +211,21 @@ describe("the answers follow from the papers", () => {
           train: (cells[1] ?? "").replace(/\s*[①②③]/, ""),
           note: /[①②③]/.exec(cells[1] ?? "")?.[0] ?? "",
           arrival: cells[3] ?? "",
+          platform: cells[4] ?? "",
         };
       },
     );
     const notOnSaturday = ["①", "②"];
+    // The trains the solution names as wrong are the ones that look possible.
+    expect(
+      trains
+        .filter(({ note }) => notOnSaturday.includes(note))
+        .filter(({ departure }) => minutes(departure) >= 17 * 60)
+        .map(({ train, departure }) => `${train} ${departure}`),
+    ).toEqual(["RE 7 17:12", "RB 41 17:21", "RE 7 17:42"]);
+    expect(solution("fahrplan")).toContain(
+      "der RE 7 um 17:12 und 17:42 Uhr und die RB 41 um 17:21 Uhr",
+    );
     const [best, next] = trains
       .filter(({ note }) => !notOnSaturday.includes(note))
       .filter(({ departure }) => minutes(departure) >= 17 * 60)
@@ -170,6 +238,7 @@ describe("the answers follow from the papers", () => {
     // The slower S 3 leaves earlier and arrives two minutes later.
     expect(next).toMatchObject({ train: "S 3", departure: "17:02" });
     expect(minutes(next?.arrival ?? "") - minutes("17:56")).toBe(2);
+    expect(best?.platform).not.toBe(next?.platform);
     expect(solution("fahrplan")).toContain("RE 7 um 17:26 Uhr");
   });
 
@@ -188,7 +257,12 @@ describe("the answers follow from the papers", () => {
         `${amount.toLocaleString("de-DE")} ${unit}${name}`,
       );
     }
+    expect(paper("rezept").textContent).toContain("Teig 20 Minuten");
     expect(paper("rezept").textContent).toContain("Jede Seite 4 Minuten");
+    expect(paper("rezept").textContent).toContain("1 Prise Salz");
+    expect(solution("rezept")).toContain(
+      "20 Minuten stehen lassen und 4 Minuten je Seite",
+    );
   });
 
   it("messages: the scams are the ones that ask for money or credentials", () => {

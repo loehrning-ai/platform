@@ -25,11 +25,25 @@ import { outlinePath } from "../lib/day";
 import germany from "../lib/germany.json";
 import { HOME_COPY } from "../lib/home-copy";
 import { letterAnchor } from "../lib/letter";
-import { DayGlobe } from "./day-globe";
+import { DayGlobe, type GlobeTask } from "./day-globe";
 import { LetterForm } from "./letter-form";
 import "@/components/site/bands.css";
 
 const GERMANY = outlinePath(germany);
+
+/** The few fields the globe needs, so nothing else travels to the browser. */
+function globeTask(task: LabTask, locale: Locale): GlobeTask {
+  const { file, width, height } = task.paper;
+  return {
+    slug: task.slug,
+    hour: task.hour,
+    part: task.part,
+    name: task.name[locale],
+    question: task.question[locale],
+    href: localizeHref(labTaskHref(task.slug), locale),
+    paper: { file, width, height },
+  };
+}
 
 /** A paper that sticks out of the bottom edge of its coloured band. */
 function PaperLink({
@@ -88,7 +102,12 @@ export function HomePage({
 
   return (
     <div>
-      <DayGlobe locale={locale} outline={GERMANY} tested={tested}>
+      <DayGlobe
+        locale={locale}
+        tasks={LAB_TASKS.map((task) => globeTask(task, locale))}
+        outline={GERMANY}
+        tested={tested}
+      >
         <h1 className={`${SITE_H1} max-w-[14ch]`}>{copy.hero.title}</h1>
         <p className={`${SITE_LEAD} mt-5 max-w-[44ch]`}>{copy.hero.lead}</p>
       </DayGlobe>

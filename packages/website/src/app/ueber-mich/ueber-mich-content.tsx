@@ -16,8 +16,8 @@ import { PROFILE_COPY } from "@/lib/i18n/profile-copy";
 import { LOEHRNING_LINKEDIN_URL, TIM_ENTITY } from "@/lib/seo/entity";
 import "@/components/site/bands.css";
 
-const INLINE_LINK =
-  "inline-flex min-h-11 items-center font-bold underline decoration-1 underline-offset-[5px] outline-none hover:decoration-[3px] focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--day-ink,#121212)]";
+/** A link inside a sentence: 44px to tap, without pushing its line apart. */
+const INLINE_LINK = `${SITE_LINK} -my-2`;
 
 export function UeberMichContent({ locale }: { readonly locale: Locale }) {
   const { metadata, hero, contact } = PROFILE_COPY[locale];

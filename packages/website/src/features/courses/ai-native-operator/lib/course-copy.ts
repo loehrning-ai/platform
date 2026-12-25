@@ -104,7 +104,7 @@ const COPY: Readonly<Record<Locale, AiNativeOperatorCourseCopy>> = {
     landing: {
       breadcrumbs: ["Home", "Courses", "AI-Native Operator"],
       title: "Organize work with AI",
-      lead: "In the AI-Native Operator course you learn to pick, build and govern workflows that use AI models, and to measure their effect. It has nine modules with 39 lessons and 30 exercises.",
+      lead: "In the AI-Native Operator course you learn to choose, build and control workflows that use AI models. You also measure what they achieve. The course has nine modules with 39 lessons and 30 exercises.",
       facts:
         "The course takes just under four hours and is at advanced level. It costs nothing, and you need no account.",
       finish: "Go to the final quiz",
@@ -112,7 +112,7 @@ const COPY: Readonly<Record<Locale, AiNativeOperatorCourseCopy>> = {
       unitLabel: "lessons",
       figure: {
         title: "How closely do you check an AI result?",
-        text: "An internal draft and a number for the board need different checks. The lesson keeps your choices, so you can carry on with them there.",
+        text: "An internal draft and a number for the board need different checks. Your choices are saved, so you can carry on with them in the lesson.",
         source: "From module 1, Mindset & Culture",
       },
       outcomesTitle: "What you can do afterwards",
@@ -220,7 +220,7 @@ const COPY: Readonly<Record<Locale, AiNativeOperatorCourseCopy>> = {
     landing: {
       breadcrumbs: ["Start", "Kurse", "AI-Native Operator"],
       title: "Arbeit mit KI organisieren",
-      lead: "Im Kurs AI-Native Operator lernst du, Abläufe mit KI-Modellen auszuwählen, zu bauen und zu steuern und ihre Wirkung zu messen. Er hat neun Module mit 39 Lektionen und 30 Übungen.",
+      lead: "Im Kurs AI-Native Operator lernst du, Abläufe mit KI-Modellen auszuwählen, zu bauen und zu steuern. Außerdem misst du, was sie bringen. Der Kurs hat neun Module mit 39 Lektionen und 30 Übungen.",
       facts:
         "Der Kurs dauert knapp vier Stunden und richtet sich an Fortgeschrittene. Er kostet nichts, und du brauchst kein Konto.",
       finish: "Zum Abschlussquiz",
@@ -228,13 +228,13 @@ const COPY: Readonly<Record<Locale, AiNativeOperatorCourseCopy>> = {
       unitLabel: "Lektionen",
       figure: {
         title: "Wie genau prüfst du ein KI-Ergebnis?",
-        text: "Ein interner Entwurf braucht eine andere Prüfung als eine Kennzahl für die Geschäftsführung. Die Lektion übernimmt deine Auswahl, du kannst dort also weitermachen.",
+        text: "Ein interner Entwurf braucht eine andere Prüfung als eine Kennzahl für die Geschäftsführung. Deine Auswahl bleibt gespeichert, du kannst in der Lektion damit weitermachen.",
         source: "Aus Modul 1, Mindset und Arbeitskultur",
       },
       outcomesTitle: "Das kannst du danach",
       modulesTitle: "Die neun Module",
       modulesIntro:
-        "Alle Module sind offen. Du kannst sie der Reihe nach oder in eigener Reihenfolge bearbeiten.",
+        "Alle Module sind offen. Du kannst sie der Reihe nach oder in eigener Reihenfolge machen.",
     },
     module: {
       breadcrumb: "Kurs",

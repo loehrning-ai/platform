@@ -130,6 +130,11 @@ export interface SoftwareArtifactProcedure {
 }
 
 export interface SoftwareArtifactIntegration extends SoftwareArtifactProcedure {
+  /**
+   * Set when this is the main way to use the artifact: the guide then shows
+   * its steps right after the installation, under this heading.
+   */
+  readonly title?: string;
   /** Named systems, file formats, APIs, or workflows this artifact connects to. */
   readonly targets: readonly string[];
 }
@@ -242,12 +247,6 @@ export interface SoftwareArtifactLiveExample {
 /** A live example links two to six outputs. */
 export const OPEN_SOURCE_LIVE_EXAMPLE_LINKS = { min: 2, max: 6 } as const;
 
-export interface SoftwareArtifactFormula {
-  readonly input: string;
-  readonly process: string;
-  readonly output: string;
-}
-
 export interface SoftwareArtifactQuickstart {
   /** One line that clones the pinned revision and runs the tool. */
   readonly command: string;
@@ -283,8 +282,6 @@ export interface SoftwareArtifactGuide {
    */
   readonly demo?: readonly SoftwareArtifactDemoStep[];
   readonly relatedLearning: readonly SoftwareArtifactRelatedLearning[];
-  /** What goes in, what happens in between, what comes out. */
-  readonly formula?: SoftwareArtifactFormula;
   readonly quickstart?: SoftwareArtifactQuickstart;
   /** Without one, the stage shows the lead screenshot. */
   readonly specimen?: SoftwareArtifactSpecimen;
@@ -1090,22 +1087,16 @@ function assertDerivedFilm(
 }
 
 /**
- * The optional showcase fields of a tool or project: the formula line, the
- * one-line quickstart pinned to the reviewed revision, the specimen the
- * stage plays, and derived output films. Every film is a muted re-encode
- * of a named upstream file below the artifact's own media folder.
+ * The optional showcase fields of a tool or project: the one-line quickstart
+ * pinned to the reviewed revision, the specimen the stage plays, and derived
+ * output films. Every film is a muted re-encode of a named upstream file
+ * below the artifact's own media folder.
  */
 function assertSoftwareArtifactShowcase(
   id: string,
   artifact: ToolArtifact | ProjectArtifact,
 ): void {
   const { guide } = artifact;
-  if (guide.formula !== undefined) {
-    assertTextWithin(id, "guide.formula.input", guide.formula.input, 40);
-    assertTextWithin(id, "guide.formula.process", guide.formula.process, 120);
-    assertTextWithin(id, "guide.formula.output", guide.formula.output, 60);
-  }
-
   if (guide.quickstart !== undefined) {
     const { command, note } = guide.quickstart;
     assertTextWithin(id, "guide.quickstart.command", command, 400);
@@ -1617,7 +1608,7 @@ const CV_ENGINE_TOOL_ARTIFACT = {
   title: "CV Engine",
   eyebrow: "Werkzeug · Lebenslauf-Rendering",
   description:
-    "CV Engine macht aus einer Textdatei einen Lebenslauf als PDF, genau eine A4-Seite lang. Wird der Text zu lang, bricht das Programm ab.",
+    "Du schreibst deinen Lebenslauf in eine Textdatei und bekommst ein PDF, das genau eine A4-Seite lang ist. Wird der Text zu lang, sagt dir CV Engine Bescheid.",
   href: `/open-source/tools/${CV_ENGINE_SLUG}`,
   // Exact string, not a near miss: the detail route maps `"Englisch"` to
   // `inLanguage: "en"` in its JSON-LD and silently falls back to `"de"` for
@@ -1660,62 +1651,68 @@ const CV_ENGINE_TOOL_ARTIFACT = {
   guide: {
     status: "experimental",
     statusNote:
-      "Das Format von cv.yaml und die Vorlagen können sich noch ändern. Du betreibst das Werkzeug selbst auf deinem Rechner, eine gehostete Version gibt es nicht. Ich kann nicht versprechen, dass ich auf jedes Issue antworte. Lies docs/data-flow.md im Repository, bevor du etwas konfigurierst. Dort steht, welche Daten auf deinem Rechner bleiben.",
+      "Mit dem Stand aus dieser Anleitung bleiben die Überschriften im PDF englisch. Deutsche gibt es bisher nur in einer neueren Fassung (Pull Request 24), und deren Befehl steht auf der Seite zum Ausprobieren. Das Format von `cv.yaml` und die Vorlagen können sich noch ändern. Du betreibst das Werkzeug selbst auf deinem Rechner, eine gehostete Version gibt es nicht. Ich kann nicht versprechen, dass ich auf jede Meldung bei GitHub antworte.",
     dataFlow:
-      "Der Kern arbeitet auf deinem Rechner. Deine cv.yaml, die Schriften und das CSS bleiben im Ordner des Programms. Der PDF-Build braucht weder Netz noch API-Schlüssel. Ohne Konfiguration spricht der Editor nur mit 127.0.0.1 und hält Dokumente im Arbeitsspeicher. Dauerhaft speichert nur die Supabase-Variante, die du selbst betreibst (DEPLOY.md). Der optionale KI-Import und die Textgenerierung schicken Text mit deinem Schlüssel an deinen Anbieter oder bleiben mit Ollama lokal. Das Beispiel hier im Browser lädt nur fertige Seiten einer erfundenen Person.",
+      "Das PDF entsteht auf deinem Rechner, ohne Netz und ohne API-Schlüssel. Auch der Editor läuft nur dort und vergisst alles, wenn du ihn beendest. Dauerhaft speichert er nur, wenn du ihn selbst mit Supabase einrichtest (`DEPLOY.md`). Lässt du eine KI deinen alten Lebenslauf einlesen oder Texte schreiben, geht der Text an den Anbieter, dessen Schlüssel du einträgst. Mit Ollama bleibt auch das auf deinem Rechner. Das Beispiel hier im Browser lädt nur fertige Seiten einer erfundenen Person. Genauer steht es in `docs/data-flow.md` im Repository.",
     prerequisites: [
       {
         label: "Python 3.13",
         detail:
-          "Programm und Editor laufen mit CPython 3.13. Ältere Versionen sind nicht getestet.",
+          "Damit laufen das Programm und der Editor. Ältere Versionen sind nicht getestet.",
         href: "https://www.python.org/downloads/",
       },
       {
         label: "Pango und Cairo",
         detail:
-          "WeasyPrint setzt das PDF mit diesen Systembibliotheken. Ohne sie scheitert der erste Build.",
+          "Diese Bibliotheken setzen den Text auf die Seite. Auf dem Mac installierst du sie mit `brew install pango`, unter Debian und Ubuntu mit `sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libcairo2`. Hat dein Mac einen Apple-Chip, gibst du danach noch `export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib` ein.",
         href: "https://doc.courtbouillon.org/weasyprint/stable/first_steps.html",
       },
       {
         label: "Ein eigener API-Schlüssel, optional",
         detail:
-          "Nur für den Import aus PDF oder DOCX und für generierte Texte. Formular, Vorschau und PDF-Build funktionieren ohne Schlüssel.",
+          "Den brauchst du nur, wenn eine KI deinen alten Lebenslauf aus PDF oder DOCX einlesen oder Texte schreiben soll.",
       },
     ],
     installation: {
       summary:
-        "Das sind dieselben Schritte wie in dem einen Befehl, nur einzeln. Du brauchst kein Konto, keinen Server und keinen Schlüssel.",
+        "Das sind dieselben Schritte wie im Befehl, einer nach dem anderen. Du brauchst kein Konto und keinen Schlüssel.",
       steps: [
         {
           title: "Systembibliotheken installieren",
           detail:
-            "Unter macOS genügt der Befehl unten, unter Debian oder Ubuntu sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libcairo2.",
+            "Der Befehl ist für den Mac. Unter Debian und Ubuntu nimmst du `sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libcairo2`.",
           command: "brew install pango",
         },
         {
-          title: "Geprüften Quellstand auschecken",
+          title: "Den Code laden",
           detail:
-            "Anleitung, Screenshots und Prüfsummen gehören zu genau diesem Quellstand.",
+            "Diese Anleitung beschreibt genau diesen Stand des Programms.",
           command:
             "(git clone https://github.com/loehrning-ai/cv-engine.git && cd cv-engine && git checkout f4b2e92f0bb3e5f6844ba9e6b069b62bc9e38c2e)",
         },
         {
-          title: "Virtuelle Python-Umgebung anlegen",
+          title: "Eine eigene Python-Umgebung anlegen",
           detail:
-            "Sie trennt die Abhängigkeiten von deiner globalen Python-Installation.",
+            "So bleiben die Pakete von deinem übrigen Python getrennt.",
           command: "(cd cv-engine && python3 -m venv .venv)",
         },
         {
-          title: "Abhängigkeiten installieren",
+          title: "Die Pakete installieren",
           detail:
-            "requirements.lock enthält für jedes Paket den erwarteten Hash. Weicht einer ab, bricht pip ab.",
+            "In `requirements.lock` steht für jedes Paket eine Prüfsumme. Stimmt eine nicht, bricht pip ab.",
           command:
             "(cd cv-engine && .venv/bin/python -m pip install --require-hashes -r requirements.lock)",
         },
         {
-          title: "Installation prüfen",
+          title: "Das Beispiel anlegen und bauen",
+          detail: "Danach liegt das PDF unter `output/cv.pdf`.",
+          command:
+            "(cd cv-engine && cp content/cv.example.yaml content/cv.yaml && .venv/bin/python engine/build.py)",
+        },
+        {
+          title: "Die Tests laufen lassen, wenn du magst",
           detail:
-            "Die Tests prüfen Renderer, Schema, Importer und Sicherheitsregeln. Die End-to-End-Tests brauchen einen gestarteten Editor und fehlen hier deshalb.",
+            "Sie prüfen den PDF-Bau, das Dateiformat, den Import und die Sicherheitsregeln. Die Tests für den Editor fehlen hier, weil er dafür laufen müsste.",
           command:
             "(cd cv-engine && .venv/bin/python -m pytest tests/ --ignore=tests/e2e)",
         },
@@ -1723,40 +1720,38 @@ const CV_ENGINE_TOOL_ARTIFACT = {
     },
     usage: {
       summary:
-        "Du schreibst in die YAML-Datei, probierst im Editor aus und lässt den Build die Seitenzahl prüfen.",
+        "Deinen Text schreibst du in die Datei `content/cv.yaml`. Dazu gibt es einen Editor mit Formular und Vorschau.",
       steps: [
         {
-          title: "Die eigene Datei anlegen und schreiben",
+          title: "Deinen Lebenslauf eintragen",
           detail:
-            "content/cv.yaml ist die dauerhafte lokale Quelle deines Lebenslaufs. Git ignoriert die Datei, damit deine Daten nicht versehentlich in einen Fork gelangen.",
-          command:
-            "(cd cv-engine && cp content/cv.example.yaml content/cv.yaml)",
+            "Der Befehl oben hat `content/cv.yaml` mit einem Beispiel angelegt. Öffne die Datei in einem Texteditor und ersetz das Beispiel durch deine Angaben. Git lässt diese Datei aus, damit deine Daten nicht aus Versehen öffentlich werden.",
         },
         {
-          title: "Formular und Vorschau ausprobieren",
+          title: "Das PDF bauen",
           detail:
-            "Flask bindet nur an 127.0.0.1:5567. Links stehen Formular oder YAML, rechts die A4-Seite, die WeasyPrint druckt; die Plakette zeigt die Seitenzahl, grün bei einer Seite und rot ab zwei. Der Modus hält alles im Arbeitsspeicher und schreibt nicht in content/cv.yaml, also lade das PDF vor dem Beenden herunter.",
-          command:
-            "(cd cv-engine && ONEPAGER_DEMO_MODE=true .venv/bin/python tools/editor/server.py)",
+            "Passt der Text auf eine Seite, liegt das PDF danach unter `output/cv.pdf`. Passt er nicht, entsteht kein PDF, und das Programm nennt dir die erste Überschrift auf der zweiten Seite.",
+          command: "(cd cv-engine && .venv/bin/python engine/build.py)",
         },
         {
-          title: "Layout wechseln, statt Inhalt zu streichen",
+          title: "Das Layout ändern, wenn der Text zu lang ist",
           detail:
-            "Acht Vorlagen liegen bei: classic, modern, sidebar, executive, technical, ats-compact, consulting und minimal. Themes steuern Akzentfarbe, Schrift und Dichte; die Dichte kannst du pro Build übersteuern.",
+            "Du hast acht Vorlagen zur Wahl: classic, modern, sidebar, executive, technical, ats-compact, consulting und minimal. Dazu stellst du Akzentfarbe, Schrift und Dichte ein. Dieser Befehl setzt die Seite enger.",
           command:
             "(cd cv-engine && .venv/bin/python engine/build.py --density tight)",
         },
         {
-          title: "Den Build entscheiden lassen",
+          title: "Im Editor ausprobieren",
           detail:
-            "engine/build.py rendert das PDF und zählt die Seiten. Bei einer Seite endet der Befehl mit Exit-Code 0 und schreibt output/cv.pdf. Bei zwei Seiten entsteht kein PDF; der Befehl nennt auf stderr die erste Überschrift der überzähligen Seite, etwa First section on the overflow page: 'Projects', und endet mit Exit-Code 1.",
-          command: "(cd cv-engine && .venv/bin/python engine/build.py)",
+            "Der Befehl startet den Editor auf deinem Rechner unter `127.0.0.1:5567`. Links stehen Formular oder YAML, rechts die fertige Seite und die Seitenzahl. In diesem Modus speichert der Editor nichts, also lade das PDF herunter, bevor du ihn beendest.",
+          command:
+            "(cd cv-engine && ONEPAGER_DEMO_MODE=true .venv/bin/python tools/editor/server.py)",
         },
       ],
     },
     integration: {
       summary:
-        "content/cv.yaml ist eine gewöhnliche Textdatei. Git, der Importer und deine CI arbeiten direkt mit ihr.",
+        "`content/cv.yaml` ist eine gewöhnliche Textdatei, deshalb kommen auch andere Programme damit zurecht.",
       targets: [
         "YAML",
         "PDF",
@@ -1768,19 +1763,19 @@ const CV_ENGINE_TOOL_ARTIFACT = {
       ],
       steps: [
         {
-          title: "Den Lebenslauf versionieren",
+          title: "Änderungen mit Git verfolgen",
           detail:
-            "In Git siehst du auch nach Jahren, was du wann geändert hast. Versioniere content/cv.yaml nur in deinem eigenen privaten Repository.",
+            "So siehst du auch nach Jahren noch, was du wann geändert hast. Leg `content/cv.yaml` nur in ein eigenes, privates Repository.",
         },
         {
-          title: "Vorhandene Dateien einlesen",
+          title: "Einen vorhandenen Lebenslauf einlesen",
           detail:
-            "rendercv-YAML und Klartext wandelt der Importer deterministisch um, ohne Anbieter und ohne Netz. PDF und DOCX laufen über den gewählten KI-Anbieter mit deinem Schlüssel; ohne Schlüssel bricht dieser Weg mit einer Fehlermeldung ab.",
+            "Dateien von rendercv und einfachen Text wandelt CV Engine ohne KI und ohne Netz um. PDF und DOCX liest der KI-Anbieter ein, den du eingestellt hast. Ohne Schlüssel bekommst du dabei eine Fehlermeldung.",
         },
         {
-          title: "Den Build in eine Pipeline hängen",
+          title: "Die Seitenzahl automatisch prüfen",
           detail:
-            "Der Build endet nur bei genau einer Seite mit Exit-Code 0. Das kann eine Pipeline ohne weiteren Code prüfen.",
+            "Der Build endet nur bei genau einer Seite mit Exit-Code 0. Damit kann eine CI-Pipeline ohne weiteren Code prüfen, ob alles passt.",
           command:
             "(cd cv-engine && .venv/bin/python engine/build.py --output dist/cv.pdf)",
         },
@@ -1812,7 +1807,7 @@ const CV_ENGINE_TOOL_ARTIFACT = {
         sourcePath: "docs/screenshots/form-experience.png",
         alt: "Das Editor-Formular bei Experience: pro Eintrag eine Karte mit beschrifteten Feldern für Rolle, Firma, Zeitraum und Stichpunkte, dazu Pfeile zum Umsortieren.",
         caption:
-          "Im Formular ist jedes Feld beschriftet. Listen sortierst und kürzt du, ohne YAML anzufassen.",
+          "Im Formular hat jedes Feld eine Beschriftung. YAML musst du dafür nicht können.",
         sha256:
           "d371b4d01fefeee52337b1ce2353ce5e1e18906d4da3be7d29bb0e7ac9c5407b",
         sizeBytes: 83782,
@@ -1824,7 +1819,7 @@ const CV_ENGINE_TOOL_ARTIFACT = {
         sourcePath: "docs/screenshots/yaml-view.png",
         alt: "Dieselbe Ansicht mit aktivem YAML-Tab: links der Rohtext mit Syntaxhervorhebung, rechts die unveränderte A4-Vorschau.",
         caption:
-          "Im YAML-Tab schreibst du den Text direkt. Formular und Datei teilen eine Quelle.",
+          "Im Tab YAML schreibst du direkt in die Datei. Rechts siehst du die Seite dazu.",
         sha256:
           "49bdb3c9e7e41f2bf56f5b39a4e8808dfc23ec0a5a306152b7ad92ad915423c9",
         sizeBytes: 103048,
@@ -1864,19 +1859,14 @@ const CV_ENGINE_TOOL_ARTIFACT = {
       {
         title: "Mit KI arbeiten",
         description:
-          "Übt, KI-Output zu prüfen, etwa den Import aus deinem alten PDF.",
+          "In diesem Kurs übst du, Ergebnisse einer KI zu prüfen, zum Beispiel den Import aus deinem alten PDF.",
         href: "/ai-native",
       },
     ],
-    formula: {
-      input: "cv.yaml",
-      process: "WeasyPrint setzt daraus die A4-Seite und zählt die Seiten",
-      output: "cv.pdf mit genau einer Seite",
-    },
-    // Every token comes from the installation and usage steps above.
+    // Every token comes from the installation steps above.
     quickstart: {
       command: `git clone https://github.com/loehrning-ai/${CV_ENGINE_SLUG}.git && cd ${CV_ENGINE_SLUG} && git checkout ${CV_ENGINE_REVISION} && python3 -m venv .venv && .venv/bin/python -m pip install --require-hashes -r requirements.lock && cp content/cv.example.yaml content/cv.yaml && .venv/bin/python engine/build.py`,
-      note: "Du brauchst Python 3.13 und Pango. Auf dem Mac installiert es brew install pango. Für Debian und Ubuntu steht der Befehl in der Anleitung. Einen API-Schlüssel brauchst du nicht.",
+      note: "Danach liegt das fertige PDF unter `output/cv.pdf`.",
     },
     specimen: { kind: "drawn" },
   },
@@ -1907,7 +1897,7 @@ const REELCODE_TOOL_ARTIFACT = {
   title: "reelcode",
   eyebrow: "Werkzeug · Motion Design",
   description:
-    "reelcode macht aus einer Textdatei einen kurzen Film mit Musik, gleich in vier Formaten. Mit Claude Code beschreibst du den Film in Worten.",
+    "reelcode macht kurze Filme aus bewegter Schrift mit Musik, vom Hochformat bis zum Breitbild. Was passieren soll, beschreibst du Claude Code in eigenen Worten.",
   href: `/open-source/tools/${REELCODE_SLUG}`,
   language: "Englisch",
   languageTag: "en",
@@ -1928,90 +1918,86 @@ const REELCODE_TOOL_ARTIFACT = {
   guide: {
     status: "experimental",
     statusNote:
-      "Das ist Version 0.1. Getestet ist sie unter macOS. Unter Linux läuft sie nur in der automatischen Prüfung, unter Windows ist sie nicht getestet. Das Format von project.json kann sich noch ändern. Ich kann nicht versprechen, dass ich auf jedes Issue antworte.",
+      "Das ist Version 0.1. Getestet ist sie auf dem Mac. Unter Linux läuft bisher nur die automatische Prüfung, unter Windows ist sie nicht getestet. Das Format von `project.json` kann sich noch ändern. Ich kann nicht versprechen, dass ich auf jede Meldung bei GitHub antworte.",
     dataFlow:
-      "Alles rendert auf deinem Rechner. Chromium läuft dabei ohne Netz, und fremde Adressen lehnt reelcode ab. Netz braucht nur das einmalige Einrichten, für rund 1,2 GB Chromium und Python-Pakete. Auch die optionale Sprachausgabe über ElevenLabs braucht Netz und deinen eigenen Schlüssel.",
+      "Der Film entsteht auf deinem Rechner, ohne Netz. Fremde Adressen lehnt reelcode dabei ab. Beschreibst du den Film in Claude Code, geht dein Text an Anthropic. Willst du eine Stimme von ElevenLabs dazu, geht der Sprechtext dorthin, und du brauchst einen eigenen Schlüssel.",
     prerequisites: [
       { label: "Node.js 20 oder neuer", detail: "Damit läuft das Programm." },
-      { label: "ffmpeg", detail: "Schneidet und kodiert die Filme." },
+      { label: "ffmpeg", detail: "Das macht aus einzelnen Bildern einen Film." },
       {
         label: "Python 3.12 oder uv",
-        detail: "Setzt und mischt die Musik auf dem Takt.",
+        detail: "Damit kommt die Musik auf den Takt.",
       },
       {
         label: "Claude Code, optional",
         detail:
-          "Brauchst du nur für das Plugin, das Entwurf, Prüfung und Nachbessern steuert.",
+          "Damit beschreibst du den Film in Worten. Ohne Claude Code schreibst du die Datei `project.json` selbst.",
       },
     ],
     installation: {
       summary:
-        "Das sind dieselben Schritte wie in dem einen Befehl, nur einzeln.",
+        "Das sind dieselben Schritte wie im Befehl, einer nach dem anderen.",
       steps: [
         {
-          title: "Geprüften Quellstand auschecken",
+          title: "Den Code laden",
           detail:
-            "Anleitung, Filme und Prüfsummen gehören zu genau diesem Quellstand.",
+            "Diese Anleitung beschreibt genau diesen Stand des Programms.",
           command: `(git clone ${REELCODE_REPOSITORY} && cd ${REELCODE_SLUG} && git checkout ${REELCODE_REVISION})`,
         },
         {
-          title: "Abhängigkeiten installieren",
-          detail: "npx startet danach die Kopie in deinem Checkout.",
+          title: "Die Pakete installieren",
+          detail: "Danach startet `npx` das Programm aus diesem Ordner.",
           command: `(cd ${REELCODE_SLUG} && npm install)`,
         },
         {
           title: "Einmal einrichten",
-          detail:
-            "Lädt Chromium für Playwright (rund 570 MB) und die Python-Pakete (rund 290 MB).",
+          detail: "Das lädt den Browser Chromium und die Python-Pakete.",
           command: `(cd ${REELCODE_SLUG} && npx reelcode setup)`,
         },
         {
-          title: "Installation prüfen",
-          detail: "doctor sagt dir, was noch fehlt.",
+          title: "Die Installation prüfen",
+          detail: "`doctor` sagt dir, was noch fehlt.",
           command: `(cd ${REELCODE_SLUG} && npx reelcode doctor)`,
+        },
+        {
+          title: "Den Beispielfilm rendern",
+          detail: "Ein Entwurf dauert auf Apple Silicon rund eine Minute.",
+          command: `(cd ${REELCODE_SLUG} && npx reelcode make example-showreel --formats 1x1)`,
         },
       ],
     },
     usage: {
       summary:
-        "Du beschreibst den Film in project.json, und reelcode rendert alle Formate.",
+        "Was im Film passiert, steht in der Datei `project.json`. Daraus rendert reelcode alle vier Formate.",
       steps: [
         {
-          title: "Beispielfilm rendern",
-          detail: "Ein Entwurf dauert auf Apple Silicon rund eine Minute.",
-          command: `(cd ${REELCODE_SLUG} && npx reelcode make example-showreel --formats 1x1)`,
-        },
-        {
-          title: "Eigenes Projekt aus einer Vorlage",
+          title: "Mit einer Vorlage anfangen",
           detail:
-            "Acht Vorlagen, etwa data-story, product-launch oder logo-sting.",
+            "Es gibt acht Vorlagen, zum Beispiel data-story, product-launch und logo-sting.",
           command: `(cd ${REELCODE_SLUG} && npx reelcode new --template data-story --name q3-zahlen)`,
         },
         {
-          title: "Final rendern",
-          detail: "60 Bilder pro Sekunde mit Bewegungsunschärfe.",
+          title: "Den fertigen Film rendern",
+          detail: "Er hat 60 Bilder pro Sekunde und Bewegungsunschärfe.",
           command: `(cd ${REELCODE_SLUG} && npx reelcode make q3-zahlen --quality final)`,
         },
       ],
     },
     integration: {
+      title: "Den Film in Claude Code beschreiben",
       summary:
-        "Am besten arbeitet reelcode mit einem Coding-Agenten zusammen. Der Agent schreibt project.json, prüft seinen Entwurf auf einem Kontaktbogen und bessert nach.",
+        "So arbeitet reelcode am besten. Claude schreibt aus deiner Beschreibung die Datei `project.json`, sieht sich den Entwurf auf einem Kontaktbogen an und bessert nach. Nimmst du einen anderen Agenten, lass ihn zuerst `docs/AGENTS_GUIDE.md` lesen.",
       targets: ["Claude Code", "andere Coding-Agenten", "project.json", "MP4"],
       steps: [
         {
-          title: "Marktplatz in Claude Code hinzufügen",
-          detail: "Einmal pro Rechner.",
+          title: "Den Marktplatz hinzufügen",
+          detail: "Das gibst du einmal pro Rechner in Claude Code ein.",
           command: "/plugin marketplace add loehrning-ai/reelcode",
         },
         {
-          title: "Plugin installieren",
-          detail: "Danach beschreibst du den Film in normalen Worten.",
+          title: "Das Plugin installieren",
+          detail: "Danach beschreibst du Claude, was im Film passieren soll.",
           command: "/plugin install reelcode@reelcode",
-        },
-        {
-          title: "Andere Agenten",
-          detail: "Lass den Agenten zuerst docs/AGENTS_GUIDE.md lesen.",
         },
       ],
     },
@@ -2033,9 +2019,9 @@ const REELCODE_TOOL_ARTIFACT = {
       {
         src: `${REELCODE_ARTIFACTS}/demo/contact-example.jpg`,
         sourcePath: "docs/media/contact-example.jpg",
-        alt: "Kontaktbogen mit 32 Bildern aus dem Beispielfilm, in sechs Reihen.",
+        alt: "Kontaktbogen mit Bildern aus dem Beispielfilm, sechs in jeder Reihe.",
         caption:
-          "Auf einem Kontaktbogen wie diesem prüft der Agent seinen Entwurf und bessert danach nach.",
+          "Auf so einem Kontaktbogen sieht Claude den ganzen Film auf einen Blick, bevor es ihn verbessert.",
         sha256:
           "5d1ec31012f7fea1d24e6f0a533d08aa02ce7094760c7bb5ba548dbe243e5c4e",
         sizeBytes: 229131,
@@ -2047,19 +2033,13 @@ const REELCODE_TOOL_ARTIFACT = {
       {
         title: "Mit KI arbeiten",
         description:
-          "Übt, Entwürfe eines Agenten zu prüfen und nachzubessern.",
+          "In diesem Kurs übst du, die Entwürfe einer KI zu prüfen und zu verbessern.",
         href: "/ai-native",
       },
     ],
-    formula: {
-      input: "project.json",
-      process:
-        "Chromium zeichnet jedes Bild, ffmpeg macht daraus Filme, und Python setzt die Musik auf den Takt",
-      output: "ein Film in vier Formaten",
-    },
     quickstart: {
       command: `git clone ${REELCODE_REPOSITORY} && cd ${REELCODE_SLUG} && git checkout ${REELCODE_REVISION} && npm install && npx reelcode setup && npx reelcode make example-showreel --formats 1x1`,
-      note: "Du brauchst Node.js 20, ffmpeg und Python 3.12 oder uv. Beim ersten Mal lädt der Befehl rund 1,2 GB.",
+      note: "Beim ersten Mal lädt er rund 1,2\u00a0GB.",
     },
     specimen: {
       kind: "film",
@@ -2078,7 +2058,7 @@ const REELCODE_TOOL_ARTIFACT = {
             "ac9665ea1e7cb874edbc1e36e5bf8419cd221c4a4e979aa4180f4bb8d33689da",
           sizeBytes: 43469,
         },
-        alt: "Der Beispielfilm bewegt Schrift im Takt, von ON THE BEAT bis REELCODE.",
+        alt: "Diesen Film hat reelcode gemacht.",
       },
       // The last 0.8 s is the loop seam; 15.2 s is the end card.
       endS: 15.2,
@@ -2111,7 +2091,7 @@ const REELCODE_TOOL_ARTIFACT = {
             "02cf30147e0d1959e2d2ba941277557a43c8cd39f2faea85d325cdc3dd7390ad",
           sizeBytes: 41852,
         },
-        alt: "Derselbe Film in 9:16, 1:1 und 4:5, darunter in 16:9. Alle vier laufen synchron.",
+        alt: "Hier läuft derselbe Film in vier Formaten: oben 9:16, 1:1 und 4:5, darunter 16:9.",
       },
     ],
   },

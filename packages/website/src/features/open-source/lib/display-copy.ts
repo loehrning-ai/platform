@@ -10,13 +10,15 @@ export const OPEN_SOURCE_PAGE_COPY = {
     metadata: {
       title: "Apps, die ich gebaut habe",
       description:
-        "reelcode macht aus einer Textdatei einen kurzen Film, CV Engine einen einseitigen Lebenslauf. Beide laufen auf deinem Rechner, der Code ist offen.",
+        "reelcode macht kurze Filme aus bewegter Schrift, CV Engine bringt deinen Lebenslauf auf eine A4-Seite. Beide laufen auf deinem Rechner, der Code ist offen.",
       socialDescription:
         "Zwei Programme mit offenem Code, die du auf deinem eigenen Rechner startest.",
     },
     title: "Apps, die ich gebaut habe",
     introduction:
-      "Du startest sie auf deinem eigenen Rechner. Der Code ist offen: Du darfst ihn lesen, ändern und weitergeben.",
+      "Eine App macht kurze Filme, die andere deinen Lebenslauf. Du startest sie auf deinem eigenen Rechner.",
+    /** True while every published tool is free, English and experimental. */
+    note: "Beide sind kostenlos, auf Englisch und noch experimentell. Zum Installieren brauchst du das Terminal.",
     externalTab: ", öffnet in neuem Tab",
     contents: "Auf dieser Seite",
     wall: "Apps",
@@ -25,10 +27,11 @@ export const OPEN_SOURCE_PAGE_COPY = {
       tryIt: "Im Browser ausprobieren",
       source: "Quellcode auf GitHub",
     },
-    /** What this website itself has to offer: its public code. */
+    /** The code of the apps and of this website, and what it does not cover. */
     website: {
-      title: "Auch der Code dieser Website ist offen",
-      before: "Er liegt ",
+      title: "Du darfst den Code weiterverwenden",
+      before:
+        "Den Code der Apps darfst du lesen, ändern und weitergeben. Der Code dieser Website liegt ebenfalls ",
       repository: "auf GitHub",
       between: ". Für Texte, Bilder und ",
       courses: "Kurse",
@@ -41,13 +44,14 @@ export const OPEN_SOURCE_PAGE_COPY = {
     metadata: {
       title: "Apps I built",
       description:
-        "reelcode turns a text file into a short film, CV Engine into a one-page CV. Both run on your own computer, and the code is open.",
+        "reelcode makes short films with moving type, and CV Engine fits your CV on one A4 page. Both run on your own computer, and the code is open.",
       socialDescription:
         "Two programs with open code that you run on your own computer.",
     },
     title: "Apps I built",
     introduction:
-      "You run them on your own computer. The code is open: you may read it, change it and pass it on.",
+      "One app makes short films, the other makes your CV. You run them on your own computer.",
+    note: "Both are free, in English and still experimental. You need the terminal to install them.",
     externalTab: ", opens in a new tab",
     contents: "On this page",
     wall: "Apps",
@@ -57,13 +61,14 @@ export const OPEN_SOURCE_PAGE_COPY = {
       source: "Source code on GitHub",
     },
     website: {
-      title: "The code of this website is open too",
-      before: "It is ",
+      title: "You may reuse the code",
+      before:
+        "You may read the code of the apps, change it and pass it on. The code of this website is also ",
       repository: "on GitHub",
       between: ". Texts, pictures and ",
       courses: "courses",
       middle: " have their own rules, which you find in the ",
-      licensePolicy: "license policy",
+      licensePolicy: "licence policy",
       after: ".",
     },
   },
@@ -135,7 +140,6 @@ export const SPECIMEN_COPY = {
     pause: "Anhalten",
     again: "Nochmal",
     chapters: (title: string) => `Szenen von ${title}`,
-    scenes: "Die Szenen heißen",
   },
   en: {
     ruler: (title: string) => `Timeline ${title}`,
@@ -143,7 +147,6 @@ export const SPECIMEN_COPY = {
     pause: "Pause",
     again: "Again",
     chapters: (title: string) => `Scenes of ${title}`,
-    scenes: "The scenes are called",
   },
 } as const;
 
@@ -155,16 +158,16 @@ export const CV_ENGINE_SPECIMEN_COPY = {
     chapters: [
       "Das Programm liest cv.yaml",
       "Es setzt den Text auf die Seite",
-      "Mit einer Station mehr beginnt eine zweite Seite, und der Build bricht ab",
+      "Mit einer Berufsstation mehr beginnt eine zweite Seite, und das Programm bricht ab",
       "Enger gesetzt passt alles wieder auf eine Seite",
     ],
     toy: "Noch eine Station",
     toyBack: "Zurück auf eine Seite",
-    twoPages: "Zwei Seiten. Der Build bricht ab.",
-    onePage: "Eine Seite. Exit 0.",
+    twoPages: "Zwei Seiten. Das Programm bricht ab.",
+    onePage: "Alles passt auf eine Seite.",
     onePageBadge: "1 Seite",
     twoPagesBadge: "2 Seiten",
-    caption: "Die Zeichnung ist nachgestellt. So verhält sich engine/build.py.",
+    caption: "Diese Zeichnung stellt nach, was das Programm dabei tut.",
   },
   en: {
     title: "What happens when the text gets too long",
@@ -172,37 +175,35 @@ export const CV_ENGINE_SPECIMEN_COPY = {
     chapters: [
       "The program reads cv.yaml",
       "It sets the text on the page",
-      "One more job starts a second page, and the build stops",
+      "One more job starts a second page, and the program stops",
       "Set tighter, everything fits on one page again",
     ],
     toy: "One more job",
     toyBack: "Back to one page",
-    twoPages: "Two pages. The build stops.",
-    onePage: "One page. Exit 0.",
+    twoPages: "Two pages. The program stops.",
+    onePage: "Everything fits on one page.",
     onePageBadge: "1 page",
     twoPagesBadge: "2 pages",
-    caption: "The drawing is a reconstruction. This is how engine/build.py behaves.",
+    caption: "This drawing re-enacts what the program does.",
   },
 } as const;
 
 /** The real cv.yaml and the page CV Engine made from it, side by side. */
 export const CV_EXAMPLE_COPY = {
   de: {
-    input: "Das schreibst du in cv.yaml",
+    input: "Das schreibst du in die Textdatei",
     output: "Das macht CV Engine daraus",
     file: "cv.yaml von Mira Kessler",
     page: "Die fertige A4-Seite: der Lebenslauf von Mira Kessler mit Berufserfahrung, Ausbildung, Kenntnissen und Projekten.",
-    caption:
-      "Mira Kessler ist erfunden, die Seite hat CV Engine gesetzt. Deutsche Überschriften kann das Programm seit Pull Request 24, der Stand in der Anleitung ist älter.",
+    caption: "Mira Kessler ist erfunden, die Seite hat CV Engine gesetzt.",
     pdf: "Das PDF öffnen",
   },
   en: {
-    input: "You write this in cv.yaml",
+    input: "You write this in the text file",
     output: "CV Engine turns it into this",
     file: "cv.yaml of Mira Kessler",
     page: "The finished A4 page: Mira Kessler's CV with experience, education, skills and projects.",
-    caption:
-      "Mira Kessler is invented, and CV Engine set the page. It was built with the version from pull request 24, which is newer than the one in the guide.",
+    caption: "Mira Kessler is invented, and CV Engine set the page.",
     pdf: "Open the PDF",
   },
 } as const;
@@ -224,11 +225,12 @@ export const OPEN_SOURCE_DETAIL_COPY = {
     videoLabel: "Video",
     open: "Öffnen",
     openInternal: "Im Browser ausprobieren",
+    install: "Installieren",
     source: "Quellcode auf GitHub",
     externalTab: ", öffnet in neuem Tab",
     oneCommand: "Auf deinem Rechner starten",
     oneCommandLead:
-      "Kopiere den Befehl in dein Terminal. Er lädt den Code, richtet alles ein und baut das Beispiel.",
+      "Kopier den Befehl in dein Terminal. Er lädt den Code, richtet alles ein und baut das Beispiel.",
     pictures: "So sieht es aus",
   },
   en: {
@@ -239,6 +241,7 @@ export const OPEN_SOURCE_DETAIL_COPY = {
     videoLabel: "Video",
     open: "Open",
     openInternal: "Try it in the browser",
+    install: "Install it",
     source: "Source code on GitHub",
     externalTab: ", opens in a new tab",
     oneCommand: "Run it on your computer",
@@ -253,12 +256,13 @@ export const SOFTWARE_GUIDE_COPY = {
     copy: "Kopieren",
     copied: "Kopiert",
     copyCommand: (title: string) => `Befehl für ${title}`,
-    howItWorks: "So funktioniert es",
-    input: "Du gibst dem Programm ",
-    outputBefore: "Heraus kommt ",
     dataFlow: "Wohin deine Daten gehen",
     prerequisites: "Das brauchst du",
     installation: "Schritt für Schritt installieren",
+    showSteps: "Schritte einzeln zeigen",
+    hideSteps: "Schritte verbergen",
+    showExamples: "Beispiele zeigen",
+    hideExamples: "Beispiele verbergen",
     usage: "So benutzt du es",
     integration: "Mit anderen Programmen",
     integrationTargets: "Arbeitet zusammen mit",
@@ -270,12 +274,13 @@ export const SOFTWARE_GUIDE_COPY = {
     copy: "Copy",
     copied: "Copied",
     copyCommand: (title: string) => `Command for ${title}`,
-    howItWorks: "How it works",
-    input: "You give the program ",
-    outputBefore: "You get ",
     dataFlow: "Where your data goes",
     prerequisites: "What you need",
     installation: "Install it step by step",
+    showSteps: "Show the single steps",
+    hideSteps: "Hide the steps",
+    showExamples: "Show examples",
+    hideExamples: "Hide the examples",
     usage: "How to use it",
     integration: "With other programs",
     integrationTargets: "Works with",
@@ -309,6 +314,7 @@ export interface ArtifactEnglishCopy {
     readonly installation: EnglishProcedure;
     readonly usage: EnglishProcedure;
     readonly integration: EnglishProcedure & {
+      readonly title?: string;
       readonly targets?: readonly string[];
     };
     readonly documentation: { readonly label: string };
@@ -318,7 +324,6 @@ export interface ArtifactEnglishCopy {
       readonly title: string;
       readonly description: string;
     }[];
-    readonly formula?: { readonly process: string; readonly output: string };
     readonly quickstartNote?: string;
     readonly specimenAlt?: string;
     readonly outputFilmAlts?: readonly string[];
@@ -333,105 +338,107 @@ export interface ArtifactEnglishCopy {
 const CV_ENGINE_ENGLISH_COPY: ArtifactEnglishCopy = {
   eyebrow: "Tool · CV rendering",
   description:
-    "CV Engine turns a text file into a CV as a PDF, exactly one A4 page long. If the text gets too long, the program stops.",
+    "CV Engine turns a text file into a CV as a PDF that is exactly one A4 page long. If the text gets too long, the program tells you.",
   language: "English",
   guide: {
     statusNote:
-      "The format of cv.yaml and the templates may still change. You run the tool yourself on your own computer; there is no hosted version. I cannot promise a reply to every issue. Before you configure anything, read docs/data-flow.md in the repository. It shows which data stays on your computer.",
+      "The format of `cv.yaml` and the templates may still change. You run the tool yourself on your own computer; there is no hosted version. German headings in the PDF exist only in a newer version so far (pull request 24), and the page for trying it out has the command for it. I cannot promise a reply to every report on GitHub.",
     dataFlow:
-      "The core runs entirely locally. Your cv.yaml, the fonts and the CSS stay in the program's folder. The PDF build needs neither network nor API key. Without configuration, the editor talks only to 127.0.0.1 and keeps documents in memory. Only the Supabase variant you host yourself (DEPLOY.md) saves them. The optional AI import and text generation send text to your provider with your key, or stay local with Ollama. The example here in the browser only loads finished pages of an invented person.",
+      "Building the PDF runs entirely locally, without network or API key. The editor also runs only on your computer and forgets everything when you stop it. It saves permanently only if you set it up with Supabase yourself (`DEPLOY.md`). If you let an AI read your old CV or write text, that text goes to the provider whose key you enter. With Ollama, this stays on your computer too. The example here in the browser only loads finished pages of an invented person. You find the details in `docs/data-flow.md` in the repository.",
     prerequisites: [
       {
         label: "Python 3.13",
         detail:
-          "The engine and editor run on CPython 3.13; older versions are untested.",
+          "The program and the editor run on it. Older versions are untested.",
       },
       {
         label: "Pango and Cairo",
         detail:
-          "WeasyPrint uses these system libraries to typeset the PDF. Without them, the first build fails with a library error.",
+          "These libraries set the text on the page. On a Mac you install them with `brew install pango`, on Debian and Ubuntu with `sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libcairo2`. On a Mac with Apple silicon, also enter `export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib` afterwards.",
       },
       {
         label: "Your own API key, optional",
         detail:
-          "Only for PDF or DOCX import and generated text. The form, preview and PDF build work without a key.",
+          "You need it only if an AI should read your old CV from a PDF or DOCX file or write text for you.",
       },
     ],
     installation: {
       summary:
-        "These are the same steps as in the one command, one by one. You need no account, no server and no key.",
+        "These are the same steps as in the command, one after the other. You need no account and no key.",
       steps: [
         {
           title: "Install system libraries",
           detail:
-            "On macOS, the command below is enough; on Debian or Ubuntu, use sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libcairo2.",
+            "The command is for a Mac. On Debian and Ubuntu, use `sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libcairo2`.",
         },
         {
-          title: "Check out the reviewed source revision",
-          detail:
-            "This guide, its screenshots and checksums belong to exactly this revision.",
+          title: "Download the code",
+          detail: "This guide describes exactly this version of the program.",
         },
         {
-          title: "Create a Python virtual environment",
-          detail:
-            "It keeps the dependencies apart from your global Python installation.",
+          title: "Create a separate Python environment",
+          detail: "It keeps the packages apart from the rest of your Python.",
         },
         {
-          title: "Install the dependencies",
+          title: "Install the packages",
           detail:
-            "requirements.lock records the expected hash for every package. If one does not match, pip stops.",
+            "`requirements.lock` holds a checksum for every package. If one does not match, pip stops.",
         },
         {
-          title: "Verify the installation with the test suite",
+          title: "Create the example and build it",
+          detail: "Afterwards the PDF is at `output/cv.pdf`.",
+        },
+        {
+          title: "Run the tests if you like",
           detail:
-            "The suite checks the renderer, schema, importer and security rules without a running server. End-to-end tests need a running editor and are excluded.",
+            "They check the PDF build, the file format, the import and the security rules. The tests for the editor are left out because it would have to be running.",
         },
       ],
     },
     usage: {
       summary:
-        "You write in the YAML file, try things in the editor and let the build check the page count.",
+        "You write your text in the file `content/cv.yaml`. There is also an editor with a form and a preview.",
       steps: [
         {
-          title: "Create and edit your local file",
+          title: "Enter your CV",
           detail:
-            "content/cv.yaml is the durable local source for your CV. Git ignores it so personal data cannot reach a fork by accident.",
+            "The command above created `content/cv.yaml` with an example. Open the file in a text editor and replace the example with your own details. Git leaves this file out, so your data does not become public by accident.",
         },
         {
-          title: "Try the form and preview",
+          title: "Build the PDF",
           detail:
-            "Flask binds only to 127.0.0.1:5567. Form or raw YAML is on the left, the A4 page WeasyPrint prints on the right; the badge shows the page count, green for one page and red from two. This mode keeps everything in memory and does not write content/cv.yaml, so download the PDF before you stop the process.",
+            "If the text fits on one page, the PDF is then at `output/cv.pdf`. If it does not fit, no PDF is written, and the program names the first heading on the second page.",
         },
         {
-          title: "Change the layout instead of deleting content",
+          title: "Change the layout if the text is too long",
           detail:
-            "Eight templates are included: classic, modern, sidebar, executive, technical, ats-compact, consulting and minimal. Themes set accent colour, font and density; you can override density per build.",
+            "You can choose from eight templates: classic, modern, sidebar, executive, technical, ats-compact, consulting and minimal. You also set the accent colour, the font and the density. This command sets the page tighter.",
         },
         {
-          title: "Let the build decide",
+          title: "Try it in the editor",
           detail:
-            "engine/build.py renders the PDF and counts its pages. One page returns exit code 0 and writes output/cv.pdf. With two pages, no PDF is written; the command reports the first heading on the overflow page to stderr, for example First section on the overflow page: 'Projects', and returns exit code 1.",
+            "The command starts the editor on your computer at `127.0.0.1:5567`. The form or the YAML is on the left, the finished page and the page count are on the right. In this mode the editor saves nothing, so download the PDF before you stop it.",
         },
       ],
     },
     integration: {
       summary:
-        "content/cv.yaml is a plain text file, so Git, the importer and CI work with it directly.",
+        "`content/cv.yaml` is a plain text file, so other programs can work with it too.",
       steps: [
         {
-          title: "Version the CV",
+          title: "Track changes with Git",
           detail:
-            "Every change becomes a diff you can still read years later. Version content/cv.yaml only in your own private repository.",
+            "You can still see years later what you changed and when. Put `content/cv.yaml` only in a private repository of your own.",
         },
         {
-          title: "Import existing files",
+          title: "Import a CV you already have",
           detail:
-            "The importer converts rendercv YAML and plain text deterministically, without a provider or network. PDF and DOCX go through the selected AI provider with your key; without a key, this path stops with an error.",
+            "CV Engine converts rendercv files and plain text without AI and without network. PDF and DOCX files are read by the AI provider you have set up. Without a key you get an error message there.",
         },
         {
-          title: "Add the build to a pipeline",
+          title: "Check the page count automatically",
           detail:
-            "The build returns exit code 0 only for exactly one page. A pipeline can check that without extra code.",
+            "The build ends with exit code 0 only for exactly one page. A CI pipeline can use that to check whether everything fits, without extra code.",
         },
       ],
     },
@@ -443,12 +450,12 @@ const CV_ENGINE_ENGLISH_COPY: ArtifactEnglishCopy = {
       {
         alt: "The editor form at Experience: one card per entry with labelled fields for role, company, period and bullet points, plus reorder arrows.",
         caption:
-          "In the form, every field has a visible label. You reorder and shorten lists without touching YAML.",
+          "In the form, every field has a visible label. You do not need to know YAML for it.",
       },
       {
         alt: "The same screen with the YAML tab active: raw text with syntax highlighting on the left, the unchanged A4 preview on the right.",
         caption:
-          "In the YAML tab you write the text directly. Form and file share one source.",
+          "In the YAML tab you write directly in the file. The page for it is on the right.",
       },
       {
         alt: "The display panel open above the form: controls for accent colour, font, density and paper tone, then presets such as Default, Forest and Harvard Crimson.",
@@ -463,97 +470,90 @@ const CV_ENGINE_ENGLISH_COPY: ArtifactEnglishCopy = {
     ],
     relatedLearning: [
       {
-        title: "AI-native work course",
+        title: "Working with AI",
         description:
-          "Practise reviewing AI output, such as the import from your old PDF.",
+          "In this course you practise checking what an AI produces, such as the import from your old PDF.",
       },
     ],
-    formula: {
-      process: "WeasyPrint sets the A4 page from it and counts the pages",
-      output: "cv.pdf with exactly one page",
-    },
-    quickstartNote:
-      "You need Python 3.13 and Pango. On a Mac, brew install pango installs it. For Debian and Ubuntu, the command is in the guide. You do not need an API key.",
+    quickstartNote: "Afterwards the finished PDF is at `output/cv.pdf`.",
   },
 };
 
 const REELCODE_ENGLISH_COPY: ArtifactEnglishCopy = {
   eyebrow: "Tool · Motion design",
   description:
-    "reelcode turns a text file into a short film with music, in four formats at once. With Claude Code, you describe the film in plain words.",
+    "reelcode makes short films with moving type and music, from portrait to widescreen. You describe in Claude Code what should happen, in your own words.",
   language: "English",
   guide: {
     statusNote:
-      "This is version 0.1. It is tested on macOS. On Linux it only runs in the automated checks, and it is not tested on Windows. The project.json format may still change. I cannot promise a reply to every issue.",
+      "This is version 0.1. It is tested on a Mac. On Linux only the automated checks run so far, and it is not tested on Windows. The format of `project.json` may still change. I cannot promise a reply to every report on GitHub.",
     dataFlow:
-      "Everything renders on your computer. Chromium runs without network, and reelcode refuses outside addresses. Only the one-time setup needs the network, for about 1.2 GB of Chromium and Python packages. The optional ElevenLabs voice-over also needs the network and your own key.",
+      "The film is made on your computer, without network. reelcode refuses outside addresses while it renders. If you describe the film in Claude Code, your text goes to Anthropic. If you want a voice from ElevenLabs, the spoken text goes there, and you need your own key.",
     prerequisites: [
-      { label: "Node.js 20 or newer", detail: "For the CLI and the engine." },
-      { label: "ffmpeg", detail: "Cuts and encodes the formats." },
-      { label: "Python 3.12 or uv", detail: "For music and mixing on the beat." },
+      { label: "Node.js 20 or newer", detail: "The program runs on it." },
+      { label: "ffmpeg", detail: "It turns single pictures into a film." },
+      { label: "Python 3.12 or uv", detail: "It puts the music on the beat." },
       {
         label: "Claude Code, optional",
-        detail: "For the plugin that drives draft, review and fixes.",
+        detail:
+          "With it you describe the film in words. Without Claude Code you write the file `project.json` yourself.",
       },
     ],
     installation: {
-      summary: "These are the same steps as in the one command, one by one.",
+      summary:
+        "These are the same steps as in the command, one after the other.",
       steps: [
         {
-          title: "Check out the reviewed source revision",
-          detail:
-            "This guide, its films and checksums belong to exactly this revision.",
+          title: "Download the code",
+          detail: "This guide describes exactly this version of the program.",
         },
         {
-          title: "Install dependencies",
-          detail: "npx then runs the copy in your checkout.",
+          title: "Install the packages",
+          detail: "After that, `npx` starts the program from this folder.",
         },
         {
           title: "Set up once",
           detail:
-            "Downloads Chromium for Playwright (about 570 MB) and the Python packages (about 290 MB).",
+            "This downloads the Chromium browser and the Python packages.",
         },
         {
           title: "Check the installation",
-          detail: "doctor tells you what is still missing.",
+          detail: "`doctor` tells you what is still missing.",
+        },
+        {
+          title: "Render the example film",
+          detail: "A draft takes about a minute on Apple silicon.",
         },
       ],
     },
     usage: {
       summary:
-        "You describe the film in project.json, and reelcode renders every format.",
+        "The file `project.json` says what happens in the film. reelcode renders all four formats from it.",
       steps: [
         {
-          title: "Render the example film",
-          detail: "A draft takes about a minute on Apple Silicon.",
-        },
-        {
-          title: "Your own project from a template",
+          title: "Start from a template",
           detail:
-            "Eight templates, such as data-story, product-launch or logo-sting.",
+            "There are eight templates, for example data-story, product-launch and logo-sting.",
         },
         {
-          title: "Render the final",
-          detail: "60 frames per second with motion blur.",
+          title: "Render the finished film",
+          detail: "It has 60 frames per second and motion blur.",
         },
       ],
     },
     integration: {
+      title: "Describe the film in Claude Code",
       summary:
-        "reelcode works best with a coding agent. The agent writes project.json, checks its draft on a contact sheet and fixes it.",
+        "This is how reelcode works best. Claude writes the file `project.json` from your description, looks at the draft on a contact sheet and improves it. If you use another agent, have it read `docs/AGENTS_GUIDE.md` first.",
       targets: ["Claude Code", "other coding agents", "project.json", "MP4"],
       steps: [
         {
-          title: "Add the marketplace in Claude Code",
-          detail: "Once per machine.",
+          title: "Add the marketplace",
+          detail: "You enter this once per computer in Claude Code.",
         },
         {
           title: "Install the plugin",
-          detail: "Then you describe the film in plain words.",
-        },
-        {
-          title: "Other agents",
-          detail: "Have the agent read docs/AGENTS_GUIDE.md first.",
+          detail: "After that you tell Claude what should happen in the film.",
         },
       ],
     },
@@ -563,28 +563,22 @@ const REELCODE_ENGLISH_COPY: ArtifactEnglishCopy = {
     },
     demo: [
       {
-        alt: "Contact sheet with 32 frames from the example film, in six rows.",
+        alt: "Contact sheet with frames from the example film, six in each row.",
         caption:
-          "The agent checks its draft on a contact sheet like this one and then fixes it.",
+          "On a contact sheet like this one, Claude sees the whole film at a glance before it improves it.",
       },
     ],
     relatedLearning: [
       {
-        title: "AI-native work course",
-        description: "Practise reviewing and fixing an agent's drafts.",
+        title: "Working with AI",
+        description:
+          "In this course you practise checking and improving what an AI drafts.",
       },
     ],
-    formula: {
-      process:
-        "Chromium draws every frame, ffmpeg turns the frames into films, and Python puts the music on the beat",
-      output: "a film in four formats",
-    },
-    quickstartNote:
-      "You need Node.js 20, ffmpeg and Python 3.12 or uv. The first time, the command downloads about 1.2 GB.",
-    specimenAlt:
-      "The example film moves type on the beat, from ON THE BEAT to REELCODE.",
+    quickstartNote: "The first time, it downloads about 1.2\u00a0GB.",
+    specimenAlt: "reelcode made this film.",
     outputFilmAlts: [
-      "The same film in 9:16, 1:1 and 4:5, with 16:9 below. All four run in sync.",
+      "This is the same film in four formats: 9:16, 1:1 and 4:5 above, 16:9 below.",
     ],
   },
 };
@@ -643,6 +637,9 @@ export function localizeOpenSourceArtifact<Artifact extends OpenSourceArtifact>(
         steps: overlaySteps(guide.usage.steps, english.usage.steps),
       },
       integration: {
+        ...(english.integration.title
+          ? { title: english.integration.title }
+          : {}),
         summary: english.integration.summary,
         targets: english.integration.targets ?? guide.integration.targets,
         steps: overlaySteps(guide.integration.steps, english.integration.steps),
@@ -657,10 +654,6 @@ export function localizeOpenSourceArtifact<Artifact extends OpenSourceArtifact>(
         ...item,
         ...english.relatedLearning[index],
       })),
-      formula:
-        guide.formula && english.formula
-          ? { ...guide.formula, ...english.formula }
-          : guide.formula,
       quickstart:
         guide.quickstart && english.quickstartNote
           ? { ...guide.quickstart, note: english.quickstartNote }

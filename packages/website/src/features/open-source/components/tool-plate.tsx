@@ -5,7 +5,6 @@ import {
   SITE_BUTTON_QUIET,
   SITE_CONTAINER,
   SITE_H2,
-  SITE_H3,
   SITE_LEAD,
   SITE_LINK,
 } from "@/components/site/classes";
@@ -19,16 +18,13 @@ import {
 import {
   CV_ENGINE_SPECIMEN_COPY,
   CV_EXAMPLE_COPY,
-  OPEN_SOURCE_DETAIL_COPY,
   OPEN_SOURCE_PAGE_COPY,
-  SOFTWARE_GUIDE_COPY,
   SPECIMEN_COPY,
   STAGE_NOTES,
   TOOL_FACTS_COPY,
   localizeOpenSourceArtifact,
 } from "@/features/open-source/lib/display-copy";
 import { toolBand } from "@/features/open-source/lib/tool-band";
-import { CommandBlock } from "./command-block";
 import { CV_ENGINE_DURATION_S, CV_ENGINE_TOY_P } from "./cv-engine-frame";
 import { CvEngineStage, cvEngineChapters } from "./cv-engine-stage";
 import { CvExampleNote, CvExamplePage, CvYamlSheet } from "./cv-example";
@@ -46,7 +42,6 @@ function plateCopy(title: string, locale: Locale) {
     again: words.again,
     ruler: words.ruler(title),
     chapters: words.chapters(title),
-    scenes: words.scenes,
   };
 }
 
@@ -224,127 +219,76 @@ function ToolActions({
   );
 }
 
-function RunText({
-  artifact,
-  locale,
-}: {
-  readonly artifact: SoftwareArtifact;
-  readonly locale: Locale;
-}) {
-  const copy = OPEN_SOURCE_DETAIL_COPY[locale];
-  return (
-    <>
-      <h3 className={SITE_H3}>{copy.oneCommand}</h3>
-      <p className="mt-3 max-w-[56ch] text-[1.0625rem] leading-relaxed">
-        {copy.oneCommandLead} {artifact.guide.quickstart?.note}
-      </p>
-    </>
-  );
-}
-
 interface EntryProps {
   readonly artifact: SoftwareArtifact;
   readonly number: string;
   readonly locale: Locale;
 }
 
-/** A tool with a film: the film large, everything else beside it. */
+function EntryText({
+  artifact,
+  locale,
+  titleId,
+}: {
+  readonly artifact: SoftwareArtifact;
+  readonly locale: Locale;
+  readonly titleId: string;
+}) {
+  return (
+    <>
+      <h2 id={titleId} className={SITE_H2}>
+        {artifact.title}
+      </h2>
+      <p className={`${SITE_LEAD} mt-4 max-w-[46ch]`}>{artifact.description}</p>
+      <ToolActions artifact={artifact} locale={locale} className="mt-7" />
+    </>
+  );
+}
+
+/** A tool with a film: the film large, what it is for beside it. */
 function FilmEntry({ artifact, number, locale }: EntryProps) {
   const titleId = `nr-${number}-title`;
-  const { quickstart } = artifact.guide;
   return (
-    <article
-      aria-labelledby={titleId}
-      data-band={toolBand(artifact.id)}
-    >
+    <article aria-labelledby={titleId} data-band={toolBand(artifact.id)}>
       <div
-        className={`${SITE_CONTAINER} grid gap-x-16 gap-y-9 py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:py-20`}
+        className={`${SITE_CONTAINER} grid items-center gap-x-16 gap-y-9 py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:py-20`}
       >
-        <header className="lg:col-start-2">
-          <h2 id={titleId} className={SITE_H2}>
-            {artifact.title}
-          </h2>
-          <p className={`${SITE_LEAD} mt-4 max-w-[46ch]`}>
-            {artifact.description}
-          </p>
-          <ToolActions artifact={artifact} locale={locale} className="mt-6" />
-        </header>
-        <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          <ToolPicture artifact={artifact} number={number} locale={locale} />
+        <div className="lg:order-2">
+          <EntryText artifact={artifact} locale={locale} titleId={titleId} />
         </div>
-        <div className="min-w-0 lg:col-start-2">
-          {quickstart ? (
-            <>
-              <RunText artifact={artifact} locale={locale} />
-              <div className="mt-5">
-                <CommandBlock
-                  command={quickstart.command}
-                  label={SOFTWARE_GUIDE_COPY[locale].copyCommand(artifact.title)}
-                  locale={locale}
-                />
-              </div>
-            </>
-          ) : null}
-          <ToolFacts artifact={artifact} locale={locale} className="mt-6" />
+        <div className="min-w-0">
+          <ToolPicture artifact={artifact} number={number} locale={locale} />
         </div>
       </div>
     </article>
   );
 }
 
-/** CV Engine: the file and the page it becomes lie side by side on the band. */
+/** CV Engine: the text file under the title, the page it becomes beside it. */
 function CvEntry({ artifact, number, locale }: EntryProps) {
   const titleId = `nr-${number}-title`;
   const copy = CV_EXAMPLE_COPY[locale];
-  const { quickstart } = artifact.guide;
   const caption = "mb-4 text-lg font-bold leading-snug";
   return (
-    <article aria-labelledby={titleId}>
-      <header
-        className={`${SITE_CONTAINER} grid gap-x-16 gap-y-4 pb-10 pt-14 lg:grid-cols-2 lg:pb-14 lg:pt-24`}
-      >
-        <h2 id={titleId} className={SITE_H2}>
-          {artifact.title}
-        </h2>
-        <div>
-          <p className={`${SITE_LEAD} max-w-[46ch]`}>{artifact.description}</p>
-          <ToolActions artifact={artifact} locale={locale} className="mt-6" />
-        </div>
-      </header>
-      <div data-band={toolBand(artifact.id)}>
-        <div
-          className={`${SITE_CONTAINER} grid gap-x-10 gap-y-10 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:py-16`}
-        >
-          <div className="flex min-w-0 flex-col">
-            <h3 className={caption}>{copy.input}</h3>
-            {/* As tall as the page beside it; on a phone a short excerpt. */}
-            <div className="relative h-80 lg:h-auto lg:flex-1">
-              <CvYamlSheet locale={locale} className="absolute inset-0" />
-            </div>
-          </div>
-          <div className="min-w-0">
-            <h3 className={caption}>{copy.output}</h3>
-            <CvExamplePage locale={locale} />
-          </div>
-          <CvExampleNote locale={locale} className="lg:col-start-2" />
-        </div>
-      </div>
+    <article aria-labelledby={titleId} data-band={toolBand(artifact.id)}>
       <div
-        className={`${SITE_CONTAINER} grid gap-x-16 gap-y-6 pt-12 lg:grid-cols-2 lg:pt-16`}
+        className={`${SITE_CONTAINER} grid gap-x-16 gap-y-10 py-12 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:py-20`}
       >
-        <div className="min-w-0">
-          {quickstart ? <RunText artifact={artifact} locale={locale} /> : null}
-          <ToolFacts artifact={artifact} locale={locale} className="mt-6" />
+        <div>
+          <EntryText artifact={artifact} locale={locale} titleId={titleId} />
         </div>
-        {quickstart ? (
-          <div className="min-w-0">
-            <CommandBlock
-              command={quickstart.command}
-              label={SOFTWARE_GUIDE_COPY[locale].copyCommand(artifact.title)}
-              locale={locale}
-            />
+        <div className="flex min-w-0 flex-col">
+          <h3 className={caption}>{copy.input}</h3>
+          {/* It ends with the page beside it; on a phone a short excerpt. */}
+          <div className="relative h-72 lg:h-auto lg:flex-1">
+            <CvYamlSheet locale={locale} className="absolute inset-0" />
           </div>
-        ) : null}
+        </div>
+        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <h3 className={caption}>{copy.output}</h3>
+          <CvExamplePage locale={locale} />
+        </div>
+        <CvExampleNote locale={locale} className="lg:col-start-2" />
       </div>
     </article>
   );

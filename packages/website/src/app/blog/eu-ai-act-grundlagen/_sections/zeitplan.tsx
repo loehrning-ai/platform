@@ -13,8 +13,8 @@ export function Zeitplan() {
     <Section id="zeitplan" title="Zeitplan: ab wann was gilt">
       <Text>
         <p className="art-lead">
-          Art. 113 staffelt die Anwendung über mehrere Jahre; der 2. August
-          2026 ist ein Stichtag unter mehreren.
+          Art. 113 staffelt die Anwendung über mehrere Jahre. Die meisten
+          Stufen sind erreicht, die Hochrisiko-Regeln stehen noch aus.
         </p>
       </Text>
 
@@ -52,8 +52,13 @@ export function Zeitplan() {
           darunter die Transparenzregeln aus Art. 50, liegt die Obergrenze
           bei 15 Mio. EUR oder 3 Prozent, für falsche Angaben gegenüber
           Behörden bei 7,5 Mio. EUR oder 1 Prozent. Für KMU gilt jeweils der
-          niedrigere Wert.{" "}
-          <Ref>(Quelle: EU AI Act Art. 99 Abs. 3 bis 6, Reg. 2024/1689)</Ref>
+          niedrigere Wert. Für etwas größere Betriebe, die kleinen
+          Midcap-Unternehmen, gilt das seit dem AI Omnibus bei den beiden
+          unteren Stufen ebenso.{" "}
+          <Ref>
+            (Quelle: EU AI Act Art. 99 Abs. 3 bis 6a, geändert durch
+            2026/1744)
+          </Ref>
         </p>
       </Text>
     </Section>

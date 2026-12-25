@@ -129,12 +129,23 @@ describe("OpenSourcePage", () => {
           name: `Quellcode auf GitHub: ${artifact.title}, öffnet in neuem Tab`,
         }),
       ).toHaveAttribute("href", artifact.source.href);
-      expect(
-        plate.getByRole("link", {
-          name: `${artifact.source.revision.slice(0, 7)}, öffnet in neuem Tab`,
-        }),
-      ).toHaveAttribute("href", artifact.source.revisionHref);
     });
+    // How to install an app, and at which revision, stands on its own page.
+    expect(container.querySelector("code[data-quickstart]")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Befehl für / })).toBeNull();
+  });
+
+  it("says before the apps what they cost, that they are English and unfinished", async () => {
+    for (const { guide, language, license } of OPEN_SOURCE_TOOL_ARTIFACTS) {
+      expect(guide.status).toBe("experimental");
+      expect(language).toMatch(/Englisch|English/);
+      expect(license.licenseId).toBe("MIT");
+      expect(guide.quickstart?.command).toMatch(/^git clone /);
+    }
+    render(await OpenSourcePage());
+    expect(
+      screen.getByText(/kostenlos, auf Englisch und noch experimentell/),
+    ).toHaveTextContent("Zum Installieren brauchst du das Terminal.");
   });
 
   it("renders the English page with localized routes and structured data", async () => {
@@ -145,7 +156,7 @@ describe("OpenSourcePage", () => {
       screen.getByRole("heading", { level: 1, name: "Apps I built" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "license policy" }),
+      screen.getByRole("link", { name: "licence policy" }),
     ).toHaveAttribute("href", "/en/open-source/lizenzrichtlinie");
 
     const graph = JSON.parse(

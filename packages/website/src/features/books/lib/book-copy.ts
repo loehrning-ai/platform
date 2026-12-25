@@ -12,23 +12,21 @@ export interface LocalizedBookDisplay {
   readonly relatedResourceLabel: string;
   readonly description: string;
   readonly highlights: readonly string[];
-  readonly adaptationNote: string;
 }
 
 /** The numbers of the finding on /buecher, as printed. */
 interface FindingFacts {
   readonly pages: string;
   readonly unread: string;
-  readonly range: string;
+  readonly low: string;
+  readonly high: string;
   readonly period: string;
 }
 
 interface BookPageCopy {
   readonly metadata: {
     readonly title: string;
-    readonly description: (count: number) => string;
-    readonly openGraphTitle: (count: number) => string;
-    readonly openGraphDescription: string;
+    readonly description: (title: string, minutes: number) => string;
     readonly detailTitleSuffix: string;
     readonly detailDescription: (book: LocalizedBookDisplay) => string;
   };
@@ -51,19 +49,9 @@ interface BookPageCopy {
       readonly bar: (group: number, length: string, value: string) => string;
       readonly source: (facts: FindingFacts) => string;
     };
-    readonly chaptersHeading: string;
     readonly readChapter: (chapter: number) => string;
     readonly openBook: string;
     readonly pdfAfterLogin: (pages: number) => string;
-    readonly reviewed: (date: string) => string;
-    readonly aggregates: (minHits: number) => string;
-    readonly companion: (course: string) => string;
-  };
-  /** The rows below the facts on the page about the book. */
-  readonly detail: {
-    readonly adaptationLabel: string;
-    readonly companionPrefix: string;
-    readonly backToCatalog: string;
   };
   readonly error: {
     readonly title: string;
@@ -90,8 +78,6 @@ const BOOK_DISPLAY_EN: Readonly<Record<string, LocalizedBookDisplay>> = {
       "From text length to the key ring: findings from websites, jobs and press releases",
       "A tool that works out in your browser where you stand, with interval and limit",
     ],
-    adaptationNote:
-      "The edition shows only aggregates from own analyses of company websites, job ads and press releases: every number rests on at least 5 hits, with no company names, addresses, prices, scores or rankings of individual firms. It applies to firms with a findable website, and the raw data stays private.",
   },
   "ki-arbeitsalltag": {
     title: "AI at Work",
@@ -109,7 +95,6 @@ const BOOK_DISPLAY_EN: Readonly<Record<string, LocalizedBookDisplay>> = {
       "Prompt examples with an objective, context, and verification step",
       "Workplace guidance on data protection and AI literacy",
     ],
-    adaptationNote: "",
   },
   "ki-tools-selbststaendige": {
     title: "AI Tools for Freelancers",
@@ -127,7 +112,6 @@ const BOOK_DISPLAY_EN: Readonly<Record<string, LocalizedBookDisplay>> = {
       "Selection criteria, risks, and control questions",
       "Example workflows for writing, research, and filing",
     ],
-    adaptationNote: "",
   },
 };
 
@@ -155,52 +139,38 @@ const BOOK_SOURCE_INPUTS_DE: Readonly<Record<string, string>> = {
 export const BOOK_PAGE_COPY: Readonly<Record<Locale, BookPageCopy>> = {
   de: {
     metadata: {
-      title: "Bücher über KI und Datenreife",
-      description: (count) =>
-        `${count} ${count === 1 ? "Lernbuch" : "Lernbücher"} zu KI-Reife und Datenfundament, kostenlos online lesbar.`,
-      openGraphTitle: (count) =>
-        `${count} freie${count === 1 ? " Lesefassung" : " Lesefassungen"} über KI`,
-      openGraphDescription:
-        "Lernbücher im offenen HTML-Reader, mit Quellen und Grenzen.",
-      detailTitleSuffix: "Lernbuch",
+      title: "Buch über KI auf Firmenwebsites",
+      description: (title, minutes) =>
+        `„${title}“ zeigt, was Firmen in Deutschland auf ihren Websites und in Stellenanzeigen über KI schreiben. Kostenlos im Browser zu lesen, in etwa ${minutes} Minuten.`,
+      detailTitleSuffix: "Buch",
       detailDescription: (book) =>
-        `${book.subtitle}. Deutsche HTML-Lesefassung, kostenlos und ohne Konto.`,
+        `${book.subtitle}. Kostenlos und ohne Konto im Browser zu lesen. Die Zahlen gelten für Firmen mit auffindbarer Website.`,
     },
     schema: {
       home: "Start",
       books: "Bücher",
-      collectionName: "Bücher über KI und Datenreife",
+      collectionName: "Bücher auf loehrning.ai",
       collectionDescription:
-        "Deutsche Lernbücher im offenen HTML-Reader, mit Quellen und Grenzen.",
+        "Bücher über KI, kostenlos im Browser zu lesen, mit Quellen und Grenzen.",
       freeReadingEdition: "Kostenlose HTML-Lesefassung",
     },
     catalog: {
       heading: "Ein Buch über KI auf Firmenwebsites",
       lede: (title, minutes) =>
-        `„${title}“ wertet Firmenwebsites, Stellenanzeigen und Pressemeldungen aus. Du liest es kostenlos im Browser und brauchst dafür etwa ${minutes} Minuten.`,
+        `„${title}“ zeigt, was Firmen in Deutschland auf ihren Websites und in Stellenanzeigen über KI schreiben. Du liest es kostenlos im Browser, in etwa ${minutes}\u00a0Minuten.`,
       missing: "Das Buch lässt sich gerade nicht laden. Versuch es später noch einmal.",
       finding: {
-        claim: (factor) => `Lange Startseiten erwähnen KI ${factor}\u00a0Mal so oft wie kurze`,
+        claim: (factor) => `Lange Startseiten erwähnen KI ${factor}-mal so oft wie kurze`,
         reading:
-          "Die Startseiten sind nach Textlänge in fünf gleich große Gruppen geteilt. Oben steht der Anteil mit dem Wort KI, unten die mittlere Textlänge in Zeichen (Median).",
+          "Ich habe die Startseiten nach Textlänge in fünf gleich große Gruppen geteilt. Über jedem Balken steht, wie viele das Wort KI schreiben, darunter die mittlere Zahl der Zeichen (Median).",
         bar: (group, length, value) =>
           `Gruppe ${group} von 5, im Median ${length} Zeichen: ${value} mit dem Wort KI`,
-        source: ({ pages, unread, range, period }) =>
-          `Quelle: eigene Auswertung von ${pages} Startseiten, gelesen von ${period}. Das Intervall des Faktors reicht von ${range}. ${unread} Seiten ohne lesbaren Text fehlen. Die Zahlen zeigen einen Zusammenhang und keine Ursache, denn auf einer langen Seite ist mehr Platz für jedes Wort.`,
+        source: ({ pages, unread, low, high, period }) =>
+          `Quelle: eigene Auswertung von ${pages} Startseiten, gelesen von ${period}. ${unread} Seiten ohne lesbaren Text sind nicht dabei. Je nach Auswahl der Seiten liegt der Faktor zwischen ${low} und ${high}. Auf einer langen Seite ist mehr Platz für jedes Wort, und woran der Abstand liegt, zeigen die Zahlen nicht.`,
       },
-      chaptersHeading: "Das findest du in den Kapiteln heraus",
       readChapter: (chapter) => `Kapitel ${chapter} lesen`,
       openBook: "Zum Buch",
       pdfAfterLogin: (pages) => `PDF, ${pages} Seiten, nach Anmeldung`,
-      reviewed: (date) => `Zuletzt geprüft am ${date}.`,
-      aggregates: (minHits) =>
-        `Jede Zahl beruht auf mindestens ${minHits} Treffern.`,
-      companion: (course) => `Zum Kurs ${course}`,
-    },
-    detail: {
-      adaptationLabel: "Redaktioneller Hinweis",
-      companionPrefix: "Begleitender Kurs",
-      backToCatalog: "Zur Buchübersicht",
     },
     error: {
       title: "Die Buchseite konnte nicht geladen werden.",
@@ -211,52 +181,38 @@ export const BOOK_PAGE_COPY: Readonly<Record<Locale, BookPageCopy>> = {
   },
   en: {
     metadata: {
-      title: "Books on AI and data readiness",
-      description: (count) =>
-        `${count} English learning book${count === 1 ? "" : "s"} on AI readiness and data foundations, free to read online.`,
-      openGraphTitle: (count) =>
-        `${count} free English reading edition${count === 1 ? "" : "s"} on AI`,
-      openGraphDescription:
-        "Learning books in an open HTML reader, with sources and limits.",
-      detailTitleSuffix: "Learning book",
+      title: "A book about AI on company websites",
+      description: (title, minutes) =>
+        `“${title}” shows what companies in Germany write about AI on their websites and in job ads. Free to read in your browser in about ${minutes} minutes.`,
+      detailTitleSuffix: "Book",
       detailDescription: (book) =>
-        `${book.subtitle}. English HTML reading edition, free and without an account.`,
+        `${book.subtitle}. Free to read in English in your browser, without an account. The numbers apply to firms with a findable website.`,
     },
     schema: {
       home: "Home",
       books: "Books",
-      collectionName: "Books on AI and data readiness",
+      collectionName: "Books on loehrning.ai",
       collectionDescription:
-        "English learning books in an open HTML reader, with sources and limits.",
+        "Books about AI, free to read in your browser, with sources and limits.",
       freeReadingEdition: "Free English HTML reading edition",
     },
     catalog: {
       heading: "A book about AI on company websites",
       lede: (title, minutes) =>
-        `“${title}” looks at company websites, job ads and press releases in Germany. You can read it for free in your browser in about ${minutes} minutes.`,
+        `“${title}” shows what companies in Germany write about AI on their websites and in job ads. You can read it for free in your browser in about ${minutes}\u00a0minutes.`,
       missing: "The book cannot be loaded right now. Please try again later.",
       finding: {
         claim: (factor) => `Long homepages mention AI ${factor} times as often as short ones`,
         reading:
-          "The homepages are sorted by the length of their text into five equal groups. The share with the word AI is above each bar, the median number of characters below it.",
+          "I sorted the homepages by the length of their text into five equal groups. Above each bar you see how many of them write the word AI, below it the median number of characters.",
         bar: (group, length, value) =>
           `Group ${group} of 5, a median of ${length} characters: ${value} with the word AI`,
-        source: ({ pages, unread, range, period }) =>
-          `Source: my own analysis of ${pages} homepages, read from ${period}. The interval of the factor runs from ${range}. ${unread} pages without readable text are missing. The numbers show a link and no cause, because a long page has more room for any word.`,
+        source: ({ pages, unread, low, high, period }) =>
+          `Source: my own analysis of ${pages} homepages, read from ${period}. ${unread} pages without readable text are not included. Depending on which pages are picked, the factor lies between ${low} and ${high}. A long page has more room for any word, and the numbers do not show what causes the gap.`,
       },
-      chaptersHeading: "What you find out in the chapters",
       readChapter: (chapter) => `Read chapter ${chapter}`,
       openBook: "Open the book",
       pdfAfterLogin: (pages) => `German PDF, ${pages} pages, after sign-in`,
-      reviewed: (date) => `Last reviewed on ${date}.`,
-      aggregates: (minHits) =>
-        `Every number rests on at least ${minHits} hits.`,
-      companion: (course) => `To the ${course} course`,
-    },
-    detail: {
-      adaptationLabel: "Editorial note",
-      companionPrefix: "Companion course",
-      backToCatalog: "Back to books",
     },
     error: {
       title: "The book page could not be loaded.",
@@ -287,10 +243,6 @@ export function getBookDisplay(
     relatedResourceLabel: book.relatedResourceLabel,
     description: book.description,
     highlights: book.highlights,
-    adaptationNote:
-      book.id === "ki-landschaft"
-        ? "Die Ausgabe zeigt nur Aggregate aus eigenen Auswertungen von Firmenwebsites, Stellenanzeigen und Pressemeldungen: jede Zahl mit mindestens 5 Treffern, ohne Firmennamen, Adressen, Preise, Scores und Ranglisten einzelner Firmen. Sie gilt für Firmen mit auffindbarer Website, die Rohdaten bleiben privat."
-        : "",
   };
 }
 

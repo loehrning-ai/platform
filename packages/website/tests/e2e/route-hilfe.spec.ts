@@ -67,14 +67,14 @@ test.describe("/hilfe Help & FAQ", () => {
 
     await page
       .locator("[data-help-topic-index]")
-      .getByRole("link", { name: "Wie funktionieren Quiz und Neuversuche?" })
+      .getByRole("link", { name: "Kann ich ein Quiz wiederholen?" })
       .click();
     await expect(page).toHaveURL(/\/hilfe#quiz$/);
 
     const quiz = page.locator("#quiz");
     await expect(
       quiz.getByRole("heading", {
-        name: "Wie funktionieren Quiz und Neuversuche?",
+        name: "Kann ich ein Quiz wiederholen?",
       }),
     ).toBeInViewport();
     await expect(quiz.getByText(/Abschlussquiz läuft auf Zeit/)).toBeInViewport();
@@ -87,24 +87,22 @@ test.describe("/hilfe Help & FAQ", () => {
 
     const index = page.locator("[data-help-topic-index]");
     await expect(index).toBeVisible();
-    await expect(index.getByRole("link")).toHaveCount(14);
+    await expect(index.getByRole("link")).toHaveCount(12);
 
     const limitsLink = index.getByRole("link", {
-      name: "Welche Einschränkungen sind bekannt?",
+      name: "Kann ich mich auf die Inhalte verlassen?",
     });
     await expect(limitsLink).toHaveAttribute("href", "/hilfe#grenzen");
     await limitsLink.click();
     await expect(page).toHaveURL(/\/hilfe#grenzen$/);
-    await expect(page.locator("#grenzen")).toBeVisible();
-    await expect(page.locator("#grenzen")).toHaveAttribute(
-      "data-limit-anchor",
-      "true",
+    const limits = page.locator("#grenzen");
+    await expect(limits).toBeVisible();
+    await expect(limits.locator("time")).toHaveAttribute(
+      "datetime",
+      "2026-08-08",
     );
-    const limitations = page.locator("[data-limitations-ledger]");
-    await expect(limitations.locator("ol > li")).toHaveCount(5);
-    await expect(limitations.getByText("8. August 2026")).toBeVisible();
     await expect(
-      limitations.getByRole("link", { name: "EUR-Lex" }),
+      limits.getByRole("link", { name: "EUR-Lex" }),
     ).toHaveAttribute(
       "href",
       "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744",

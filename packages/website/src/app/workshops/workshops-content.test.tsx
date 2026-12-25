@@ -163,7 +163,7 @@ describe("<WorkshopsContent>", () => {
       ORDER.map((slug) => `#workshop-${slug}`),
     );
     expect(links[1]).toHaveTextContent("Angebote vergleichen");
-    expect(links[1]).toHaveTextContent("Einkauf");
+    expect(links[1]).toHaveTextContent("Teams ohne Einkaufsabteilung");
     for (const link of links) {
       expect(document.querySelector(link.getAttribute("href")!)).not.toBeNull();
       expect(link).toHaveClass("min-h-12");
@@ -184,8 +184,8 @@ describe("<WorkshopsContent>", () => {
       ]);
       expect(listed.Dauer).toContain(
         workshop.minutesLive === undefined
-          ? `Etwa ${workshop.minutesSelfStudy} Minuten allein`
-          : `${workshop.minutesLive} Minuten in der Gruppe, etwa ${workshop.minutesSelfStudy} allein`,
+          ? `Etwa ${workshop.minutesSelfStudy}\u00a0Minuten allein`
+          : `${workshop.minutesLive}\u00a0Minuten in der Gruppe, etwa ${workshop.minutesSelfStudy} allein`,
       );
       // "No AI account" is said only where the registry says so.
       const noAccount = workshop.notNeeded.some((item) => /KI-Konto/.test(item));
@@ -224,7 +224,7 @@ describe("<WorkshopsContent>", () => {
     expect(facts(rowOf("angebote-mit-ki-vergleichen"))["You need"]).toMatch(
       /The slides are in German\.$/,
     );
-    expect(screen.getAllByText(/in German/)).toHaveLength(1);
+    expect(screen.getAllByText(/in German\b/)).toHaveLength(1);
   });
 
   it("keeps Workshop 03 as the recommended start while a newer one leads", () => {
@@ -276,9 +276,16 @@ describe("<WorkshopsContent>", () => {
     );
     // Every HTML deck (02 to 07) has one; Workshop 01 has no slides.
     expect(container.querySelector("[data-workshop-teams]")).toHaveTextContent(
-      "Zu den Workshops 02, 03, 04, 05, 06 und 07 gibt es Folien mit einer Moderationsansicht und Notizen. Öffne die Folien am Computer und drück P.",
+      "Zu allen Workshops außer 01 gibt es Folien mit einer Moderationsansicht und Notizen. Öffne die Folien am Computer und drück P.",
     );
     unmount();
+
+    const three = getWorkshops("en").filter((w) => ["01", "02", "03"].includes(w.number));
+    const some = render(<WorkshopsContent workshops={three} locale="en" />);
+    expect(some.container.querySelector("[data-workshop-teams]")).toHaveTextContent(
+      "All workshops except 01 have slides with a presenter view and notes.",
+    );
+    some.unmount();
 
     const one = getWorkshops("en").filter((w) => w.number === "03");
     const view = render(<WorkshopsContent workshops={one} locale="en" />);

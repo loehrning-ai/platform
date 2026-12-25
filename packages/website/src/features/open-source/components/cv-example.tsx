@@ -47,7 +47,11 @@ function YamlLine({ line }: { readonly line: string }) {
   );
 }
 
-/** The cv.yaml of the example as a sheet. It fills its box and scrolls. */
+/**
+ * The cv.yaml of the example as a sheet. It fills its box and scrolls. The
+ * file opens with two comment lines that say Mira is invented; the note under
+ * the page says so already, so the sheet starts with her name.
+ */
 export function CvYamlSheet({
   locale,
   className = "",
@@ -68,6 +72,7 @@ export function CvYamlSheet({
       <pre className="whitespace-pre-wrap break-words px-5 py-5 font-mono text-[0.9375rem] leading-[1.6] text-[#121212] sm:px-7 sm:py-6">
         <code>
           {yaml
+            .replace(/^(?:#.*\n)+/, "")
             .replace(/\n$/, "")
             .split("\n")
             .map((line, index) => (
@@ -98,7 +103,7 @@ export function CvExamplePage({ locale }: { readonly locale: Locale }) {
   );
 }
 
-/** Who Mira is, which version set her page, and the PDF itself. */
+/** Who Mira is, and the PDF itself. */
 export function CvExampleNote({
   locale,
   className = "",

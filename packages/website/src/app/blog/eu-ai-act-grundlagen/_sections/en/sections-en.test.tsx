@@ -38,9 +38,11 @@ const SECTION_PAIRS: readonly (readonly [
 const EXTERNAL_SOURCE_URLS = [
   "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32024R1689",
   "https://eur-lex.europa.eu/eli/reg/2026/1744/oj",
-  "https://www.consilium.europa.eu/en/press/press-releases/2026/06/29/artificial-intelligence-council-gives-final-green-light-to-simplify-and-streamline-rules/",
+  "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0359(COD)",
   "https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers",
   "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
+  "https://www.recht.bund.de/bgbl/1/2026/223/VO.html",
+  "https://www.bundesnetzagentur.de/DE/Fachthemen/Digitales/KI/18_Beschwerdestelle/start.html",
   "https://www.bundestag.de/dokumente/textarchiv/2026/kw24-de-ki-1183820",
 ] as const;
 
@@ -114,14 +116,16 @@ describe("English EU AI Act article sections", () => {
       "2 August 2026",
       "2 December 2027",
       "2 August 2028",
+      "2 December 2026",
       "28 July 2026",
+      "25 December 2026",
       "This explanation is not legal advice.",
     ]) {
       expect(text).toContain(requiredText);
     }
     expect(text).not.toMatch(/Quelle:|Deine Rechte|Weiterlesen|Was du jetzt/);
     expect(document.querySelectorAll("#risikoklassen ol > li")).toHaveLength(4);
-    expect(document.querySelectorAll("#zeitplan ol > li")).toHaveLength(5);
+    expect(document.querySelectorAll("#zeitplan ol > li")).toHaveLength(6);
     expect(document.querySelectorAll("#rechte li h3")).toHaveLength(6);
   });
 

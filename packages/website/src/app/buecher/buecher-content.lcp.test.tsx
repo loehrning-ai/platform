@@ -1,32 +1,26 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { allBooks } from "@/features/books/lib/books";
-import type { BookChapterMeta } from "@/features/books/lib/book-reader-content";
 import type { Locale } from "@/lib/i18n/locale";
 import { getBookDisplay } from "@/features/books/lib/book-copy";
 import { BuecherContent, type BookEntry } from "./buecher-content";
 
 const [landschaft] = allBooks as [(typeof allBooks)[number]];
 
-const CHAPTERS = [
-  { slug: "01_zweimal_gemessen", title: "Zwei Messungen, zwei Bilder", sourceFile: "1.md", band: { numeral: "46 %", claim: "Fast jeder zweite." } },
-  { slug: "02_textmenge", title: "Wer viel schreibt, schreibt KI", sourceFile: "2.md", band: { numeral: "62x", claim: "So viel öfter." } },
-  { slug: "99_neu", title: "Ein neues Kapitel", sourceFile: "3.md", band: { numeral: "1 %", claim: "Sein Befund." } },
-] as unknown as BookChapterMeta[];
-
 function entry(locale: Locale, over: Partial<BookEntry> = {}): BookEntry {
   const de = locale === "de";
   return {
     book: landschaft,
     display: getBookDisplay(landschaft, locale),
-    chapters: CHAPTERS,
+    firstChapter: "01_zweimal_gemessen",
     finding: {
       bars: [
         { id: "q1", share: 0.2, value: de ? "0,20 %" : "0.20%", length: de ? "1.000" : "1,000" },
         { id: "q2", share: 10, value: de ? "10,0 %" : "10.0%", length: de ? "20.000" : "20,000" },
       ],
       factor: "50",
-      range: de ? "30 bis 90" : "30 to 90",
+      low: "30",
+      high: "90",
       pages: de ? "2.500" : "2,500",
       unread: "400",
       from: "2026-03",
@@ -56,7 +50,7 @@ describe("BuecherContent", () => {
 
   it("leads with the finding as a chart whose numbers, source, period and limits are printed", () => {
     const { container } = renderPage("de");
-    const figure = screen.getByRole("figure", { name: /^Lange Startseiten erwähnen KI 50\sMal so oft wie kurze$/ });
+    const figure = screen.getByRole("figure", { name: /^Lange Startseiten erwähnen KI 50-mal so oft wie kurze$/ });
     const bars = figure.querySelectorAll<HTMLElement>("[data-finding-bar]");
     expect(bars).toHaveLength(2);
     // The heights are the shares: 0,2 of 10.
@@ -65,7 +59,7 @@ describe("BuecherContent", () => {
     expect(within(figure).getByText("Gruppe 1 von 5, im Median 1.000 Zeichen: 0,20 % mit dem Wort KI")).toBeInTheDocument();
     const source = container.querySelector("[data-book-source]");
     expect(source).toBeVisible();
-    for (const fact of ["2.500 Startseiten", "März bis Mai 2026", "30 bis 90", "400 Seiten ohne lesbaren Text", "keine Ursache"]) {
+    for (const fact of ["2.500 Startseiten", "März bis Mai 2026", "zwischen 30 und 90", "400 Seiten ohne lesbaren Text", "woran der Abstand liegt, zeigen die Zahlen nicht"]) {
       expect(source).toHaveTextContent(fact);
     }
   });
@@ -85,17 +79,16 @@ describe("BuecherContent", () => {
     expect(screen.getByRole("link", { name: "Zum Buch: Von außen gesehen" })).toHaveAttribute("href", "/buecher/ki-landschaft");
   });
 
-  it("lists every chapter with what it answers, and falls back to the claim of a new chapter", () => {
-    renderPage("de");
-    const list = screen.getByRole("navigation", { name: "Alle Kapitel des Buchs" });
-    const links = within(list).getAllByRole("link");
-    expect(links.map((link) => link.getAttribute("href"))).toEqual(
-      CHAPTERS.map((chapter) => `/buecher/ki-landschaft/${chapter.slug}`),
-    );
-    expect(links[0]).toHaveTextContent("Warum fast jeder zweite KI-Treffer fehlt");
-    expect(links[2]).toHaveTextContent("Sein Befund.");
-    // The hero numbers belong to the page of the book.
-    expect(list.querySelector("[data-chapter-numeral]")).toBeNull();
+  it("sends the reader on and leaves the chapters, the results and the sources to the page of the book", () => {
+    const { container } = renderPage("de");
+    expect(screen.getAllByRole("link")).toHaveLength(2);
+    expect(screen.queryByRole("navigation")).toBeNull();
+    expect(container.querySelectorAll("[data-band]")).toHaveLength(1);
+  });
+
+  it("offers only the page of the book when the book has no chapters yet", () => {
+    renderPage("de", { over: { firstChapter: null } });
+    expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/buecher/ki-landschaft"]);
   });
 
   it("shows the PDF line only with accounts, and never a not-available note", () => {
@@ -117,14 +110,6 @@ describe("BuecherContent", () => {
     const links = Array.from(container.querySelectorAll<HTMLAnchorElement>("a[href]"));
     expect(links.length).toBeGreaterThan(0);
     expect(links.every((link) => link.getAttribute("href")?.startsWith("/en/"))).toBe(true);
-  });
-
-  it("states the review date and the smallest cell, with the companion course as a link", () => {
-    const { container } = renderPage("de");
-    expect(container.querySelector("[data-book-provenance]")).toHaveTextContent(
-      "Zuletzt geprüft am 19. Oktober 2026. Jede Zahl beruht auf mindestens 5 Treffern.",
-    );
-    expect(screen.getByRole("link", { name: "Zum Kurs EU AI Act" })).toHaveAttribute("href", "/eu-ai-act-kurs");
   });
 
   it("says so when the book cannot be loaded", () => {

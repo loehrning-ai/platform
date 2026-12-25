@@ -18,7 +18,7 @@ const RIGHTS_EN: readonly RightEn[] = [
   {
     question: "Must a chatbot tell me that it is not human?",
     law: "Article 50(1)",
-    since: "from 2 August 2026",
+    since: "since 2 August 2026",
     answer: (
       <>
         Generally, yes. Systems that interact directly with people must be
@@ -31,15 +31,16 @@ const RIGHTS_EN: readonly RightEn[] = [
   {
     question: "Must deepfakes be labelled?",
     law: "Article 50(2) and (4)",
-    since: "from 2 August 2026",
+    since: "since 2 August 2026",
     answer: (
       <>
         Yes, at two levels. Providers of generative systems must mark outputs in
         a machine-readable format under paragraph 2. A person who publishes a
         deepfake must disclose that it was artificially generated or manipulated
         under paragraph 4, with lighter treatment for evidently artistic or
-        satirical works. Certain legacy systems have a transition period until 2
-        December 2026 for the technical marking requirement.
+        satirical works. Since 2 December 2026, the technical marking
+        requirement also covers systems that were on the market before 2 August
+        2026.
       </>
     ),
   },
@@ -47,16 +48,16 @@ const RIGHTS_EN: readonly RightEn[] = [
     question:
       "Can I ask for an explanation when AI affects a decision about me?",
     law: "Article 86",
-    since: "from 2 August 2026",
+    since: "applicable since 2 August 2026",
     answer: (
       <>
-        Yes. If a deployer makes a decision based on the output of an Annex III
+        Yes, but in practice probably only from 2 December 2027. If a deployer
+        makes a decision based on the output of an Annex III
         high-risk system and that decision has legal or similarly significant
         effects on you, for example in lending, recruitment, or social benefits,
         you can request a clear and meaningful explanation of the system&apos;s
-        role. In practice, the right operates as the high-risk obligations
-        become applicable, in stages from late 2027 under the enacted
-        timetable.
+        role. However, the rules that classify a system under Annex III as
+        high-risk only apply from 2 December 2027.
       </>
     ),
   },
@@ -69,23 +70,28 @@ const RIGHTS_EN: readonly RightEn[] = [
         The prohibited practices: social scoring, emotion recognition in
         workplaces and schools except for medical or safety reasons, untargeted
         construction of facial-recognition databases, targeted manipulation, and
-        exploitation of vulnerabilities. They carry the Regulation&apos;s highest
+        exploitation of vulnerabilities. Since 2 December 2026, AI systems that
+        generate intimate content of you without your consent have been
+        prohibited as well. All prohibitions carry the Regulation&apos;s highest
         fines framework.
       </>
     ),
   },
   {
     question: "Where can I lodge a complaint?",
-    law: "Article 85",
-    since: "from 2 August 2026",
+    law: "Article 85, Section 8 KI-MIG",
+    since: "since 2 August 2026",
     answer: (
       <>
         To the competent market-surveillance authority in your country, if you
-        suspect a breach of the Regulation. In Germany, the
-        KI-MIG in force from 29 July 2026 makes the Federal Network Agency the
-        central contact and complaints body unless a sector-specific authority
-        is responsible; use the officially published route. Consumer advice
-        centres give initial legal guidance.
+        suspect a breach of the Regulation. In Germany, the Federal Network
+        Agency is the central complaints body. It accepts complaints free of
+        charge and only through its online form, and forwards them when another
+        authority is responsible. If the AI system comes from the same company
+        as the large AI model behind it, or belongs to a very large online
+        platform or search engine, you lodge the complaint with the European
+        Commission&apos;s AI Act Service Desk. Consumer advice centres give
+        initial legal guidance.
       </>
     ),
   },

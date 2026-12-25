@@ -19,7 +19,7 @@ interface SourceEn {
 const SOURCES_EN: readonly SourceEn[] = [
   {
     title: "Regulation (EU) 2024/1689",
-    desc: "The complete regulation on EUR-Lex in German; the language selector gives the official English text. The enacted text is authoritative.",
+    desc: "The 2024 version on EUR-Lex in German; the language selector gives the official English text. The amendments are in Regulation (EU) 2026/1744.",
     href: "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32024R1689",
     kind: "Primary source",
     site: "EUR-Lex",
@@ -34,12 +34,12 @@ const SOURCES_EN: readonly SourceEn[] = [
     when: "in force since 27 July 2026",
   },
   {
-    title: "Council of the EU: approval of the Omnibus",
-    desc: "Council press release on its final approval, with the new high-risk dates.",
-    href: "https://www.consilium.europa.eu/en/press/press-releases/2026/06/29/artificial-intelligence-council-gives-final-green-light-to-simplify-and-streamline-rules/",
+    title: "Legislative file of the AI Omnibus",
+    desc: "File 2025/0359(COD) with the proposal, the vote in Parliament, the Council's adoption, the signature and publication.",
+    href: "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0359(COD)",
     kind: "Primary source",
-    site: "Consilium",
-    when: "29 June 2026",
+    site: "oeil.europarl.europa.eu",
+    when: "19 November 2025 to 24 July 2026",
   },
   {
     title: "Article 4 Q&A on AI literacy",
@@ -47,7 +47,7 @@ const SOURCES_EN: readonly SourceEn[] = [
     href: "https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers",
     kind: "Commission",
     site: "digital-strategy.ec.europa.eu",
-    when: "accessed 28 July 2026",
+    when: "version of 26 November 2026",
   },
   {
     title: "Timeline and implementation guidance",
@@ -57,8 +57,23 @@ const SOURCES_EN: readonly SourceEn[] = [
     site: "digital-strategy.ec.europa.eu",
   },
   {
+    title: "KI-MIG in the Federal Law Gazette",
+    desc: "The German text of the implementing act. Section 2 says which authority is responsible, Section 8 covers the central complaints body.",
+    href: "https://www.recht.bund.de/bgbl/1/2026/223/VO.html",
+    kind: "Primary source",
+    site: "recht.bund.de",
+    when: "BGBl. 2026 I No. 223, 28 July 2026",
+  },
+  {
+    title: "AI complaints at the Federal Network Agency",
+    desc: "How to lodge a complaint, in German, with the online form and the cases that belong to the European Commission.",
+    href: "https://www.bundesnetzagentur.de/DE/Fachthemen/Digitales/KI/18_Beschwerdestelle/start.html",
+    kind: "Primary source",
+    site: "bundesnetzagentur.de",
+  },
+  {
     title: "KI-MIG in the Bundestag",
-    desc: "Bundestag record of the German implementing act that makes the Federal Network Agency the central supervisor.",
+    desc: "Bundestag decision on the German implementing act and the debate about it.",
     href: "https://www.bundestag.de/dokumente/textarchiv/2026/kw24-de-ki-1183820",
     kind: "Primary source",
     site: "bundestag.de",
@@ -68,10 +83,12 @@ const SOURCES_EN: readonly SourceEn[] = [
 
 /** Sources the text names that have no page of their own in the list above. */
 const ALSO_NAMED_EN = [
-  "OEIL 2025/0359(COD), the legislative file of the AI Omnibus",
   "European Commission, AI Act standardisation",
+  "Implementing Decision (EU) 2026/2274 of 12 October 2026, first harmonised standard EN 18286:2026",
   "European Commission, General-Purpose AI Code of Practice, 10 July 2025",
   "European Commission, Code of Practice on Transparency of AI-generated Content, 10 June 2026",
+  "European Commission, Guidelines on transparency obligations for providers and deployers of AI systems, 20 July 2026",
+  "European Commission, Draft guidelines on the classification of high-risk AI systems, 19 May 2026",
   "European Commission, AI Act Service Desk, 8 October 2025",
   "Bundesrat, 10 July 2026, on the KI-MIG",
   "Article 22 GDPR",
@@ -82,8 +99,8 @@ export function QuellenEn() {
     <Section id="quellen" title="Sources">
       <Text>
         <p className="art-lead">
-          The text in the Official Journal is authoritative. Check every legal
-          claim here. All sources last reviewed on 28 July 2026.
+          The text in the Official Journal is authoritative. You can check the
+          legal claims here. Sources as of 25 December 2026.
         </p>
       </Text>
 

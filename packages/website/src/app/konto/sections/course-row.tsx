@@ -35,7 +35,12 @@ export function CourseRow({
           height={630}
           loading="lazy"
           sizes="(min-width: 1024px) 18rem, (min-width: 640px) 14rem, 100vw"
-          className="h-auto w-full self-start"
+          className={cx(
+            "h-auto w-full self-start",
+            // On a phone the pictures of all open courses would add more than
+            // a thousand pixels of scrolling.
+            !started && "max-sm:hidden",
+          )}
         />
       ) : null}
       <div className="min-w-0">

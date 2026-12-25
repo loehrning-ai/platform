@@ -162,7 +162,7 @@ const STATIONS_DE: readonly RouteStation[] = [
   },
   {
     claims: [JAV_ELECTION_START, JAV_ELECTION_END],
-    what: "JAV-Wahl in Betrieben mit Betriebsrat (§ 64 BetrVG)",
+    what: "Regelmäßige JAV-Wahlen (§ 64 BetrVG)",
   },
   {
     claims: ["ai-act-high-risk-areas-adopted-2027-12-02"],
@@ -181,7 +181,7 @@ const STATIONS_EN: readonly RouteStation[] = [
   },
   {
     claims: [JAV_ELECTION_START, JAV_ELECTION_END],
-    what: "JAV elections in establishments with a works council (Section 64 BetrVG)",
+    what: "Regular JAV elections (Section 64 BetrVG)",
   },
   {
     claims: ["ai-act-high-risk-areas-adopted-2027-12-02"],
@@ -209,7 +209,7 @@ export const POST_COPY: Readonly<Record<Locale, PostCopy>> = {
       quellen: "Quellen",
     },
     headings: {
-      "warum-jetzt": "Die JAV-Wahl fällt in die Zeit, in der Betriebe KI einführen",
+      "warum-jetzt": "Die neue JAV startet, während Betriebe KI einführen",
       rechte: "Was die JAV kann und welche Rechte der Betriebsrat hat",
       fragen: "Fragen, bevor das Werkzeug startet",
       berichtsheft: "Berichtsheft und Prüfung: was das Gesetz sagt",
@@ -247,9 +247,9 @@ export const POST_COPY: Readonly<Record<Locale, PostCopy>> = {
     ],
     warumJetzt: {
       paragraphs: [
-        "Vom {range:de-betrvg-64-jav-election-start-2026-10-01:de-betrvg-64-jav-election-end-2026-11-30} laufen die regelmäßigen Wahlen der Jugend- und Auszubildendenvertretung, kurz JAV ([§ 64 Abs. 1 BetrVG](betrvg:64)). Gewählt wird in Betrieben, in denen in der Regel mindestens fünf Beschäftigte jünger als 18 sind oder eine Ausbildung machen ([§ 60 Abs. 1 BetrVG](betrvg:60)).",
-        "Nach überwiegender Auffassung braucht es dafür außerdem einen Betriebsrat. Wählen dürfen alle Jugendlichen unter 18 und alle Azubis, unabhängig vom Alter ([§ 61 Abs. 1 BetrVG](betrvg:61)).",
-        "Zur selben Zeit kommt KI in die Ausbildung, als Tutor, als Lernplattform oder als Hilfe beim Berichtsheft. Seit 2021 nennt das Betriebsverfassungsgesetz Künstliche Intelligenz an drei Stellen ausdrücklich ([§ 80 Abs. 3](betrvg:80), [§ 90 Abs. 1 Nr. 3](betrvg:90) und [§ 95 Abs. 2a BetrVG](betrvg:95)).",
+        "Vom {range:de-betrvg-64-jav-election-start-2026-10-01:de-betrvg-64-jav-election-end-2026-11-30} liefen die regelmäßigen Wahlen der Jugend- und Auszubildendenvertretung, kurz JAV. Es gibt sie alle zwei Jahre, das nächste Mal im Herbst 2028 ([§ 64 Abs. 1 BetrVG](betrvg:64)). Gewählt wird in Betrieben, in denen in der Regel mindestens fünf Beschäftigte jünger als 18 sind oder eine Ausbildung machen ([§ 60 Abs. 1 BetrVG](betrvg:60)).",
+        "Den Wahlvorstand bestellt der Betriebsrat ([§ 63 Abs. 2 BetrVG](betrvg:63)). Wählen dürfen alle Jugendlichen unter 18 und alle Azubis, unabhängig vom Alter ([§ 61 Abs. 1 BetrVG](betrvg:61)).",
+        "Gleichzeitig kommt KI in die Ausbildung, als Tutor, als Lernplattform oder als Hilfe beim Berichtsheft. Seit 2021 nennt das Betriebsverfassungsgesetz Künstliche Intelligenz an drei Stellen ausdrücklich ([§ 80 Abs. 3](betrvg:80), [§ 90 Abs. 1 Nr. 3](betrvg:90) und [§ 95 Abs. 2a BetrVG](betrvg:95)).",
         "Die KI-Verordnung der EU verbietet seit {date:ai-act-article-5-prohibited-2025-02-02} Emotionserkennung am Arbeitsplatz und in Bildungseinrichtungen. Für KI, die Lernergebnisse bewertet oder Personal auswählt, gelten ab {date:ai-act-high-risk-areas-adopted-2027-12-02} Hochrisiko-Pflichten.",
         "Im öffentlichen Dienst gelten andere Gesetze und andere Wahltermine.",
       ],
@@ -364,7 +364,7 @@ export const POST_COPY: Readonly<Record<Locale, PostCopy>> = {
       "Für deinen Fall helfen der Betriebsrat, die Gewerkschaft für ihre Mitglieder, die Ausbildungsberatung deiner Kammer und Anwältinnen und Anwälte für Arbeitsrecht.",
       "Diese Seite ersetzt keine Schulung nach [§ 37 Abs. 6 BetrVG](betrvg:37), die über [§ 65 Abs. 1 BetrVG](betrvg:65) auch JAV-Mitgliedern zusteht, wenn sie für die JAV-Arbeit erforderlich ist. Sie ist auch keine als geeignet anerkannte Schulung nach § 37 Abs. 7 BetrVG.",
       "**So prüfst du nach.** Öffne für zwei Rechtsgrundlagen aus der Liste den Gesetzestext und lies den Absatz selbst. Findest du einen Fehler, melde ihn über das [Feedback-Formular](/feedback). Korrekturen bekommen ein neues Prüfdatum oben auf dieser Seite.",
-      "Recherche und erster Entwurf entstanden mit KI-Unterstützung. Stand: {stand}. Keine Rechtsberatung.",
+      "Recherche, erster Entwurf und die letzte Aktualisierung entstanden mit KI-Unterstützung. Stand: {stand}. Keine Rechtsberatung.",
     ],
     weiterlernen: {
       intro:
@@ -511,7 +511,7 @@ export const POST_COPY: Readonly<Record<Locale, PostCopy>> = {
     },
     headings: {
       "warum-jetzt":
-        "The JAV elections fall in the months when companies bring in AI",
+        "The new JAV starts while companies bring in AI",
       rechte: "What the JAV can do and which rights the works council has",
       fragen: "Questions before the tool goes live",
       berichtsheft: "Training record and exams: what the law says",
@@ -549,8 +549,8 @@ export const POST_COPY: Readonly<Record<Locale, PostCopy>> = {
     ],
     warumJetzt: {
       paragraphs: [
-        "The regular elections of the youth and trainee representation, the {de:Jugend- und Auszubildendenvertretung} or JAV, run from {range:de-betrvg-64-jav-election-start-2026-10-01:de-betrvg-64-jav-election-end-2026-11-30} ([Section 64(1) BetrVG](betrvg:64), the Works Constitution Act). Elections take place in establishments that normally employ at least five people who are under 18 or in vocational training ([Section 60(1) BetrVG](betrvg:60)).",
-        "The prevailing view is that a works council must also exist. Everyone under 18 and every trainee, whatever their age, may vote ([Section 61(1) BetrVG](betrvg:61)).",
+        "The regular elections of the youth and trainee representation, the {de:Jugend- und Auszubildendenvertretung} or JAV, ran from {range:de-betrvg-64-jav-election-start-2026-10-01:de-betrvg-64-jav-election-end-2026-11-30}. They are held every two years, next in autumn 2028 ([Section 64(1) BetrVG](betrvg:64), the Works Constitution Act). Elections take place in establishments that normally employ at least five people who are under 18 or in vocational training ([Section 60(1) BetrVG](betrvg:60)).",
+        "The works council appoints the electoral board ([Section 63(2) BetrVG](betrvg:63)). Everyone under 18 and every trainee, whatever their age, may vote ([Section 61(1) BetrVG](betrvg:61)).",
         "At the same time AI is entering apprenticeship training as a tutor, a learning platform or help with the training record. Since 2021 the Works Constitution Act has named artificial intelligence explicitly in three places ([Section 80(3)](betrvg:80), [Section 90(1) no. 3](betrvg:90) and [Section 95(2a) BetrVG](betrvg:95)).",
         "The EU AI Act has prohibited emotion recognition in the workplace and in education institutions since {date:ai-act-article-5-prohibited-2025-02-02}. High-risk obligations for AI that assesses learning outcomes or selects staff apply from {date:ai-act-high-risk-areas-adopted-2027-12-02}.",
         "The public sector has different laws and different election dates.",
@@ -666,7 +666,7 @@ export const POST_COPY: Readonly<Record<Locale, PostCopy>> = {
       "For your case, help is available from the works council, the trade union for its members, the training advisers of your chamber and employment lawyers.",
       "This page does not replace training under [Section 37(6) BetrVG](betrvg:37), to which JAV members are also entitled through [Section 65(1) BetrVG](betrvg:65) when it is necessary for their JAV work. Nor is it training recognised as suitable under Section 37(7) BetrVG.",
       "**How to check.** Open the legal text for two of the legal bases in the list and read the paragraph yourself. If you find a mistake, report it through the [feedback form](/feedback). Corrections get a new review date at the top of this page.",
-      "Research and a first draft were produced with AI assistance. Status: {stand}. Not legal advice.",
+      "Research, a first draft and the latest update were produced with AI assistance. Status: {stand}. Not legal advice.",
     ],
     weiterlernen: {
       intro:

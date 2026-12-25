@@ -11,15 +11,15 @@ export function Stand2026En() {
             repeats: true,
           },
           {
-            title: "In force since 27 July",
+            title: "In force since 27 July 2026",
             text: "AI Omnibus published as Regulation (EU) 2026/1744. High-risk obligations from December 2027 and August 2028.",
             repeats: true,
           },
         ]}
       >
         <p className="art-lead">
-          The EU postponed the high-risk rules. 2 August 2026 is still a key
-          date.
+          The EU postponed the high-risk rules. Many other rules have applied
+          since 2 August 2026 all the same.
         </p>
         <p>
           On 19 November 2025, the European Commission presented the Digital
@@ -27,10 +27,13 @@ export function Stand2026En() {
           harmonised technical standards for high-risk providers were far
           behind schedule at CEN and CENELEC; by mid-2026, none had been
           cited in the Official Journal. The slogan was &ldquo;stop the
-          clock&rdquo;: do not apply the rules until the tools exist.{" "}
+          clock&rdquo;: do not apply the rules until the tools exist. Since
+          14 October 2026, the first standard has been cited in the Official
+          Journal: EN 18286:2026 on quality management. More are expected to
+          follow.{" "}
           <Ref>
             (Source: OEIL 2025/0359(COD); European Commission, AI Act
-            standardisation)
+            standardisation; Implementing Decision (EU) 2026/2274)
           </Ref>
         </p>
         <p>
@@ -43,8 +46,11 @@ export function Stand2026En() {
         </p>
         <p>
           Adoption, publication, and entry into force are separate legal
-          steps. For the AI Omnibus, all three had occurred by 27 July 2026.{" "}
-          <Ref>(EU legislative process, position at 28 July 2026)</Ref>
+          steps. For the AI Omnibus, all three have been complete since 27
+          July 2026.{" "}
+          <Ref>
+            (Source: OEIL 2025/0359(COD); Regulation (EU) 2026/1744, Article 4)
+          </Ref>
         </p>
       </Text>
 
@@ -59,11 +65,12 @@ export function Stand2026En() {
           August 2028.
         </p>
         <p>
-          Providers of certain legacy systems have until 2 December 2026 to
-          comply with the machine-readable marking requirement in Article
-          50(2). From 2 December 2026, AI systems used to create
+          Providers of generative systems that were on the market before 2
+          August 2026 had until 2 December 2026 to comply with the
+          machine-readable marking requirement in Article 50(2). That period
+          has ended. Since 2 December 2026, AI systems used to create
           non-consensual intimate imagery and child sexual-abuse material
-          are also prohibited. The EU AI Office receives additional
+          have also been prohibited. The EU AI Office has received additional
           enforcement powers.{" "}
           <Ref>(Source: Regulation (EU) 2026/1744)</Ref>
         </p>
@@ -72,7 +79,7 @@ export function Stand2026En() {
       <SubHeading>What the Omnibus did not change</SubHeading>
       <Text>
         <p>
-          2 August 2026 is still the general date of application for
+          2 August 2026 stayed the general date of application, also for
           transparency (Article 50), complaints (Article 85) and explanations
           (Article 86). The Article 5 prohibitions and the Article 4 duty to
           take AI literacy measures still apply; since 27 July 2026,
@@ -86,26 +93,27 @@ export function Stand2026En() {
         notes={[
           {
             title: "Germany, KI-MIG",
-            text: "In force since 29 July 2026. Federal Network Agency is the central supervisor.",
+            text: "BGBl. 2026 I No. 223, in force since 29 July 2026. Federal Network Agency is the central complaints body.",
             repeats: true,
           },
         ]}
       >
         <p>
-          In Germany, the Bundestag passed the AI Market Surveillance Act
-          (KI-MIG) on 11 June 2026, and the Bundesrat approved it on 10 July
-          2026. It designates the
-          Federal Network Agency as the central market-surveillance
-          authority and complaints contact unless a sector-specific
-          authority is responsible.
+          In Germany, the Bundestag passed the act on AI market surveillance
+          and the promotion of innovation (KI-MIG) on 11 June 2026, and the
+          Bundesrat approved it on 10 July 2026. Under this act, the Federal
+          Network Agency is the market-surveillance authority unless the act
+          names another one. It is also the central complaints body and
+          forwards complaints for which another authority is responsible.{" "}
+          <Ref>(Source: Sections 2 and 8 KI-MIG)</Ref>
         </p>
         <p>
-          Publication in the Federal Law Gazette
-          had not been verified on 28 July 2026; the KI-MIG entered into
-          force on 29 July 2026.{" "}
+          The act of 22 July 2026 was published in the Federal Law Gazette on
+          28 July 2026 and entered into force the day after, on 29 July
+          2026.{" "}
           <Ref>
-            (Source: Bundestag decision of 11 June 2026; Bundesrat, 10 July
-            2026)
+            (Source: BGBl. 2026 I No. 223; Bundestag decision of 11 June 2026;
+            Bundesrat, 10 July 2026)
           </Ref>
         </p>
       </Text>

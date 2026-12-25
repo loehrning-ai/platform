@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Locale } from "@/lib/i18n/locale";
 import { BOOK_PAGE_COPY } from "@/features/books/lib/book-copy";
+import { FactorText } from "@/features/books/reader/factor-text";
 
 /** One bar of the finding, with its numbers already written in the page's language. */
 export interface FindingBar {
@@ -20,9 +21,10 @@ export interface FindingBar {
  */
 export interface BookFinding {
   readonly bars: readonly FindingBar[];
-  /** Longest against shortest group ("62") and its interval ("35 bis 166"). */
+  /** Longest against shortest group ("62") and the ends of its interval ("35" and "166"). */
   readonly factor: string;
-  readonly range: string;
+  readonly low: string;
+  readonly high: string;
   /** Homepages in the figure, and those left out because no text was read. */
   readonly pages: string;
   readonly unread: string;
@@ -50,7 +52,7 @@ export function FindingChart({ finding, locale }: { readonly finding: BookFindin
   return (
     <figure aria-labelledby="book-finding" className="min-w-0" data-book-finding="">
       <h2 id="book-finding" className="max-w-[30ch] font-headline text-[1.625rem] font-semibold leading-[1.15] tracking-[-0.01em] text-balance lg:text-[2rem]">
-        {copy.claim(finding.factor)}
+        <FactorText text={copy.claim(finding.factor)} />
       </h2>
       <p className="mt-3 max-w-[60ch] text-[1.0625rem] leading-snug text-[var(--day-soft)] text-pretty">{copy.reading}</p>
       <ol className="mt-5 grid grid-cols-5 gap-x-2 [--plot:10rem] sm:gap-x-4 sm:[--plot:14rem] lg:[--plot:17rem]">

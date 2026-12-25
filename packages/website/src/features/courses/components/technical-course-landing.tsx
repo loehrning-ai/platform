@@ -13,7 +13,7 @@ import type { SiteBand } from "@/components/site/page-head";
 import { getCatalogCourse } from "@/features/courses/catalog/catalog";
 import type { TechnicalCourseSlug } from "@/features/courses/technical/routes";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
-import { CourseStart } from "./course-landing-sections";
+import { COURSE_ROW_TITLE, CourseStart } from "./course-landing-sections";
 import {
   TechnicalCourseProgressBar,
   TechnicalCourseResume,
@@ -241,7 +241,7 @@ function CourseRows({
             prefetch={false}
             className={`${SITE_ROW} grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 gap-y-1 py-4 sm:py-5 lg:gap-x-12 ${columns}`}
           >
-            <Title className="min-w-0 break-words font-sans text-lg font-bold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
+            <Title className={`${COURSE_ROW_TITLE} min-w-0 break-words font-sans`}>
               {row.title}
             </Title>
             <div className="col-span-2 row-start-2 min-w-0 text-[1.0625rem] leading-snug lg:col-span-1 lg:col-start-2 lg:row-start-1">
@@ -254,7 +254,7 @@ function CourseRows({
                 unitIds={row.unitIds}
               />
             </div>
-            <p className="col-start-2 row-start-1 text-right text-[1.0625rem] text-muted-foreground lg:col-start-3">
+            <p className="col-start-2 row-start-1 whitespace-nowrap text-right text-[1.0625rem] text-muted-foreground lg:col-start-3">
               {COPY[locale].minutes(row.minutes)}
             </p>
           </Link>

@@ -111,7 +111,7 @@ export const AGENT_ACCESS_COPY = {
       },
     ],
     status:
-      "Der Endpunkt ist eingeschaltet. Ohne einen Zugang aus deinem Konto beantwortet er keine Anfrage, und jeder Aufruf wird protokolliert.",
+      "Der Endpunkt ist eingeschaltet. Öffentliche Inhalte liefert er jedem Client. Deinen Lernstand gibt er nur mit einem Zugang aus deinem Konto heraus, und jeder Abruf davon wird protokolliert.",
     grantsLink: "Zugänge und Protokoll",
     grantsSummary:
       "Zugänge ausstellen, begrenzen, zurückziehen und nachlesen, was ein Client abgerufen hat.",
@@ -150,7 +150,7 @@ export const AGENT_ACCESS_COPY = {
       },
     ],
     status:
-      "The endpoint is switched on. Without a grant from your account it answers no request, and every call is logged.",
+      "The endpoint is switched on. It gives public content to every client. Your learning progress needs a grant from your account, and every time a client reads it, that is logged.",
     grantsLink: "Grants and audit trail",
     grantsSummary:
       "Issue, limit and revoke grants, and see what a client retrieved.",

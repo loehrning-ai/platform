@@ -30,7 +30,8 @@ export function RisikoklassenEn() {
           heading="Level 1: Unacceptable risk"
           margin={
             <>
-              <b>Article 5</b>, prohibited since 2 February 2025
+              <b>Article 5</b>, prohibited since 2 February 2025, two more
+              prohibitions since 2 December 2026
             </>
           }
         >
@@ -39,7 +40,9 @@ export function RisikoklassenEn() {
             workplaces and schools except for medical or safety reasons,
             untargeted scraping of facial images from the internet to build
             recognition databases, and manipulative techniques that materially
-            distort decisions.{" "}
+            distort decisions. Since 2 December 2026, AI systems that generate
+            intimate content of identifiable people without their consent, or
+            child sexual-abuse material, have been prohibited as well.{" "}
             <Ref>(Source: EU AI Act, Article 5(1), points (a) to (h))</Ref>
           </p>
         </Row>
@@ -64,7 +67,7 @@ export function RisikoklassenEn() {
           heading="Level 3: Limited risk"
           margin={
             <>
-              <b>Article 50</b>, transparency obligations from 2 August 2026
+              <b>Article 50</b>, transparency obligations since 2 August 2026
             </>
           }
         >
@@ -89,7 +92,7 @@ export function RisikoklassenEn() {
         notes={[
           {
             title: "GPAI, Articles 51 to 56",
-            text: "Provider obligations apply since 2 August 2025. Commission enforcement begins on 2 August 2026.",
+            text: "Provider obligations since 2 August 2025. The Commission has been able to enforce them since 2 August 2026.",
             repeats: true,
           },
         ]}
@@ -100,15 +103,20 @@ export function RisikoklassenEn() {
           Gemini. A separate chapter applies to them regardless of use. Since
           2 August 2025, their providers have
           had to supply technical documentation, comply with EU copyright law,
-          and publish a sufficiently detailed summary of training content.{" "}
-          <Ref>(Source: EU AI Act, Articles 51 to 56 and Article 113)</Ref>
+          and publish a sufficiently detailed summary of training content.
+          For models that were on the market before that day, the deadline is
+          2 August 2027.{" "}
+          <Ref>
+            (Source: EU AI Act, Articles 51 to 56, Article 111(3) and Article
+            113)
+          </Ref>
         </p>
         <p>
           On 10 July 2025 the Commission published a voluntary General-Purpose
           AI Code of Practice, signed by OpenAI, Anthropic, Google, Microsoft
-          and others. It helps a provider demonstrate compliance but does not
-          replace a conformity assessment. The Commission can enforce the GPAI
-          obligations from 2 August 2026.{" "}
+          and others. The Commission calls it an adequate voluntary tool for
+          providers to demonstrate compliance. It has been able to enforce the
+          GPAI obligations since 2 August 2026.{" "}
           <Ref>
             (Source: European Commission, General-Purpose AI Code of Practice,
             10 July 2025)

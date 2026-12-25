@@ -4,9 +4,9 @@ import { PageHead } from "@/components/site/page-head";
 import {
   SITE_CONTAINER,
   SITE_H2,
+  SITE_H3,
   SITE_LINK,
   SITE_ROW,
-  SITE_ROW_TITLE,
 } from "@/components/site/classes";
 import {
   courseExcerpt,
@@ -19,10 +19,11 @@ import {
   CourseStart,
   finalQuizFacts,
   lessonTask,
+  unbroken,
   type CourseExcerpt,
 } from "@/features/courses/components/course-landing-sections";
+import { courseSignInNote } from "@/features/courses/components/course-sign-in-note";
 import { TechnicalCourseProgressBar } from "@/features/courses/components/technical-course-progress";
-import { getAiNativeTrustSignals } from "@/features/courses/ai-native/lib/content";
 import {
   getCourseMeta,
   getModuleLessons,
@@ -66,11 +67,11 @@ const LANDING_COPY = {
     ],
     heading: "Mit KI arbeiten: erst messen, dann automatisieren",
     intro:
-      "Du misst, ob sich KI für eine Aufgabe lohnt, und legst fest, was ein Werkzeug sehen und tun darf. Danach baust du einen Ablauf und testest ihn mit vorbereiteten Fehlern.",
+      "In diesem Kurs misst du, ob sich KI für eine Aufgabe lohnt, und legst fest, was ein Werkzeug sehen und tun darf. Danach baust du einen Ablauf und testest ihn mit vorbereiteten Fehlern.",
     start: "Mit Lektion 1 beginnen",
     workspace: "Kursübersicht öffnen",
     facts: (minutes: number) =>
-      `Die neun Lektionen dauern zusammen etwa ${minutes} Minuten. Der Kurs kostet nichts, du brauchst nur ein Lernkonto. Er gilt für jedes KI-Werkzeug.`,
+      `Die neun Lektionen dauern zusammen etwa ${minutes} Minuten. Der Kurs und das Lernkonto kosten nichts. Es ist egal, welches KI-Werkzeug du nutzt.`,
     progressLabel: "Fortschritt in Mit KI arbeiten",
     lessonsLabel: "Lektionen",
     outcomesHeading: "Das kannst du danach",
@@ -78,12 +79,12 @@ const LANDING_COPY = {
       "Du misst, ob KI bei einer Aufgabe unterm Strich Zeit spart, und wählst die Aufgaben, mit denen du anfängst.",
       "Du gibst einem Werkzeug nur die Rechte, die es braucht. Eine eingeschleuste Anweisung kann dann wenig anrichten.",
       "Du prüfst zitierte Antworten an der Quelle und erkennst veraltete Notizen.",
-      "Du testest einen Ablauf mit Prüfungen und Freigabe und planst einen Pilot, der ein klares Ende hat.",
+      "Du testest einen Ablauf mit Prüfungen und Freigabe und planst einen Probelauf, der ein klares Ende hat.",
     ],
     excerpt: {
       heading: "Wie lange dauert es wirklich?",
       body: ({ rework, reworkMinutes }: { rework: string; reworkMinutes: string }) =>
-        `Mit KI ist der Entwurf schnell da. Dazu kommen das Prüfen und die Nacharbeit, in diesem Beispiel bei ${rework} der Durchgänge und dann ${reworkMinutes} Minuten.`,
+        `Mit KI ist der Entwurf schnell da. Danach musst du ihn prüfen und manchmal nacharbeiten. In diesem Beispiel ist das bei ${rework} der Durchgänge nötig und dauert dann ${reworkMinutes}\u00a0Minuten.`,
       total: "Mit KI zusammen",
       unit: "Min.",
       saved: (minutes: string) =>
@@ -91,43 +92,44 @@ const LANDING_COPY = {
       source: (lesson: number) =>
         `In Lektion ${lesson} rechnest du das mit einer eigenen Aufgabe durch.`,
     },
-    curriculumHeading: "Lehrplan",
+    curriculumHeading: "Die neun Lektionen",
     curriculumIntro:
       "Zu jeder Lektion gehören eine Übung und zwei Fragen. Die Lektionen öffnen sich, sobald du mit deinem Lernkonto angemeldet bist.",
     minutes: (count: number) => `${count} Min.`,
     quiz: ({ questions, minutes, percent }: QuizFacts) =>
       `Nach der letzten Lektion öffnet sich ein Abschlussquiz mit ${questions} Fragen und ${minutes} Minuten Zeit. Ab ${percent} Prozent hast du bestanden und kannst deine Teilnahmebestätigung als PDF herunterladen.`,
-    scopeBefore: "Dieser Kurs betrifft deine eigene tägliche Arbeit. Der Kurs ",
+    scopeBefore: "In diesem Kurs geht es um deine eigene Arbeit. Der Kurs ",
     scopeLink: "AI-Native Operator",
-    scopeAfter: " behandelt KI auf Ebene der ganzen Organisation.",
+    scopeAfter: " behandelt KI im ganzen Unternehmen.",
     resourcesHeading: "Passt dazu",
     resources: [
       {
         href: "/ki-fuehrerschein",
         label: "KI-Führerschein",
-        output: "Der Kurs davor. Er zeigt, welche Daten in ein KI-Tool dürfen.",
+        output: "Der erste Grundlagenkurs zeigt, welche Daten in ein KI-Tool dürfen.",
       },
       {
         href: "/ai-native/glossar",
         label: "Glossar",
-        output: (terms: number) => `${terms} Begriffe aus dem Kurs, ohne Anmeldung lesbar.`,
+        output: (terms: number) => `${terms} Begriffe aus dem Kurs. Du kannst sie ohne Anmeldung lesen.`,
       },
       {
         href: "/demos",
         label: "Praxisbeispiele",
-        output: "Übungen aus den Workshops, mit erfundenen Daten.",
+        output: "Zu jedem Workshop gibt es eine Übung mit erfundenen Daten.",
       },
     ],
     notesHeading: "Gut zu wissen",
     accessHeading: "Zugang und Übungen",
     access: [
-      "Der Kurs braucht ein kostenloses Lernkonto, ohne Zahlungsdaten.",
-      "Die Live-Übung nutzt ein echtes Modell, wenn der Live-Modus verfügbar ist. Sonst siehst du aufgezeichnete, als solche gekennzeichnete Beispiele.",
+      "Für das kostenlose Lernkonto gibst du keine Zahlungsdaten an.",
+      "In der Live-Übung antwortet ein echtes KI-Modell, wenn der Live-Modus verfügbar ist. Sonst siehst du Aufzeichnungen, die auch so gekennzeichnet sind.",
       "Der Kurs erklärt keine einzelnen Produkte. Wie du Werkzeuge einrichtest, steht in deren Dokumentation.",
     ],
-    recordHeading: "Nachweis und Herkunft",
+    recordHeading: "Teilnahmebestätigung und Quellen",
     record: [
-      "Die lokale Teilnahmebestätigung beruht auf gespeichertem Fortschritt und Selbstprüfung und ist keine externe Prüfung, Akkreditierung oder Konformitätsbestätigung.",
+      "Die Teilnahmebestätigung beruht auf deinem gespeicherten Fortschritt und deiner eigenen Prüfung. Sie ist nicht akkreditiert, und niemand hat deine Arbeit von außen geprüft.",
+      "Jede Lektion nennt ihre Quellen, zum Beispiel Studien, OWASP und EU-Recht. Die Daten in den Übungen sind erfunden.",
     ],
   },
   en: {
@@ -148,11 +150,11 @@ const LANDING_COPY = {
     ],
     heading: "Working with AI: measure first, then automate",
     intro:
-      "You measure whether AI pays off for a task and decide what a tool may see and do. Then you build a workflow and test it with prepared errors.",
+      "In this course you measure whether AI pays off for a task and decide what a tool may see and do. Then you build a workflow and test it with prepared errors.",
     start: "Start with lesson 1",
     workspace: "Open course hub",
     facts: (minutes: number) =>
-      `The nine lessons take about ${minutes} minutes in total. The course costs nothing, all you need is a learning account. It applies to any AI tool.`,
+      `The nine lessons take about ${minutes} minutes in total. The course and the learning account are free. It does not matter which AI tool you use.`,
     progressLabel: "Working with AI progress",
     lessonsLabel: "lessons",
     outcomesHeading: "What you can do afterwards",
@@ -165,14 +167,14 @@ const LANDING_COPY = {
     excerpt: {
       heading: "How long does it really take?",
       body: ({ rework, reworkMinutes }: { rework: string; reworkMinutes: string }) =>
-        `With AI the draft is there quickly. Then come review and rework, in this example on ${rework} of runs, at ${reworkMinutes} minutes each.`,
+        `With AI the draft is there quickly. Then you have to check it and sometimes rework it. In this example ${rework} of runs need rework, and it takes ${reworkMinutes}\u00a0minutes each time.`,
       total: "With AI in total",
       unit: "min",
       saved: (minutes: string) => `That leaves ${minutes} minutes per run.`,
       source: (lesson: number) =>
         `In lesson ${lesson} you run the numbers on a task of your own.`,
     },
-    curriculumHeading: "Course plan",
+    curriculumHeading: "The nine lessons",
     curriculumIntro:
       "Every lesson comes with an exercise and two questions. The lessons open once you are signed in with your learning account.",
     minutes: (count: number) => `${count} min`,
@@ -180,35 +182,36 @@ const LANDING_COPY = {
       `After the last lesson a final quiz opens, with ${questions} questions and ${minutes} minutes to answer them. You pass with ${percent} percent and can then download your certificate of participation as a PDF.`,
     scopeBefore: "This course is about your own daily work. The course ",
     scopeLink: "AI-Native Operator",
-    scopeAfter: " covers AI at the level of the whole organisation.",
+    scopeAfter: " covers AI across a whole company.",
     resourcesHeading: "Goes well with it",
     resources: [
       {
         href: "/ki-fuehrerschein",
         label: "Everyday AI Literacy",
-        output: "The course before this one. It shows which data may go into an AI tool.",
+        output: "The first foundation course shows which data may go into an AI tool.",
       },
       {
         href: "/ai-native/glossar",
         label: "Glossary",
-        output: (terms: number) => `${terms} terms from the course, open without an account.`,
+        output: (terms: number) => `${terms} terms from the course. You can read them without an account.`,
       },
       {
         href: "/demos",
-        label: "Practice examples",
-        output: "Workshop exercises on invented data.",
+        label: "Applied examples",
+        output: "There is one exercise on invented data for each workshop.",
       },
     ],
     notesHeading: "Good to know",
     accessHeading: "Access and exercises",
     access: [
-      "The course needs a free learning account, with no payment details.",
-      "The live exercise uses a real model when live mode is available. Otherwise you see recorded examples, labelled as such.",
-      "The course does not teach individual products. How to set up a tool is in its documentation.",
+      "The free learning account needs no payment details.",
+      "In the live exercise a real AI model answers when live mode is available. Otherwise you see recordings, labelled as such.",
+      "The course does not teach individual products. A tool's own documentation tells you how to set it up.",
     ],
-    recordHeading: "Record and provenance",
+    recordHeading: "Certificate and sources",
     record: [
-      "The local completion record rests on stored progress and self-review and is not an external examination, accreditation or compliance finding.",
+      "The certificate rests on your stored progress and your own review. It is not accredited, and nobody has examined your work from outside.",
+      "Every lesson names its sources, such as studies, OWASP and EU law. The data in the exercises is invented.",
     ],
   },
 } as const satisfies Record<Locale, Record<string, unknown>>;
@@ -434,6 +437,7 @@ export default async function AiNativePage() {
               label: copy.workspace,
             }}
             facts={copy.facts(courseMinutes)}
+            signInNote={courseSignInNote("ai-native", locale)}
             progress={
               <TechnicalCourseProgressBar
                 courseSlug="ai-native"
@@ -477,7 +481,9 @@ export default async function AiNativePage() {
           }))}
         >
           <p>
-            {copy.quiz(finalQuizFacts(getCourseConfig("ai-native", locale)))}
+            {unbroken(
+              copy.quiz(finalQuizFacts(getCourseConfig("ai-native", locale))),
+            )}
           </p>
           <p data-course-scope className="mt-4">
             {copy.scopeBefore}
@@ -503,7 +509,11 @@ export default async function AiNativePage() {
                   prefetch={false}
                   className={`${SITE_ROW} grid gap-x-12 gap-y-1 py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:items-baseline`}
                 >
-                  <span className={SITE_ROW_TITLE}>{resource.label}</span>
+                  <span
+                    className={`${SITE_H3} underline decoration-1 underline-offset-[5px] group-hover:decoration-[3px]`}
+                  >
+                    {resource.label}
+                  </span>
                   <span className="text-lg text-muted-foreground">
                     {typeof resource.output === "function"
                       ? resource.output(terms)
@@ -522,11 +532,9 @@ export default async function AiNativePage() {
             ))}
           </CourseNote>
           <CourseNote title={copy.recordHeading}>
-            {[...copy.record, ...getAiNativeTrustSignals(locale)].map(
-              (note) => (
-                <p key={note}>{note}</p>
-              ),
-            )}
+            {copy.record.map((note) => (
+              <p key={note}>{note}</p>
+            ))}
           </CourseNote>
         </CourseNotes>
       </CourseLanding>

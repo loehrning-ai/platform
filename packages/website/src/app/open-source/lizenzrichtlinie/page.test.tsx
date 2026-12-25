@@ -27,7 +27,7 @@ describe("LicensePolicyPage", () => {
 
   it.each([
     ["de", "Lizenzrichtlinie", "/open-source", "SHA-256 der Datei:", ", öffnet in neuem Tab"],
-    ["en", "License policy", "/en/open-source", "SHA-256 of the file:", ", opens in a new tab"],
+    ["en", "Licence policy", "/en/open-source", "SHA-256 of the file:", ", opens in a new tab"],
   ] as const)(
     "renders the %s page around the whole English policy",
     async (locale, title, backHref, digestLabel, newTab) => {

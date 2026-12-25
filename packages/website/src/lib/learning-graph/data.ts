@@ -340,9 +340,9 @@ export interface PathwayStageCopy {
 }
 
 /**
- * Learner-facing wording for the six stages. German is the source text; the
- * English labels are the ones the KI-Check already ships
- * (@/features/ki-check/lib/localization), so every surface names a stage identically.
+ * Learner-facing wording for the six stages, read by the stage banner and the
+ * link back to a course (resource-context-banner.tsx), so both name a stage
+ * identically. German is the source text.
  */
 export const PATHWAY_STAGE_COPY: Readonly<
   Record<Locale, Readonly<Record<LearningStage, PathwayStageCopy>>>

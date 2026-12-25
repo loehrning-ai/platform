@@ -4,11 +4,12 @@ import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { TIM_ENTITY } from "@/lib/seo/entity";
 import { LAB_APPS } from "../lib/apps";
 import type { LabRound } from "../lib/round-format";
+import { sealSolution } from "../lib/seal";
+import { getSolution } from "../lib/solutions";
 import { taskStatus } from "../lib/status";
 import { LAB_TASKS, labTaskHref, type LabTask } from "../lib/tasks";
 import {
   SITE_BUTTON,
-  SITE_BUTTON_QUIET,
   SITE_CONTAINER,
   SITE_H1,
   SITE_H2,
@@ -18,7 +19,7 @@ import {
 } from "@/components/site/classes";
 import { CopyPrompt } from "./copy-prompt";
 import { RoundResults } from "./round-results";
-import { SolutionCheck } from "./solution-check";
+import { SealedSolution } from "./sealed-solution";
 import "@/components/site/bands.css";
 
 function answerMail(task: LabTask): string {
@@ -84,7 +85,7 @@ export function TaskPage({
           >
             Alle acht Aufgaben
           </Link>
-          <h1 className={`${SITE_H1} mt-5 max-w-[18ch]`}>{task.question.de}</h1>
+          <h1 className={`${SITE_H1} mt-5 max-w-[18ch] max-[22rem]:text-[2.125rem]`}>{task.question.de}</h1>
           <p className="mt-5 text-lg">
             {task.name.de}, {task.hour} Uhr. {taskStatus(task, rounds)}.
           </p>
@@ -115,7 +116,7 @@ export function TaskPage({
               <p>Lade es danach in deiner KI hoch.</p>
               <a
                 href={`/lab/papers/${paper.file}.png`}
-                download={`loehrning-${task.slug}.png`}
+                download={`${task.slug}.png`}
                 className={SITE_BUTTON}
               >
                 Bild speichern
@@ -167,57 +168,14 @@ export function TaskPage({
                 : "3. Vergleiche mit der Lösung"
             }
           >
-            <details className="group">
-              <summary
-                className={`${SITE_BUTTON_QUIET} list-none [&::-webkit-details-marker]:hidden`}
-              >
-                <span className="group-open:hidden">Lösung zeigen</span>
-                <span className="hidden group-open:inline">
-                  Lösung verbergen
-                </span>
-              </summary>
-              <p className="mt-5 text-xl font-bold leading-relaxed">
-                <mark className="box-decoration-clone bg-brand-acid px-1.5 py-0.5 text-foreground">
-                  {task.answer}
-                </mark>
-              </p>
-              <div className="mt-6">
-                <SolutionCheck checks={task.checks} />
-              </div>
-              {task.sources ? (
-                <p className="mt-5">
-                  Quellen für die Lösung:{" "}
-                  {task.sources.map((source, index) => (
-                    <span key={source.href}>
-                      {index > 0 ? ", " : null}
-                      <a
-                        href={source.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline underline-offset-4"
-                      >
-                        {source.label}
-                        <span className="sr-only">
-                          {" "}
-                          (öffnet in einem neuen Tab)
-                        </span>
-                      </a>
-                    </span>
-                  ))}
-                  .
-                </p>
-              ) : null}
-              <p className="mt-5">
-                Lag deine KI daneben?{" "}
-                <a
-                  href={answerMail(task)}
-                  className="font-bold underline decoration-1 underline-offset-4 hover:decoration-[3px]"
-                >
-                  Schick mir ihre Antwort
-                </a>
-                .
-              </p>
-            </details>
+            <p>
+              Die Lösung erscheint erst auf Klick, damit eine KI mit Websuche
+              sie nicht einfach hier nachliest.
+            </p>
+            <SealedSolution
+              sealed={sealSolution(getSolution(task.slug))}
+              mail={answerMail(task)}
+            />
           </Step>
           <li className="border-t border-foreground pb-9 pt-5">
             <h2 className={SITE_H3}>Tipp für den Alltag</h2>
@@ -239,15 +197,17 @@ export function TaskPage({
           {rounds.length === 0 ? (
             <p className="max-w-[60ch] text-lg leading-relaxed">
               {task.firstRound
-                ? "Diese Aufgabe ist für meine erste Runde geplant. Danach stehen hier die Antworten von ChatGPT, Gemini und Copilot im Wortlaut. "
-                : "Diese Aufgabe habe ich noch nicht getestet. Für die erste Runde sind drei andere geplant. "}
+                ? "Diese Aufgabe ist für meine erste Runde geplant. Danach stehen hier die Antworten von ChatGPT, Gemini und Copilot im Wortlaut."
+                : "Diese Aufgabe habe ich noch nicht getestet. Für die erste Runde sind drei andere geplant."}{" "}
+              Wie ich dabei vorgehe, steht unter{" "}
               <Link
                 href={localizeHref("/so-teste-ich", locale)}
                 prefetch={false}
-                className="underline underline-offset-4"
+                className="whitespace-nowrap font-bold underline decoration-1 underline-offset-4 hover:decoration-[3px]"
               >
                 So teste ich
               </Link>
+              .
             </p>
           ) : (
             <div className="space-y-14">
@@ -270,7 +230,7 @@ export function TaskPage({
               href={localizeHref(labTaskHref(other.slug), locale)}
               prefetch={false}
               data-day={other.part}
-              className="group block bg-[var(--day-ground)] p-6 text-[var(--day-ink)] outline-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-foreground sm:p-8"
+              className="group block bg-[var(--day-ground)] p-6 text-[var(--day-ink)] outline-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-foreground sm:p-8 sm:only:col-span-2"
             >
               <span className="block">
                 {label}, {other.hour} Uhr

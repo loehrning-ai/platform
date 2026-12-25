@@ -89,11 +89,6 @@ const { PROJECT } = vi.hoisted(() => {
           href: "/open-source",
         },
       ],
-      formula: {
-        input: "project.yaml",
-        process: "The engine renders the page",
-        output: "report.pdf",
-      },
       quickstart: {
         command: `git clone https://github.com/loehrning-ai/example-project && cd example-project && git checkout ${revision} && python app.py`,
         note: "Needs Python 3.13.",

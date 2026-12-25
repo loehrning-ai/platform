@@ -95,7 +95,27 @@ describe("recommend", () => {
     expect(recommendFor({ recht: 1 }, 4).reasoning).toContain(
       "schwächstes Thema",
     );
-    expect(recommendFor({}, 4).reasoning).not.toContain("schwächstes Thema");
+    expect(recommendFor({}, 4).reasoning).not.toMatch(/schwächste/);
+  });
+
+  it("does not call one of several equally weak topics the weakest", () => {
+    for (const rec of [
+      recommendFor({ recht: 2, praxis: 2 }, 4),
+      // The basics are weaker still, but good enough for the next course.
+      recommend(
+        computeResult(
+          makeAnswers({ grundlagen: 3 }, 4).map((answer) =>
+            answer.questionId === "g1" ? { ...answer, score: 2 } : answer,
+          ),
+        ),
+      ),
+    ]) {
+      expect(rec.kind).toBe("gap");
+      expect(rec.reasoning).not.toContain("ist dein schwächstes Thema");
+    }
+    expect(recommendFor({ recht: 2, praxis: 2 }, 4).reasoning).toContain(
+      "„Regeln kennen“ gehört zu deinen schwächsten Themen.",
+    );
   });
 
   it("keeps FOUNDATION_THRESHOLD at the solid boundary", () => {

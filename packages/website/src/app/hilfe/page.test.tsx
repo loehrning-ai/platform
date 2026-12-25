@@ -77,10 +77,10 @@ describe("HilfePage locale and provider boundaries", () => {
           ),
     );
     expect(answer("buecher")).toHaveTextContent(
-      /PDF-Download ist aktuell nicht verfügbar/,
+      /PDF-Download ist zurzeit nicht verfügbar/,
     );
     expect(answer("grenzen")).toHaveTextContent(
-      /Lernbücher sind keine Rechtsquellen/,
+      /Kurse, Artikel und (das Buch|die Bücher) ersetzen keine Rechtsberatung/,
     );
   });
 
@@ -90,6 +90,7 @@ describe("HilfePage locale and provider boundaries", () => {
     expect(answer("konto")).toHaveTextContent(
       /Grundlagenkurse vorübergehend nicht erreichbar/,
     );
+    expect(answer("konto")).toContainElement(answer("anmeldung"));
     expect(answer("anmeldung")).toHaveTextContent(
       /Zurzeit ist keine Anmeldung freigeschaltet/,
     );
@@ -142,7 +143,7 @@ describe("HilfePage locale and provider boundaries", () => {
     const links = topicIndex!.querySelectorAll<HTMLAnchorElement>(
       'a[href^="/hilfe#"]',
     );
-    expect(links).toHaveLength(14);
+    expect(links).toHaveLength(12);
     for (const link of links) {
       const target = answer(link.getAttribute("href")!.split("#")[1]);
       const question = within(target).getAllByRole("heading")[0];
@@ -155,29 +156,82 @@ describe("HilfePage locale and provider boundaries", () => {
     }
   });
 
-  it("keeps the limits anchor with its review date and official source", async () => {
+  it("lands the retired limits link on one answer with its review date and source", async () => {
     await renderPage("de");
 
-    expect(answer("grenzen")).toHaveAttribute("data-limit-anchor", "true");
     expect(
       within(answer("grenzen")).getByRole("heading", {
-        name: "Welche Einschränkungen sind bekannt?",
+        name: "Kann ich mich auf die Inhalte verlassen?",
       }),
     ).toBeVisible();
-    const limitations = document.querySelector<HTMLElement>(
-      "[data-limitations-ledger]",
-    );
-    expect(limitations).not.toBeNull();
-    expect(limitations?.querySelectorAll("ol > li")).toHaveLength(5);
+    const reviewed = answer("grenzen").querySelector("time");
+    expect(reviewed).toHaveAttribute("datetime", "2026-08-08");
+    expect(reviewed).toHaveTextContent("8. August 2026");
     expect(
-      within(limitations as HTMLElement).getByText("8. August 2026"),
-    ).toBeVisible();
-    expect(
-      within(limitations as HTMLElement).getByRole("link", { name: "EUR-Lex" }),
+      within(answer("grenzen")).getByRole("link", { name: "EUR-Lex" }),
     ).toHaveAttribute(
       "href",
       "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744",
     );
+  });
+
+  it.each([
+    [
+      "de",
+      {
+        abschlussdokumente:
+          /ohne Prüfung durch den Server und ohne Zertifizierungsstelle.*Artikel 4 der KI-Verordnung reicht es allein nicht aus/,
+        praxisbeispiel: /Daten sind künstlich, die Abläufe simuliert/,
+        grenzen: /ich überwache die Quellen nicht laufend/,
+        "fortschritt-weg": /nur in dem Browser, in dem du gelernt hast/,
+      },
+    ],
+    [
+      "en",
+      {
+        abschlussdokumente:
+          /no check by the server and no certification body.*not enough as evidence for Article 4 of the AI Act/,
+        praxisbeispiel: /data is synthetic, the processes are simulated/,
+        grenzen: /I do not monitor the sources all the time/,
+        "fortschritt-weg": /only in the browser you learned in/,
+      },
+    ],
+  ] as const)(
+    "states each known limit in the answer it belongs to (%s)",
+    async (locale, limits) => {
+      await renderPage(locale);
+      for (const [id, limit] of Object.entries(limits)) {
+        expect(answer(id)).toHaveTextContent(limit);
+      }
+    },
+  );
+
+  it("keeps every anchor from outside, with and without accounts", async () => {
+    const anchors = [
+      "anfang",
+      "aufgaben",
+      "ergebnisse",
+      "quiz",
+      "abschlussdokumente",
+      "praxisbeispiel",
+      "buecher",
+      "grenzen",
+      "konto",
+      "anmeldung",
+      "fortschritt-weg",
+      "mehrere-geraete",
+      "konto-loeschen",
+      "rueckmeldung",
+    ];
+    for (const account of [false, true]) {
+      runtime.account = account;
+      runtime.magicLink = account;
+      await renderPage("de");
+      for (const id of anchors) {
+        expect(document.querySelectorAll(`[id="${id}"]`), id).toHaveLength(1);
+      }
+      cleanup();
+    }
   });
 
   it("describes only the sign-in methods that are ready", async () => {

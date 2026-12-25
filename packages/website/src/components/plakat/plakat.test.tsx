@@ -1,11 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import postcss from "postcss";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { BUTTON_CLASSES } from "@/components/werk/button-link";
 import {
   CORNER_DOTS,
   motifShapes,
@@ -28,28 +27,16 @@ import {
 } from "@/lib/plakat/palettes";
 import { posterSvg, posterSvgDataUri } from "@/lib/plakat/poster-svg";
 import {
-  BOLD_ADVANCES,
+  BOLD_FIGURE_ADVANCES,
   BOLD_FIGURE_INK,
-  BOLD_KERNING,
+  BOLD_FIGURE_KERNING,
   REGULAR_FIGURE_ADVANCES,
   REGULAR_FIGURE_INK,
   REGULAR_FIGURE_KERNING,
   UNITS_PER_EM,
 } from "@/lib/plakat/type-metrics";
-import {
-  CapsLine,
-  CornerDots,
-  Halftone,
-  PlakatBand,
-  PosterArt,
-  PosterCover,
-  PosterNumeral,
-  PosterThumb,
-  ResultChart,
-  type ResultChartData,
-} from "./index";
-import * as werk from "@/components/werk";
-import { ButtonLink } from "@/components/werk/button-link";
+import { CapsLine, PlakatBand, PosterArt, PosterCover, PosterNumeral, PosterThumb } from "./index";
+import { SITE_BUTTON, SITE_BUTTON_QUIET } from "@/components/site/classes";
 import { expectCapsInsideScene, expectNoMennigeInScene } from "@/test/plakat-scene";
 
 const PLAKAT_DIR = __dirname;
@@ -244,7 +231,7 @@ function numeralInk(composition: ReturnType<typeof posterComposition>): { boxes:
   const [advances, kerning, figureInk] =
     fontWeight === 400
       ? [REGULAR_FIGURE_ADVANCES, REGULAR_FIGURE_KERNING, REGULAR_FIGURE_INK]
-      : [BOLD_ADVANCES, BOLD_KERNING, BOLD_FIGURE_INK];
+      : [BOLD_FIGURE_ADVANCES, BOLD_FIGURE_KERNING, BOLD_FIGURE_INK];
   const scale = fontSize / UNITS_PER_EM;
   const boxes: Box[] = [];
   let pen = x;
@@ -547,55 +534,6 @@ describe("PlakatBand", () => {
     expect(content?.contains(art)).toBe(false);
   });
 
-  it("marks the band's own corners with the IDEA dots on request", () => {
-    const { container } = render(
-      <PlakatBand plakat="idea" cornerDots>
-        <p>Text</p>
-      </PlakatBand>,
-    );
-    const band = container.querySelector("section");
-    const dots = band?.querySelectorAll(":scope > svg[data-corner-dots]") ?? [];
-    expect(dots).toHaveLength(4);
-    for (const dot of dots) expect(dot).not.toHaveClass("hidden");
-    expect(band?.querySelector(".\\@container svg[data-corner-dots]")).toBeNull();
-    // The top dots end 20px down; the caps line starts 36px down on phones.
-    expect(band?.querySelector(".\\@container")).toHaveClass("pt-9", "sm:pt-10", "lg:py-16");
-    expect(band?.querySelector(".\\@container")).not.toHaveClass("pt-5");
-    const { container: plain } = render(
-      <PlakatBand plakat="idea">
-        <p>Text</p>
-      </PlakatBand>,
-    );
-    expect(plain.querySelector("svg[data-corner-dots]")).toBeNull();
-  });
-
-  it("keeps the bottom band dots off a phone strip numeral (no \".02\")", () => {
-    const { container } = render(
-      <PlakatBand
-        plakat="idea"
-        cornerDots
-        art={<PosterArt plakat="idea" motif="pie" numeral="02" format="portrait" cornerDots={false} />}
-        artPhone={<PosterArt plakat="idea" motif="pie" numeral="02" format="strip" />}
-      >
-        <p>Text</p>
-      </PlakatBand>,
-    );
-    const band = container.querySelector("section") as HTMLElement;
-    const dots = [...band.querySelectorAll(":scope > svg[data-corner-dots]")];
-    expect(dots.map((dot) => dot.getAttribute("data-corner"))).toEqual([
-      "top-left",
-      "top-right",
-      "bottom-left",
-      "bottom-right",
-    ]);
-    for (const dot of dots) {
-      const bottom = dot.getAttribute("data-corner")?.startsWith("bottom");
-      // Below lg a bottom dot would sit on the strip's baseline; from lg the strip is gone.
-      if (bottom) expect(dot).toHaveClass("hidden", "lg:block");
-      else expect(dot).not.toHaveClass("hidden");
-    }
-  });
-
   it("puts a spacer in place of the phone art when there is none", () => {
     const { container } = render(
       <PlakatBand plakat="idea">
@@ -608,29 +546,13 @@ describe("PlakatBand", () => {
     expect(band?.querySelector(".\\@container")).not.toHaveClass("lg:pr-[calc(min(36vw,30rem)+3rem)]");
     expect(band?.querySelector(".\\@container")).toHaveClass("pt-5", "sm:pt-10");
   });
-
-  it("is re-exported from the Werkzeichnung kit", () => {
-    for (const name of [
-      "PlakatBand",
-      "PosterArt",
-      "PosterThumb",
-      "PosterCover",
-      "PosterNumeral",
-      "CapsLine",
-      "CornerDots",
-      "Halftone",
-      "ResultChart",
-    ]) {
-      expect(werk, name).toHaveProperty(name);
-    }
-  });
 });
 
-describe("CapsLine, CornerDots, PosterNumeral and Halftone", () => {
-  it("renders the caps line from sentence-case DOM text, with an optional hairline arrow", () => {
+describe("CapsLine and PosterNumeral", () => {
+  it("breaks the line above a title only between its parts", () => {
     const { container } = render(
       <div className="plakat-idea">
-        <CapsLine arrow>Praxisbeispiele · im Browser</CapsLine>
+        <CapsLine>Praxisbeispiele · im Browser</CapsLine>
       </div>,
     );
     // Each " · " part is its own unbreakable run, so the line is read whole.
@@ -641,14 +563,9 @@ describe("CapsLine, CornerDots, PosterNumeral and Halftone", () => {
     expect(
       Array.from(caps?.querySelectorAll(".whitespace-nowrap") ?? [], (part) => part.textContent),
     ).toEqual(["Praxisbeispiele", " · im Browser"]);
-    const arrow = caps?.querySelector("svg[data-caps-arrow]");
-    expect(arrow).toHaveAttribute("aria-hidden", "true");
-    expect(arrow).toHaveAttribute("width", "64");
-    expect(arrow?.querySelector("path")).toHaveAttribute("stroke-width", "1.5");
-    expect(arrow).toHaveClass("stroke-scene-ink");
   });
 
-  it("sets .plakat-caps only inside a scene (SPEC §8.3)", () => {
+  it("sets .plakat-caps only inside a scene", () => {
     const users = sourceFiles(SRC).filter(
       (file) =>
         !file.includes("/components/plakat/") &&
@@ -659,7 +576,7 @@ describe("CapsLine, CornerDots, PosterNumeral and Halftone", () => {
     for (const file of users) {
       const source = readFileSync(file, "utf8");
       expect(
-        /<PlakatBand\b|plakatClass\(|\bplakat-(?:lemons|idea|bloom|autumn)\b|data-plakat-band/.test(source),
+        /<PlakatBand\b|plakatClass\(|\bplakat-(?:lemons|idea|bloom|autumn|sage|kraft|tide)\b/.test(source),
         `${relative(WEBSITE, file)} sets a caps line outside a scene`,
       ).toBe(true);
     }
@@ -675,33 +592,6 @@ describe("CapsLine, CornerDots, PosterNumeral and Halftone", () => {
       </section>,
     );
     expect(() => expectCapsInsideScene(paper)).toThrow(/outside a scene/);
-  });
-
-  it("draws the band's four corner dots as four small SVGs, 16px in, in the ink", () => {
-    const { container } = render(<CornerDots />);
-    const dots = container.querySelectorAll("svg[data-corner-dots]");
-    expect(dots).toHaveLength(4);
-    const places: Record<string, readonly string[]> = {
-      "top-left": ["top-3", "left-3"],
-      "top-right": ["top-3", "right-3"],
-      "bottom-left": ["bottom-3", "left-3"],
-      "bottom-right": ["bottom-3", "right-3"],
-    };
-    for (const dot of dots) {
-      // An 8px box 12px in: the centre is 16px in, and no dot box covers the
-      // band's text, so axe can still check its contrast.
-      expect(dot).toHaveAttribute("aria-hidden", "true");
-      expect(dot).toHaveClass("absolute", "size-2", "pointer-events-none", ...places[dot.getAttribute("data-corner") ?? ""]);
-      expect(dot).not.toHaveClass("inset-0");
-      expect(dot).toHaveAttribute("viewBox", "0 0 8 8");
-      const circle = dot.querySelector("circle");
-      expect(circle).toHaveAttribute("r", "4");
-      expect(circle).toHaveClass("fill-scene-ink");
-    }
-    const { container: top } = render(<CornerDots corners="top" className="lg:hidden" />);
-    const topDots = [...top.querySelectorAll("svg[data-corner-dots]")];
-    expect(topDots.map((dot) => dot.getAttribute("data-corner"))).toEqual(["top-left", "top-right"]);
-    for (const dot of topDots) expect(dot).toHaveClass("lg:hidden");
   });
 
   it("sets the key numeral in the meaningful-mark colour at the palette's weight", () => {
@@ -735,155 +625,54 @@ describe("CapsLine, CornerDots, PosterNumeral and Halftone", () => {
     expect(Number(text.getAttribute("x"))).toBeLessThanOrEqual(w ?? 0);
     expect(text.textContent).toBe("46 %");
   });
-
-  it.each(["demos", "blog"] as const)("masks one %s halftone image with the scene ink", (field) => {
-    const { container } = render(<Halftone field={field} />);
-    const halftone = container.querySelector(`[data-halftone="${field}"]`);
-    expect(halftone).toHaveAttribute("aria-hidden", "true");
-    expect(halftone).toHaveClass("bg-scene-ink", `[mask-image:url(/plakat/halftone-${field}.png)]`, "[mask-size:cover]");
-    expect(halftone?.querySelector("circle, svg")).toBeNull();
-    const file = join(WEBSITE, "public", "plakat", `halftone-${field}.png`);
-    expect(existsSync(file)).toBe(true);
-    expect(statSync(file).size).toBeLessThan(120_000);
-    const manifest = JSON.parse(readFileSync(join(WEBSITE, "..", "..", "ASSET_MANIFEST.json"), "utf8")) as {
-      assets: { path: string; source: string; license: string; owner: string }[];
-    };
-    const row = manifest.assets.find((asset) => asset.path === `packages/website/public/plakat/halftone-${field}.png`);
-    expect(row).toMatchObject({
-      owner: "Tim Löhr",
-      source: "generated by scripts/plakat/build-halftone.mjs",
-      license: "LicenseRef-Loehrning-Brand",
-    });
-  });
 });
 
-describe("ResultChart", () => {
-  const chart: ResultChartData = {
-    heading: "Was der Fall zeigt",
-    caption: "t CO₂e, Scope 1 und 2, erfundene Zahlen",
-    note: "",
-    unit: "t CO₂e",
-    bars: [
-      { label: "Vorjahr 2024", value: 2017.5, display: "2.017,5 t", kind: "reference" },
-      { label: "KI-Antwort 2025", value: 1866.5, display: "1.866,5 t", note: "sechs Fehler, 7,5 % weniger", kind: "answer" },
-      { label: "Belegtabelle 2025", value: 1915.2, display: "1.915,2 t", kind: "correct" },
-    ],
-  };
-
-  it("keeps labels and values as text and the bars decorative, on one scale", () => {
-    render(<ResultChart chart={chart} plakat="autumn" />);
-    const figure = screen.getByRole("figure");
-    expect(within(figure).getByRole("heading", { level: 3, name: "Was der Fall zeigt" })).toBeInTheDocument();
-    expect(figure.querySelector("figcaption")?.textContent).toBe(chart.caption);
-    const rows = within(figure).getAllByRole("listitem");
-    expect(rows).toHaveLength(3);
-    for (const [index, row] of rows.entries()) {
-      expect(row).toHaveTextContent(chart.bars[index].label);
-      expect(row).toHaveTextContent(chart.bars[index].display);
-      const fill = row.querySelector("[data-result-bar-fill]") as HTMLElement;
-      expect(fill.parentElement).toHaveAttribute("aria-hidden", "true");
-      expect(Number.parseFloat(fill.style.width)).toBeCloseTo((chart.bars[index].value / 2017.5) * 100, 3);
-    }
-  });
-
-  it("tells the series apart by pattern and label, not hue (SPEC §3.11)", () => {
-    render(<ResultChart chart={chart} plakat="autumn" />);
-    const fills = [...document.querySelectorAll("[data-result-bar-fill]")];
-    expect(fills[0]).toHaveClass("bg-rost");
-    expect(fills[2]).toHaveClass("bg-rost");
-    expect(fills[1]).toHaveClass("border-2", "border-rost");
-    expect(fills[1].className).toMatch(/repeating-linear-gradient\(135deg,var\(--color-rost\)_0_2px,transparent_2px_6px\)/);
-    expect(screen.getByText("sechs Fehler, 7,5 % weniger")).toHaveClass("text-ocker-tief");
-    for (const plakat of PLAKAT_KEYS) {
-      const markup = renderToStaticMarkup(<ResultChart chart={chart} plakat={plakat} />);
-      expect(markup, plakat).toMatch(/repeating-linear-gradient/);
-    }
-  });
-});
-
-describe("Mennige stays out of a scene (SPEC §8.3)", () => {
-  it("keeps paper fills off the scene button recipes", () => {
-    for (const recipe of Object.values(BUTTON_CLASSES.scene)) {
-      expect(recipe).not.toMatch(/\b(?:bg-mennige|bg-kupfer|text-paper)\b/);
-    }
-  });
-
-  it("uses no paper primary and no Mennige fill next to a scene button in files that render a PlakatBand", () => {
+describe("Mennige stays out of a scene", () => {
+  // Mennige on Ultramarin is 2.21:1 and on Rost 1.07:1: a fill there has no visible edge.
+  it("puts no Mennige fill, paper label or unscoped site button inside a PlakatBand", () => {
     for (const file of productionTsx()) {
-      const source = readFileSync(file, "utf8");
-      const label = relative(WEBSITE, file);
-      if (/<PlakatBand\b/.test(source)) {
-        expect(source, label).not.toMatch(/BUTTON_CLASSES\.paper\.primary/);
-      }
-      for (const match of source.matchAll(/className="([^"]*)"/g)) {
-        const classes = match[1].split(/\s+/);
-        if (classes.includes("bg-scene-ink") || classes.includes("border-scene-ink")) {
-          expect(classes, label).not.toEqual(expect.arrayContaining(["bg-mennige"]));
-          expect(classes, label).not.toEqual(expect.arrayContaining(["bg-kupfer"]));
-          expect(classes, label).not.toEqual(expect.arrayContaining(["text-paper"]));
-        }
-      }
-      expect(sceneButtonViolations(source), label).toEqual([]);
+      expect(paperFillsInBands(readFileSync(file, "utf8")), relative(WEBSITE, file)).toEqual([]);
     }
   });
 
-  it("catches a paper button inside a band and a paper fill on a scene button", () => {
-    // Each case is a way to put a Mennige edge on Rost (1.07) or Ultramarin (2.21).
+  it("catches each way to do it", () => {
     const band = (inner: string) => `<PlakatBand plakat="autumn">\n  <h1>Titel</h1>\n  ${inner}\n</PlakatBand>`;
-    expect(sceneButtonViolations(band('<ButtonLink href="/deck">Deck öffnen</ButtonLink>'))).toHaveLength(1);
-    expect(sceneButtonViolations(band('<ButtonLink tone="scene" href="/deck">Deck öffnen</ButtonLink>'))).toEqual([]);
-    expect(sceneButtonViolations(band('<a className={BUTTON_CLASSES.paper.secondary} href="/deck">Deck</a>'))).toHaveLength(1);
-    expect(sceneButtonViolations(band('<span className="bg-mennige" />'))).toHaveLength(1);
-    expect(
-      sceneButtonViolations('<ButtonLink tone="scene" className="bg-mennige text-paper" href="/deck">Deck</ButtonLink>'),
-    ).toHaveLength(1);
-    expect(sceneButtonViolations('<a className={cx(BUTTON_CLASSES.scene.primary, "bg-kupfer")} href="/deck">Deck</a>')).toHaveLength(1);
-    // A course header band on a scene page counts as a band.
-    expect(
-      sceneButtonViolations('<header data-plakat-band="">\n  <header>x</header>\n  <ButtonLink href="/a">A</ButtonLink>\n</header>\n<ButtonLink href="/b">B</ButtonLink>'),
-    ).toHaveLength(1);
-    // A paper button on the paper below the band is allowed (one Mennige button per paper page).
-    expect(sceneButtonViolations(`${band('<ButtonLink tone="scene" href="/a">A</ButtonLink>')}\n<ButtonLink href="/b">B</ButtonLink>`)).toEqual([]);
+    expect(paperFillsInBands(band('<span className="bg-mennige" />'))).toHaveLength(1);
+    expect(paperFillsInBands(band('<a className="bg-kupfer text-paper" href="/deck">Deck</a>'))).toHaveLength(2);
+    expect(paperFillsInBands(band('<a className={SITE_BUTTON} href="/deck">Deck</a>'))).toHaveLength(1);
+    expect(paperFillsInBands(band('<a className="text-scene-ink" href="/deck">Deck</a>'))).toEqual([]);
+    // The paper or white below a band keeps its Mennige.
+    expect(paperFillsInBands(`${band("<p>x</p>")}\n<a className={SITE_BUTTON} href="/b">B</a>`)).toEqual([]);
   });
 
-  it("finds no Mennige fill and no paper label rendered inside a lemons or autumn scene", () => {
+  it("gives the site's buttons the scene's own pair in a workshop band", () => {
+    for (const button of [SITE_BUTTON, SITE_BUTTON_QUIET]) expect(button).toContain("var(--day-ink,");
+    expect(SITE_BUTTON).toContain("bg-[var(--day-button,");
+    const css = readFileSync(join(SRC, "components/workshops/workshop-band.css"), "utf8");
+    expect(css).toMatch(/\[data-workshop-band\] \{[^}]*--day-button: var\(--color-scene-button\);/);
+    expect(css).toMatch(/\[data-workshop-band\] \{[^}]*--day-button-ink: var\(--color-scene-button-text\);/);
+    expect(css).toMatch(/\[data-workshop-band\] \{[^}]*--day-ink: var\(--color-scene-ink\);/);
+  });
+
+  it("finds a Mennige fill rendered inside a lemons or autumn scene", () => {
     for (const plakat of ["lemons", "autumn"] as const) {
       const { container } = render(
         <PlakatBand plakat={plakat}>
-          <ButtonLink tone="scene" href="/deck">
+          <a href="/deck" className="text-scene-ink">
             Deck öffnen
-          </ButtonLink>
+          </a>
         </PlakatBand>,
       );
       expectNoMennigeInScene(container);
       const { container: broken } = render(
         <PlakatBand plakat={plakat}>
-          <ButtonLink href="/deck">Deck öffnen</ButtonLink>
+          <a href="/deck" className="bg-mennige text-paper">
+            Deck öffnen
+          </a>
         </PlakatBand>,
       );
       expect(() => expectNoMennigeInScene(broken), plakat).toThrow(/inside a lemons or autumn scene/);
-      // tailwind-merge keeps the later fill, so a className cannot rescue a scene button.
-      const { container: overridden } = render(
-        <PlakatBand plakat={plakat}>
-          <ButtonLink tone="scene" className="bg-mennige" href="/deck">
-            Deck öffnen
-          </ButtonLink>
-        </PlakatBand>,
-      );
-      expect(() => expectNoMennigeInScene(overridden), plakat).toThrow(/bg-mennige/);
     }
-    const { container: page } = render(
-      <div data-plakat-page="autumn">
-        <header data-plakat-band="">
-          <span className="bg-mennige" />
-        </header>
-        <span className="bg-mennige" />
-      </div>,
-    );
-    expect(() => expectNoMennigeInScene(page)).toThrow(/bg-mennige/);
-    page.querySelector("header span")?.remove();
-    // The paper below a band keeps its Mennige.
-    expect(() => expectNoMennigeInScene(page)).not.toThrow();
   });
 });
 
@@ -992,42 +781,13 @@ function elementSpan(source: string, start: number, tag: string): string {
   return source.slice(start);
 }
 
-/** Band spans: every `<PlakatBand>` and every element carrying `data-plakat-band`. */
-function bandSpans(source: string): string[] {
-  const spans: string[] = [];
-  for (const match of source.matchAll(/<PlakatBand\b/g)) spans.push(elementSpan(source, match.index, "PlakatBand"));
-  for (const match of source.matchAll(/<([A-Za-z][\w.]*)\b[^>]*?\bdata-plakat-band\b/g)) {
-    spans.push(elementSpan(source, match.index, match[1]));
-  }
-  return spans;
-}
-
-const PAPER_FILL = /\b(?:bg-mennige|bg-kupfer|text-paper)\b/;
-
-/**
- * Ways to put a Mennige edge on a scene ground (SPEC §1.3 and §8.3):
- * a ButtonLink without tone="scene" or a paper button recipe inside a band,
- * any Mennige or Kupfer fill or paper label inside a band, and a paper fill
- * written next to a scene button (tailwind-merge keeps the later fill).
- */
-function sceneButtonViolations(source: string): string[] {
-  const found: string[] = [];
-  for (const span of bandSpans(source)) {
-    for (const button of span.matchAll(/<ButtonLink\b[^>]*>/g)) {
-      if (!/\btone=(?:"scene"|\{"scene"\})/.test(button[0])) found.push(`paper ButtonLink in a band: ${button[0]}`);
-    }
-    for (const recipe of span.matchAll(/BUTTON_CLASSES\.paper\.\w+/g)) found.push(`paper recipe in a band: ${recipe[0]}`);
-    for (const fill of span.matchAll(/\b(?:bg-mennige|bg-kupfer|text-paper)\b/g)) found.push(`paper fill in a band: ${fill[0]}`);
-  }
-  for (const button of source.matchAll(/<ButtonLink\b[^>]*>/g)) {
-    if (/\btone=(?:"scene"|\{"scene"\})/.test(button[0]) && PAPER_FILL.test(button[0])) {
-      found.push(`paper fill on a scene ButtonLink: ${button[0]}`);
-    }
-  }
-  for (const call of source.matchAll(/cx\(([^()]*BUTTON_CLASSES\.scene[^()]*)\)/g)) {
-    if (PAPER_FILL.test(call[1])) found.push(`paper fill on a scene recipe: ${call[0]}`);
-  }
-  return [...new Set(found)];
+/** Every Mennige or Kupfer fill, paper label or site button between the tags of a `<PlakatBand>`. */
+function paperFillsInBands(source: string): string[] {
+  return [...source.matchAll(/<PlakatBand\b/g)].flatMap((match) =>
+    [...elementSpan(source, match.index, "PlakatBand").matchAll(/\b(?:bg-mennige|bg-kupfer|text-paper|SITE_BUTTON)\b/g)].map(
+      ([fill]) => fill,
+    ),
+  );
 }
 
 function sourceFiles(directory: string): string[] {

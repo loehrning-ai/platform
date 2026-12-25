@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { WorkshopMaterialLink } from "@/app/workshops/[slug]/workshop-material-link";
+import { workshopText } from "@/app/workshops/workshop-copy";
 import {
   SITE_BUTTON,
   SITE_CONTAINER,
@@ -12,7 +13,7 @@ import type { WorkshopKitStep } from "@/lib/workshop-kit";
 import { workshopKitMaterial, type Workshop } from "@/lib/workshops";
 import { ClaudeKitSetup } from "./claude-kit-setup";
 import { DETAIL_COPY } from "./detail-copy";
-import { KIT_PAGE_COPY } from "./kit-copy";
+import { KIT_PAGE_COPY, kitLead } from "./kit-copy";
 import { KIT_FACTS } from "./kit-facts";
 import { KitSheet } from "./kit-sheet";
 import { NUMBERED_ROW } from "./numbered-row";
@@ -50,6 +51,7 @@ export function KitPage({ workshop, locale }: Props) {
   if (!kit || !material) return null;
 
   const copy = KIT_PAGE_COPY[locale];
+  const howTo = workshopText(workshop, locale).kitHowTo ?? kit.howTo;
   const files = KIT_FACTS[material.href]?.files;
   const start = kit.contents[0]?.name;
   const setup = kit.setup ?? [copy.unzip(kit.fileName), ...(start ? [copy.openStart(start)] : [])];
@@ -70,7 +72,7 @@ export function KitPage({ workshop, locale }: Props) {
           aria: copy.backAria(workshop.title),
           nav: workshop.title,
         }}
-        lead={kit.lead}
+        lead={kitLead(workshop, locale)}
       >
         <div id="download" data-kit-download="" className="mt-8 scroll-mt-24">
           <WorkshopMaterialLink workshopSlug={workshop.slug} material={material} className={SITE_BUTTON}>
@@ -81,7 +83,7 @@ export function KitPage({ workshop, locale }: Props) {
               <FileName name={kit.fileName} />
             </span>
             <span className="block tabular-nums">
-              {[material.sizeLabel, files ? DETAIL_COPY[locale].material.files(files) : undefined]
+              {[material.sizeLabel?.replace(" ", "\u00a0"), files ? DETAIL_COPY[locale].material.files(files) : undefined]
                 .filter(Boolean)
                 .join(", ")}
               . {copy.free}
@@ -115,7 +117,7 @@ export function KitPage({ workshop, locale }: Props) {
       </section>
 
       {workshop.slug === "esg-berichte-mit-ki" ? (
-        <ClaudeKitSetup locale={locale} howTo={kit.howTo} className={SECTION} />
+        <ClaudeKitSetup locale={locale} howTo={howTo} className={SECTION} />
       ) : (
         <section aria-labelledby="kit-home-heading" className={cx(SITE_CONTAINER, SECTION)}>
           <div className={SPLIT}>
@@ -123,7 +125,7 @@ export function KitPage({ workshop, locale }: Props) {
               <h2 id="kit-home-heading" className={SITE_H2}>
                 {copy.homeHeading}
               </h2>
-              <p className={cx(BODY, "mt-5 max-w-[46ch] text-muted-foreground")}>{kit.howTo}</p>
+              <p className={cx(BODY, "mt-5 max-w-[46ch] text-muted-foreground")}>{howTo}</p>
             </div>
             <NumberedLines lines={setup} data-kit-setup-list="" />
           </div>
@@ -227,7 +229,7 @@ function Step({ step, workshop, locale }: Props & { readonly step: WorkshopKitSt
         {step.segments ? (
           <Fact label={copy.resultLabel}>
             <span className="tabular-nums">
-              {step.segments.map((segment) => `${segment.display ?? segment.value} ${segment.label}`).join(", ")}
+              {step.segments.map((segment) => `${segment.label}: ${segment.display ?? segment.value}`).join(", ")}
             </span>
           </Fact>
         ) : null}

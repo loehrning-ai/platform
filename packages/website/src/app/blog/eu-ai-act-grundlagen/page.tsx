@@ -38,12 +38,12 @@ const POST_COPY = {
   de: {
     title: "Der EU AI Act: was er bedeutet, wenn du keine Juristin bist",
     description:
-      "Was der EU AI Act regelt, was schon gilt und was ab 2. August 2026 dazukommt. Mit dem Stand zum AI Omnibus (Juli 2026), deinen Rechten und Primärquellen.",
+      "Was der EU AI Act regelt, was schon gilt und was ab Dezember 2027 dazukommt. Mit den Änderungen durch den AI Omnibus, deinen Rechten und Primärquellen.",
     openGraphDescription:
-      "Risikoklassen, Zeitplan, AI Omnibus und deine Rechte nach Art. 50, 85 und 86. Erklärung ohne Fachjargon, Stand 28. Juli 2026.",
+      "Risikoklassen, Zeitplan, AI Omnibus und deine Rechte nach Art. 50, 85 und 86. Erklärung ohne Fachjargon, Stand 25. Dezember 2026.",
     breadcrumbHome: "Start",
     breadcrumbTitle: "EU AI Act Grundlagen",
-    lead: "Der EU AI Act gilt in Stufen: Teile seit Februar 2025, weitere ab 2. August 2026, die Hochrisiko-Regeln später. Hier steht ohne Fachjargon, was gilt und welche Rechte du bekommst. Stand: 28. Juli 2026, jede Angabe mit Primärquelle.",
+    lead: "Der EU AI Act gilt in Stufen: Teile seit Februar 2025, weitere seit dem 2. August 2026, die Hochrisiko-Regeln ab Dezember 2027. Hier steht ohne Fachjargon, was gilt und welche Rechte du hast, mit Primärquellen.",
     toc: [
       { id: "grundlagen", label: "Was das Gesetz regelt" },
       { id: "risikoklassen", label: "Vier Risikoklassen" },
@@ -72,12 +72,12 @@ const POST_COPY = {
   en: {
     title: "The EU AI Act: what it means if you are not a lawyer",
     description:
-      "What the EU AI Act regulates, what already applies, and what changes on 2 August 2026. Includes the July 2026 AI Omnibus position, individual rights, and primary sources.",
+      "What the EU AI Act regulates, what already applies, and what follows from December 2027. Includes the changes made by the AI Omnibus, individual rights, and primary sources.",
     openGraphDescription:
-      "Risk classes, the application timeline, the AI Omnibus, and rights under Articles 50, 85, and 86. Current to 28 July 2026.",
+      "Risk classes, the application timeline, the AI Omnibus, and rights under Articles 50, 85, and 86. Current to 25 December 2026.",
     breadcrumbHome: "Home",
     breadcrumbTitle: "EU AI Act foundations",
-    lead: "The EU AI Act applies in stages: some provisions since February 2025, more from 2 August 2026, the high-risk rules later. This article explains what applies and which rights you get. Current to 28 July 2026; every legal claim cites a primary source.",
+    lead: "The EU AI Act applies in stages: some provisions since February 2025, more since 2 August 2026, the high-risk rules from December 2027. This article explains what applies and which rights you have, with primary sources.",
     toc: [
       { id: "grundlagen", label: "What the law regulates" },
       { id: "risikoklassen", label: "Four risk classes" },
@@ -182,7 +182,7 @@ function postGraph(locale: Locale) {
         inLanguage: locale === "de" ? "de-DE" : "en-GB",
         keywords: copy.keywords,
         articleSection: "EU AI Act",
-        wordCount: 2100,
+        wordCount: 2900,
       },
     ],
   };

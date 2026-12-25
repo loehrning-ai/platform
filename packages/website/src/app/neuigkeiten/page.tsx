@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { TEXT_GRID } from "@/app/hilfe/text-layout";
+import { TEXT_GRID } from "@/components/site/text-layout";
 import { SITE_CONTAINER, SITE_H3, SITE_LINK } from "@/components/site/classes";
 import { PageHead } from "@/components/site/page-head";
 import { MarkdownRenderer } from "@/features/courses/components/kurs/markdown-renderer";

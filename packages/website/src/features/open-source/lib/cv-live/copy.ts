@@ -10,9 +10,9 @@ export const CV_LIVE_COPY = {
     title: "CV Engine ausprobieren",
     metaTitle: "CV Engine im Browser ausprobieren",
     description:
-      "Der Lebenslauf einer erfundenen Person, gesetzt von CV Engine. Du wechselst Vorlage, Dichte und Sprache und hängst Stationen an, bis die Seite voll ist.",
+      "Der Lebenslauf einer erfundenen Person, gesetzt von CV Engine. Du wechselst Vorlage, Dichte und Sprache und fügst Berufsstationen hinzu, bis die Seite voll ist.",
     back: "CV Engine",
-    lead: "Mira Kessler ist erfunden, ihre Seiten hat CV Engine gesetzt. Häng Stationen an, bis die Seite voll ist. Stellst du die Dichte enger, passt oft alles wieder auf eine Seite.",
+    lead: "Mira Kessler ist erfunden, ihre Seiten hat CV Engine gesetzt. Füg Berufsstationen hinzu, bis die Seite voll ist. Stellst du die Dichte enger, passt oft alles wieder auf eine Seite.",
     privacy:
       "Alle Seiten sind vorab gebaut, und diese Seite schickt nichts weg. Deinen eigenen Lebenslauf baust du auf deinem Rechner.",
     controls: {
@@ -22,8 +22,8 @@ export const CV_LIVE_COPY = {
     },
     langNames: { de: "Deutsch", en: "Englisch" },
     more: "Noch eine Station",
-    stationsCount: (n: number, max: number) => `${n} von ${max} angehängt`,
-    full: "Alle Stationen angehängt",
+    stationsCount: (n: number, max: number) => `${n} von ${max}`,
+    full: "Alle Stationen sind dabei",
     pageFull: "Seite voll",
     less: "Eine Station weg",
     restart: "Von vorn",
@@ -52,7 +52,7 @@ export const CV_LIVE_COPY = {
     takeHome: "So baust du deinen eigenen Lebenslauf",
     takeHomeLead: "PDF, Datei und Befehl passen zu dem, was du oben eingestellt hast.",
     pdfTitle: "Das PDF ansehen",
-    pdfFile: (file: string, kb: number) => `${file}, ${kb} KB, gesetzt von WeasyPrint`,
+    pdfFile: (file: string, kb: number) => `${file}, ${kb}\u00a0KB`,
     pdfMissing:
       "Für diese Einstellung liegt kein PDF bereit. Mit der cv.yaml und dem Befehl unten baust du es selbst.",
     pdfButton: "PDF laden",
@@ -90,8 +90,8 @@ export const CV_LIVE_COPY = {
     },
     langNames: { de: "German", en: "English" },
     more: "One more job",
-    stationsCount: (n: number, max: number) => `${n} of ${max} added`,
-    full: "All jobs added",
+    stationsCount: (n: number, max: number) => `${n} of ${max}`,
+    full: "All jobs are in",
     pageFull: "Page full",
     less: "Remove a job",
     restart: "Start over",
@@ -120,7 +120,7 @@ export const CV_LIVE_COPY = {
     takeHome: "Build your own CV",
     takeHomeLead: "The PDF, the file and the command match what you set above.",
     pdfTitle: "Look at the PDF",
-    pdfFile: (file: string, kb: number) => `${file}, ${kb} KB, set by WeasyPrint`,
+    pdfFile: (file: string, kb: number) => `${file}, ${kb}\u00a0KB`,
     pdfMissing:
       "There is no PDF here for this setting. With the cv.yaml and the command below you build it yourself.",
     pdfButton: "Download PDF",

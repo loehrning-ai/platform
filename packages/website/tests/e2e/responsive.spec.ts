@@ -19,7 +19,7 @@ import { settleFontsAndFrame } from "./fixtures/settle";
  *   5. Below `lg` the header is the compact companion bar: flush with the top
  *      edge of the viewport, exactly `--nav-h-compact` tall, and that is the
  *      offset `<main>` reserves, so content begins directly beneath it. From
- *      `lg` the inset studio pill returns and `--nav-h` reserves it instead.
+ *      `lg` the same flat bar is `--nav-h` tall and reserves that instead.
  *
  * Assertions target GEOMETRY, roles and structural anchors (data-section, the
  * hamburger's aria-label, the wrapper class, the TOC landmark), never prose, so a

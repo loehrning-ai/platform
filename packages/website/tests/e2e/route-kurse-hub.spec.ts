@@ -18,7 +18,8 @@ import {
  */
 
 const ROUTE = "/kurse";
-const OPEN_START = "/kurse/open-source/data-infrastructure/kurs/mental-model";
+const OPEN_WORKSHOP = "/workshops/datenbereitschaft-fuer-ki";
+const OPEN_WORKSHOP_ACTION = "Workshop öffnen: Sind deine Daten bereit für KI?";
 const OPERATOR_START = "/kurse/open-source/ai-native-operator/mindset/1";
 
 // Native course tracks (h3 card headings) - source of truth: features/courses/catalog/catalog.ts.
@@ -41,7 +42,7 @@ test.describe("/kurse hub", () => {
 
     const h1 = page.getByRole("heading", { level: 1 });
     await expect(h1).toBeVisible();
-    await expect(h1).toHaveText("Kostenlose KI-Kurse für den Arbeitsalltag.");
+    await expect(h1).toHaveText("Kostenlose KI-Kurse für den Arbeitsalltag");
 
     const noise = meaningfulBrowserErrors(errors);
     expect(
@@ -78,7 +79,7 @@ test.describe("/kurse hub", () => {
     await expect(allCourses.getByRole("progressbar")).toHaveCount(0);
   });
 
-  test("primary CTA discloses an open course and reaches its public lesson", async ({
+  test("primary CTA offers an open workshop beside the course that fits", async ({
     page,
   }) => {
     await page.addInitScript(() => localStorage.clear());
@@ -87,33 +88,28 @@ test.describe("/kurse hub", () => {
       .locator('[data-app-hydration-marker="true"][data-hydrated="true"]')
       .waitFor({ state: "attached" });
 
-    // Provider-free cold start offers one disclosed open task. Direct gated
-    // route protection is covered separately in route-ki-fuehrerschein.spec.ts.
+    // Without a provider the fitting course cannot be started. The page says so
+    // and offers something open for the same reader. Direct gated route
+    // protection is covered separately in route-ki-fuehrerschein.spec.ts.
     const proof = page.getByTestId("next-proof");
     await expect(
-      proof.getByRole("heading", { name: "Data Infrastructure", exact: true }),
+      proof.getByRole("heading", { name: "KI-Führerschein", exact: true }),
     ).toBeVisible();
+    await expect(proof).toContainText("die Anmeldung ist hier nicht verfügbar");
     await expect(
       proof.getByText("Ohne Konto kannst du hiermit anfangen", { exact: true }),
     ).toBeVisible();
-    await expect(proof.getByRole("link")).toHaveCount(1);
-    await expect(
-      proof.locator("[data-open-course-alternative]"),
-    ).toHaveCount(0);
-    const startCta = proof.getByRole("link", {
-      name: /^Kurs starten\s*:\s*Data Infrastructure$/,
-    });
-    await expect(startCta).toBeVisible();
-    await expect(startCta).toHaveAttribute("href", OPEN_START);
+    await expect(proof.getByRole("link")).toHaveCount(2);
+    const startCta = proof.locator("[data-open-course-alternative]");
+    await expect(startCta).toHaveAccessibleName(OPEN_WORKSHOP_ACTION);
+    await expect(startCta).toHaveAttribute("href", OPEN_WORKSHOP);
 
     await startCta.click();
     await expect(page).toHaveURL(
       (url) =>
-        url.pathname === OPEN_START && url.search === "" && url.hash === "",
+        url.pathname === OPEN_WORKSHOP && url.search === "" && url.hash === "",
     );
-    await expect(
-      page.locator('[data-lesson-mission="data-infrastructure"]'),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
   test("learning goals retain their course and disclose its available actions", async ({
@@ -140,7 +136,7 @@ test.describe("/kurse hub", () => {
         goal: "start",
         course: "KI-Führerschein",
         href: "/ki-fuehrerschein",
-        alternative: { course: "Data Infrastructure", href: OPEN_START },
+        alternative: { action: OPEN_WORKSHOP_ACTION, href: OPEN_WORKSHOP },
       },
       {
         label: "Ich bewerte KI-Risiken",
@@ -148,7 +144,7 @@ test.describe("/kurse hub", () => {
         course: "KI und Gesellschaft",
         href: "/ki-und-gesellschaft",
         alternative: {
-          course: "Data Science Fundamentals",
+          action: "Kurs starten: Data Science Fundamentals",
           href: "/kurse/open-source/data-science",
         },
       },
@@ -158,7 +154,7 @@ test.describe("/kurse hub", () => {
         course: "Mit KI arbeiten",
         href: "/ai-native",
         alternative: {
-          course: "The AI-Native Operator",
+          action: "Kurs starten: The AI-Native Operator",
           href: OPERATOR_START,
         },
       },
@@ -206,7 +202,7 @@ test.describe("/kurse hub", () => {
       if (alternative) {
         await expect(openAlternative).toBeVisible();
         await expect(openAlternative).toHaveAccessibleName(
-          `Ohne Konto anfangen: ${alternative.course}`,
+          alternative.action,
         );
         await expect(openAlternative).toHaveAttribute("href", alternative.href);
       }
@@ -244,9 +240,9 @@ test.describe("/kurse mobile", () => {
 // Phone density. The shell's fixed chrome is the 48px top bar and the 56px
 // tab bar (plus the device inset, zero here), so the free screen ends at
 // viewport height - 56. Measured 2026-12-25 in the brand face: the first goal
-// starts at 418 / 390 / 352, the page is 9.2 / 5.7 / 5.1 screens long and the
-// tallest row 310 / 276 / 276. The bounds add about 15% for a copy edit or a
-// cold load in the fallback face.
+// starts at 418 / 349 / 352, the page is 10.0 / 6.1 / 5.5 screens long and the
+// tallest row 310 / 276 / 276. The bounds leave room for a copy edit or a cold
+// load in the fallback face.
 const PHONES = [
   { width: 320, height: 568, goalsTop: 480, maxScreens: 10.6, maxRow: 360 },
   { width: 390, height: 844, goalsTop: 450, maxScreens: 6.6, maxRow: 320 },

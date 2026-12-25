@@ -18,8 +18,10 @@ import {
   CourseStart,
   finalQuizFacts,
   lessonTask,
+  unbroken,
   type CourseExcerpt,
 } from "@/features/courses/components/course-landing-sections";
+import { courseSignInNote } from "@/features/courses/components/course-sign-in-note";
 import { TechnicalCourseProgressBar } from "@/features/courses/components/technical-course-progress";
 import type { PiiRedactorProps } from "@/features/courses/widgets/components/lab/pii-redactor";
 import { JsonLd, ORG_ID, SITE_URL } from "@/lib/seo/json-ld";
@@ -74,10 +76,11 @@ interface LandingCopy {
   readonly quiz: (
     quiz: ReturnType<typeof finalQuizFacts>,
   ) => string;
-  readonly related: string;
+  readonly nextCourse: string;
   readonly notesHeading: string;
   readonly legalHeading: string;
   readonly whyBody: string;
+  readonly legalCourse: string;
   readonly evidenceHeading: string;
   readonly evidence: readonly string[];
 }
@@ -102,9 +105,9 @@ const LANDING_COPY: Readonly<Record<Locale, LandingCopy>> = {
     heading: "Welche Daten ins KI-Tool dürfen",
     introduction:
       "Im KI-Führerschein übst du, Daten einzustufen, klare Aufträge zu schreiben und eine KI-Antwort zu prüfen, bevor du sie weitergibst. Technische Vorkenntnisse brauchst du nicht.",
-    start: "Kostenlos mit Lernkonto starten",
+    start: "Mit Lernkonto starten",
     facts:
-      "Die acht Lektionen dauern zusammen etwa 45 Minuten. Der Kurs kostet nichts, du brauchst nur ein Lernkonto.",
+      "Die acht Lektionen dauern zusammen etwa 45 Minuten. Der Kurs und das Lernkonto kosten nichts.",
     progressLabel: "Fortschritt im KI-Führerschein",
     lessonsLabel: "Lektionen",
     outcomesHeading: "Das kannst du danach",
@@ -112,7 +115,7 @@ const LANDING_COPY: Readonly<Record<Locale, LandingCopy>> = {
       "Du stufst Daten ein und weißt, welche davon in welches Tool dürfen.",
       "Du schreibst Aufträge, deren Ergebnis du prüfen kannst.",
       "Du findest Fehler in einem KI-Entwurf, indem du ihn mit den Quellen vergleichst.",
-      "Du hast eine einseitige Richtlinie für dein Team geschrieben.",
+      "Du hast eine Richtlinie für dein Team geschrieben, die auf eine Seite passt.",
     ],
     excerpt: {
       heading: "Was streichst du aus diesem Brief?",
@@ -123,21 +126,22 @@ const LANDING_COPY: Readonly<Record<Locale, LandingCopy>> = {
       source: (lesson) =>
         `Diese Übung gehört zu Lektion ${lesson}. Name, Firma und Nummern sind erfunden.`,
     },
-    curriculumHeading: "Lehrplan",
+    curriculumHeading: "Die acht Lektionen",
     curriculumIntro:
       "Zu jeder Lektion gehört eine Übung. Die Lektionen öffnen sich, sobald du mit deinem Lernkonto angemeldet bist.",
     minutes: (count) => `${count} Min.`,
     quiz: ({ questions, minutes, percent }) =>
       `Nach der letzten Lektion öffnet sich ein Abschlussquiz mit ${questions} Fragen und ${minutes} Minuten Zeit. Ab ${percent} Prozent hast du bestanden und kannst deine Teilnahmebestätigung als PDF herunterladen.`,
-    related: "EU AI Act vertiefen",
+    nextCourse: "Weiter zum Kurs KI und Gesellschaft",
     notesHeading: "Recht und Teilnahmebestätigung",
-    legalHeading: "Rechtsgrundlage",
+    legalHeading: "Was das Gesetz verlangt",
     whyBody:
-      "Artikel 4 der EU-KI-Verordnung gilt seit dem 2.\u00a0Februar\u00a02025. In der seit 27.\u00a0Juli\u00a02026 geltenden Fassung müssen Anbieter und Betreiber kontextbezogene Maßnahmen treffen, die die Entwicklung der KI-Kompetenz unterstützen; Vorwissen, Rolle, Einsatzkontext und betroffene Personen zählen. Vorgeschrieben ist weder ein einheitliches Kursformat noch ein Zertifikat. Dieser Kurs kann solche Maßnahmen ergänzen, belegt aber keine organisationsweite Compliance.",
-    evidenceHeading: "Was die Teilnahmebestätigung belegt",
+      "Artikel 4 der EU-KI-Verordnung gilt seit dem 2.\u00a0Februar\u00a02025. In der Fassung, die seit dem 27.\u00a0Juli\u00a02026 gilt, müssen Anbieter und Betreiber von KI-Systemen mit passenden Maßnahmen die KI-Kompetenz der Menschen fördern, die damit arbeiten. Dabei zählen Vorwissen, Rolle, Einsatzzweck und die betroffenen Personen. Einen bestimmten Kurs oder ein Zertifikat schreibt das Gesetz nicht vor. Dieser Kurs kann solche Maßnahmen ergänzen. Er belegt aber nicht, dass deine Firma das Gesetz einhält.",
+    legalCourse: "Mehr dazu im EU AI Act Kurs",
+    evidenceHeading: "Was die Teilnahmebestätigung zeigt",
     evidence: [
-      "Die lokal erzeugte PDF dokumentiert den Abschluss dieses Kurses; sie ist kein Rechts-, Compliance- oder unabhängiger Kompetenznachweis.",
-      "Für Hochrisiko-Systeme bleiben Systeminventar, Risikoklassifizierung und organisationsbezogene Kontrollen erforderlich.",
+      "Dein Browser erstellt sie als PDF, wenn du den Kurs abgeschlossen hast. Sie ist kein rechtlicher Nachweis und keine unabhängige Prüfung deiner Kenntnisse.",
+      "Setzt deine Firma ein Hochrisiko-System ein, braucht sie außerdem ein Verzeichnis ihrer KI-Systeme, eine Einstufung des Risikos und eigene Kontrollen.",
     ],
   },
   en: {
@@ -159,9 +163,9 @@ const LANDING_COPY: Readonly<Record<Locale, LandingCopy>> = {
     heading: "Which data may go into an AI tool",
     introduction:
       "In Everyday AI Literacy you practise classifying data, writing clear briefs and checking an AI answer before you pass it on. You need no technical background.",
-    start: "Start with a free learning account",
+    start: "Start with a learning account",
     facts:
-      "The eight lessons take about 45 minutes in total. The course costs nothing, all you need is a learning account.",
+      "The eight lessons take about 45 minutes in total. The course and the learning account are free.",
     progressLabel: "Everyday AI Literacy progress",
     lessonsLabel: "lessons",
     outcomesHeading: "What you can do afterwards",
@@ -180,21 +184,22 @@ const LANDING_COPY: Readonly<Record<Locale, LandingCopy>> = {
       source: (lesson) =>
         `This exercise is part of lesson ${lesson}. The name, company and numbers are invented.`,
     },
-    curriculumHeading: "Course plan",
+    curriculumHeading: "The eight lessons",
     curriculumIntro:
       "Every lesson comes with an exercise. The lessons open once you are signed in with your learning account.",
     minutes: (count) => `${count} min`,
     quiz: ({ questions, minutes, percent }) =>
       `After the last lesson a final quiz opens, with ${questions} questions and ${minutes} minutes to answer them. You pass with ${percent} percent and can then download your certificate of participation as a PDF.`,
-    related: "Study the EU AI Act in depth",
+    nextCourse: "Continue to AI and Society",
     notesHeading: "The law and your certificate",
-    legalHeading: "Legal basis",
+    legalHeading: "What the law requires",
     whyBody:
-      "Article 4 of the EU AI Act has applied since 2 February 2025. Under the version in force since 27 July 2026, providers and deployers must support context-specific AI-literacy measures; prior knowledge, role, use context, and affected people matter. It prescribes neither one course format nor a certificate. This course can support those measures; it does not establish organization-wide compliance.",
-    evidenceHeading: "What the completion record proves",
+      "Article 4 of the EU AI Act has applied since 2\u00a0February\u00a02025. In the version in force since 27\u00a0July\u00a02026, providers and deployers of AI systems must take suitable measures to support the AI literacy of the people who work with them. Prior knowledge, role, purpose and the people affected all count. The law prescribes neither a particular course nor a certificate. This course can add to such measures. It does not show that your company complies with the law.",
+    legalCourse: "More on this in the EU AI Act Course",
+    evidenceHeading: "What the certificate shows",
     evidence: [
-      "The locally generated PDF records completion of this course; it is not legal, compliance, or independent competence evidence.",
-      "High-risk systems still require an inventory, risk classification, and organization-specific controls.",
+      "Your browser creates it as a PDF once you have completed the course. It is not legal evidence and not an independent test of your skills.",
+      "If your company uses a high-risk system, it also needs an inventory of its AI systems, a risk classification and its own controls.",
     ],
   },
 };
@@ -373,6 +378,7 @@ export default async function KiFuehrerscheinLandingPage() {
             href={localizeHref(coursePath, locale)}
             label={copy.start}
             facts={copy.facts}
+            signInNote={courseSignInNote(COURSE_SLUG, locale)}
             progress={
               <TechnicalCourseProgressBar
                 courseSlug={COURSE_SLUG}
@@ -411,15 +417,22 @@ export default async function KiFuehrerscheinLandingPage() {
             })),
           }))}
         >
-          <p>{copy.quiz(finalQuizFacts(getCourseConfig(COURSE_SLUG, locale)))}</p>
-          <CourseNextLink href={localizeHref("/eu-ai-act-kurs", locale)}>
-            {copy.related}
+          <p>
+            {unbroken(
+              copy.quiz(finalQuizFacts(getCourseConfig(COURSE_SLUG, locale))),
+            )}
+          </p>
+          <CourseNextLink href={localizeHref("/ki-und-gesellschaft", locale)}>
+            {copy.nextCourse}
           </CourseNextLink>
         </CourseLessonPlan>
 
         <CourseNotes title={copy.notesHeading}>
           <CourseNote title={copy.legalHeading}>
             <p>{copy.whyBody}</p>
+            <CourseNextLink href={localizeHref("/eu-ai-act-kurs", locale)}>
+              {copy.legalCourse}
+            </CourseNextLink>
           </CourseNote>
           <CourseNote title={copy.evidenceHeading}>
             {copy.evidence.map((note) => (

@@ -54,9 +54,14 @@ export function Offers({ locale }: { readonly locale: Locale }) {
       aria-labelledby="offers-heading"
       className={`${SITE_CONTAINER} py-14 lg:py-24`}
     >
-      <h2 id="offers-heading" className={SITE_H2}>
-        {copy.title}
-      </h2>
+      <div className="grid items-end gap-x-16 gap-y-4 lg:grid-cols-2">
+        <h2 id="offers-heading" className={SITE_H2}>
+          {copy.title}
+        </h2>
+        <p className="max-w-[48ch] text-lg leading-relaxed text-pretty">
+          {copy.intro}
+        </p>
+      </div>
       <ul className="mt-8 border-b border-foreground lg:mt-12">
         {copy.items.map((offer) => (
           <li

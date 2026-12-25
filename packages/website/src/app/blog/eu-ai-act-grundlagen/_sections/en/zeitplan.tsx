@@ -13,8 +13,8 @@ export function ZeitplanEn() {
     <Section id="zeitplan" title="Timeline: what applies from when">
       <Text>
         <p className="art-lead">
-          Article 113 stages application over several years; 2 August 2026 is
-          one key date among several.
+          Article 113 stages application over several years. Most stages have
+          been reached; the high-risk rules are still to come.
         </p>
       </Text>
 
@@ -51,9 +51,11 @@ export function ZeitplanEn() {
           For most other obligations, including the Article 50 transparency
           rules, the ceiling is EUR 15 million or 3%; for incorrect,
           incomplete, or misleading information to authorities, EUR 7.5
-          million or 1%. For SMEs, the lower amount applies in each case.{" "}
+          million or 1%. For SMEs, the lower amount applies in each case.
+          Since the AI Omnibus, the same is true for slightly larger
+          businesses, the small mid-caps, at the two lower levels.{" "}
           <Ref>
-            (Source: EU AI Act, Article 99(3) to (6), Regulation 2024/1689)
+            (Source: EU AI Act, Article 99(3) to (6a), as amended by 2026/1744)
           </Ref>
         </p>
       </Text>

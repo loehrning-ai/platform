@@ -45,12 +45,19 @@ describe("BlogIndexPage", () => {
       ).toBeInTheDocument();
       for (const post of BLOG_POSTS) {
         const title = locale === "de" ? post.titleDe : post.titleEn;
-        const link = screen.getByRole("link", { name: title });
+        expect(
+          screen.getByRole("heading", { level: 2, name: title }),
+        ).toBeInTheDocument();
+        const link = screen.getByRole("link", {
+          name: `${locale === "de" ? "Artikel lesen" : "Read the article"}: ${title}`,
+        });
         expect(link).toHaveAttribute(
           "href",
           `${locale === "de" ? "" : "/en"}/blog/${post.slug}`,
         );
-        expect(link.closest("h2")).not.toBeNull();
+        expect(link).toHaveTextContent(
+          locale === "de" ? "Artikel lesen" : "Read the article",
+        );
         const item = within(link.closest("li")!);
         expect(
           item.getByText(postFace(post).question[locale]),

@@ -469,7 +469,7 @@ describe("KontoPage course resume integration", () => {
       screen.getByRole("navigation", { name: "Account privacy" }),
     ).toBeVisible();
     expect(document.body).toHaveTextContent(
-      "Historical activity data remains in exports for compatibility",
+      "Older activity data is still part of the export",
     );
     expect(document.body).not.toHaveTextContent(/\bXP\b|streak|badge/i);
     expect(document.body).not.toHaveTextContent("Deine Kurse");
@@ -571,7 +571,7 @@ describe("KontoPage catalog", () => {
 
     expect(
       screen.getByText(
-        "Bei den vier Grundlagenkursen synchronisiert ein Konto Fortschritt und Abschluss geräteübergreifend. Die vier Kurse zum visuellen Lernen gehen auch ohne Konto.",
+        "Die vier Grundlagenkurse öffnen sich nur mit einem Konto. Die vier Kurse zum visuellen Lernen kannst du auch ohne Anmeldung benutzen.",
       ),
     ).toBeInTheDocument();
 

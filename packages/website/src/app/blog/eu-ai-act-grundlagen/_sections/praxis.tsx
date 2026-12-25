@@ -31,10 +31,10 @@ export function Praxis() {
             rechtliche oder fachliche Bewertung.
           </li>
           <li>
-            Weißt du, wo du Einwände erheben kannst? Ab dem 2. August 2026 ist
-            das die Marktüberwachungsbehörde nach Art. 85, in Deutschland nach
-            dem KI-MIG zentral die Bundesnetzagentur, soweit keine Fachbehörde
-            zuständig ist.
+            Weißt du, wo du dich beschweren kannst? Seit dem 2. August 2026
+            geht das nach Art. 85 bei der Marktüberwachungsbehörde, in
+            Deutschland bei der Bundesnetzagentur als zentraler
+            Beschwerdestelle.
           </li>
         </ol>
       </Text>
@@ -61,28 +61,35 @@ export function Praxis() {
           </li>
           <li>
             <strong>Art. 4 umsetzen:</strong> Beschäftigte kontextbezogen
-            schulen und die Schulung intern dokumentieren. Kein Zertifikat,
-            keine Prüfung nötig.{" "}
-            <Ref>(Quelle: Commission Q&amp;A zu Art. 4, Mai 2025)</Ref>
+            schulen. Ein Zertifikat ist nicht nötig, und ihr müsst das Wissen
+            der Beschäftigten nicht messen. Eine interne Liste der Schulungen
+            könnt ihr führen.{" "}
+            <Ref>
+              (Quelle: Commission Q&amp;A zu Art. 4, Fassung vom
+              26. November 2026)
+            </Ref>
           </li>
           <li>
-            <strong>Art. 50 vorbereiten:</strong> Hat euer Kunden-Chatbot einen
+            <strong>Art. 50 einhalten:</strong> Hat euer Kunden-Chatbot einen
             KI-Hinweis? Werden KI-generierte Bilder oder Videos offengelegt, wo
-            Art. 50 das verlangt? Das ist ab dem 2. August 2026 Pflicht.
-            Formulierungshilfen gibt der freiwillige Transparenz-Kodex der
-            Kommission vom 10. Juni 2026; Kommission und KI-Gremium bewerteten
-            ihn am 8. und 9. Juli 2026 als geeignet.{" "}
+            Art. 50 das verlangt? Das ist seit dem 2. August 2026 Pflicht.
+            Beispiele stehen in den Leitlinien der Kommission vom Juli 2026.
+            Dazu gibt es den freiwilligen Transparenz-Kodex vom 10. Juni 2026;
+            Kommission und KI-Gremium bewerteten ihn am 8. und 9. Juli 2026
+            als geeignet.{" "}
             <Ref>
-              (Quelle: Europäische Kommission, Code of Practice on
-              Transparency of AI-generated Content)
+              (Quelle: Europäische Kommission, Guidelines on transparency
+              obligations; Code of Practice on Transparency of AI-generated
+              Content)
             </Ref>
           </li>
           <li>
             <strong>Hochrisiko prüfen:</strong> Nutzt ihr KI für Bewerbungen,
             Kreditentscheidungen oder Prüfungen? Dann fällt der Einsatz
             voraussichtlich unter Anhang III, mit Pflichten ab dem 2. Dezember
-            2027. Haltet den Einsatz schon jetzt fest; das spart später
-            Umsetzungsarbeit.
+            2027. Die Leitlinien der Kommission zur Einstufung liegen erst als
+            Entwurf vor (Stand 25. Dezember 2026). Haltet den Einsatz schon
+            jetzt fest; das spart später Umsetzungsarbeit.
           </li>
           <li>
             <strong>Fragen stellen:</strong> Für Umsetzungsfragen betreibt die

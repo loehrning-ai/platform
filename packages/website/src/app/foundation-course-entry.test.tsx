@@ -75,7 +75,7 @@ const ROUTES = [
   {
     id: "ki-fuehrerschein",
     renderPage: KiFuehrerscheinPage,
-    action: "Start with a free learning account",
+    action: "Start with a learning account",
     href: "/en/ki-fuehrerschein/kurs",
     facts: /The eight lessons take about 45 minutes/,
     lessons: 8,
@@ -263,7 +263,7 @@ describe("foundation course excerpts", () => {
     }
   });
 
-  it("shows every date and every sorted case of the EU AI Act exercises", async () => {
+  it("shows every date and one case for each risk class of the EU AI Act exercises", async () => {
     const { container } = render(await EuAiActPage());
     const { milestones } = exerciseProps<TimelineCheckProps>(
       "eu-ai-act-kurs",
@@ -283,10 +283,13 @@ describe("foundation course excerpts", () => {
     for (const bucket of buckets) {
       const group = screen.getByRole("heading", { name: bucket.label })
         .parentElement?.parentElement;
-      for (const item of items) {
-        const shown = group?.textContent?.includes(item.text) ?? false;
-        expect(shown).toBe(item.bucket === bucket.id);
-      }
+      // One example under its own class; the reader sorts the rest in the
+      // lesson, so the page does not give their answers away.
+      const shown = items.filter((item) =>
+        group?.textContent?.includes(item.text),
+      );
+      expect(shown).toHaveLength(1);
+      expect(shown[0]?.bucket).toBe(bucket.id);
     }
   });
 

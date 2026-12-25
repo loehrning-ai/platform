@@ -164,11 +164,9 @@ const PAPER = {
   bogen: themeHex("--color-card"),
   beton: themeHex("--color-inset"),
 };
-// The light grounds that replaced the retired graphit band (the site has no
-// black grounds): the footer's Pfirsich-Wash, the Himmel-Wash band and the
-// pastel Himmel-Blatt sheet.
+// The pastel panels of the readers (the site has no black grounds): the
+// Himmel-Wash and the Himmel-Blatt sheet.
 const LIGHT = {
-  peach: themeHex("--color-peach-wash"),
   wash: themeHex("--color-sky-wash"),
   sheet: themeHex("--color-sky-sheet"),
 };
@@ -201,7 +199,6 @@ const NAMES = new Map([
   [themeHex("--color-foreground"), "Druckschwarz"],
   [themeHex("--color-mennige"), "Mennige"],
   [themeHex("--color-kupfer-dark"), "Mennige tief"],
-  [LIGHT.peach, "Pfirsich-Wash"],
   [LIGHT.wash, "Himmel-Wash"],
   [LIGHT.sheet, "Himmel-Blatt"],
   ...RAW_TOKENS.map(([token, name]) => [themeHex(token), name]),
@@ -290,13 +287,7 @@ function rawPaletteSection() {
 function sceneSection(key) {
   const palette = PLAKAT[key];
   const scope = rule(`.plakat-${key}`);
-  const band = rule(`[data-plakat-page="${key}"] [data-plakat-band]`);
   const context = `.plakat-${key}`;
-
-  // The class and the page-band selector must be one rule with one value set.
-  for (const [prop, value] of scope) {
-    if (band.get(prop) !== value) fail(`${context}: ${prop} differs between the class and the band selector`);
-  }
 
   const value = (token) => {
     const own = scope.get(token);
@@ -332,7 +323,7 @@ function sceneSection(key) {
     rows.push([label, `${swatch(foreground.hex)}${foreground.note}`, use, cell, ratio(measured), judge(measured, limits, `${context} ${label}`)]);
   };
 
-  add("`--color-foreground`", value("--color-foreground"), ground, "Text, caps line, links", { floor: 4.5 });
+  add("`--color-foreground`", value("--color-foreground"), ground, "Text, the line above a title, links", { floor: 4.5 });
   add("`--color-muted-foreground`", value("--color-muted-foreground"), ground, "Secondary text (no muted tier: the ink)", { floor: 4.5 });
   add("`--color-muted`", value("--color-muted"), ground, "Captions (no muted tier: the ink)", { floor: 4.5 });
   add("`--color-border`", value("--color-border"), ground, "Control edge", { floor: 3 });
@@ -366,7 +357,7 @@ function sceneSection(key) {
   add("`--color-scene-mid`", value("--color-scene-mid"), ground, "Decorative shapes, never text", {});
   add("`--color-scene-mark`", value("--color-scene-mark"), ground, "A shape that carries meaning", { floor: 3 });
   add("`--color-scene-accent-text`", value("--color-scene-accent-text"), ground, "Text in the mid hue", { floor: 4.5 });
-  add("`--color-scene-line`", value("--color-scene-line"), ground, "Kopflinie inside the band", { floor: 4.5 });
+  add("`--color-scene-line`", value("--color-scene-line"), ground, "Lines inside the band", { floor: 4.5 });
 
   // Poster art: the numeral and type over shapes.
   const numeral = palette.numRole === "mid" ? palette.mid : palette.ink;
@@ -414,9 +405,9 @@ function sceneLineSection() {
     "pass",
   ]);
   return [
-    "## Paper below a band: the page scene line",
+    "## The page scene line",
     "",
-    "`:root:has([data-plakat-page])` sets `--color-scene-line` for the whole document: the Kopflinie, `SectionHead`, the StatRow values, the lesson H1 and the active tab-bar marker. Floor 4.5 on every paper ground, because StatRow values and the lesson H1 are text.",
+    "`:root:has([data-plakat-page])` sets `--color-scene-line` for the whole document: the lesson H1, the lines of the course projects and the active tab-bar marker. Floor 4.5 on every paper ground, because the lesson H1 is text. On white, the ground outside the readers, every line gains.",
     "",
     table(["`data-plakat-page`", "Scene line", "Kalkweiß", "Bogen", "Beton", "Result"], rows),
   ].join("\n");
@@ -425,27 +416,27 @@ function sceneLineSection() {
 function lightGroundsSection() {
   const rows = [];
   const add = (label, hex, use, limits) => {
-    for (const [ground, groundName] of [[LIGHT.peach, "Pfirsich-Wash"], [LIGHT.wash, "Himmel-Wash"], [LIGHT.sheet, "Himmel-Blatt"]]) {
+    for (const [ground, groundName] of [[LIGHT.wash, "Himmel-Wash"], [LIGHT.sheet, "Himmel-Blatt"]]) {
       const measured = contrast(hex, ground);
       const cell = limits.floor !== undefined ? `${limits.floor}` : `below ${limits.ceiling}`;
       rows.push([groundName, label, swatch(hex), use, cell, ratio(measured), judge(measured, limits, `${groundName} ${label}`)]);
     }
   };
-  add("`--color-foreground`", themeHex("--color-foreground"), "Text, wordmark", { floor: 4.5 });
+  add("`--color-foreground`", themeHex("--color-foreground"), "Text", { floor: 4.5 });
   add("`--color-muted-foreground`", themeHex("--color-muted-foreground"), "Links and secondary text", { floor: 4.5 });
   add("`--color-muted`", themeHex("--color-muted"), "Captions", { floor: 4.5 });
-  add("`--color-kupfer-dark`", themeHex("--color-kupfer-dark"), "Kicker and column heads", { floor: 4.5 });
-  add("`--color-brand-orange`", themeHex("--color-brand-orange"), "Wordmark `.ai`, focus ring", { floor: 4.5 });
+  add("`--color-kupfer-dark`", themeHex("--color-kupfer-dark"), "Accent text", { floor: 4.5 });
+  add("`--color-brand-orange`", themeHex("--color-brand-orange"), "Accent text, focus ring", { floor: 4.5 });
   add("`--color-border`", themeHex("--color-border"), "Control edge", { floor: 3 });
   const actionRows = [];
-  for (const [label, fill] of [["IDEA Kobalt", themeHex("--color-kobalt")], ["Kobalt (old site)", themeHex("--color-brand-cobalt")]]) {
+  for (const [label, fill] of [["IDEA Kobalt", themeHex("--color-kobalt")], ["Kobalt", themeHex("--color-brand-cobalt")]]) {
     const measured = contrast(themeHex("--color-paper"), fill);
     actionRows.push([label, swatch(fill), "Filled action or selection, paper text", "4.5", ratio(measured), judge(measured, { floor: 4.5 }, `${label} action`)]);
   }
   return [
-    "## Light grounds (no graphit)",
+    "## Pastel panels",
     "",
-    "The site has no black grounds. The graphit band (`.dark-section`, `--color-dark-*`) is retired: the footer is the Pfirsich-Wash (`--color-peach-wash`, brand-peach over Bogen), a tinted band or panel is the Himmel-Wash (`--color-sky-wash`), and a pastel sheet, a selected state or a former console head is the Himmel-Blatt (`--color-sky-sheet`). Code, logs and consoles are Beton. A filled action that is not the page's Mennige primary is Kobalt with paper text, never an ink fill; a filled scene button uses `--color-scene-button`, which is never a near-black ink (Bloom fills with Terrakotta tief, not Aubergine). The one documented exception is the owner-requested `/login` scene, scoped to `.login-scene` with its own AA ratios (see `experience-system.md`).",
+    "The site has no black grounds. In the readers and the course projects a tinted panel is the Himmel-Wash (`--color-sky-wash`); a selected state or a console head is the Himmel-Blatt (`--color-sky-sheet`). Code, logs and consoles are Beton. A filled scene button uses `--color-scene-button`, which is never a near-black ink (Bloom fills with Terrakotta tief, not Aubergine). The colour bands of the other pages are in `src/components/site/bands.css`. The one documented exception is the owner-requested `/login` scene, scoped to `.login-scene` with its own AA ratios (see `experience-system.md`).",
     "",
     table(["Ground", "Pairing", "Colour", "Use", "Floor", "Ratio", "Result"], rows),
     "",
@@ -550,7 +541,7 @@ const markdown = [
   "",
   "<!-- Generated by scripts/plakat/build-pairings.mjs. Do not edit by hand. -->",
   "",
-  "The pairing registry of the poster layer (see `experience-system.md`, Identity). Every value comes from `src/app/globals.css` and `src/lib/plakat/palettes.ts`. Regenerate with `node scripts/plakat/build-pairings.mjs`; `palettes.test.ts` runs the same script with `--check` and fails when this file is stale or a required pairing misses its floor.",
+  "The pairing registry of the poster layer (see `experience-system.md`, Colour bands and posters). Every value comes from `src/app/globals.css` and `src/lib/plakat/palettes.ts`. Regenerate with `node scripts/plakat/build-pairings.mjs`; `palettes.test.ts` runs the same script with `--check` and fails when this file is stale or a required pairing misses its floor.",
   "",
   "Ratios use the WCAG 2.x relative-luminance formula. Floors: 4.5 for text; 3 for large text (24px, or 18.66px at 700) and for meaningful non-text such as control edges, focus rings and marks; decoration may sit below 3 and is never text; hairlines stay below 2.",
   "",
@@ -562,7 +553,7 @@ const markdown = [
   "",
   PLAKAT_KEYS.map(sceneSection).join("\n\n"),
   "",
-  "Autumn carries the Rost rules: text 17px or larger at weight 400 or more, no muted tier, no reduced opacity, no hover tint, and no question card, status chip, badge, form field, progress bar, `text-caption`, `text-label` or `text-xs` inside the scope.",
+  "Autumn carries the Rost rules: text 17px or larger at weight 400 or more, no muted tier, no reduced opacity, no hover tint, and no card, status chip, badge, form field, progress bar, `text-caption`, `text-label` or `text-xs` inside the scope.",
   "",
   sceneLineSection(),
   "",

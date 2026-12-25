@@ -1,7 +1,6 @@
 export const runtime = "nodejs";
 
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { books, getBookById } from "@/features/books/lib/books";
 import {
@@ -9,7 +8,8 @@ import {
   loadBookManifest,
   resolveLanding,
 } from "@/features/books/lib/book-reader-content";
-import { BookLanding, LandingRow } from "@/features/books/reader/book-landing";
+import { BookLanding } from "@/features/books/reader/book-landing";
+import { bookPageText } from "@/features/books/reader/book-landing-copy";
 import { loadBookFigures } from "@/features/books/lib/book-figures";
 import { getRuntimeFeatures } from "@/lib/runtime-features";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
@@ -17,7 +17,7 @@ import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { JsonLd, ORG_ID, PERSON_ID, SITE_URL } from "@/lib/seo/json-ld";
 import { defaultSocialImage } from "@/lib/seo/page-metadata";
-import { SITE_LINK } from "@/components/site/classes";
+import { resolveTokensDeep } from "@/lib/figures";
 import { BOOK_PAGE_COPY, getBookDisplay } from "@/features/books/lib/book-copy";
 
 interface Params {
@@ -88,7 +88,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function BookOverviewPage({ params }: Params) {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
   const book = getBookById(slug);
-  if (!book) notFound();
+  const text = bookPageText(slug, locale);
+  if (!book || !text) notFound();
 
   const [manifest, chapters] = await Promise.all([
     loadBookManifest(slug, locale),
@@ -100,11 +101,9 @@ export default async function BookOverviewPage({ params }: Params) {
   const display = {
     ...getBookDisplay(book, locale),
     title: manifest.title,
-    adaptationNote: manifest.adaptationNote ?? "",
   };
   const catalogHref = localizeHref("/buecher", locale);
   const detailHref = localizeHref(book.readerHref, locale);
-  const relatedHref = localizeHref(book.relatedResourceHref, locale);
   const pdfLoginHref = book.pdfPath
     ? `${localizeHref("/login", locale)}?next=${encodeURIComponent(book.pdfPath)}`
     : null;
@@ -163,9 +162,11 @@ export default async function BookOverviewPage({ params }: Params) {
     ],
   };
 
-  const landing = await resolveLanding(slug, manifest, locale);
+  const [landing, figures] = await Promise.all([
+    resolveLanding(slug, manifest, locale),
+    loadBookFigures(slug),
+  ]);
   const headlineId = /^([a-z0-9][a-z0-9_-]*)\./i.exec(landing.headlineRef)?.[1]?.toLowerCase();
-  const headline = headlineId ? (await loadBookFigures(slug)).lookup(headlineId) : undefined;
 
   return (
     <>
@@ -175,26 +176,11 @@ export default async function BookOverviewPage({ params }: Params) {
         display={display}
         chapters={chapters}
         landing={landing}
-        headline={headline}
+        text={resolveTokensDeep(text, figures.lookup, locale)}
+        headline={headlineId ? figures.lookup(headlineId) : undefined}
         locale={locale}
         pdfHref={pdfLoginHref && accountEnabled ? pdfLoginHref : null}
-      >
-        {display.adaptationNote ? (
-          <LandingRow title={copy.detail.adaptationLabel}>
-            <p>{display.adaptationNote}</p>
-          </LandingRow>
-        ) : null}
-        <LandingRow title={copy.detail.companionPrefix}>
-          <p className="flex flex-wrap gap-x-8">
-            <Link href={relatedHref} className={SITE_LINK}>
-              {display.relatedResourceLabel}
-            </Link>
-            <Link href={catalogHref} className={SITE_LINK}>
-              {copy.detail.backToCatalog}
-            </Link>
-          </p>
-        </LandingRow>
-      </BookLanding>
+      />
     </>
   );
 }

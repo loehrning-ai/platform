@@ -3,7 +3,9 @@ import type { Locale } from "@/lib/i18n/locale";
 /** Page metadata stays in ENTRY_COPY (src/lib/i18n/public-info-copy.ts). */
 export interface EntryPageCopy {
   readonly title: string;
+  /** The lead ends with a link to the explanation further down. */
   readonly lead: string;
+  readonly leadLink: string;
   readonly starts: {
     readonly tests: EntryStart;
     readonly learn: EntryStart & {
@@ -31,7 +33,7 @@ export interface EntryPageCopy {
 }
 
 interface EntryStart {
-  /** What the visitor wants. */
+  /** What the visitor can do. */
   readonly title: string;
   readonly text: (count: string) => string;
   readonly action: string;
@@ -40,36 +42,37 @@ interface EntryStart {
 export const ENTRY_PAGE_COPY: Readonly<Record<Locale, EntryPageCopy>> = {
   de: {
     title: "Was ist KI, und wo fängst du an?",
-    lead: "Such dir aus, was zu dir passt. Weiter unten steht kurz erklärt, was KI ist und wo sie sich irrt.",
+    lead: "Hier sind fünf Möglichkeiten für den Anfang. Wenn du erst wissen willst, was KI ist und wo sie sich irrt, lies die",
+    leadLink: "kurze Erklärung",
     starts: {
       tests: {
-        title: "Du willst sehen, was deine KI kann",
+        title: "Deine KI an Aufgaben testen",
         text: (count) =>
           `Hier liegen ${count} Aufgaben aus dem Alltag, jede mit Bild, Frage und Lösung. Gib eine davon ChatGPT, Gemini oder Copilot und vergleiche die Antwort.`,
         action: "Zu den Aufgaben",
       },
       learn: {
-        title: "Du willst KI verstehen und sicher benutzen",
+        title: "KI verstehen und sicher benutzen",
         text: (count) =>
-          `Der KI-Check stellt dir ${count} Fragen und empfiehlt dir danach einen Kurs. Das Ergebnis bleibt in deinem Browser. Im KI-Führerschein lernst du, welche Daten in ein KI-Tool dürfen und wie du Antworten prüfst.`,
+          `Der KI-Check stellt dir ${count} Fragen und nennt dir danach passende Übungen und einen Kurs. Deine Antworten bleiben im Browser. Im KI-Führerschein lernst du, welche Daten in ein KI-Tool dürfen und wie du Antworten prüfst.`,
         action: "KI-Check starten",
         course: "KI-Führerschein ansehen",
         courses: (count) => `Alle ${count} Kurse`,
       },
       team: {
-        title: "Du suchst etwas für dein Team",
+        title: "Mit dem Team üben",
         text: (count) =>
           `Es gibt ${count} Workshops, jeder mit dem Fall und den Dateien einer erfundenen Firma. Folien, Übungen und Daten kannst du dir vorher kostenlos ansehen.`,
         action: "Workshops ansehen",
       },
       apps: {
-        title: "Du brauchst ein Werkzeug",
+        title: "Eine App benutzen",
         text: () =>
           "CV Engine macht aus einer Textdatei einen Lebenslauf als PDF. reelcode rendert kurze Filme, die du in Claude Code beschreibst. Beide habe ich selbst gebaut, und beide sind Open Source.",
         action: "Apps ansehen",
       },
       read: {
-        title: "Du liest lieber",
+        title: "Etwas lesen",
         text: () =>
           "Das Buch „Von außen gesehen“ zeigt, was 25.581 Firmenwebsites über KI in Deutschland verraten. Im Blog stehen Artikel mit Quellen, zum Beispiel zur KI-Verordnung.",
         action: "Zum Buch",
@@ -103,41 +106,42 @@ export const ENTRY_PAGE_COPY: Readonly<Record<Locale, EntryPageCopy>> = {
         },
       ],
     },
-    author: "Diese Seite schreibt Tim Löhr.",
-    authorLink: "Mehr über Tim",
+    author: "Ich heiße Tim Löhr und betreibe loehrning.ai.",
+    authorLink: "Mehr über mich",
   },
   en: {
     title: "What is AI, and where do you start?",
-    lead: "Choose what fits you. Further down there is a short explanation of what AI is and where it goes wrong.",
+    lead: "Here are five ways to begin. If you first want to know what AI is and where it goes wrong, read the",
+    leadLink: "short explanation",
     starts: {
       tests: {
-        title: "You want to see what your AI can do",
+        title: "Test your AI on everyday tasks",
         text: (count) =>
           `There are ${count} everyday tasks here, each with a picture, a question and a solution. Give one to ChatGPT, Gemini or Copilot and compare the answer. The tasks are in German.`,
         action: "Go to the tasks",
       },
       learn: {
-        title: "You want to understand AI and use it safely",
+        title: "Understand AI and use it safely",
         text: (count) =>
-          `The AI check asks you ${count} questions and then recommends a course. The result stays in your browser. In Everyday AI Literacy you learn which data may go into an AI tool and how to check answers.`,
+          `The AI check asks you ${count} questions, then gives you exercises that fit and one course. Your answers stay in the browser. In Everyday AI Literacy you learn which data may go into an AI tool and how to check answers.`,
         action: "Start the AI check",
         course: "Look at Everyday AI Literacy",
         courses: (count) => `All ${count} courses`,
       },
       team: {
-        title: "You need something for your team",
+        title: "Practise with your team",
         text: (count) =>
           `There are ${count} workshops, each with a case and the files of an invented company. You can look at the slides, exercises and data for free beforehand.`,
         action: "See the workshops",
       },
       apps: {
-        title: "You need a tool",
+        title: "Use an app",
         text: () =>
           "CV Engine turns a text file into a CV as a PDF. reelcode renders short films that you describe in Claude Code. I built both myself, and both are open source.",
         action: "See the apps",
       },
       read: {
-        title: "You would rather read",
+        title: "Read something",
         text: () =>
           "The book “Seen from the outside” shows what 25,581 company websites reveal about AI in Germany. The blog has articles with sources, for example on the EU AI Act.",
         action: "Go to the book",
@@ -170,7 +174,7 @@ export const ENTRY_PAGE_COPY: Readonly<Record<Locale, EntryPageCopy>> = {
         },
       ],
     },
-    author: "This page is written by Tim Löhr.",
-    authorLink: "More about Tim",
+    author: "My name is Tim Löhr and I run loehrning.ai.",
+    authorLink: "More about me",
   },
 };

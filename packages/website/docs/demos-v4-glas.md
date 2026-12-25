@@ -1,8 +1,8 @@
 # Demos v4: Glas, the intro card and the Claude scene
 
-The six demos under `/demos` move from the v3 shell (beat rail, square
-Werkstatt look) to a v4 shell built on **Glas**, a glass material system for
-the demos only. This page is the short map; the code comments carry the
+Every demo under `/demos/<slug>` runs in the v4 shell, built on **Glas**, a
+glass material system for the demo pages only. The hub `/demos` has the
+site's look and no glass (`docs/experience-system.md`). This page is the short map; the code comments carry the
 detail.
 
 ## Where things live
@@ -17,7 +17,7 @@ detail.
 | Claude scene (replay of a recorded run) | `src/components/demos/claude-scene/` |
 | Recordings | `src/lib/demo-cases/<slug>/claude-runs/` (registry: `src/lib/claude-scenes.ts`) |
 | Recorder | `scripts/demos/record-claude-run.mjs` (repo root) |
-| Hub in Glas | `src/app/demos/page.tsx`, `src/components/demos/hub/hub-glas.css`, `demo-tile.css` |
+| Hub | `src/app/demos/page.tsx`, `src/components/demos/hub/demo-tile.tsx`, `demo-tile.css` |
 
 ## Glas in one paragraph
 
@@ -32,7 +32,7 @@ out live slots by priority (`GLAS_PRIORITY`). `backdrop-filter` and blur radii
 are never animated, nothing loops, and every spring jumps (or crossfades in
 150ms) under reduced motion.
 
-Glas overrides the brand's hard-edge rules on demo routes only. The tests
+Glas overrides the site's flat shapes on demo pages only. The tests
 keep the rest of the site as it was: `src/lib/glass.test.ts` lets only
 `components/demos/glas/glas.css` set a live `backdrop-filter` (under
 `[data-glas-mode="live"] .glas[data-live="on"]`), and `src/lib/glas.test.ts`

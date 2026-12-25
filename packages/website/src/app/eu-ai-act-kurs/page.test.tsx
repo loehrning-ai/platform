@@ -35,7 +35,7 @@ describe("EU AI Act course landing page", () => {
     render(await EuAiActKursLandingPage());
 
     const startLinks = screen.getAllByRole("link", {
-      name: /Kurs mit Lernkonto starten/,
+      name: /Mit Lernkonto starten/,
     });
     expect(startLinks).toHaveLength(1);
     for (const link of startLinks) {

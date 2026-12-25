@@ -4,9 +4,14 @@ import Link from "next/link";
 import { JsonLd, SITE_URL } from "@/lib/seo/json-ld";
 import { createCoursesGraph } from "@/lib/seo/course-discovery";
 import { COURSE_HUB_COPY } from "@/features/courses/catalog/course-hub-copy";
-import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
+import { TOTAL_QUESTIONS } from "@/features/ki-check/lib/questions";
+import {
+  buildLocaleAlternates,
+  localizeHref,
+  type Locale,
+} from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { LearningAtlas } from "./learning-atlas";
+import { LearningAtlas, type OpenStart } from "./learning-atlas";
 import { getCourseAccess } from "@/features/courses/catalog/access";
 import { getWorkshops } from "@/lib/workshops";
 import {
@@ -55,6 +60,41 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/**
+ * What a reader who uses AI at work can begin where the foundation courses
+ * cannot be started. Workshop 03 covers the same two things as the first of
+ * them, data for an AI and checking its answer, and needs only a browser.
+ */
+const OPEN_START_WORKSHOP = "datenbereitschaft-fuer-ki";
+
+const OPEN_START_COPY = {
+  de: {
+    text: "Eine KI rechnet aus einer richtigen Datei eine falsche Tabelle. Du findest den Fehler und lernst, worauf du bei einer KI-Zahl achtest, bevor du sie weitergibst.",
+    facts: (minutes: number) =>
+      `Der Workshop dauert allein etwa ${minutes}\u00a0Minuten. Ein Browser, Papier und ein Stift reichen.`,
+  },
+  en: {
+    text: "An AI turns a correct file into a wrong table. You find the mistake and learn what to check in an AI figure before you pass it on.",
+    facts: (minutes: number) =>
+      `On your own the workshop takes about ${minutes}\u00a0minutes. A browser, paper and a pen are enough.`,
+  },
+} as const;
+
+function openStart(
+  locale: Locale,
+  workshops: ReturnType<typeof getWorkshops>,
+): OpenStart | undefined {
+  const workshop = workshops.find(({ slug }) => slug === OPEN_START_WORKSHOP);
+  if (!workshop) return undefined;
+  const copy = OPEN_START_COPY[locale];
+  return {
+    href: localizeHref(`/workshops/${workshop.slug}`, locale),
+    title: workshop.title,
+    text: copy.text,
+    facts: copy.facts(workshop.minutesSelfStudy),
+  };
+}
+
 /** "KI-Kurse" stays on one line: a browser may break after the hyphen. */
 function keepTogether(text: string) {
   return text.split(" ").map((word, index) => (
@@ -72,14 +112,17 @@ function keepTogether(text: string) {
 export default async function KursePage() {
   const locale = await getRequestLocale();
   const copy = COURSE_HUB_COPY[locale];
-  const workshopCount = getWorkshops(locale).length;
+  const workshops = getWorkshops(locale);
+  const access = getCourseAccess();
+  const signInAvailable = !Object.values(access).includes("unavailable");
 
   return (
     <>
       <JsonLd data={createCoursesGraph(locale)} id="kurse-hub-jsonld" />
       <LearningAtlas
         locale={locale}
-        access={getCourseAccess()}
+        access={access}
+        openStart={openStart(locale, workshops)}
         intro={
           <>
             <h1 className={SITE_H1}>{keepTogether(copy.heading)}</h1>
@@ -95,7 +138,7 @@ export default async function KursePage() {
               href={localizeHref("/ki-check", locale)}
               className={SITE_LINK}
             >
-              {copy.checkLabel}
+              {copy.checkLabel(TOTAL_QUESTIONS)}
             </Link>
           </p>
         }
@@ -110,14 +153,17 @@ export default async function KursePage() {
           </h2>
           <p className="mt-3 max-w-[54ch] text-lg leading-relaxed text-pretty">
             {copy.accessBody}
+            {signInAvailable ? null : ` ${copy.accessUnavailable}`}
           </p>
-          <Link
-            href={localizeHref("/konto", locale)}
-            prefetch={false}
-            className={`${SITE_LINK} mt-2`}
-          >
-            {copy.accessAction}
-          </Link>
+          {signInAvailable ? (
+            <Link
+              href={localizeHref("/konto", locale)}
+              prefetch={false}
+              className={`${SITE_LINK} mt-2`}
+            >
+              {copy.accessAction}
+            </Link>
+          ) : null}
         </section>
         <section
           aria-labelledby="kurse-workshops-heading"
@@ -127,7 +173,7 @@ export default async function KursePage() {
             {copy.workshopsHeading}
           </h2>
           <p className="mt-3 max-w-[54ch] text-lg leading-relaxed text-pretty">
-            {copy.workshopsBody(workshopCount)}
+            {copy.workshopsBody(workshops.length)}
           </p>
           <Link
             href={localizeHref("/workshops", locale)}

@@ -8,8 +8,9 @@ The following original project material is licensed under [LICENSES/MIT.txt](LIC
 
 - root configuration and public documentation, excluding `CODE_OF_CONDUCT.md`,
   `marketing/**`, and brand artwork;
-- `scripts/**`, including root verification tools and their tests;
-- `packages/website/src/**`, excluding the exact reserved paths `src/fonts/**`, `src/app/blog/**`, `src/lib/blog-metadata.ts`, and the ISC-licensed generated file `src/lib/country-polylines-3d.ts`;
+- `scripts/**`, including root verification tools and their tests, excluding the two
+  geographic data files named under "ISC geographic data";
+- `packages/website/src/**`, excluding the exact reserved paths `src/fonts/**`, `src/app/blog/**`, and `src/lib/blog-metadata.ts`;
 - `packages/website/scripts/**`;
 - `packages/website/tests/**`;
 - `packages/website/supabase/migrations/**`;
@@ -31,7 +32,7 @@ working archives are not dependencies and are not part of the public tree.
 
 ## ISC geographic data
 
-`packages/website/src/lib/country-polylines-3d.ts` contains transformed geographic outline data from `world-atlas`, processed with `topojson-client`. It is distributed under the upstream ISC licenses reproduced in `LICENSES/world-atlas-ISC.txt` and `LICENSES/topojson-client-ISC.txt`. The generated file retains source and transformation attribution and is not included in this project's MIT grant.
+`scripts/workshop07/deck-src/europe-50m.json` and `scripts/workshops/deck-engine/geo.js` contain transformed geographic outline data from `world-atlas`, which packages Natural Earth data. They are distributed under the upstream ISC license reproduced in `LICENSES/world-atlas-ISC.txt`. Both files name their source and are not included in this project's MIT grant. The development dependency `topojson-client` keeps its own ISC license, reproduced in `LICENSES/topojson-client-ISC.txt`.
 
 ## CC BY 4.0
 

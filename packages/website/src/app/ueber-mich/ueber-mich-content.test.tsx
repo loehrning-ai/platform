@@ -145,7 +145,7 @@ describe("<UeberMichContent>", () => {
     render(<UeberMichContent locale="en" />);
 
     expect(
-      screen.getByRole("link", { name: "the feedback form" }),
+      screen.getByRole("link", { name: "the contact page" }),
     ).toHaveAttribute("href", "/en/feedback");
   });
 

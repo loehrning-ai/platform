@@ -329,7 +329,11 @@ export const QUESTIONS: readonly Question[] = [
   },
 ] as const;
 
-/** Five-rung composite ladder. Bands are [min, max) except the last (inclusive). */
+/**
+ * Five-rung composite ladder. Bands are [min, max) except the last (inclusive).
+ * The same total can come from very different answers, so a blurb only says
+ * what holds for every one of them.
+ */
 export const STAGE_BANDS: readonly StageBand[] = [
   {
     level: 1,
@@ -337,7 +341,7 @@ export const STAGE_BANDS: readonly StageBand[] = [
     min: 0,
     max: 20,
     blurb:
-      "Die Grundbegriffe und Prüfschritte sind neu. Beginne mit Funktionsweise, Fehlertypen und Datenregeln.",
+      "Vieles rund um KI ist für dich noch neu. Der erste Schritt unten ist ein guter Anfang.",
   },
   {
     level: 2,
@@ -345,7 +349,7 @@ export const STAGE_BANDS: readonly StageBand[] = [
     min: 20,
     max: 40,
     blurb:
-      "Du kennst mehrere Themen, prüfst Ergebnisse und Daten aber noch ohne feste Methode.",
+      "Einiges rund um KI kennst du schon, vieles ist noch offen. Die nächsten Schritte helfen dir bei deinen schwächeren Themen.",
   },
   {
     level: 3,
@@ -353,7 +357,7 @@ export const STAGE_BANDS: readonly StageBand[] = [
     min: 40,
     max: 60,
     blurb:
-      "Du setzt KI für alltägliche Aufgaben ein und erkennst mehrere Risiken. Vertiefe die schwächeren Themen.",
+      "Manches sitzt schon, bei anderem bist du noch unsicher. Die nächsten Schritte helfen dir bei deinen schwächeren Themen.",
   },
   {
     level: 4,
@@ -361,7 +365,7 @@ export const STAGE_BANDS: readonly StageBand[] = [
     min: 60,
     max: 80,
     blurb:
-      "Du setzt KI bewusst ein und kannst deine Prüfschritte erklären. Kläre die rechtlichen und betrieblichen Details deiner Rolle.",
+      "Du kennst dich mit KI schon gut aus. Mit den nächsten Schritten holst du nach, was dir noch fehlt.",
   },
   {
     level: 5,
@@ -369,7 +373,7 @@ export const STAGE_BANDS: readonly StageBand[] = [
     min: 80,
     max: 100,
     blurb:
-      "Du prüfst KI-Ergebnisse kritisch, schützt Daten und dokumentierst wichtige Entscheidungen. Vertiefe das Thema mit dem niedrigsten Wert.",
+      "Nach deinen Antworten kennst du dich mit KI sehr gut aus. Mit den nächsten Schritten kannst du prüfen, ob das stimmt.",
   },
 ] as const;
 

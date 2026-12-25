@@ -92,12 +92,14 @@
   display: block;
   width: 100%;
   height: auto;
+  overflow: visible;
 }
 
+/* In the drawing's own units: a phone shows it at about 0.85 of its size. */
 [data-course-figure] .plot-wrap text {
   fill: var(--figure-ink);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 17.5px;
 }
 
 /* The value beside the plot says the same, larger. */
@@ -149,8 +151,11 @@
   text-transform: uppercase;
 }
 
-/* The groups' values stand above; two of the three are not close to zero. */
-[data-course-figure] .sim-stats > div:nth-child(2) .sub {
+/*
+ * The first one calls the link causal, which it is not. The second one sums up
+ * the groups' values above it, and two of the three are not close to zero.
+ */
+[data-course-figure] .sim-stats > div:nth-child(-n + 2) .sub {
   display: none;
 }
 
@@ -186,7 +191,7 @@
   }
 
   [data-course-figure] .plot-wrap text {
-    font-size: 11.5px;
+    font-size: 12px;
   }
 }
 

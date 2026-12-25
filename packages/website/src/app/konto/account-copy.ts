@@ -63,7 +63,6 @@ export interface AccountPageCopy {
   readonly sectionSettings: string;
   readonly privacyNavigationLabel: string;
   readonly privacyLink: string;
-  readonly privacySummary: string;
   readonly ownerStatisticsTitle: string;
   readonly ownerStatisticsBody: string;
 }
@@ -109,7 +108,7 @@ export const ACCOUNT_COPY = {
     coursesHeading: "Meine Kurse",
     availableCoursesHeading: "Weitere Kurse",
     accountRequiredNote:
-      "Bei den vier Grundlagenkursen synchronisiert ein Konto Fortschritt und Abschluss geräteübergreifend. Die vier Kurse zum visuellen Lernen gehen auch ohne Konto.",
+      "Die vier Grundlagenkurse öffnen sich nur mit einem Konto. Die vier Kurse zum visuellen Lernen kannst du auch ohne Anmeldung benutzen.",
     levelFilterLabel: "Niveau",
     allLevels: "Alle",
     sortLabel: "Sortierung",
@@ -152,12 +151,11 @@ export const ACCOUNT_COPY = {
     ],
     localDataHeading: "Gespeicherter Lernstand",
     localDataBody:
-      "Ohne Anmeldung bleiben Kursfortschritt, Checkpoints und Arbeitsbelege in diesem Browser. Ein Lernkonto synchronisiert sie. Historische Aktivitätsdaten bleiben aus Kompatibilitätsgründen im Export und gelten nicht als Nachweis.",
+      "Mit Anmeldung speichert dein Konto Kursfortschritt, Checkpoints und Arbeitsbelege. Ohne Anmeldung bleiben sie nur in diesem Browser. Ältere Aktivitätsdaten stehen noch im Export, zählen aber nicht als Nachweis.",
     sectionNavigationLabel: "Kontobereiche",
     sectionSettings: "Konto verwalten",
     privacyNavigationLabel: "Kontodatenschutz",
     privacyLink: "Datenschutz und Datenverwaltung",
-    privacySummary: "Export, Kursfortschritt zurücksetzen und Konto löschen.",
     ownerStatisticsTitle: "Betriebsstatistik",
     ownerStatisticsBody:
       "Reichweite, Nutzung und Kursverlauf der Seite. Dieser Link erscheint nur im Betreiberkonto.",
@@ -202,7 +200,7 @@ export const ACCOUNT_COPY = {
     coursesHeading: "My courses",
     availableCoursesHeading: "Available courses",
     accountRequiredNote:
-      "For the four foundation courses, an account syncs progress and completion across devices. The four visual-learning courses work without one.",
+      "The four foundation courses open only with an account. You can use the four visual-learning courses without signing in too.",
     levelFilterLabel: "Level",
     allLevels: "All",
     sortLabel: "Sort",
@@ -245,13 +243,11 @@ export const ACCOUNT_COPY = {
     ],
     localDataHeading: "Saved learning state",
     localDataBody:
-      "Without sign-in, course progress, checkpoints and work artifacts stay in this browser. A learning account syncs them. Historical activity data remains in exports for compatibility and does not count as a record.",
+      "When you are signed in, your account saves course progress, checkpoints and work artifacts. Without sign-in they stay only in this browser. Older activity data is still part of the export, but it does not count as a record.",
     sectionNavigationLabel: "Account sections",
     sectionSettings: "Manage account",
     privacyNavigationLabel: "Account privacy",
     privacyLink: "Privacy and data controls",
-    privacySummary:
-      "Export data, reset course progress, and delete the account.",
     ownerStatisticsTitle: "Operating statistics",
     ownerStatisticsBody:
       "Reach, usage and course progress across the site. Only the operator account sees this link.",

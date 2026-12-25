@@ -1,30 +1,51 @@
+import type { DemoSlug } from "@/lib/demos";
 import type { Locale } from "@/lib/i18n/locale";
 
 /** Page words of the /demos hub, the demo pages, their error boundaries and share cards. */
 export const DEMOS_PAGE_COPY = {
   de: {
     metadata: {
-      title: "Demos zum Anfassen",
+      title: "Demos zu den Workshops",
       description: (count: number) =>
-        `${count} Demos, eine je Workshop: Zieh an einer Zahl und sieh, was kippt. Im Browser, ohne Konto, ohne KI, mit deinem eigenen Material.`,
+        `Zu jedem der ${count} Workshops gibt es eine Demo mit einem erfundenen Fall. Du brauchst nur einen Browser und kein Konto, und was du eingibst, bleibt auf deinem Gerät.`,
       openGraphDescription: (count: number) =>
-        `${count} Demos aus den loehrning.ai-Workshops: Zieh an einer Zahl und sieh, was kippt. Im Browser, ohne Konto, ohne KI.`,
+        `Zu jedem der ${count} Workshops gibt es eine Demo mit einem erfundenen Fall, die du ohne Konto im Browser öffnest.`,
       missingTitle: "Demo nicht gefunden",
       detailSuffix: "Demo",
     },
     catalog: {
       /** The line above the title on the share card. */
-      kicker: "Demos · im Browser",
+      kicker: "Demos im Browser",
       heading: "Probier die Workshops im Browser aus",
       lede: (min: number, max: number) =>
-        `Zu jedem Workshop gibt es eine Demo von ${min} bis ${max} Minuten mit einem erfundenen Fall. Die Dateien und einen Skill für Claude kannst du mitnehmen.`,
-      privacy: "Eigene Daten, die du einfügst, bleiben in deinem Browser-Tab. In den Demos rechnet keine KI, und du brauchst kein Konto.",
+        `Zu jedem Workshop gibt es eine Demo, in der du in ${min} bis ${max}\u00a0Minuten einen erfundenen Fall löst. Die Dateien dazu kannst du herunterladen.`,
+      privacy: "Du brauchst kein Konto. Was du eingibst, bleibt in deinem Browser. In den Demos läuft keine KI.",
       listHeading: "Die Demos",
-      minutes: (minutes: number) => `${minutes} Minuten`,
-      workshop: (topic: string) => `Workshop ${topic}`,
+      /** The visible link of a demo; its accessible name adds the demo's title. */
+      open: "Demo öffnen",
+      minutes: (minutes: number) => `${minutes}\u00a0Minuten`,
+      /** The link to the demo's workshop; its accessible name adds the topic. */
+      workshop: "Zum Workshop",
+      /** Under each picture: what you do in the demo, with the numbers the picture shows (page.test.tsx compares them). */
+      captions: {
+        "ki-prognosen-einschaetzen":
+          "Das Tool nennt für seine Prognose 94,2\u00a0% Genauigkeit. Die einfachste Regel, „wie letzte Woche“, kommt auf 92,6\u00a0%. Du entscheidest, wann die Prognose ohne Freigabe in die Planung darf.",
+        "geschaeftsberichte-mit-ki-lesen":
+          "Du zählst je 1.000 verschickte Stück die Mängelmeldungen (2,51), die betroffenen Stück (309) oder die verschrotteten (168). Je nachdem ist die Qualität besser, gleich oder schlechter geworden.",
+        "datenbereitschaft-fuer-ki":
+          "Im Probelauf nannte Claude für April 75.890\u00a0€ Abo-Umsatz, weil in der Datei der Anfangsstand fehlte. Richtig sind 334.675\u00a0€. Du füllst eine Karte mit fünf Kästchen aus, die den Fehler findet.",
+        "esg-berichte-mit-ki":
+          "Ein Weingut wirbt mit zertifizierten Bio-Weinbergen. Du prüfst das Zertifikat dazu: Es ist seit 46\u00a0Tagen abgelaufen und gilt nur für 12 von 40\u00a0Hektar.",
+        "audit-vorbereitung-mit-ki":
+          "Der Ordner sieht voll aus. Du gleichst die Papiere mit den 13 Fragen des Arbeitsinspektors ab und findest nur für 2 davon einen Beleg.",
+        "angebote-mit-ki-vergleichen":
+          "Du rechnest Fracht, Lager und Einmalkosten dazu. Das Angebot aus Poznań hat den niedrigsten Stückpreis und ist mit 26.554\u00a0€ am Ende das teuerste.",
+        "ursachen-mit-ki-finden":
+          "Aus Deutschland kommen 55\u00a0% weniger Bestellungen über 2\u00a0kg. Du testest fünf Verdächtige an den Daten des Onlineshops, bis die Ursache feststeht.",
+      } satisfies Record<DemoSlug, string>,
       provenance:
-        "Die Firmen und Zahlen in den Demos sind erfunden und bauen auf den Fällen aus den Workshops auf. Wo eine Demo eine Antwort von Claude zeigt, ist es die Aufzeichnung eines echten Laufs.",
-      toWorkshops: "Zu den Workshops",
+        "Alle Firmen und Zahlen in den Demos sind erfunden, die Fälle stammen aus den Workshops. Zeigt eine Demo eine Antwort von Claude, dann ist diese Antwort echt und vorher aufgezeichnet.",
+      toWorkshops: "Alle Workshops ansehen",
     },
     detail: {
       home: "Start",
@@ -181,12 +202,12 @@ export const DEMOS_PAGE_COPY = {
     },
     errors: {
       indexHeading: "Die Demos konnten nicht geladen werden.",
-      indexBody: "Lade die Seite neu oder öffne die Kurse.",
+      indexBody: "Lade die Seite neu oder sieh dir die Workshops an.",
       detailKicker: "Demo nicht verfügbar",
       detailHeading: "Diese Demo konnte nicht geladen werden.",
       detailBody: "Lade die Demo neu oder öffne die Übersicht.",
       retry: "Erneut laden",
-      courses: "Zu den Kursen",
+      workshops: "Zu den Workshops",
       gallery: "Zu den Demos",
     },
     og: {
@@ -197,26 +218,43 @@ export const DEMOS_PAGE_COPY = {
   },
   en: {
     metadata: {
-      title: "Hands-on demos",
+      title: "Workshop demos",
       description: (count: number) =>
-        `${count} demos, one per workshop: pull on a number and watch what tips. In your browser, no account, no AI, with your own material.`,
+        `Each of the ${count} workshops has a demo with an invented case. All you need is a browser and no account, and what you enter stays on your device.`,
       openGraphDescription: (count: number) =>
-        `${count} demos from the loehrning.ai workshops: pull on a number and watch what tips. In your browser, no account, no AI.`,
+        `Each of the ${count} workshops has a demo with an invented case that opens in your browser without an account.`,
       missingTitle: "Demo not found",
       detailSuffix: "Demo",
     },
     catalog: {
-      kicker: "Demos · in your browser",
+      kicker: "Demos in your browser",
       heading: "Try the workshops in your browser",
       lede: (min: number, max: number) =>
-        `Each workshop has a demo of ${min} to ${max} minutes with an invented case. You can take the files and a skill for Claude with you.`,
-      privacy: "Your own data stays in your browser tab when you paste it. No AI does the working in the demos, and you need no account.",
+        `Each workshop has a demo in which you solve an invented case in ${min} to ${max}\u00a0minutes. You can download the files that go with it.`,
+      privacy: "You need no account. What you enter stays in your browser. No AI runs in the demos.",
       listHeading: "The demos",
-      minutes: (minutes: number) => `${minutes} minutes`,
-      workshop: (topic: string) => `${topic} workshop`,
+      open: "Open the demo",
+      minutes: (minutes: number) => `${minutes}\u00a0minutes`,
+      workshop: "To the workshop",
+      captions: {
+        "ki-prognosen-einschaetzen":
+          "The tool claims 94.2% accuracy for its forecast. The simplest rule, “same as last week”, reaches 92.6%. You decide when the forecast may go into planning without sign-off.",
+        "geschaeftsberichte-mit-ki-lesen":
+          "Per 1,000 units shipped you count the defect reports (2.51), the units affected (309) or the units scrapped (168). Depending on which you pick, quality got better, stayed the same or got worse.",
+        "datenbereitschaft-fuer-ki":
+          "In a trial run Claude gave €75,890 of subscription revenue for April, because the opening balance was missing from the file. The right figure is €334,675. You fill in a card with five boxes that catches the mistake.",
+        "esg-berichte-mit-ki":
+          "A winery advertises certified organic vineyards. You check the certificate: it expired 46\u00a0days ago and covers only 12 of 40\u00a0hectares.",
+        "audit-vorbereitung-mit-ki":
+          "The folder looks full. You match its papers with the labour inspector's 13 questions and find proof for only 2 of them.",
+        "angebote-mit-ki-vergleichen":
+          "You add freight, storage and one-off costs. The offer from Poznań has the lowest unit price and ends up the most expensive at €26,554.",
+        "ursachen-mit-ki-finden":
+          "Orders over 2\u00a0kg from Germany are down 55%. You test five suspects against the online shop's data until you know the cause.",
+      } satisfies Record<DemoSlug, string>,
       provenance:
-        "The companies and numbers in the demos are invented and built on the cases from the workshops. Where a demo shows an answer from Claude, it is a recording of a real run.",
-      toWorkshops: "To the workshops",
+        "All companies and numbers in the demos are invented, and the cases come from the workshops. If a demo shows an answer from Claude, that answer is real and was recorded beforehand.",
+      toWorkshops: "See all workshops",
     },
     detail: {
       home: "Home",
@@ -371,12 +409,12 @@ export const DEMOS_PAGE_COPY = {
     },
     errors: {
       indexHeading: "The demos could not be loaded.",
-      indexBody: "Reload the page or open the courses.",
+      indexBody: "Reload the page or have a look at the workshops.",
       detailKicker: "Demo unavailable",
       detailHeading: "This demo could not be loaded.",
       detailBody: "Reload the demo or open the overview.",
       retry: "Reload",
-      courses: "View courses",
+      workshops: "See the workshops",
       gallery: "All demos",
     },
     og: {

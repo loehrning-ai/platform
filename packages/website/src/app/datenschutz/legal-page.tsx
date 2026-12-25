@@ -5,7 +5,7 @@ import {
   TEXT_BODY,
   TEXT_GRID,
   TEXT_WITH_LINKS,
-} from "@/app/hilfe/text-layout";
+} from "@/components/site/text-layout";
 
 /*
  * The layout of the privacy notice in both languages. It never touches the

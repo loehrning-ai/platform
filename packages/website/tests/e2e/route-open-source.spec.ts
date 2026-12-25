@@ -146,7 +146,9 @@ test("detail: the one command copies, nothing overflows, every stored file serve
         if (browserName === "chromium" && width === 1440) {
           const copy = page
             .getByRole("region", { name: OPEN_SOURCE_DETAIL_COPY.de.oneCommand })
-            .getByRole("button");
+            .getByRole("button", {
+              name: SOFTWARE_GUIDE_COPY.de.copyCommand(artifact.title),
+            });
           await copy.click();
           await expect(copy).toHaveText(SOFTWARE_GUIDE_COPY.de.copied);
           expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PosterArt } from "@/components/plakat/poster-art";
 import { SITE_CONTAINER, SITE_H1, SITE_LEAD, SITE_LINK } from "@/components/site/classes";
 import { cx } from "@/components/werk/cx";
-import { posterTitleFallbackStyle } from "@/lib/plakat/fit";
+import { posterTitleStyle } from "@/lib/plakat/fit";
 import { plakatClass, workshopPlakat, type WorkshopPlakat } from "@/lib/plakat/palettes";
 import "./workshop-band.css";
 
@@ -23,19 +23,19 @@ const SHORT_WORD = 12;
 /**
  * A hyphenated word stays whole ("Audit-Vorbereitung", "Gradba-Pro") where it
  * has the room, so a balanced headline never opens with half of it. On the
- * smallest phones it may break.
+ * smallest phones it may break; `longWord` says from which width it no longer
+ * does.
  */
-export function wholeWords(text: string): ReactNode {
+export function wholeWords(
+  text: string,
+  longWord = "@min-[21rem]:whitespace-nowrap lg:whitespace-nowrap",
+): ReactNode {
   return text.split(" ").map((word, index) => (
     <Fragment key={index}>
       {index > 0 ? " " : null}
       {word.includes("-") ? (
         <span
-          className={
-            word.length <= SHORT_WORD
-              ? "whitespace-nowrap"
-              : "@min-[21rem]:whitespace-nowrap lg:whitespace-nowrap"
-          }
+          className={word.length <= SHORT_WORD ? "whitespace-nowrap" : longWord}
         >
           {word}
         </span>
@@ -93,7 +93,7 @@ export function WorkshopBand({
               SITE_H1,
               "mt-6 [--text-poster:clamp(2.5rem,1.7rem+3.1vw,4.5rem)] text-[length:min(var(--text-poster),calc(100cqi/var(--fit,0.01)))] leading-[1.02] lg:mt-12",
             )}
-            style={posterTitleFallbackStyle(title)}
+            style={posterTitleStyle(title)}
           >
             {wholeWords(title)}
             {subtitle ? (

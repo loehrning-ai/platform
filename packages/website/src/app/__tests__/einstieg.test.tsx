@@ -86,6 +86,19 @@ describe("/einstieg locale content", () => {
     );
   });
 
+  it.each([
+    ["de", "kurze Erklärung"],
+    ["en", "short explanation"],
+  ] as const)(
+    "leads from the first lines straight to the explanation of AI (%s)",
+    async (locale, name) => {
+      await renderPage(locale);
+      const href = screen.getByRole("link", { name }).getAttribute("href");
+      const target = document.getElementById(href!.split("#")[1]);
+      expect(target).toContainElement(screen.getByTestId("beispiel-cards"));
+    },
+  );
+
   it("counts tasks, courses and workshops from their catalogs", async () => {
     await renderPage("de");
 
