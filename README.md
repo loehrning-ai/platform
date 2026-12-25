@@ -38,7 +38,7 @@ bun run ci
 
 `bun run ci` (also `bun run verify`) is the same gate pull requests and `main` must pass: static checks and the full unit suite, then one production build, the server-log privacy probe and twenty capability cases in both languages on Chromium and WebKit. The forty browser executions include learning progress, navigation, reader/glossary controls, accessibility and W04/W05 kit/deck/demo handoffs. The baseline rejects missing, skipped, retried and flaky cases. WebKit runs in small fresh batches against the same build.
 
-Run one part with `bun run ci:static`, `bun run ci:unit` or `bun run ci:browser`. The full public browser suite, mocked account DOM and full advisory/licence audits remain in the daily and manually dispatched `Extended` workflow. See [the CI contract](packages/website/docs/ci-contract.md) and [the change workflow](CONTRIBUTING.md).
+Run one part with `bun run ci:static`, `bun run ci:unit` or `bun run ci:browser`. The full public browser suite, mocked account DOM and full advisory/licence audits remain in the weekly and manually dispatched `Extended` workflow. See [the CI contract](packages/website/docs/ci-contract.md) and [the change workflow](CONTRIBUTING.md).
 
 `bun run test:e2e` builds, then runs every desktop and phone Chromium spec. Direct
 production-browser commands build first, preventing stale `.next` output from

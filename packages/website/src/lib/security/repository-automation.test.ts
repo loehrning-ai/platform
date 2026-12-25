@@ -187,9 +187,9 @@ describe("workflow shape", () => {
     }
   });
 
-  it("runs complete Extended coverage daily without retry or quarantine suppression", () => {
+  it("runs complete Extended coverage weekly without retry or quarantine suppression", () => {
     const extended = workflow("nightly.yml");
-    expect(extended.on?.schedule).toEqual([{ cron: "17 4 * * *" }]);
+    expect(extended.on?.schedule).toEqual([{ cron: "17 5 * * 1" }]);
     expect(Object.hasOwn(extended.on ?? {}, "workflow_dispatch")).toBe(true);
     expect(Object.keys(extended.jobs).sort()).toEqual(["browser", "hygiene", "konto-dom", "webkit"]);
     expect(extended.jobs.browser.strategy?.["fail-fast"]).toBe(false);
@@ -244,8 +244,8 @@ describe("docs/ci-contract.md", () => {
     expect(workflowFiles.filter((file) => /codeql/i.test(file))).toEqual([]);
   });
 
-  it("documents daily coverage, first-attempt failures and the optional latest-run release gate", () => {
-    expect(doc).toMatch(/Daily 04:17 UTC, manual dispatch/);
+  it("documents weekly coverage, first-attempt failures and the optional latest-run release gate", () => {
+    expect(doc).toMatch(/Mondays 05:17 UTC, manual dispatch/);
     expect(doc).toMatch(/zero automatic retries and fails on flaky tests/);
     expect(doc).toMatch(/failed trace retained/);
     expect(doc).toMatch(/there is no quarantine exclusion/);

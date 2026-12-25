@@ -6,7 +6,7 @@ credentials. Deployment is a separate exact-SHA release operation.
 
 ## Pipeline
 
-One workflow verifies the application, one runs the daily extended matrix, and
+One workflow verifies the application, one runs the weekly extended matrix, and
 dependency/security workflows enforce their separate merge contracts. The scripts a job calls are
 the scripts a contributor runs: `scripts/ci.mjs` owns the step lists, and the
 root `ci*` commands run it inside the provider-free environment scrubber.
@@ -14,7 +14,7 @@ root `ci*` commands run it inside the provider-free environment scrubber.
 | Workflow file                | Name                      | Runs on                                   | Role                                                                  |
 | ---------------------------- | ------------------------- | ----------------------------------------- | --------------------------------------------------------------------- |
 | `ci.yml`                     | Verify                    | pull requests, push to `main`             | The application gate. Its `verify` check is the release signal.     |
-| `nightly.yml`                | Extended                  | Daily 04:17 UTC, manual dispatch          | Full public regression coverage, mobile baseline, account DOM and hygiene. |
+| `nightly.yml`                | Extended                  | Mondays 05:17 UTC, manual dispatch        | Full public regression coverage, mobile baseline, account DOM and hygiene. |
 | `dependency-review.yml`      | Dependency Review         | pull requests                             | GitHub's dependency-graph diff. Informational for deploys.            |
 | `dependency-submission.yml`  | Bun Dependency Submission | `bun.lock` or `package.json` change on `main`, weekly | Feeds the dependency graph. Ignored by deploys. |
 
@@ -117,9 +117,11 @@ bun run deploy:production -- --require-extended --wait --yes
 green on that commit. A pending or failing latest run is rejected. Without the
 flag, Extended is not required. `--require-nightly` remains a compatibility alias.
 
-## Daily extended run (`nightly.yml`)
+## Weekly extended run (`nightly.yml`)
 
-Runs daily at 04:17 UTC and on `workflow_dispatch`. It runs the full desktop
+Runs on Mondays at 05:17 UTC and on `workflow_dispatch`. It is weekly because a
+daily run repeats the same failure email for a commit that has not changed; the
+file keeps its name because the release command addresses it. It runs the full desktop
 Chromium suite (two shards, one build each), five small mobile WebKit baseline
 batches against one build, the mocked-session `/konto` DOM suite, and
 `bun run ci:hygiene` (`bun audit` at every level and the licence audit). Every

@@ -121,7 +121,7 @@ export const GROUPS = {
       site("migrations:check", "migrations:check"),
       root("verify:workspace-contract", "verify:workspace-contract"),
       root("artifact-assets:check", "artifact-assets:check"),
-      // A critical advisory blocks the PR; the full advisory audit also runs daily.
+      // A critical advisory blocks the PR; the full advisory audit runs weekly.
       root("audit:critical", "audit:critical"),
       { name: "smoke.list files exist", run: checkSmokeListExists },
     ],

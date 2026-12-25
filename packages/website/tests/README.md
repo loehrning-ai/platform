@@ -21,7 +21,7 @@ build output changed while the gate was running.
   duplicated, skipped, expected-failure or flaky cases. Update the explicit
   capability contract when deliberately changing scope; retain exhaustive
   coverage in Extended. Both locked browsers must be installed.
-- **Public (full suite, daily):** every spec on desktop Chromium (`chromium`
+- **Public (full suite, weekly):** every spec on desktop Chromium (`chromium`
   project), plus the capability baseline on the iPhone 13 WebKit viewport
   (`mobile-webkit`). Phone specs in the full Chromium tier set their own phone
   context (`test.use` with a phone viewport, `isMobile` and `hasTouch`);
@@ -32,7 +32,7 @@ build output changed while the gate was running.
   build. The scheduled workflow disables retries and fails on flaky verdicts.
   Failed traces are retained. Do not remove a failing test/job or add a
   quarantine exclusion to hide a regression.
-- **Konto DOM, mocked session (runs daily):** the `konto-dom-mocked` project
+- **Konto DOM, mocked session (runs weekly):** the `konto-dom-mocked` project
   builds with three fictional-but-well-formed public Supabase variables and
   serves the endpoints the server calls during SSR from an in-process preload
   (`tests/e2e/fixtures/mock-auth-backend.cjs`), so the signed-in `/konto` DOM
