@@ -41,8 +41,8 @@ describe("UserProgressSync client boundary", () => {
 
     expect(source).toContain('from "next/dynamic"');
     expect(source).toContain("{ ssr: false }");
-    expect(source).not.toContain("@/lib/progress/store");
-    expect(source).not.toContain("@/lib/progress/account-deletion-control");
+    expect(source).not.toContain("@/features/courses/progress/lib/store");
+    expect(source).not.toContain("@/features/courses/progress/lib/account-deletion-control");
   });
 
   it("renders no server markup", () => {

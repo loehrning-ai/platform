@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { DsChapterLayoutClient } from "@/components/data-science/ds-chapter-layout-client";
-import { getDsLocaleRegistry } from "@/lib/data-science/content";
+import { DsChapterLayoutClient } from "@/features/courses/data-science/components/ds-chapter-layout-client";
+import { getDsLocaleRegistry } from "@/features/courses/data-science/lib/content";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 
 export default async function DsChapterLayout({

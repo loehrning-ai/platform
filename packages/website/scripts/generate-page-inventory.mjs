@@ -26,12 +26,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const { CRAWL_CONTRACT, SITE_ORIGIN } = await import(join(ROOT, "src/lib/crawl/contract.ts"));
 const { SITE_CONTENT_DATE } = await import(join(ROOT, "src/lib/content-freshness.ts"));
-const { books } = await import(join(ROOT, "src/lib/books.ts"));
-const { getBookChapterList } = await import(join(ROOT, "src/lib/book-reader-content.ts"));
+const { books } = await import(join(ROOT, "src/features/books/lib/books.ts"));
+const { getBookChapterList } = await import(join(ROOT, "src/features/books/lib/book-reader-content.ts"));
 const { demos } = await import(join(ROOT, "src/lib/demos.ts"));
 const { BLOG_POSTS } = await import(join(ROOT, "src/lib/blog-metadata.ts"));
-const { IMPORTED_COURSE_CATALOG } = await import(join(ROOT, "src/lib/courses/catalog.ts"));
-const { OPEN_SOURCE_ARTIFACTS } = await import(join(ROOT, "src/lib/open-source/artifacts.ts"));
+const { IMPORTED_COURSE_CATALOG } = await import(join(ROOT, "src/features/courses/catalog/catalog.ts"));
+const { OPEN_SOURCE_ARTIFACTS } = await import(join(ROOT, "src/features/open-source/lib/artifacts.ts"));
 
 const OWNER = "Tim Löhr";
 const GENERATED_DATE = SITE_CONTENT_DATE;
@@ -121,7 +121,7 @@ const bookRows = books.map((book) =>
     `${SITE_ORIGIN}/buecher/${book.id}`,
     book.title,
     book.description,
-    `src/lib/books.ts + content/books/${book.id}/`,
+    `src/features/books/lib/books.ts + content/books/${book.id}/`,
     `catalog lastReviewed ${book.lastReviewed}`,
     OWNER,
   ]),
@@ -161,7 +161,7 @@ const importedCourseRows = IMPORTED_COURSE_CATALOG.map((course) =>
     `${SITE_ORIGIN}${course.href}`,
     course.title,
     course.description,
-    "src/lib/courses/catalog.ts",
+    "src/features/courses/catalog/catalog.ts",
     `source revision ${course.sourceCommit}`,
     OWNER,
   ]),
@@ -172,7 +172,7 @@ const openSourceArtifactRows = OPEN_SOURCE_ARTIFACTS.map((artifact) =>
     `${SITE_ORIGIN}${artifact.href}`,
     artifact.title,
     artifact.description,
-    "src/lib/open-source/artifacts.ts",
+    "src/features/open-source/lib/artifacts.ts",
     `source revision ${artifact.source.revision}`,
     OWNER,
   ]),
@@ -208,10 +208,10 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 \`\`\`
 
 - Source of truth: \`src/lib/crawl/contract.ts\` (crawl contract) plus the
-  content catalogs (\`src/lib/books.ts\`, book chapter manifests,
+  content catalogs (\`src/features/books/lib/books.ts\`, book chapter manifests,
   \`src/lib/demos.ts\`,
-  \`src/lib/blog-metadata.ts\`, \`src/lib/courses/catalog.ts\`,
-  \`src/lib/open-source/artifacts.ts\`).
+  \`src/lib/blog-metadata.ts\`, \`src/features/courses/catalog/catalog.ts\`,
+  \`src/features/open-source/lib/artifacts.ts\`).
 - Generated from the canonical content date: ${GENERATED_DATE}. Owner of every page: ${OWNER}.
 - This is a mechanically generated publication inventory, not a fabricated
   keyword, schema, or internal-link audit. It includes only values proved by

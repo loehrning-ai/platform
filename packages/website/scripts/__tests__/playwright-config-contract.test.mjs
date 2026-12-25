@@ -166,7 +166,7 @@ function workflowJobs(file) {
     .filter((block) => block.includes("E2E_GLOBAL_TIMEOUT"));
 }
 
-test("every CI and daily browser job gives Playwright a budget under its job timeout", () => {
+test("every CI and Extended browser job gives Playwright a budget under its job timeout", () => {
   const ciJobs = workflowJobs("ci.yml");
   assert.ok(ciJobs.length >= 1, "the browser smoke job must set a budget");
 

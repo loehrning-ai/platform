@@ -44,7 +44,7 @@ export const SAFE_VALUE = /^[a-z0-9][a-z0-9_-]{0,47}$/;
 export const ANALYTICS_PROP_KEYS = ["subject", "facet"] as const;
 export type AnalyticsPropKey = (typeof ANALYTICS_PROP_KEYS)[number];
 
-/** Mirror of COURSE_SLUGS in src/lib/course/types.ts. */
+/** Mirror of COURSE_SLUGS in src/features/courses/core/types.ts. */
 export const ANALYTICS_COURSE_SLUGS = [
   "ki-fuehrerschein",
   "eu-ai-act-kurs",
@@ -187,7 +187,7 @@ export type AnalyticsKiCheckStep = (typeof ANALYTICS_KI_CHECK_STEPS)[number];
 export const ANALYTICS_FAILURE_SOURCES = ["progress_sync", "ai_grading"] as const;
 export type AnalyticsFailureSource = (typeof ANALYTICS_FAILURE_SOURCES)[number];
 
-/** Mirror of ProgressSyncFailure in src/lib/progress/sync-status.ts. */
+/** Mirror of ProgressSyncFailure in src/features/courses/progress/lib/sync-status.ts. */
 export const ANALYTICS_PROGRESS_SYNC_FAILURES = [
   "permanent",
   "retry_exhausted",

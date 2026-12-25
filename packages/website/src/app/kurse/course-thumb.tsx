@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { coursePeoplePicture } from "@/components/course/course-people-picture";
+import { coursePeoplePicture } from "@/features/courses/components/course-people-picture";
 import { PosterThumb, POSTER_THUMB_SIZE } from "@/components/plakat/poster-thumb";
 import { cx } from "@/components/werk/cx";
 import { coursePlakat } from "@/lib/plakat/palettes";

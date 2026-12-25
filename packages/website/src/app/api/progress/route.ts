@@ -12,13 +12,13 @@ import {
   hashedAuthenticatedRateLimitKey,
   hashedClientRateLimitKey,
 } from "@/lib/security/rate-limit";
-import { isUnifiedProgress } from "@/lib/progress/server-sync";
+import { isUnifiedProgress } from "@/features/courses/progress/lib/server-sync";
 import {
   fetchUnifiedProgressForUser,
   isRowSizeViolation,
   upsertUnifiedProgressForUser,
-} from "@/lib/progress/server-store";
-import type { UnifiedProgress } from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/server-store";
+import type { UnifiedProgress } from "@/features/courses/progress/lib/types";
 
 const MAX_PROGRESS_PAYLOAD_BYTES = 262_144;
 

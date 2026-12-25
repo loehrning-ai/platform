@@ -2,8 +2,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   getLessonMissionProfile,
   type LessonMissionProbe,
-} from "../../src/lib/course-projects/lesson-missions";
-import { getCourseProjectLocalLearningReceipt } from "../../src/lib/course-projects/types";
+} from "../../src/features/courses/projects/lib/lesson-missions";
+import { getCourseProjectLocalLearningReceipt } from "../../src/features/courses/projects/lib/types";
 import {
   collectBrowserErrors,
   meaningfulBrowserErrors,

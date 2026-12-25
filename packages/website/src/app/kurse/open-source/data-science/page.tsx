@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DataScienceLocaleProvider } from "@/components/data-science/locale-context";
-import { getDataScienceCourseCopy } from "@/lib/data-science/course-copy";
+import { DataScienceLocaleProvider } from "@/features/courses/data-science/components/locale-context";
+import { getDataScienceCourseCopy } from "@/features/courses/data-science/lib/course-copy";
 import {
   DATA_SCIENCE_CONFIG,
   DATA_SCIENCE_CONFIG_DE,
-} from "@/lib/data-science/config";
+} from "@/features/courses/data-science/lib/config";
 import {
   DS_TRANSLATED_CORE_CHAPTER_IDS,
   getDsTranslatedCoreChapterMeta,
-} from "@/lib/data-science/localized-core-meta";
-import { getDsOverviewComponent } from "@/lib/data-science/overview-content";
+} from "@/features/courses/data-science/lib/localized-core-meta";
+import { getDsOverviewComponent } from "@/features/courses/data-science/lib/overview-content";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { JsonLd, SITE_URL, type JsonLdGraph } from "@/lib/seo/json-ld";
@@ -18,7 +18,7 @@ import {
   buildTechnicalCourseJsonLd,
   buildTechnicalCourseMetadata,
   technicalCourseHref,
-} from "@/lib/technical-courses/routes";
+} from "@/features/courses/technical/routes";
 import { DataScienceLandingReaderShell } from "./landing-reader-shell";
 
 const CANONICAL_PATH = "/kurse/open-source/data-science";

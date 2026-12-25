@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GET } from "./route";
 import { SITE_CONTENT_DATE } from "@/lib/content-freshness";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { getMachineCourse } from "@/lib/machine-surfaces";
 
 describe("GET /api/courses.json", () => {

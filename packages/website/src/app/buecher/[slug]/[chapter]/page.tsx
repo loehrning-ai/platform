@@ -2,20 +2,20 @@ export const runtime = "nodejs";
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { books, getBookById } from "@/lib/books";
+import { books, getBookById } from "@/features/books/lib/books";
 import {
   getBookChapterList,
   loadBookChapter,
   loadBookManifest,
   getChapterNeighbours,
-} from "@/lib/book-reader-content";
-import { ChapterReader } from "@/components/book-reader/chapter-reader";
-import { renderChapterSegments } from "@/components/book-reader/chapter-markdown";
-import { DirectiveError, hasDirectives } from "@/lib/book-directives";
-import { FigureLoadError } from "@/lib/book-figures";
+} from "@/features/books/lib/book-reader-content";
+import { ChapterReader } from "@/features/books/reader/chapter-reader";
+import { renderChapterSegments } from "@/features/books/reader/chapter-markdown";
+import { DirectiveError, hasDirectives } from "@/features/books/lib/book-directives";
+import { FigureLoadError } from "@/features/books/lib/book-figures";
 import { TokenError } from "@/lib/figures";
-import { OpenWithYourAiRegion } from "@/components/course/open-with-your-ai-region";
-import { isInsightBook } from "@/lib/book-experience";
+import { OpenWithYourAiRegion } from "@/features/courses/components/open-with-your-ai-region";
+import { isInsightBook } from "@/features/books/lib/book-experience";
 import { ResourceContextBanner } from "@/components/learning/resource-context-banner";
 import { bookUri } from "@/lib/mcp/uris";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
@@ -26,7 +26,7 @@ import {
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { SITE_URL } from "@/lib/seo/json-ld";
 import { defaultSocialImage } from "@/lib/seo/page-metadata";
-import { getBookDisplay } from "../../book-copy";
+import { getBookDisplay } from "@/features/books/lib/book-copy";
 
 interface Params {
   readonly params: Promise<{
@@ -151,7 +151,7 @@ export default async function ChapterPage({ params }: Params) {
     ? renderChapterSegments({ rawMarkdown: loaded.rawMarkdown, locale })
     : undefined;
   const figureBlocks = segments?.some((segment) => segment.kind === "directive")
-    ? await (await import("@/components/book-reader/figures/build-blocks")).buildChapterFigureBlocks(book.id, locale, segments)
+    ? await (await import("@/features/books/reader/figures/build-blocks")).buildChapterFigureBlocks(book.id, locale, segments)
     : undefined;
 
   return (

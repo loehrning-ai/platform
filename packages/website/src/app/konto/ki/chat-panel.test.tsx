@@ -21,7 +21,7 @@ const owner = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/lib/progress/browser-learning-storage", () => ({
+vi.mock("@/features/courses/progress/lib/browser-learning-storage", () => ({
   getLearningOwnerContext: () => owner.value,
   getOwnedLocalLearningItem: (key: string) => store.get(key) ?? null,
   setOwnedLocalLearningItem: (key: string, value: string) => {
@@ -30,7 +30,7 @@ vi.mock("@/lib/progress/browser-learning-storage", () => ({
   },
 }));
 
-vi.mock("@/lib/progress/use-learning-owner-generation", () => ({
+vi.mock("@/features/courses/progress/lib/use-learning-owner-generation", () => ({
   useLearningOwnerGeneration: () => owner.value.generation,
 }));
 

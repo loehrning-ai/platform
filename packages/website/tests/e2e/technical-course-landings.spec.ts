@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { TECHNICAL_COURSE_ROUTES } from "../../src/lib/technical-courses/routes";
+import { TECHNICAL_COURSE_ROUTES } from "../../src/features/courses/technical/routes";
 
 const COURSES = Object.values(TECHNICAL_COURSE_ROUTES);
 

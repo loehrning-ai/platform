@@ -1,6 +1,6 @@
-import { VerificationPage } from "@/components/course/kurs/verification-page";
+import { VerificationPage } from "@/features/courses/components/kurs/verification-page";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { resolveFoundationCourseContentLocale } from "@/lib/course/localization";
+import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 
 export default async function EuAiActVerifizierungPage() {
   const locale = resolveFoundationCourseContentLocale(

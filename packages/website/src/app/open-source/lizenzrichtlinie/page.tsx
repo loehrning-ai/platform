@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { readRootLicensePolicy } from "@/lib/open-source/license-policy.server";
+import { readRootLicensePolicy } from "@/features/open-source/lib/license-policy.server";
 import { createPublicPageMetadata } from "@/lib/seo/page-metadata";
 
 const LICENSE_PAGE_COPY = {

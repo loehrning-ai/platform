@@ -16,12 +16,12 @@ import type {
   OpenSourceArtifact,
   ToolArtifact,
   VideoArtifact,
-} from "../../packages/website/src/lib/open-source/artifacts";
+} from "../../packages/website/src/features/open-source/lib/artifacts";
 import {
   OPEN_SOURCE_ARTIFACT_IMAGE_MAX_BYTES,
   OPEN_SOURCE_ARTIFACT_LICENSE_MAX_BYTES,
   OPEN_SOURCE_ARTIFACT_MEDIA_MAX_BYTES,
-} from "../../packages/website/src/lib/open-source/artifacts";
+} from "../../packages/website/src/features/open-source/lib/artifacts";
 import {
   type ArtifactManifest,
   verifyArtifactAssets,

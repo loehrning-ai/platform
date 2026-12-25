@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { GRADEABLE_KINDS } from "./types";
+import { GRADEABLE_KINDS } from "@/features/courses/ai-native/lib/grade-exercise-types";
 
 /** Max chars of user input shipped to Haiku — cost / prompt-injection bound. */
 export const MAX_USER_INPUT_CHARS = 6000;

@@ -1,8 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { OPEN_SOURCE_TOOL_ARTIFACTS } from "@/lib/open-source/artifacts";
-import { ContentsTable } from "@/components/open-source/contents-table";
-import { ToolWall, plateEntries } from "@/components/open-source/tool-plate";
+import { OPEN_SOURCE_TOOL_ARTIFACTS } from "@/features/open-source/lib/artifacts";
+import { ContentsTable } from "@/features/open-source/components/contents-table";
+import { ToolWall, plateEntries } from "@/features/open-source/components/tool-plate";
 
 const { getRequestLocaleMock } = vi.hoisted(() => ({
   getRequestLocaleMock: vi.fn(),

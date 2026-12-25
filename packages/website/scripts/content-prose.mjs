@@ -8,11 +8,11 @@
  *
  * Learner-facing files (relative to packages/website):
  *   - content/** JSON and Markdown (native courses, books, changelog)
- *   - src/lib/<technical course>/** TypeScript (lessons, modules, config, copy)
- *   - src/lib/** and src/app/** modules named *-copy.ts, *-copy.de.ts, *-copy.en.ts
+ *   - src/features/courses/<technical course>/lib/** TypeScript (lessons, modules, config, copy)
+ *   - src/lib/**, src/features/** and src/app/** modules named *-copy.ts, *-copy.de.ts, *-copy.en.ts
  *   - src/lib/workshops.ts, src/lib/workshops-data-readiness.ts,
- *     src/lib/workshops-esg-reporting.ts (once it exists), src/lib/books.ts,
- *     src/lib/courses/catalog.ts
+ *     src/lib/workshops-esg-reporting.ts (once it exists), src/features/books/lib/books.ts,
+ *     src/features/courses/catalog/catalog.ts
  *   - public/workshops/<slug>/**.html (workshop decks, guides and handouts;
  *     visible text only, and every finding there is a warning)
  * Test files, type declarations, __tests__ and fixtures directories are never
@@ -79,18 +79,18 @@ export const LEARNER_PROSE_LIST_KEYS = new Set([
   "steps",
 ]);
 
-/** src/lib directories that hold a technical course (English source, German twin). */
+/** Folders that hold a technical course's content (English source, German twin). */
 export const TECHNICAL_COURSE_DIRS = [
-  "ai-native-operator",
-  "data-engineering-fundamentals",
-  "data-infrastructure",
-  "data-science",
+  "src/features/courses/ai-native-operator/lib",
+  "src/features/courses/data-engineering-fundamentals/lib",
+  "src/features/courses/data-infrastructure/lib",
+  "src/features/courses/data-science/lib",
 ];
 
 /** Copy modules outside the *-copy.ts naming convention. */
 export const EXTRA_COPY_MODULE_FILES = [
-  "src/lib/books.ts",
-  "src/lib/courses/catalog.ts",
+  "src/features/books/lib/books.ts",
+  "src/features/courses/catalog/catalog.ts",
   "src/lib/workshops.ts",
   "src/lib/workshops-data-readiness.ts",
   // Workshop 04. Discovery only picks up files that exist, so listing it
@@ -100,6 +100,8 @@ export const EXTRA_COPY_MODULE_FILES = [
 
 /** Static workshop materials: HTML pages below public/workshops/<slug>/. */
 const WORKSHOP_PUBLIC_HTML = /^public\/workshops\/[^/]+\/(?:[^/]+\/)*[^/]+\.html$/;
+/** Every source root that can hold a copy module. */
+const COPY_MODULE_ROOTS = ["src/lib/", "src/features/", "src/app/"];
 const COPY_MODULE = /-copy(?:\.(?:de|en))?\.ts$/;
 
 const EXCLUDED_SEGMENTS = new Set(["__tests__", "fixtures", "node_modules"]);
@@ -142,9 +144,9 @@ export function isLearnerFacingFile(relFile) {
   if (!rel.endsWith(".ts") || isTestOrDeclaration(rel)) return false;
   if (EXTRA_COPY_MODULE_FILES.includes(rel)) return true;
   if (COPY_MODULE.test(rel)) {
-    return rel.startsWith("src/lib/") || rel.startsWith("src/app/");
+    return COPY_MODULE_ROOTS.some((root) => rel.startsWith(root));
   }
-  return TECHNICAL_COURSE_DIRS.some((dir) => rel.startsWith(`src/lib/${dir}/`));
+  return TECHNICAL_COURSE_DIRS.some((dir) => rel.startsWith(`${dir}/`));
 }
 
 /**
@@ -155,6 +157,7 @@ export function collectLearnerFacingFiles(root) {
   const candidates = [
     ...walk(join(root, "content"), []),
     ...walk(join(root, "src", "lib"), []),
+    ...walk(join(root, "src", "features"), []),
     ...walk(join(root, "src", "app"), []),
     ...walk(join(root, "public", "workshops"), []),
   ];
@@ -208,10 +211,10 @@ export function classifyLearnerFile(relFile) {
   }
 
   const technical = TECHNICAL_COURSE_DIRS.find((dir) =>
-    rel.startsWith(`src/lib/${dir}/`),
+    rel.startsWith(`${dir}/`),
   );
   if (technical && !COPY_MODULE.test(rel)) {
-    const base = `src/lib/${technical}`;
+    const base = technical;
     if (parts.includes("de")) return { kind, lang: "de", surface: `${base}/de` };
     const parent = parts[parts.length - 2];
     if (parent === "lessons" || parent === "modules") {
@@ -220,7 +223,7 @@ export function classifyLearnerFile(relFile) {
     return { kind, lang: "mixed", surface: base };
   }
   if (technical) {
-    return { kind, lang: "mixed", surface: `src/lib/${technical}` };
+    return { kind, lang: "mixed", surface: technical };
   }
   return { kind, lang: "mixed", surface: "copy modules" };
 }

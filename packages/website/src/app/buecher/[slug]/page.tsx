@@ -5,16 +5,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookOpen, ChevronRight, Lock } from "lucide-react";
-import { books, getBookById, getBookCover } from "@/lib/books";
+import { books, getBookById, getBookCover } from "@/features/books/lib/books";
 import {
   getBookChapterList,
   getBookChapterListResolved,
   loadBookManifest,
   resolveLanding,
-} from "@/lib/book-reader-content";
-import { BookLanding } from "@/components/book-reader/book-landing";
-import { loadBookFigures } from "@/lib/book-figures";
-import { isInsightBook } from "@/lib/book-experience";
+} from "@/features/books/lib/book-reader-content";
+import { BookLanding } from "@/features/books/reader/book-landing";
+import { loadBookFigures } from "@/features/books/lib/book-figures";
+import { isInsightBook } from "@/features/books/lib/book-experience";
 import { getRuntimeFeatures } from "@/lib/runtime-features";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
@@ -25,7 +25,7 @@ import {
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { JsonLd, ORG_ID, PERSON_ID, SITE_URL } from "@/lib/seo/json-ld";
 import { defaultSocialImage } from "@/lib/seo/page-metadata";
-import { BOOK_PAGE_COPY, getBookDisplay } from "../book-copy";
+import { BOOK_PAGE_COPY, getBookDisplay } from "@/features/books/lib/book-copy";
 
 interface Params {
   readonly params: Promise<{ readonly slug: string }>;

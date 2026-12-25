@@ -4,10 +4,10 @@ import {
   formatBrowserErrors,
   meaningfulBrowserErrors,
 } from "./fixtures/console";
-import { QUESTIONS } from "../../src/lib/ki-check/questions";
-import { computeResult } from "../../src/lib/ki-check/scoring";
-import { recommend } from "../../src/lib/ki-check/recommend";
-import type { Answer } from "../../src/lib/ki-check/types";
+import { QUESTIONS } from "../../src/features/ki-check/lib/questions";
+import { computeResult } from "../../src/features/ki-check/lib/scoring";
+import { recommend } from "../../src/features/ki-check/lib/recommend";
+import type { Answer } from "../../src/features/ki-check/lib/types";
 
 /**
  * /ki-check - the KI-Check self-assessment (regression coverage).

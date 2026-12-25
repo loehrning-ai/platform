@@ -100,7 +100,7 @@ Two things not to do:
   timestamped, and a push would try to reconcile a ledger it does not own.
 - Do not copy cv-engine's SQL into `packages/website/supabase/migrations/`. That
   directory's filename list is pinned exactly by
-  `src/lib/progress/database-migration-contract.test.ts`, so a copy fails the
+  `src/features/courses/progress/lib/database-migration-contract.test.ts`, so a copy fails the
   unit test immediately, which is the intended outcome.
 
 Verify the result from the outside instead of by reading a ledger. The read-only
@@ -620,7 +620,7 @@ is the trap:
 
 - **The open-source registry entry is a build-time constant.** cv-engine's
   `delivery: "hosted-service"` and its `launchHref` live in
-  `src/lib/open-source/artifacts.ts`, and the hub's data-flow copy names Hetzner
+  `src/features/open-source/lib/artifacts.ts`, and the hub's data-flow copy names Hetzner
   and eu-west-1 in both locales. Taking the hosted mode off `/open-source` is a
   code revert, not an environment flip. It is deliberately not
   environment-driven, because the sitemap, `llms.txt` and the knowledge-graph

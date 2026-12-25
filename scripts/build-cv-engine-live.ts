@@ -21,7 +21,7 @@
  *   the overflow, loaded only on tap.
  *
  * Every written file gets a sha256 row in ASSET_MANIFEST.json, and
- * packages/website/src/lib/open-source/cv-live/live-data.json records the
+ * packages/website/src/features/open-source/lib/cv-live/live-data.json records the
  * pin, the measurements and the hashes. Rerun it when the pin moves:
  *
  *   bun scripts/build-cv-engine-live.ts --engine ../cv-engine \
@@ -53,16 +53,16 @@ import {
   composeCvYaml,
   cvLiveStateKey,
   type CvLiveChoice,
-} from "../packages/website/src/lib/open-source/cv-live/compose";
-import { CV_LIVE_ENGINE } from "../packages/website/src/lib/open-source/cv-live/pin";
-import { CV_LIVE_STATIONS } from "../packages/website/src/lib/open-source/cv-live/stations";
+} from "../packages/website/src/features/open-source/lib/cv-live/compose";
+import { CV_LIVE_ENGINE } from "../packages/website/src/features/open-source/lib/cv-live/pin";
+import { CV_LIVE_STATIONS } from "../packages/website/src/features/open-source/lib/cv-live/stations";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC_PREFIX = "/artifacts/tools/cv-engine/live";
 const PUBLIC_DIR = path.join(ROOT, "packages/website/public", PUBLIC_PREFIX);
 const DATA_FILE = path.join(
   ROOT,
-  "packages/website/src/lib/open-source/cv-live/live-data.json",
+  "packages/website/src/features/open-source/lib/cv-live/live-data.json",
 );
 const MANIFEST_FILE = path.join(ROOT, "ASSET_MANIFEST.json");
 const FONT_FAMILY = "CV Engine Inter";

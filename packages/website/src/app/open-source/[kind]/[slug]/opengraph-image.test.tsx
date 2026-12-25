@@ -2,7 +2,7 @@
 
 import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ProjectArtifact } from "@/lib/open-source/artifacts";
+import type { ProjectArtifact } from "@/features/open-source/lib/artifacts";
 
 const { PROJECTS } = vi.hoisted(() => {
   function project(
@@ -111,7 +111,7 @@ const { getRequestLocaleMock } = vi.hoisted(() => ({
   getRequestLocaleMock: vi.fn(),
 }));
 
-vi.mock("@/lib/open-source/artifacts", () => ({
+vi.mock("@/features/open-source/lib/artifacts", () => ({
   OPEN_SOURCE_PROJECT_ARTIFACTS: PROJECTS,
   OPEN_SOURCE_TOOL_ARTIFACTS: [],
   OPEN_SOURCE_VIDEO_ARTIFACTS: [],
@@ -168,8 +168,8 @@ describe("open-source artifact social image file conventions", () => {
 
   it("keeps every mocked artifact aligned with the publication validator", async () => {
     const { assertOpenSourceArtifacts } = await vi.importActual<
-      typeof import("@/lib/open-source/artifacts")
-    >("@/lib/open-source/artifacts");
+      typeof import("@/features/open-source/lib/artifacts")
+    >("@/features/open-source/lib/artifacts");
 
     expect(() => assertOpenSourceArtifacts(PROJECTS)).not.toThrow();
   });

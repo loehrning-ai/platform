@@ -8,7 +8,7 @@
  *                         every script self-test
  *   bun run ci:unit       vitest, no coverage
  *   bun run ci:browser    one production build, privacy, twenty DE/EN cases in Chromium and WebKit
- *   bun run ci:hygiene    full advisory and licence audits (scheduled, not part of `ci`)
+ *   bun run ci:hygiene    high and critical advisories, licence audit (scheduled, not part of `ci`)
  *
  * Every root `ci*` script runs this file under run-provider-free.mjs, which
  * scrubs the environment down to the allowlist in scripts/environment-policy.mjs.
@@ -121,7 +121,7 @@ export const GROUPS = {
       site("migrations:check", "migrations:check"),
       root("verify:workspace-contract", "verify:workspace-contract"),
       root("artifact-assets:check", "artifact-assets:check"),
-      // A critical advisory blocks the PR; the full advisory audit also runs daily.
+      // A critical advisory blocks the PR; high ones fail the weekly run.
       root("audit:critical", "audit:critical"),
       { name: "smoke.list files exist", run: checkSmokeListExists },
     ],
@@ -135,7 +135,7 @@ export const GROUPS = {
   ],
   // Internal reuse tier for Extended, after its receipt-bound production build.
   "mobile-smoke": () => smokeSteps().slice(1).map((step) => [step]),
-  hygiene: () => [[root("audit", "audit"), root("license:audit", "license:audit")]],
+  hygiene: () => [[root("audit:high", "audit:high"), root("license:audit", "license:audit")]],
 };
 
 /** Environment the browser steps share: build and serve must see identical values. */

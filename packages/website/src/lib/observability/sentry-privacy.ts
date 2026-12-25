@@ -1,4 +1,4 @@
-import { COURSE_SLUGS } from "@/lib/course/types";
+import { COURSE_SLUGS } from "@/features/courses/core/types";
 
 const TOP_LEVEL_COURSE_SLUGS = new Set([
   "ki-fuehrerschein",

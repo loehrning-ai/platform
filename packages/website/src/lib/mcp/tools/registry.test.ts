@@ -114,7 +114,7 @@ describe("read-only boundary", () => {
 
   it("never imports a write path", () => {
     const forbidden = [
-      "@/lib/progress/server-store",
+      "@/features/courses/progress/lib/server-store",
       "@/lib/supabase/server",
       "@/lib/supabase/admin",
       "@/lib/supabase/auth-server",

@@ -3,7 +3,7 @@
  * (five modules, ten lessons); these checks keep the legally sensitive
  * statements, the landing scope and the certificate wording from silently
  * regressing. Authoring-contract and DE/EN parity checks live in
- * src/lib/course/eu-ai-act-engine-content.test.ts.
+ * src/features/courses/core/eu-ai-act-engine-content.test.ts.
  */
 
 import { readFileSync, readdirSync } from "node:fs";
@@ -94,7 +94,7 @@ describe("EU AI Act final quiz", () => {
     const english = readJson("en/quiz/questions.json") as unknown[];
     expect(questions).toHaveLength(20);
     expect(english).toHaveLength(20);
-    const configRaw = readFile("lib/course/config.ts");
+    const configRaw = readFile("features/courses/core/config.ts");
     const match = configRaw.match(
       /EU_AI_ACT_KURS_CONFIG[\s\S]*?workshopQuizQuestionCount:\s*(\d+)/,
     );
@@ -113,16 +113,16 @@ describe("EU AI Act final quiz", () => {
 
 describe("certificate wording", () => {
   it("certificate pages never offer a 'Zertifikat'", () => {
-    expect(readFile("components/course/kurs/certificate-page.tsx")).not.toContain(
+    expect(readFile("features/courses/components/kurs/certificate-page.tsx")).not.toContain(
       "Zertifikat herunterladen",
     );
-    expect(readFile("components/course/kurs/workshop-quiz-page.tsx")).not.toContain(
+    expect(readFile("features/courses/components/kurs/workshop-quiz-page.tsx")).not.toContain(
       "Zertifikat herunterladen",
     );
   });
 
   it("EU AI Act config says 'Teilnahme bestätigt' and cites the amended regulation", () => {
-    const config = readFile("lib/course/config.ts");
+    const config = readFile("features/courses/core/config.ts");
     const euSection = config.slice(
       config.indexOf("EU_AI_ACT_KURS_CONFIG"),
       config.indexOf("AI_NATIVE_CONFIG"),

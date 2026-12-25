@@ -4,7 +4,7 @@ import { trackProgressSyncFailure } from "@/lib/analytics/events";
 import {
   __resetProgressSyncFailureForTests,
   setProgressSyncFailure,
-} from "@/lib/progress/sync-status";
+} from "@/features/courses/progress/lib/sync-status";
 import { ProgressSyncNotice } from "./progress-sync-notice";
 
 vi.mock("@/lib/analytics/events", () => ({

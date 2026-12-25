@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import type { Locale } from "@/lib/i18n/locale";
-import { getCourseReaderCopy } from "@/components/course/kurs/course-ui-copy";
+import { getCourseReaderCopy } from "@/features/courses/components/kurs/course-ui-copy";
 
 interface FreshnessBadgeProps {
   readonly lastReviewed: string;

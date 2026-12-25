@@ -51,9 +51,9 @@ vi.mock("@/lib/observability/api-error", () => ({
 // mocked; it is the contract this route exists to enforce.
 const mockFetchUnifiedProgressForUser = vi.fn();
 const mockUpsertUnifiedProgressForUser = vi.fn();
-vi.mock("@/lib/progress/server-store", async (importOriginal) => {
+vi.mock("@/features/courses/progress/lib/server-store", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("@/lib/progress/server-store")>();
+    await importOriginal<typeof import("@/features/courses/progress/lib/server-store")>();
   return {
     isRowSizeViolation: actual.isRowSizeViolation,
     fetchUnifiedProgressForUser: (...args: unknown[]) =>
@@ -66,9 +66,9 @@ vi.mock("@/lib/progress/server-store", async (importOriginal) => {
 import { POST } from "./route";
 import { getAuthenticatedUser } from "@/lib/supabase/auth-server";
 import { reportApiError } from "@/lib/observability/api-error";
-import { LOCAL_IMPORT_MARKER_ID } from "@/lib/progress/merge";
-import { UNIFIED_SCHEMA_VERSION, type UnifiedProgress } from "@/lib/progress/types";
-import { CANONICAL_LESSON_IDS } from "@/lib/courses/completion";
+import { LOCAL_IMPORT_MARKER_ID } from "@/features/courses/progress/lib/merge";
+import { UNIFIED_SCHEMA_VERSION, type UnifiedProgress } from "@/features/courses/progress/lib/types";
+import { CANONICAL_LESSON_IDS } from "@/features/courses/catalog/completion";
 
 const mockedGetAuthenticatedUser = vi.mocked(getAuthenticatedUser);
 const mockedReportApiError = vi.mocked(reportApiError);

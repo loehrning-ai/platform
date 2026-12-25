@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { CourseAssessmentCta } from "@/components/course/kurs/course-assessment-cta";
+import { CourseAssessmentCta } from "@/features/courses/components/kurs/course-assessment-cta";
 import {
   TECHNICAL_COURSE_LEDGER_LINK_CLASS,
   TECHNICAL_COURSE_PRIMARY_ACTION_CLASS,
@@ -9,17 +9,17 @@ import {
   TechnicalCourseFrame,
   TechnicalCourseHeader,
   TechnicalCourseSectionHeading,
-} from "@/components/course/technical-course-landing";
-import { TechnicalCourseProgressBar } from "@/components/course/technical-course-progress";
-import { getAiNativeOperatorCourseCopy } from "@/lib/ai-native-operator/course-copy";
-import { getAiNativeOperatorLocaleRegistry } from "@/lib/ai-native-operator/data";
-import { lessonHref, moduleHref } from "@/lib/ai-native-operator/routes";
+} from "@/features/courses/components/technical-course-landing";
+import { TechnicalCourseProgressBar } from "@/features/courses/components/technical-course-progress";
+import { getAiNativeOperatorCourseCopy } from "@/features/courses/ai-native-operator/lib/course-copy";
+import { getAiNativeOperatorLocaleRegistry } from "@/features/courses/ai-native-operator/lib/data";
+import { lessonHref, moduleHref } from "@/features/courses/ai-native-operator/lib/routes";
 import {
   MODULE_IDS,
   TOTAL_LESSON_COUNT,
   getCourseMeta,
   orderedModuleMetas,
-} from "@/lib/ai-native-operator/types";
+} from "@/features/courses/ai-native-operator/lib/types";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { JsonLd, SITE_URL, type JsonLdGraph } from "@/lib/seo/json-ld";
@@ -27,7 +27,7 @@ import {
   buildTechnicalCourseJsonLd,
   buildTechnicalCourseMetadata,
   technicalCourseHref,
-} from "@/lib/technical-courses/routes";
+} from "@/features/courses/technical/routes";
 
 const CANONICAL_PATH = "/kurse/open-source/ai-native-operator";
 const TOTAL_EXERCISE_COUNT = 30;

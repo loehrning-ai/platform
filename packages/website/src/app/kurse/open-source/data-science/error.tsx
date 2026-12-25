@@ -1,6 +1,6 @@
 "use client";
 
-import { DsCourseErrorState } from "@/components/data-science/ds-course-error-state";
+import { DsCourseErrorState } from "@/features/courses/data-science/components/ds-course-error-state";
 
 export default function DataScienceError({
   error,

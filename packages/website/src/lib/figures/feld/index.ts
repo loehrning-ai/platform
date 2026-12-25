@@ -6,7 +6,7 @@
  *   const info = frame(model, progress, buffer);   // pure, allocation-free
  *
  * Painters live next to the consumer: the SVG painter (kinds/field.ts) for
- * print, reduced motion and no JS, the canvas painter (components/book-figures/hero).
+ * print, reduced motion and no JS, the canvas painter (features/books/figures/hero).
  */
 
 export {

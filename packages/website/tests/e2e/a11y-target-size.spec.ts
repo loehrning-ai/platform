@@ -14,7 +14,7 @@ import { test, expect, type Locator } from "@playwright/test";
  * WCAG spacing exception.
  *
  * Locators target roles + accessible names so a copy refresh stays green. Only
- * the canonical book id `ki-landschaft` (from src/lib/books.ts) is hardcoded;
+ * the canonical book id `ki-landschaft` (from src/features/books/lib/books.ts) is hardcoded;
  * the chapter is reached through the table of contents, so no volatile chapter
  * slug is baked in.
  */

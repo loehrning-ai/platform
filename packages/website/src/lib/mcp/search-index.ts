@@ -26,7 +26,7 @@ import {
   softwareArtifacts,
   workshopUrl,
 } from "./catalog";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { lessonUri, workshopUri } from "./uris";
 
 export type SearchEntryKind =

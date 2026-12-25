@@ -8,21 +8,21 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getCourseConfig } from "@/lib/course/config";
-import { COURSE_SLUGS, type CourseSlug } from "@/lib/course/types";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
+import { getCourseConfig } from "@/features/courses/core/config";
+import { COURSE_SLUGS, type CourseSlug } from "@/features/courses/core/types";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import {
   CANONICAL_LESSON_IDS,
   isLessonCompletionEvidenceBacked,
-} from "@/lib/courses/completion";
-import { resolveCourseResumeHref } from "@/lib/courses/resume";
+} from "@/features/courses/catalog/completion";
+import { resolveCourseResumeHref } from "@/features/courses/catalog/resume";
 import { localizeHref } from "@/lib/i18n/locale";
 import {
   legacyCompletionEvidenceCheckpointKey,
   UNIFIED_SCHEMA_VERSION,
   type UnifiedCourseSlice,
   type UnifiedProgress,
-} from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/types";
 import { absoluteUrl } from "@/lib/seo/entity";
 import { buildMyProgress, buildNextStep } from "./progress-view";
 

@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { books } from "@/lib/books";
+import { books } from "@/features/books/lib/books";
 
 const runtime = vi.hoisted(() => ({
   account: false,

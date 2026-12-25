@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DS_CHAPTERS } from "@/lib/data-science/types";
+import { DS_CHAPTERS } from "@/features/courses/data-science/lib/types";
 
 const push = vi.fn();
 
@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
 }));
 
-vi.mock("@/components/course/lesson-shell", () => ({
+vi.mock("@/features/courses/components/lesson-shell", () => ({
   LessonShell: ({
     sidebar,
     children,
@@ -26,7 +26,7 @@ vi.mock("@/components/course/lesson-shell", () => ({
   ),
 }));
 
-vi.mock("@/components/data-science/ds-chapter-sidebar", () => ({
+vi.mock("@/features/courses/data-science/components/ds-chapter-sidebar", () => ({
   DsChapterSidebar: () => <nav aria-label="chapters" />,
 }));
 

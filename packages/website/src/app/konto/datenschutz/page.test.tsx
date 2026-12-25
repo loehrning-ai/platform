@@ -9,10 +9,10 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/lib/courses/catalog";
-import { localizeCatalog } from "@/lib/courses/catalog-copy";
-import type { AccountDeletionControlState } from "@/lib/progress/account-deletion-control";
-import type { ProgressSyncFailure } from "@/lib/progress/sync-status";
+import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
+import type { AccountDeletionControlState } from "@/features/courses/progress/lib/account-deletion-control";
+import type { ProgressSyncFailure } from "@/features/courses/progress/lib/sync-status";
 import { isDefiniteDeleteFailure } from "./deletion-response-policy";
 import { DatenschutzClient as DatenschutzPage } from "./datenschutz-client";
 
@@ -40,18 +40,18 @@ const getProgressSyncFailureMock = vi.hoisted(() =>
   vi.fn<() => ProgressSyncFailure | null>(() => null),
 );
 
-vi.mock("@/lib/progress/store", () => ({
+vi.mock("@/features/courses/progress/lib/store", () => ({
   resetCourse: resetCourseMock,
   clearAccountLocalLearningData: clearAccountLocalLearningDataMock,
   getActiveProgressAccountId: getActiveProgressAccountIdMock,
 }));
-vi.mock("@/lib/progress/account-deletion-control", () => ({
+vi.mock("@/features/courses/progress/lib/account-deletion-control", () => ({
   beginAccountDeletion: beginAccountDeletionMock,
   cancelAccountDeletion: cancelAccountDeletionMock,
   confirmAccountDeletion: confirmAccountDeletionMock,
   getAccountDeletionControlState: getAccountDeletionControlStateMock,
 }));
-vi.mock("@/lib/progress/sync-status", () => ({
+vi.mock("@/features/courses/progress/lib/sync-status", () => ({
   getProgressSyncFailure: getProgressSyncFailureMock,
   getServerProgressSyncFailure: () => null,
   subscribeProgressSyncFailure: () => () => {},

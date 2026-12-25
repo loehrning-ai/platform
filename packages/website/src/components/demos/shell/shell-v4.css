@@ -116,6 +116,34 @@
     padding: 16px;
   }
 }
+/*
+ * A demo may let its stage grow with the scene (W05, W07), so the dock can land far below the first
+ * screen. On a phone it then sticks above the tab bar and settles at the stage's end. A sticky grid item
+ * cannot leave its row, so the stage is a column here, and it clips instead of hiding (a hidden box is a
+ * scroll container and would hold the dock). A short viewport keeps the dock in the flow: there it would
+ * cover the picture.
+ */
+[data-demo-v4] .demo4-stage {
+  overflow: clip;
+}
+@media (max-width: 63.99rem) and (min-height: 34rem) {
+  .demo4-stage:not([data-demo-finale]) {
+    display: flex;
+    flex-direction: column;
+  }
+  .demo4-stage:not([data-demo-finale]) > .demo4-data {
+    flex: 1 1 auto;
+  }
+  .demo4-stage:not([data-demo-finale]) > .demo4-dock-slot {
+    position: sticky;
+    bottom: calc(var(--tabbar-band-h) + 8px);
+    z-index: 3;
+  }
+  /* Tabbing to a control scrolls it clear of the dock, not behind it. */
+  .demo4-stage:not([data-demo-finale]) > .demo4-data :is(a, button, input, textarea, select) {
+    scroll-margin-bottom: 20rem;
+  }
+}
 .demo4-data {
   min-height: 0;
   min-width: 0;
@@ -228,10 +256,15 @@
   background: transparent;
 }
 
-/* The intro card sits over the living field; on a phone it rests at the bottom, in thumb reach. */
+/*
+ * The intro card sits over the living field; on a phone it rests at the bottom, in thumb reach. The layer
+ * is as tall as the first screen, not as the stage: behind a stage that grows, "Starten" would rest at the
+ * end of the scene, far below the fold.
+ */
 .demo4-intro-layer {
   position: absolute;
-  inset: 8px;
+  inset: 8px 8px auto;
+  height: calc(var(--demo4-stage-h) - 16px);
   z-index: 5;
   display: grid;
   align-items: end;
@@ -239,7 +272,8 @@
 }
 @media (min-width: 64rem) {
   .demo4-intro-layer {
-    inset: 16px;
+    inset: 16px 16px auto;
+    height: calc(var(--demo4-stage-h) - 32px);
     align-items: center;
   }
 }

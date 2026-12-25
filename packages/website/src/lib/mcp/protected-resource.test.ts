@@ -29,7 +29,7 @@ import {
   supabaseJwksUrl,
 } from "./protected-resource";
 import { MCP_HELP_PATH } from "./config";
-import { AGENT_HELP_PATH } from "@/components/course/open-with-your-ai-copy";
+import { AGENT_HELP_PATH } from "@/features/courses/components/open-with-your-ai-copy";
 import {
   GET as getSiteMetadata,
   dynamic as siteDynamic,

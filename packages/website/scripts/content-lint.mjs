@@ -95,7 +95,7 @@ const templateMdFiles = walkDir(join(ROOT, "content", "vorlagen"), (f) =>
   f.endsWith(".md"),
 );
 
-// TSX files in app/ and components/ (not test files)
+// TSX files in app/, components/ and features/ (not test files)
 const tsxFiles = [
   ...walkDir(
     join(ROOT, "src", "app"),
@@ -105,31 +105,37 @@ const tsxFiles = [
     join(ROOT, "src", "components"),
     (f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"),
   ),
+  ...walkDir(
+    join(ROOT, "src", "features"),
+    (f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"),
+  ),
 ];
 
-// public-content transition extension: TS data modules under src/lib (e.g. blog-metadata.ts,
+// public-content transition extension: TS data modules under src/lib and src/features (e.g. blog-metadata.ts,
 // demos.ts, demos-copy.ts) render learner-facing strings (titles, summaries,
 // demo copy) but were previously skipped. Em-dash and banned-phrase checks now
 // also scan these. Test files (.test.ts, .d.ts) are excluded. The TSX skip
 // heuristic (comments / imports / console logs / data placeholders) is reused
 // so type annotations and code lines don't false-positive.
 //
-// Excluded subtrees: course/, courses/, and auth/ are owned by the course-
+// Excluded subtrees: courses/core/, courses/catalog/ and auth/ are owned by the course-
 // engine and auth plans and are out of scope for this editorial sweep (they
 // carry pre-existing prose dashes tracked elsewhere). Keeping them out of the
 // new scan avoids flagging strings this task is not permitted to edit.
 const TS_DATA_EXCLUDED_DIRS = [
-  join(ROOT, "src", "lib", "course") + "/",
-  join(ROOT, "src", "lib", "courses") + "/",
+  join(ROOT, "src", "features", "courses", "core") + "/",
+  join(ROOT, "src", "features", "courses", "catalog") + "/",
   join(ROOT, "src", "lib", "auth") + "/",
 ];
-const tsDataFiles = walkDir(
-  join(ROOT, "src", "lib"),
-  (f) =>
-    f.endsWith(".ts") &&
-    !f.endsWith(".test.ts") &&
-    !f.endsWith(".d.ts") &&
-    !TS_DATA_EXCLUDED_DIRS.some((dir) => f.startsWith(dir)),
+const tsDataFiles = ["lib", "features"].flatMap((root) =>
+  walkDir(
+    join(ROOT, "src", root),
+    (f) =>
+      f.endsWith(".ts") &&
+      !f.endsWith(".test.ts") &&
+      !f.endsWith(".d.ts") &&
+      !TS_DATA_EXCLUDED_DIRS.some((dir) => f.startsWith(dir)),
+  ),
 );
 
 // ---------------------------------------------------------------------------
@@ -594,7 +600,7 @@ function checkEmDash() {
   }
 
   // accessibility and quality hardening extension: also check src/**/*.tsx (human-facing copy in JSX)
-  // public-content transition extension: also check src/lib/**/*.ts data modules. The same
+  // public-content transition extension: also check src/lib and src/features *.ts data modules. The same
   // skip heuristic (comments / imports / ternary data placeholders) applies.
   for (const file of [...tsxFiles, ...tsDataFiles]) {
     const lines = readFileSync(file, "utf-8").split("\n");
@@ -1359,7 +1365,7 @@ function checkFreshnessSourceStaleness() {
 //
 // Configuration files next to this script:
 //   content-lint.voice-scope.json
-//     { "strict": ["content/<dir>/", "src/lib/<course>/lessons/de/"] }
+//     { "strict": ["content/<dir>/", "src/features/courses/<course>/lib/lessons/de/"] }
 //     Files under a strict prefix (or an exact file path) report the strict
 //     voice rules as errors. Every other learner-facing file gets the same
 //     findings as warnings. The list starts empty and grows as surfaces are

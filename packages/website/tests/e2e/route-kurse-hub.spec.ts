@@ -21,7 +21,7 @@ const ROUTE = "/kurse";
 const OPEN_START = "/kurse/open-source/data-infrastructure/kurs/mental-model";
 const OPERATOR_START = "/kurse/open-source/ai-native-operator/mindset/1";
 
-// Native course tracks (h3 card headings) - source of truth: lib/courses/catalog.ts.
+// Native course tracks (h3 card headings) - source of truth: features/courses/catalog/catalog.ts.
 const NATIVE_TRACKS = [
   "KI-Führerschein",
   "KI und Gesellschaft",

@@ -4,7 +4,7 @@
  */
 
 import type { Locale } from "@/lib/i18n/locale";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { SITE_CONTENT_DATE } from "@/lib/content-freshness";
 import {
   blockUrl,

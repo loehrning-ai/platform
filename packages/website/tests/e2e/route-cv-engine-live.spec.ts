@@ -10,13 +10,13 @@ import {
   composeCvYaml,
   cvLiveStateKey,
   type CvLiveChoice,
-} from "../../src/lib/open-source/cv-live/compose";
-import { CV_LIVE_COPY } from "../../src/lib/open-source/cv-live/copy";
+} from "../../src/features/open-source/lib/cv-live/compose";
+import { CV_LIVE_COPY } from "../../src/features/open-source/lib/cv-live/copy";
 import {
   CV_LIVE_DATA,
   CV_LIVE_MAX_STATIONS,
   cvLiveState,
-} from "../../src/lib/open-source/cv-live/live-data";
+} from "../../src/features/open-source/lib/cv-live/live-data";
 
 /**
  * /open-source/tools/cv-engine/live: real CV Engine pages in a shadow root.

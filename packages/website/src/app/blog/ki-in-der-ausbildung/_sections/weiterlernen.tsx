@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
-import { localizeCatalog } from "@/lib/courses/catalog-copy";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
 import { localizeHref } from "@/lib/i18n/locale";
 import { Rich } from "./rich";
 import {

@@ -1,4 +1,4 @@
-import type { GradeableKind } from "./types";
+import type { GradeableKind } from "@/features/courses/ai-native/lib/grade-exercise-types";
 
 /**
  * System prompt is STATIC — cached by Anthropic ephemeral cache.

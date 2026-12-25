@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SITE_CONTENT_DATE } from "@/lib/content-freshness";
 import { STAND_DATE } from "@/lib/content-meta";
-import { COURSE_CATALOG, PORTED_COURSE_CATALOG } from "@/lib/courses/catalog";
+import { COURSE_CATALOG, PORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import {
   buildMachineCourseCatalog,
   getMachineCourse,

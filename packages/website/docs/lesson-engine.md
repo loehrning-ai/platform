@@ -28,7 +28,7 @@ all other lessons keep the legacy section reader. Port a course in one change.
 Do not mix formats inside one course: completion rules are set per course
 (see "Progress and completion").
 
-The loaders (`src/lib/course/data.ts`, `src/lib/ai-native/data.ts`) call
+The loaders (`src/features/courses/core/data.ts`, `src/features/courses/ai-native/lib/data.ts`) call
 `projectEngineLesson()`. It derives the legacy `sections` (one concept
 section, id `<lessonId>_concept`) and `quiz` (from `checks`) so search, MCP
 resources and exports keep reading text. Readers never render that
@@ -38,18 +38,18 @@ projection. Engine lessons get no auto-injected glossary flashcards.
 
 | What | Path |
 |---|---|
-| Types and constants | `src/lib/lesson-engine/types.ts` |
-| Guards, projection, `validateEngineLesson` | `src/lib/lesson-engine/lesson.ts` |
-| Lab prop validation | `src/lib/lesson-engine/validate-exercise.ts` |
-| Formula language | `src/lib/lesson-engine/expression.ts` |
-| Reader | `src/components/lesson-engine/lesson-flow.tsx` |
-| Checks UI | `src/components/lesson-engine/lesson-checks.tsx` |
-| Progress hook | `src/components/lesson-engine/use-engine-lesson-progress.ts` |
-| Course hub with progress rings | `src/components/lesson-engine/module-overview.tsx` |
-| Lab widgets | `src/components/widgets/lab/*.tsx` (primitives in `_lab.tsx`) |
-| Widget kinds and registry | `src/lib/widgets/types.ts` (`LAB_KINDS`), `src/components/widgets/registry.tsx` |
+| Types and constants | `src/features/courses/lesson-engine/lib/types.ts` |
+| Guards, projection, `validateEngineLesson` | `src/features/courses/lesson-engine/lib/lesson.ts` |
+| Lab prop validation | `src/features/courses/lesson-engine/lib/validate-exercise.ts` |
+| Formula language | `src/features/courses/lesson-engine/lib/expression.ts` |
+| Reader | `src/features/courses/lesson-engine/components/lesson-flow.tsx` |
+| Checks UI | `src/features/courses/lesson-engine/components/lesson-checks.tsx` |
+| Progress hook | `src/features/courses/lesson-engine/components/use-engine-lesson-progress.ts` |
+| Course hub with progress rings | `src/features/courses/lesson-engine/components/module-overview.tsx` |
+| Lab widgets | `src/features/courses/widgets/components/lab/*.tsx` (primitives in `_lab.tsx`) |
+| Widget kinds and registry | `src/features/courses/widgets/lib/types.ts` (`LAB_KINDS`), `src/features/courses/widgets/components/registry.tsx` |
 | Design tokens | `src/app/globals.css` (`--shadow-lab*`, `--color-lab-*`, `.lab-wash-*`, `.lab-grid-paper`) |
-| Live-region and completion contract | `src/components/lesson-engine/lesson-engine-design-contract.test.ts` |
+| Live-region and completion contract | `src/features/courses/lesson-engine/components/lesson-engine-design-contract.test.ts` |
 | Pilot content | `content/ki-fuehrerschein/block-{1..4}-*-lessons.json` and `en/` |
 
 ## Content file format
@@ -121,7 +121,7 @@ replaces them.
 
 **Lesson id convention.** For block courses the id must end in
 `-<module>-<lesson>` (`daten-1-2` lives in `block_1`).
-`src/lib/courses/resume.ts` uses that suffix to build resume links
+`src/features/courses/catalog/resume.ts` uses that suffix to build resume links
 (`/<slug>/kurs/block_1#lesson=daten-1-2`).
 Use **new ids** when you rewrite a lesson. Stored progress under retired ids is
 dropped without errors (see below), so a reused id never inherits a stale
@@ -539,7 +539,7 @@ Any registered kind can be the exercise. The reader injects the same
 ## Formula language
 
 Formulas are used by calculator outputs, bars, verdicts and goals, and by
-threshold-lab goals. They are parsed by `src/lib/lesson-engine/expression.ts`,
+threshold-lab goals. They are parsed by `src/features/courses/lesson-engine/lib/expression.ts`,
 which uses no `eval` and has no property access.
 
 - **Literals**: numbers (`1.5e3`), strings (`'a'`), `true` and `false`.
@@ -554,7 +554,7 @@ which uses no `eval` and has no property access.
 
 - **Exercise done** is stored as the step `<lessonId>_exercise` in the lesson's
   `sectionsRead`. `CANONICAL_SECTION_IDS[slug]` registers exactly that one
-  step per lesson (`engineSteps(ids)` in `src/lib/courses/completion.ts`).
+  step per lesson (`engineSteps(ids)` in `src/features/courses/catalog/completion.ts`).
 - **Course reset**: checkpoints are cross-course and never cleared, so once
   the course slice has a `resetAt` a bare exercise checkpoint no longer counts.
   Only a fresh widget completion (`onComplete`) records the step again.
@@ -625,7 +625,7 @@ Build new widgets from `_lab.tsx` (`LabSurface`, `LabButton`, `LabLive`,
 3. Add a unit test next to `lab-widgets.test.tsx`.
 
 `lesson-engine-design-contract.test.ts` picks up every widget in
-`components/widgets/lab` automatically and checks that it announces results
+`features/courses/widgets/components/lab` automatically and checks that it announces results
 through a live region and reports completion.
 
 ## Course app
@@ -638,7 +638,7 @@ boxes, no poster numerals and no scene-coloured headings.
 
 | Piece | Path |
 |---|---|
-| Class recipes (`APP_CARD`, `APP_PRIMARY`, `APP_SECONDARY`, `APP_GHOST`, `APP_PILL`, `APP_FOCUS`) | `src/components/lesson-engine/app-ui.ts` |
+| Class recipes (`APP_CARD`, `APP_PRIMARY`, `APP_SECONDARY`, `APP_GHOST`, `APP_PILL`, `APP_FOCUS`) | `src/features/courses/lesson-engine/components/app-ui.ts` |
 | Grounds (`.course-app-ground`, `.course-app-hero`, `.course-app-frost`) | `src/app/globals.css` |
 | Sticky course header (lesson steps, course bar) | `course-lesson-header.tsx` |
 | Collapsible outline with progress dots | `course-outline.tsx` |
@@ -673,29 +673,29 @@ boxes, no poster numerals and no scene-coloured headings.
      each; positions are shuffled at render).
    - Trim `glossary.json` to the terms the lessons use. Keep the `term` and
      `english` identity in both locales.
-2. **`src/lib/course/data.ts`**: update the imports, `blockMeta` (module
+2. **`src/features/courses/core/data.ts`**: update the imports, `blockMeta` (module
    titles, one-line descriptions, minutes per module) and `lessonData` (cast
    `as unknown as RawBlockContent`).
-3. **`src/lib/course/config.ts`**: update `blockIds`, `certificateModules`
+3. **`src/features/courses/core/config.ts`**: update `blockIds`, `certificateModules`
    (DE and EN), the quiz count and the time limit.
-4. **`src/lib/courses/completion.ts`**:
+4. **`src/features/courses/catalog/completion.ts`**:
    - Set the new lesson ids in `CANONICAL_LESSON_IDS`.
    - Set `CANONICAL_SECTION_IDS[slug] = engineSteps(ids)`.
    - Add the slug to `LESSON_ENGINE_COURSE_SLUGS`.
 5. **Course projects**:
-   - `src/lib/course-projects/identity.ts`: point `progressLessonId` at the
+   - `src/features/courses/projects/lib/identity.ts`: point `progressLessonId` at the
      last lesson.
    - `milestone-manifest.ts`: assign the five stages (each non-empty, in
      course order).
 6. **Resume routing**: check that the ids follow the `-<module>-<lesson>` rule
-   (`src/lib/courses/resume.ts`).
+   (`src/features/courses/catalog/resume.ts`).
 7. **Hub**: make `app/<slug>/kurs/page.tsx` and `kurs-content.tsx` render
    `ModuleOverview`, as in `app/ki-fuehrerschein/kurs/`.
 8. **Counts and copy**:
    - `app/<slug>/page.tsx`: facts, outcomes, `courseWorkload` (`PT45M` style)
      and metadata.
    - `app/<slug>/kurs/layout.tsx`, `app/<slug>/opengraph-image.tsx`.
-   - `src/lib/courses/catalog.ts` (`duration`, `durationMinutes`,
+   - `src/features/courses/catalog/catalog.ts` (`duration`, `durationMinutes`,
      `totalLessons`, `unitLabel`, `unitCount`, description) and
      `catalog-copy.ts` (EN).
    - `src/components/home/home-copy.ts` and, if needed,
@@ -729,7 +729,7 @@ in `content/ai-native/modul-N-lessons.json` (and `en/`).
 
 **Already in place:**
 
-- `src/lib/ai-native/data.ts` applies `projectEngineLesson`.
+- `src/features/courses/ai-native/lib/data.ts` applies `projectEngineLesson`.
 - `app/ai-native/kurs/[moduleId]/[lessonId]/page.tsx` renders `LessonFlow`
   (inside `AiNativeLessonPageShell`, with "next" links across modules and to
   `/ai-native/kurs/quiz`) for every engine lesson. It skips the legacy header,
@@ -739,7 +739,7 @@ in `content/ai-native/modul-N-lessons.json` (and `en/`).
 
 1. **Lesson ids and modules**: keep the `modul_N_lesson_M` id shape, or update
    `courseLessonHref` in `resume.ts` for the new shape. Update `MODULE_IDS`
-   in `src/lib/ai-native/types.ts` and `modules.json` if the module count
+   in `src/features/courses/ai-native/lib/types.ts` and `modules.json` if the module count
    changes.
 2. **Completion**: in `completion.ts`, replace the ids in
    `AI_NATIVE_LESSON_IDS` and set

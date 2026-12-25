@@ -15,7 +15,7 @@ import {
   type OpenSourceArtifact,
   type OpenSourceMediaFile,
   type VideoArtifact,
-} from "../packages/website/src/lib/open-source/artifacts";
+} from "../packages/website/src/features/open-source/lib/artifacts";
 
 const defaultRepositoryRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

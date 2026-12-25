@@ -3,9 +3,9 @@ import {
   BlockPageShell,
   blockMetadata,
   blockStaticParams,
-} from "@/components/course/kurs/block-page-shell";
+} from "@/features/courses/components/kurs/block-page-shell";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { resolveFoundationCourseContentLocale } from "@/lib/course/localization";
+import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 
 const COURSE_SLUG = "ki-fuehrerschein" as const;
 

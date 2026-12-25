@@ -63,12 +63,12 @@ vi.mock("@/lib/observability/api-error", () => ({
 // outcome into the right HTTP status + body (the client-facing contract).
 const mockFetchUnifiedProgressForUser = vi.fn();
 const mockUpsertUnifiedProgressForUser = vi.fn();
-vi.mock("@/lib/progress/server-store", async (importOriginal) => {
+vi.mock("@/features/courses/progress/lib/server-store", async (importOriginal) => {
   // isRowSizeViolation is a pure predicate over a Postgres error shape, so the
   // real one is used: mocking it would let route.ts pass this file's tests
   // while mapping the wrong errors to 413 in production.
   const actual =
-    await importOriginal<typeof import("@/lib/progress/server-store")>();
+    await importOriginal<typeof import("@/features/courses/progress/lib/server-store")>();
   return {
     isRowSizeViolation: actual.isRowSizeViolation,
     fetchUnifiedProgressForUser: (...args: unknown[]) =>

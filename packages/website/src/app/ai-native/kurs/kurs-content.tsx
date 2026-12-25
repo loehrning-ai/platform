@@ -3,7 +3,7 @@
 import {
   ModuleOverview,
   type ModuleOverviewModule,
-} from "@/components/lesson-engine/module-overview";
+} from "@/features/courses/lesson-engine/components/module-overview";
 import type { Locale } from "@/lib/i18n/locale";
 
 // Client half of the course hub: the shared ModuleOverview (progress rings

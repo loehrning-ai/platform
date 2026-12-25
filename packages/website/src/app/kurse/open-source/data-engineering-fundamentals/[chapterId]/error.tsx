@@ -1,6 +1,6 @@
 "use client";
 
-import { DefCourseErrorState } from "@/components/data-engineering-fundamentals/def-course-error-state";
+import { DefCourseErrorState } from "@/features/courses/data-engineering-fundamentals/components/def-course-error-state";
 
 export default function ChapterError({
   error,

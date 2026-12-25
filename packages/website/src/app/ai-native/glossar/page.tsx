@@ -4,10 +4,10 @@ import {
   getEntriesByCategory,
   getCategoryLabel,
   CATEGORY_ORDER,
-} from "@/lib/ai-native/glossary";
-import { GlossaryView } from "@/components/ai-native/glossary-view";
+} from "@/features/courses/ai-native/lib/glossary";
+import { GlossaryView } from "@/features/courses/ai-native/components/glossary-view";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { resolveFoundationCourseContentLocale } from "@/lib/course/localization";
+import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { SITE_URL } from "@/lib/seo/json-ld";
 

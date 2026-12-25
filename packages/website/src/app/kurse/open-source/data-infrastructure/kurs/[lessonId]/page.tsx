@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DataInfraLessonPage } from "@/components/data-infrastructure/data-infra-lesson-page";
-import { getDataInfraCourseCopy } from "@/lib/data-infrastructure/course-copy";
-import { getDataInfraLesson } from "@/lib/data-infrastructure/data";
-import { getDataInfraLandingManifest } from "@/lib/data-infrastructure/landing-manifest";
-import { isDataInfraLessonId } from "@/lib/data-infrastructure/types";
+import { DataInfraLessonPage } from "@/features/courses/data-infrastructure/components/data-infra-lesson-page";
+import { getDataInfraCourseCopy } from "@/features/courses/data-infrastructure/lib/course-copy";
+import { getDataInfraLesson } from "@/features/courses/data-infrastructure/lib/data";
+import { getDataInfraLandingManifest } from "@/features/courses/data-infrastructure/lib/landing-manifest";
+import { isDataInfraLessonId } from "@/features/courses/data-infrastructure/lib/types";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import {
@@ -12,7 +12,7 @@ import {
   getTechnicalCourseStaticParams,
   technicalCourseCanonicalHref,
   technicalCourseHref,
-} from "@/lib/technical-courses/routes";
+} from "@/features/courses/technical/routes";
 
 interface PageProps {
   readonly params: Promise<{ lessonId: string }>;

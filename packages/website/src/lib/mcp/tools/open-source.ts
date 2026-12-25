@@ -11,7 +11,7 @@
 import { absoluteUrl } from "@/lib/seo/entity";
 import { SITE_CONTENT_DATE } from "@/lib/content-freshness";
 import type { Locale } from "@/lib/i18n/locale";
-import type { SoftwareArtifactProcedure } from "@/lib/open-source/artifacts";
+import type { SoftwareArtifactProcedure } from "@/features/open-source/lib/artifacts";
 import {
   artifactUrl,
   softwareArtifactBySlug,

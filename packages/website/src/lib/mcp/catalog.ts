@@ -10,24 +10,24 @@
 import {
   COURSE_CATALOG,
   type CatalogCourse,
-} from "@/lib/courses/catalog";
-import { localizeCatalogCourse } from "@/lib/courses/catalog-copy";
-import { getAllLessons, getBlocks } from "@/lib/course/data";
+} from "@/features/courses/catalog/catalog";
+import { localizeCatalogCourse } from "@/features/courses/catalog/catalog-copy";
+import { getAllLessons, getBlocks } from "@/features/courses/core/data";
 import {
   COURSE_SLUGS,
   type BlockDefinition,
   type CourseSlug,
   type Lesson,
-} from "@/lib/course/types";
+} from "@/features/courses/core/types";
 import { absoluteUrl } from "@/lib/seo/entity";
 import { localizeHref, SUPPORTED_LOCALES, type Locale } from "@/lib/i18n/locale";
 import { getWorkshopBySlug, getWorkshops, type Workshop } from "@/lib/workshops";
-import { books, type Book } from "@/lib/books";
+import { books, type Book } from "@/features/books/lib/books";
 import {
   OPEN_SOURCE_ARTIFACT_REGISTRY,
   type ProjectArtifact,
   type ToolArtifact,
-} from "@/lib/open-source/artifacts";
+} from "@/features/open-source/lib/artifacts";
 
 export type SoftwareArtifact = ToolArtifact | ProjectArtifact;
 

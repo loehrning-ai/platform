@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AiNativeOperatorCourseErrorState } from "@/components/ai-native-operator/course-error-state";
-import { AiNativeOperatorCourseNotFoundState } from "@/components/ai-native-operator/course-not-found-state";
+import { AiNativeOperatorCourseErrorState } from "@/features/courses/ai-native-operator/components/course-error-state";
+import { AiNativeOperatorCourseNotFoundState } from "@/features/courses/ai-native-operator/components/course-not-found-state";
 
 const navigation = vi.hoisted(() => ({ pathname: vi.fn() }));
 const observability = vi.hoisted(() => ({ report: vi.fn() }));

@@ -7,15 +7,15 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
-import { LessonShell } from "@/components/course/lesson-shell";
-import { DsChapterSidebar } from "@/components/data-science/ds-chapter-sidebar";
+import { LessonShell } from "@/features/courses/components/lesson-shell";
+import { DsChapterSidebar } from "@/features/courses/data-science/components/ds-chapter-sidebar";
 import { isInteractiveShortcutTarget } from "@/lib/a11y/keyboard-shortcuts";
-import { getDataScienceCourseCopy } from "@/lib/data-science/course-copy";
-import { DS_FONT_VARIABLES } from "@/lib/data-science/fonts";
-import { dsChapterHref } from "@/lib/data-science/routes";
-import type { ChapterMeta } from "@/lib/data-science/types";
+import { getDataScienceCourseCopy } from "@/features/courses/data-science/lib/course-copy";
+import { DS_FONT_VARIABLES } from "@/features/courses/data-science/lib/fonts";
+import { dsChapterHref } from "@/features/courses/data-science/lib/routes";
+import type { ChapterMeta } from "@/features/courses/data-science/lib/types";
 import type { Locale } from "@/lib/i18n/locale";
-import "@/components/data-science/ds-v8-scope.css";
+import "@/features/courses/data-science/components/ds-v8-scope.css";
 
 interface DataScienceLandingReaderShellProps {
   readonly locale: Locale;

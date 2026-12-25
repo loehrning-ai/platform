@@ -1,8 +1,8 @@
-import { getBlocks } from "@/lib/course/data";
-import type { ModuleOverviewModule } from "@/components/lesson-engine/module-overview";
+import { getBlocks } from "@/features/courses/core/data";
+import type { ModuleOverviewModule } from "@/features/courses/lesson-engine/components/module-overview";
 import { KursContent } from "./kurs-content";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { resolveFoundationCourseContentLocale } from "@/lib/course/localization";
+import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 
 // Server half of the course hub (performance hardening): derives slim module
 // summaries from the course-data module so lesson bodies stay out of this

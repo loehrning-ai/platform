@@ -1,4 +1,4 @@
-import { COURSE_SLUGS, type CourseSlug } from "@/lib/course/types";
+import { COURSE_SLUGS, type CourseSlug } from "@/features/courses/core/types";
 import {
   UNIFIED_SCHEMA_VERSION,
   UNIFIED_STORAGE_KEY,
@@ -6,7 +6,7 @@ import {
   type UnifiedExerciseResult,
   type UnifiedLessonProgress,
   type UnifiedProgress,
-} from "@/lib/progress/types";
+} from "@/features/courses/progress/lib/types";
 
 /**
  * ─── Reading the anonymous namespace, defensively ──

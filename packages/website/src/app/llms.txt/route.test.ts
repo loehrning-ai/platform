@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/lib/courses/catalog";
-import { courseFacts } from "@/lib/courses/tracks";
+import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { courseFacts } from "@/features/courses/catalog/tracks";
 import { GET } from "./route";
 
 describe("GET /llms.txt", () => {

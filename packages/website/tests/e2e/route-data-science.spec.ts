@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { COMPLETION_EVIDENCE_CUTOVER_CHECKPOINT_KEY } from "@/lib/progress/types";
+import { COMPLETION_EVIDENCE_CUTOVER_CHECKPOINT_KEY } from "@/features/courses/progress/lib/types";
 
 /**
  * Data Science Fundamentals golden path: landing ->

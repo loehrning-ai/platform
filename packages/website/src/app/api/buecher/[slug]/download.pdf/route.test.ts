@@ -13,8 +13,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/lib/supabase/auth-server", () => ({
   getAuthenticatedUser: mocks.getAuthenticatedUser,
 }));
-vi.mock("@/lib/books", () => ({ getBookById: mocks.getBookById }));
-vi.mock("@/lib/pdf/book-pdf", () => ({
+vi.mock("@/features/books/lib/books", () => ({ getBookById: mocks.getBookById }));
+vi.mock("@/features/books/book-pdf/book-pdf", () => ({
   generateBookPdf: mocks.generateBookPdf,
 }));
 vi.mock("@/lib/observability/api-error", () => ({

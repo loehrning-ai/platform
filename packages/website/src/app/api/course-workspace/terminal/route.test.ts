@@ -42,7 +42,7 @@ vi.mock("./sandbox-adapter", () => {
 
 import { POST, maxDuration, runtime } from "./route";
 import { SyntheticTerminalExecutionError } from "./sandbox-adapter";
-import { REPOSITORY_TERMINAL_COMMANDS } from "./types";
+import { REPOSITORY_TERMINAL_COMMANDS } from "@/features/courses/projects/lib/terminal-types";
 
 const VALID_REQUEST = {
   workspace: "pipeline-quality",

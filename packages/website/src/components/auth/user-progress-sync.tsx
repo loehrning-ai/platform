@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { isProgressRuntimeRoute } from "@/lib/progress/learning-route-policy";
+import { isProgressRuntimeRoute } from "@/features/courses/progress/lib/learning-route-policy";
 
 const UserProgressSyncRuntime = dynamic(
   () =>

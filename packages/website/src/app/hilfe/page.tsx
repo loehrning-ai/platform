@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { books } from "@/lib/books";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
+import { books } from "@/features/books/lib/books";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
   buildLocaleAlternates,

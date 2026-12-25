@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
 import { BLOG_POSTS } from "@/lib/blog-metadata";
-import { books } from "@/lib/books";
-import { getBookDisplay } from "@/app/buecher/book-copy";
+import { books } from "@/features/books/lib/books";
+import { getBookDisplay } from "@/features/books/lib/book-copy";
 import { SITE_CONTENT_DATE } from "@/lib/content-freshness";
-import { IMPORTED_COURSE_CATALOG } from "@/lib/courses/catalog";
-import { COURSE_CATALOG } from "@/lib/courses/catalog";
-import { localizeCatalogCourse } from "@/lib/courses/catalog-copy";
+import { IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { localizeCatalogCourse } from "@/features/courses/catalog/catalog-copy";
 import { getCrawlRoute } from "@/lib/crawl/contract";
 import { demos, getDemoForLocale } from "@/lib/demos";
 import { ENTRY_COPY } from "@/lib/i18n/public-info-copy";
-import { KI_CHECK_PAGE_COPY } from "@/lib/ki-check/localization";
+import { KI_CHECK_PAGE_COPY } from "@/features/ki-check/lib/localization";
 import { LEARNING_EDGES, LEARNING_NODES } from "@/lib/learning-graph";
-import { OPEN_SOURCE_ARTIFACTS } from "@/lib/open-source/artifacts";
+import { OPEN_SOURCE_ARTIFACTS } from "@/features/open-source/lib/artifacts";
 import {
   absoluteUrl,
   GITHUB_ORG,

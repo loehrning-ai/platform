@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DataScienceLocaleProvider } from "@/components/data-science/locale-context";
-import { ChapterTransferCheckpoint } from "@/components/course/chapter-transfer-checkpoint";
-import { getDataScienceCourseCopy } from "@/lib/data-science/course-copy";
-import { getDsLocaleRegistry } from "@/lib/data-science/content";
-import { isDsNumberedChapterId } from "@/lib/data-science/types";
+import { DataScienceLocaleProvider } from "@/features/courses/data-science/components/locale-context";
+import { ChapterTransferCheckpoint } from "@/features/courses/components/chapter-transfer-checkpoint";
+import { getDataScienceCourseCopy } from "@/features/courses/data-science/lib/course-copy";
+import { getDsLocaleRegistry } from "@/features/courses/data-science/lib/content";
+import { isDsNumberedChapterId } from "@/features/courses/data-science/lib/types";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import {
@@ -13,7 +13,7 @@ import {
   getTechnicalCourseStaticParams,
   technicalCourseCanonicalHref,
   technicalCourseHref,
-} from "@/lib/technical-courses/routes";
+} from "@/features/courses/technical/routes";
 
 interface PageProps {
   readonly params: Promise<{ chapterSlug: string }>;

@@ -5,7 +5,7 @@ import {
   PRACTICE_LOCALES,
   PRACTICE_MODEL_IDS,
   PRACTICE_MODES,
-} from "./types";
+} from "../../../../lib/ai-practice/types";
 
 /** Max chars of prompt shipped to the selected provider. */
 export const MAX_PROMPT_CHARS = 4000;

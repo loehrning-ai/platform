@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { getAiNativeOperatorCourseCopy } from "@/lib/ai-native-operator/course-copy";
-import { getAiNativeOperatorLocaleRegistry } from "@/lib/ai-native-operator/data";
+import { getAiNativeOperatorCourseCopy } from "@/features/courses/ai-native-operator/lib/course-copy";
+import { getAiNativeOperatorLocaleRegistry } from "@/features/courses/ai-native-operator/lib/data";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 
 export async function generateMetadata(): Promise<Metadata> {

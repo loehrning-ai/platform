@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   REPOSITORY_TERMINAL_COMMANDS,
   type SyntheticTerminalCommand,
-} from "./types";
+} from "@/features/courses/projects/lib/terminal-types";
 import {
   executeSyntheticWorkspace,
   SyntheticTerminalExecutionError,

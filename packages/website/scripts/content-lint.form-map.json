@@ -9,7 +9,7 @@
     "content/eu-ai-act-kurs": "sie",
     "content/ki-fuehrerschein": "du",
     "content/ki-und-gesellschaft": "du",
-    "src/lib/ai-native-operator": "du",
-    "src/lib/data-infrastructure": "du"
+    "src/features/courses/ai-native-operator/lib": "du",
+    "src/features/courses/data-infrastructure/lib": "du"
   }
 }

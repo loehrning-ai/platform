@@ -17,7 +17,7 @@
  */
 
 import { test, expect, type Page } from "@playwright/test";
-import { MODULE_IDS, MODULE_LESSON_COUNTS } from "../../src/lib/ai-native-operator/types";
+import { MODULE_IDS, MODULE_LESSON_COUNTS } from "../../src/features/courses/ai-native-operator/lib/types";
 
 // ---------------------------------------------------------------------------
 // Public routes: expect 200, no login redirect

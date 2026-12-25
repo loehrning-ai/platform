@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { TOTAL_QUESTIONS } from "@/lib/ki-check/questions";
+import { TOTAL_QUESTIONS } from "@/features/ki-check/lib/questions";
 
 const { getRequestLocaleMock } = vi.hoisted(() => ({
   getRequestLocaleMock: vi.fn(),

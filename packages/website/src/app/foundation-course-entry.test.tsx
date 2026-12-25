@@ -29,9 +29,9 @@ import AiNativePage from "./ai-native/page";
 import EuAiActPage from "./eu-ai-act-kurs/page";
 import KiFuehrerscheinPage from "./ki-fuehrerschein/page";
 import KiUndGesellschaftPage from "./ki-und-gesellschaft/page";
-import { getModules } from "@/lib/ai-native/data";
-import { getBlocks } from "@/lib/course/data";
-import { __resetCacheForTests } from "@/lib/progress";
+import { getModules } from "@/features/courses/ai-native/lib/data";
+import { getBlocks } from "@/features/courses/core/data";
+import { __resetCacheForTests } from "@/features/courses/progress/lib";
 import { expectCapsInsideScene, expectNoMennigeInScene } from "@/test/plakat-scene";
 
 beforeEach(() => {

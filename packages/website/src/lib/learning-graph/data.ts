@@ -1,7 +1,7 @@
-import { books } from "@/lib/books";
-import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/lib/courses/catalog";
-import { getCourseConfig } from "@/lib/course/config";
-import type { CourseSlug } from "@/lib/course/types";
+import { books } from "@/features/books/lib/books";
+import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { getCourseConfig } from "@/features/courses/core/config";
+import type { CourseSlug } from "@/features/courses/core/types";
 import { demos } from "@/lib/demos";
 import type { Locale } from "@/lib/i18n/locale";
 import { WORKSHOPS, workshopFileMaterials } from "@/lib/workshops";
@@ -229,7 +229,7 @@ export const LEARNING_NODES: readonly LearningNode[] = [
   ...labNodes,
 ];
 
-// Book slugs not in `books` (pending re-review, see @/lib/books) have no
+// Book slugs not in `books` (pending re-review, see @/features/books/lib/books) have no
 // node above — drop any edge that would dangle on one of them.
 const publishedBookNodeIds = new Set(bookNodes.map((node) => node.id));
 
@@ -342,7 +342,7 @@ export interface PathwayStageCopy {
 /**
  * Learner-facing wording for the six stages. German is the source text; the
  * English labels are the ones the KI-Check already ships
- * (@/lib/ki-check/localization), so every surface names a stage identically.
+ * (@/features/ki-check/lib/localization), so every surface names a stage identically.
  */
 export const PATHWAY_STAGE_COPY: Readonly<
   Record<Locale, Readonly<Record<LearningStage, PathwayStageCopy>>>

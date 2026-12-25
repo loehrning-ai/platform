@@ -1314,7 +1314,7 @@
       "sizeBytes": 1079,
       "sha256": "7cd9f643d6d743ff0600dda3da55383162723a0d5e874c5b73a3501c5e5b75e0",
       "owner": "Tim L\u00f6hr and the corresponding interactive-course project",
-      "source": "Commit-pinned source recorded in packages/website/src/lib/courses/catalog.ts",
+      "source": "Commit-pinned source recorded in packages/website/src/features/courses/catalog/catalog.ts",
       "license": "MIT",
       "redistribution": "Redistribution of this license notice is required with the corresponding MIT-licensed work"
     },
@@ -1323,7 +1323,7 @@
       "sizeBytes": 1066,
       "sha256": "cc41d8f9e6580c3cd9ebe68f40af8e599d09beb147c3378ea010974ea76e07f3",
       "owner": "Tim L\u00f6hr and the corresponding interactive-course project",
-      "source": "Commit-pinned source recorded in packages/website/src/lib/courses/catalog.ts",
+      "source": "Commit-pinned source recorded in packages/website/src/features/courses/catalog/catalog.ts",
       "license": "MIT",
       "redistribution": "Redistribution of this license notice is required with the corresponding MIT-licensed work"
     },
@@ -1332,7 +1332,7 @@
       "sizeBytes": 220018,
       "sha256": "316f9b6a2a1aa2ea25ed27da113ed30028597fe0fb15416c52bad8fadbbdedf5",
       "owner": "Tim L\u00f6hr and the corresponding interactive-course project",
-      "source": "Commit-pinned source recorded in packages/website/src/lib/courses/catalog.ts",
+      "source": "Commit-pinned source recorded in packages/website/src/features/courses/catalog/catalog.ts",
       "license": "MIT",
       "redistribution": "Permitted under the corresponding file in public/imported-courses/licenses/"
     },
@@ -1341,7 +1341,7 @@
       "sizeBytes": 310689,
       "sha256": "fa3df8661bdc942b1bb712480e85767e30ff43e5612e73b2f12ccc85d9db8f60",
       "owner": "Tim L\u00f6hr and the corresponding interactive-course project",
-      "source": "Commit-pinned source recorded in packages/website/src/lib/courses/catalog.ts",
+      "source": "Commit-pinned source recorded in packages/website/src/features/courses/catalog/catalog.ts",
       "license": "MIT",
       "redistribution": "Permitted under the corresponding file in public/imported-courses/licenses/"
     },
@@ -1350,7 +1350,7 @@
       "sizeBytes": 311055,
       "sha256": "17bf2d0b0c371df8a1deedee4230c94aa058a7efda828400e96999ffaca42258",
       "owner": "Tim L\u00f6hr and the corresponding interactive-course project",
-      "source": "Commit-pinned source recorded in packages/website/src/lib/courses/catalog.ts",
+      "source": "Commit-pinned source recorded in packages/website/src/features/courses/catalog/catalog.ts",
       "license": "MIT",
       "redistribution": "Permitted under the corresponding file in public/imported-courses/licenses/"
     },
@@ -1359,7 +1359,7 @@
       "sizeBytes": 326305,
       "sha256": "3b687b55058b216e4a2a91b1f202327460d5302295aee48c4b9d0c9e06d1b3ce",
       "owner": "Tim L\u00f6hr and the corresponding interactive-course project",
-      "source": "Commit-pinned source recorded in packages/website/src/lib/courses/catalog.ts",
+      "source": "Commit-pinned source recorded in packages/website/src/features/courses/catalog/catalog.ts",
       "license": "MIT",
       "redistribution": "Permitted under the corresponding file in public/imported-courses/licenses/"
     },
@@ -1368,7 +1368,7 @@
       "sizeBytes": 61263,
       "sha256": "517bb5816c53554943affefed22a82596a2ceb4042f2b2b8c4938d583010e15d",
       "owner": "Tim L\u00f6hr and the corresponding interactive-course project",
-      "source": "Commit-pinned source recorded in packages/website/src/lib/courses/catalog.ts",
+      "source": "Commit-pinned source recorded in packages/website/src/features/courses/catalog/catalog.ts",
       "license": "MIT",
       "redistribution": "Permitted under the corresponding file in public/imported-courses/licenses/"
     },
@@ -1377,7 +1377,7 @@
       "sizeBytes": 5825,
       "sha256": "5e1b2466d2d349e3fabd32320fd196c9f1e6bbfd07190ec5784927300902dfa3",
       "owner": "Tim L\u00f6hr and the corresponding interactive-course project",
-      "source": "Commit-pinned source recorded in packages/website/src/lib/courses/catalog.ts",
+      "source": "Commit-pinned source recorded in packages/website/src/features/courses/catalog/catalog.ts",
       "license": "MIT",
       "redistribution": "Permitted under the corresponding file in public/imported-courses/licenses/"
     },
