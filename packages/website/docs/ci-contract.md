@@ -6,7 +6,7 @@ credentials. Deployment is a separate exact-SHA release operation.
 
 ## Pipeline
 
-One workflow verifies the application, one runs the daily extended matrix, and
+One workflow verifies the application, one runs the weekly extended matrix, and
 dependency/security workflows enforce their separate merge contracts. The scripts a job calls are
 the scripts a contributor runs: `scripts/ci.mjs` owns the step lists, and the
 root `ci*` commands run it inside the provider-free environment scrubber.
@@ -14,7 +14,7 @@ root `ci*` commands run it inside the provider-free environment scrubber.
 | Workflow file                | Name                      | Runs on                                   | Role                                                                  |
 | ---------------------------- | ------------------------- | ----------------------------------------- | --------------------------------------------------------------------- |
 | `ci.yml`                     | Verify                    | pull requests, push to `main`             | The application gate. Its `verify` check is the release signal.     |
-| `nightly.yml`                | Extended                  | Daily 04:17 UTC, manual dispatch          | Full public regression coverage, mobile baseline, account DOM and hygiene. |
+| `nightly.yml`                | Extended                  | Mondays 05:17 UTC, manual dispatch        | Full public regression coverage, mobile baseline, account DOM and hygiene. |
 | `dependency-review.yml`      | Dependency Review         | pull requests                             | GitHub's dependency-graph diff. Informational for deploys.            |
 | `dependency-submission.yml`  | Bun Dependency Submission | `bun.lock` or `package.json` change on `main`, weekly | Feeds the dependency graph. Ignored by deploys. |
 
@@ -50,6 +50,12 @@ override. When no fixed version exists yet, add `--ignore=GHSA-...` to the
 `audit:critical` script and a dated line here naming the advisory and the
 reason, and remove both once a fix ships. Never drop the step. An outage of
 the npm advisory API also turns `static` red; re-run the job.
+
+The weekly `ci:hygiene` fails on high and critical advisories (`audit:high`),
+with the same `--ignore=GHSA-...` escape hatch. Moderate and low ones do not fail
+it (decided 2026-12-25): many have no compatible fix for weeks, and a run that is
+always red hides the ones that matter. GitHub's Dependabot alerts list every
+level, and `bun run audit` prints them locally.
 
 `verify` declares `if: always()`. That is load-bearing: a job that is skipped
 when a dependency fails would not be a red check. It is the only job called
@@ -117,12 +123,14 @@ bun run deploy:production -- --require-extended --wait --yes
 green on that commit. A pending or failing latest run is rejected. Without the
 flag, Extended is not required. `--require-nightly` remains a compatibility alias.
 
-## Daily extended run (`nightly.yml`)
+## Weekly extended run (`nightly.yml`)
 
-Runs daily at 04:17 UTC and on `workflow_dispatch`. It runs the full desktop
+Runs on Mondays at 05:17 UTC and on `workflow_dispatch`. It is weekly because a
+daily run repeats the same failure email for a commit that has not changed; the
+file keeps its name because the release command addresses it. It runs the full desktop
 Chromium suite (two shards, one build each), five small mobile WebKit baseline
 batches against one build, the mocked-session `/konto` DOM suite, and
-`bun run ci:hygiene` (`bun audit` at every level and the licence audit). Every
+`bun run ci:hygiene` (high and critical advisories, and the licence audit). Every
 existing public spec remains included; there is no quarantine exclusion.
 Automatic retries are disabled and flaky results fail. The address-dependent
 `@launch-gate` remains a separate explicit release tier. Failures retain their
@@ -151,7 +159,7 @@ instead of adding a third-party action.
 | `bun run ci:static` | The `static` job. Afterwards `git status --short` shows any drift CI would reject. |
 | `bun run ci:unit`   | The `unit` job.                                                      |
 | `bun run ci:browser`| The `browser` job. Needs the locked Chromium and WebKit builds; honours `E2E_PORT` when 3000 is taken. |
-| `bun run ci:hygiene`| The scheduled full advisory and licence audits.                      |
+| `bun run ci:hygiene`| The scheduled advisory (high and critical) and licence audits.       |
 
 The root workflow and Vercel install with
 `bun install --frozen-lockfile --ignore-scripts`. Root `bunfig.toml` enforces

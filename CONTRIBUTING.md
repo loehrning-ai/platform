@@ -43,7 +43,7 @@ This step may require administrator access to the image's package manager. The n
 6. Merge only after the required `verify`, dependency-review and CodeQL checks pass. The existing main ruleset requires a squash pull request and resolved review conversations, and prevents ordinary force-pushes and deletion.
 7. Run `bun run deploy:production -- --wait --yes`. It checks current `main`, stages one production build, verifies the protected deployment, promotes that same build and checks the live domains. A healthy repeat request reuses the existing release. A failed staging check leaves the current live release in place.
 
-For dependency, workflow, shared layout, security or other broad changes, dispatch `gh workflow run nightly.yml --ref main` on the merge commit, wait for its successful result, then add `--require-extended` to the production command. The daily Extended suite retains full browser, mocked account and advisory/licence coverage.
+For dependency, workflow, shared layout, security or other broad changes, dispatch `gh workflow run nightly.yml --ref main` on the merge commit, wait for its successful result, then add `--require-extended` to the production command. The weekly Extended suite retains full browser, mocked account and advisory/licence coverage.
 
 Automatic Git deployments are disabled. Preview and release commands are deliberate operator actions using authenticated `gh` and `vercel` CLIs and the intended existing project link. CI runs without deployment credentials. Do not publish an uncommitted directory with a raw deploy command or bypass the repository's source/check gates.
 
