@@ -746,9 +746,9 @@ test("discovery covers workshop HTML, locale copy modules and the workshop regis
     SLOP_DE,
     SLOP_EN,
     SLOP_HTML,
-    SLOP_COPY,
     "src/features/workshops/datenbereitschaft-fuer-ki/workshop.ts",
     "src/features/workshops/esg-berichte-mit-ki/workshop.ts",
+    SLOP_COPY,
   ]);
   assert.deepEqual(classifyLearnerFile(SLOP_HTML), { kind: "html", lang: "mixed", surface: "public/workshops/fixture-deck" });
   assert.equal(classifyLearnerFile("src/features/ai-access/help/eigene-ki-copy.de.ts").surface, "copy modules");
