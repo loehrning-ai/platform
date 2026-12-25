@@ -120,9 +120,9 @@ test("the browser group builds exactly once", () => {
   assert.ok(baseline.every((step) => step.args.includes("--reporter=line,./tests/e2e/reporters/smoke-contract.mjs")));
 });
 
-test("daily Extended keeps the full public suite and reuses the complete strict WebKit baseline", () => {
+test("weekly Extended keeps the full public suite and reuses the complete strict WebKit baseline", () => {
   const workflow = readFileSync(path.join(ROOT, ".github/workflows/nightly.yml"), "utf8");
-  assert.match(workflow, /cron: "17 4 \* \* \*"/);
+  assert.match(workflow, /cron: "17 5 \* \* 1"/);
   assert.match(workflow, /--project=chromium[\s\S]*--shard=\$\{\{ matrix\.shard \}\}[\s\S]*--retries=0[\s\S]*--fail-on-flaky-tests/);
   assert.doesNotMatch(workflow, /--grep-invert|@quarantine|--retries=[1-9]/);
   assert.match(workflow, /run-provider-free\.mjs node scripts\/ci\.mjs mobile-smoke/);
