@@ -8,7 +8,7 @@ import { KIT_COSTS, kitCheck, kitCsv } from "./kit";
 import { KIT_CSV } from "./kit-series";
 import { buildModel, hitsUpTo, quantileBuffer, scoredUpTo, shiftedAccuracy, sortedWindow } from "./model";
 
-const SITE = path.resolve(__dirname, "../../../..");
+const SITE = path.resolve(__dirname, "../../../../..");
 const ZIPS = {
   de: { file: "public/workshops/ki-prognosen-einschaetzen/prognose-pruefen-kit.zip", entry: "prognose-pruefen-kit/daten/tool-export.txt" },
   en: { file: "public/workshops/ki-prognosen-einschaetzen/forecast-check.zip", entry: "forecast-check/data/tool-export.txt" },

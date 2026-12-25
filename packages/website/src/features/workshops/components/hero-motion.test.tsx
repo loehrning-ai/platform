@@ -7,7 +7,10 @@ import { HERO_MOTION, HeroMotion, heroMotionScene, isHeroSceneWired, renderHeroS
 
 const DIR = __dirname;
 const SLUG = "audit-vorbereitung-mit-ki";
-const SOURCES = ["hero-motion.tsx", "hero-links-scene.tsx", "hero-converge-scene.tsx", "hero-roots-scene.tsx"] as const;
+const LINKS = "../audit-vorbereitung-mit-ki/hero/hero-links-scene.tsx";
+const CONVERGE = "../angebote-mit-ki-vergleichen/hero/hero-converge-scene.tsx";
+const ROOTS = "../ursachen-mit-ki-finden/hero/hero-roots-scene.tsx";
+const SOURCES = ["hero-motion.tsx", LINKS, CONVERGE, ROOTS] as const;
 const SCENE_KEYS = ["cone", "trace", "mend", "weave", "links", "converge", "roots"];
 
 describe("hero motion registry", () => {
@@ -59,9 +62,9 @@ describe("hero-motion source contract", () => {
   it("imports no dependency beyond React and its own files", () => {
     for (const file of SOURCES) {
       const imports = [...readFileSync(join(DIR, file), "utf8").matchAll(/^import .* from "([^"]+)";/gm)].map((match) => match[1]);
-      for (const specifier of imports) expect(specifier, file).toMatch(/^(?:react|\.\/hero-[a-z-]+)$/);
+      for (const specifier of imports) expect(specifier, file).toMatch(/^(?:react|(?:\.|\.\.\/[a-z-]+\/hero)\/hero-[a-z-]+)$/);
     }
-    expect(readFileSync(join(DIR, "hero-links-scene.tsx"), "utf8")).toContain('import "./hero-links.css";');
-    expect(readFileSync(join(DIR, "hero-roots-scene.tsx"), "utf8")).toContain('import "./hero-roots.css";');
+    expect(readFileSync(join(DIR, LINKS), "utf8")).toContain('import "./hero-links.css";');
+    expect(readFileSync(join(DIR, ROOTS), "utf8")).toContain('import "./hero-roots.css";');
   });
 });

@@ -6,7 +6,7 @@
  *   ::ticker{ref="c4.weighted_share" tail="der Firmen mit auffindbarer Website schreiben KI auf die Startseite."}
  *
  * `figure` places the interactive figure of that id (the JSON in
- * content/books/<book>/figures, the island in components/book-reader/figures).
+ * content/books/<book>/figures, the island in features/books/reader/figures).
  * `ticker` is the big number that opens a chapter; `ref` is a number token
  * without the braces. `stage` places the chapter's hero figure in the pinned
  * stage (one per chapter): the figure is the same one `figure` would place,

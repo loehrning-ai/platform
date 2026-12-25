@@ -37,7 +37,7 @@ keep the rest of the site as it was: `src/lib/glass.test.ts` lets only
 `features/workshops/demos/components/glas/glas.css` set a live `backdrop-filter` (under
 `[data-glas-mode="live"] .glas[data-live="on"]`), and `src/features/workshops/demos/lib/glas.test.ts`
 fails when a `--glas-` token or `data-glas` appears outside `app/demos/`,
-`components/demos/`, `lib/demo-cases/` and `lib/glas*.ts`.
+`demos/` and each workshop's `demo/` and `case/` folder, all below `src/features/workshops/`.
 
 ## The v4 shell
 

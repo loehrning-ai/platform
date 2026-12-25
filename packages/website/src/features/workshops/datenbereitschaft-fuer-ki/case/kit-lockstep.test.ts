@@ -15,7 +15,7 @@ import { EN } from "./copy-en";
 import { checklistMd, definitionsMd, projectInstructions } from "./files";
 import { SKILL_NAME } from "./skill-text";
 
-const ROOT = join(__dirname, "../../../../../..");
+const ROOT = join(__dirname, "../../../../../../..");
 const KIT = join(ROOT, "workshops/datenbereitschaft-fuer-ki/kit");
 const DE_CARD = DE.presets[0]?.card as OwnCard;
 const EN_CARD = EN.presets[0]?.card as OwnCard;

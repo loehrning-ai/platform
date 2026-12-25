@@ -145,7 +145,7 @@ export interface ImportedCourse {
 }
 
 // Step 1 → 2 → 3 → 4. Lesson counts mirror the live course content:
-//  - KI-Führerschein: 4 modules, 8 lesson-engine lessons (see lib/course/data.ts)
+//  - KI-Führerschein: 4 modules, 8 lesson-engine lessons (see ../core/data.ts)
 //  - KI und Gesellschaft: 3 modules, 8 lesson-engine lessons
 //  - EU-AI-Act-Kurs: 5 modules, 10 lesson-engine lessons
 //  - AI-Native (Mit KI arbeiten): 4 modules, 9 lessons

@@ -21,7 +21,7 @@ import { MEASURED, medianRun, minutesSeconds, roundHalfEven, summary } from "./m
  * is the recorded text, byte for byte).
  */
 
-const WEBSITE = join(__dirname, "../../../..");
+const WEBSITE = join(__dirname, "../../../../..");
 const EDITIONS: readonly Edition[] = ["de", "en"];
 /** The recorder's rule with the two secrets matched as JSON keys: an answer may say "the file has no signature" (import-measured-run.mjs). */
 const FORBIDDEN = /\/Users\/|\/private\/|\/var\/folders|\/home\/[a-z]|"session_id"|"signature"/;

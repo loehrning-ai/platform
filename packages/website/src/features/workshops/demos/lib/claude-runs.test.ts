@@ -9,7 +9,7 @@ import { modelName, modelShortName, promptsFor, recordedOn, RECORDING_FORBIDDEN,
 import { DEMO_SLUGS } from "../../catalog/demos";
 import { readZipEntry } from "@/lib/zip/read";
 
-const WEBSITE = join(__dirname, "../..");
+const WEBSITE = join(__dirname, "../../../../..");
 const sha = (bytes: Uint8Array | Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 function runsDir(slug: string) {

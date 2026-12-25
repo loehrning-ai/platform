@@ -13,7 +13,7 @@ import {
 import { workshopPlakat } from "@/lib/plakat/palettes";
 import { getWorkshopBySlug, getWorkshops } from "./workshops";
 
-const WEBSITE = join(__dirname, "../..");
+const WEBSITE = join(__dirname, "../../../..");
 
 describe("demo registry", () => {
   it("holds exactly one demo per workshop, keyed by the workshop slug", () => {

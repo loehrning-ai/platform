@@ -8,18 +8,18 @@ import { COPY } from "./case/copy";
  * The Workshop 05 deck (both editions) tells the kit's and the demo's story: 16 main slides for 90 minutes and four appendix
  * slides outside the arrow path, the seven scripts in the designed order, every prompt is START-HERE.md's block, the Cyrillic
  * quotes (the evidence wall and the notice) have their translation, every Claude result is either a recorded take with its chip or the labelled empty
- * frame, and the numbers on the slides are the kit's numbers. Built by scripts/workshop05/deck-src/build.mjs (`--check` there
+ * frame, and the numbers on the slides are the kit's numbers. Built by workshops/audit-vorbereitung-mit-ki/deck-src/build.mjs (`--check` there
  * catches drift); the word counts, the no-poll rule, motion, visual law and take rendering are held by
- * scripts/__tests__/workshop05-*.test.mjs.
+ * workshops/audit-vorbereitung-mit-ki/__tests__/.
  */
 
 const root = resolve(process.cwd(), "public", "workshops", "audit-vorbereitung-mit-ki");
-const kitDir = resolve(process.cwd(), "../../scripts/workshop05/kit");
-const kitDirDe = resolve(process.cwd(), "../../scripts/workshop05/kit-de");
+const kitDir = resolve(process.cwd(), "../../workshops/audit-vorbereitung-mit-ki/kit");
+const kitDirDe = resolve(process.cwd(), "../../workshops/audit-vorbereitung-mit-ki/kit-de");
 const kit = (file: string) => readFileSync(resolve(kitDir, file), "utf8");
 const kitDe = (file: string) => readFileSync(resolve(kitDirDe, file), "utf8");
 const flat = (text: string) => text.replace(/\s+/g, " ").trim();
-const expected = JSON.parse(readFileSync(resolve(process.cwd(), "../../scripts/workshop05/oracle/expected.json"), "utf8")) as {
+const expected = JSON.parse(readFileSync(resolve(process.cwd(), "../../workshops/audit-vorbereitung-mit-ki/oracle/expected.json"), "utf8")) as {
   rowsRead: number;
   tally: { covered: number; weak: number; gap: number };
   findings: unknown[];

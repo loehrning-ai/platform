@@ -11,7 +11,7 @@ import expected from "./__fixtures__/kit-expected.json";
 import ohneKantine from "./__fixtures__/kit-ohne-kantine.json";
 import nurIst from "./__fixtures__/kit-nur-ist.json";
 
-const SITE = path.resolve(__dirname, "../../../..");
+const SITE = path.resolve(__dirname, "../../../../..");
 const REPO = path.resolve(SITE, "../..");
 const SKILL = path.join(SITE, "content/skills/prognose-pruefen/SKILL.md");
 const NUR_IST_CSV = readFileSync(path.join(__dirname, "__fixtures__/linsensuppe-nur-ist.csv"), "utf8");

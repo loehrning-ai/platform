@@ -19,7 +19,7 @@ import {
 } from "./glas";
 import { GLAS_EASE_CSS, GLAS_SPRINGS, isSettled, springProfile, stepSpring } from "./glas-motion";
 
-const SRC = join(__dirname, "..");
+const SRC = join(__dirname, "../../../..");
 const GLAS_CSS = readFileSync(join(SRC, "features/workshops/demos/components/glas/glas.css"), "utf8");
 
 function cssNumber(name: string): number {

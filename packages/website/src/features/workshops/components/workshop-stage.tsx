@@ -21,7 +21,7 @@ interface Props {
  * (docs/workshop-standard.md, "The stage").
  *
  * Server component, zero script. The scene registry is `HERO_SCENES` in
- * components/plakat/hero-motion.tsx; a workshop whose scene is not wired yet
+ * ./hero-motion.tsx; a workshop whose scene is not wired yet
  * shows the cards across the full width, so the page is never broken.
  * Pause is a CSS-only checkbox with role "switch" (WCAG 2.2.2): on, every
  * animation and transition on the stage returns to its finished still frame,

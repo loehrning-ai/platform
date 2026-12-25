@@ -10,13 +10,13 @@ import { MAX_STORY_MS, type TileMotion } from "@/features/workshops/demos/lib/de
 import { DemoTileStage } from "./demo-tile-stage";
 import { TILES } from "./tiles";
 
-const WEBSITE = join(__dirname, "../../../..");
+const WEBSITE = join(__dirname, "../../../../../..");
 const GENERATED = readFileSync(join(__dirname, "tile-scenes.css"), "utf8");
 const HAND_CSS = readFileSync(join(__dirname, "demo-tile.css"), "utf8");
 const HAND_RULES = HAND_CSS.replace(/\/\*[\s\S]*?\*\//g, "");
 
 async function motionOf(slug: string): Promise<TileMotion> {
-  return (await import(`../${slug}/tile-motion.ts`)).MOTION as TileMotion;
+  return (await import(`../../../${slug}/demo/tile-motion.ts`)).MOTION as TileMotion;
 }
 
 describe("hub tile scenes", () => {

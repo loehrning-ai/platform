@@ -222,7 +222,7 @@ describe("course catalog (shared course architecture)", () => {
   it("keeps totalLessons in sync with CANONICAL_LESSON_IDS for every course", () => {
     // Two separately hand-maintained sources feed the same displayed
     // percentage: this catalog's totalLessons (above) versus the progress
-    // pipeline's CANONICAL_LESSON_IDS (lib/courses/completion.ts), which
+    // pipeline's CANONICAL_LESSON_IDS (./completion.ts), which
     // gates lesson-proof completion. The test above already guards
     // totalLessons against course CONTENT for 5 of the 8 courses; this one
     // guards it against the PROGRESS source for all 8 — a course.slug is

@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 // in lib/ (node workshops/shared/sync-frame.mjs). These checks keep the copies in
 // sync and keep the brutalist/risograph look from creeping back.
 
-const repoRoot = resolve(__dirname, "../../../..");
+const repoRoot = resolve(__dirname, "../../../../../..");
 const publicWorkshops = resolve(__dirname, "../../../../public/workshops");
 const frameSource = join(repoRoot, "workshops/shared/workshop-frame.css");
 

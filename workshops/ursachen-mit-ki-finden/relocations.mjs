@@ -215,6 +215,7 @@ export const REPO_MOVES = {
  * every used entry with its changed lines on every run, and an entry counts only while a relocation is under way.
  */
 export const HAND_EDITED = [
+  { file: "packages/website/src/lib/workshops-audit-deck.test.ts", reason: "a comment names the builder tests with a wildcard" },
   {
     file: "packages/website/src/components/demos/audit-vorbereitung-mit-ki/static-privacy.test.ts",
     reason: "a regex names the case folder; left alone it would match no import any more and the test would pass unseen",
