@@ -376,8 +376,8 @@ test.describe("/login scene", () => {
     ).toBeLessThanOrEqual(2);
     expect(geometry.cardWidth).toBeGreaterThanOrEqual(340);
     expect(geometry.cardWidth).toBeLessThanOrEqual(440);
-    // Kalkweiß nav, opaque on this route; the footer keeps its own wash.
-    expect(geometry.navGround).toBe("rgb(247, 241, 231)");
+    // White nav, opaque on this route; the footer keeps its own wash.
+    expect(geometry.navGround).toBe("rgb(255, 255, 255)");
     expect(geometry.footerGround).not.toBe("rgb(5, 5, 5)");
   });
 

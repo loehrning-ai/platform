@@ -152,16 +152,16 @@ describe("landing page", () => {
     expect(content).toContain("Sie ordnen einen Anwendungsfall mit sechs Fragen einer Risikoklasse zu.");
     expect(content).toContain("Module 1 und 2");
     expect(content).toContain("Ab Modul 3");
-    expect(content).toContain("Programmieren oder Jura müssen Sie dafür nicht können.");
+    expect(content).toContain("Vorwissen in Jura oder Programmierung brauchen Sie nicht.");
   });
 
   it("states that participation or its record does not prove Article 4 compliance", () => {
     const content = readFile("app/eu-ai-act-kurs/page.tsx");
     expect(content).toContain(
-      "Teilnahme oder Teilnahmenachweis allein belegen weder Kompetenz noch die Erfüllung von Artikel 4",
+      "Sie belegt weder Ihre Kompetenz noch, dass Ihr Unternehmen Artikel 4 erfüllt.",
     );
     expect(content).toContain(
-      "Participation or a completion record alone establishes neither competence nor compliance with Article 4",
+      "It proves neither your competence nor that your company complies with Article\\u00a04.",
     );
     expect(content).not.toContain("Compliance-Roadmap 2026-2028");
   });

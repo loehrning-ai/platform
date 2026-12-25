@@ -412,10 +412,10 @@ export function LearningAtlas({
                   <Link
                     href={nextAction.href}
                     prefetch={false}
+                    aria-label={`${nextAction.label}: ${nextCourse.title}`}
                     className={offer ? SITE_LINK : SITE_BUTTON}
                   >
                     {nextAction.label}
-                    <span className="sr-only">: {nextCourse.title}</span>
                   </Link>
                 </p>
                 {offer ? (
@@ -435,10 +435,10 @@ export function LearningAtlas({
                         href={offer.href}
                         prefetch={false}
                         data-open-course-alternative
+                        aria-label={`${offer.label}: ${offer.title}`}
                         className={SITE_BUTTON}
                       >
                         {offer.label}
-                        <span className="sr-only">: {offer.title}</span>
                       </Link>
                     </p>
                   </div>

@@ -70,7 +70,8 @@ async function expectReadable(target: Locator): Promise<void> {
   expect(geometry.left).toBeGreaterThanOrEqual(0);
   expect(geometry.right).toBeLessThanOrEqual(geometry.viewportWidth + 1);
   expect(geometry.top).toBeGreaterThanOrEqual(geometry.headerBottom);
-  expect(geometry.bottom).toBeLessThanOrEqual(geometry.visibleBottom);
+  // Scrolling into view may stop on a fraction of a pixel.
+  expect(geometry.bottom).toBeLessThanOrEqual(geometry.visibleBottom + 1);
   expect(geometry.textLeft).toBeGreaterThanOrEqual(geometry.left - 1);
   expect(geometry.textRight).toBeLessThanOrEqual(geometry.right + 1);
   expect(geometry.textTop).toBeGreaterThanOrEqual(geometry.top - 1);
@@ -150,7 +151,7 @@ for (const locale of ["de", "en"] as const) {
         // its lines.
         await expectReadable(groupAccess.locator("xpath=.."));
         const action = proof.locator("[data-open-course-alternative]");
-        await expect(action).toHaveText(copy.alternative);
+        await expect(action).toHaveAccessibleName(copy.alternative);
         await expect(action).toHaveAttribute("href", workshop);
         const recommendation = proof.getByText(copy.recommendation, {
           exact: true,
@@ -192,7 +193,7 @@ for (const locale of ["de", "en"] as const) {
         await expect(action).toHaveAttribute("href", overview);
         await expect(action).toContainText(copy.overviewAction);
         const alternative = proof.locator("[data-open-course-alternative]");
-        await expect(alternative).toHaveText(copy.alternative);
+        await expect(alternative).toHaveAccessibleName(copy.alternative);
         await expect(alternative).toHaveAttribute("href", workshop);
         await action.scrollIntoViewIfNeeded();
         await settleFontsAndFrame(page);

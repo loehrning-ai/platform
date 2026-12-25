@@ -82,8 +82,9 @@ test.describe("test task page without scripting", () => {
   test("says why the solution stays closed", async ({ page }) => {
     await page.goto("/tests/fahrplan");
     await page.locator("summary", { hasText: "Lösung zeigen" }).click();
-    await expect(
-      page.getByText("Dein Browser muss JavaScript erlauben"),
-    ).toBeVisible();
+    // Text locators skip everything inside <noscript>.
+    const note = page.locator("details noscript p");
+    await expect(note).toBeVisible();
+    await expect(note).toContainText("Dein Browser muss JavaScript erlauben");
   });
 });

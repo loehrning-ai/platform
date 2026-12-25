@@ -119,7 +119,8 @@ describe("LearningAtlas recommendation", () => {
         .getAllByRole("link")
         .map((link) => link.textContent);
       for (const link of nextLinks()) {
-        const title = link.textContent?.split(": ").at(-1);
+        const name = link.getAttribute("aria-label") ?? link.textContent;
+        const title = name?.split(": ").at(-1);
         expect([...path, OPEN_START.title]).toContain(title);
       }
     }
@@ -193,7 +194,7 @@ describe("LearningAtlas recommendation", () => {
     storeMock.isCertificateEligible.mockImplementation((slug) => slug === "ki-fuehrerschein");
     render(<LearningAtlas access={getCourseAccess(false)} />);
     expect(nextLinks()[0]).toHaveAttribute("href", "/ki-und-gesellschaft");
-    expect(nextLinks()[0]).toHaveTextContent("KI und Gesellschaft");
+    expect(nextLinks()[0]).toHaveAccessibleName(/: KI und Gesellschaft$/);
   });
 
   it("drops a prior progress recommendation when the subscribed owner snapshot resets", () => {

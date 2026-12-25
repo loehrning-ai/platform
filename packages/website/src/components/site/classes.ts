@@ -21,7 +21,7 @@ export const SITE_H3 =
 export const SITE_LEAD = "text-lg leading-relaxed text-pretty sm:text-xl";
 
 const BUTTON =
-  "inline-flex min-h-12 cursor-pointer items-center justify-center rounded-md px-5 py-2.5 text-center text-[1.0625rem] font-bold leading-snug outline-none transition-colors duration-150 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-3 motion-reduce:transition-none";
+  "inline-flex min-h-12 cursor-pointer items-center justify-center rounded-md px-5 py-2.5 text-center text-[1.0625rem] font-bold leading-snug outline-none transition-[color,background-color] duration-150 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-3 motion-reduce:transition-none";
 
 /** The main action. Inside a coloured band it takes the band's colours. */
 export const SITE_BUTTON = `${BUTTON} bg-[var(--day-button,#b73a15)] text-[var(--day-button-ink,#ffffff)] hover:bg-[var(--day-button-hover,#97300f)] focus-visible:outline-[var(--day-ink,#121212)]`;
