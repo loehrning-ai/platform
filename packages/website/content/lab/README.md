@@ -43,7 +43,7 @@ Eine Datei, der ein Feld fehlt, bricht den Build ab.
 - Erst veröffentlichen, wenn alle Chats der Runde fertig sind. Die Antworten der Apps stehen danach lesbar auf der Seite, und damit auch die Lösung.
 - Unter jeder Runde steht „Kein Anbieter der getesteten Apps hat für diese Runde bezahlt.“ Stimmt das einmal nicht, zuerst den Satz in `src/features/lab/components/round-results.tsx` ändern.
 - Den Preis des Ausweises noch einmal nachsehen und `checkedOn` in `solutions.ts` auf diesen Tag setzen. Die Seite zeigt ihn als „Stand“.
-- `rules` nennt die Version der Regeln. Die Regelseite ist noch ein Entwurf ohne Version und braucht vor der ersten Runde eine.
+- `rules` nennt die Version der Regeln auf `/so-teste-ich`, zurzeit `1.0`. Ändert sich eine Regel, bekommt die Seite eine neue Version und ein neues Datum.
 
 ## Aufgaben und Lösungen
 

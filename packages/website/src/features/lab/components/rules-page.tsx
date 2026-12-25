@@ -5,9 +5,8 @@ import { SITE_CONTAINER, SITE_H1, SITE_H2, SITE_LEAD } from "@/components/site/c
 import "@/components/site/bands.css";
 
 /*
- * A draft on purpose. Every sentence here binds Tim in public, so the page
- * describes a plan until Tim has confirmed the rules. Then it gets a version,
- * and each round file names the version it was tested under.
+ * Every sentence here binds Tim in public. Each round file names the version
+ * it was tested under, so a changed rule needs a new version and a date.
  */
 
 const RULES: readonly {
@@ -66,9 +65,8 @@ const RULES: readonly {
   {
     title: "Ohne Geld der Anbieter",
     text: [
-      "Die Tests sollen ohne Geld und ohne Gratiszugänge der getesteten Anbieter auskommen. Geld verdienen möchte ich mit KI-Tests und Workshops für Firmen.",
+      "Von OpenAI, Google und Microsoft nehme ich nichts an, weder Geld noch geschenkte Abos. Ich habe nie für sie gearbeitet und halte keine Anteile an ihnen oder an Meta. Geld verdienen will ich mit KI-Tests und Workshops für Firmen.",
       "Claude, eine KI von Anthropic, hilft mir bei der Website, den Aufgaben und den Texten. Deshalb teste ich Claude in der ersten Runde nicht mit. Bei Meta war ich angestellt, auch Meta AI ist deshalb nicht dabei.",
-      "Für OpenAI, Google und Microsoft habe ich nie gearbeitet. Anteile an ihnen oder an Meta habe ich nicht.",
       "Die Chats führe ich selbst, und die Antworten bewerte ich selbst.",
     ],
   },
@@ -81,11 +79,11 @@ export function RulesPage({ locale }: { readonly locale: Locale }) {
       <div className={`${SITE_CONTAINER} pb-10 pt-10 lg:pb-16 lg:pt-20`}>
         <h1 className={SITE_H1}>So teste ich</h1>
         <p className={`${SITE_LEAD} mt-6 max-w-[52ch] text-muted-foreground`}>
-          Das ist mein Plan für die erste Runde. Du kannst die Aufgaben schon
-          jetzt genauso mit deiner KI ausprobieren.
+          So läuft die erste Runde. Du kannst die Aufgaben schon jetzt genauso
+          mit deiner KI ausprobieren.
         </p>
         <p className="mt-3 text-muted-foreground">
-          Entwurf vom 25. Dezember 2026. Getestet habe ich noch nichts.
+          Regeln 1.0 vom 25. Dezember 2026. Getestet habe ich noch nichts.
         </p>
       </div>
 
