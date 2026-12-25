@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { formatEuro, formatPercent } from "./format";
 import { KIT_COSTS, kitCheck, kitCsv, kitTable } from "./kit";
 
-const KIT = join(__dirname, "../../../../../../scripts/workshop01/kit");
+const KIT = join(__dirname, "../../../../../../workshops/ki-prognosen-einschaetzen/kit");
 const kitFile = (path: string) => readFileSync(join(KIT, path), "utf8");
 
 describe("the demo's constants are the kit's", () => {

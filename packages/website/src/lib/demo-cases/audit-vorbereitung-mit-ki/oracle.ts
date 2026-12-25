@@ -1,9 +1,9 @@
 /**
- * The oracle of the W05 demo: a TypeScript port of scripts/workshop05/oracle/oracle.mjs. One pure function,
+ * The oracle of the W05 demo: a TypeScript port of workshops/audit-vorbereitung-mit-ki/oracle/oracle.mjs. One pure function,
  * analyse(files), reads the text of the kit files of the invented firm and returns what a careful check
  * finds: rows read, findings, near misses, the status per checklist line and the 13 x 24 matrix.
  * No clock, no randomness, no file access; the kit text comes from kit.ts. oracle.test.ts holds the
- * result equal to scripts/workshop05/oracle/expected.json, so a number is never typed here or in the copy.
+ * result equal to workshops/audit-vorbereitung-mit-ki/oracle/expected.json, so a number is never typed here or in the copy.
  *
  * statusOf(tests, broken): a part that fails QUOTE or SCOPE, or a record that shows the rule broken,
  * gives gap; a failed PERIOD or APPROVAL gives weak; otherwise covered. The weakest part counts.
@@ -520,7 +520,7 @@ export function counter(result: OracleResult): number {
 }
 
 // ---------------------------------------------------------------- the register (Step 4, beat "register")
-// A port of buildRegister in scripts/workshop05/oracle/oracle.mjs. The register is a working file, never a
+// A port of buildRegister in workshops/audit-vorbereitung-mit-ki/oracle/oracle.mjs. The register is a working file, never a
 // record: one row per person and paper, dates only, ids and no names. oracle.test.ts holds the counts for
 // the three dates to expected.json (register.byDate), so no number of the beat is typed anywhere.
 

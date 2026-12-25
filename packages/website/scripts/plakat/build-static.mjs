@@ -13,9 +13,9 @@
  *   for the Kopflinie) in
  *     public/workshops/<slug>/lib/tokens.css             every workshop
  *                                                        (Workshop 04: also written by
- *                                                        scripts/workshop04/export-esg-passport.mjs)
- *     scripts/course03/guide.html, builder/page/builder.html, demo/demo.html
- *                                                        (then course03/refresh-published.mjs)
+ *                                                        workshops/esg-berichte-mit-ki/export-esg-passport.mjs)
+ *     workshops/datenbereitschaft-fuer-ki/guide.html, builder/page/builder.html, demo/demo.html
+ *                                                        (then refresh-published.mjs there)
  *
  * The palette mapping is WORKSHOP_PLAKAT and nothing else: switching a
  * workshop's scene is one edit in palettes.ts plus a run of this script and
@@ -48,9 +48,9 @@ const COVER_BAND_WORKSHOPS = new Set([]);
 /** Extra files that carry the scene block, per workshop slug. */
 const SCENE_BLOCK_TARGETS = {
   "datenbereitschaft-fuer-ki": [
-    { file: join(REPO, "scripts/course03/guide.html"), kind: "html" },
-    { file: join(REPO, "scripts/course03/builder/page/builder.html"), kind: "html" },
-    { file: join(REPO, "scripts/course03/demo/demo.html"), kind: "html" },
+    { file: join(REPO, "workshops/datenbereitschaft-fuer-ki/guide.html"), kind: "html" },
+    { file: join(REPO, "workshops/datenbereitschaft-fuer-ki/builder/page/builder.html"), kind: "html" },
+    { file: join(REPO, "workshops/datenbereitschaft-fuer-ki/demo/demo.html"), kind: "html" },
   ],
 };
 
@@ -96,7 +96,7 @@ if (CHECK) {
   console.log(`Poster materials up to date (${outputs.size} files).`);
 } else {
   console.log(stale.length ? `Wrote ${stale.length} files:\n  ${stale.join("\n  ")}` : `Poster materials up to date (${outputs.size} files).`);
-  if (stale.some((file) => file.includes("datenbereitschaft-fuer-ki") || file.startsWith("scripts/course03/"))) {
-    console.log("Next: node scripts/course03/overrides.mjs capture && node scripts/course03/refresh-published.mjs");
+  if (stale.some((file) => file.includes("datenbereitschaft-fuer-ki") || file.startsWith("workshops/datenbereitschaft-fuer-ki/"))) {
+    console.log("Next: node workshops/datenbereitschaft-fuer-ki/overrides.mjs capture && node workshops/datenbereitschaft-fuer-ki/refresh-published.mjs");
   }
 }

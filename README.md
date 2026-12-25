@@ -134,6 +134,7 @@ packages/
       lib/         Shared code without an interface
     tests/e2e/     Playwright browser tests
 scripts/           Root verification, release, and packaging gates
+workshops/         Sources, builders and tests of the workshop decks and kits, one folder per workshop
 LICENSES/          License texts referenced by LICENSE_POLICY.md
 .github/           CI workflows (Verify, Extended) and issue templates
 ```

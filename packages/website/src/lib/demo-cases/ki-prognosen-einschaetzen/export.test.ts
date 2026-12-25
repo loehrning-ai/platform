@@ -5,7 +5,7 @@ import { TEMPLATE_SLOTS, fillSlots, toResultCsv, toRuleMarkdown, type RuleFill }
 import { formatCsvNumber, plural } from "./format";
 import { KIT_COSTS, kitCheck } from "./kit";
 
-const KIT = join(__dirname, "../../../../../../scripts/workshop01/kit");
+const KIT = join(__dirname, "../../../../../../workshops/ki-prognosen-einschaetzen/kit");
 const template = (path: string) => readFileSync(join(KIT, path), "utf8");
 const WORDS = { yes: "ja", no: "nein", allGreen: "alle grün" } as const;
 

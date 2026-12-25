@@ -1,5 +1,5 @@
 /**
- * rotfaden's demo.json for this workshop, unchanged (scripts/workshop06/PORT-LOG.md, item 1), read
+ * rotfaden's demo.json for this workshop, unchanged (workshops/angebote-mit-ki-vergleichen/PORT-LOG.md, item 1), read
  * into typed pieces: the stack settings, the apply beat's paper index and the take-home basis. The
  * German captions of copy.ts come from the same file.
  */

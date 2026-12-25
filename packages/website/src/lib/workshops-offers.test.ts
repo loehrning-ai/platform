@@ -17,7 +17,7 @@ const kitText = (file: string) => readZipText(zip, `angebote-vergleichen-kit/${f
 const answers = kitText("ANSWERS.md");
 const steps = kitText("schritte.md");
 const fieldCard = kitText("karten/feldkarte.md");
-const scripts = resolve(process.cwd(), "../../scripts/workshop06");
+const scripts = resolve(process.cwd(), "../../workshops/angebote-mit-ki-vergleichen");
 const flat = (text: string) => text.replace(/\s+/g, " ");
 const both = [OFFERS_WORKSHOP.de, OFFERS_WORKSHOP.en] as const;
 

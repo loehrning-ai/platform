@@ -3,7 +3,7 @@
  * skill kennzahlen-steckbrief and four files of the kit (the September
  * report and the three CSVs), each question with and without the skill, in
  * both languages. Never edit a take; record a new one with
- * scripts/demos/record-claude-run.mjs. Takes that broke the honesty rules
+ * workshops/shared/record-claude-run.mjs. Takes that broke the honesty rules
  * (mostly a shell command outside the allowed list) stay in rejected/ and are
  * counted per question.
  */

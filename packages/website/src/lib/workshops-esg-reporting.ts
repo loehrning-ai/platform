@@ -7,8 +7,8 @@ const base = "/workshops/esg-berichte-mit-ki";
 
 /**
  * Workshop 04, "ESG Reporting with AI: From Raw Inputs to Clearer Insights". The published deck is
- * written by scripts/workshop04/export-esg-passport.mjs, the two kit editions (v3, "Nachweisprobe")
- * by scripts/workshop04/kit-v3.mjs (repository root). Every number in this copy is printed in the
+ * written by workshops/esg-berichte-mit-ki/export-esg-passport.mjs, the two kit editions (v3, "Nachweisprobe")
+ * by workshops/esg-berichte-mit-ki/kit-v3.mjs (repository root). Every number in this copy is printed in the
  * deck or the kit, and the company, its files and its certificates are invented. The deck has a German
  * edition (slides.html) and an English one (en/slides.html), 20 slides each (17 main slides plus an appendix of 3); the
  * agenda follows the planned time in its speaker notes. Tim drives Claude Desktop on the projector while the room

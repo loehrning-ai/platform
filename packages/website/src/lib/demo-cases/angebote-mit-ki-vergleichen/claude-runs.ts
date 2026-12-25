@@ -4,7 +4,7 @@
  * every take, so the attached files are the only difference: the request and the three offers
  * ("ohne-saetze"), and the same plus Brandtwerk's own freight and storage rates ("mit-saetzen").
  * Each set with and without the skill. Never edit a take; record a new one with
- * scripts/demos/record-claude-run.mjs.
+ * workshops/shared/record-claude-run.mjs.
  *
  * Takes set aside stay in rejected/ with their reason in "rejected" and are counted per prompt,
  * with the reason shown beside the count. Thirteen were refused by the recorder because its first

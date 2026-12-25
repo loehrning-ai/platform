@@ -4,7 +4,7 @@ import type { WorkshopKit } from "./workshop-kit";
 /**
  * The kit block of workshop 05 (the page /workshops/audit-vorbereitung-mit-ki/kit).
  * Every figure below is printed in the start file and the answer key of the kit edition of its
- * locale (gradba-audit-kit-de.zip, gradba-audit-kit.zip); scripts/workshop05/verify-kit.mjs checks
+ * locale (gradba-audit-kit-de.zip, gradba-audit-kit.zip); workshops/audit-vorbereitung-mit-ki/verify-kit.mjs checks
  * the figures against the kit's source files and workshops-audit.test.ts checks this block against
  * the kit. The rules equal rules 4 to 7 of the project instructions of each edition without their
  * number; the page numbers them 1 to 4, so its heading names the real range (rules 4 to 7 of 13). The zip's path and size come from the workshop's kit material. The kit has 41 files in

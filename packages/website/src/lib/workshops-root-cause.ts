@@ -5,7 +5,7 @@ import { DECK_KEYS } from "./deck-keys-copy";
 
 const base = "/workshops/ursachen-mit-ki-finden";
 
-/** One deck in two editions, built from one copy source by scripts/workshop07/deck-src/build.mjs. */
+/** One deck in two editions, built from one copy source by workshops/ursachen-mit-ki-finden/deck-src/build.mjs. */
 const DECK_FILE: Readonly<Record<Locale, string>> = { de: "slides.html", en: "en/slides.html" };
 
 /** The kit edition in the page's language; both hold the same files and the same data bytes, the prose per language. */
@@ -13,7 +13,7 @@ const KIT_FILE: Readonly<Record<Locale, string>> = { de: "sivec-rca-kit-de.zip",
 
 /**
  * Workshop 07, "Root cause analysis with AI". The kit's source files and
- * the checks that tie every figure to them are in scripts/workshop07 (build-kit.mjs, verify-kit.mjs,
+ * the checks that tie every figure to them are in workshops/ursachen-mit-ki-finden (build-kit.mjs, verify-kit.mjs,
  * oracle/); the demo at /demos/ursachen-mit-ki-finden runs the same tables. Sivec Outdoor and every
  * row are invented; the one real case (slide 3) is a dated public report with its source. The agenda
  * follows the deck's 25 main slides in four parts (the case 10, then and now 19, the search 28, the morning briefing 18)

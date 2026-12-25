@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 // The recorder's own digest, so the test and the script can never disagree.
-import { skillDigest } from "../../../../scripts/demos/record-claude-run.mjs";
+import { skillDigest } from "../../../../workshops/shared/record-claude-run.mjs";
 import { CLAUDE_SCENES } from "./claude-scenes";
 import { modelName, modelShortName, promptsFor, recordedOn, RECORDING_FORBIDDEN, takesFor, validateRecording, type ClaudeRecording } from "./claude-runs";
 import { DEMO_SLUGS } from "./demos";

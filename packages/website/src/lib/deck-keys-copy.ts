@@ -1,7 +1,7 @@
 /**
  * The deck keys in one sentence per language, for every deck material on a
  * workshop page. It states the shared key contract of
- * scripts/workshops/deck-keys.js: arrows, r (or Shift+R) to the start, P for
+ * workshops/shared/deck-keys.js: arrows, r (or Shift+R) to the start, P for
  * the presenter view.
  */
 export const DECK_KEYS = {

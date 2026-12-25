@@ -73,7 +73,7 @@ function run(csv: string, fehlmenge: number | null, rest: number | null, messlat
 
 describe("the kit CSV is the source of truth", () => {
   it("kit-series.ts carries the committed CSV and its SHA-256", () => {
-    const file = readFileSync(path.join(REPO, "scripts/workshop01/data/linsensuppe-woechentlich.csv"));
+    const file = readFileSync(path.join(REPO, "workshops/ki-prognosen-einschaetzen/data/linsensuppe-woechentlich.csv"));
     expect(file.toString("utf8")).toBe(KIT_CSV);
     expect(createHash("sha256").update(file).digest("hex")).toBe(KIT_CSV_SHA256);
   });

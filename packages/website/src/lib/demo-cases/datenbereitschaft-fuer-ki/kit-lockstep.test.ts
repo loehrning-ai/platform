@@ -3,7 +3,7 @@
  * are what "Deine Karte" makes from the FOLDLINE preset, byte for byte, and
  * claude/README.md embeds the shared install steps for the one skill.
  * Regenerate after a copy change: UPDATE_KIT=1 bunx vitest run kit-lockstep
- * then node scripts/course03/refresh-published.mjs.
+ * then node workshops/datenbereitschaft-fuer-ki/refresh-published.mjs.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -16,12 +16,12 @@ import { checklistMd, definitionsMd, projectInstructions } from "./files";
 import { SKILL_NAME } from "./skill-text";
 
 const ROOT = join(__dirname, "../../../../../..");
-const KIT = join(ROOT, "scripts/course03/kit");
+const KIT = join(ROOT, "workshops/datenbereitschaft-fuer-ki/kit");
 const DE_CARD = DE.presets[0]?.card as OwnCard;
 const EN_CARD = EN.presets[0]?.card as OwnCard;
 
 function readme(): string {
-  return readFileSync(join(ROOT, "scripts/course03/kit-claude-readme.md"), "utf8")
+  return readFileSync(join(ROOT, "workshops/datenbereitschaft-fuer-ki/kit-claude-readme.md"), "utf8")
     .replace("{{install-de}}", claudeUiMarkdown("de", SKILL_NAME).trimEnd())
     .replace("{{install-en}}", claudeUiMarkdown("en", SKILL_NAME).trimEnd());
 }
@@ -37,7 +37,7 @@ const GENERATED: Readonly<Record<string, () => string>> = {
 
 describe("kit lockstep", () => {
   for (const [name, make] of Object.entries(GENERATED)) {
-    it(`scripts/course03/kit/${name} is what the demo makes`, () => {
+    it(`workshops/datenbereitschaft-fuer-ki/kit/${name} is what the demo makes`, () => {
       const path = join(KIT, name);
       const expected = make();
       if (process.env.UPDATE_KIT === "1") {

@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { analyse, analyseKit, buildRegister, counter, daysBetween, kitFolderFiles, REGISTER_DATES, REGISTER_TODAY, whatIf, WHAT_IFS, type OracleResult } from "./oracle";
 import { registerDays } from "./register";
 
-const EXPECTED = JSON.parse(readFileSync(join(__dirname, "../../../../../../scripts/workshop05/oracle/expected.json"), "utf8"));
+const EXPECTED = JSON.parse(readFileSync(join(__dirname, "../../../../../../workshops/audit-vorbereitung-mit-ki/oracle/expected.json"), "utf8"));
 
 /** The same projection as write-expected.mjs. */
 function project(result: OracleResult) {

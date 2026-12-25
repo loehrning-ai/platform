@@ -26,7 +26,7 @@
  * PLAKAT_CHROMIUM=/path/to/chromium):
  *   node scripts/plakat/build-cards.mjs          render and write every card
  *   node scripts/plakat/build-cards.mjs --check  write nothing; exit 1 when a card is stale
- * Then, for Workshop 03, node scripts/course03/refresh-published.mjs (bundle
+ * Then, for Workshop 03, node workshops/datenbereitschaft-fuer-ki/refresh-published.mjs (bundle
  * manifest), and update the ASSET_MANIFEST.json rows of the other three with
  * node scripts/scaffold-asset.mjs.
  */
@@ -252,4 +252,4 @@ lock.version = 1;
 lock.cards = Object.fromEntries(Object.entries(lock.cards).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 writeFileSync(LOCK, `${JSON.stringify(lock, null, 2)}\n`);
 console.log(`Wrote ${written.length} cards:\n  ${written.join("\n  ")}`);
-console.log("Next: node scripts/course03/refresh-published.mjs (Workshop 03) and the ASSET_MANIFEST.json rows of the others.");
+console.log("Next: node workshops/datenbereitschaft-fuer-ki/refresh-published.mjs (Workshop 03) and the ASSET_MANIFEST.json rows of the others.");

@@ -21,7 +21,7 @@ import { SCENE } from "./claude-runs";
 
 vi.mock("server-only", () => ({}));
 
-const ROOT = join(__dirname, "../../../../../../scripts/workshop05");
+const ROOT = join(__dirname, "../../../../../../workshops/audit-vorbereitung-mit-ki");
 // The disclaimer, then the three rule lines under the heading "The rules in one minute"; blank lines and headings are skipped.
 const startLines = (file: string) => readFileSync(join(ROOT, file), "utf8").split("\n").filter((line) => line.trim() !== "" && !line.startsWith("## "));
 

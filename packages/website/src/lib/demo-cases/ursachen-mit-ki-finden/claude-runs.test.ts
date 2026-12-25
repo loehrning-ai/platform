@@ -1,7 +1,7 @@
 /**
  * The Claude scene of W07: no scene while no take exists; with takes, every recording follows the format and the honesty
  * rules, belongs to its edition and names only prompts of the scene. The hashes against the kit live in
- * scripts/workshop07/verify-recordings.mjs (it runs in kit-check.mjs); this test holds the page's side.
+ * workshops/ursachen-mit-ki-finden/verify-recordings.mjs (it runs in kit-check.mjs); this test holds the page's side.
  */
 import { describe, expect, it } from "vitest";
 import { answerFromTimeline, validateRecording } from "@/lib/claude-runs";

@@ -13,7 +13,7 @@ import { ROOT_CAUSE_WORKSHOP } from "./workshops-root-cause";
  * recorded take or "not recorded yet", never a hand-written answer) and the answer key line the room checks in
  * answers/expected.json, one at a time. Every press of a main slide shows at most 25 words, a Claude window and an appendix
  * page at most 60. The presenter walks through the case while the room follows. Built by
- * scripts/workshop07/deck-src/build.mjs, whose `--check` holds the same rules on the
+ * workshops/ursachen-mit-ki-finden/deck-src/build.mjs, whose `--check` holds the same rules on the
  * source side.
  */
 

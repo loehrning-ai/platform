@@ -7,7 +7,7 @@ const base = "/workshops/angebote-mit-ki-vergleichen";
 
 /**
  * Workshop 06, "Welches Angebot ist günstiger?". Deck, kit and demo were built with rotfaden (example
- * angebote-mit-ki-vergleichen); scripts/workshop06 holds the kit's files, the build log of that run
+ * angebote-mit-ki-vergleichen); workshops/angebote-mit-ki-vergleichen holds the kit's files, the build log of that run
  * (source/BUILD-LOG.md), the changes made for this site (PORT-LOG.md), build-kit.mjs, which writes the zip,
  * and build-deck.mjs, which writes slides.html from rotfaden's deck.html plus PORT-LOG items 6 to 9. The
  * deck is German only, so both locales link the German deck and the German kit. Brandtwerk Gerätebau and the three suppliers are
@@ -22,8 +22,8 @@ const base = "/workshops/angebote-mit-ki-vergleichen";
 const KIT_SIZE_LABEL: Readonly<Record<Locale, string>> = { de: "34 KB", en: "34 KB" };
 
 /**
- * Places changed by hand: 9 in the rotfaden run (scripts/workshop06/source/BUILD-LOG.md) and 10 for this
- * site (scripts/workshop06/PORT-LOG.md). workshops-offers.test.ts counts both lists.
+ * Places changed by hand: 9 in the rotfaden run (workshops/angebote-mit-ki-vergleichen/source/BUILD-LOG.md) and 10 for this
+ * site (workshops/angebote-mit-ki-vergleichen/PORT-LOG.md). workshops-offers.test.ts counts both lists.
  */
 export const OFFERS_HAND_EDITS = 20;
 

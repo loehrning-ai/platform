@@ -1,5 +1,5 @@
 /**
- * The demo key contract, the same words as the decks (scripts/workshops/
+ * The demo key contract, the same words as the decks (workshops/shared/
  * deck-keys.js): ArrowRight next, ArrowLeft previous, r or Shift+R back to the
  * start, Escape closes an open detail card. Nothing else is bound: digits,
  * Space, Enter, Home, End, P and swipes belong to focused controls or to the

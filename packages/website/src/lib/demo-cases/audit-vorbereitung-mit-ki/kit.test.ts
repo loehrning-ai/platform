@@ -3,8 +3,8 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FOLDER_FILES, KIT_TEXT, KIT_ZIP_NAME, KIT_ZIP_NAME_DE, kitText } from "./kit";
 
-const KIT_DIR = join(__dirname, "../../../../../../scripts/workshop05/kit");
-const KIT_DIR_DE = join(__dirname, "../../../../../../scripts/workshop05/kit-de");
+const KIT_DIR = join(__dirname, "../../../../../../workshops/audit-vorbereitung-mit-ki/kit");
+const KIT_DIR_DE = join(__dirname, "../../../../../../workshops/audit-vorbereitung-mit-ki/kit-de");
 
 function walk(dir: string): string[] {
   return readdirSync(dir)

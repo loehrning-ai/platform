@@ -12,7 +12,7 @@ describe("one deck key sentence", () => {
   });
 
   it("names exactly the keys the shared deck contract binds", () => {
-    const contract = readFileSync(resolve(process.cwd(), "../../scripts/workshops/deck-keys.js"), "utf8");
+    const contract = readFileSync(resolve(process.cwd(), "../../workshops/shared/deck-keys.js"), "utf8");
     expect(contract).toMatch(/r or Shift\+R\s+back to the cover/);
     expect(contract).toMatch(/P\s+opens the presenter view/);
     expect(DECK_KEYS.de).toContain("r führt zum Anfang");

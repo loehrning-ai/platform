@@ -273,14 +273,14 @@ export function targets() {
     ...walk(site("content/skills"), (file) => file.endsWith("SKILL.md")),
     ...walk(site("content/vorlagen"), (file) => file.endsWith(".md")),
     ...walk(site("public/workshops"), (file) => PROSE_EXTENSIONS.has(path.extname(file))),
-    ...walk(path.join(ROOT, "scripts/workshop04/overlay"), (file) => PROSE_EXTENSIONS.has(path.extname(file))),
-    ...walk(path.join(ROOT, "scripts/workshop05/kit"), (file) => PROSE_EXTENSIONS.has(path.extname(file))),
-    ...walk(path.join(ROOT, "scripts/workshop06/kit"), (file) => PROSE_EXTENSIONS.has(path.extname(file))),
+    ...walk(path.join(ROOT, "workshops/esg-berichte-mit-ki/overlay"), (file) => PROSE_EXTENSIONS.has(path.extname(file))),
+    ...walk(path.join(ROOT, "workshops/audit-vorbereitung-mit-ki/kit"), (file) => PROSE_EXTENSIONS.has(path.extname(file))),
+    ...walk(path.join(ROOT, "workshops/angebote-mit-ki-vergleichen/kit"), (file) => PROSE_EXTENSIONS.has(path.extname(file))),
   ].filter((file) => !/\/(PUBLICATION|ASSET-RIGHTS)\.md$/.test(file));
 
   const json = [
     ...walk(WEBSITE, (file) => /\/deck-copy[^/]*\.json$/.test(file)),
-    ...walk(path.join(ROOT, "scripts"), (file) => /\/deck-copy[^/]*\.json$/.test(file) || /\/deck-src\/notes\.json$/.test(file)),
+    ...walk(path.join(ROOT, "workshops"), (file) => /\/deck-copy[^/]*\.json$/.test(file) || /\/deck-src\/notes\.json$/.test(file)),
   ];
 
   // Decks and presenter views: the visible text nodes and the spoken

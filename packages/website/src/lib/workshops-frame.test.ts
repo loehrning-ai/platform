@@ -4,13 +4,13 @@ import { describe, expect, it } from "vitest";
 
 // The static materials of Workshop 01 use one frame stylesheet
 // ("Werkzeichnung", the Workshop 03 deck language). Source of truth:
-// scripts/workshops/workshop-frame.css; each folder ships a byte-identical copy
-// in lib/ (node scripts/workshops/sync-frame.mjs). These checks keep the copies in
+// workshops/shared/workshop-frame.css; each folder ships a byte-identical copy
+// in lib/ (node workshops/shared/sync-frame.mjs). These checks keep the copies in
 // sync and keep the brutalist/risograph look from creeping back.
 
 const repoRoot = resolve(__dirname, "../../../..");
 const publicWorkshops = resolve(__dirname, "../../public/workshops");
-const frameSource = join(repoRoot, "scripts/workshops/workshop-frame.css");
+const frameSource = join(repoRoot, "workshops/shared/workshop-frame.css");
 
 /** Folders restyled onto the frame. */
 const FRAME_WORKSHOPS = ["ki-prognosen-einschaetzen"] as const;
@@ -31,7 +31,7 @@ function textFiles(directory: string): string[] {
 describe("workshop frame stylesheet", () => {
   const source = readFileSync(frameSource);
 
-  it("ships a byte-identical copy of scripts/workshops/workshop-frame.css in every restyled folder", () => {
+  it("ships a byte-identical copy of workshops/shared/workshop-frame.css in every restyled folder", () => {
     for (const slug of FRAME_WORKSHOPS) {
       const copy = join(publicWorkshops, slug, "lib/workshop-frame.css");
       // One read, no stat first: a missing copy reads as null.
@@ -44,7 +44,7 @@ describe("workshop frame stylesheet", () => {
       expect(bytes, `${slug}: lib/workshop-frame.css missing`).not.toBeNull();
       expect(
         bytes!.equals(source),
-        `${slug}: lib/workshop-frame.css drifted; run node scripts/workshops/sync-frame.mjs`,
+        `${slug}: lib/workshop-frame.css drifted; run node workshops/shared/sync-frame.mjs`,
       ).toBe(true);
     }
   });

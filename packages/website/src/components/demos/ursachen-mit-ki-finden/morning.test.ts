@@ -1,6 +1,6 @@
 /**
  * The morning briefing the demo counts, against the repository's reference reports of each edition
- * (scripts/workshop07/kit-gen/briefing/reference/: calm, one German alert, two alerts, missing courier data, a stopped
+ * (workshops/ursachen-mit-ki-finden/kit-gen/briefing/reference/: calm, one German alert, two alerts, missing courier data, a stopped
  * Meta export): the same subject line, data status line, alerts, nearby dates and announced rows, and the same table
  * counts as answers/expected.json. The words are the reference reports' own; the demo shows its own subjects.
  */
@@ -15,7 +15,7 @@ import type { Model } from "@/lib/demo-cases/ursachen-mit-ki-finden/model";
 import { readZipText } from "@/lib/zip/read";
 import { courierTables, healthLine, morningRange, morningView, notesBefore, subjectLine, type MorningView, type MorningWords } from "./morning";
 
-const REFERENCE = path.resolve(process.cwd(), "..", "..", "scripts", "workshop07", "kit-gen", "briefing", "reference");
+const REFERENCE = path.resolve(process.cwd(), "..", "..", "workshops", "ursachen-mit-ki-finden", "kit-gen", "briefing", "reference");
 
 /** The text/plain part of a reference .eml file. */
 function plainPart(eml: string): string {

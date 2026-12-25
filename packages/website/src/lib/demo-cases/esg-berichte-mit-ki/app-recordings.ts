@@ -1,7 +1,7 @@
 /**
  * The recorded turns behind the depicted Claude app: the median timed run of
  * 26.10.2026 per edition (measured.ts), imported by
- * scripts/demos/import-measured-run.mjs into claude-app/. Steps 1 to 4 are
+ * workshops/shared/import-measured-run.mjs into claude-app/. Steps 1 to 4 are
  * one recording each; step 5 is the follow-up turn of step 4 (it ran with
  * --resume in the same session). The register is the Register sheet of the
  * file Claude wrote, read with openpyxl after step 5. Plain data: the route

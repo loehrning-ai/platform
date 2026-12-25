@@ -6,7 +6,7 @@ import { COUNTRIES, sameWeekdayMean } from "@/lib/demo-cases/ursachen-mit-ki-fin
  * The morning briefing of one as-of morning, counted in the browser from the rows per day the model carries (no row of
  * the kit, only counts): data status first, then the alerts, what changed nearby and what starts soon. The rules come
  * from the kit's answers/expected.json through the model; morning.test.ts holds every morning to the repository's
- * reference reports (scripts/workshop07/kit-gen/briefing/reference/). A table the visitor takes out (the courier data)
+ * reference reports (workshops/ursachen-mit-ki-finden/kit-gen/briefing/reference/). A table the visitor takes out (the courier data)
  * is treated as absent from the database. An illustration of what to expect, not Claude's answer. Pure functions: no
  * DOM, no clock.
  */

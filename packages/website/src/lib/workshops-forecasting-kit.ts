@@ -3,7 +3,7 @@ import type { WorkshopKit } from "./workshop-kit";
 
 /**
  * The kit block of workshop 01 (the page /workshops/ki-prognosen-einschaetzen/kit).
- * The zip is built by scripts/workshop01/build-kit.mjs from scripts/workshop01/kit/;
+ * The zip is built by workshops/ki-prognosen-einschaetzen/build-kit.mjs from workshops/ki-prognosen-einschaetzen/kit/;
  * every number below is printed in loesungen.md / solutions.md of that kit and
  * recomputed by the demo's check (workshops-forecasting.test.ts holds them together).
  * The German page offers the German edition prognose-pruefen-kit.zip, the English page

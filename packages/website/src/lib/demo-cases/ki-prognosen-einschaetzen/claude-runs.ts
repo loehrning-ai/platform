@@ -2,7 +2,7 @@
  * The Claude scene of W01: recorded runs of Claude Code on the kit's data
  * files, with the skill prognose-pruefen and without it. The "trauen" takes
  * end with the recorded second turn about the canteen. Never edit a take;
- * record a new one with scripts/demos/record-claude-run.mjs (see the builder
+ * record a new one with workshops/shared/record-claude-run.mjs (see the builder
  * guide). Takes that broke the honesty rules (a denied tool call, a machine
  * path) stay in rejected/ and are counted. Two early takes that wrote to
  * Claude's memory folder under a temp path were deleted instead, because the

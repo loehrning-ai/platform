@@ -5,7 +5,7 @@ import { DECK_KEYS } from "./deck-keys-copy";
 
 const base = "/workshops/audit-vorbereitung-mit-ki";
 
-/** One deck in two editions, built from one copy source by scripts/workshop05/deck-src/build.mjs. */
+/** One deck in two editions, built from one copy source by workshops/audit-vorbereitung-mit-ki/deck-src/build.mjs. */
 const DECK_FILE: Readonly<Record<Locale, string>> = { de: "slides.html", en: "en/slides.html" };
 
 /** The kit edition in the page's language; both hold the same 41 files, one per language. */
@@ -13,7 +13,7 @@ const KIT_FILE: Readonly<Record<Locale, string>> = { de: "gradba-audit-kit-de.zi
 
 /**
  * Workshop 05, "Audit Preparation with AI: Organize Evidence and Find Gaps". The kit's source files and
- * the checks that tie every figure to them are in scripts/workshop05 (build-kit.mjs, verify-kit.mjs,
+ * the checks that tie every figure to them are in workshops/audit-vorbereitung-mit-ki (build-kit.mjs, verify-kit.mjs,
  * oracle/); the demo at /demos/audit-vorbereitung-mit-ki runs the same folder. Gradba-Pro and every
  * file are invented; laws and public numbers come from official texts. The agenda follows the deck's
  * 16 main slides, one block per slide (the detail page does not show it; tests and machine surfaces

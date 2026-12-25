@@ -38,7 +38,7 @@ describe("workshop objectives (the Lernziel block)", () => {
   });
 
   it("Workshop 06 says what its demo and its field card say", () => {
-    const card = flat(readFileSync(resolve(process.cwd(), "../../scripts/workshop06/kit/karten/feldkarte.md"), "utf8"));
+    const card = flat(readFileSync(resolve(process.cwd(), "../../workshops/angebote-mit-ki-vergleichen/kit/karten/feldkarte.md"), "utf8"));
     for (const locale of ["de", "en"] as const) {
       const entry = workshopObjective("angebote-mit-ki-vergleichen", locale);
       expect(entry?.objective).toBe(OFFERS[locale].objective);

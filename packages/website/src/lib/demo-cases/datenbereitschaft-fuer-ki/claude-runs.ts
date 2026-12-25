@@ -1,7 +1,7 @@
 /**
  * The Claude scene of W03: recorded runs of Claude Code with the skill
  * kennzahl-fragekarte and the kit's two export files. Never edit a take;
- * record a new one with scripts/demos/record-claude-run.mjs (see the builder
+ * record a new one with workshops/shared/record-claude-run.mjs (see the builder
  * guide). Takes that broke the honesty rules stay in rejected/ and are counted.
  */
 

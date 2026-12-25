@@ -2,7 +2,7 @@
  * The kit files the demo reads, as text, so the page needs no request: the cost lines of the case,
  * the second case and the comparison template. They live in kit-data.json because they are the
  * kit's own data, not copy of this page. kit-lockstep.test.ts asserts each string equals its entry
- * in angebote-vergleichen-kit.zip byte for byte (source: scripts/workshop06/kit).
+ * in angebote-vergleichen-kit.zip byte for byte (source: workshops/angebote-mit-ki-vergleichen/kit).
  */
 import DATA from "./kit-data.json";
 

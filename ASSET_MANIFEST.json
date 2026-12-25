@@ -1720,7 +1720,7 @@
       "sizeBytes": 44242,
       "sha256": "218d35febc0a2cce9d1ef8b673491ba0376a003fe1b1e16dd108930e1dbc7356",
       "owner": "Tim L\u00f6hr",
-      "source": "Original Prognose pr\u00fcfen workshop material (German edition of the Workshop 01 participant kit, invented company data), built by scripts/workshop01/build-kit.mjs, owner-authorized loehrning.ai publication",
+      "source": "Original Prognose pr\u00fcfen workshop material (German edition of the Workshop 01 participant kit, invented company data), built by workshops/ki-prognosen-einschaetzen/build-kit.mjs, owner-authorized loehrning.ai publication",
       "license": "LicenseRef-Loehrning-Brand",
       "redistribution": "Included for loehrning.ai course operation; no standalone reuse rights granted"
     },
@@ -1729,7 +1729,7 @@
       "sizeBytes": 43974,
       "sha256": "53c2e3fa948ba8c0e2b7d16a911c03582525111be9c71e1b46723eb10493813d",
       "owner": "Tim L\u00f6hr",
-      "source": "Original Prognose pr\u00fcfen workshop material (English edition of the Workshop 01 participant kit, invented company data), built by scripts/workshop01/build-kit.mjs, owner-authorized loehrning.ai publication",
+      "source": "Original Prognose pr\u00fcfen workshop material (English edition of the Workshop 01 participant kit, invented company data), built by workshops/ki-prognosen-einschaetzen/build-kit.mjs, owner-authorized loehrning.ai publication",
       "license": "LicenseRef-Loehrning-Brand",
       "redistribution": "Included for loehrning.ai course operation; no standalone reuse rights granted"
     },
@@ -2102,7 +2102,7 @@
       "sizeBytes": 859326,
       "sha256": "8dfbddeb5062476211eea149612d1cee9f0ab4f1662e49dcd3d3ce31863df53b",
       "owner": "Tim L\u00f6hr",
-      "source": "Original Workshop 04 participant kit, German edition (invented company data), built by scripts/workshop04/kit-v3.mjs, owner-authorized loehrning.ai publication",
+      "source": "Original Workshop 04 participant kit, German edition (invented company data), built by workshops/esg-berichte-mit-ki/kit-v3.mjs, owner-authorized loehrning.ai publication",
       "license": "LicenseRef-Loehrning-Brand",
       "redistribution": "Included for loehrning.ai course operation; no standalone reuse rights granted"
     },
@@ -2111,7 +2111,7 @@
       "sizeBytes": 922680,
       "sha256": "01c96965635313298453d9633ac7ca1719850ebdf06141e3702f7a015d48e090",
       "owner": "Tim L\u00f6hr",
-      "source": "Original Workshop 04 participant kit, English edition (invented company data), built by scripts/workshop04/kit-v3.mjs, owner-authorized loehrning.ai publication",
+      "source": "Original Workshop 04 participant kit, English edition (invented company data), built by workshops/esg-berichte-mit-ki/kit-v3.mjs, owner-authorized loehrning.ai publication",
       "license": "LicenseRef-Loehrning-Brand",
       "redistribution": "Included for loehrning.ai course operation; no standalone reuse rights granted"
     },
@@ -2223,7 +2223,7 @@
       "sizeBytes": 34269,
       "sha256": "0c4b7d4a74ef4a5fa54974362cc45600e886b1f2acc7f9ad53d192df111d1154",
       "owner": "Tim L\u00f6hr",
-      "source": "Original Workshop 06 material (Welches Angebot ist g\u00fcnstiger?, invented company data), built with rotfaden (example angebote-mit-ki-vergleichen) and changed for this site as listed in scripts/workshop06/PORT-LOG.md; built by scripts/workshop06/build-kit.mjs",
+      "source": "Original Workshop 06 material (Welches Angebot ist g\u00fcnstiger?, invented company data), built with rotfaden (example angebote-mit-ki-vergleichen) and changed for this site as listed in workshops/angebote-mit-ki-vergleichen/PORT-LOG.md; built by workshops/angebote-mit-ki-vergleichen/build-kit.mjs",
       "license": "MIT",
       "redistribution": "Permitted under the MIT license"
     },
@@ -2306,7 +2306,7 @@
       "sizeBytes": 1912824,
       "sha256": "7463f3009b0180405e9a381933d63ff108528deed20cb05988e9a544fa0cbba8",
       "owner": "Tim L\u00f6hr",
-      "source": "Original Root Cause Analysis with AI workshop material (English edition of the Workshop 07 participant kit, invented company data), built by scripts/workshop07/build-kit.mjs, owner-authorized loehrning.ai publication",
+      "source": "Original Root Cause Analysis with AI workshop material (English edition of the Workshop 07 participant kit, invented company data), built by workshops/ursachen-mit-ki-finden/build-kit.mjs, owner-authorized loehrning.ai publication",
       "license": "LicenseRef-Loehrning-Brand",
       "redistribution": "Included for loehrning.ai course operation; no standalone reuse rights granted"
     },
@@ -2315,7 +2315,7 @@
       "sizeBytes": 1920184,
       "sha256": "be4dafb47235a742dae8e558ee7161a6de6298ebe953bf9964bf55292c9de894",
       "owner": "Tim L\u00f6hr",
-      "source": "Original Root Cause Analysis with AI workshop material (German edition of the Workshop 07 participant kit, invented company data), built by scripts/workshop07/build-kit.mjs, owner-authorized loehrning.ai publication",
+      "source": "Original Root Cause Analysis with AI workshop material (German edition of the Workshop 07 participant kit, invented company data), built by workshops/ursachen-mit-ki-finden/build-kit.mjs, owner-authorized loehrning.ai publication",
       "license": "LicenseRef-Loehrning-Brand",
       "redistribution": "Included for loehrning.ai course operation; no standalone reuse rights granted"
     },
@@ -2351,7 +2351,7 @@
       "sizeBytes": 110627,
       "sha256": "c5e3a7af9b9218deb895a2a21b91a21cedbdfa57443358eadb8660a4447d941e",
       "owner": "Tim L\u00f6hr",
-      "source": "Original Audit Preparation with AI workshop material (Workshop 05 participant material, invented company data), built by scripts/workshop05/build-kit.mjs, owner-authorized loehrning.ai publication",
+      "source": "Original Audit Preparation with AI workshop material (Workshop 05 participant material, invented company data), built by workshops/audit-vorbereitung-mit-ki/build-kit.mjs, owner-authorized loehrning.ai publication",
       "license": "LicenseRef-Loehrning-Brand",
       "redistribution": "Included for loehrning.ai course operation; no standalone reuse rights granted"
     },
@@ -2360,7 +2360,7 @@
       "sizeBytes": 120314,
       "sha256": "8221c3788aec4711c0b1624ecc9871a0a376e57c6f5bf229971490154c9a93b9",
       "owner": "Tim L\u00f6hr",
-      "source": "Original Audit Preparation with AI workshop material (Workshop 05 participant material, invented company data), built by scripts/workshop05/build-kit.mjs, owner-authorized loehrning.ai publication",
+      "source": "Original Audit Preparation with AI workshop material (Workshop 05 participant material, invented company data), built by workshops/audit-vorbereitung-mit-ki/build-kit.mjs, owner-authorized loehrning.ai publication",
       "license": "LicenseRef-Loehrning-Brand",
       "redistribution": "Included for loehrning.ai course operation; no standalone reuse rights granted"
     },
@@ -2369,7 +2369,7 @@
       "sizeBytes": 2133,
       "sha256": "fef730cacf9f89a0c2d14fa622e7959888d68a2fb34f4419043d4f5b3e490ac5",
       "owner": "Tim L\u00f6hr",
-      "source": "generated by scripts/workshop05/deck-src/make-qr.mjs for the Workshop 05 deck",
+      "source": "generated by workshops/audit-vorbereitung-mit-ki/deck-src/make-qr.mjs for the Workshop 05 deck",
       "license": "LicenseRef-Loehrning-Brand",
       "redistribution": "Included for loehrning.ai course operation; no standalone reuse rights granted"
     },
@@ -2378,7 +2378,7 @@
       "sizeBytes": 2578,
       "sha256": "9ce0b6b9f030ebd158f33f252c199023c349c0f116f7059a667a1507d07535fb",
       "owner": "Tim L\u00f6hr",
-      "source": "generated by scripts/workshop05/deck-src/make-qr.mjs for the Workshop 05 deck",
+      "source": "generated by workshops/audit-vorbereitung-mit-ki/deck-src/make-qr.mjs for the Workshop 05 deck",
       "license": "LicenseRef-Loehrning-Brand",
       "redistribution": "Included for loehrning.ai course operation; no standalone reuse rights granted"
     },
@@ -2387,7 +2387,7 @@
       "sizeBytes": 2082,
       "sha256": "1c25743cc60fe51b39b0672ea3ab3a6aa79ec64c865c639c4f0cd9b4b2074980",
       "owner": "Tim L\u00f6hr",
-      "source": "generated by scripts/workshop05/deck-src/make-qr.mjs for the Workshop 05 deck",
+      "source": "generated by workshops/audit-vorbereitung-mit-ki/deck-src/make-qr.mjs for the Workshop 05 deck",
       "license": "LicenseRef-Loehrning-Brand",
       "redistribution": "Included for loehrning.ai course operation; no standalone reuse rights granted"
     },
@@ -2396,7 +2396,7 @@
       "sizeBytes": 2141,
       "sha256": "b29c8d5bd38e9c9633dcb05c274191b787e8fe496229fbc08eadd6992c409119",
       "owner": "Tim L\u00f6hr",
-      "source": "generated by scripts/workshop05/deck-src/make-qr.mjs for the Workshop 05 deck",
+      "source": "generated by workshops/audit-vorbereitung-mit-ki/deck-src/make-qr.mjs for the Workshop 05 deck",
       "license": "LicenseRef-Loehrning-Brand",
       "redistribution": "Included for loehrning.ai course operation; no standalone reuse rights granted"
     },
@@ -2405,7 +2405,7 @@
       "sizeBytes": 2185,
       "sha256": "51bede48abadd0b1409a84b5b9245d79abee4730f51dd5c571a54bf39e06a4c6",
       "owner": "Tim L\u00f6hr",
-      "source": "generated by scripts/workshop05/deck-src/make-qr.mjs for the Workshop 05 deck",
+      "source": "generated by workshops/audit-vorbereitung-mit-ki/deck-src/make-qr.mjs for the Workshop 05 deck",
       "license": "LicenseRef-Loehrning-Brand",
       "redistribution": "Included for loehrning.ai course operation; no standalone reuse rights granted"
     },
@@ -2414,7 +2414,7 @@
       "sizeBytes": 2185,
       "sha256": "51bede48abadd0b1409a84b5b9245d79abee4730f51dd5c571a54bf39e06a4c6",
       "owner": "Tim L\u00f6hr",
-      "source": "generated by scripts/workshop05/deck-src/make-qr.mjs for the Workshop 05 deck",
+      "source": "generated by workshops/audit-vorbereitung-mit-ki/deck-src/make-qr.mjs for the Workshop 05 deck",
       "license": "LicenseRef-Loehrning-Brand",
       "redistribution": "Included for loehrning.ai course operation; no standalone reuse rights granted"
     }

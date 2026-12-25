@@ -98,7 +98,7 @@ const OFFERS_KIT: TakeHomeKit = {
 };
 
 export const DEMO_TAKEHOME: Readonly<Partial<Record<DemoSlug, TakeHome>>> = {
-  // Workshop 01 "Die Fehlerliste": built by scripts/workshop01/build-kit.mjs.
+  // Workshop 01 "Die Fehlerliste": built by workshops/ki-prognosen-einschaetzen/build-kit.mjs.
   "ki-prognosen-einschaetzen": {
     kit: {
       de: {
@@ -237,14 +237,14 @@ export const DEMO_TAKEHOME: Readonly<Partial<Record<DemoSlug, TakeHome>>> = {
     skill: { name: "audit-nachweise" },
     templates: [{ vorlage: "neues-papier" }],
   },
-  // Workshop 06 "Die Vergleichsbasis": built by scripts/workshop06/build-kit.mjs from the rotfaden example.
+  // Workshop 06 "Die Vergleichsbasis": built by workshops/angebote-mit-ki-vergleichen/build-kit.mjs from the rotfaden example.
   // One German kit for both locales: the case is German paperwork.
   "angebote-mit-ki-vergleichen": {
     kit: { de: OFFERS_KIT, en: OFFERS_KIT },
     skill: { name: "angebote-vergleichen" },
     templates: [{ vorlage: "vergleichsbasis" }, { vorlage: "verhandlungsmail" }],
   },
-  // Workshop 07 "Ursachen prüfen": built by scripts/workshop07/build-kit.mjs; the file of known causes ships inside the kit.
+  // Workshop 07 "Ursachen prüfen": built by workshops/ursachen-mit-ki-finden/build-kit.mjs; the file of known causes ships inside the kit.
   "ursachen-mit-ki-finden": {
     kit: { de: rcaKit(RCA_KIT_DE), en: rcaKit(RCA_KIT) },
     skill: { name: "ursachen-pruefen", locales: { en: "root-cause-check" } },

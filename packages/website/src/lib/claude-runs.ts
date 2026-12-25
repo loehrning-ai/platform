@@ -2,7 +2,7 @@
  * Recorded Claude runs (claude-recording/v1) for the Claude scene of each
  * demo: the types, the honesty rules as code, and the labels. A recording is
  * a real run of Claude Code (headless, `claude -p`) with the workshop's skill
- * and kit files, made by scripts/demos/record-claude-run.mjs and never
+ * and kit files, made by workshops/shared/record-claude-run.mjs and never
  * edited. The takes live in content/recordings/<slug>/claude-runs/, and each
  * demo exports SCENE from src/lib/demo-cases/<slug>/claude-runs.ts.
  */
