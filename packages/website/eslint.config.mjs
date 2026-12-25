@@ -100,7 +100,7 @@ const FEATURES = [
     reads: ["books/lib", "courses/catalog", "courses/core", "courses/progress", "open-source/lib", "workshops/catalog"],
   },
 ];
-for (const feature of readdirSync(new URL("./src/features", import.meta.url))) {
+for (const feature of readdirSync(`${import.meta.dirname}/src/features`)) {
   if (!FEATURES.some((entry) => entry.feature === feature)) throw new Error(`eslint.config.mjs: src/features/${feature} needs an entry in FEATURES that says which features it may read.`);
 }
 
