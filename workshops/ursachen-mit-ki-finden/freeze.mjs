@@ -395,7 +395,13 @@ export function runFreezeGuard(cwd = process.cwd(), { table = defaultTable(), ha
     base: (file) => contents.get(file),
     head(file) {
       const absolute = path.join(root, file);
-      return lstatSync(absolute).isSymbolicLink() ? Buffer.from(readlinkSync(absolute)) : readFileSync(absolute);
+      try {
+        return Buffer.from(readlinkSync(absolute));
+      } catch (error) {
+        // EINVAL: the path exists and is no symbolic link.
+        if (error.code !== "EINVAL") throw error;
+        return readFileSync(absolute);
+      }
     },
   };
   return { base, ...classify({ changes, baseFiles, read, published: publishedCopies(base, root), table, handEdited }) };

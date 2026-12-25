@@ -204,7 +204,7 @@ function moveAll(tree, before = BEFORE, sections = TABLE) {
   const text = pathText({ table, baseFiles: files, headFiles: files.map(table.relocate) });
   for (const file of files) {
     delete tree[file];
-    const exact = /\/public\/|\/kit\/|deck-engine|\.(?:json|png|csv)$/.test(file);
+    const exact = /\/public\/|\/kit\/|deck-engine/.test(file) || /\.(?:json|png|csv)$/.test(file);
     tree[table.relocate(file)] = exact ? before[file] : text.expected(before[file], file, table.relocate(file));
   }
 }
