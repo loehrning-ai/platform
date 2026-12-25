@@ -180,13 +180,14 @@ describe("/konto/ki", () => {
     expect(screen.queryByText(COPY.activityEmpty)).not.toBeInTheDocument();
   });
 
-  it("renders the four regions in order with one first-level heading", async () => {
+  it("renders the connection and the four regions in order with one first-level heading", async () => {
     await renderPage();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     const regions = screen
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent);
     expect(regions).toEqual([
+      COPY.endpointHeading,
       COPY.chatHeading,
       COPY.tokensHeading,
       COPY.grantsHeading,

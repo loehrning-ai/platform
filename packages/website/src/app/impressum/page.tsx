@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import type { ComponentProps, ReactNode } from "react";
+import { TEXT_BODY, TEXT_GRID, TEXT_LINK } from "@/components/site/text-layout";
+import { SITE_CONTAINER, SITE_H1, SITE_H3 } from "@/components/site/classes";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
   buildLocaleAlternates,
@@ -94,99 +97,101 @@ function ImpressumContent({ locale }: { readonly locale: Locale }) {
   const formattedAddress = formatServiceAddress(address);
 
   return (
-    <section className="py-12" aria-labelledby="imprint-title">
-      <div className="mx-auto max-w-3xl break-words px-6">
-        <h1
-          id="imprint-title"
-          className="text-3xl font-bold tracking-[-0.04em] sm:text-4xl"
+    <section
+      className={`${SITE_CONTAINER} pb-20 pt-10 lg:pb-28 lg:pt-20`}
+      aria-labelledby="imprint-title"
+    >
+      <h1 id="imprint-title" className={SITE_H1}>
+        {copy.title}
+      </h1>
+      <p className="mt-5 text-lg text-muted-foreground">{copy.legalBasis}</p>
+
+      <div className="mt-10 lg:mt-16">
+        <LegalRow
+          title={copy.provider}
+          data-testid="responsible-party"
+          data-service-address={formattedAddress ?? ""}
+          data-address-street={address?.streetAndNumber ?? ""}
+          data-address-postal-code={address?.postalCode ?? ""}
+          data-address-city={address?.city ?? ""}
+          data-address-country={address?.country ?? ""}
         >
-          {copy.title}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">{copy.legalBasis}</p>
+          <p>
+            {LEGAL_IDENTITY.providerName}
+            <br />
+            {LEGAL_IDENTITY.projectName}
+            {address ? (
+              <>
+                <br />
+                {address.streetAndNumber}
+                <br />
+                {address.postalCode} {address.city}
+                <br />
+                {address.country}
+              </>
+            ) : null}
+          </p>
+        </LegalRow>
 
-        <div className="mt-12 space-y-8 text-sm leading-relaxed text-muted-foreground">
-          <div
-            data-testid="responsible-party"
-            data-service-address={formattedAddress ?? ""}
-            data-address-street={address?.streetAndNumber ?? ""}
-            data-address-postal-code={address?.postalCode ?? ""}
-            data-address-city={address?.city ?? ""}
-            data-address-country={address?.country ?? ""}
-          >
-            <h2 className="mb-2 text-lg font-semibold text-foreground">
-              {copy.provider}
-            </h2>
-            <p>
-              {LEGAL_IDENTITY.providerName}
-              <br />
-              {LEGAL_IDENTITY.projectName}
-              {address ? (
-                <>
-                  <br />
-                  {address.streetAndNumber}
-                  <br />
-                  {address.postalCode} {address.city}
-                  <br />
-                  {address.country}
-                </>
-              ) : null}
-            </p>
-          </div>
+        <LegalRow title={copy.contact}>
+          <p>
+            {copy.email}:{" "}
+            <a href={`mailto:${LEGAL_IDENTITY.email}`} className={TEXT_LINK}>
+              {LEGAL_IDENTITY.email}
+            </a>
+            <br />
+            LinkedIn:{" "}
+            <a
+              href={LEGAL_IDENTITY.linkedInUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={TEXT_LINK}
+            >
+              linkedin.com/in/tim-loehr-821ba8188
+            </a>
+          </p>
+        </LegalRow>
 
-          <div>
-            <h2 className="mb-2 text-lg font-semibold text-foreground">
-              {copy.contact}
-            </h2>
-            <p>
-              {copy.email}: {LEGAL_IDENTITY.email}
-              <br />
-              LinkedIn:{" "}
-              <a
-                href={LEGAL_IDENTITY.linkedInUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-brand-orange hover:underline"
-              >
-                linkedin.com/in/tim-loehr-821ba8188
-              </a>
-            </p>
-          </div>
+        <LegalRow title={copy.contentResponsibility}>
+          <p>
+            {LEGAL_IDENTITY.providerName}
+            {formattedAddress
+              ? ", " + formattedAddress + "."
+              : copy.fallbackResponsibility(LEGAL_IDENTITY.email)}
+          </p>
+        </LegalRow>
 
-          <div>
-            <h2 className="mb-2 text-lg font-semibold text-foreground">
-              {copy.contentResponsibility}
-            </h2>
-            <p>
-              {LEGAL_IDENTITY.providerName}
-              {formattedAddress
-                ? ", " + formattedAddress + "."
-                : copy.fallbackResponsibility(LEGAL_IDENTITY.email)}
-            </p>
-          </div>
+        <LegalRow title={copy.liability}>
+          <h3 className="font-sans font-bold tracking-normal">{copy.liabilityContent}</h3>
+          <p>{copy.liabilityContentText}</p>
+          <h3 className="mt-6 font-sans font-bold tracking-normal">{copy.liabilityLinks}</h3>
+          <p>{copy.liabilityLinksText}</p>
+        </LegalRow>
 
-          <div>
-            <h2 className="mb-2 text-lg font-semibold text-foreground">
-              {copy.liability}
-            </h2>
-            <h3 className="mb-1 font-medium text-foreground">
-              {copy.liabilityContent}
-            </h3>
-            <p>{copy.liabilityContentText}</p>
-
-            <h3 className="mb-1 mt-4 font-medium text-foreground">
-              {copy.liabilityLinks}
-            </h3>
-            <p>{copy.liabilityLinksText}</p>
-          </div>
-
-          <div>
-            <h2 className="mb-2 text-lg font-semibold text-foreground">
-              {copy.copyright}
-            </h2>
-            <p>{copy.copyrightText}</p>
-          </div>
-        </div>
+        <LegalRow title={copy.copyright}>
+          <p>{copy.copyrightText}</p>
+        </LegalRow>
       </div>
     </section>
+  );
+}
+
+/** One entry: its heading on the left, its text on the right. */
+function LegalRow({
+  title,
+  children,
+  ...data
+}: {
+  readonly title: string;
+  readonly children: ReactNode;
+} & ComponentProps<"div">) {
+  return (
+    <div
+      {...data}
+      className={`${TEXT_GRID} gap-y-3 border-t border-foreground py-7 lg:py-9`}
+    >
+      <h2 className={`${SITE_H3} max-w-[24ch] text-balance`}>{title}</h2>
+      <div className={`${TEXT_BODY} min-w-0 break-words`}>{children}</div>
+    </div>
   );
 }

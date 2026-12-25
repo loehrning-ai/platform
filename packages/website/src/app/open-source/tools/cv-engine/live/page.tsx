@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { SITE_H1, SITE_LEAD, SITE_LINK } from "@/components/site/classes";
 import { CvLive } from "@/features/open-source/components/cv-live/cv-live";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
@@ -50,33 +50,20 @@ export default async function CvEngineLivePage() {
   const lang = locale === "en" ? "en" : "de";
 
   return (
-    <section
-      className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8"
-      aria-labelledby="cv-live-title"
-    >
+    <>
       {/* Chromium ignores @font-face inside a shadow root, so the page's
           fonts are declared here, on the document. */}
       <style>{cvLiveFontFaceCss()}</style>
-      <Link
-        href={localizeHref("/open-source/tools/cv-engine", locale)}
-        className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-      >
-        <ArrowLeft size={15} aria-hidden="true" />
-        {copy.back}
-      </Link>
-      <p className="mt-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-brand-orange">
-        {copy.kicker}
-      </p>
-      <h1
-        id="cv-live-title"
-        className="mt-2 text-[clamp(2rem,5vw,4rem)] font-bold leading-none tracking-[-0.045em] text-foreground"
-      >
-        {copy.title}
-      </h1>
-      <p className="mt-3 max-w-3xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-        {copy.lead}
-      </p>
-      <CvLive locale={locale} initialBody={readInitialBody(lang)} />
-    </section>
+      <CvLive locale={locale} initialBody={readInitialBody(lang)}>
+        <Link
+          href={localizeHref("/open-source/tools/cv-engine", locale)}
+          className={SITE_LINK}
+        >
+          {copy.back}
+        </Link>
+        <h1 className={`${SITE_H1} mt-3 lg:text-[3.5rem]`}>{copy.title}</h1>
+        <p className={`${SITE_LEAD} mt-4 max-w-[46ch]`}>{copy.lead}</p>
+      </CvLive>
+    </>
   );
 }

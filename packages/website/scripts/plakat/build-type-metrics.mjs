@@ -2,23 +2,24 @@
 /**
  * build-type-metrics.mjs
  *
- * Writes src/lib/plakat/type-metrics.ts, the advance-width table behind the
- * poster headline fit rule (src/lib/plakat/fit.ts, SPEC §4):
+ * Writes src/lib/plakat/type-metrics.ts, the width tables of the headlines and
+ * the poster numerals:
  *
- * - the advance of every glyph that public/fonts/figtree-bold-v1.woff2
- *   maps (the code points come from the font's own cmap table);
- * - the kerning of every pair of title characters (letters, digits, German
- *   and French accents, title punctuation), as the browser shapes them;
- * - the ink of each figure 0 to 9 as horizontal bands, which plakat.test.tsx
- *   uses to hold the poster numerals clear of neighbouring shapes;
- * - the same figure advances, kerning and ink for
- *   public/fonts/figtree-regular-v1.woff2, the light autumn numeral
- *   (weight 400), so the 4.5% margin check covers every palette.
+ * - the advance of every glyph that public/fonts/familjen-grotesk-v1.woff2
+ *   maps, at weight 600 (the code points come from the font's own cmap table),
+ *   and the kerning of every pair of title characters (letters, digits, German
+ *   and French accents, title punctuation), as the browser shapes them. The
+ *   headline fit rule (src/lib/plakat/fit.ts) reads these;
+ * - for the poster numerals, which stay in Figtree: advance, kerning and ink of
+ *   the figures 0 to 9 in public/fonts/figtree-bold-v1.woff2 and, for the light
+ *   autumn numeral, public/fonts/figtree-regular-v1.woff2. The ink is kept as
+ *   horizontal bands, which plakat.test.tsx uses to hold the numerals clear of
+ *   neighbouring shapes.
  *
- * Both are measured in Playwright's Chromium with canvas measureText at
- * 2048px, the font's units per em, so every value is a whole font unit.
- * opentype.js and fontkit are not installed; the WOFF2 cmap is read here with
- * Node's built-in Brotli.
+ * All faces are measured in Playwright's Chromium with canvas measureText at
+ * the font's units per em, so every value is a whole font unit. opentype.js
+ * and fontkit are not installed; the WOFF2 cmap is read here with Node's
+ * built-in Brotli.
  *
  * `--check` is non-mutating: it measures again and exits 1 when the committed
  * file differs. Regenerate with:
@@ -37,9 +38,10 @@ import { brotliDecompressSync } from "node:zlib";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..", "..");
-const FONT_PATH = join(ROOT, "public", "fonts", "figtree-bold-v1.woff2");
-const FONT_LABEL = "public/fonts/figtree-bold-v1.woff2";
-const REGULAR_FONT_PATH = join(ROOT, "public", "fonts", "figtree-regular-v1.woff2");
+const HEADLINE_FONT_LABEL = "public/fonts/familjen-grotesk-v1.woff2";
+/** The weight of every headline (SITE_H1 to SITE_H3 and .poster-title). */
+const HEADLINE_WEIGHT = 600;
+const BOLD_FONT_LABEL = "public/fonts/figtree-bold-v1.woff2";
 const REGULAR_FONT_LABEL = "public/fonts/figtree-regular-v1.woff2";
 const OUTPUT_PATH = join(ROOT, "src", "lib", "plakat", "type-metrics.ts");
 const OUTPUT_LABEL = "src/lib/plakat/type-metrics.ts";
@@ -79,8 +81,8 @@ const KNOWN_TAGS = [
   "Gloc", "Feat", "Sill",
 ];
 
-function readWoff2Tables(buffer) {
-  if (buffer.toString("ascii", 0, 4) !== "wOF2") throw new Error(`${FONT_LABEL} is not a WOFF2 file`);
+function readWoff2Tables(buffer, label) {
+  if (buffer.toString("ascii", 0, 4) !== "wOF2") throw new Error(`${label} is not a WOFF2 file`);
   const numTables = buffer.readUInt16BE(12);
   const totalCompressedSize = buffer.readUInt32BE(20);
   let offset = 48;
@@ -182,33 +184,39 @@ async function launchChromium() {
   return chromium.launch({ executablePath });
 }
 
-async function measure(fontBytes, regularBytes, codePoints, unitsPerEm) {
+async function measure(headline, bold, regular) {
   const browser = await launchChromium();
   try {
     const page = await browser.newPage();
     await page.setContent("<!doctype html><html><body></body></html>");
     return await page.evaluate(
-      async ({ base64, regularBase64, codes, pairChars, size, bandCount }) => {
+      async ({ headline, bold, regular, pairChars, bandCount }) => {
         const loadFace = async (family, data, weight) => {
           const bytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
           const face = new FontFace(family, bytes.buffer, { weight });
           await face.load();
           document.fonts.add(face);
         };
-        await loadFace("PlakatMetricsProbe", base64, "700");
-        await loadFace("PlakatMetricsRegular", regularBase64, "400");
+        await loadFace("MetricsHeadline", headline.base64, "400 700");
+        await loadFace("MetricsBold", bold.base64, "700");
+        await loadFace("MetricsRegular", regular.base64, "400");
         const context = document.createElement("canvas").getContext("2d");
-        context.font = `700 ${size}px "PlakatMetricsProbe"`;
-        const width = (text) => context.measureText(text).width;
-        const advances = {};
-        for (const code of codes) advances[String.fromCodePoint(code)] = Math.round(width(String.fromCodePoint(code)));
-        const kerning = {};
-        for (const first of pairChars) {
-          for (const second of pairChars) {
-            const delta = Math.round(width(first + second) - width(first) - width(second));
-            if (delta !== 0) kerning[first + second] = delta;
+        /** Advances of `characters` and the kerning of every pair of `pairs`. */
+        const widthsOf = (font, characters, pairs) => {
+          context.font = font;
+          const width = (text) => context.measureText(text).width;
+          const advances = {};
+          for (const character of characters) advances[character] = Math.round(width(character));
+          const kerning = {};
+          for (const first of pairs) {
+            for (const second of pairs) {
+              const delta = Math.round(width(first + second) - width(first) - width(second));
+              if (delta !== 0) kerning[first + second] = delta;
+            }
           }
-        }
+          return { advances, kerning };
+        };
+        const size = bold.unitsPerEm;
         // Ink of each figure: draw it at the full em size, scan the alpha
         // channel row by row, and fold the rows into bands of left and right
         // extents. Units: font units, x from the pen, y from the baseline
@@ -258,31 +266,21 @@ async function measure(fontBytes, regularBytes, codePoints, unitsPerEm) {
           }
           return figureInk;
         };
-        const figureInk = inkOf(`700 ${size}px "PlakatMetricsProbe"`);
-        // The light autumn numeral: figure advances, figure pair kerning and ink at 400.
-        const regular = document.createElement("canvas").getContext("2d");
-        regular.font = `400 ${size}px "PlakatMetricsRegular"`;
-        const regularWidth = (text) => regular.measureText(text).width;
-        const regularAdvances = {};
-        const regularKerning = {};
-        for (const first of "0123456789") {
-          regularAdvances[first] = Math.round(regularWidth(first));
-          for (const second of "0123456789") {
-            const delta = Math.round(regularWidth(first + second) - regularWidth(first) - regularWidth(second));
-            if (delta !== 0) regularKerning[first + second] = delta;
-          }
-        }
-        const regularInk = inkOf(`400 ${size}px "PlakatMetricsRegular"`);
-        return { advances, kerning, figureInk, regularAdvances, regularKerning, regularInk };
+        const headlineWidths = widthsOf(
+          `${headline.weight} ${headline.unitsPerEm}px "MetricsHeadline"`,
+          headline.characters,
+          pairChars,
+        );
+        // The numerals: the bold ones, and the light autumn one at 400.
+        const boldFont = `700 ${size}px "MetricsBold"`;
+        const regularFont = `400 ${size}px "MetricsRegular"`;
+        return {
+          headline: headlineWidths,
+          bold: { ...widthsOf(boldFont, "0123456789", "0123456789"), ink: inkOf(boldFont) },
+          regular: { ...widthsOf(regularFont, "0123456789", "0123456789"), ink: inkOf(regularFont) },
+        };
       },
-      {
-        base64: fontBytes.toString("base64"),
-        regularBase64: regularBytes.toString("base64"),
-        codes: codePoints,
-        pairChars: KERNING_CHARACTERS,
-        size: unitsPerEm,
-        bandCount: INK_BANDS,
-      },
+      { headline, bold, regular, pairChars: KERNING_CHARACTERS, bandCount: INK_BANDS },
     );
   } finally {
     await browser.close();
@@ -319,57 +317,66 @@ function numberBlock(values) {
     .join("\n");
 }
 
-function render({
-  sha256,
-  regularSha256,
-  unitsPerEm,
-  ascender,
-  descender,
-  advances,
-  kerning,
-  figureInk,
-  regularAdvances,
-  regularKerning,
-  regularInk,
-}) {
-  const advanceLines = Object.entries(advances)
+/** Every glyph of the headline face, in code point order. */
+function advanceBlock(advances) {
+  return Object.entries(advances)
     .sort(([a], [b]) => a.codePointAt(0) - b.codePointAt(0))
-    .map(([character, value]) => `  ${literal(character)}: ${value},`);
-  const kerningLines = Object.entries(kerning)
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([pair, value]) => `  ${literal(pair)}: ${value},`);
+    .map(([character, value]) => `  ${literal(character)}: ${value},`)
+    .join("\n");
+}
+
+function render({ headlineFace, boldFace, regularFace, headline, bold, regular }) {
   return `// Generated by scripts/plakat/build-type-metrics.mjs. Do not edit by hand.
-// Source: ${FONT_LABEL} (sha256 ${sha256}).
-// Measured in Chromium with canvas measureText at ${unitsPerEm}px, the font's
-// units per em, so every value is a whole font unit. Regenerate with
+// Headlines: ${HEADLINE_FONT_LABEL} at ${HEADLINE_WEIGHT}. Poster numerals: ${BOLD_FONT_LABEL}
+// and ${REGULAR_FONT_LABEL}. Measured in Chromium with canvas measureText
+// at each font's units per em, so every value is a whole font unit. Regenerate with
 //   node scripts/plakat/build-type-metrics.mjs
-// and check with --check. src/lib/plakat/fit.ts reads this table.
+// and check with --check. src/lib/plakat/fit.ts reads the headline table.
 
-/** sha256 of the measured font file; fit.test.ts compares it with the file on disk. */
-export const TYPE_METRICS_FONT_SHA256 = ${literal(sha256)};
+/** sha256 of the measured headline face; fit.test.ts compares it with the file on disk. */
+export const HEADLINE_FONT_SHA256 = ${literal(headlineFace.sha256)};
 
-/** Font units per em: divide an advance or a kerning value by this for em. */
-export const UNITS_PER_EM = ${unitsPerEm};
+/** The weight the headline table was measured at. */
+export const HEADLINE_WEIGHT = ${HEADLINE_WEIGHT};
 
-/**
- * hhea ascender and descender in font units (the descender is negative).
- * Text renderers without a DOM (Satori in OG images) place the baseline
- * from these, so og.tsx uses them to set a numeral on a poster.
- */
-export const BOLD_ASCENDER = ${ascender};
-export const BOLD_DESCENDER = ${descender};
+/** Font units per em of the headline face: divide an advance or a kerning value by this for em. */
+export const HEADLINE_UNITS_PER_EM = ${headlineFace.unitsPerEm};
 
-/** Advance width of every glyph the font maps, in font units. */
-export const BOLD_ADVANCES: Readonly<Record<string, number>> = {
-${advanceLines.join("\n")}
+/** Advance width of every glyph the headline face maps, in font units. */
+export const HEADLINE_ADVANCES: Readonly<Record<string, number>> = {
+${advanceBlock(headline.advances)}
 };
 
 /**
  * Pair kerning between title characters, in font units, as Chromium shapes
  * the pair (negative tightens). Pairs not listed are 0.
  */
-export const BOLD_KERNING: Readonly<Record<string, number>> = {
-${kerningLines.join("\n")}
+export const HEADLINE_KERNING: Readonly<Record<string, number>> = {
+${numberBlock(headline.kerning)}
+};
+
+/** sha256 of ${BOLD_FONT_LABEL}, the poster numerals (weight 700). */
+export const BOLD_FONT_SHA256 = ${literal(boldFace.sha256)};
+
+/** Font units per em of both numeral faces. */
+export const UNITS_PER_EM = ${boldFace.unitsPerEm};
+
+/**
+ * hhea ascender and descender in font units (the descender is negative).
+ * Text renderers without a DOM (Satori in OG images) place the baseline
+ * from these, so og.tsx uses them to set a numeral on a poster.
+ */
+export const BOLD_ASCENDER = ${boldFace.ascender};
+export const BOLD_DESCENDER = ${boldFace.descender};
+
+/** Advance of each bold figure, in font units. */
+export const BOLD_FIGURE_ADVANCES: Readonly<Record<string, number>> = {
+${numberBlock(bold.advances)}
+};
+
+/** Pair kerning between bold figures, in font units. Pairs not listed are 0. */
+export const BOLD_FIGURE_KERNING: Readonly<Record<string, number>> = {
+${numberBlock(bold.kerning)}
 };
 
 /**
@@ -380,52 +387,72 @@ ${kerningLines.join("\n")}
 export const BOLD_FIGURE_INK: Readonly<
   Record<string, readonly (readonly [number, number, number, number])[]>
 > = {
-${inkBlock(figureInk)}
+${inkBlock(bold.ink)}
 };
 
 /** sha256 of ${REGULAR_FONT_LABEL}, the light autumn numeral (weight 400). */
-export const REGULAR_FONT_SHA256 = ${literal(regularSha256)};
+export const REGULAR_FONT_SHA256 = ${literal(regularFace.sha256)};
 
 /** Advance of each regular (400) figure, in font units. */
 export const REGULAR_FIGURE_ADVANCES: Readonly<Record<string, number>> = {
-${numberBlock(regularAdvances)}
+${numberBlock(regular.advances)}
 };
 
 /** Pair kerning between regular (400) figures, in font units. Pairs not listed are 0. */
 export const REGULAR_FIGURE_KERNING: Readonly<Record<string, number>> = {
-${numberBlock(regularKerning)}
+${numberBlock(regular.kerning)}
 };
 
 /** Ink of each regular (400) figure, in the same bands as BOLD_FIGURE_INK. */
 export const REGULAR_FIGURE_INK: Readonly<
   Record<string, readonly (readonly [number, number, number, number])[]>
 > = {
-${inkBlock(regularInk)}
+${inkBlock(regular.ink)}
 };
 `;
 }
 
-const fontBytes = readFileSync(FONT_PATH);
-const sha256 = createHash("sha256").update(fontBytes).digest("hex");
-const tables = readWoff2Tables(fontBytes);
-const cmap = tables.get("cmap");
-const head = tables.get("head");
-if (!cmap || cmap.transformed || !head || head.transformed) {
-  throw new Error(`${FONT_LABEL}: expected untransformed cmap and head tables`);
+/** Reads a face and the tables its metrics come from. */
+function readFace(label) {
+  const bytes = readFileSync(join(ROOT, label));
+  const tables = readWoff2Tables(bytes, label);
+  const plain = (tag) => {
+    const table = tables.get(tag);
+    if (!table || table.transformed) throw new Error(`${label}: expected an untransformed ${tag} table`);
+    return table.data;
+  };
+  const hhea = plain("hhea");
+  return {
+    base64: bytes.toString("base64"),
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+    unitsPerEm: plain("head").readUInt16BE(18),
+    ascender: hhea.readInt16BE(4),
+    descender: hhea.readInt16BE(6),
+    codePoints: mappedCodePoints(plain("cmap")),
+  };
 }
-const unitsPerEm = head.data.readUInt16BE(18);
-const hhea = tables.get("hhea");
-if (!hhea || hhea.transformed) throw new Error(`${FONT_LABEL}: expected an untransformed hhea table`);
-const ascender = hhea.data.readInt16BE(4);
-const descender = hhea.data.readInt16BE(6);
-const codePoints = mappedCodePoints(cmap.data);
-const missing = KERNING_CHARACTERS.filter((character) => !codePoints.includes(character.codePointAt(0)));
-if (missing.length > 0) throw new Error(`${FONT_LABEL} does not map: ${missing.join(" ")}`);
 
-const regularBytes = readFileSync(REGULAR_FONT_PATH);
-const regularSha256 = createHash("sha256").update(regularBytes).digest("hex");
-const measured = await measure(fontBytes, regularBytes, codePoints, unitsPerEm);
-const output = render({ sha256, regularSha256, unitsPerEm, ascender, descender, ...measured });
+const headlineFace = readFace(HEADLINE_FONT_LABEL);
+const boldFace = readFace(BOLD_FONT_LABEL);
+const regularFace = readFace(REGULAR_FONT_LABEL);
+if (boldFace.unitsPerEm !== regularFace.unitsPerEm) {
+  throw new Error("The two numeral faces must share their units per em.");
+}
+const missing = KERNING_CHARACTERS.filter((character) => !headlineFace.codePoints.includes(character.codePointAt(0)));
+if (missing.length > 0) throw new Error(`${HEADLINE_FONT_LABEL} does not map: ${missing.join(" ")}`);
+
+const measured = await measure(
+  {
+    base64: headlineFace.base64,
+    unitsPerEm: headlineFace.unitsPerEm,
+    weight: HEADLINE_WEIGHT,
+    characters: headlineFace.codePoints.map((code) => String.fromCodePoint(code)),
+  },
+  { base64: boldFace.base64, unitsPerEm: boldFace.unitsPerEm },
+  { base64: regularFace.base64 },
+);
+const output = render({ headlineFace, boldFace, regularFace, ...measured });
+const summary = `${headlineFace.codePoints.length} headline glyphs, ${Object.keys(measured.headline.kerning).length} kerning pairs`;
 
 if (checkOnly) {
   const current = existsSync(OUTPUT_PATH) ? readFileSync(OUTPUT_PATH, "utf8") : "";
@@ -433,12 +460,8 @@ if (checkOnly) {
     console.error(`${OUTPUT_LABEL} is stale. Run: node scripts/plakat/build-type-metrics.mjs`);
     process.exit(1);
   }
-  console.log(
-    `${OUTPUT_LABEL} is up to date (${codePoints.length} glyphs, ${Object.keys(measured.kerning).length} kerning pairs).`,
-  );
+  console.log(`${OUTPUT_LABEL} is up to date (${summary}).`);
 } else {
   writeFileSync(OUTPUT_PATH, output);
-  console.log(
-    `Wrote ${OUTPUT_LABEL}: ${codePoints.length} glyphs, ${Object.keys(measured.kerning).length} kerning pairs.`,
-  );
+  console.log(`Wrote ${OUTPUT_LABEL}: ${summary}.`);
 }

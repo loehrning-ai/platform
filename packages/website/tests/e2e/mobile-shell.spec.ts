@@ -171,7 +171,7 @@ test.describe("mobile shell: tab bar presence across the lg boundary", () => {
 });
 
 test.describe("mobile shell: tab bar landmark, targets and destinations", () => {
-  test("is a separately named navigation landmark with four operable tabs", async ({
+  test("is a separately named navigation landmark with five operable tabs", async ({
     page,
   }) => {
     await openHome(page, 390);
@@ -185,10 +185,13 @@ test.describe("mobile shell: tab bar landmark, targets and destinations", () => 
       page.getByRole("navigation", { name: "Hauptnavigation" }).first(),
     ).toBeVisible();
 
-    await expect(bar.getByRole("link")).toHaveCount(4);
+    await expect(bar.getByRole("link")).toHaveCount(5);
     await expect(
       page.locator(`${TAB_BAR} [data-mobile-tab="start"]`),
     ).toHaveAttribute("href", "/");
+    await expect(
+      page.locator(`${TAB_BAR} [data-mobile-tab="tests"]`),
+    ).toHaveAttribute("href", "/tests");
     await expect(
       page.locator(`${TAB_BAR} [data-mobile-tab="lernen"]`),
     ).toHaveAttribute("href", "/kurse");
@@ -216,7 +219,7 @@ test.describe("mobile shell: tab bar landmark, targets and destinations", () => 
         );
       }, TAB);
 
-      expect(boxes).toHaveLength(4);
+      expect(boxes).toHaveLength(5);
       for (const box of boxes) {
         expect(
           box.width,
@@ -230,12 +233,12 @@ test.describe("mobile shell: tab bar landmark, targets and destinations", () => 
     });
   }
 
-  test("sends a signed-out visitor to the public Praxis surface in both locales", async ({
+  test("sends a signed-out visitor to the public workshops in both locales", async ({
     page,
   }) => {
     await openHome(page, 390);
     await expect(
-      page.locator(`${TAB_BAR} [data-mobile-tab="praxis"]`),
+      page.locator(`${TAB_BAR} [data-mobile-tab="workshops"]`),
     ).toHaveAttribute("href", "/workshops");
 
     await page.goto("/en", { waitUntil: "domcontentloaded" });
@@ -244,7 +247,7 @@ test.describe("mobile shell: tab bar landmark, targets and destinations", () => 
     });
     await expect(englishBar).toHaveCount(1);
     await expect(
-      page.locator(`${TAB_BAR} [data-mobile-tab="praxis"]`),
+      page.locator(`${TAB_BAR} [data-mobile-tab="workshops"]`),
     ).toHaveAttribute("href", "/en/workshops");
 
     const hrefs = await englishBar
@@ -252,7 +255,7 @@ test.describe("mobile shell: tab bar landmark, targets and destinations", () => 
       .evaluateAll((links) =>
         links.map((link) => link.getAttribute("href") ?? ""),
       );
-    expect(hrefs).toHaveLength(4);
+    expect(hrefs).toHaveLength(5);
     for (const href of hrefs) {
       expect(href, "English tab destination stays under /en").toMatch(
         /^\/en(?:\/|#|$)/,
@@ -276,20 +279,20 @@ test.describe("mobile shell: tab bar landmark, targets and destinations", () => 
 });
 
 test.describe("mobile shell: the tab of the current section", () => {
-  // The Lernen and Praxis tabs are the header's Lernen and Praxis groups:
-  // courses, the diagnostic and the books under Lernen; workshops, applied
-  // examples and open source under Praxis. The first document is what a phone
-  // paints, so the state is read before any client navigation, and exactly
-  // one tab may carry it.
+  // Each tab names the same place as the header: Lernen is the header's
+  // Lernen menu, Tests and Workshops are its direct links. The first document
+  // is what a phone paints, so the state is read before any client
+  // navigation, and exactly one tab may carry it.
   const SECTION_ROUTES = [
-    ["/demos", "praxis"],
-    ["/demos/ki-prognosen-einschaetzen", "praxis"],
-    ["/workshops", "praxis"],
-    ["/open-source", "praxis"],
+    ["/tests", "tests"],
+    ["/tests/fahrplan", "tests"],
+    ["/workshops", "workshops"],
+    ["/demos", "lernen"],
+    ["/demos/ki-prognosen-einschaetzen", "lernen"],
     ["/ki-fuehrerschein", "lernen"],
     ["/eu-ai-act-kurs", "lernen"],
     ["/buecher", "lernen"],
-    ["/en/demos", "praxis"],
+    ["/en/demos", "lernen"],
   ] as const;
 
   for (const [path, tab] of SECTION_ROUTES) {
@@ -305,21 +308,16 @@ test.describe("mobile shell: the tab of the current section", () => {
       await expect(
         page.locator(`${TAB_BAR} [data-mobile-tab="${tab}"]`),
       ).toHaveAttribute("aria-current", "page");
-      // The desktop header marks the same place for the same page: the
-      // group trigger, or Open Source's own direct link, which the header
-      // keeps outside the Praxis menu.
-      if (path.endsWith("/open-source")) {
-        await expect(
-          // The DE/EN pill also links to this page; hreflang tells it apart.
-          page.locator(`.js-desktop-nav a[href="${path}"]:not([hreflang])`),
-        ).toHaveAttribute("aria-current", "page");
-        await expect(
-          page.locator(`[data-nav-dropdown="${tab}"] > button`),
-        ).not.toHaveAttribute("aria-current");
+      // The desktop header marks the same place for the same page.
+      const menu = page.locator('[data-nav-dropdown="lernen"] > button');
+      if (tab === "lernen") {
+        await expect(menu).toHaveAttribute("aria-current", "true");
       } else {
-        await expect(
-          page.locator(`[data-nav-dropdown="${tab}"] > button`),
-        ).toHaveAttribute("aria-current", "true");
+        await expect(menu).not.toHaveAttribute("aria-current");
+        const link = page.locator(
+          `.js-desktop-nav a[href="/${tab}"]:not([hreflang])`,
+        );
+        await expect(link).toHaveClass(/border-b-brand-orange/);
       }
     });
   }
@@ -424,9 +422,9 @@ test.describe("mobile shell: the menu sheet", () => {
     expect(sheet.scrolling, "no scrolling inside the sheet").toBe(0);
     expect(sheet.bottom).toBeLessThanOrEqual(sheet.barTop + 1);
     expect(sheet.lastLinkBottom).toBeLessThanOrEqual(sheet.bottom);
-    // Three columns that start on one line.
+    // Two columns that start on one line.
     expect(new Set(sheet.sectionTops).size).toBe(1);
-    await expect(dialog.getByRole("link", { name: "Open Source" })).toBeInViewport();
+    await expect(dialog.getByRole("link", { name: "Apps" })).toBeInViewport();
   });
 
   test("@390: a tap on the scrim over the tab bar closes the menu and navigates nowhere", async ({
@@ -475,21 +473,16 @@ test.describe("mobile shell: the menu sheet", () => {
     expect(new URL(page.url()).pathname).toBe("/");
   });
 
-  test("@320: the bar shows the tile, the DE/EN pill and the menu button", async ({
+  test("@320: the bar shows the wordmark, the DE/EN switch and the menu button", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await settleFontsAndFrame(page);
 
-    // Below 360px the compact bar shows the brand tile alone, so the pill
-    // and the menu button keep their 44px targets.
     await expect(
-      page.locator("[data-nav-header-row] [data-logo-mark]"),
+      page.locator("[data-nav-header-row] [data-wordmark]"),
     ).toBeVisible();
-    await expect(
-      page.locator("[data-nav-header-row] [data-logo-wordmark]"),
-    ).toBeHidden();
     const pill = page
       .locator("[data-nav-header-row] .js-compact-nav")
       .getByRole("group", { name: "Sprache" });
@@ -502,9 +495,9 @@ test.describe("mobile shell: the menu sheet", () => {
       expect(box?.width ?? 0).toBeGreaterThanOrEqual(MIN_TARGET);
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(MIN_TARGET);
     }
-    const tile = await rectOf(page, "[data-nav-header-row] [data-logo-mark]");
+    const wordmark = await rectOf(page, "[data-nav-header-row] [data-wordmark]");
     const pillBox = await pill.boundingBox();
-    expect(tile.x + tile.width).toBeLessThanOrEqual(pillBox?.x ?? 0);
+    expect(wordmark.x + wordmark.width).toBeLessThanOrEqual(pillBox?.x ?? 0);
 
     // The sheet's header repeats the bar, pill included, and the sign-in
     // pill sits at the foot of the links.
@@ -524,18 +517,18 @@ test.describe("mobile shell: the menu sheet", () => {
     expect(width).toBe(320);
   });
 
-  test("@390: the bar shows the whole LOEHRNING.AI wordmark beside the pill", async ({
+  test("@390: the bar shows the whole wordmark beside the language switch", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await settleFontsAndFrame(page);
 
-    const wordmark = page.locator("[data-nav-header-row] [data-logo-wordmark]");
+    const wordmark = page.locator("[data-nav-header-row] [data-wordmark]");
     await expect(wordmark).toBeVisible();
     const wordmarkBox = await rectOf(
       page,
-      "[data-nav-header-row] [data-logo-wordmark]",
+      "[data-nav-header-row] [data-wordmark]",
     );
     const pillBox = await rectOf(
       page,
@@ -549,7 +542,7 @@ test.describe("mobile shell: the menu sheet", () => {
 });
 
 test.describe("mobile shell: the compact footer", () => {
-  test("@390: the closed footer stays under 300px and opens under 600px", async ({
+  test("@390: the closed footer stays under 240px and opens under 630px", async ({
     page,
   }) => {
     await openHome(page, 390);
@@ -567,7 +560,7 @@ test.describe("mobile shell: the compact footer", () => {
     expect(heights).not.toBeNull();
     if (!heights) return;
     expect(heights.closed).toBeLessThanOrEqual(240);
-    expect(heights.open).toBeLessThanOrEqual(580);
+    expect(heights.open).toBeLessThanOrEqual(630);
     expect(heights.width).toBe(390);
   });
 

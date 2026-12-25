@@ -17,7 +17,7 @@ vi.mock("next/navigation", () => ({
 
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { getModules } from "@/features/courses/ai-native/lib/data";
-import { TechnicalCourseFrame } from "@/features/courses/components/technical-course-landing";
+import { CourseLanding } from "@/features/courses/components/course-landing-sections";
 import { LessonFlow } from "@/features/courses/lesson-engine/components/lesson-flow";
 import { KursContent } from "@/features/courses/ai-native/components/kurs/kurs-content";
 import LandingPage, {
@@ -75,21 +75,23 @@ describe("AI-Native locale propagation across the complete course lifecycle", ()
 
   it("passes the audited English bundle through landing, reader, quiz, record, and verification routes", async () => {
     const landing = await LandingPage();
-    expect(findElement(landing, TechnicalCourseFrame)?.props).toMatchObject({
+    expect(findElement(landing, CourseLanding)?.props).toMatchObject({
       courseId: "ai-native",
       lang: "en",
     });
     const rendered = render(landing);
-    const moduleDisclosureNames = Array.from(
-      rendered.container.querySelectorAll("summary[aria-label]"),
-    ).map((summary) => summary.getAttribute("aria-label") ?? "");
+    const plan = rendered.container.querySelector("[data-course-plan]");
+    const moduleHeadings = Array.from(
+      plan?.querySelectorAll("h3") ?? [],
+      (heading) => heading.textContent,
+    );
+    // The lessons are open rows, so no module hides its own behind a click.
+    const disclosures = plan?.querySelectorAll("details") ?? [];
     rendered.unmount();
-    expect(moduleDisclosureNames).toEqual(
-      getModules("en").map((module) => `Lessons in this module: ${module.title}`),
+    expect(moduleHeadings).toEqual(
+      getModules("en").map((module) => module.title),
     );
-    expect(new Set(moduleDisclosureNames).size).toBe(
-      moduleDisclosureNames.length,
-    );
+    expect(disclosures).toHaveLength(0);
 
     const hub = await CourseHubPage();
     expect(findElement(hub, KursContent)?.props).toMatchObject({ locale: "en" });

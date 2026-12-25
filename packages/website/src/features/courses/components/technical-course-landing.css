@@ -1,0 +1,704 @@
+/*
+ * Two parts of the technical course pages whose markup belongs to other
+ * components (`technical-course-landing.tsx`).
+ *
+ * 1. `[data-course-figure]`: a chapter's drawing. The components are the ones
+ *    the chapters use. In a chapter they take their look from the course's own
+ *    scope (`.de-course`, `.ds-v8-scope`), which is far too much to load for one
+ *    drawing. Here they get the site's type, lines and buttons. Some sizes are
+ *    inline styles in the components, hence the few `!important`.
+ * 2. `[data-course-assessment]`: the shared final quiz section.
+ */
+[data-course-figure] {
+  --figure-ink: #121212;
+  --figure-soft: #5a5350;
+  --figure-line: #d8d2ca;
+  /* Read by the data science components' inline styles. */
+  --ink-3: #5a5350;
+  --magenta-ink: #b71e6d;
+
+  min-width: 0;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+/* The page's own heading and text already say what the drawing shows. */
+[data-course-figure] .panel-head,
+[data-course-figure] .panel-caption,
+[data-course-figure] .simulation-disclosure {
+  display: none;
+}
+
+[data-course-figure] button {
+  outline: none;
+}
+
+[data-course-figure] :is(button, input, [tabindex="0"]):focus-visible {
+  outline: 3px solid var(--figure-ink);
+  outline-offset: 2px;
+}
+
+/* Buttons that act, as the site's quiet button. */
+[data-course-figure] .btn,
+[data-course-figure] [data-kafka] button {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--figure-ink);
+  border-radius: 6px;
+  background: transparent;
+  padding: 0.5rem 1.125rem;
+  color: var(--figure-ink);
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-transform: none;
+  cursor: pointer;
+}
+
+[data-course-figure] :is(.btn, [data-kafka] button):hover:not(:disabled) {
+  background: rgb(18 18 18 / 0.08);
+  opacity: 1;
+}
+
+[data-course-figure] :is(.btn, [data-kafka] button):disabled {
+  border-color: var(--figure-line);
+  color: var(--figure-soft);
+  opacity: 1;
+  cursor: default;
+}
+
+/* ---------- Data science: the hidden variable --------------------------- */
+
+[data-course-figure] .sim-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 1.5rem;
+}
+
+[data-course-figure] .sim-controls {
+  min-width: 0;
+}
+
+[data-course-figure] .plot-wrap {
+  order: -1;
+  min-width: 0;
+}
+
+[data-course-figure] .plot-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* In the drawing's own units: a phone shows it at about 0.85 of its size. */
+[data-course-figure] .plot-wrap text {
+  fill: var(--figure-ink);
+  font-family: inherit;
+  font-size: 17.5px;
+}
+
+/* The value beside the plot says the same, larger. */
+[data-course-figure] .plot-wrap text[text-anchor="end"] {
+  display: none;
+}
+
+[data-course-figure] .sim-ctrl > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+[data-course-figure] .seg {
+  display: flex;
+  gap: 0 !important;
+}
+
+[data-course-figure] .seg button {
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--figure-line);
+  padding: 0.5rem 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-course-figure] .seg button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+[data-course-figure] .seg button.on {
+  border-bottom: 3px solid var(--figure-ink);
+  font-weight: 700;
+}
+
+[data-course-figure] .sim-ctrl .btn {
+  margin-top: 0.75rem;
+}
+
+[data-course-figure] .sim-stats .k {
+  color: var(--figure-soft);
+  text-transform: lowercase;
+}
+
+[data-course-figure] .sim-stats .k::first-letter {
+  text-transform: uppercase;
+}
+
+/*
+ * The first one calls the link causal, which it is not. The second one sums up
+ * the groups' values above it, and two of the three are not close to zero.
+ */
+[data-course-figure] .sim-stats > div:nth-child(-n + 2) .sub {
+  display: none;
+}
+
+[data-course-figure] .sim-stats .v {
+  color: var(--figure-ink) !important;
+  font-family: var(--font-headline);
+  font-size: 2.25rem !important;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+[data-course-figure] .sim-stats .sub {
+  color: var(--figure-soft);
+}
+
+[data-course-figure] .sim-stats span {
+  font-family: inherit !important;
+  font-size: 1.0625rem !important;
+}
+
+[data-course-figure] .sim-controls > .prose {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  [data-course-figure] .sim-row {
+    grid-template-columns: 14.5rem minmax(0, 1fr) !important;
+    gap: 2.5rem;
+  }
+
+  [data-course-figure] .plot-wrap {
+    order: 0;
+  }
+
+  [data-course-figure] .plot-wrap text {
+    font-size: 12px;
+  }
+}
+
+/* ---------- Data engineering: the seven layers -------------------------- */
+
+/* The controls come right after the layers, the details after them. */
+[data-course-figure] .panel-body:has(> .lc-wrap) {
+  display: grid;
+  gap: 1.5rem;
+}
+
+[data-course-figure] .lc-wrap {
+  display: contents;
+}
+
+[data-course-figure] .lc-detail {
+  order: 1;
+}
+
+[data-course-figure] .lc-slab {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 3.75rem;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: baseline;
+  align-content: center;
+  padding: 0.5rem 2.5rem 0.5rem 1rem;
+  color: var(--figure-ink);
+  line-height: 1.3;
+  text-align: left;
+}
+
+[data-course-figure] .lc-slab-num {
+  font-weight: 400;
+}
+
+[data-course-figure] .lc-slab-name {
+  font-weight: 700;
+}
+
+[data-course-figure] .lc-slab-sub {
+  grid-column: 2;
+  font-size: 0.9375rem;
+}
+
+[data-course-figure] .lc-slab-api {
+  display: none;
+}
+
+[data-course-figure] .lc-L7 {
+  background: #2747b5;
+  color: #ffffff;
+}
+
+[data-course-figure] :is(.lc-L6, .lc-L5) {
+  background: #a9ddfc;
+}
+
+[data-course-figure] :is(.lc-L4, .lc-L3) {
+  background: #ddf45a;
+}
+
+[data-course-figure] :is(.lc-L2, .lc-L1) {
+  background: #ffb38a;
+}
+
+[data-course-figure] .lc-slab + .lc-slab {
+  border-top: 1px solid #ffffff;
+}
+
+[data-course-figure] .lc-slab:is(.on, .pulse) {
+  box-shadow: inset 0 0 0 3px var(--figure-ink);
+}
+
+[data-course-figure] .lc-slab.impact {
+  background: #e9e5df;
+  color: var(--figure-ink);
+}
+
+[data-course-figure] .lc-slab.broken {
+  background: #b73a15;
+  color: #ffffff;
+}
+
+[data-course-figure] .lc-slab.fm {
+  cursor: pointer;
+}
+
+[data-course-figure] :is(.lc-pulse-dot, .lc-x) {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  transform: translateY(-50%);
+}
+
+[data-course-figure] .lc-pulse-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+[data-course-figure] .lc-x {
+  font-weight: 700;
+}
+
+[data-course-figure] .lc-de-dot,
+[data-course-figure] .lc-dc-eyebrow {
+  display: none;
+}
+
+[data-course-figure] :is(.lc-dc-title, .lc-de-lab) {
+  font-family: var(--font-headline);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+[data-course-figure] .lc-de-sub {
+  margin-top: 0.5rem;
+}
+
+[data-course-figure] .lc-dc-row {
+  display: grid;
+  gap: 0.125rem;
+  border-top: 1px solid var(--figure-line);
+  padding: 0.625rem 0;
+}
+
+[data-course-figure] .lc-dc-title + .lc-dc-row {
+  margin-top: 0.75rem;
+}
+
+[data-course-figure] .lc-dc-k {
+  color: var(--figure-soft);
+  font-size: 0.9375rem;
+}
+
+[data-course-figure] .lc-dc-v {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-course-figure] .lc-dc-fail {
+  border-top: 1px solid var(--figure-line);
+  padding-top: 0.625rem;
+}
+
+[data-course-figure] .lc-dc-fail-lab {
+  font-weight: 700;
+}
+
+[data-course-figure] .lc-ctrls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+[data-course-figure] .lc-fm {
+  display: flex;
+  min-height: 2.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.625rem;
+  cursor: pointer;
+}
+
+[data-course-figure] .lc-fm input {
+  width: 1.375rem;
+  height: 1.375rem;
+  accent-color: var(--figure-ink);
+}
+
+[data-course-figure] .lc-fm-sub {
+  color: var(--figure-soft);
+}
+
+@media (min-width: 40rem) {
+  [data-course-figure] .panel-body:has(> .lc-wrap) {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    column-gap: 2.5rem;
+  }
+
+  [data-course-figure] .lc-detail {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  [data-course-figure] .lc-ctrls {
+    grid-column: 1;
+  }
+}
+
+/* ---------- Data infrastructure: the Kafka topic ------------------------ */
+
+[data-course-figure] [data-kafka] > div {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+[data-course-figure] [data-kafka] > div > p:first-child {
+  display: none;
+}
+
+[data-course-figure] [data-kafka] .font-mono {
+  font-family: inherit;
+  font-size: 1.0625rem;
+}
+
+[data-course-figure] [data-kafka] .font-semibold {
+  font-weight: 700;
+}
+
+/* Each row of boxes takes the full width: the messages fly between them. */
+[data-course-figure] [data-kafka] .relative > .relative {
+  padding: 0;
+}
+
+[data-course-figure] [data-kafka] .relative > .relative > div:not(:first-child) {
+  justify-content: space-between;
+}
+
+[data-course-figure] [data-kafka] .relative .font-mono {
+  border: 1px solid var(--figure-ink);
+  background: #ffffff;
+  padding: 0.5rem 0.75rem;
+  line-height: 1.3;
+  opacity: 1;
+}
+
+[data-course-figure]
+  [data-kafka]
+  .relative
+  > .relative
+  > div:not(:first-child)
+  > .font-mono {
+  min-width: 22%;
+}
+
+[data-course-figure]
+  [data-kafka]
+  .relative
+  > .relative
+  > div:last-child
+  > .font-mono {
+  min-width: 30%;
+}
+
+[data-course-figure] [data-kafka] .relative > .relative > div:first-child > .font-mono {
+  background: #ffb38a;
+  padding-inline: 1.5rem;
+}
+
+/* The partitions carry the colour of their messages in the drawing. */
+[data-course-figure]
+  [data-kafka]
+  .relative
+  > .relative
+  > div:nth-child(2)
+  > .font-mono {
+  border-bottom: 5px solid #cf8a3f;
+}
+
+[data-course-figure]
+  [data-kafka]
+  .relative
+  > .relative
+  > div:nth-child(2)
+  > .font-mono:nth-child(2) {
+  border-bottom-color: #5b8a8f;
+}
+
+[data-course-figure]
+  [data-kafka]
+  .relative
+  > .relative
+  > div:nth-child(2)
+  > .font-mono:nth-child(3) {
+  border-bottom-color: #a8632c;
+}
+
+[data-course-figure]
+  [data-kafka]
+  .relative
+  > .relative
+  > div:nth-child(2)
+  > .font-mono:nth-child(4) {
+  border-bottom-color: #7a4a8a;
+}
+
+[data-course-figure] [data-kafka] .text-muted-foreground {
+  color: var(--figure-soft);
+}
+
+/* A consumer that has failed: grey, and it has no backlog to show. */
+[data-course-figure] [data-kafka] .relative .border-destructive\/50 {
+  border-style: dashed;
+  background: #e9e5df;
+}
+
+[data-course-figure] [data-kafka] .border-destructive\/50 > div:last-child {
+  display: none;
+}
+
+@media (max-width: 39.99rem) {
+  [data-course-figure] [data-kafka] .relative .font-mono {
+    padding-inline: 0.25rem;
+    font-size: 1rem;
+  }
+}
+
+[data-course-figure] [data-kafka] .mt-4 {
+  gap: 0.625rem;
+  margin-top: 1.5rem;
+}
+
+[data-course-figure] [data-kafka] .mt-4 > span {
+  flex-basis: 100%;
+}
+
+/* ---------- AI-Native Operator: the review matrix ----------------------- */
+
+[data-course-figure] [data-widget-frame] {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+/* The page's heading names the exercise; its own title stays for a screen
+   reader, and the kind label above it goes. */
+[data-course-figure] [data-widget-frame] > div:first-child {
+  display: none;
+}
+
+[data-course-figure] [data-widget-frame] > h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+[data-course-figure] [data-widget-frame] > p {
+  max-width: 58ch;
+  margin-bottom: 1rem;
+  color: var(--figure-ink);
+  font-size: 1.0625rem;
+}
+
+[data-course-figure] table {
+  font-size: 1.0625rem;
+}
+
+[data-course-figure] :is(thead th, tbody td) {
+  border-bottom: 1px solid var(--figure-line);
+}
+
+[data-course-figure] thead th {
+  border-bottom-color: var(--figure-ink);
+}
+
+[data-course-figure] thead th {
+  color: var(--figure-ink);
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-transform: none;
+  vertical-align: bottom;
+}
+
+[data-course-figure] tbody td:first-child {
+  padding-left: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+[data-course-figure] [role="radio"] {
+  border-width: 1.5px;
+}
+
+[data-course-figure] [role="radio"][aria-checked="false"] {
+  border-color: var(--figure-ink);
+  background: #ffffff;
+  opacity: 1;
+}
+
+[data-course-figure] [role="radio"][aria-checked="true"] {
+  border-color: #2747b5;
+  background: #2747b5;
+}
+
+/* On a phone the task stands above its four answers. */
+@media (max-width: 39.99rem) {
+  [data-course-figure] :is(table, thead, tbody) {
+    display: block;
+  }
+
+  [data-course-figure] tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  [data-course-figure] thead th {
+    padding: 0 0.25rem 0.5rem;
+    font-size: 0.9375rem;
+    hyphens: auto;
+  }
+
+  [data-course-figure] thead th:first-child {
+    display: none;
+  }
+
+  [data-course-figure] thead tr {
+    align-items: end;
+    border-bottom: 1px solid var(--figure-ink);
+  }
+
+  [data-course-figure] thead th {
+    border-bottom: 0;
+  }
+
+  [data-course-figure] tbody td:first-child {
+    grid-column: 1 / -1;
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+/* ---------- The final quiz ---------------------------------------------- */
+
+[data-course-assessment] > section {
+  display: grid;
+  gap: 0.25rem 3rem;
+  margin: 0;
+  border-top: 1px solid var(--color-foreground);
+  padding-top: 1.25rem;
+  /* The component fades in from below; the page does not move. */
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+[data-course-assessment] > section > p:first-child {
+  display: none;
+}
+
+[data-course-assessment] h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+[data-course-assessment] p {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+[data-course-assessment] :is(a, button) {
+  min-height: 3rem;
+  border-radius: 6px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+[data-course-assessment] a.bg-brand-cobalt {
+  background: #b73a15;
+  color: #ffffff;
+}
+
+[data-course-assessment] a.bg-brand-cobalt:hover {
+  background: #97300f;
+}
+
+[data-course-assessment] a:focus-visible {
+  outline: 3px solid var(--color-foreground);
+  outline-offset: 3px;
+}
+
+[data-course-assessment] button:disabled {
+  border: 1px solid var(--color-border);
+}
+
+@media (min-width: 64rem) {
+  [data-course-assessment] > section {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  }
+
+  [data-course-assessment] > section > * {
+    grid-column: 2;
+  }
+
+  [data-course-assessment] h2 {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-course-figure] * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

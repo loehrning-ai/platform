@@ -10,6 +10,7 @@ import {
 import {
   localizeOpenSourceArtifact,
   OPEN_SOURCE_PAGE_COPY,
+  TOOL_FACTS_COPY,
 } from "./display-copy";
 
 const CV_ENGINE = OPEN_SOURCE_TOOL_ARTIFACTS.find(
@@ -60,24 +61,24 @@ describe("hosted-service delivery", () => {
       "hosted-service",
     ]);
 
-    // A mode without a label renders `undefined` in a plate's colophon, so
+    // A mode without a label renders `undefined` in a tool's facts, so
     // the union and both label maps are pinned to each other here.
     for (const locale of ["de", "en"] as const) {
       expect(
-        Object.keys(OPEN_SOURCE_PAGE_COPY[locale].plate.delivery).sort(),
+        Object.keys(TOOL_FACTS_COPY[locale].delivery).sort(),
       ).toEqual([...SOFTWARE_ARTIFACT_DELIVERY_MODES].sort());
     }
 
-    expect(OPEN_SOURCE_PAGE_COPY.de.plate.delivery["hosted-service"]).toBe(
-      "Gehostet von loehrning.ai · Hetzner EU",
+    expect(TOOL_FACTS_COPY.de.delivery["hosted-service"]).toBe(
+      "Es läuft auf Servern von loehrning.ai bei Hetzner in der EU.",
     );
-    expect(OPEN_SOURCE_PAGE_COPY.en.plate.delivery["hosted-service"]).toBe(
-      "Hosted by loehrning.ai · Hetzner EU",
+    expect(TOOL_FACTS_COPY.en.delivery["hosted-service"]).toBe(
+      "It runs on loehrning.ai servers at Hetzner in the EU.",
     );
   });
 
   it("keeps the hub premise honest about how the listed tools are run", () => {
-    // The eyebrow is the hub's premise, and the registry is what makes it true
+    // The introduction is the hub's premise, and the registry is what makes it true
     // or false. Self-run is the constant claim; hosting may only appear in the
     // premise once a published artifact is actually hosted.
     const hostedIsPublished = OPEN_SOURCE_ARTIFACTS.some(
@@ -85,13 +86,19 @@ describe("hosted-service delivery", () => {
         artifact.kind !== "video" && artifact.delivery === "hosted-service",
     );
 
-    expect(OPEN_SOURCE_PAGE_COPY.de.eyebrow).toMatch(/selbst betreib/);
-    expect(OPEN_SOURCE_PAGE_COPY.en.eyebrow.toLowerCase()).toContain("self");
+    expect(OPEN_SOURCE_PAGE_COPY.de.introduction).toContain(
+      "Du startest sie auf deinem eigenen Rechner.",
+    );
+    expect(OPEN_SOURCE_PAGE_COPY.en.introduction).toContain(
+      "You run them on your own computer.",
+    );
     if (!hostedIsPublished) {
-      expect(OPEN_SOURCE_PAGE_COPY.de.eyebrow).not.toMatch(/gehostet/i);
-      expect(OPEN_SOURCE_PAGE_COPY.en.eyebrow).not.toMatch(/hosted by/i);
-      expect(OPEN_SOURCE_PAGE_COPY.de.introduction).not.toMatch(/gehostet/i);
-      expect(OPEN_SOURCE_PAGE_COPY.en.introduction).not.toMatch(/hosted/i);
+      expect(OPEN_SOURCE_PAGE_COPY.de.introduction).not.toMatch(
+        /gehostet|Server/i,
+      );
+      expect(OPEN_SOURCE_PAGE_COPY.en.introduction).not.toMatch(
+        /hosted|server/i,
+      );
     }
   });
 

@@ -8,7 +8,7 @@ import { PAPER } from "@/lib/plakat/palettes";
 
 // One alt serves both locales: the /en mirror re-exports this module.
 export const alt =
-  "Was ist KI? Ein Einstieg ohne Vorwissen. / What is AI? No prior knowledge needed. loehrning.ai";
+  "Was ist KI? Und wo fängst du an? / What is AI? And where do you start? loehrning.ai";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -25,31 +25,26 @@ function loadBoldFont(): Promise<Buffer> {
 
 const INSET = 64;
 
-// The second headline line stays one line at 84px in the 1072px column
-// (German 1066px, English 1045px, measured with type-metrics.ts).
 const COPY: Record<
   Locale,
   {
-    readonly step: string;
     readonly lines: readonly [string, string];
     readonly meta: string;
   }
 > = {
   de: {
-    step: "Stufe 1: Orientierung",
-    lines: ["Was ist KI?", "Ein Einstieg ohne Vorwissen."],
-    meta: "10 Minuten. Kein Login.",
+    lines: ["Was ist KI?", "Und wo fängst du an?"],
+    meta: "Du brauchst kein Vorwissen.",
   },
   en: {
-    step: "Level 1: orientation",
-    lines: ["What is AI?", "No prior knowledge needed."],
-    meta: "10 minutes. No login.",
+    lines: ["What is AI?", "And where do you start?"],
+    meta: "You need no prior knowledge.",
   },
 };
 
 /**
  * /einstieg stays paper (SPEC §2.3): Kalkweiß, Druckschwarz type, Mennige
- * only for the one step label, a 2px Kopflinie above the shared colophon
+ * only for the line below the headline, a 2px Kopflinie above the shared colophon
  * strip with the header's L tile.
  */
 export default async function Image() {
@@ -79,19 +74,7 @@ export default async function Image() {
           <div
             style={{
               display: "flex",
-              fontSize: 24,
-              fontWeight: 700,
-              lineHeight: 1.3,
-              color: PAPER.mennige,
-            }}
-          >
-            {copy.step}
-          </div>
-          <div
-            style={{
-              display: "flex",
               flexDirection: "column",
-              marginTop: 20,
               fontSize: 84,
               fontWeight: 700,
               lineHeight: 1,
@@ -105,9 +88,10 @@ export default async function Image() {
             style={{
               display: "flex",
               marginTop: 32,
-              fontSize: 30,
+              fontSize: 34,
               fontWeight: 700,
               lineHeight: 1.35,
+              color: PAPER.mennige,
             }}
           >
             {copy.meta}

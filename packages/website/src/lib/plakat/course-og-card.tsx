@@ -1,31 +1,30 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ReactElement } from "react";
-import {
-  OG_COLOPHON_HEIGHT,
-  OG_FONT_FAMILY,
-  OG_PAPER,
-  OG_SIZE,
-  OgColophon,
-  OgPoster,
-} from "@/lib/plakat/og";
-import { PLAKAT, type CoursePlakat } from "@/lib/plakat/palettes";
+import { OG_FONT_FAMILY, OG_SIZE, OgPoster } from "@/lib/plakat/og";
+import { PAPER, PLAKAT, SITE_GROUNDS, type CoursePlakat } from "@/lib/plakat/palettes";
 
 /**
- * The course social cards (Werkzeichnung v2, SPEC §3.15): the track's scene
- * as the ground, one caps line, the title at poster size with -0.04em
- * tracking, one 28px subtitle, the course poster on the right at the full
- * height above the Kalkweiß colophon strip with the header's L tile. The
- * /kurse card stays paper (SPEC §2.3) and shows four track posters instead. Colours come from PLAKAT and PAPER; nothing else is a hex here.
+ * The share cards of the courses: the course's name, its title and one
+ * sentence on the ground of its poster, the poster at the right, and a white
+ * foot with the site's name as the header sets it. The /kurse card stands on
+ * the page's own sky band and shows four posters.
  */
 
+const INK = PAPER.druckschwarz;
+const WHITE = SITE_GROUNDS.white;
+/** The accent of the wordmark, and the sky band (components/site/bands.css). */
+const ACCENT = PAPER.mennige;
+const SKY = SITE_GROUNDS.sky;
+
 const INSET = 64;
-/** The poster's height is the card above the strip; its width follows 4:5. */
-const POSTER_HEIGHT = OG_SIZE.height - OG_COLOPHON_HEIGHT;
+const FOOT_HEIGHT = 80;
+/** The poster's height is the card above the foot; its width follows 4:5. */
+const POSTER_HEIGHT = OG_SIZE.height - FOOT_HEIGHT;
 const POSTER_WIDTH = Math.round((POSTER_HEIGHT * 4) / 5);
 
-// The site face from src/fonts, read on the Node runtime (the cards are
-// prerendered). The card is set in 700 and 400.
+// The site face from src/fonts, read on the Node runtime. The cards are set in
+// 700 and 400; next.config.ts lists these two files for every card's route.
 let fontData: Promise<{ bold: Buffer; regular: Buffer }> | undefined;
 export async function courseOgFonts() {
   fontData ??= Promise.all([
@@ -40,10 +39,11 @@ export async function courseOgFonts() {
 }
 
 interface CardText {
-  readonly caps: string;
+  /** The line above the title: the course's name. Left out when empty. */
+  readonly caps?: string;
   readonly title: string;
   readonly subtitle: string;
-  /** The colophon's right-hand line, such as the route. */
+  /** The foot's right-hand line, such as the route. */
   readonly trailing: string;
   /** Title size in px; the default suits two short lines. */
   readonly titleSize?: number;
@@ -64,50 +64,60 @@ function TextColumn({
         flexGrow: 1,
         flexShrink: 1,
         minWidth: 0,
-        padding: `64px 40px 0 ${INSET}px`,
+        padding: `60px 40px 0 ${INSET}px`,
         color: ink,
       }}
     >
+      {caps ? (
+        <div style={{ display: "flex", marginBottom: 22, fontSize: 30, fontWeight: 400, lineHeight: 1.3 }}>
+          {caps}
+        </div>
+      ) : null}
       <div
         style={{
           display: "flex",
-          fontSize: 22,
-          fontWeight: 700,
-          lineHeight: 1.3,
-          letterSpacing: "0.14em",
-          textTransform: "uppercase",
-        }}
-      >
-        {caps}
-      </div>
-      <div
-        style={{
-          display: "flex",
-          marginTop: 28,
           fontSize: titleSize,
           fontWeight: 700,
-          lineHeight: 0.95,
-          letterSpacing: "-0.04em",
+          lineHeight: 1.02,
+          letterSpacing: "-0.025em",
         }}
       >
         {title}
       </div>
-      <div
-        style={{
-          display: "flex",
-          marginTop: 28,
-          fontSize: 28,
-          fontWeight: 400,
-          lineHeight: 1.35,
-        }}
-      >
-        {subtitle}
-      </div>
+      {subtitle ? (
+        <div style={{ display: "flex", marginTop: 28, fontSize: 30, fontWeight: 400, lineHeight: 1.4 }}>
+          {subtitle}
+        </div>
+      ) : null}
     </div>
   );
 }
 
-/** A course card in its track's scene, with the course poster on the right. */
+/** "loehrning.ai" as in the header, and the route. */
+function Foot({ trailing, background }: { readonly trailing: string; readonly background: string }): ReactElement {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        width: "100%",
+        height: FOOT_HEIGHT,
+        padding: `0 ${INSET}px`,
+        background,
+        color: INK,
+        flexShrink: 0,
+      }}
+    >
+      <div style={{ display: "flex", fontSize: 32, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.02em" }}>
+        loehrning<span style={{ color: ACCENT }}>.ai</span>
+      </div>
+      <div style={{ display: "flex", fontSize: 22, fontWeight: 400, lineHeight: 1 }}>{trailing}</div>
+    </div>
+  );
+}
+
+/** A course's card on the ground of its poster, the poster at the right. */
 export function CourseOgCard({
   scene,
   ...text
@@ -126,50 +136,43 @@ export function CourseOgCard({
     >
       <div style={{ display: "flex", height: POSTER_HEIGHT }}>
         <TextColumn {...text} ink={palette.ink} />
-        <OgPoster
-          plakat={scene.plakat}
-          motif={scene.motif}
-          numeral={scene.numeral}
-          width={POSTER_WIDTH}
-        />
+        <OgPoster plakat={scene.plakat} motif={scene.motif} width={POSTER_WIDTH} />
       </div>
-      <OgColophon trailing={text.trailing} inset={INSET} />
+      <Foot trailing={text.trailing} background={WHITE} />
     </div>
   );
 }
 
-/** The /kurse art column: the workshop cards' 504 × 630 poster slot. */
+/** Two posters side by side, two rows: the full height of the card. */
 const CATALOG_ART_WIDTH = 504;
-const CATALOG_TEXT_COLUMN = OG_SIZE.width - CATALOG_ART_WIDTH;
 
-/**
- * The /kurse card: paper, like the page, with the track posters as a 2 × 2
- * series filling the full-height art column on the right, where the workshop
- * and course cards place their one poster (the Grundlagenpfad's "01" first).
- * The colophon strip sits under the text column below a 2px ink rule.
- */
+/** The /kurse card: the page's title on its sky band beside four posters. */
 export function CatalogOgCard({
   posters,
   ...text
 }: CardText & { readonly posters: readonly [CoursePlakat, CoursePlakat, CoursePlakat, CoursePlakat] }): ReactElement {
-  const width = CATALOG_ART_WIDTH / 2;
   return (
     <div
       style={{
         display: "flex",
         width: "100%",
         height: "100%",
-        background: OG_PAPER.kalkweiss,
+        background: SKY,
         fontFamily: OG_FONT_FAMILY,
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", width: CATALOG_TEXT_COLUMN, flexShrink: 0 }}>
-        <div style={{ display: "flex", flexGrow: 1 }}>
-          <TextColumn {...text} ink={OG_PAPER.druckschwarz} />
-        </div>
-        <div style={{ display: "flex", borderTop: `2px solid ${OG_PAPER.druckschwarz}` }}>
-          <OgColophon trailing={text.trailing} inset={INSET} />
-        </div>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          width: OG_SIZE.width - CATALOG_ART_WIDTH,
+          flexShrink: 0,
+          paddingBottom: 16,
+        }}
+      >
+        <TextColumn {...text} ink={INK} />
+        <Foot trailing={text.trailing} background={SKY} />
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", width: CATALOG_ART_WIDTH, height: OG_SIZE.height }}>
         {posters.map((poster) => (
@@ -177,8 +180,7 @@ export function CatalogOgCard({
             key={poster.motif}
             plakat={poster.plakat}
             motif={poster.motif}
-            numeral={poster.numeral}
-            width={width}
+            width={CATALOG_ART_WIDTH / 2}
           />
         ))}
       </div>

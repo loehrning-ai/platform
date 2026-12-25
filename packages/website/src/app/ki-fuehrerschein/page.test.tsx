@@ -40,7 +40,7 @@ describe("KI-Führerschein landing page", () => {
     render(await KiFuehrerscheinLandingPage());
 
     const startLinks = screen.getAllByRole("link", {
-      name: /Kostenlos mit Lernkonto starten/,
+      name: /Mit Lernkonto starten/,
     });
     expect(startLinks).toHaveLength(1);
     for (const link of startLinks) {
@@ -56,22 +56,22 @@ describe("KI-Führerschein landing page", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /Which data may go\s*into an AI tool\./,
+        name: "Which data may go into an AI tool",
       }),
     ).toBeInTheDocument();
     expect(screen.getByText("What may go in?")).toBeInTheDocument();
     expect(
-      screen.getByText(/does not establish organization-wide compliance/),
+      screen.getByText(/does not show that your company complies with the law/),
     ).toBeInTheDocument();
     expect(screen.getAllByText(/Article 4/)).toHaveLength(1);
     expect(
       screen.getByText(
-        /locally generated PDF records completion of this course/,
+        /Your browser creates it as a PDF once you have completed the course/,
       ),
     ).toBeInTheDocument();
 
     const startLinks = screen.getAllByRole("link", {
-      name: /Start with a free learning account/,
+      name: /Start with a learning account/,
     });
     expect(startLinks).toHaveLength(1);
     for (const link of startLinks) {
@@ -79,7 +79,7 @@ describe("KI-Führerschein landing page", () => {
       expect(link).toHaveAttribute("data-prefetch", "false");
     }
     expect(
-      screen.getByRole("link", { name: /Study the EU AI Act in depth/ }),
+      screen.getByRole("link", { name: /More on this in the EU AI Act Course/ }),
     ).toHaveAttribute("href", "/en/eu-ai-act-kurs");
   });
 
@@ -101,8 +101,8 @@ describe("KI-Führerschein landing page", () => {
       locale: "en_GB",
       alternateLocale: ["de_DE"],
     });
-    // No page image: the route's opengraph-image.tsx (the Lemons card) is the
-    // share image, and an explicit one here would replace it (SPEC §3.15).
+    // No page image: the route's opengraph-image.tsx is the share image, and
+    // an explicit one here would replace it.
     expect(metadata.openGraph).not.toHaveProperty("images");
     expect(existsSync(join(__dirname, "opengraph-image.tsx"))).toBe(true);
   });

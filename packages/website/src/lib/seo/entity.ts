@@ -45,7 +45,7 @@ export const SITE_ENTITY = {
   openSourcePath: "/open-source",
   openSourceUrl: `${SITE_ORIGIN}/open-source`,
   description:
-    "Freie KI- und Daten-Lernplattform von Tim Löhr mit Kursen, Büchern, Workshops, Demos und offenen Quellartefakten auf Deutsch und Englisch.",
+    "Testlabor für KI im Alltag von Tim Löhr: acht Aufgaben mit Bild, Frage und richtiger Antwort, dazu Workshops, Kurse, Apps und offener Quellcode auf Deutsch und Englisch.",
   publisherType: "Organization",
   editorialOwner: TIM_ENTITY.displayName,
   socialHandlePolicy:

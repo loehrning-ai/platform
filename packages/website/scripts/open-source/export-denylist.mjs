@@ -40,6 +40,8 @@ const JAVASCRIPT_PACKAGE_MANAGER_LOCKFILES = new Set([
 // become a general publication channel again.
 const APPROVED_PUBLIC_RUNTIME_FONT_PATHS = new Set([
   "packages/website/public/fonts",
+  "packages/website/public/fonts/familjen-grotesk-OFL.txt",
+  "packages/website/public/fonts/familjen-grotesk-v1.woff2",
   "packages/website/public/fonts/figtree-OFL.txt",
   "packages/website/public/fonts/figtree-black-v1.woff2",
   "packages/website/public/fonts/figtree-bold-v1.woff2",

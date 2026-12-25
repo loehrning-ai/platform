@@ -89,15 +89,11 @@ function computeDimension(
   return {
     id: dimensionId,
     name: meta.name,
-    short: meta.short,
-    accent: meta.accent,
-    iconName: meta.iconName,
     rawScore,
     maxRaw,
     normalizedScore,
     stageLevel: stageForScore(normalizedScore),
     ratingLabel: rating.label,
-    ratingToneVar: rating.toneVar,
   };
 }
 

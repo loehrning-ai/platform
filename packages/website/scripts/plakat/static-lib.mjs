@@ -210,7 +210,7 @@ function contourPath(points, place) {
 }
 
 function kerning(weight, pair) {
-  const table = weight === 400 ? typeMetrics.REGULAR_FIGURE_KERNING : typeMetrics.BOLD_KERNING;
+  const table = weight === 400 ? typeMetrics.REGULAR_FIGURE_KERNING : typeMetrics.BOLD_FIGURE_KERNING;
   return table[pair] ?? 0;
 }
 

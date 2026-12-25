@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
+import { SITE_H3 } from "@/components/site/classes";
 import type { Locale } from "@/lib/i18n/locale";
+import { KI_BUTTON, KI_INPUT, KI_LABEL, KI_MESSAGE, KI_TEXT } from "@/features/ai-access/settings/controls";
 import {
   ACCOUNT_LLM_KEY_MAX_LENGTH,
   isAccountLlmKeyShape,
@@ -33,11 +35,6 @@ export interface StoredKeyState {
   /** True when the hint could not be read, which is not the same as absent. */
   readonly unavailable: boolean;
 }
-
-const INPUT_CLASS =
-  "min-h-11 w-full min-w-0 rounded-md border border-border bg-background px-3 py-2 font-mono text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange";
-const BUTTON_CLASS =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-foreground hover:border-brand-orange hover:text-brand-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange disabled:opacity-50";
 
 export function KeyForm({
   locale,
@@ -141,14 +138,14 @@ export function KeyForm({
 
   return (
     <div>
-      <h3 className="text-lg font-bold tracking-[-0.02em] text-foreground">
+      <h3 className={SITE_H3}>
         {copy.keyHeading}
       </h3>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+      <p className={`mt-2 ${KI_TEXT}`}>
         {copy.keyDisclosure}
       </p>
 
-      <p className="mt-3 text-sm leading-relaxed text-foreground">
+      <p className="mt-4 text-[1.0625rem] font-bold leading-relaxed">
         {stored.unavailable
           ? copy.keyStateUnavailable
           : hasKey
@@ -156,7 +153,7 @@ export function KeyForm({
             : copy.keyMissing}
       </p>
       {hasKey && stored.validatedAt ? (
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+        <p className={KI_TEXT}>
           {copy.keyValidated(
             formatUtcMoment(stored.validatedAt, locale) ?? stored.validatedAt,
           )}
@@ -167,7 +164,7 @@ export function KeyForm({
         <div className="min-w-0 flex-1 basis-72">
           <label
             htmlFor={fieldId}
-            className="block font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            className={KI_LABEL}
           >
             {copy.keyLabel}
           </label>
@@ -182,10 +179,10 @@ export function KeyForm({
             placeholder={copy.keyPlaceholder}
             onChange={(event) => setValue(event.target.value)}
             disabled={busy !== null}
-            className={`mt-2 ${INPUT_CLASS}`}
+            className={KI_INPUT}
           />
         </div>
-        <button type="submit" disabled={busy !== null} className={BUTTON_CLASS}>
+        <button type="submit" disabled={busy !== null} className={KI_BUTTON}>
           {busy === "save"
             ? copy.keySaving
             : hasKey
@@ -197,7 +194,7 @@ export function KeyForm({
             type="button"
             onClick={handleDelete}
             disabled={busy !== null}
-            className={BUTTON_CLASS}
+            className={KI_BUTTON}
           >
             {busy === "delete" ? copy.keyDeleting : copy.keyDelete}
           </button>
@@ -207,7 +204,7 @@ export function KeyForm({
       {error ? (
         <p
           role="alert"
-          className="mt-3 border-l-[3px] border-brand-orange pl-3 text-sm leading-relaxed text-foreground"
+          className={`mt-4 ${KI_MESSAGE}`}
         >
           {error}
         </p>
@@ -215,7 +212,7 @@ export function KeyForm({
       {notice ? (
         <p
           role="status"
-          className="mt-3 border-l-[3px] border-brand-orange pl-3 text-sm leading-relaxed text-foreground"
+          className={`mt-4 ${KI_MESSAGE}`}
         >
           {notice}
         </p>

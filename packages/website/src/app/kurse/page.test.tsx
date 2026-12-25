@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const localeState = vi.hoisted(() => ({ value: "de" as "de" | "en" }));
@@ -13,16 +14,26 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 }));
 
 vi.mock("@/features/courses/components/hub/learning-atlas", () => ({
-  LearningAtlas: ({ locale, access }: {
+  LearningAtlas: ({ locale, access, openStart, intro, help }: {
     readonly locale: "de" | "en";
     readonly access: Readonly<Record<string, string>>;
+    readonly openStart?: Readonly<Record<string, string>>;
+    readonly intro: ReactNode;
+    readonly help: ReactNode;
   }) => (
     <div
       data-testid="learning-atlas"
       data-locale={locale}
       data-foundation-access={access["ki-fuehrerschein"]}
       data-public-access={access["data-infrastructure"]}
-    />
+    >
+      {intro}
+      {help}
+      <a href={openStart?.href} data-testid="open-start">
+        {openStart?.title}
+      </a>
+      <p>{openStart?.facts}</p>
+    </div>
   ),
 }));
 
@@ -36,33 +47,26 @@ describe("course hub introduction", () => {
     runtime.account = false;
   });
 
-  it("puts the diagnostic and learning atlas in the first route section", async () => {
+  it("hands the title and the KI-Check to the course finder and ends with cost and workshops", async () => {
     render(await KursePage());
 
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Kostenlose KI-Kurse für den Arbeitsalltag.",
+        name: "Kostenlose KI-Kurse für den Arbeitsalltag",
       }),
     ).toBeVisible();
     expect(
       screen.queryByText(/Vier Grundlagenkurse bilden das Fundament/),
     ).not.toBeInTheDocument();
+    const atlas = within(screen.getByTestId("learning-atlas"));
+    expect(atlas.getByRole("heading", { level: 1 })).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "In fünf Minuten einordnen" }),
+      atlas.getByRole("link", { name: "Zum KI-Check mit zehn Fragen" }),
     ).toHaveAttribute("href", "/ki-check");
 
-    const diagnostic = screen.getByRole("link", {
-      name: "In fünf Minuten einordnen",
-    });
-    const atlas = screen.getByTestId("learning-atlas");
-    expect(
-      diagnostic.compareDocumentPosition(atlas) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-
-    // Workshops appear once as the practical companion, with the registry
-    // count, and the cost note states its facts in plain text.
+    // Workshops appear once, with the registry's count, and the cost note
+    // states its facts in plain text.
     expect(
       screen.getByRole("heading", { level: 2, name: "Lieber an einem Fall arbeiten?" }),
     ).toBeInTheDocument();
@@ -77,15 +81,12 @@ describe("course hub introduction", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Kosten und Konto" }),
     ).toBeInTheDocument();
-    // The cost note sits before the workshop band and offers one action.
-    expect(
-      screen.getByRole("link", { name: "Lernkonto anlegen" }),
-    ).toHaveAttribute("href", "/konto");
+    // The cost note stands before the workshops.
     expect(screen.queryByRole("link", { name: "Über mich" })).toBeNull();
     const accessHeading = screen.getByRole("heading", { level: 2, name: "Kosten und Konto" });
-    const band = document.querySelector("[data-kurse-workshops]") as HTMLElement;
+    const workshops = document.querySelector("[data-kurse-workshops]") as HTMLElement;
     expect(
-      accessHeading.compareDocumentPosition(band) &
+      accessHeading.compareDocumentPosition(workshops) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(document.querySelector("details")).toBeNull();
@@ -107,18 +108,49 @@ describe("course hub introduction", () => {
       screen.queryByText(/Four foundation courses establish the base/),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Find out in five minutes" }),
+      screen.getByRole("link", { name: "Take the AI check, ten questions" }),
     ).toHaveAttribute("href", "/en/ki-check");
     expect(screen.getByTestId("learning-atlas")).toHaveAttribute(
       "data-locale",
       "en",
     );
     expect(
-      screen.getByRole("heading", { level: 1, name: "Free AI courses for everyday work." }),
+      screen.getByRole("heading", { level: 1, name: "Free AI courses for everyday work" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "See the workshops" }),
     ).toHaveAttribute("href", "/en/workshops");
+  });
+
+  it("offers the account only where one can be created, and says so where not", async () => {
+    const { unmount } = render(await KursePage());
+    expect(screen.queryByRole("link", { name: "Lernkonto anlegen" })).toBeNull();
+    expect(screen.getByText(/Die Anmeldung ist hier nicht verfügbar\./)).toBeInTheDocument();
+    unmount();
+
+    runtime.account = true;
+    render(await KursePage());
+    expect(
+      screen.getByRole("link", { name: "Lernkonto anlegen" }),
+    ).toHaveAttribute("href", "/konto");
+    expect(screen.queryByText(/Die Anmeldung ist hier nicht verfügbar/)).toBeNull();
+  });
+
+  it.each(["de", "en"] as const)("hands over an open workshop from the registry in %s", async (locale) => {
+    localeState.value = locale;
+    render(await KursePage());
+    const workshop = getWorkshops(locale).find(
+      ({ slug }) => slug === "datenbereitschaft-fuer-ki",
+    );
+    const offer = screen.getByTestId("open-start");
+    expect(offer).toHaveAttribute(
+      "href",
+      `${locale === "en" ? "/en" : ""}/workshops/datenbereitschaft-fuer-ki`,
+    );
+    expect(offer).toHaveTextContent(workshop?.title as string);
+    expect(
+      screen.getByText(new RegExp(`${workshop?.minutesSelfStudy}\\s(Minuten|minutes)`)),
+    ).toBeInTheDocument();
   });
 
   it.each([false, true])("passes public access facts from server readiness %s", async (ready) => {

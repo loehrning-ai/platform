@@ -46,7 +46,7 @@ const geistMono = localFont({
 
 const SITE_DESCRIPTION = {
   de: SITE_ENTITY.description,
-  en: "Open AI and data learning platform by Tim Löhr, with courses, books, workshops, demos, and open-source materials in German and English.",
+  en: "Tim Löhr's test lab for AI in everyday life: eight tasks with a picture, a question and the right answer, plus workshops, courses, apps and open source in German and English.",
 } as const;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -89,7 +89,7 @@ export const viewport: Viewport = {
   // report zero unless the viewport covers the whole screen. Zoom stays
   // unrestricted: no maximumScale, no userScalable.
   viewportFit: "cover",
-  themeColor: "#f7f1e7",
+  themeColor: "#ffffff",
   // The site has one light theme. Poster scenes are fixed colour pairs, so a
   // browser dark mode must not recolour form controls or scrollbars under
   // them. Matches `:root { color-scheme: light }` in globals.css.
@@ -110,6 +110,12 @@ export default async function RootLayout({
   const locale = await getRequestLocale();
   const globalCopy = GLOBAL_NAVIGATION_COPY[locale];
   preload("/fonts/figtree-regular-v1.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
+  // The wordmark and every headline of the new pages.
+  preload("/fonts/familjen-grotesk-v1.woff2", {
     as: "font",
     type: "font/woff2",
     crossOrigin: "anonymous",

@@ -119,8 +119,11 @@ test.describe("a11y: 44px product target floor at 390x844", () => {
     }
 
     const nextProof = page.getByTestId("next-proof").getByRole("link");
-    await expect(nextProof).toBeVisible();
-    await expectMinTargetSize(nextProof, "Nächster-Nachweis CTA");
+    // Without accounts: the fitting course's page and the open alternative.
+    await expect(nextProof).toHaveCount(2);
+    for (let i = 0; i < 2; i++) {
+      await expectMinTargetSize(nextProof.nth(i), `Nächster-Nachweis CTA #${i + 1}`);
+    }
   });
 
   test("AI-Native course navigation clears the target floor", async ({

@@ -1,7 +1,7 @@
 /**
  * Renders a parsed question sheet (src/lib/vorlagen/question-sheet.ts) inside
- * a Werkzeichnung article (post-wz.css): the one boxed object on the page,
- * with groups as sections and questions as numbered rows.
+ * an article (../_styles/article.css): groups as sections, questions as
+ * numbered rows with the legal basis in the article's margin.
  *
  * Server component. Every string is rendered as React text; the only markup
  * read from the Markdown source is a bare https URL, which becomes a link.
@@ -12,7 +12,7 @@
  *
  * Headings: H3 sheet title, H4 group titles and sheet sub-sections, H5
  * questions. Each question is <li id="frage-{n}">, so a page can link to it,
- * and its H5 starts with the visible number square, so heading navigation
+ * and its H5 starts with the visible number, so heading navigation
  * announces "Frage 3" / "Question 3" as the printed sheet shows it.
  */
 
@@ -23,6 +23,7 @@ import {
   type SheetLocale,
 } from "@/lib/vorlagen/question-sheet";
 import { keepLegalRefsTogether } from "./legal-text";
+import { UrlText } from "./url-text";
 
 const URL_IN_TEXT = /https:\/\/[^\s<>"')]+[^\s<>"').,;:]/g;
 
@@ -45,24 +46,6 @@ const QUESTION_WORD: Record<SheetLocale, string> = {
   de: "Frage",
   en: "Question",
 };
-
-/**
- * "https://loehrning.ai/blog/ki-in-der-ausbildung" ->
- * ["https://loehrning.ai/", "blog/", "ki-in-der-ausbildung"].
- */
-function urlParts(url: string): string[] {
-  return url.match(/^https:\/\/[^/]+\/?|[^/]+\/?/g) ?? [url];
-}
-
-/** A URL that wraps only after a slash (each part is white-space: nowrap). */
-export function UrlText({ url }: { url: string }): ReactNode {
-  return urlParts(url).map((part, index) => (
-    <Fragment key={index}>
-      {index > 0 ? <wbr /> : null}
-      <span className="wz-url__part">{part}</span>
-    </Fragment>
-  ));
-}
 
 /** Plain text: legal references kept together, German terms tagged in EN. */
 function Words({ text, locale }: { text: string; locale: SheetLocale }): ReactNode {
@@ -89,7 +72,7 @@ function Inline({ text, locale }: { text: string; locale: SheetLocale }): ReactN
   for (const match of text.matchAll(URL_IN_TEXT)) {
     parts.push(<Words text={text.slice(last, match.index)} locale={locale} />);
     parts.push(
-      <a className="wz-url" href={match[0]}>
+      <a href={match[0]}>
         <UrlText url={match[0]} />
       </a>,
     );
@@ -127,7 +110,7 @@ export function QuestionSheetView({
 
   return (
     <article className="wz-sheet" aria-labelledby={ids.title}>
-      <header className="wz-sheet__mast">
+      <header>
         <h3 className="wz-sheet__title" id={ids.title}>
           {sheet.meta.title}
         </h3>
@@ -163,20 +146,17 @@ export function QuestionSheetView({
           aria-labelledby={ids.group(group.letter)}
           key={group.letter}
         >
-          <div className="wz-group__head">
-            <span className="wz-group__letter">{group.letter}</span>
-            <h4 className="wz-group__title" id={ids.group(group.letter)}>
-              {text(group.title)}
-            </h4>
-          </div>
+          <h4 className="wz-group__title" id={ids.group(group.letter)}>
+            {group.letter}. {text(group.title)}
+          </h4>
           <ol
-            className="wz-qs"
+           
             role="list"
             start={group.questions[0]?.number ?? 1}
           >
             {group.questions.map((question) => (
               <li
-                className="wz-q"
+                className="wz-q art-cols"
                 id={`${anchorPrefix}-${question.number}`}
                 key={question.number}
               >
@@ -185,7 +165,7 @@ export function QuestionSheetView({
                     <span className="sr-only">{QUESTION_WORD[locale]}</span>{" "}
                     {question.number}
                   </span>{" "}
-                  <span className="wz-q__text">{text(question.text)}</span>
+                  <span>{text(question.text)}</span>
                 </h5>
                 <div className="wz-q__basis">
                   <span className="wz-q__label">
@@ -199,16 +179,12 @@ export function QuestionSheetView({
                 </div>
                 {question.note ? (
                   <p className="wz-q__aside" data-kind="note">
-                    <span>
-                      <b>{withoutColon(labels.note)}.</b> {text(question.note)}
-                    </span>
+                    <b>{withoutColon(labels.note)}.</b> {text(question.note)}
                   </p>
                 ) : null}
                 {question.open ? (
-                  <p className="wz-q__aside wz-q__aside--open" data-kind="open">
-                    <span>
-                      <b>{withoutColon(labels.open)}.</b> {text(question.open)}
-                    </span>
+                  <p className="wz-q__aside" data-kind="open">
+                    <b>{withoutColon(labels.open)}.</b> {text(question.open)}
                   </p>
                 ) : null}
               </li>
@@ -239,7 +215,7 @@ export function QuestionSheetView({
       </section>
 
       <p className="wz-sheet__licence">
-        {sheet.meta.license} · <LicenceAttribution text={sheet.meta.attribution} />
+        {sheet.meta.license}, <LicenceAttribution text={sheet.meta.attribution} />
       </p>
     </article>
   );

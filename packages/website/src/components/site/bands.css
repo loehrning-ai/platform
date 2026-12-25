@@ -1,0 +1,49 @@
+/*
+ * The site's coloured bands. One attribute sets the ground and the ink that
+ * belong together, so a band, a table cell and the homepage's hero all change
+ * with it. Text on every ground is 7:1 or better.
+ *
+ * The test lab names its bands after the part of the day (`data-day`). Other
+ * pages name the colour (`data-band`) and use at most one or two per page.
+ */
+[data-day],
+[data-band] {
+  --day-ink: #121212;
+  --day-soft: #3a3430;
+  --day-line: rgb(18 18 18 / 0.28);
+  --day-button: #b73a15;
+  --day-button-hover: #97300f;
+  --day-button-ink: #ffffff;
+  background-color: var(--day-ground);
+  color: var(--day-ink);
+}
+
+[data-day="morgen"],
+[data-band="apricot"] {
+  --day-ground: #ffb38a;
+}
+
+[data-day="mittag"],
+[data-band="sky"] {
+  --day-ground: #a9ddfc;
+}
+
+[data-day="nachmittag"],
+[data-band="pink"] {
+  --day-ground: #ffb8c8;
+}
+
+[data-band="acid"] {
+  --day-ground: #ddf45a;
+}
+
+[data-day="abend"],
+[data-band="blue"] {
+  --day-ground: #2747b5;
+  --day-ink: #ffffff;
+  --day-soft: #e6ebfb;
+  --day-line: rgb(255 255 255 / 0.4);
+  --day-button: #ffffff;
+  --day-button-hover: #ddf45a;
+  --day-button-ink: #1d3891;
+}

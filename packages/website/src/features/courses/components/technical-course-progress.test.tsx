@@ -1,35 +1,46 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const progressState = vi.hoisted(() => ({ completed: 1 }));
+const progressState = vi.hoisted(() => ({ completed: [] as string[] }));
 
 vi.mock("@/features/courses/progress/lib", () => ({
   subscribe: (listener: () => void) => {
     listener();
     return () => undefined;
   },
-  getEvidenceBackedCompletedLessonIds: () => new Set(["lesson-1"]),
-  getCompletedLessonIds: () => new Set(["lesson-1"]),
-  getCompletedLessonsCount: () => progressState.completed,
+  getEvidenceBackedCompletedLessonIds: () => new Set(progressState.completed),
+  getCompletedLessonsCount: () => progressState.completed.length,
   getOverallProgress: () => 50,
 }));
 
 import {
   TechnicalCourseProgressBar,
-  TechnicalCourseTrackProgress,
+  TechnicalCourseResume,
+  TechnicalCourseRowStatus,
 } from "./technical-course-progress";
 
-describe("TechnicalCourseProgress", () => {
-  it("renders hydration-safe course progress with an accessible value", () => {
-    render(
-      <TechnicalCourseProgressBar
-        courseSlug="ai-native-operator"
-        totalLessons={2}
-        label="Lesson progress"
-        unitLabel="lessons"
-      />,
-    );
+const UNITS = [
+  { id: "lesson-1", title: "Boundaries", href: "/course/lesson-1" },
+  { id: "lesson-2", title: "Operations", href: "/course/lesson-2" },
+];
+const FINISH = { href: "/course/certificate", label: "Open the certificate" };
 
+beforeEach(() => {
+  progressState.completed = ["lesson-1"];
+});
+
+describe("TechnicalCourseProgressBar", () => {
+  const bar = (
+    <TechnicalCourseProgressBar
+      courseSlug="ai-native-operator"
+      totalLessons={2}
+      label="Lesson progress"
+      unitLabel="lessons"
+    />
+  );
+
+  it("renders hydration-safe course progress with an accessible value", () => {
+    render(bar);
     expect(screen.getByText("1 / 2 lessons")).toBeInTheDocument();
     expect(
       screen.getByRole("progressbar", { name: "Lesson progress" }),
@@ -37,58 +48,73 @@ describe("TechnicalCourseProgress", () => {
   });
 
   it("renders nothing for a visitor without a completed lesson", () => {
-    progressState.completed = 0;
-    try {
-      const { container } = render(
-        <TechnicalCourseProgressBar
-          courseSlug="ai-native-operator"
-          totalLessons={2}
-          label="Lesson progress"
-          unitLabel="lessons"
-        />,
-      );
-      expect(container).toBeEmptyDOMElement();
-      expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
-    } finally {
-      progressState.completed = 1;
-    }
+    progressState.completed = [];
+    const { container } = render(bar);
+    expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("TechnicalCourseResume", () => {
+  const resume = (locale: "de" | "en") => (
+    <TechnicalCourseResume
+      courseSlug="data-infrastructure"
+      locale={locale}
+      units={UNITS}
+      finish={FINISH}
+    />
+  );
+
+  it.each([
+    ["de", "Weiterlesen: Operations"],
+    ["en", "Continue reading: Operations"],
+  ] as const)("links to the first open lesson in %s", (locale, name) => {
+    render(resume(locale));
+    expect(screen.getByRole("link", { name })).toHaveAttribute(
+      "href",
+      "/course/lesson-2",
+    );
   });
 
-  it("reports per-track and overall progress without card chrome", () => {
-    const { container } = render(
-      <TechnicalCourseTrackProgress
-        courseSlug="data-infrastructure"
-        tracks={[
-          { id: "track-1", label: "Track 01", title: "Boundaries" },
-          { id: "track-2", label: "Track 02", title: "Operations" },
-        ]}
-        lessons={[
-          { id: "lesson-1", trackId: "track-1" },
-          { id: "lesson-2", trackId: "track-1" },
-          { id: "lesson-3", trackId: "track-2" },
-        ]}
-        label="Course progress"
-        overallLabel="Overall progress"
-        unitLabel="lessons"
-      />,
-    );
+  it("goes back to a gap instead of the lesson after the last finished one", () => {
+    progressState.completed = ["lesson-2"];
+    render(resume("en"));
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/course/lesson-1");
+  });
 
-    expect(
-      screen.getByRole("progressbar", {
-        name: "Boundaries: 1 / 2 lessons",
-      }),
-    ).toHaveAttribute("aria-valuenow", "50");
-    expect(
-      screen.getByRole("progressbar", {
-        name: "Operations: 0 / 1 lessons",
-      }),
-    ).toHaveAttribute("aria-valuenow", "0");
-    expect(
-      screen.getByRole("progressbar", {
-        name: "Overall progress: 1 / 3 lessons",
-      }),
-    ).toHaveAttribute("aria-valuenow", "33");
-    expect(container.querySelectorAll(".bg-track")).toHaveLength(3);
-    expect(container.innerHTML).not.toMatch(/shadow|rounded/);
+  it("links to the end of the course once every lesson is finished", () => {
+    progressState.completed = ["lesson-1", "lesson-2"];
+    render(resume("en"));
+    expect(screen.getByRole("link", { name: FINISH.label })).toHaveAttribute(
+      "href",
+      FINISH.href,
+    );
+  });
+
+  it("renders nothing before the first lesson is finished", () => {
+    progressState.completed = [];
+    const { container } = render(resume("de"));
+    expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("TechnicalCourseRowStatus", () => {
+  const status = (unitIds: readonly string[]) => (
+    <TechnicalCourseRowStatus
+      courseSlug="ai-native-operator"
+      locale="de"
+      unitIds={unitIds}
+    />
+  );
+
+  it("says in words what is finished", () => {
+    const { rerender } = render(status(["lesson-1"]));
+    expect(screen.getByText("Erledigt")).toBeInTheDocument();
+    rerender(status(["lesson-1", "lesson-2"]));
+    expect(screen.getByText("1 von 2 Lektionen erledigt")).toBeInTheDocument();
+  });
+
+  it("leaves an untouched row alone", () => {
+    const { container } = render(status(["lesson-2"]));
+    expect(container).toBeEmptyDOMElement();
   });
 });

@@ -6,7 +6,10 @@ import {
 } from "./fixtures/console";
 import { QUESTIONS } from "../../src/features/ki-check/lib/questions";
 import { computeResult } from "../../src/features/ki-check/lib/scoring";
-import { recommend } from "../../src/features/ki-check/lib/recommend";
+import {
+  practiceSteps,
+  recommend,
+} from "../../src/features/ki-check/lib/recommend";
 import type { Answer } from "../../src/features/ki-check/lib/types";
 
 /**
@@ -99,16 +102,28 @@ test.describe("/ki-check", () => {
     }
 
     // Result screen carries the course the pure recommender picks for ANSWERS.
-    const expected = recommend(computeResult(ANSWERS));
+    const result = computeResult(ANSWERS);
+    const expected = recommend(result);
     const main = page.getByRole("main");
 
     await expect(
       main.getByRole("heading", { level: 3, name: expected.courseTitle }),
     ).toBeVisible();
 
-    const cta = main.getByRole("link", { name: "Kurs starten" });
+    // Provider-free mode has no sign-in, so the course cannot be started. The
+    // main action is the first task that works without an account.
+    const [firstTask] = practiceSteps(result, expected);
+    const cta = main.locator("[data-primary-action]");
+    await expect(cta).toHaveCount(1);
     await expect(cta).toBeVisible();
-    await expect(cta).toHaveAttribute("href", expected.startHref);
+    await expect(cta).toHaveText(firstTask.linkLabel);
+    await expect(cta).toHaveAttribute("href", firstTask.href);
+    await expect(
+      main.getByRole("link", { name: "Kurs starten" }),
+    ).toHaveCount(0);
+    await expect(
+      main.getByRole("link", { name: "Mehr über den Kurs" }),
+    ).toHaveAttribute("href", expected.courseHref);
 
     // Reset returns to question 1 (proves the control is wired, not decorative).
     const reset = main.getByRole("button", { name: "Check erneut starten" });

@@ -1,19 +1,24 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { trackMaterialOpened } from "@/lib/analytics/events";
-import { getWorkshopBySlug } from "@/features/workshops/catalog/workshops";
-import { KitPage } from "./kit-page";
+import { workshopText } from "@/features/workshops/components/workshop-copy";
+import { getWorkshopBySlug, getWorkshopKitSlugs } from "@/features/workshops/catalog/workshops";
+import { kitLead } from "./kit-copy";
+import { KIT_FACTS } from "./kit-facts";
+import { KitPage, resultJoint } from "./kit-page";
 
 vi.mock("@/lib/analytics/events", () => ({ trackMaterialOpened: vi.fn() }));
 
 const trackMock = vi.mocked(trackMaterialOpened);
-/** The two workshops with a kit page: five steps (ESG) and three steps (Workshop 05). */
-const SLUGS = ["esg-berichte-mit-ki", "audit-vorbereitung-mit-ki"] as const;
+const ESG = "esg-berichte-mit-ki";
 
 afterEach(() => {
   cleanup();
   trackMock.mockReset();
 });
+
+const follows = (a: Element, b: Element) =>
+  Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 describe("<KitPage>", () => {
   it("renders nothing for a workshop without a kit block", () => {
@@ -22,174 +27,155 @@ describe("<KitPage>", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("keeps the plain poster in the band for both kit workshops, with no motion scene", () => {
-    for (const slug of SLUGS) {
-      const workshop = getWorkshopBySlug(slug, "en")!;
-      const { container, unmount } = render(<KitPage workshop={workshop} locale="en" />);
-      expect(container.querySelectorAll("svg[data-hero-motion]")).toHaveLength(0);
-      expect(container.querySelectorAll("svg[data-poster]").length).toBeGreaterThan(0);
-      unmount();
-    }
-  });
-
-  for (const slug of SLUGS) {
+  for (const slug of getWorkshopKitSlugs()) {
     for (const locale of ["de", "en"] as const) {
       describe(`${slug} ${locale}`, () => {
         const workshop = getWorkshopBySlug(slug, locale)!;
         const kit = workshop.kit!;
+        const howTo = workshopText(workshop, locale).kitHowTo ?? kit.howTo;
+        const zip = workshop.materials.find((material) => material.kind === "zip")!;
 
-        it("has one h1, the stats and one tab per step, the first selected", () => {
-          render(<KitPage workshop={workshop} locale={locale} />);
-          expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-          expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(kit.title);
-          for (const stat of kit.stats) expect(screen.getAllByText(stat.value).length).toBeGreaterThan(0);
-          if (slug === "esg-berichte-mit-ki") {
-            expect(document.querySelectorAll("[data-kit-setup-step]")).toHaveLength(4);
-            expect(screen.queryByRole("tab")).not.toBeInTheDocument();
-            return;
-          }
-          const tabs = screen.getAllByRole("tab");
-          expect(tabs).toHaveLength(kit.steps.length);
-          expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual(
-            kit.steps.map((_, index) => (index === 0 ? "true" : "false")),
-          );
-          expect(screen.getByRole("tabpanel")).toBeInTheDocument();
+        it("has one h1 in the band and the plain poster, with no motion scene", () => {
+          const { container } = render(<KitPage workshop={workshop} locale={locale} />);
+          const h1 = screen.getByRole("heading", { level: 1 });
+          expect(h1).toHaveTextContent(kit.title);
+          expect(h1.closest("[data-cover-band]")).toHaveTextContent(kitLead(workshop, locale));
+          expect(container.querySelectorAll("svg[data-hero-motion]")).toHaveLength(0);
+          expect(container.querySelectorAll("svg[data-poster]")).toHaveLength(1);
         });
 
-        it("is lean: no numbered headings, the rules and the file list short and open, nothing collapsed", () => {
+        it("goes from the download to the contents, the setup, the steps and the rules, all open", () => {
           const { container } = render(<KitPage workshop={workshop} locale={locale} />);
           for (const heading of container.querySelectorAll("h2, h3")) {
             expect(heading.textContent, "a numbered heading").not.toMatch(/^\d/);
           }
-          // Nothing collapses: the rules (one short line each) and the file list are always visible.
-          expect(container.querySelectorAll("details, summary, [aria-expanded]")).toHaveLength(0);
-          const rules = container.querySelector("[data-kit-rules]") as HTMLElement;
+          expect(container.querySelectorAll("details, summary, [aria-expanded], [role=tab]")).toHaveLength(0);
+          const order = [
+            "[data-kit-download]",
+            "[data-kit-contents]",
+            slug === ESG ? "[data-kit-setup]" : "[data-kit-setup-list]",
+            "[data-kit-steps]",
+            "[data-kit-rules]",
+          ].map((selector) => {
+            const found = container.querySelector(selector);
+            expect(found, selector).not.toBeNull();
+            return found!;
+          });
+          for (let at = 1; at < order.length; at += 1) expect(follows(order[at - 1], order[at])).toBe(true);
+
+          const rules = order[4];
           const shown = kit.rulesShort ?? kit.rules;
           expect(shown).toHaveLength(kit.rules.length);
-          for (const rule of shown) expect(rules).toHaveTextContent(rule);
-          expect(rules.querySelectorAll("ol > li")).toHaveLength(kit.rules.length);
-          const contents = container.querySelector("[data-kit-contents]") as HTMLElement;
-          for (const item of kit.contents) expect(contents).toHaveTextContent(item.name);
-          // The stats come before the explainer, the explainer before the download.
-          const stats = container.querySelector("[data-kit-stat]") as HTMLElement;
-          const stepper = container.querySelector("[data-kit-stepper], [data-kit-setup]") as HTMLElement;
-          const download = container.querySelector("[data-kit-download]") as HTMLElement;
-          const follows = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-          expect(follows(stats, stepper)).toBe(true);
-          expect(follows(stepper, download)).toBe(true);
-          // One big download button, and the band's jump button to it.
-          expect(download.querySelectorAll('a[href$=".zip"]')).toHaveLength(1);
-          expect(container.querySelectorAll('a[href="#download"]')).toHaveLength(1);
+          expect([...rules.querySelectorAll("ol > li")].map((item) => item.textContent)).toEqual([...shown]);
         });
 
-        it("shows the selected step's input and action, optional result, and keyboard navigation", () => {
-          render(<KitPage workshop={workshop} locale={locale} />);
-          if (slug === "esg-berichte-mit-ki") {
-            const guide = document.querySelector("[data-kit-setup]")!;
-            expect(guide).toHaveTextContent("Haiku");
-            expect(guide).toHaveTextContent("Instructions → Edit");
-            expect(guide).toHaveTextContent("Upload from computer");
-            expect(guide).toHaveTextContent(locale === "en" ? "START-HERE.md" : "START-HIER.md");
-            expect(guide).toHaveTextContent(locale === "en" ? "answers/" : "loesungen/");
-            expect(within(guide as HTMLElement).getByRole("link")).toHaveAttribute("href", locale === "en" ? "/skills/esg-evidence.zip" : "/skills/esg-nachweise.zip");
-            return;
-          }
-          const panel = () => screen.getByRole("tabpanel");
-          expect(panel()).toHaveTextContent(kit.steps[0].input);
-
-          const tabs = screen.getAllByRole("tab");
-          const last = tabs.length - 1;
-          fireEvent.click(tabs[1]);
-          expect(tabs[1]).toHaveAttribute("aria-selected", "true");
-          expect(panel()).toHaveTextContent(kit.steps[1].action);
-          for (const index of [1, last]) {
-            if (kit.steps[index].line) expect(panel()).toHaveTextContent(kit.steps[index].line!.result);
-          }
-
-          fireEvent.keyDown(tabs[1], { key: "ArrowRight" });
-          expect(tabs[2]).toHaveAttribute("aria-selected", "true");
-          expect(tabs[2]).toHaveAttribute("tabindex", "0");
-          expect(tabs[1]).toHaveAttribute("tabindex", "-1");
-          fireEvent.keyDown(tabs[2], { key: "End" });
-          expect(tabs[last]).toHaveAttribute("aria-selected", "true");
-          expect(panel()).toHaveTextContent(kit.steps[last].action);
-
-          // The last step's button starts again; the others go on.
-          fireEvent.click(within(panel()).getByRole("button"));
-          expect(tabs[0]).toHaveAttribute("aria-selected", "true");
-          fireEvent.click(within(panel()).getByRole("button"));
-          expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+        it("shows every step with what goes in, what happens and what comes out", () => {
+          const { container } = render(<KitPage workshop={workshop} locale={locale} />);
+          expect(screen.getByRole("heading", { level: 2, name: kit.stepsHeading })).toBeInTheDocument();
+          const rows = [...container.querySelectorAll<HTMLElement>("[data-kit-step]")];
+          expect(rows).toHaveLength(kit.steps.length);
+          kit.steps.forEach((step, index) => {
+            const row = rows[index];
+            expect(within(row).getByRole("heading", { level: 3 })).toHaveTextContent(`${step.tag}: ${step.title}`);
+            for (const text of [step.input, step.action, step.output, step.file, step.note, step.line?.text, step.line?.result]) {
+              if (text) expect(row).toHaveTextContent(text);
+            }
+            for (const segment of step.segments ?? []) {
+              expect(row).toHaveTextContent(`${segment.label}: ${segment.display ?? segment.value}`);
+            }
+          });
         });
 
-        it("shows the kit block's setup as one open numbered list before the download, and no list without one", () => {
+        it("shows the setup as one open numbered list", () => {
           const { container } = render(<KitPage workshop={workshop} locale={locale} />);
           const list = container.querySelector("[data-kit-setup-list]");
-          if (!kit.setup) {
+          if (slug === ESG) {
             expect(list).toBeNull();
+            const guide = container.querySelector("[data-kit-setup]") as HTMLElement;
+            expect(guide.querySelectorAll("[data-kit-setup-step]")).toHaveLength(4);
+            for (const text of [
+              "Haiku",
+              "Instructions → Edit",
+              "Upload from computer",
+              locale === "en" ? "START-HERE.md" : "START-HIER.md",
+              locale === "en" ? "answers/" : "loesungen/",
+              howTo,
+            ]) {
+              expect(guide).toHaveTextContent(text);
+            }
+            expect(within(guide).getByRole("link")).toHaveAttribute(
+              "href",
+              locale === "en" ? "/skills/esg-evidence.zip" : "/skills/esg-nachweise.zip",
+            );
             return;
           }
           expect(list?.tagName).toBe("OL");
-          const items = [...list!.querySelectorAll(":scope > li")];
-          expect(items).toHaveLength(kit.setup.length);
-          kit.setup.forEach((line, index) => expect(items[index]).toHaveTextContent(`${index + 1}${line}`));
-          const download = container.querySelector("[data-kit-download]") as HTMLElement;
-          expect(Boolean(list!.compareDocumentPosition(download) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+          expect(container).toHaveTextContent(howTo);
+          const lines = [...list!.querySelectorAll(":scope > li")].map((item) => item.textContent);
+          if (kit.setup) {
+            expect(lines).toEqual([...kit.setup]);
+          } else {
+            // Without its own list: unzip the file, then open the one the kit puts first.
+            expect(lines).toHaveLength(2);
+            expect(lines[0]).toContain(kit.fileName);
+            expect(kit.contents[0].name).toMatch(/^START-HI?ER/);
+            expect(lines[1]).toContain(kit.contents[0].name);
+          }
         });
 
-        it("has one big download link to the zip, with its size, and counts it as a zip opened", () => {
-          render(<KitPage workshop={workshop} locale={locale} />);
-          const downloads = screen
-            .getAllByRole("link")
-            .filter((link) => link.getAttribute("href") === `/workshops/${slug}/${kit.fileName}`);
-          expect(downloads).toHaveLength(1);
-          const link = downloads[0];
-          expect(link).toHaveAttribute("href", `/workshops/${slug}/${kit.fileName}`);
-          expect(link).toHaveAttribute("download");
-          const sizeLabel = workshop.materials.find((material) => material.kind === "zip")!.sizeLabel!;
-          // The size sits once, in the card caption beside the button, not inside the button.
-          expect(link).not.toHaveTextContent(sizeLabel);
-          expect(document.querySelector("[data-kit-download]")).toHaveTextContent(sizeLabel);
-          link.addEventListener("click", (event) => event.preventDefault());
-          fireEvent.click(link);
+        it("has one download link to the zip, says name, size and number of files, and counts the open", () => {
+          const { container } = render(<KitPage workshop={workshop} locale={locale} />);
+          const links = [...container.querySelectorAll<HTMLAnchorElement>(`a[href="/workshops/${slug}/${kit.fileName}"]`)];
+          expect(links).toHaveLength(1);
+          const block = container.querySelector("#download[data-kit-download]") as HTMLElement;
+          expect(block).toContainElement(links[0]);
+          expect(links[0]).toHaveAttribute("download");
+          expect(block).toHaveTextContent(zip.sizeLabel!);
+          expect(block.textContent).toMatch(new RegExp(`\\b${KIT_FACTS[zip.href]!.files} (?:Dateien|files)`));
+          expect(block.querySelector("[data-kit-filename]")).toHaveTextContent(kit.fileName);
+          links[0].addEventListener("click", (event) => event.preventDefault());
+          fireEvent.click(links[0]);
           expect(trackMock).toHaveBeenCalledTimes(1);
           expect(trackMock).toHaveBeenCalledWith(slug, "zip");
         });
 
-        it("lists what is inside, states the file name, and asks for no email", () => {
+        it("explains every file and folder, says what is invented, and asks for no email", () => {
           const { container } = render(<KitPage workshop={workshop} locale={locale} />);
-          for (const item of kit.contents) expect(document.querySelector("[data-kit-contents]")).toHaveTextContent(item.name);
-          expect(container.querySelector("[data-kit-filename]")).toHaveTextContent(kit.fileName);
+          const rows = [...container.querySelectorAll("[data-kit-contents] > li")].map((item) => item.textContent);
+          expect(rows).toEqual(kit.contents.map((item) => `${item.name}${item.description}`));
+          expect(container.querySelector("article > footer")).toHaveTextContent(kit.fictionalNote);
           expect(container.querySelector("input, form")).toBeNull();
         });
 
-        it("links back to the workshop in the page locale and jumps to the download", () => {
+        it("links back to the workshop in the page locale", () => {
           const { container } = render(<KitPage workshop={workshop} locale={locale} />);
           const detail = locale === "en" ? `/en/workshops/${slug}` : `/workshops/${slug}`;
-          expect(container.querySelector(`a[href="${detail}"]`)).not.toBeNull();
-          expect(container.querySelector('a[href="#download"]')).not.toBeNull();
-          expect(container.querySelector("#download")).not.toBeNull();
+          const back = container.querySelector(`a[href="${detail}"]`);
+          expect(back).toHaveAccessibleName(expect.stringContaining(workshop.title));
         });
 
-        it("never uses an en or em dash in what it renders", () => {
+        it("never jumps a heading level and never uses an en or em dash", () => {
           const { container } = render(<KitPage workshop={workshop} locale={locale} />);
+          const levels = [...container.querySelectorAll("h1, h2, h3, h4")].map((heading) => Number(heading.tagName[1]));
+          expect(levels[0]).toBe(1);
+          for (let at = 1; at < levels.length; at += 1) expect(levels[at] - levels[at - 1]).toBeLessThanOrEqual(1);
           expect(container.textContent).not.toMatch(/[–—]/);
         });
       });
     }
   }
+});
 
-  it("shows Workshop 05 as four steps with the four tests of the Project", () => {
-    for (const locale of ["de", "en"] as const) {
-      const workshop = getWorkshopBySlug("audit-vorbereitung-mit-ki", locale)!;
-      const { unmount } = render(<KitPage workshop={workshop} locale={locale} />);
-      expect(screen.getAllByRole("tab")).toHaveLength(4);
-      expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(
-        workshop.kit!.steps.map((step, index) => `${index + 1}${step.title}`),
-      );
-      expect(screen.getByRole("heading", { name: workshop.kit!.stepsHeading })).toBeInTheDocument();
-      expect(workshop.kit!.stats.map((stat) => stat.value)).toEqual(["41", "4", "13"]);
-      expect(document.querySelectorAll("[data-kit-rules] ol > li")).toHaveLength(4);
-      unmount();
-    }
+describe("resultJoint", () => {
+  it.each([
+    ["729 + 19", " = "],
+    ["23.000 + 2.600 − 690 =", " "],
+    ["Der Einbruch in Deutschland beginnt am", " "],
+    ["Österreich fällt ab dem", " "],
+    ["Austria drops from", " "],
+    ["First change in the change log after that:", " "],
+    ["33,3 statt 42,2 Gläser", ", "],
+  ])("%s", (text, joint) => {
+    expect(resultJoint(text)).toBe(joint);
   });
 });

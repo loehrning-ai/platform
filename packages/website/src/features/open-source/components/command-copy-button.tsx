@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
 import type { Locale } from "@/lib/i18n/locale";
 import { SOFTWARE_GUIDE_COPY } from "@/features/open-source/lib/display-copy";
 
@@ -55,25 +54,14 @@ export function CommandCopyButton({
     if (ok) timer.current = window.setTimeout(() => setCopied(false), CONFIRM_MS);
   };
 
-  // Confirmed: the button shows its anti colour and says so; the polite
-  // live region announces it once.
-  const state = copied
-    ? "bg-foreground text-background"
-    : "bg-background text-foreground hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background active:bg-foreground active:text-background";
-
   return (
     <>
       <button
         type="button"
         onClick={copy}
         aria-label={`${label}: ${copied ? copyText.copied : copyText.copy}`}
-        className={`inline-flex min-h-11 min-w-[7.25rem] items-center justify-center gap-1.5 border border-foreground px-2.5 font-mono text-xs uppercase tracking-[0.1em] transition-colors duration-100 ${state} ${className}`}
+        className={`inline-flex min-h-11 min-w-[6.75rem] cursor-pointer items-center justify-center rounded-md border border-foreground bg-background px-3 text-base font-bold text-foreground outline-none transition-colors duration-150 hover:bg-foreground/8 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-foreground motion-reduce:transition-none ${className}`}
       >
-        {copied ? (
-          <Check size={12} aria-hidden="true" />
-        ) : (
-          <Copy size={12} aria-hidden="true" />
-        )}
         {copied ? copyText.copied : copyText.copy}
       </button>
       <span role="status" className="sr-only">

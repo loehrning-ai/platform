@@ -82,7 +82,9 @@ describe("/ueber-mich locale metadata and structured data", () => {
       sameAs: [TIM_ENTITY.linkedInUrl, TIM_ENTITY.personalGithubUrl],
     });
     expect(person?.sameAs).not.toContain(GITHUB_ORG.url);
-    expect(screen.getByRole("heading", { name: /prüfbar bleibt/ })).toBeVisible();
+    expect(
+      screen.getByRole("heading", { level: 1, name: /^Ich bin Tim\sLöhr$/ }),
+    ).toBeVisible();
   });
 
   it("localizes the English ProfilePage, breadcrumb, Person copy, and visible page", async () => {
@@ -108,7 +110,9 @@ describe("/ueber-mich locale metadata and structured data", () => {
       url: "https://loehrning.ai/en/ueber-mich",
     });
     expect(person?.knowsAbout).toContain("AI literacy");
-    expect(screen.getByRole("heading", { name: /so AI knowledge stays verifiable/ })).toBeVisible();
-    expect(document.body).not.toHaveTextContent("Akademischer Hintergrund");
+    expect(
+      screen.getByRole("heading", { level: 1, name: /^I am Tim\sLöhr$/ }),
+    ).toBeVisible();
+    expect(document.body).not.toHaveTextContent("Berufliche Stationen");
   });
 });

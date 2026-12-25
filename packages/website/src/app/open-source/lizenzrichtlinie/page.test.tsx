@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { readRootLicensePolicy } from "@/features/open-source/lib/license-policy.server";
 
 const { getRequestLocaleMock } = vi.hoisted(() => ({
   getRequestLocaleMock: vi.fn(),
@@ -11,6 +12,13 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 
 import LicensePolicyPage, { generateMetadata } from "./page";
 
+/** Markdown marks and white space aside, the words a reader sees. */
+const words = (text: string) =>
+  text
+    .replace(/\]\([^)]*\)/g, "")
+    .replace(/^(?:#+|-) /gm, "")
+    .replace(/[`[\s]/g, "");
+
 describe("LicensePolicyPage", () => {
   beforeEach(() => {
     getRequestLocaleMock.mockReset();
@@ -18,25 +26,42 @@ describe("LicensePolicyPage", () => {
   });
 
   it.each([
-    ["de", "Lizenzrichtlinie", "/open-source", "SHA-256 des Richtlinientexts"],
-    ["en", "License policy", "/en/open-source", "SHA-256 of the policy text"],
+    ["de", "Lizenzrichtlinie", "/open-source", "SHA-256 der Datei:", ", öffnet in neuem Tab"],
+    ["en", "Licence policy", "/en/open-source", "SHA-256 of the file:", ", opens in a new tab"],
   ] as const)(
-    "renders the %s shell around the exact English policy source",
-    async (locale, title, backHref, digestLabel) => {
+    "renders the %s page around the whole English policy",
+    async (locale, title, backHref, digestLabel, newTab) => {
       getRequestLocaleMock.mockResolvedValue(locale);
       const { container } = render(await LicensePolicyPage());
 
-      expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: /open source/i })).toHaveAttribute(
+      expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /^(Alle Apps|All apps)$/ })).toHaveAttribute(
         "href",
         backHref,
       );
-      expect(screen.getByText(digestLabel)).toBeInTheDocument();
-      expect(container.querySelector("pre")?.textContent).toContain(
-        "# License Policy",
+
+      const policy = readRootLicensePolicy();
+      expect(screen.getByText(new RegExp(digestLabel))).toHaveTextContent(
+        policy.sha256,
       );
-      expect(container.querySelector("pre")?.textContent).toContain(
-        "## Brand and trademarks: reuse not granted",
+      for (const [, heading] of policy.markdown.matchAll(/^## (.+)$/gm)) {
+        expect(
+          screen.getByRole("heading", { level: 2, name: heading }),
+        ).toBeInTheDocument();
+      }
+
+      // Every word of the file, in its order; its first line is the page title.
+      const text = container.querySelector("[lang='en']")?.textContent ?? "";
+      expect(words(text.replaceAll(newTab, ""))).toBe(
+        words(policy.markdown.replace(/^# License Policy\n/, "")),
+      );
+
+      // Paths in the file lead to the file in the public repository.
+      expect(
+        screen.getByRole("link", { name: `LICENSES/MIT.txt${newTab}` }),
+      ).toHaveAttribute(
+        "href",
+        "https://github.com/loehrning-ai/platform/blob/main/LICENSES/MIT.txt",
       );
     },
   );

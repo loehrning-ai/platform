@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
 
 /**
  * The one interactive element in the Deine KI region.
@@ -46,13 +45,8 @@ export function CopyValueButton({
       type="button"
       onClick={copyValue}
       aria-label={`${label}: ${copied ? copiedAction : copyAction}`}
-      className="inline-flex min-h-11 items-center gap-1.5 border border-border bg-background px-3 font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+      className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-md border border-foreground px-4 text-[1.0625rem] font-bold outline-none hover:bg-foreground/8 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-3 focus-visible:outline-foreground"
     >
-      {copied ? (
-        <Check size={13} aria-hidden="true" />
-      ) : (
-        <Copy size={13} aria-hidden="true" />
-      )}
       {copied ? copiedAction : copyAction}
     </button>
   );

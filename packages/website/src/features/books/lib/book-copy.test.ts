@@ -5,6 +5,7 @@ import {
   getBookDisplay,
   getBookSourceInputs,
 } from "@/features/books/lib/book-copy";
+import { LANDING_COPY } from "@/features/books/reader/book-landing-copy";
 
 describe("book locale copy", () => {
   it("provides complete English display data for every catalog record", () => {
@@ -25,38 +26,31 @@ describe("book locale copy", () => {
     expect(copy.catalog.pdfAfterLogin(32)).toBe(
       "German PDF, 32 pages, after sign-in",
     );
-    expect(copy.detail.contentsIntro).toContain("English reader");
     expect(copy.metadata.detailDescription(display)).toContain(
-      "English HTML reading edition",
+      "Free to read in English in your browser",
     );
-    expect(copy.detail.pdfAfterLogin).toContain("German PDF");
+    expect(LANDING_COPY.en.pdf(32)).toContain("German PDF");
   });
 
-  it("keeps the shelf copy free of dashes used as punctuation", () => {
+  it("keeps the copy of /buecher free of dashes used as punctuation", () => {
     for (const locale of ["de", "en"] as const) {
-      const catalog = BOOK_PAGE_COPY[locale].catalog;
+      const { finding, ...catalog } = BOOK_PAGE_COPY[locale].catalog;
       const strings = [
-        catalog.caps(1, 24),
-        catalog.caps(2, 97),
         catalog.heading,
-        catalog.lede,
-        catalog.rowMeta("x", 9, 24),
+        catalog.lede("x", 24),
+        catalog.missing,
+        finding.claim("62"),
+        finding.reading,
+        finding.bar(1, "921", "1 %"),
+        finding.source({ pages: "1", unread: "1", low: "1", high: "2", period: "x" }),
         catalog.readChapter(1),
         catalog.openBook,
         catalog.pdfAfterLogin(32),
-        catalog.reviewed("1 May 2026"),
-        catalog.aggregates(5),
-        catalog.companion,
+        BOOK_PAGE_COPY[locale].metadata.title,
+        BOOK_PAGE_COPY[locale].metadata.description("x", 24),
       ];
       for (const text of strings) expect(text).not.toMatch(/[\u2013\u2014]/);
     }
-    expect(BOOK_PAGE_COPY.de.catalog.caps(1, 24)).toBe(
-      "Lernbücher · 1 Buch · 24 Min. Lesezeit",
-    );
-    expect(BOOK_PAGE_COPY.de.catalog.caps(2, 97)).toContain("2 Bücher");
-    expect(BOOK_PAGE_COPY.en.catalog.caps(1, 24)).toBe(
-      "Books · 1 book · 24 min read",
-    );
   });
 
   it("keeps catalogue claims concrete and free of generic promotion", () => {

@@ -1,12 +1,7 @@
 import type { Locale } from "@/lib/i18n/locale";
 import type { QuestionSheet } from "@/lib/vorlagen/question-sheet";
-import {
-  POST_COPY,
-  type PageLanguage,
-  type PostCopy,
-  type SectionId,
-} from "../post-copy";
-import type { RichContext } from "./rich";
+import { POST_COPY, type PageLanguage, type PostCopy } from "../post-copy";
+import { Rich, type RichContext } from "./rich";
 
 /** Everything a section needs: the locale, its copy and the loaded sheet. */
 export interface SectionProps {
@@ -19,26 +14,19 @@ export function copyFor(locale: Locale): PostCopy {
   return POST_COPY[locale];
 }
 
-/** Section head: 2px ink rule, two-digit index, H2. */
-export function SectionHead({
-  id,
-  index,
-  locale,
+/** A list of copy strings as paragraphs. */
+export function Paragraphs({
+  sources,
+  context,
 }: {
-  id: Exclude<SectionId, "hero">;
-  index: string;
-  locale: Locale;
+  readonly sources: readonly string[];
+  readonly context: RichContext;
 }) {
-  return (
-    <header className="wz-head">
-      <span className="wz-head__index" aria-hidden="true">
-        {index}
-      </span>
-      <h2 className="wz-head__title" id={`${id}-h`}>
-        {POST_COPY[locale].headings[id]}
-      </h2>
-    </header>
-  );
+  return sources.map((source) => (
+    <p key={source}>
+      <Rich source={source} context={context} />
+    </p>
+  ));
 }
 
 /**

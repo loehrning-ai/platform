@@ -7,8 +7,7 @@ export const AGENT_ACCOUNT_COPY_DE: AgentAccountCopy = {
     description:
       "Eigene KI-Programme mit deinem Lernkonto verbinden: Zugriffsschlüssel, Freigaben, Aktivität und Chat.",
   },
-  eyebrow: "Freie Lernplattform · Konto",
-  title: "Deine KI.",
+  title: "Deine KI",
   intro:
     "Verbinde dein eigenes KI-Programm mit der Plattform und chatte mit deinem Anthropic-Schlüssel über die Kurse.",
   backToAccount: "Zurück zum Lernstand",
@@ -26,7 +25,7 @@ export const AGENT_ACCOUNT_COPY_DE: AgentAccountCopy = {
 
   endpointHeading: "Verbindung",
   endpointBody:
-    "Trage diese Adresse in deinem Programm als HTTP-Verbindung ein. Öffentliche Inhalte gehen ohne Anmeldung, dein Lernstand erst nach einer Freigabe oder mit einem Zugriffsschlüssel.",
+    "Trag diese Adresse in deinem Programm als HTTP-Verbindung ein. Öffentliche Inhalte gehen ohne Anmeldung, dein Lernstand erst nach einer Freigabe oder mit einem Zugriffsschlüssel.",
   endpointLabel: "Adresse",
   endpointHelpLink: "Anleitung für dein Programm",
   endpointOffTitle: "Der Zugang für Programme ist gerade nicht eingerichtet.",
@@ -124,7 +123,7 @@ export const AGENT_ACCOUNT_COPY_DE: AgentAccountCopy = {
   grantUnknownError: "Die Freigabe konnte nicht zurückgezogen werden.",
   grantsSetupTitle: "Freigaben sind noch nicht eingerichtet.",
   grantsSetupBody:
-    "Verbinde dein Programm bis dahin mit einem Zugriffsschlüssel weiter unten.",
+    "Verbinde dein Programm bis dahin mit einem Zugriffsschlüssel weiter oben.",
   grantsUnavailable:
     "Deine Freigaben lassen sich gerade nicht laden. Lade die Seite neu.",
   grantsListLabel: "Erteilte Freigaben",

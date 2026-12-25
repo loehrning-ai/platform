@@ -1,48 +1,48 @@
+import { SITE_BUTTON_QUIET } from "@/components/site/classes";
 import { downloadPathFor } from "@/lib/vorlagen/registry";
-import { PrintSheetButton } from "../../../components/print-sheet-button";
-import { QuestionSheetView } from "../../../components/question-sheet-view";
+import { Section, SubHeading, Text } from "@/features/blog/components/article";
+import { PrintSheetButton } from "@/features/blog/components/print-sheet-button";
+import { QuestionSheetView } from "@/features/blog/components/question-sheet-view";
 import { SHEET_SLUG } from "../post-copy";
 import { Rich } from "./rich";
-import { SectionHead, copyFor, type SectionProps } from "./shared";
+import { copyFor, type SectionProps } from "./shared";
 
 /**
  * The sheet must stay a direct child of #fragen: the print scope in
- * post-wz.css hides every other child of the article and of this section.
- * The exercise sits in its own .wz-body so it lines up with the title column.
+ * article.css hides every other child of the article and of this section.
  */
 export function Fragen({ locale, sheet, context }: SectionProps) {
-  const copy = copyFor(locale).fragen;
+  const { headings, fragen: copy } = copyFor(locale);
 
   return (
-    <section className="wz-section" id="fragen" aria-labelledby="fragen-h">
-      <SectionHead id="fragen" index="03" locale={locale} />
-      <div className="wz-body">
-        <p className="wz-prose">
+    <Section id="fragen" title={headings.fragen}>
+      <Text>
+        <p>
           <Rich source={copy.intro} context={context} />
         </p>
-        <div className="wz-sheet-tools">
+      </Text>
+      <div className="art-noprint mt-6">
+        <div className="flex flex-wrap gap-3">
           <PrintSheetButton label={copy.print} />
           {/* A route handler serves the file, so this is a plain download link, never localized. */}
           <a
-            className="wz-btn"
+            className={SITE_BUTTON_QUIET}
             href={downloadPathFor(SHEET_SLUG, locale)}
             download
             type="text/markdown"
           >
             {copy.download}
           </a>
-          <span className="wz-caption">{copy.printNote}</span>
         </div>
+        <p className="mt-3 text-base text-muted-foreground">{copy.printNote}</p>
       </div>
       <QuestionSheetView sheet={sheet} locale={locale} />
-      <div className="wz-body">
-        <div className="wz-task">
-          <p className="wz-task__label">{copy.exerciseLabel}</p>
-          <p>
-            <Rich source={copy.exercise} context={context} />
-          </p>
-        </div>
-      </div>
-    </section>
+      <SubHeading>{copy.exerciseLabel}</SubHeading>
+      <Text>
+        <p data-exercise>
+          <Rich source={copy.exercise} context={context} />
+        </p>
+      </Text>
+    </Section>
   );
 }

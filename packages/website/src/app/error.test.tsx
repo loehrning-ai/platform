@@ -49,11 +49,7 @@ describe("src/app/error.tsx", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Die Seite konnte nicht geladen werden.",
     );
-    expect(
-      screen.getByText(
-        "Ein unerwarteter Fehler ist aufgetreten.",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/^Versuch es noch einmal\./)).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Zur Startseite" }),
     ).toHaveAttribute("href", "/");
@@ -74,6 +70,10 @@ describe("src/app/error.tsx", () => {
       "client-boundary-failure",
     );
     expect(screen.getByText("Fehler-ID: 1234567890")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Fehler melden" })).toHaveAttribute(
+      "href",
+      `mailto:tim@loehrning.ai?subject=${encodeURIComponent("Fehler-ID: 1234567890")}`,
+    );
   });
 
   it("recovers a thrown child once reset() lets it stop throwing", () => {

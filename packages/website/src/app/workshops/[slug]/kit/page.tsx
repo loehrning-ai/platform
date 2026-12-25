@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { KIT_PAGE_COPY } from "@/features/workshops/components/kit-copy";
+import { KIT_PAGE_COPY, kitLead } from "@/features/workshops/components/kit-copy";
 import { KitPage } from "@/features/workshops/components/kit-page";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
@@ -46,12 +46,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `${title} · ${kitCopy.metaTitleSuffix}`,
-    description: workshop.kit.lead,
+    description: kitLead(workshop, locale),
     robots: { index: true, follow: true },
     alternates: { ...alternates, canonical: localizedPath },
     openGraph: {
       title,
-      description: workshop.kit.lead,
+      description: kitLead(workshop, locale),
       url: `${SITE_URL}${localizedPath}`,
       locale: locale === "de" ? "de_DE" : "en_GB",
       alternateLocale: [locale === "de" ? "en_GB" : "de_DE"],
@@ -61,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title,
-      description: workshop.kit.lead,
+      description: kitLead(workshop, locale),
       images: [image],
     },
   };
@@ -110,7 +110,7 @@ export default async function WorkshopKitPage({ params }: Props) {
       {
         "@type": "LearningResource",
         name: `${workshop.kit.title} · ${workshop.title}`,
-        description: workshop.kit.lead,
+        description: kitLead(workshop, locale),
         url: kitUrl,
         inLanguage: locale === "de" ? "de-DE" : "en-GB",
         isAccessibleForFree: true,

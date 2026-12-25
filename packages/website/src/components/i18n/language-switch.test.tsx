@@ -13,7 +13,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("<LanguageSwitch />", () => {
-  it("renders the DE/EN pill with 44px targets and a visible active chip", () => {
+  it("renders DE and EN as plain 44px targets and underlines the active one", () => {
     navigationMock.pathname = "/kurse";
     render(
       <LocaleProvider locale="de">
@@ -22,40 +22,29 @@ describe("<LanguageSwitch />", () => {
     );
 
     const group = screen.getByRole("group", { name: "Sprache" });
-    // The studio pill: a rounded paper capsule, not a full-round badge and
-    // not a drop-shadowed chip.
-    expect(group).toHaveClass("rounded-xl", "bg-paper", "border");
-    expect(group.className).not.toMatch(/shadow-\[/);
-    expect(group.className).not.toContain("rounded-full");
-    // No padding around the 44px targets, so the capsule stays inside the
-    // 48px header row.
-    expect(group.className).not.toMatch(/\bp-0\.5\b|\bp-1\b/);
+    // Two words on the bar's own ground: no capsule, no fill, no shadow.
+    expect(group.className).not.toMatch(/\b(?:bg|border|shadow|rounded)\b/);
     for (const link of within(group).getAllByRole("link")) {
       expect(link.className).toContain("min-h-11");
       expect(link.className).toContain("min-w-11");
-      expect(link.className).toContain("text-sm");
-      expect(link.className).not.toContain("rounded-full");
       // `ring-inset` is banned here: with the --color-inset theme token
       // Tailwind v4 also compiles it to a Beton ring colour that overrides
       // the intended one (1.12:1 on paper).
       expect(link.className).toContain("focus-visible:inset-ring-2");
-      expect(link.className).toContain("focus-visible:inset-ring-brand-cobalt");
+      expect(link.className).toContain("focus-visible:inset-ring-brand-orange");
       expect(link.className).not.toMatch(/\bring-inset\b/);
     }
-    // The active language carries the acid chip and the cobalt underline, so
-    // the state is a shape as well as a colour; the other has neither.
-    const german = within(group).getByRole("link", { name: /Deutsch/ });
-    expect(german.querySelector("[data-language-chip='active']")).toHaveClass(
-      "bg-brand-acid/85",
-    );
-    expect(german.querySelector("[data-language-underline]")).toHaveClass(
-      "bg-brand-cobalt",
+    // The active language is bold and underlined, so the state is a shape as
+    // well as a colour; the other is neither.
+    expect(within(group).getByRole("link", { name: /Deutsch/ })).toHaveClass(
+      "font-bold",
+      "underline",
     );
     const english = within(group).getByRole("link", {
       name: /englische Oberfläche/,
     });
-    expect(english.querySelector("[data-language-chip='active']")).toBeNull();
-    expect(english.querySelector("[data-language-underline]")).toBeNull();
+    expect(english).not.toHaveClass("font-bold");
+    expect(english).not.toHaveClass("underline");
     // Never an ink-filled chip.
     expect(group.innerHTML).not.toMatch(/bg-(?:foreground|black|graphit)\b/);
   });

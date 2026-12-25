@@ -1,17 +1,17 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { BLOG_POSTS } from "@/features/blog/lib/blog-metadata";
+import { BLOG_POSTS, type BlogPost } from "@/features/blog/lib/blog-metadata";
 import type { Locale } from "@/lib/i18n/locale";
-import { fitEm, POSTER_TRACKING_EM } from "@/lib/plakat/fit";
+import { fitEm, HEADLINE_TRACKING_EM } from "@/lib/plakat/fit";
 import { OG_COLOPHON_HEIGHT, OG_FONT_FAMILY, OG_SIZE, OgColophon } from "@/lib/plakat/og";
 import { PLAKAT, ROUTE_PLAKAT } from "@/lib/plakat/palettes";
 import { courseOgFonts } from "@/lib/plakat/course-og-card";
 
 /**
  * The blog post share cards (Werkzeichnung v2, SPEC §3.15), in the /blog
- * index scene (IDEA): Kreide ground, the caps line with its hairline arrow in
- * Kobalt, the title in Himbeere at poster size (display only, 3.67:1), one
+ * index scene (IDEA): Kreide ground, a plain line in Kobalt that says what the
+ * link opens, the title in Himbeere in the headline face (display only, 3.67:1), one
  * Kobalt subtitle, and the blog's cloud halftone in Kobalt as the full-height
  * art on the right, where the workshop and course cards place their poster.
  * The Kalkweiß colophon strip with the header lockup sits under the text
@@ -36,6 +36,15 @@ const TITLE_MEASURE = TEXT_COLUMN - INSET - 40;
  */
 const HALFTONE_SIZE = { width: 1800, height: 630 } as const;
 const HALFTONE_OFFSET_X = -330;
+
+const TITLE_FONT_FAMILY = "Familjen Grotesk";
+
+// next.config.ts lists the font for the two posts' card routes.
+let titleFont: Promise<Buffer> | undefined;
+function loadTitleFont(): Promise<Buffer> {
+  titleFont ??= readFile(join(process.cwd(), "src/fonts/FamiljenGrotesk-SemiBold.ttf"));
+  return titleFont;
+}
 
 let halftone: Promise<string> | undefined;
 function halftoneDataUri(): Promise<string> {
@@ -79,30 +88,46 @@ const MONTHS: Record<Locale, readonly string[]> = {
   en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
 };
 
-/** "September 2026": the month of the post's dateModified in the manifest. */
-export function blogStandMonth(slug: string, locale: Locale): string {
+function manifestEntry(slug: string): BlogPost {
   const post = BLOG_POSTS.find((entry) => entry.slug === slug);
   if (!post) throw new Error(`blog manifest has no entry for ${slug}`);
-  const [year, month] = post.dateModified.split("-").map(Number) as [number, number];
+  return post;
+}
+
+/** "September 2026": the month of the post's dateModified in the manifest. */
+export function blogStandMonth(slug: string, locale: Locale): string {
+  const [year, month] = manifestEntry(slug).dateModified.split("-").map(Number) as [number, number];
   return `${MONTHS[locale][month - 1]} ${year}`;
 }
 
+/** "Blogartikel, 17 Minuten Lesezeit": the reading time is the manifest's. */
+export function blogKindLine(slug: string, locale: Locale): string {
+  const { readingTimeMin } = manifestEntry(slug);
+  return locale === "de"
+    ? `Blogartikel, ${readingTimeMin}\u00a0Minuten Lesezeit`
+    : `Blog article, ${readingTimeMin}\u00a0minute read`;
+}
+
 export type BlogOgCardText = {
-  /** The caps line, e.g. "Blog · Nº 02". */
-  readonly caps: string;
+  /** What the link opens, e.g. "Blogartikel, 17 Minuten Lesezeit" (blogKindLine). */
+  readonly kind: string;
   readonly title: string;
   readonly subtitle: string;
   /** The colophon's right-hand line, e.g. "Stand September 2026". */
   readonly trailing: string;
 };
 
-/** Poster size for the title: its longest word fits the column, capped at TITLE_MAX. */
+/** The title size: its longest word fits the column, capped at TITLE_MAX. */
 export function blogOgTitleSize(title: string): number {
   return Math.min(TITLE_MAX, Math.floor(TITLE_MEASURE / fitEm(title)));
 }
 
-export async function renderBlogOgCard({ caps, title, subtitle, trailing }: BlogOgCardText): Promise<ImageResponse> {
-  const [fonts, halftoneHref] = await Promise.all([courseOgFonts(), halftoneDataUri()]);
+export async function renderBlogOgCard({ kind, title, subtitle, trailing }: BlogOgCardText): Promise<ImageResponse> {
+  const [fonts, titleFontData, halftoneHref] = await Promise.all([
+    courseOgFonts(),
+    loadTitleFont(),
+    halftoneDataUri(),
+  ]);
   return new ImageResponse(
     (
       <div
@@ -124,37 +149,16 @@ export async function renderBlogOgCard({ caps, title, subtitle, trailing }: Blog
               color: SCENE.ink,
             }}
           >
-            <div style={{ display: "flex", alignItems: "center" }}>
-              <svg width="64" height="10" viewBox="0 0 64 10" style={{ marginRight: 16 }}>
-                <path
-                  d="M0 5H62M57.5 1.5L62 5L57.5 8.5"
-                  fill="none"
-                  stroke={SCENE.ink}
-                  strokeWidth="1.5"
-                  strokeLinecap="square"
-                />
-              </svg>
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: 22,
-                  fontWeight: 700,
-                  lineHeight: 1.3,
-                  letterSpacing: "0.14em",
-                  textTransform: "uppercase",
-                }}
-              >
-                {caps}
-              </div>
-            </div>
+            <div style={{ display: "flex", fontSize: 28, fontWeight: 700, lineHeight: 1.3 }}>{kind}</div>
             <div
               style={{
                 display: "flex",
                 marginTop: 32,
+                fontFamily: TITLE_FONT_FAMILY,
                 fontSize: blogOgTitleSize(title),
-                fontWeight: 700,
-                lineHeight: 0.95,
-                letterSpacing: `${POSTER_TRACKING_EM}em`,
+                fontWeight: 600,
+                lineHeight: 1,
+                letterSpacing: `${HEADLINE_TRACKING_EM}em`,
                 color: SCENE.mid,
               }}
             >
@@ -179,6 +183,9 @@ export async function renderBlogOgCard({ caps, title, subtitle, trailing }: Blog
         {halftoneArt(halftoneHref)}
       </div>
     ),
-    { ...OG_SIZE, fonts },
+    {
+      ...OG_SIZE,
+      fonts: [...fonts, { name: TITLE_FONT_FAMILY, data: titleFontData, weight: 600 as const, style: "normal" as const }],
+    },
   );
 }

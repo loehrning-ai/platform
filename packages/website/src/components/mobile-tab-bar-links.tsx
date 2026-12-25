@@ -22,7 +22,12 @@ import { matchesSection } from "@/lib/navigation/site-sections";
  * flips at hydration time.
  */
 
-export type MobileTabId = "start" | "lernen" | "praxis" | "konto";
+export type MobileTabId =
+  | "start"
+  | "tests"
+  | "workshops"
+  | "lernen"
+  | "konto";
 
 export interface MobileTab {
   readonly id: MobileTabId;
@@ -84,9 +89,9 @@ export function MobileTabBarLinks({
               aria-current={active ? "page" : undefined}
               data-mobile-tab={tab.id}
               data-active={active ? "true" : "false"}
-              className={`flex h-full min-h-11 w-full min-w-11 flex-col items-center justify-center gap-1 border-t-2 px-1 transition-colors duration-[120ms] focus-visible:outline-offset-[-3px] motion-reduce:transition-none ${
+              className={`flex h-full min-h-11 w-full min-w-11 flex-col items-center justify-center gap-1 border-t-2 px-0.5 transition-colors duration-[120ms] focus-visible:outline-offset-[-3px] motion-reduce:transition-none ${
                 active
-                  ? "border-scene-line font-semibold text-foreground [&_svg]:stroke-[2.5]"
+                  ? "border-scene-line font-bold text-foreground [&_svg]:stroke-[2.5]"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >

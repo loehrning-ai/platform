@@ -148,7 +148,7 @@ function successfulFetch(state: UnifiedProgress | null) {
 
 function courseCard(title: string): HTMLElement {
   const heading = screen.getByRole("heading", { name: title });
-  const card = heading.closest("div.group");
+  const card = heading.closest("li");
   expect(card, `course card for ${title}`).not.toBeNull();
   return card as HTMLElement;
 }
@@ -229,7 +229,7 @@ describe("KontoPage course resume integration", () => {
 
     render(await kontoPage());
 
-    const continuation = screen.getByText("Weiter lernen").closest("div.group");
+    const continuation = document.querySelector('[data-konto-next="course"]');
     expect(continuation).not.toBeNull();
     expect(
       within(continuation as HTMLElement).getByText("EU AI Act Kurs"),
@@ -244,6 +244,49 @@ describe("KontoPage course resume integration", () => {
     );
   });
 
+  it("says in words how far the learner is, beside every progress bar", async () => {
+    const state = progress({
+      "eu-ai-act-kurs": courseSlice(
+        "eu-ai-act-kurs",
+        5,
+        "2026-07-29T12:00:00.000Z",
+      ),
+    });
+    mocks.fetchUnifiedProgressForUser.mockResolvedValue(successfulFetch(state));
+
+    render(await kontoPage());
+
+    const total = CANONICAL_LESSON_IDS["eu-ai-act-kurs"].length;
+    const percent = Math.round((5 / total) * 100);
+    const row = within(courseCard("EU AI Act Kurs"));
+    expect(
+      row.getByText(`5 von ${total} Lektionen, ${percent} %`),
+    ).toBeInTheDocument();
+    expect(
+      row.getByRole("progressbar", { name: "Fortschritt EU AI Act Kurs" }),
+    ).toHaveAttribute("aria-valuenow", String(percent));
+    expect(
+      document.querySelector('[data-konto-next="course"]'),
+    ).toHaveTextContent(`Du hast 5 von ${total} Lektionen abgeschlossen.`);
+  });
+
+  it("claims no account and offers no sign-out where sign-in is not set up", async () => {
+    mocks.getAuthenticatedUser.mockResolvedValue({
+      configured: false,
+      user: null,
+    });
+
+    render(await kontoPage());
+
+    expect(
+      screen.getByText(/Hier ist keine Anmeldung eingerichtet/),
+    ).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent("Angemeldet als");
+    expect(
+      screen.queryByRole("button", { name: /Abmelden/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it("isolates an unavailable progress fetch instead of rendering false zero progress", async () => {
     mocks.fetchUnifiedProgressForUser.mockResolvedValue({
       ok: false,
@@ -256,6 +299,7 @@ describe("KontoPage course resume integration", () => {
       "Dein Lernstand ist gerade nicht erreichbar.",
     );
     expect(screen.queryByText("Kurse abgeschlossen")).not.toBeInTheDocument();
+    expect(document.querySelector("[data-konto-next]")).toBeNull();
     expect(
       screen.queryByRole("heading", { name: "Deine Kurse" }),
     ).not.toBeInTheDocument();
@@ -360,7 +404,7 @@ describe("KontoPage course resume integration", () => {
     // Reference material and the data controls do not depend on the record, so
     // an unreadable record must not take them off the page with it.
     expect(
-      screen.getByRole("link", { name: /Lernbücher/ }),
+      screen.getByRole("link", { name: /^Buch/ }),
     ).toHaveAttribute("href", "/buecher");
     expect(
       screen.getByRole("link", { name: "Datenschutz und Datenverwaltung" }),
@@ -391,7 +435,9 @@ describe("KontoPage course resume integration", () => {
     ).toBeInTheDocument();
     // The page must not claim the visitor is browsing without an account, and
     // must not offer a sign-out it cannot honour.
-    expect(document.body).not.toHaveTextContent("lokaler Zugriff ohne Konto");
+    expect(document.body).not.toHaveTextContent(
+      "Hier ist keine Anmeldung eingerichtet",
+    );
     expect(
       screen.queryByRole("button", { name: /Abmelden/ }),
     ).not.toBeInTheDocument();
@@ -403,7 +449,7 @@ describe("KontoPage course resume integration", () => {
     render(await kontoPage());
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Your learning record." }),
+      screen.getByRole("heading", { level: 1, name: "Your learning record" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Courses completed")).toBeInTheDocument();
     expect(screen.getByText("Course outcomes covered")).toBeInTheDocument();
@@ -423,7 +469,7 @@ describe("KontoPage course resume integration", () => {
       screen.getByRole("navigation", { name: "Account privacy" }),
     ).toBeVisible();
     expect(document.body).toHaveTextContent(
-      "Historical activity data remains in exports for compatibility",
+      "Older activity data is still part of the export",
     );
     expect(document.body).not.toHaveTextContent(/\bXP\b|streak|badge/i);
     expect(document.body).not.toHaveTextContent("Deine Kurse");
@@ -492,11 +538,13 @@ describe("KontoPage catalog", () => {
     expect(courseCard("KI und Gesellschaft")).toBeInTheDocument();
 
     const activeLevelLink = screen.getByRole("link", { name: "Einstieg" });
+    expect(activeLevelLink).toHaveAttribute("aria-current", "true");
     expect(activeLevelLink).toHaveAttribute("href", "/konto?level=einstieg");
 
     const allLink = container.querySelector('a[href="/konto"]');
     expect(allLink).not.toBeNull();
     expect(allLink).toHaveTextContent("Alle");
+    expect(allLink).not.toHaveAttribute("aria-current");
   });
 
   it("sorts the catalog by duration via a real link", async () => {
@@ -523,7 +571,7 @@ describe("KontoPage catalog", () => {
 
     expect(
       screen.getByText(
-        "Bei den vier Grundlagenkursen synchronisiert ein Konto Fortschritt und Abschluss geräteübergreifend. Die vier Kurse zum visuellen Lernen gehen auch ohne Konto.",
+        "Die vier Grundlagenkurse öffnen sich nur mit einem Konto. Die vier Kurse zum visuellen Lernen kannst du auch ohne Anmeldung benutzen.",
       ),
     ).toBeInTheDocument();
 

@@ -48,7 +48,6 @@ export function isConsentErrorKind(value: unknown): value is ConsentErrorKind {
 
 export interface ConsentPageCopy {
   readonly metadata: { readonly title: string; readonly description: string };
-  readonly eyebrow: string;
   readonly title: string;
   readonly introduction: (clientName: string) => string;
   readonly signedInAs: (identity: string) => string;
@@ -70,7 +69,6 @@ export interface ConsentPageCopy {
   readonly approve: string;
   readonly deny: string;
   readonly denyNote: string;
-  readonly errorEyebrow: string;
   readonly errorHeading: string;
   readonly errorBodies: Record<ConsentErrorKind, string>;
   readonly errorNextStep: string;
@@ -83,7 +81,6 @@ const DE: ConsentPageCopy = {
     description:
       "Prüfe, welche App auf dein Konto zugreifen möchte, und entscheide selbst.",
   },
-  eyebrow: "Freigabe",
   title: "Zugriff für eine App freigeben",
   introduction: (clientName) =>
     `${clientName} möchte in deinem Namen auf loehrning.ai zugreifen.`,
@@ -115,12 +112,11 @@ const DE: ConsentPageCopy = {
   platformAccess:
     "Mit einer Freigabe darf die App über die Agenten-Schnittstelle nur deinen Lernfortschritt und deinen nächsten Schritt lesen. Schreiben oder löschen kann sie auf loehrning.ai nichts.",
   tokenPower:
-    "Unsere Kontoseiten und Kontoeinstellungen lehnen das Zugriffstoken dieser App ab. Unser Anmeldedienst Supabase akzeptiert es bis zum Ablauf wie deine eigene Anmeldung, etwa um deine E-Mail-Adresse zu lesen. Gib die Freigabe nur Programmen, die du selbst installiert hast.",
+    "Die Kontoseiten und Kontoeinstellungen lehnen das Zugriffstoken dieser App ab. Der Anmeldedienst Supabase akzeptiert es bis zum Ablauf wie deine eigene Anmeldung, etwa um deine E-Mail-Adresse zu lesen. Gib die Freigabe nur Programmen, die du selbst installiert hast.",
   approve: "Zugriff erlauben",
   deny: "Ablehnen",
   denyNote:
     "Lehnst du ab, geht die App ohne Zugriff zurück. Dein Konto bleibt unverändert.",
-  errorEyebrow: "Abgebrochen",
   errorHeading: "Freigabe nicht möglich",
   errorBodies: {
     "missing-request":
@@ -128,7 +124,7 @@ const DE: ConsentPageCopy = {
     "invalid-request":
       "Die Kennung in der Adresse hat ein ungültiges Format.",
     "unknown-request":
-      "Diese Anfrage ist abgelaufen oder unbekannt, deshalb leiten wir dich nicht weiter.",
+      "Diese Anfrage ist abgelaufen oder unbekannt, deshalb wirst du nicht weitergeleitet.",
     "backend-unavailable":
       "Die Anmeldung ist gerade nicht erreichbar. Es liegt nicht an deiner App.",
     "decision-failed":
@@ -144,7 +140,6 @@ const EN: ConsentPageCopy = {
     description:
       "Review which app wants to reach your account, then decide for yourself.",
   },
-  eyebrow: "Authorization",
   title: "Approve access for an app",
   introduction: (clientName) =>
     `${clientName} wants to access loehrning.ai on your behalf.`,
@@ -176,20 +171,19 @@ const EN: ConsentPageCopy = {
   platformAccess:
     "With an approval the app may only read your learning progress and your next step through the agent interface. It can never write or delete anything on loehrning.ai.",
   tokenPower:
-    "Our account pages and account settings refuse this app's access token. Our sign-in service Supabase accepts it like your own sign-in until it expires, for example to read your email address. Only approve programs you installed yourself.",
+    "The account pages and account settings refuse this app's access token. The sign-in service Supabase accepts it like your own sign-in until it expires, for example to read your email address. Only approve programs you installed yourself.",
   approve: "Allow access",
   deny: "Deny",
   denyNote:
     "If you deny, the app goes back without access. Your account stays unchanged.",
-  errorEyebrow: "Stopped",
   errorHeading: "Authorization not possible",
   errorBodies: {
     "missing-request":
-      "This call has no request id, so we cannot tell which app you would approve.",
+      "This call has no request id, so it is unclear which app you would approve.",
     "invalid-request":
       "The request id in the address has an invalid format.",
     "unknown-request":
-      "This request has expired or is unknown, so we do not redirect you.",
+      "This request has expired or is unknown, so you are not redirected.",
     "backend-unavailable":
       "Sign-in is unreachable right now. This is not your app's fault.",
     "decision-failed":

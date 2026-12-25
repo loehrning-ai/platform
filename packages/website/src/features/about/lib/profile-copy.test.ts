@@ -12,36 +12,54 @@ describe("profile locale copy", () => {
     );
     expect(
       PROFILE_COPY.de.timeline.milestones.map(({ period }) =>
-        period.replace("Seit ", "Since "),
+        period.replace("Seit ", "Since ").replace(" bis ", " to "),
       ),
     ).toEqual(PROFILE_COPY.en.timeline.milestones.map(({ period }) => period));
-    expect(PROFILE_COPY.de.credentials.cards.map(({ id }) => id)).toEqual([
-      "degree",
-      "international",
-      "research",
-    ]);
-    expect(PROFILE_COPY.en.credentials.cards.map(({ id }) => id)).toEqual([
-      "degree",
-      "international",
-      "research",
-    ]);
+    for (const locale of ["de", "en"] as const) {
+      expect(PROFILE_COPY[locale].studies.items.map(({ id }) => id)).toEqual([
+        "degree",
+        "oxford",
+        "pisa",
+      ]);
+      expect(PROFILE_COPY[locale].offers.items.map(({ id }) => id)).toEqual([
+        "test",
+        "workshop",
+        "app",
+      ]);
+    }
+  });
+
+  it("cites the same papers and links the same proof in both languages", () => {
+    const papers = (locale: "de" | "en") =>
+      PROFILE_COPY[locale].publications.items.map(({ year, title, href }) => ({
+        year,
+        title,
+        href,
+      }));
+    expect(papers("de")).toHaveLength(2);
+    expect(papers("de")).toEqual(papers("en"));
+    const proof = (locale: "de" | "en") =>
+      PROFILE_COPY[locale].offers.items.map(({ links }) =>
+        links.map(({ href }) => href),
+      );
+    expect(proof("de")).toEqual(proof("en"));
   });
 
   it("keeps explicit no-endorsement framing in both languages", () => {
-    expect(PROFILE_COPY.de.stations.notice).toMatch(
+    expect(PROFILE_COPY.de.timeline.notice).toMatch(
       /nur als berufliche Stationen/,
     );
-    expect(PROFILE_COPY.de.stations.notice).toMatch(/nicht/);
-    expect(PROFILE_COPY.en.stations.notice).toMatch(/only as past roles/);
-    expect(PROFILE_COPY.en.stations.notice).toMatch(
+    expect(PROFILE_COPY.de.timeline.notice).toMatch(/nicht/);
+    expect(PROFILE_COPY.en.timeline.notice).toMatch(/only as past roles/);
+    expect(PROFILE_COPY.en.timeline.notice).toMatch(
       /do not endorse or support/,
     );
-    // The timeline section itself (heading and rows) never implies a
-    // partnership or endorsement; only the notice speaks to it.
-    expect(JSON.stringify(PROFILE_COPY.de.timeline)).not.toMatch(
+    // The rows never imply a partnership or endorsement; only the notice
+    // speaks to it.
+    expect(JSON.stringify(PROFILE_COPY.de.timeline.milestones)).not.toMatch(
       /Partnerschaft|bestätig/u,
     );
-    expect(JSON.stringify(PROFILE_COPY.en.timeline)).not.toMatch(
+    expect(JSON.stringify(PROFILE_COPY.en.timeline.milestones)).not.toMatch(
       /partner|endorse/iu,
     );
   });
@@ -61,18 +79,13 @@ describe("profile locale copy", () => {
     }
   });
 
-  it("states the account boundary instead of claiming universal public access", () => {
-    expect(PROFILE_COPY.de.hero.detail).toContain(
-      "Vier Grundlagen-Reader benötigen ein kostenloses Lernkonto",
-    );
-    expect(PROFILE_COPY.en.hero.detail).toContain(
-      "Four foundation readers require a free learning account",
-    );
-    expect(PROFILE_COPY.de.hero.detail).not.toMatch(
-      /Die Inhalte sind frei zugänglich/u,
-    );
-    expect(PROFILE_COPY.en.hero.detail).not.toMatch(
-      /The material is freely accessible/u,
-    );
+  it("never claims that everything on the site is open without an account", () => {
+    // Four foundation readers need a free learning account.
+    for (const locale of ["de", "en"] as const) {
+      const { hero, offers, timeline, contact } = PROFILE_COPY[locale];
+      expect(JSON.stringify([hero, offers, timeline, contact])).not.toMatch(
+        /frei zugänglich|ohne Konto|ohne Anmeldung|freely accessible|freely available|without an account/iu,
+      );
+    }
   });
 });

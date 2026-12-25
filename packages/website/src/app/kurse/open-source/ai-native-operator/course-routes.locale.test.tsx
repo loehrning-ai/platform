@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { isValidElement, type ReactElement, type ReactNode } from "react";
+import {
+  isValidElement,
+  type ComponentProps,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 vi.mock("@/lib/i18n/request-locale", () => ({
   getRequestLocale: vi.fn(),
@@ -8,8 +13,10 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 import { AiNativeOperatorLessonPage } from "@/features/courses/ai-native-operator/components/lesson-page";
 import { CourseAssessmentCta } from "@/features/courses/components/kurs/course-assessment-cta";
 import { CertificatePage } from "@/features/courses/components/kurs/certificate-page";
-import { TechnicalCourseHeader } from "@/features/courses/components/technical-course-landing";
-import { TechnicalCourseProgressBar } from "@/features/courses/components/technical-course-progress";
+import {
+  TechnicalCourseChapters,
+  TechnicalCourseHead,
+} from "@/features/courses/components/technical-course-landing";
 import { VerificationPage } from "@/features/courses/components/kurs/verification-page";
 import { WorkshopQuizPage } from "@/features/courses/components/kurs/workshop-quiz-page";
 import { MODULE_IDS, TOTAL_LESSON_COUNT } from "@/features/courses/ai-native-operator/lib/types";
@@ -88,15 +95,15 @@ describe("AI-Native Operator locale propagation across the course lifecycle", ()
     {
       locale: "de" as const,
       prefix: "",
-      landingMarker: "Linear oder in eigener Reihenfolge",
-      moduleMarker: "Aufgaben anhand von Fehlerkosten",
+      landingMarker: "der Reihe nach oder in eigener Reihenfolge",
+      moduleMarker: "Aufgaben danach auswählen, was ein Fehler kostet",
       lessonTitle: "Erst die Aufgabe wählen, dann das Werkzeug",
     },
     {
       locale: "en" as const,
       prefix: "/en",
-      landingMarker: "In order or in any order",
-      moduleMarker: "Select tasks by error cost",
+      landingMarker: "in order or in any order",
+      moduleMarker: "Choose tasks by what a mistake costs",
       lessonTitle: "Choose tasks before choosing tools",
     },
   ])(
@@ -104,32 +111,31 @@ describe("AI-Native Operator locale propagation across the course lifecycle", ()
     async ({ locale, prefix, landingMarker, moduleMarker, lessonTitle }) => {
       vi.mocked(getRequestLocale).mockResolvedValue(locale);
       const landing = await LandingPage();
-      expect(textContent(landing)).toContain(landingMarker);
-      const header = findElement(landing, TechnicalCourseHeader);
-      const headerProps = header?.props as
-        { progress?: ReactNode; primaryAction?: ReactNode } | undefined;
-      const progress = headerProps?.progress;
-      expect(isValidElement(progress)).toBe(true);
-      expect(isValidElement(progress) && progress.type).toBe(
-        TechnicalCourseProgressBar,
-      );
-      expect(isValidElement(progress) && progress.props).toMatchObject({
+      const head = findElement(landing, TechnicalCourseHead)
+        ?.props as ComponentProps<typeof TechnicalCourseHead>;
+      expect(head).toMatchObject({
         courseSlug: "ai-native-operator",
-        totalLessons: TOTAL_LESSON_COUNT,
+        startHref: `${prefix}/kurse/open-source/ai-native-operator/mindset/1`,
+        finish: { href: "#final-assessment" },
       });
-      const primaryAction = headerProps?.primaryAction;
-      expect(
-        isValidElement(primaryAction) && primaryAction.props,
-      ).toMatchObject({
-        href: `${prefix}/kurse/open-source/ai-native-operator/mindset/1`,
+      // The progress bar counts these units, and "continue" links to them.
+      expect(head.units).toHaveLength(TOTAL_LESSON_COUNT);
+      expect(head.units.at(-1)).toMatchObject({
+        id: "measurement/4",
+        href: `${prefix}/kurse/open-source/ai-native-operator/measurement/4`,
       });
+      const syllabus = findElement(landing, TechnicalCourseChapters)
+        ?.props as ComponentProps<typeof TechnicalCourseChapters>;
+      expect(syllabus.intro).toContain(landingMarker);
+      expect(syllabus.rows?.map(({ href }) => href)).toEqual(
+        MODULE_IDS.map(
+          (id) => `${prefix}/kurse/open-source/ai-native-operator/${id}`,
+        ),
+      );
       expect(findElement(landing, CourseAssessmentCta)?.props).toMatchObject({
         courseSlug: "ai-native-operator",
         locale,
       });
-      expect(hrefs(landing)).toContain(
-        `${prefix}/kurse/open-source/ai-native-operator/measurement`,
-      );
 
       const module = await ModulePage({
         params: Promise.resolve({ moduleId: "mindset" }),

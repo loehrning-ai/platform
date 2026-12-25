@@ -3,15 +3,16 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { trackAgentTokenSurface } from "@/lib/analytics/events";
 import type { Locale } from "@/lib/i18n/locale";
-import type { AgentTokenView, RegionOutcome } from "../lib/account-agent-data";
+import { KI_BUTTON, KI_BUTTON_MAIN, KI_INPUT, KI_LABEL, KI_MESSAGE, KI_TEXT } from "@/features/ai-access/settings/controls";
+import type { AgentTokenView, RegionOutcome } from "@/features/ai-access/settings/lib/account-agent-data";
 import {
   AGENT_TOKENS_ENDPOINT,
   MAX_ACTIVE_TOKENS,
   TOKEN_NAME_MAX_LENGTH,
-} from "../lib/agent-account-contract";
-import { agentErrorMessage } from "../lib/error-messages";
-import { AGENT_ACCOUNT_COPY } from "../lib/ki-copy";
-import { formatUtcMoment } from "../lib/moment";
+} from "@/features/ai-access/settings/lib/agent-account-contract";
+import { agentErrorMessage } from "@/features/ai-access/settings/lib/error-messages";
+import { AGENT_ACCOUNT_COPY } from "@/features/ai-access/settings/lib/ki-copy";
+import { formatUtcMoment } from "@/features/ai-access/settings/lib/moment";
 
 /**
  * Personal access tokens: mint once, list, revoke.
@@ -33,11 +34,6 @@ interface MintedToken {
 }
 
 type Busy = { readonly kind: "mint" } | { readonly kind: "revoke"; readonly id: string };
-
-const INPUT_CLASS =
-  "min-h-11 w-full min-w-0 rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange";
-const BUTTON_CLASS =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-foreground hover:border-brand-orange hover:text-brand-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange disabled:opacity-50";
 
 export function TokensPanel({
   locale,
@@ -202,9 +198,9 @@ export function TokensPanel({
   }
 
   return (
-    <div className="mt-4">
+    <div>
       {unavailable ? (
-        <p role="alert" className="text-sm leading-relaxed text-muted-foreground">
+        <p role="alert" className={KI_TEXT}>
           {copy.tokensUnavailable}
         </p>
       ) : null}
@@ -213,7 +209,7 @@ export function TokensPanel({
         <div className="min-w-0 flex-1 basis-64">
           <label
             htmlFor={nameFieldId}
-            className="block font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            className={KI_LABEL}
           >
             {copy.tokenNameLabel}
           </label>
@@ -227,23 +223,23 @@ export function TokensPanel({
             placeholder={copy.tokenNamePlaceholder}
             onChange={(event) => setName(event.target.value)}
             disabled={!agentAccessReady || busy !== null}
-            className={`mt-2 ${INPUT_CLASS}`}
+            className={KI_INPUT}
           />
         </div>
         <button
           type="submit"
           disabled={!agentAccessReady || busy !== null || limitReached}
-          className={BUTTON_CLASS}
+          className={KI_BUTTON_MAIN}
         >
           {busy?.kind === "mint" ? copy.tokenCreating : copy.tokenCreate}
         </button>
       </form>
 
-      <p className="mt-2 font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
+      <p className={`mt-3 ${KI_TEXT}`}>
         {copy.tokenActiveCount(activeCount, MAX_ACTIVE_TOKENS)}
       </p>
       {limitReached ? (
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        <p className={`mt-2 ${KI_TEXT}`}>
           {copy.tokenLimitReached}
         </p>
       ) : null}
@@ -251,28 +247,26 @@ export function TokensPanel({
       {error ? (
         <p
           role="alert"
-          className="mt-3 border-l-[3px] border-brand-orange pl-3 text-sm leading-relaxed text-foreground"
+          className={`mt-4 ${KI_MESSAGE}`}
         >
           {error}
         </p>
       ) : null}
 
       {minted ? (
-        <div className="mt-4 border border-border border-l-[3px] border-l-brand-orange bg-kupfer-mist p-4">
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-brand-orange">
-            {copy.tokenOnceTitle}
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-foreground">
+        <div className="mt-7 border-y border-foreground py-6">
+          <p className="text-xl font-bold">{copy.tokenOnceTitle}</p>
+          <p className="mt-1 max-w-[62ch] text-[1.0625rem] leading-relaxed">
             {copy.tokenOnceBody}
           </p>
-          <code className="mt-3 block w-full overflow-x-auto rounded-md border border-border bg-background p-3 font-mono text-xs text-foreground">
+          <code className="mt-4 block w-full break-all border border-hairline px-4 py-3 font-mono text-[0.9375rem]">
             {minted.token}
           </code>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-3">
             <button
               type="button"
               onClick={() => handleCopy(minted.token)}
-              className={BUTTON_CLASS}
+              className={KI_BUTTON}
             >
               {copied ? copy.tokenCopied : copy.tokenCopy}
             </button>
@@ -282,7 +276,7 @@ export function TokensPanel({
                 setMinted(null);
                 setCopied(false);
               }}
-              className={BUTTON_CLASS}
+              className={KI_BUTTON}
             >
               {copy.tokenDismiss}
             </button>
@@ -291,26 +285,27 @@ export function TokensPanel({
       ) : null}
 
       {tokens.length === 0 ? (
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+        <p className={`mt-4 ${KI_TEXT}`}>
           {unavailable ? copy.tokensUnavailable : copy.tokensEmpty}
         </p>
       ) : (
-        <ul className="mt-4 grid gap-px border border-border bg-border">
+        <ul className="mt-8 border-b border-hairline">
           {tokens.map((token) => (
             <li
               key={token.id}
-              className="flex flex-wrap items-start justify-between gap-3 bg-background p-3"
+              className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3 border-t border-hairline py-5"
             >
               <div className="min-w-0">
-                <p className="font-semibold text-foreground">{token.name}</p>
-                <p className="mt-1 font-mono text-xs text-muted-foreground">
+                <p className="break-words text-lg font-bold">{token.name}</p>
+                <p className="mt-1 font-mono text-[0.9375rem] text-muted-foreground">
                   {token.prefix}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                <p className={`mt-1 ${KI_TEXT}`}>
                   {copy.tokenCreated(
                     formatUtcMoment(token.createdAt, locale) ?? token.createdAt,
                   )}
-                  {" · "}
+                </p>
+                <p className={KI_TEXT}>
                   {token.lastUsedAt
                     ? copy.tokenLastUsed(
                         formatUtcMoment(token.lastUsedAt, locale) ??
@@ -320,7 +315,7 @@ export function TokensPanel({
                 </p>
               </div>
               {token.revokedAt ? (
-                <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
+                <span className={KI_TEXT}>
                   {copy.tokenRevokedAt(
                     formatUtcMoment(token.revokedAt, locale) ?? token.revokedAt,
                   )}
@@ -330,7 +325,7 @@ export function TokensPanel({
                   type="button"
                   onClick={() => handleRevoke(token.id)}
                   disabled={busy !== null}
-                  className={BUTTON_CLASS}
+                  className={KI_BUTTON}
                 >
                   {busy?.kind === "revoke" && busy.id === token.id
                     ? copy.tokenRevoking

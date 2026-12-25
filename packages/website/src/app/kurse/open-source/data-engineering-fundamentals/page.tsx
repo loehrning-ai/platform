@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
-  TECHNICAL_COURSE_LEDGER_LINK_CLASS,
-  TECHNICAL_COURSE_PRIMARY_ACTION_CLASS,
-  TECHNICAL_COURSE_SECONDARY_ACTION_CLASS,
-  TechnicalCourseFrame,
-  TechnicalCourseHeader,
-  TechnicalCourseSectionHeading,
+  TechnicalCourseChapters,
+  TechnicalCourseFigure,
+  TechnicalCourseHead,
+  TechnicalCourseLanding,
+  TechnicalCourseSource,
 } from "@/features/courses/components/technical-course-landing";
+import { DataEngineeringFundamentalsLocaleProvider } from "@/features/courses/data-engineering-fundamentals/components/locale-context";
+import { LayerCake } from "@/features/courses/data-engineering-fundamentals/components/simulators/layer-cake";
 import {
   DATA_ENGINEERING_FUNDAMENTALS_CONFIG,
   DATA_ENGINEERING_FUNDAMENTALS_CONFIG_DE,
@@ -15,7 +15,6 @@ import {
 import { getDataEngineeringFundamentalsCourseCopy } from "@/features/courses/data-engineering-fundamentals/lib/course-copy";
 import {
   DEF_CHAPTERS,
-  type ChapterMeta,
   type DefChapterId,
 } from "@/features/courses/data-engineering-fundamentals/lib/types";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
@@ -29,33 +28,19 @@ import {
 
 const CANONICAL_PATH = "/kurse/open-source/data-engineering-fundamentals";
 
-const GERMAN_LANDING_CHAPTER_META: Readonly<
-  Record<DefChapterId, Pick<ChapterMeta, "title" | "subtitle">>
-> = {
-  home: {
-    title: "Überblick",
-    subtitle: "Die Pipeline vom Anfang bis zum Ende",
-  },
-  fund: { title: "Grundlagen", subtitle: "Speicher, Formate und Engines" },
-  ingest: { title: "Datenaufnahme", subtitle: "Wo Daten entstehen" },
-  stream: { title: "Streaming", subtitle: "Die Brücke zum Warehouse" },
-  store: { title: "Speicherung", subtitle: "Wo Daten liegen" },
-  comp: { title: "Verarbeitung", subtitle: "Wie Daten gelesen werden" },
-  orch: { title: "Orchestrierung", subtitle: "Airflow und Idempotenz" },
-  qual: {
-    title: "Qualität",
-    subtitle: "Ausgeführt ist nicht gleich korrekt",
-  },
-  disc: { title: "Ermittlung", subtitle: "Katalog- und Lineage-Übung" },
-  serve: {
-    title: "Bereitstellung",
-    subtitle: "Metriken und semantische Modelle",
-  },
-  gov: { title: "Governance", subtitle: "Die Deployment-Schranke" },
-  cap: {
-    title: "Abschlussprojekt",
-    subtitle: "dim_users durchgängig aufbauen",
-  },
+const GERMAN_CHAPTER_TITLES: Readonly<Record<DefChapterId, string>> = {
+  home: "Überblick",
+  fund: "Grundlagen",
+  ingest: "Datenaufnahme",
+  stream: "Streaming",
+  store: "Speicherung",
+  comp: "Verarbeitung",
+  orch: "Orchestrierung",
+  qual: "Qualität",
+  disc: "Ermittlung",
+  serve: "Bereitstellung",
+  gov: "Governance",
+  cap: "Abschlussprojekt",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -73,15 +58,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DataEngineeringFundamentalsLandingPage() {
   const locale = await getRequestLocale();
-  // Landing pages need chapter identity and translated metadata, not the
-  // chapter component registry. Loading the full registry here puts every
-  // simulator in the landing page's eager client graph.
+  // Titles come from data, never from the chapter registry: importing it would
+  // put every chapter's simulators into this page's client code.
   const chapters = DEF_CHAPTERS.map((meta) => ({
     id: meta.id,
-    meta:
-      locale === "en"
-        ? meta
-        : { ...meta, ...GERMAN_LANDING_CHAPTER_META[meta.id] },
+    title: locale === "en" ? meta.title : GERMAN_CHAPTER_TITLES[meta.id],
+    minutes: meta.estimatedMinutes,
+    href: technicalCourseHref("data-engineering-fundamentals", locale, {
+      kind: "chapter",
+      chapterId: meta.id,
+    }),
   }));
   const courseConfig =
     locale === "en"
@@ -100,7 +86,7 @@ export default async function DataEngineeringFundamentalsLandingPage() {
     description: copy.jsonLdDescription,
     teaches: chapters
       .filter((chapter) => chapter.id !== "home")
-      .map((chapter) => chapter.meta.title),
+      .map((chapter) => chapter.title),
     timeRequired: "PT1H30M",
   });
   const { "@context": _context, ...courseNode } = course;
@@ -152,84 +138,63 @@ export default async function DataEngineeringFundamentalsLandingPage() {
         data={courseJsonLd}
         id="data-engineering-fundamentals-course-jsonld"
       />
-      <TechnicalCourseFrame
-        courseId="data-engineering-fundamentals"
-        lang={locale}
+      <TechnicalCourseLanding
+        courseSlug="data-engineering-fundamentals"
+        locale={locale}
       >
-        <TechnicalCourseHeader
-          eyebrow={copy.eyebrow}
+        <TechnicalCourseHead
+          courseSlug="data-engineering-fundamentals"
+          locale={locale}
+          band="pink"
           title={copy.title}
-          intro={copy.intro}
+          lead={copy.lead}
           facts={copy.facts}
-          factsLabel={locale === "de" ? "Kursdaten" : "Course facts"}
-          primaryAction={
-            <Link
-              href={overviewHref}
-              prefetch={false}
-              className={TECHNICAL_COURSE_PRIMARY_ACTION_CLASS}
-            >
-              {copy.start}
-              <span className="shrink-0" aria-hidden="true">
-                →
-              </span>
-            </Link>
-          }
-          secondaryAction={
-            <Link
-              href="#chapters"
-              className={`${TECHNICAL_COURSE_SECONDARY_ACTION_CLASS} max-sm:hidden`}
-            >
-              {copy.browse}
-            </Link>
-          }
+          startHref={overviewHref}
+          units={chapters}
+          finish={{
+            href: technicalCourseHref("data-engineering-fundamentals", locale, {
+              kind: "certificate",
+            }),
+            label: copy.finish,
+          }}
+          progressLabel={copy.progressLabel}
+          unitLabel={copy.unitLabel}
         />
 
-        <section id="chapters" className="mt-12 min-w-0 scroll-mt-24">
-          <TechnicalCourseSectionHeading
-            eyebrow={copy.courseEyebrow}
-            title={copy.courseTitle}
-          />
+        <TechnicalCourseFigure
+          title={copy.figure.title}
+          text={copy.figure.text}
+          source={{
+            href: technicalCourseHref("data-engineering-fundamentals", locale, {
+              kind: "chapter",
+              chapterId: "fund",
+            }),
+            label: copy.figure.source,
+          }}
+        >
+          <DataEngineeringFundamentalsLocaleProvider locale={locale}>
+            <LayerCake />
+          </DataEngineeringFundamentalsLocaleProvider>
+        </TechnicalCourseFigure>
 
-          <ol className="mt-5 min-w-0 border-y border-border">
-            {chapters.map((chapter) => (
-              <li key={chapter.id} className="min-w-0">
-                <Link
-                  href={technicalCourseHref(
-                    "data-engineering-fundamentals",
-                    locale,
-                    { kind: "chapter", chapterId: chapter.id },
-                  )}
-                  prefetch={false}
-                  className={`${TECHNICAL_COURSE_LEDGER_LINK_CLASS} grid-cols-[6.75rem_minmax(0,1fr)_4rem_1rem]`}
-                >
-                  {/* 6.75rem holds the longest label ("Kursüberblick") on one
-                      line; a word never breaks mid-way. */}
-                  <p className="min-w-0 break-words font-mono text-xs font-bold uppercase tracking-[0.06em] text-brand-orange">
-                    {copy.chapterLabel(chapter.meta.displayNumber, chapter.id)}
-                  </p>
-                  <div className="min-w-0">
-                    <h3 className="break-words text-[15px] font-semibold text-foreground [overflow-wrap:anywhere]">
-                      {chapter.meta.title}
-                    </h3>
-                    <p className="mt-0.5 break-words text-[13px] leading-[1.4] text-muted-foreground [overflow-wrap:anywhere]">
-                      {chapter.meta.subtitle}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-right font-mono text-xs tabular-nums text-muted-foreground">
-                    {copy.duration(chapter.meta.estimatedMinutes)}
-                  </span>
-                  <span
-                    className="text-muted-foreground transition-colors group-hover:text-brand-orange"
-                    aria-hidden="true"
-                  >
-                    →
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
-      </TechnicalCourseFrame>
+        <TechnicalCourseChapters
+          courseSlug="data-engineering-fundamentals"
+          locale={locale}
+          id="chapters"
+          title={copy.chaptersTitle}
+          intro={copy.chaptersIntro}
+          rows={chapters.map((chapter) => ({
+            ...chapter,
+            text: copy.chapters[chapter.id],
+            unitIds: [chapter.id],
+          }))}
+        />
+
+        <TechnicalCourseSource
+          courseSlug="data-engineering-fundamentals"
+          locale={locale}
+        />
+      </TechnicalCourseLanding>
     </>
   );
 }

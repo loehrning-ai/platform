@@ -1,9 +1,8 @@
 import type { ImageResponse } from "next/og";
-import { getPostNumberLabel } from "@/features/blog/lib/blog-metadata";
 import { OG_SIZE } from "@/lib/plakat/og";
-import { blogStandMonth, renderBlogOgCard } from "../../components/blog-og-card";
+import { blogKindLine, blogStandMonth, renderBlogOgCard } from "@/features/blog/components/blog-og-card";
 
-// The share card for Nº 01, one layout per locale, in the /blog scene (IDEA,
+// The post's share card, one layout per locale, in the /blog scene (IDEA,
 // blog-og-card.tsx). opengraph-image.tsx serves German; opengraph-image.en.tsx
 // is the sibling the /en mirror re-exports (scripts/generate-english-route-
 // mirror.mjs). Both run on Node: the fonts and the halftone are read from the
@@ -13,13 +12,13 @@ const SLUG = "eu-ai-act-grundlagen";
 
 const CARD_COPY = {
   de: {
-    alt: "Der EU AI Act: was er bedeutet, wenn du keine Juristin bist. Zeitplan, AI Omnibus und deine Rechte, Stand Juli 2026.",
+    alt: "Der EU AI Act: was er bedeutet, wenn du keine Juristin bist. Zeitplan, AI Omnibus und deine Rechte, Stand Dezember 2026.",
     title: "Der EU AI\u00a0Act.",
     subtitle: "Was er bedeutet, wenn du keine Juristin bist.",
     stand: (month: string) => `Stand ${month}`,
   },
   en: {
-    alt: "The EU AI Act: what it means if you are not a lawyer. Timeline, AI Omnibus and your rights, as of July 2026.",
+    alt: "The EU AI Act: what it means if you are not a lawyer. Timeline, AI Omnibus and your rights, as of December 2026.",
     title: "The EU AI\u00a0Act.",
     subtitle: "What it means if you are not a lawyer.",
     stand: (month: string) => `As of ${month}`,
@@ -37,7 +36,7 @@ export const EU_AI_ACT_OG_SIZE = { ...OG_SIZE };
 export function renderEuAiActOgCard(locale: EuAiActCardLocale): Promise<ImageResponse> {
   const copy = CARD_COPY[locale];
   return renderBlogOgCard({
-    caps: `Blog · Nº ${getPostNumberLabel(SLUG)}`,
+    kind: blogKindLine(SLUG, locale),
     title: copy.title,
     subtitle: copy.subtitle,
     trailing: copy.stand(blogStandMonth(SLUG, locale)),

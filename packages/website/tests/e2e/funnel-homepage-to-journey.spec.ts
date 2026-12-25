@@ -34,8 +34,7 @@ import { test, expect, type Locator } from "@playwright/test";
  *     attaches is lost for good, because the pointer is then already inside
  *     the wrapper and no second `mouseenter` will ever fire.
  *   - The pointer must arrive from outside this disclosure. The first call
- *     comes from the page's initial pointer position, the second from the
- *     other trigger.
+ *     comes from the page's initial pointer position.
  */
 async function openDesktopDisclosure(trigger: Locator): Promise<void> {
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -43,15 +42,19 @@ async function openDesktopDisclosure(trigger: Locator): Promise<void> {
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
 }
 
-test("homepage primary CTA opens the learning atlas", async ({ page }) => {
+test("homepage primary action opens the task of the hour", async ({ page }) => {
   await page.goto("/");
-  const startLink = page
-    .getByRole("link", { name: "Lernroute wählen" })
-    .first();
-  await expect(startLink).toHaveAttribute("href", "/kurse");
-  await startLink.click();
-  await expect(page).toHaveURL(/\/kurse$/);
+  await page
+    .locator('[data-app-hydration-marker="true"][data-hydrated="true"]')
+    .waitFor({ state: "attached" });
+  const open = page.getByRole("link", { name: "Aufgabe ausprobieren" }).first();
+  await expect(open).toHaveAttribute("href", /^\/tests\/[a-z]+$/);
+  await open.click();
+  await expect(page).toHaveURL(/\/tests\/[a-z]+$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Frage kopieren" }),
+  ).toBeVisible();
 });
 
 test("navigation remains task-oriented on both viewports", async ({ page }) => {
@@ -80,34 +83,24 @@ test("navigation remains task-oriented on both viewports", async ({ page }) => {
       page.locator("#lernen-nav-menu").getByRole("link", { name: "KI-Check" }),
     ).toHaveAttribute("href", "/ki-check");
 
-    const practice = nav.getByRole("button", { name: "Praxis" });
-    await openDesktopDisclosure(practice);
-    await expect(
-      page.locator("#praxis-nav-menu").getByRole("link", {
-        name: "Workshops",
-      }),
-    ).toHaveAttribute("href", "/workshops");
-    // Open Source is a direct link in the header row, next to Blog.
-    await expect(
-      page.locator("#praxis-nav-menu").getByRole("link", {
-        name: "Open Source",
-      }),
-    ).toHaveCount(0);
-    await expect(
-      nav.getByRole("link", { name: "Open Source", exact: true }),
-    ).toHaveAttribute("href", "/open-source");
+    for (const [name, href] of [
+      ["Tests", "/tests"],
+      ["Workshops", "/workshops"],
+      ["Apps", "/open-source"],
+    ] as const) {
+      await expect(
+        nav.getByRole("link", { name, exact: true }),
+      ).toHaveAttribute("href", href);
+    }
 
     // The trigger's click handler still has to work, so exercise it on the
     // deterministic half of the toggle. The state is committed by now (the
     // wait above proved it), which fixes the outcome: one click collapses the
     // disclosure. That is also what distinguishes a bound handler from a
     // trigger that merely responds to hover.
-    await practice.click();
-    await expect(practice).toHaveAttribute("aria-expanded", "false");
+    await desktopLearning.click();
+    await expect(desktopLearning).toHaveAttribute("aria-expanded", "false");
 
-    await expect(
-      nav.getByRole("link", { name: "Blog", exact: true }),
-    ).toHaveAttribute("href", "/blog");
     await expect(
       nav.getByRole("link", { name: "Über mich", exact: true }),
     ).toHaveAttribute("href", "/ueber-mich");
@@ -121,7 +114,7 @@ test("navigation remains task-oriented on both viewports", async ({ page }) => {
     const menu = page.locator("#mobile-menu");
     await expect(menu.getByRole("link", { name: /Alle Kurse/ })).toBeVisible();
     await expect(
-      menu.getByRole("link", { name: /Open Source/ }).first(),
+      menu.getByRole("link", { name: "Apps", exact: true }),
     ).toHaveAttribute("href", "/open-source");
     await expect(menu.getByRole("link", { name: "KI-Check" })).toHaveAttribute(
       "href",
@@ -136,5 +129,8 @@ test("navigation remains task-oriented on both viewports", async ({ page }) => {
     await expect(
       menu.getByRole("link", { name: "Workshops", exact: true }),
     ).toHaveAttribute("href", "/workshops");
+    await expect(
+      menu.getByRole("link", { name: "Tests", exact: true }),
+    ).toHaveAttribute("href", "/tests");
   }
 });

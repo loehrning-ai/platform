@@ -1,228 +1,287 @@
 import type { JSX, ReactNode } from "react";
-import { ButtonLink, cx } from "@/components/werk";
-import { TechnicalCourseSectionHeading } from "./technical-course-landing";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  SITE_BUTTON,
+  SITE_BUTTON_QUIET,
+  SITE_CONTAINER,
+  SITE_H2,
+  SITE_H3,
+  SITE_LINK,
+  SITE_ROW,
+} from "@/components/site/classes";
+import { cx } from "@/components/werk/cx";
+import type {
+  BaseLesson,
+  CourseConfig,
+} from "@/features/courses/core/types";
+import type { LessonExercise } from "@/features/courses/lesson-engine/lib/types";
+import {
+  COURSE_PICTURE_HEIGHT,
+  COURSE_PICTURE_WIDTH,
+  coursePeoplePicture,
+} from "./course-people-picture";
 
 /**
- * Werkzeichnung building blocks for the native course landings
- * (KI-Führerschein, KI und Gesellschaft, EU AI Act, AI-Native). Sections open
- * with a Kopflinie head, content is hairline rows, and nothing is boxed.
+ * The parts the four foundation course pages share (KI-Führerschein, KI und
+ * Gesellschaft, EU AI Act, Mit KI arbeiten): the start block in the head, the
+ * course picture, what the reader can do afterwards, the lesson plan and the
+ * notes. Each page opens in its own way and shows its own piece of the course.
  */
 
-interface CourseLandingSectionProps {
-  readonly title: string;
-  readonly caption?: string;
-  readonly intro?: string;
-  readonly id?: string;
-  readonly children: ReactNode;
+/**
+ * Keeps a number with its unit and a legal reference in one piece at a line
+ * end: "45 Minuten", "92 %", "Art. 50 Abs. 4".
+ */
+export function unbroken(text: string): string {
+  return text
+    .replace(/(\d) (?=(?:%|Prozent|percent|Min\.|Minuten|minutes|mm)(?!\w))/g, "$1\u00a0")
+    .replace(/\b((?:Art|Abs|Nr|lit)\.) (?=[\da-z]+\b)/g, "$1\u00a0")
+    .replace(/\b(Artikel|Article|Anhang|Annex) (?=(?:\d+|[IVX]+)\b)/g, "$1\u00a0");
 }
 
-export function CourseLandingSection({
-  title,
-  caption,
-  intro,
-  id,
+export function CourseLanding({
+  courseId,
+  lang,
   children,
-}: CourseLandingSectionProps): JSX.Element {
-  return (
-    <section className="mt-12 min-w-0 scroll-mt-24 max-sm:mt-8 lg:mt-14" id={id}>
-      <TechnicalCourseSectionHeading
-        title={title}
-        eyebrow={caption}
-        intro={intro}
-      />
-      <div className="mt-6 min-w-0 max-sm:mt-4">{children}</div>
-    </section>
-  );
-}
-
-export interface CourseOutcome {
-  readonly title: string;
-  readonly detail?: string;
-}
-
-/**
- * Columns for an outcome list so every column ends on the same row: two for
- * an even count, three from lg for a count divisible by three, otherwise a
- * single reading column. A two-column grid with three items would leave a
- * hole at the bottom right and a hairline that stops short.
- */
-export function courseOutcomeColumnsClass(count: number): string {
-  if (count > 1 && count % 2 === 0) return "sm:grid-cols-2";
-  if (count > 1 && count % 3 === 0) return "lg:grid-cols-3";
-  return "max-w-[64ch]";
-}
-
-/** "Was du danach kannst": a hairline list, no icons, no boxes. */
-export function CourseOutcomeList({
-  items,
 }: {
-  readonly items: readonly CourseOutcome[];
+  readonly courseId: string;
+  readonly lang: string;
+  readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <ul
-      className={cx(
-        "grid min-w-0 gap-x-12",
-        courseOutcomeColumnsClass(items.length),
-      )}
-      data-course-outcomes
-    >
-      {items.map((item) => (
-        <li
-          key={item.title}
-          className="min-w-0 border-b border-hairline py-4 max-sm:py-3"
-        >
-          <p className="break-words text-body font-semibold text-foreground">
-            {item.title}
-          </p>
-          {item.detail ? (
-            <p className="mt-1 break-words text-body text-muted-foreground">
-              {item.detail}
-            </p>
-          ) : null}
-        </li>
-      ))}
-    </ul>
+    <article data-course-landing={courseId} lang={lang} className="pb-16 lg:pb-28">
+      {children}
+    </article>
   );
 }
 
-export interface CourseLedgerRow {
-  readonly id: string;
-  readonly number: string;
-  readonly title: string;
-  readonly description?: string;
-  readonly meta?: string;
-  /** Optional extra content under the description (e.g. a topic disclosure). */
-  readonly extra?: ReactNode;
-}
-
-/**
- * Curriculum ledger (design direction 6.6): number, title and one line, with
- * the lesson count and time as plain caption text. Rows are not links; the
- * reader behind the landing is gated or has its own entry.
- *
- * From sm the number has its own column. On a phone that column would push
- * every title and description about 56px to the right, so the row is one
- * column and the number moves into the caption ("01 · 3 Lektionen · 10 Min.").
- * Exactly one of the two number spans is displayed at any width, so a screen
- * reader hears the number once.
- */
-export function CourseBlockLedger({
-  rows,
+/** The main action, and what the course costs, takes and needs in plain words. */
+export function CourseStart({
+  href,
   label,
+  secondary,
+  facts,
+  signInNote,
+  progress,
 }: {
-  readonly rows: readonly CourseLedgerRow[];
-  readonly label?: string;
+  readonly href: string;
+  readonly label: string;
+  readonly secondary?: { readonly href: string; readonly label: string };
+  readonly facts: string;
+  /** Says so where the course cannot be opened (`courseSignInNote`). */
+  readonly signInNote?: string;
+  /** Renders nothing until the reader has finished a lesson. */
+  readonly progress: ReactNode;
 }): JSX.Element {
   return (
-    <ol aria-label={label} className="min-w-0 border-t border-hairline" data-course-ledger>
-      {rows.map((row) => (
-        <li
-          key={row.id}
-          className="grid min-w-0 grid-cols-1 gap-y-1 border-b border-hairline py-5 max-sm:py-4 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-4"
-          data-course-ledger-row
+    <>
+      <div className="flex flex-wrap items-center gap-3">
+        <Link href={href} prefetch={false} className={SITE_BUTTON}>
+          {label}
+        </Link>
+        {secondary ? (
+          <Link
+            href={secondary.href}
+            prefetch={false}
+            className={SITE_BUTTON_QUIET}
+          >
+            {secondary.label}
+          </Link>
+        ) : null}
+      </div>
+      <p className="mt-5 max-w-[50ch] text-[1.0625rem] leading-relaxed">
+        {unbroken(facts)}
+      </p>
+      {signInNote ? (
+        <p
+          data-course-sign-in-note
+          className="mt-3 max-w-[50ch] text-[1.0625rem] font-bold leading-relaxed"
         >
-          <span className="hidden text-label text-muted tabular-nums sm:col-start-1 sm:row-start-1 sm:block">
-            {row.number}
-          </span>
-          <h3 className="min-w-0 break-words text-fluid-h3 font-bold text-foreground text-balance sm:col-start-2 sm:row-start-1">
-            {row.title}
-          </h3>
-          {/* Mobile: number and facts sit directly under the title, before
-              any disclosure; from sm the facts move to the right-hand column
-              and the number to its own column on the left. */}
-          <p className="text-caption text-muted-foreground tabular-nums sm:col-start-3 sm:row-start-1 sm:text-right">
-            <span className="sm:hidden">
-              {row.number}
-              {row.meta ? " · " : ""}
-            </span>
-            {row.meta}
-          </p>
-          {row.description || row.extra ? (
-            <div className="min-w-0 sm:col-start-2 sm:row-start-2">
-              {row.description ? (
-                <p className="max-w-[64ch] break-words text-body text-muted-foreground text-pretty">
-                  {row.description}
-                </p>
-              ) : null}
-              {row.extra}
-            </div>
-          ) : null}
-        </li>
-      ))}
-    </ol>
+          {signInNote}
+        </p>
+      ) : null}
+      <div className="mt-5 max-w-sm empty:hidden" data-course-progress-card>
+        {progress}
+      </div>
+    </>
   );
 }
 
 /**
- * Collapsed boundary notes (legal basis, scope of the record). A quiet
- * disclosure between hairlines; a plain plus turns into a minus when open.
+ * The course's drawing (1440 x 630). A class with an aspect ratio crops it to
+ * its subject; without one it shows whole. Decorative: the text beside it says
+ * what the course is about.
  */
-export function CourseBoundaryDetails({
-  summary,
-  children,
-}: {
-  readonly summary: string;
-  readonly children: ReactNode;
-}): JSX.Element {
-  return (
-    <details className="group/boundary mt-12 border-y border-hairline max-sm:mt-8 lg:mt-14">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 text-label text-foreground [&::-webkit-details-marker]:hidden">
-        {summary}
-        <span
-          aria-hidden="true"
-          className="w-4 shrink-0 text-center text-label leading-none tabular-nums"
-        >
-          <span className="group-open/boundary:hidden">+</span>
-          <span className="hidden group-open/boundary:inline">−</span>
-        </span>
-      </summary>
-      <div className="grid gap-8 border-t border-hairline py-6 lg:grid-cols-2">
-        {children}
-      </div>
-    </details>
-  );
-}
-
-export function CourseBoundaryColumn({
-  title,
-  children,
+export function CoursePicture({
+  slug,
+  sizes,
   className,
 }: {
-  readonly title?: string;
-  readonly children: ReactNode;
+  readonly slug: string;
+  readonly sizes: string;
   readonly className?: string;
+}): JSX.Element | null {
+  const picture = coursePeoplePicture(slug);
+  if (!picture) return null;
+  return (
+    <Image
+      src={picture.src}
+      width={COURSE_PICTURE_WIDTH}
+      height={COURSE_PICTURE_HEIGHT}
+      alt=""
+      loading="eager"
+      sizes={sizes}
+      className={cx("block w-full object-cover", picture.focus, className)}
+    />
+  );
+}
+
+/**
+ * What the reader can do afterwards: one sentence per row. `wide` puts the
+ * heading beside the rows, for a page where they stand alone.
+ */
+export function CourseOutcomes({
+  title,
+  items,
+  wide = false,
+  children,
+}: {
+  readonly title: string;
+  readonly items: readonly string[];
+  readonly wide?: boolean;
+  /** A short note below the rows, such as who the course is for. */
+  readonly children?: ReactNode;
 }): JSX.Element {
   return (
-    <div className={cx("min-w-0", className)}>
-      {title ? <h3 className="text-label text-foreground">{title}</h3> : null}
-      <div className={cx("text-caption text-muted-foreground", title ? "mt-2" : undefined)}>
-        {children}
-      </div>
+    <div
+      className={cx(
+        "min-w-0",
+        wide &&
+          "grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]",
+      )}
+    >
+      <h2 className={SITE_H2}>{title}</h2>
+      <ul
+        className={cx(
+          "mt-6 border-b border-border",
+          wide ? "lg:mt-2" : "lg:mt-8",
+        )}
+        data-course-outcomes
+      >
+        {items.map((item) => (
+          <li
+            key={item}
+            className="border-t border-border py-4 text-lg leading-snug text-pretty"
+          >
+            {unbroken(item)}
+          </li>
+        ))}
+      </ul>
+      {children}
     </div>
   );
 }
 
-/** Hairline list inside a boundary column. */
-export function CourseNoteList({
-  items,
-}: {
-  readonly items: readonly string[];
-}): JSX.Element {
-  return (
-    <ul className="border-t border-hairline">
-      {items.map((item) => (
-        <li key={item} className="border-b border-hairline py-2.5 text-caption text-muted-foreground">
-          {item}
-        </li>
-      ))}
-    </ul>
-  );
+/** The title of a course row that is a link. */
+export const COURSE_ROW_TITLE =
+  "text-lg font-bold leading-snug underline decoration-1 underline-offset-[5px] group-hover:decoration-[3px]";
+
+export interface CoursePlanLesson {
+  readonly id: string;
+  readonly title: string;
+  /** What the reader does in the lesson's exercise, from the course data. */
+  readonly task?: string;
+  readonly minutes: string;
+  readonly href: string;
+}
+
+export interface CoursePlanModule {
+  readonly id: string;
+  readonly title: string;
+  readonly lessons: readonly CoursePlanLesson[];
+}
+
+/** An exercise title is an instruction ("Sortiere zwölf Datenschnipsel"). */
+export function lessonTask(lesson: BaseLesson): string | undefined {
+  const title = lesson.exercise?.title;
+  if (!title) return undefined;
+  return /[.!?]$/.test(title) ? title : `${title}.`;
 }
 
 /**
- * The follow-on course as a text link with an arrow. Place it inside the last
- * section so it does not float alone above the footer.
+ * Every lesson as a row under its module. Each row is a link, and the thin
+ * underline of its title says so without a hover; the module names and the
+ * list of outcomes above are plain text. The lessons sit behind the free
+ * account, so the rows are plain links without prefetch: `src/proxy.ts` sends
+ * a signed-out reader to the login and back, and the intro says so.
  */
+export function CourseLessonPlan({
+  title,
+  intro,
+  modules,
+  children,
+}: {
+  readonly title: string;
+  readonly intro: string;
+  readonly modules: readonly CoursePlanModule[];
+  /** The final quiz and the next course. */
+  readonly children?: ReactNode;
+}): JSX.Element {
+  return (
+    <section className={`${SITE_CONTAINER} pt-16 lg:pt-28`}>
+      <div className="grid gap-x-16 gap-y-4 lg:grid-cols-2">
+        <h2 className={SITE_H2}>{title}</h2>
+        <p className="max-w-[52ch] text-lg leading-relaxed text-muted-foreground lg:pt-2">
+          {intro}
+        </p>
+      </div>
+      <ol className="mt-8 border-b border-foreground lg:mt-12" data-course-plan>
+        {modules.map((module) => (
+          <li
+            key={module.id}
+            className="grid border-t border-foreground lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:gap-x-12"
+          >
+            <h3 className={`${SITE_H3} pb-1 pt-5 lg:pb-5`}>{module.title}</h3>
+            <ol>
+              {module.lessons.map((lesson) => (
+                <li
+                  key={lesson.id}
+                  className="border-t border-hairline first:border-t-0"
+                >
+                  <Link
+                    href={lesson.href}
+                    prefetch={false}
+                    className={`${SITE_ROW} grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 gap-y-1 py-4 sm:py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_4.5rem]`}
+                  >
+                    <span className={COURSE_ROW_TITLE}>
+                      {lesson.title}
+                    </span>
+                    {lesson.task ? (
+                      <span className="col-start-1 row-start-2 text-[1.0625rem] leading-snug text-muted-foreground lg:col-start-2 lg:row-start-1">
+                        {lesson.task}
+                      </span>
+                    ) : null}
+                    <span className="col-start-2 row-start-1 whitespace-nowrap text-right text-[1.0625rem] text-muted-foreground lg:col-start-3">
+                      {lesson.minutes}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </li>
+        ))}
+      </ol>
+      {children ? (
+        <div className="mt-6 max-w-[62ch] text-lg leading-relaxed lg:ml-auto lg:w-[calc((100%-3rem)*0.706)] lg:max-w-none [&>p]:max-w-[62ch]">
+          {children}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+/** The follow-on course, as the last line of the plan. */
 export function CourseNextLink({
   href,
   children,
@@ -231,22 +290,84 @@ export function CourseNextLink({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <p className="mt-8 max-sm:mt-4">
-      <ButtonLink href={href} variant="text">
-        {children}
-      </ButtonLink>
-    </p>
+    <Link href={href} prefetch={false} className={`${SITE_LINK} mt-2`}>
+      {children}
+    </Link>
   );
 }
 
-/** "1 Std. 40 Min." / "1 hr 40 min" for a minute total. */
-export function formatCourseMinutes(total: number, locale: "de" | "en"): string {
-  const hours = Math.floor(total / 60);
-  const minutes = total % 60;
-  if (locale === "de") {
-    if (hours === 0) return `${minutes} Min.`;
-    return minutes === 0 ? `${hours} Std.` : `${hours} Std. ${minutes} Min.`;
-  }
-  if (hours === 0) return `${minutes} min`;
-  return minutes === 0 ? `${hours} hr` : `${hours} hr ${minutes} min`;
+/** Legal basis, scope of the record, access: open on the page, in two columns. */
+export function CourseNotes({
+  title,
+  children,
+}: {
+  readonly title: string;
+  readonly children: ReactNode;
+}): JSX.Element {
+  return (
+    <section
+      className={`${SITE_CONTAINER} pt-16 lg:pt-28`}
+      data-course-notes
+    >
+      <h2 className={SITE_H2}>{title}</h2>
+      <div className="mt-8 grid gap-x-16 gap-y-10 lg:grid-cols-2">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+export function CourseNote({
+  title,
+  children,
+}: {
+  readonly title: string;
+  readonly children: ReactNode;
+}): JSX.Element {
+  return (
+    <div className="min-w-0 max-w-[65ch]">
+      <h3 className={SITE_H3}>{title}</h3>
+      <div className="mt-3 space-y-4 text-[1.0625rem] leading-relaxed text-pretty">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export interface CourseExcerpt<Props> {
+  /** The lesson's place in the course, counted from 1. */
+  readonly position: number;
+  readonly exercise: Omit<LessonExercise, "props"> & { readonly props: Props };
+}
+
+/**
+ * A lesson's real exercise, so a page can show a piece of the course instead
+ * of describing it. Null when the lesson changed its exercise kind: the page
+ * then leaves the excerpt out rather than showing something else.
+ */
+export function courseExcerpt<Props>(
+  lessons: readonly BaseLesson[],
+  lessonId: string,
+  kind: LessonExercise["kind"],
+): CourseExcerpt<Props> | null {
+  const index = lessons.findIndex((lesson) => lesson.id === lessonId);
+  const exercise = lessons[index]?.exercise;
+  if (!exercise || exercise.kind !== kind) return null;
+  return {
+    position: index + 1,
+    exercise: { ...exercise, props: exercise.props as unknown as Props },
+  };
+}
+
+/** The numbers of the final quiz, as the course config has them. */
+export function finalQuizFacts(config: CourseConfig): {
+  readonly questions: number;
+  readonly minutes: number;
+  readonly percent: number;
+} {
+  return {
+    questions: config.workshopQuizQuestionCount,
+    minutes: config.workshopQuizTimeLimitMinutes,
+    percent: Math.round(config.workshopQuizPassThreshold * 100),
+  };
 }

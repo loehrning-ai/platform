@@ -7,11 +7,9 @@ import { COMPLETION_EVIDENCE_CUTOVER_CHECKPOINT_KEY } from "@/features/courses/p
  * route-data-engineering-fundamentals.spec.ts's established pattern, with
  * deliberate differences specific to this course's real architecture:
  *   - the landing route (src/app/kurse/open-source/data-science/page.tsx)
- *     IS the ported Overview chapter itself (Hero + FlowingPipeline +
- *     curriculum grid), not a from-scratch marketing splash and not a
- *     grid of real chapter routes' links. The ported curriculum controls
- *     and "Start chapter 1" CTA use semantic anchors for real course routes, so this
- *     spec verifies navigation through the public link contract.
+ *     shows one simulation and the list of chapters. Its "Start the course"
+ *     action and its chapter rows are anchors to the real course routes, so
+ *     this spec verifies navigation through the public link contract.
  *   - "home" is never a [chapterSlug] route entry (Done Criteria: no home
  *     route collision) — the first real chapter route is "/fund".
  *   - no quiz leg: each numbered chapter ends in an ephemeral transfer prompt.
@@ -174,7 +172,7 @@ test.describe("Data Science Fundamentals golden path", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
     const beginLink = page
-      .getByRole("link", { name: /Start chapter 1/ })
+      .getByRole("link", { name: "Start the course" })
       .first();
     await expect(beginLink).toBeVisible();
     await beginLink.click();

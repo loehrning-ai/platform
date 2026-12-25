@@ -1,22 +1,39 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { PageHead } from "@/components/site/page-head";
 import {
-  TECHNICAL_COURSE_PRIMARY_ACTION_CLASS,
-  TechnicalCourseFrame,
-  TechnicalCourseHeader,
-} from "@/features/courses/components/technical-course-landing";
+  SITE_BUTTON_QUIET,
+  SITE_CONTAINER,
+  SITE_H2,
+  SITE_H3,
+  SITE_PAPER,
+} from "@/components/site/classes";
 import {
-  CourseBlockLedger,
-  CourseBoundaryColumn,
-  CourseBoundaryDetails,
-  CourseLandingSection,
+  courseExcerpt,
+  CourseLanding,
+  CourseLessonPlan,
   CourseNextLink,
-  CourseNoteList,
-  CourseOutcomeList,
+  CourseNote,
+  CourseNotes,
+  CourseOutcomes,
+  CoursePicture,
+  CourseStart,
+  finalQuizFacts,
+  lessonTask,
+  unbroken,
+  type CourseExcerpt,
 } from "@/features/courses/components/course-landing-sections";
+import { courseSignInNote } from "@/features/courses/components/course-sign-in-note";
 import { TechnicalCourseProgressBar } from "@/features/courses/components/technical-course-progress";
+import type {
+  ClaimCheckerProps,
+  ClaimVerdict,
+} from "@/features/courses/widgets/components/lab/claim-checker";
 import { JsonLd, ORG_ID, SITE_URL } from "@/lib/seo/json-ld";
-import { getBlocks, getTotalLessonCount } from "@/features/courses/core/data";
+import {
+  getAllLessons,
+  getBlocks,
+  getCourseConfig,
+} from "@/features/courses/core/data";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 import {
@@ -42,29 +59,33 @@ interface LandingCopy {
     readonly audience: string;
     readonly teaches: readonly string[];
   };
-  readonly eyebrow: string;
   readonly heading: string;
-  readonly headingAccent: string;
   readonly introduction: string;
   readonly start: string;
-  readonly allCourses: string;
-  readonly imageLabel: string;
-  readonly facts: readonly string[];
-  readonly whyHeading: string;
-  readonly curriculumHeading: string;
-  readonly minutes: (count: number) => string;
-  readonly methods: readonly {
-    readonly number: string;
-    readonly title: string;
-    readonly body: string;
-  }[];
-  readonly evidenceHeading: string;
-  readonly evidence: readonly string[];
-  readonly factsLabel: string;
+  readonly facts: string;
   readonly progressLabel: string;
   readonly lessonsLabel: string;
-  readonly boundarySummary: string;
+  readonly excerpt: {
+    readonly heading: string;
+    readonly body: string;
+    readonly checksHeading: string;
+    readonly show: string;
+    readonly hide: string;
+    readonly verdicts: Readonly<Record<ClaimVerdict, string>>;
+    readonly source: (lesson: number) => string;
+  };
+  readonly outcomesHeading: string;
+  readonly outcomes: readonly string[];
+  readonly curriculumHeading: string;
+  readonly curriculumIntro: string;
+  readonly minutes: (count: number) => string;
+  readonly quiz: (quiz: ReturnType<typeof finalQuizFacts>) => string;
   readonly nextCourse: string;
+  readonly notesHeading: string;
+  readonly evidenceHeading: string;
+  readonly evidence: readonly string[];
+  readonly limitsHeading: string;
+  readonly limits: readonly string[];
 }
 
 const LANDING_COPY: Readonly<Record<Locale, LandingCopy>> = {
@@ -89,51 +110,52 @@ const LANDING_COPY: Readonly<Record<Locale, LandingCopy>> = {
         "Fehlerraten je Gruppe lesen und den Zielkonflikt zwischen Fairness-Maßen erklären",
       ],
     },
-    eyebrow: "KI und Gesellschaft · Grundlagenkurs · kostenlos",
-    heading: "Zahlen, Fakes,",
-    headingAccent: "Fairness prüfen.",
+    heading: "Jobzahlen, Fakes und Fairness prüfen",
     introduction:
-      "Du entschlüsselst Jobschlagzeilen, prüfst ein virales Video auf Herkunft, rechnest nach, was ein Detektoralarm wert ist, und erlebst im Labor, warum zwei Fairness-Maße nicht zugleich gelten können. Technikwissen brauchst du nicht.",
+      "Im Kurs KI und Gesellschaft entschlüsselst du Schlagzeilen über Jobs, prüfst ein virales Video und rechnest nach, was der Alarm eines Fake-Detektors wert ist. Technikwissen brauchst du nicht.",
     start: "Mit Lernkonto starten",
-    allCourses: "Alle Kurse",
-    imageLabel: "3 Module · 8 Lektionen",
-    facts: [
-      "3 Module, 8 Lektionen mit Übung",
-      "40 Min. Lernzeit",
-      "Lernnachweis als PDF",
-    ],
-    whyHeading: "Was du danach kannst",
-    curriculumHeading: "Lehrplan",
-    minutes: (count) => `${count} Min.`,
-    methods: [
-      {
-        number: "01",
-        title: "Jede „X % der Jobs“-Schlagzeile richtig lesen",
-        body: "Exposition, technisches Potenzial, Prognose und gemessene Wirkung auseinanderhalten.",
-      },
-      {
-        number: "02",
-        title: "Einen viralen Clip in fünf Schritten prüfen",
-        body: "Herkunft vor Optik, Detektorwerte mit der Grundrate nachrechnen, dann richtig melden.",
-      },
-      {
-        number: "03",
-        title: "Erklären, warum zwei Fairness-Maße nicht zugleich gelten",
-        body: "Fehler je Gruppe verlangen, den Zielkonflikt benennen und Verantwortung zuordnen.",
-      },
-    ],
-    evidenceHeading: "Was der Lernnachweis festhält",
-    evidence: [
-      "Er dokumentiert den Abschluss dieses Kurses und das Ergebnis des lokal durchgeführten Abschlussquiz.",
-      "Er ist nicht akkreditiert, nicht servergeprüft und keine amtliche oder berufliche Qualifikation.",
-      "Quellen und zeitabhängige Aussagen werden in den einzelnen Lektionen ausgewiesen.",
-      "Der Kurs ersetzt keine Rechtsberatung und keine Prüfung eines konkreten Beschäftigungs- oder Diskriminierungsfalls.",
-    ],
-    factsLabel: "Auf einen Blick",
+    facts:
+      "Die acht Lektionen dauern zusammen etwa 40 Minuten. Der Kurs und das Lernkonto kosten nichts.",
     progressLabel: "Fortschritt in KI und Gesellschaft",
     lessonsLabel: "Lektionen",
-    boundarySummary: "Aussagekraft, Quellen und Grenzen",
-    nextCourse: "Weiter zum EU AI Act",
+    excerpt: {
+      heading: "Stimmt dieser Beitrag?",
+      body: "Stell dir vor, er wird gerade überall geteilt. Fünf Behauptungen sind unterstrichen. Vergleiche sie mit dem, was die Prüfung ergeben hat.",
+      checksHeading: "Das hat die Prüfung ergeben",
+      show: "Lösung zeigen",
+      hide: "Lösung verbergen",
+      verdicts: {
+        supported: "Belegt",
+        contradicted: "Widerlegt",
+        missing: "Ohne Beleg",
+      },
+      source: (lesson) =>
+        `Diese Übung gehört zu Lektion ${lesson}. Beitrag, Orte und Ergebnisse sind erfunden.`,
+    },
+    outcomesHeading: "Das kannst du danach",
+    outcomes: [
+      "Du erkennst, was hinter einer Schlagzeile wie „X\u00a0% der Jobs“ steckt: Berührt Technik diese Arbeit nur, könnte sie die Arbeit übernehmen, sagt das jemand voraus, oder ist es schon passiert?",
+      "Du prüfst ein virales Video in fünf Schritten und meldest es an der richtigen Stelle.",
+      "Du kannst erklären, warum zwei Fairness-Maße nicht zugleich erfüllt sein können, und fragst nach den Fehlern in jeder Gruppe.",
+    ],
+    curriculumHeading: "Die acht Lektionen",
+    curriculumIntro:
+      "Zu jeder Lektion gehört eine Übung. Die Lektionen öffnen sich, sobald du mit deinem Lernkonto angemeldet bist.",
+    minutes: (count) => `${count} Min.`,
+    quiz: ({ questions, minutes, percent }) =>
+      `Nach der letzten Lektion öffnet sich ein Abschlussquiz mit ${questions} Fragen und ${minutes} Minuten Zeit. Ab ${percent} Prozent hast du bestanden und kannst deinen Lernnachweis als PDF herunterladen.`,
+    nextCourse: "Weiter zum EU AI Act Kurs",
+    notesHeading: "Lernnachweis und Quellen",
+    evidenceHeading: "Was der Lernnachweis zeigt",
+    evidence: [
+      "Er hält fest, dass du den Kurs abgeschlossen hast und wie dein Abschlussquiz ausgegangen ist. Das Quiz läuft in deinem Browser.",
+      "Er ist nicht akkreditiert, wird von keinem Server geprüft und ist keine amtliche oder berufliche Qualifikation.",
+    ],
+    limitsHeading: "Quellen und Grenzen",
+    limits: [
+      "In jeder Lektion stehen die Quellen und die Aussagen, die sich mit der Zeit ändern können.",
+      "Der Kurs ersetzt keine Rechtsberatung. Geht es um deinen Arbeitsplatz oder um eine Diskriminierung, lass den Fall von Fachleuten prüfen.",
+    ],
   },
   en: {
     metadata: {
@@ -156,51 +178,52 @@ const LANDING_COPY: Readonly<Record<Locale, LandingCopy>> = {
         "Read error rates per group and explain the trade-off between fairness measures",
       ],
     },
-    eyebrow: "AI and Society · Foundation course · free",
-    heading: "Check numbers, fakes,",
-    headingAccent: "and fairness.",
+    heading: "Check jobs figures, fakes and fairness",
     introduction:
-      "You decode jobs headlines, verify a viral video's origin, work out what a detector alert is worth and see in a lab why two fairness measures cannot both hold. No technical background needed.",
+      "In AI and Society you decode headlines about jobs, check a viral video and work out what an alert from a fake detector is worth. You need no technical background.",
     start: "Start with a learning account",
-    allCourses: "All courses",
-    imageLabel: "3 modules · 8 lessons",
-    facts: [
-      "3 modules, 8 hands-on lessons",
-      "40 min of study",
-      "Completion record as a PDF",
-    ],
-    whyHeading: "What you can do afterwards",
-    curriculumHeading: "Course plan",
-    minutes: (count) => `${count} min`,
-    methods: [
-      {
-        number: "01",
-        title: "Read any “X% of jobs” headline correctly",
-        body: "Tell exposure, technical potential, forecasts and measured effects apart.",
-      },
-      {
-        number: "02",
-        title: "Verify a viral clip in five steps",
-        body: "Provenance before looks, detector scores checked against the base rate, then report correctly.",
-      },
-      {
-        number: "03",
-        title: "Explain why two fairness measures cannot both hold",
-        body: "Ask for errors per group, name the trade-off and assign accountability.",
-      },
-    ],
-    evidenceHeading: "What the completion record establishes",
-    evidence: [
-      "It records completion of this course and the result of the locally administered final quiz.",
-      "It is not accredited, server-verified, or an official or professional qualification.",
-      "Sources and time-dependent claims are identified in the individual lessons.",
-      "The course is not legal advice and does not assess a specific employment or discrimination case.",
-    ],
-    factsLabel: "At a glance",
+    facts:
+      "The eight lessons take about 40 minutes in total. The course and the learning account are free.",
     progressLabel: "AI and Society course progress",
     lessonsLabel: "lessons",
-    boundarySummary: "Evidence, sources, and limits",
-    nextCourse: "Continue to the EU AI Act",
+    excerpt: {
+      heading: "Is this post true?",
+      body: "Imagine it is being shared everywhere. Five claims are underlined. Compare them with what the check found.",
+      checksHeading: "What the check found",
+      show: "Show the solution",
+      hide: "Hide the solution",
+      verdicts: {
+        supported: "Supported",
+        contradicted: "Refuted",
+        missing: "No evidence",
+      },
+      source: (lesson) =>
+        `This exercise is part of lesson ${lesson}. The post, places and results are invented.`,
+    },
+    outcomesHeading: "What you can do afterwards",
+    outcomes: [
+      "You can tell what a headline such as “X% of jobs” measures: whether technology touches a job, whether it could replace it, what someone predicts, or what actually happened.",
+      "You check a viral video in five steps and report it in the right place.",
+      "You can explain why two fairness measures cannot both hold, and you ask for the errors per group.",
+    ],
+    curriculumHeading: "The eight lessons",
+    curriculumIntro:
+      "Every lesson comes with an exercise. The lessons open once you are signed in with your learning account.",
+    minutes: (count) => `${count} min`,
+    quiz: ({ questions, minutes, percent }) =>
+      `After the last lesson a final quiz opens, with ${questions} questions and ${minutes} minutes to answer them. You pass with ${percent} percent and can then download your completion record as a PDF.`,
+    nextCourse: "Continue to the EU AI Act Course",
+    notesHeading: "Completion record and sources",
+    evidenceHeading: "What the completion record shows",
+    evidence: [
+      "It records that you completed the course and how your final quiz went. The quiz runs in your browser.",
+      "It is not accredited, server-verified or an official or professional qualification.",
+    ],
+    limitsHeading: "Sources and limits",
+    limits: [
+      "Each lesson lists its sources and the claims that may change over time.",
+      "The course is not legal advice. If your own job or a case of discrimination is at stake, ask a specialist to assess it.",
+    ],
   },
 };
 
@@ -225,7 +248,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       locale: locale === "en" ? "en_GB" : "de_DE",
       alternateLocale: [locale === "en" ? "de_DE" : "en_GB"],
-      // The share image is this route's opengraph-image.tsx (the Lemons card, SPEC §3.15).
+      // The share image is this route's opengraph-image.tsx (the Lemons card).
     },
   };
 }
@@ -283,15 +306,100 @@ function courseGraph(locale: Locale) {
   };
 }
 
+/**
+ * The course's own claim check: the post as it is shared, what the check
+ * found, and the solution behind a native disclosure.
+ */
+function PostExercise({
+  excerpt,
+  copy,
+}: {
+  readonly excerpt: CourseExcerpt<ClaimCheckerProps>;
+  readonly copy: LandingCopy["excerpt"];
+}) {
+  const { claims, draft, sources } = excerpt.exercise.props;
+  const quoteOf = (claimId: string) =>
+    draft.find((segment) => segment.claimId === claimId)?.text ?? "";
+  return (
+    <section className={`${SITE_CONTAINER} pt-14 lg:pt-24`}>
+      <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
+          <h2 className={SITE_H2}>{copy.heading}</h2>
+          <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-muted-foreground">
+            {copy.body}
+          </p>
+          <blockquote
+            className={`${SITE_PAPER} mt-8 px-6 py-7 text-[1.375rem] font-bold leading-[1.5] text-pretty sm:px-10 sm:py-10 sm:text-[1.75rem]`}
+          >
+            {draft.map((segment, index) =>
+              segment.claimId ? (
+                <span
+                  key={index}
+                  className="underline decoration-[#b73a15] decoration-[3px] underline-offset-[6px]"
+                >
+                  {unbroken(segment.text)}
+                </span>
+              ) : (
+                segment.text
+              ),
+            )}
+          </blockquote>
+        </div>
+        <div className="min-w-0">
+          <h3 className={SITE_H3}>{copy.checksHeading}</h3>
+          <dl className="mt-4 border-b border-border">
+            {sources.map((source) => (
+              <div
+                key={source.id}
+                className="border-t border-border py-4 text-[1.0625rem] leading-relaxed"
+              >
+                <dt className="font-bold">{source.label}</dt>
+                <dd className="mt-1">{unbroken(source.text)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+      <details className="group mt-8">
+        <summary
+          className={`${SITE_BUTTON_QUIET} list-none [&::-webkit-details-marker]:hidden`}
+        >
+          <span className="group-open:hidden">{copy.show}</span>
+          <span className="hidden group-open:inline">{copy.hide}</span>
+        </summary>
+        <ul className="mt-7 border-b border-border">
+          {claims.map((claim) => (
+            <li
+              key={claim.id}
+              className="grid gap-x-8 gap-y-1 border-t border-border py-4 text-[1.0625rem] leading-relaxed lg:grid-cols-[minmax(0,1.1fr)_8rem_minmax(0,2fr)]"
+            >
+              <span className="min-w-0">{unbroken(quoteOf(claim.id))}</span>
+              <strong>{copy.verdicts[claim.verdict]}</strong>
+              <span className="min-w-0">{claim.why}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <p className="mt-5 text-muted-foreground">
+        {copy.source(excerpt.position)}
+      </p>
+    </section>
+  );
+}
+
 export default async function KiUndGesellschaftLandingPage() {
   const locale = resolveFoundationCourseContentLocale(
     COURSE_SLUG,
     await getRequestLocale(),
   );
   const copy = LANDING_COPY[locale];
-  const blocks = getBlocks(COURSE_SLUG, locale);
-  const totalLessons = getTotalLessonCount(COURSE_SLUG, locale);
-  const courseHref = localizeHref(`${COURSE_PATH}/kurs`, locale);
+  const lessons = getAllLessons(COURSE_SLUG, locale);
+  const post = courseExcerpt<ClaimCheckerProps>(
+    lessons,
+    "fakes-2-1",
+    "claim-checker",
+  );
+  const coursePath = `${COURSE_PATH}/kurs`;
 
   return (
     <>
@@ -299,65 +407,98 @@ export default async function KiUndGesellschaftLandingPage() {
         data={courseGraph(locale)}
         id="ki-und-gesellschaft-landing-jsonld"
       />
-      <TechnicalCourseFrame courseId={COURSE_SLUG} lang={locale}>
-        <TechnicalCourseHeader
-          eyebrow={copy.eyebrow}
-          title={`${copy.heading} ${copy.headingAccent}`}
-          intro={copy.introduction}
-          primaryAction={
-            <Link
-              href={courseHref}
-              prefetch={false}
-              className={TECHNICAL_COURSE_PRIMARY_ACTION_CLASS}
-            >
-              {copy.start} <span aria-hidden="true">→</span>
-            </Link>
-          }
-          facts={copy.facts}
-          factsLabel={copy.factsLabel}
-          progress={
-            <TechnicalCourseProgressBar
-              courseSlug={COURSE_SLUG}
-              totalLessons={totalLessons}
-              label={copy.progressLabel}
-              unitLabel={copy.lessonsLabel}
+      <CourseLanding courseId={COURSE_SLUG} lang={locale}>
+        {/* The band runs on below the head: the crowd stands on its lower edge. */}
+        <div data-band="pink">
+          <PageHead
+            band="pink"
+            title={copy.heading}
+            titleClassName="max-w-[15ch]"
+            className="[&>div]:pb-10 lg:[&>div]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:[&>div]:pb-14"
+            picture={
+              <div className="min-w-0">
+                <p className="max-w-[46ch] text-lg leading-relaxed text-pretty">
+                  {copy.introduction}
+                </p>
+                <div className="mt-7">
+                  <CourseStart
+                    href={localizeHref(coursePath, locale)}
+                    label={copy.start}
+                    facts={copy.facts}
+                    signInNote={courseSignInNote(COURSE_SLUG, locale)}
+                    progress={
+                      <TechnicalCourseProgressBar
+                        courseSlug={COURSE_SLUG}
+                        totalLessons={lessons.length}
+                        label={copy.progressLabel}
+                        unitLabel={copy.lessonsLabel}
+                      />
+                    }
+                  />
+                </div>
+              </div>
+            }
+          />
+          <div className={SITE_CONTAINER}>
+            <CoursePicture
+              slug={COURSE_SLUG}
+              sizes="(min-width: 1280px) 74rem, (min-width: 640px) 94vw, 150vw"
+              className="aspect-[4/3] sm:aspect-[16/7]"
             />
-          }
-        />
+          </div>
+        </div>
 
-        <CourseLandingSection title={copy.whyHeading}>
-          <CourseOutcomeList
-            items={copy.methods.map((method) => ({
-              title: method.title,
-              detail: method.body,
-            }))}
-          />
-        </CourseLandingSection>
+        {post ? <PostExercise excerpt={post} copy={copy.excerpt} /> : null}
 
-        <CourseLandingSection title={copy.curriculumHeading}>
-          <CourseBlockLedger
-            rows={blocks.map((block, index) => ({
-              id: block.id,
-              number: String(index + 1).padStart(2, "0"),
-              title: block.title,
-              description: block.description,
-              meta: `${block.lessons.length} ${copy.lessonsLabel} · ${copy.minutes(block.durationMinutes)}`,
-            }))}
+        <div className={`${SITE_CONTAINER} pt-16 lg:pt-28`}>
+          <CourseOutcomes
+            wide
+            title={copy.outcomesHeading}
+            items={copy.outcomes}
           />
+        </div>
+
+        <CourseLessonPlan
+          title={copy.curriculumHeading}
+          intro={copy.curriculumIntro}
+          modules={getBlocks(COURSE_SLUG, locale).map((block) => ({
+            id: block.id,
+            title: block.title,
+            lessons: block.lessons.map((lesson) => ({
+              id: lesson.id,
+              title: lesson.title,
+              task: lessonTask(lesson),
+              minutes: copy.minutes(lesson.durationMinutes),
+              href: localizeHref(
+                `${coursePath}/${block.id}#lesson=${lesson.id}`,
+                locale,
+              ),
+            })),
+          }))}
+        >
+          <p>
+            {unbroken(
+              copy.quiz(finalQuizFacts(getCourseConfig(COURSE_SLUG, locale))),
+            )}
+          </p>
           <CourseNextLink href={localizeHref("/eu-ai-act-kurs", locale)}>
             {copy.nextCourse}
           </CourseNextLink>
-        </CourseLandingSection>
+        </CourseLessonPlan>
 
-        <CourseBoundaryDetails summary={copy.boundarySummary}>
-          <CourseBoundaryColumn
-            title={copy.evidenceHeading}
-            className="lg:col-span-2"
-          >
-            <CourseNoteList items={copy.evidence} />
-          </CourseBoundaryColumn>
-        </CourseBoundaryDetails>
-      </TechnicalCourseFrame>
+        <CourseNotes title={copy.notesHeading}>
+          <CourseNote title={copy.evidenceHeading}>
+            {copy.evidence.map((note) => (
+              <p key={note}>{note}</p>
+            ))}
+          </CourseNote>
+          <CourseNote title={copy.limitsHeading}>
+            {copy.limits.map((note) => (
+              <p key={note}>{note}</p>
+            ))}
+          </CourseNote>
+        </CourseNotes>
+      </CourseLanding>
     </>
   );
 }

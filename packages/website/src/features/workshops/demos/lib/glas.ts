@@ -1,7 +1,6 @@
 /**
- * Glas: the design language of the demos (the /demos hub and the six
- * /demos/<slug> pages) and of nothing else on the site. The rest of the site
- * keeps Werkglas (src/lib/glass.ts), square corners and paper.
+ * Glas: the design language of the demo pages (/demos/<slug>) and of nothing
+ * else on the site, which has no glass at all (src/lib/glass.test.ts).
  *
  * Glas is the control layer that floats over the content: docks, sheets,
  * the intro card, readouts, the thumb that turns into a lens while you drag
@@ -243,8 +242,8 @@ export function poolComposite(plakat: PlakatKey, pool: GlasPool): string {
 /* ── Budget ────────────────────────────────────────────────────────────── */
 
 /**
- * Live backdrop-filter surfaces visible at the same time, counting the
- * site's desktop nav (Werkglas). The lens costs no filter; a sheet at its
+ * Live backdrop-filter surfaces visible at the same time, the site's
+ * own bars being opaque. The lens costs no filter; a sheet at its
  * large detent switches its own glass off.
  */
 export const GLAS_LIVE_BUDGET = { phone: 3, desktop: 5 } as const;

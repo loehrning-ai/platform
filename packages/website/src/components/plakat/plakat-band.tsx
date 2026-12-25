@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { cx } from "@/components/werk/cx";
 import { plakatClass, type PlakatKey } from "@/lib/plakat/palettes";
-import { CornerDots } from "./corner-dots";
 
 export type PlakatBandProps = {
   readonly children: ReactNode;
@@ -29,35 +28,23 @@ export type PlakatBandProps = {
    * area; a strip left a phone band nearly all type.
    */
   readonly artPhoneLayout?: "strip" | "poster";
-  /**
-   * The IDEA poster's four corner dots, 16px inside the band's own corners
-   * (the /demos band). Poster art inside the band then takes
-   * `cornerDots={false}`, so the dots mark the band, not a poster in it.
-   * With `artPhone`, the bottom pair shows only from lg: below lg it would
-   * sit on the strip numeral's baseline (a Kobalt dot beside a Himbeere
-   * "02" reads as ".02"). The content then starts 36px down on phones, so
-   * the top dots stay clear of the caps line.
-   */
-  readonly cornerDots?: boolean;
   /** Extra classes for the inner content container (an inline-size container). */
   readonly contentClassName?: string;
   readonly className?: string;
 };
 
 /**
- * The poster band (Werkzeichnung v2, SPEC §3.1): a full-width in-flow
- * section in one scene (`plakat-*`), with the scene's ground, ink and ring.
- * It supersedes the paper CoverBand on workshops, courses, demos and the
- * blog; CoverBand stays for the home fallback scene.
+ * The poster band: a full-width in-flow section in one scene (`plakat-*`),
+ * with the scene's ground, ink and focus ring. The book's chapter bands and
+ * the closing band of a demo use it; a workshop page has its own
+ * (components/workshops/workshop-band.tsx).
  *
- * Type budget: two or three sizes per band. The caps line (14px, 17px in
- * autumn), the poster title (`.poster-title` with `posterTitleFallbackStyle()`), and
- * one body size of 17px for the lede, subtitle, buttons (`tone="scene"`) and
- * a short access line. No hairline, box, card, question card, meta list,
- * `text-caption` or `text-label` inside a band: facts move to paper below.
+ * Two or three type sizes per band: the plain line above the title
+ * (CapsLine), the title (`.poster-title` with `posterTitleStyle()`) and one
+ * body size of 17px. No line, box or card inside a band.
  *
- * The H1 is the LCP element: never animated, never under art. `data-cover-band`
- * stays for the tests and e2e specs that select a cover.
+ * The title is the LCP element: never animated, never under art.
+ * `data-cover-band` stays for the tests and e2e specs that select a cover.
  */
 export function PlakatBand({
   children,
@@ -66,7 +53,6 @@ export function PlakatBand({
   art,
   artPhone,
   artPhoneLayout = "strip",
-  cornerDots = false,
   contentClassName,
   className,
 }: PlakatBandProps) {
@@ -77,16 +63,6 @@ export function PlakatBand({
       data-plakat={plakat}
       className={cx(plakatClass(plakat), "relative isolate overflow-hidden", className)}
     >
-      {cornerDots ? (
-        artPhone ? (
-          <>
-            <CornerDots corners="top" />
-            <CornerDots corners="bottom" className="hidden lg:block" />
-          </>
-        ) : (
-          <CornerDots />
-        )
-      ) : null}
       {art ? (
         <div
           aria-hidden="true"
@@ -98,8 +74,7 @@ export function PlakatBand({
       ) : null}
       <div
         className={cx(
-          "@container relative mx-auto max-w-[75rem] px-4 sm:px-6 sm:pt-10 lg:py-16",
-          cornerDots ? "pt-9" : "pt-5",
+          "@container relative mx-auto max-w-[75rem] px-4 pt-5 sm:px-6 sm:pt-10 lg:py-16",
           art && "lg:pr-[calc(min(36vw,30rem)+3rem)]",
           contentClassName,
         )}

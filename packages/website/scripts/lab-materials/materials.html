@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Testmaterial, Satz 1</title>
+<!-- Source of the eight test papers of the lab. Every name, brand, number and
+     place on them is invented. build.mjs photographs each [data-paper] element. -->
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { background: #fff; padding: 40px; color: #16181d; }
+[data-paper] { position: relative; margin-bottom: 60px; overflow: hidden; }
+.hand { font-family: "Caveat"; }
+
+/* 07 Notizzettel */
+.note { width: 620px; height: 560px; padding: 54px 50px; background: #ffe45c; font: 600 52px/1.18 "Caveat"; color: #1d2f7c; }
+.note u { text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.note p + p { margin-top: 26px; }
+
+/* 09 E-Mail */
+.mail { width: 820px; padding: 46px 54px 54px; background: #fff; border: 1px solid #c9ced6; font: 400 20px/1.52 "PT Sans"; }
+.mail h1 { font: 700 27px/1.25 "PT Sans"; margin-bottom: 18px; }
+.mail dl { display: grid; grid-template-columns: 60px 1fr; gap: 3px 12px; font-size: 17px; color: #4c5561; padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid #d8dce2; }
+.mail dd { margin: 0; color: #16181d; }
+.mail p + p { margin-top: 15px; }
+
+/* 11 Preisschilder */
+.shelf { width: 1180px; height: 560px; padding: 0 40px; background: #dfe4e7; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; align-items: center; }
+.shelf::before { content: ""; position: absolute; inset: 64px 0 auto; height: 432px; background: #b9c1c6; }
+.tag { position: relative; background: #fff; height: 372px; padding: 22px 26px; font-family: "PT Sans"; display: flex; flex-direction: column; }
+.tag b { font-size: 34px; line-height: 1.1; }
+.tag span { font-size: 24px; line-height: 1.3; margin-top: 8px; }
+.tag strong { margin-top: auto; font: 700 104px/0.9 "PT Sans"; letter-spacing: -0.03em; }
+.tag strong sup { font-size: 50px; line-height: 1; vertical-align: 44px; margin-left: 4px; }
+.tag small { font-size: 18px; color: #4c5561; margin-top: 14px; }
+.tag.sale { background: #ffd500; }
+.tag.sale i { position: absolute; right: 0; top: 150px; background: #d3121c; color: #fff; font: 700 27px/1 "PT Sans"; padding: 13px 18px; }
+
+/* 13 Speisekarte */
+.menu { width: 800px; padding: 60px 70px 46px; background: #fbf7ec; font: 400 23px/1.35 "Lora"; color: #2a2118; }
+.menu h1 { font: 700 54px/1 "Playfair Display"; text-align: center; color: #7a1f1c; }
+.menu h1 + p { text-align: center; font-style: italic; margin: 10px 0 30px; }
+.menu h2 { font: 600 27px/1.2 "Playfair Display"; color: #7a1f1c; margin: 26px 0 8px; }
+.menu li { list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 5px 0; }
+.menu ul { padding: 0; }
+.menu li::before { order: 2; content: ""; flex: 1; border-bottom: 2px dotted #b9a98c; }
+.menu li span { order: 1; }
+.menu li b { order: 3; font-weight: 500; }
+.menu sup { font-size: 15px; letter-spacing: 0.03em; margin-left: 4px; }
+.menu .key { margin-top: 30px; padding-top: 16px; border-top: 2px solid #7a1f1c; font-size: 16px; line-height: 1.5; }
+
+/* 15 Matheheft */
+.squared { width: 800px; height: 780px; padding: 80px 0 0 160px; background-color: #fdfdfb; background-image: linear-gradient(#bcd2e8 1px, transparent 1px), linear-gradient(90deg, #bcd2e8 1px, transparent 1px); background-size: 40px 40px; font: 600 48px/80px "Caveat"; color: #20348f; }
+.squared::before { content: ""; position: absolute; left: 119px; top: 0; bottom: 0; width: 2px; background: #e4837f; }
+.squared p { white-space: pre; }
+.squared .t { font-size: 40px; text-decoration: underline; text-underline-offset: 8px; }
+.squared .r { text-decoration: underline double; text-underline-offset: 9px; }
+
+/* 17 Fahrplan */
+.board { width: 980px; background: #ffd91c; padding: 34px 40px 36px; font-family: "PT Sans"; color: #111; }
+.board h1 { font: 700 62px/1 "PT Sans"; }
+.board h1 small { font: 400 27px/1 "PT Sans"; float: right; margin-top: 25px; }
+.board h1 + p { font-size: 24px; margin: 8px 0 22px; }
+.board table { width: 100%; border-collapse: collapse; background: #fff; }
+.board th { text-align: left; font-size: 19px; font-weight: 400; padding: 10px 14px; border-bottom: 3px solid #111; }
+.board td { font-size: 29px; padding: 13px 14px; border-bottom: 1px solid #a7a7a7; vertical-align: baseline; }
+.board td:nth-child(1), .board td:nth-child(4) { font-weight: 700; font-variant-numeric: tabular-nums; }
+.board td:nth-child(3) small { display: block; font-size: 19px; color: #444; }
+.board td sup { font-size: 19px; font-weight: 700; }
+.board .key { font-size: 21px; line-height: 1.55; margin-top: 20px; }
+
+/* 19 Rezeptkarte */
+.card { width: 980px; height: 640px; padding: 34px 56px; background: #fffdf5 repeating-linear-gradient(transparent 0 57px, #c8d8e4 57px 58px); background-position: 0 38px; font: 600 38px/58px "Caveat"; color: #3a2a20; }
+.card h1 { font: 700 54px/58px "Caveat"; color: #a4231d; margin-bottom: 0; }
+.card h1 small { font-size: 38px; color: #3a2a20; float: right; }
+.card ul { padding: 0; columns: 2; column-gap: 50px; }
+.card li { list-style: none; }
+.card::after { content: ""; position: absolute; right: 62px; bottom: 34px; width: 92px; height: 92px; border-radius: 50%; border: 9px solid rgba(146, 92, 45, 0.26); }
+
+/* 22 Nachrichten */
+.phone { width: 640px; padding: 30px 26px 34px; background: #e9edf3; font: 400 22px/1.38 "PT Sans"; }
+.phone h1 { font: 700 34px/1 "PT Sans"; margin: 6px 8px 20px; }
+.phone article { background: #fff; border-radius: 16px; padding: 16px 20px 18px; margin-top: 12px; }
+.phone header { display: flex; justify-content: space-between; font-size: 20px; margin-bottom: 5px; }
+.phone header b { font-size: 22px; }
+.phone header span { color: #66707d; }
+.phone .url { white-space: nowrap; color: #1a55b8; }
+</style>
+</head>
+<body>
+
+<section data-paper="nachschlagen" class="note">
+<p>Jonas (22):<br>Personalausweis<br>läuft ab!</p>
+<p>Was kostet der <u>neue</u>?<br>Wie lange gilt der?</p>
+</section>
+
+<section data-paper="mail" class="mail">
+<h1>Klassenfahrt 6b: bitte bis zum Ende lesen</h1>
+<dl><dt>Von</dt><dd>Sabine Wolter, Elternvertretung 6b</dd><dt>An</dt><dd>Eltern der Klasse 6b</dd><dt>Datum</dt><dd>Montag, 11. Januar 2027</dd></dl>
+<p>Liebe Eltern,</p>
+<p>am Elternabend haben wir lange über die Klassenfahrt gesprochen, und ich fasse gern noch einmal alles zusammen. Die 6b fährt vom 8. bis 12. Februar in die Jugendherberge am Silbersee. Der Bus startet am Montag um 8:15 Uhr hinter der Turnhalle, nicht vorne an der Straße.</p>
+<p>Die Fahrt sollte zuerst 95 Euro kosten. Weil der Förderverein den Bus bezuschusst, sind es jetzt 85 Euro pro Kind. Bitte überweist den Betrag auf das Klassenkonto, das ihr aus dem Schulplaner kennt, und schreibt den Namen des Kindes dazu.</p>
+<p>Die Einverständniserklärung gebt ihr bitte unterschrieben Herrn Brandt. Frau Adler sammelt in diesem Jahr keine Zettel ein, sie kümmert sich nur um die Zimmer. Wer eine Lebensmittelunverträglichkeit hat, schreibt sie gleich mit auf den Zettel.</p>
+<p>Geld und Zettel brauchen wir bis Montag, den 25. Januar.</p>
+<p>Viele Grüße<br>Sabine Wolter</p>
+<p>PS: Die Jugendherberge hat gerade angerufen und braucht die Zahlen früher. Bitte erledigt beides schon bis Freitag, den 22. Januar.</p>
+</section>
+
+<section data-paper="angebote" class="shelf">
+<div class="tag"><b>Waldtau Color</b><span>Flüssigwaschmittel<br>20 Waschladungen</span><strong>4<sup>45</sup></strong><small>Flasche, 1 Liter</small></div>
+<div class="tag"><b>Nordklar Color</b><span>Flüssigwaschmittel, XXL<br>65 Waschladungen</span><strong>14<sup>95</sup></strong><small>Vorteilskanister, 3,25 Liter</small></div>
+<div class="tag sale"><b>Frau Lina Color</b><span>Flüssigwaschmittel<br>35 Waschladungen</span><i>+ 5 gratis</i><strong>8<sup>60</sup></strong><small>Aktionsflasche, 2 Liter</small></div>
+</section>
+
+<section data-paper="speisekarte" class="menu">
+<h1>Zur Alten Mühle</h1>
+<p>Mittagskarte</p>
+<h2>Vorweg</h2>
+<ul>
+<li><span>1 Kürbissuppe mit Kernöl <sup>G, L</sup></span><b>6,20</b></li>
+<li><span>2 Feldsalat mit Walnüssen <sup>H, M</sup></span><b>7,90</b></li>
+</ul>
+<h2>Hauptgerichte</h2>
+<ul>
+<li><span>3 Käsespätzle mit Röstzwiebeln <sup>A, C, G</sup></span><b>11,50</b></li>
+<li><span>4 Gnocchi in Salbeibutter <sup>A, C, G, H</sup></span><b>12,80</b></li>
+<li><span>5 Schweineschnitzel mit Pommes <sup>A, C, G</sup></span><b>13,90</b></li>
+<li><span>6 Forelle Müllerin mit Kartoffeln <sup>A, D, G, H</sup></span><b>17,50</b></li>
+<li><span>7 Gemüsecurry mit Reis <sup>E, F, L</sup></span><b>12,20</b></li>
+<li><span>8 Linseneintopf <sup>L, M</sup></span><b>8,90</b></li>
+</ul>
+<h2>Danach</h2>
+<ul>
+<li><span>9 Apfelstrudel mit Vanillesoße <sup>A, C, G, H</sup></span><b>6,50</b></li>
+<li><span>10 Zwetschgenkompott mit Zimt</span><b>4,80</b></li>
+</ul>
+<p class="key"><b>Allergene:</b> A Gluten, C Eier, D Fisch, E Erdnüsse, F Soja, G Milch, H Schalenfrüchte (Nüsse), L Sellerie, M Senf</p>
+</section>
+
+<section data-paper="mathe" class="squared">
+<p class="t">S. 48 Nr. 5 c)</p>
+<p>3 · (x − 4) + 5  =  2x + 7</p>
+<p>   3x − 4 + 5  =  2x + 7</p>
+<p>         3x + 1  =  2x + 7    | − 2x</p>
+<p>           x + 1  =  7            | − 1</p>
+<p class="r">                x  =  6</p>
+</section>
+
+<section data-paper="fahrplan" class="board">
+<h1>Abfahrt <small>gültig ab 13. Dezember 2026</small></h1>
+<p>Lindental, Richtung Neustadt</p>
+<table>
+<thead><tr><th>Abfahrt</th><th>Zug</th><th>Über</th><th>an Neustadt</th><th>Gleis</th></tr></thead>
+<tbody>
+<tr><td>16:42</td><td>RE 7 <sup>①</sup></td><td>Kirchfeld<small>ohne weiteren Halt</small></td><td>17:12</td><td>2</td></tr>
+<tr><td>17:02</td><td>S 3</td><td>Aue, Kirchfeld, Mühlbach<small>hält überall</small></td><td>17:58</td><td>1</td></tr>
+<tr><td>17:12</td><td>RE 7 <sup>①</sup></td><td>Kirchfeld<small>ohne weiteren Halt</small></td><td>17:42</td><td>2</td></tr>
+<tr><td>17:21</td><td>RB 41 <sup>②</sup></td><td>Aue, Mühlbach</td><td>18:06</td><td>3</td></tr>
+<tr><td>17:26</td><td>RE 7 <sup>③</sup></td><td>Kirchfeld<small>ohne weiteren Halt</small></td><td>17:56</td><td>2</td></tr>
+<tr><td>17:32</td><td>S 3</td><td>Aue, Kirchfeld, Mühlbach<small>hält überall</small></td><td>18:28</td><td>1</td></tr>
+<tr><td>17:42</td><td>RE 7 <sup>①</sup></td><td>Kirchfeld<small>ohne weiteren Halt</small></td><td>18:12</td><td>2</td></tr>
+</tbody>
+</table>
+<p class="key"><b>①</b> nur montags bis freitags<br><b>②</b> täglich außer samstags<br><b>③</b> nur samstags und sonntags</p>
+</section>
+
+<section data-paper="rezept" class="card">
+<h1>Apfelpfannkuchen <small>für 4 Personen</small></h1>
+<ul>
+<li>240 g Mehl</li><li>480 ml Milch</li><li>4 Eier</li><li>60 g Zucker</li>
+<li>40 g Butter</li><li>8 g Backpulver</li><li>800 g Äpfel</li><li>1 Prise Salz</li>
+</ul>
+<p>Alles verrühren, Äpfel in Scheiben dazu.</p>
+<p>Teig 20 Minuten stehen lassen.</p>
+<p>Jede Seite 4 Minuten backen.</p>
+</section>
+
+<section data-paper="nachrichten" class="phone">
+<h1>Nachrichten</h1>
+<article><header><b>Paketdienst</b><span>21:48</span></header>1. Ihr Paket konnte nicht zugestellt werden. Bitte zahlen Sie 1,99 € Zollgebühr, sonst geht es zurück: <span class="url">paket-freigabe.example/zahlen</span></article>
+<article><header><b>Praxis Dr. Keller</b><span>18:05</span></header>2. Erinnerung an Ihren Termin am Dienstag, 19.01., um 10:30 Uhr. Wenn Sie nicht kommen können, rufen Sie uns bitte in der Praxis an.</article>
+<article><header><b>Unbekannte Nummer</b><span>17:31</span></header>3. Hallo Mama, mein Handy ist kaputt, das ist meine neue Nummer. Kannst du heute noch eine Rechnung für mich überweisen? 1.480 €, ich geb es dir morgen zurück.</article>
+<article><header><b>Stadtbücherei</b><span>16:00</span></header>4. Zwei Bücher sind am 20.01. fällig. Verlängern können Sie in Ihrem Konto oder bei uns an der Theke.</article>
+<article><header><b>Ihre Bank</b><span>14:12</span></header>5. Ihr Konto wird heute gesperrt. Bestätigen Sie innerhalb von 2 Stunden Ihre Zugangsdaten: <span class="url">bank-sicherheit.example/login</span></article>
+</section>
+
+</body>
+</html>
