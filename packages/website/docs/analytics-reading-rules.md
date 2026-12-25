@@ -364,18 +364,16 @@ identifier to an event would make all of them false at once.
 
 ## 8. Intentionally dark helpers
 
-`trackTermOpened`, `trackExternalBenchmarkVisible`, `trackDemoOpen`,
-`trackDemoFilter`, `trackDemoEngagedSeconds` and `trackDemoEmptyState` in
-`src/lib/analytics.ts` still run at their call sites. In development they log
+`trackDemoOpen`, `trackDemoFilter`, `trackDemoEngagedSeconds` and
+`trackDemoEmptyState` in `src/lib/analytics.ts` still run at their call sites. In development they log
 through `console.debug`. In production their event names are not in the
 registry, so the dispatcher drops them and nothing is sent.
 
-The reasons they stay unregistered: glossary ids are slugged from German labels,
-dwell time is a number, and the filter and empty-state events carry three
-properties, above the two-property cap.
+The reasons they stay unregistered: dwell time is a number, and the filter and
+empty-state events carry three properties, above the two-property cap.
 
-An empty or missing row for `term_opened`, `external_benchmark_visible`,
-`demo_opened` or the other demo gallery names is correct behaviour, not a bug.
+An empty or missing row for `demo_opened` or the other demo gallery names is
+correct behaviour, not a bug.
 
 ## 9. Billing
 

@@ -76,7 +76,6 @@ vi.mock("framer-motion", async () => {
   };
 });
 
-import { AiNativeQuizCertCta } from "@/features/courses/ai-native/components/kurs/quiz-cert-cta";
 import { CourseAssessmentCta } from "./course-assessment-cta";
 
 function courseSlice(
@@ -336,7 +335,7 @@ describe("<CourseAssessmentCta>", () => {
   });
 
   it("preserves the historical German AI-Native capstone alternative without calling it a verified project", () => {
-    render(<AiNativeQuizCertCta />);
+    render(<CourseAssessmentCta courseSlug="ai-native" />);
     resolveOwner();
 
     emitProgress(progressFor("ai-native", 8));
@@ -371,7 +370,7 @@ describe("<CourseAssessmentCta>", () => {
   });
 
   it("labels exact AI-Native project evidence as the applied-project path", () => {
-    render(<AiNativeQuizCertCta />);
+    render(<CourseAssessmentCta courseSlug="ai-native" />);
     resolveOwner();
 
     emitProgress(progressFor("ai-native", 9, false, false, true));

@@ -1,5 +1,4 @@
 /** Canonical data-freshness constants for educational content.
- *  Import from here instead of methodology-copy when you need dates only.
  *
  *  LAST_UPDATED is derived from SITE_CONTENT_DATE (content-freshness.ts),
  *  the single shared freshness source, so the footer and the machine
