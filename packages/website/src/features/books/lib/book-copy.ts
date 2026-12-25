@@ -15,6 +15,14 @@ export interface LocalizedBookDisplay {
   readonly adaptationNote: string;
 }
 
+/** The numbers of the finding on /buecher, as printed. */
+interface FindingFacts {
+  readonly pages: string;
+  readonly unread: string;
+  readonly range: string;
+  readonly period: string;
+}
+
 interface BookPageCopy {
   readonly metadata: {
     readonly title: string;
@@ -32,47 +40,32 @@ interface BookPageCopy {
     readonly freeReadingEdition: string;
   };
   readonly catalog: {
-    /** The band's caps line; it states the band numeral (the total minutes). */
-    readonly caps: (books: number, minutes: number) => string;
     readonly heading: string;
-    readonly lede: string;
-    readonly rowMeta: (edition: string, chapters: number, minutes: number) => string;
+    readonly lede: (title: string, minutes: number) => string;
+    /** Shown instead of the lede when the book has no edition in this language. */
+    readonly missing: string;
+    /** The chart the page leads with (figure h01-bars). Every number is a parameter. */
+    readonly finding: {
+      readonly claim: (factor: string) => string;
+      readonly reading: string;
+      readonly bar: (group: number, length: string, value: string) => string;
+      readonly source: (facts: FindingFacts) => string;
+    };
+    readonly chaptersHeading: string;
     readonly readChapter: (chapter: number) => string;
     readonly openBook: string;
     readonly pdfAfterLogin: (pages: number) => string;
-    /** Used by the detail page of a non-insight book. */
-    readonly byAuthor: (author: string) => string;
     readonly reviewed: (date: string) => string;
     readonly aggregates: (minHits: number) => string;
-    readonly companion: string;
+    readonly companion: (course: string) => string;
   };
+  /** The rows below the facts on the page about the book. */
   readonly detail: {
-    readonly context: string;
-    readonly contextBody: string;
-    readonly kicker: string;
-    readonly chapterCount: (count: number) => string;
-    readonly readingTime: (minutes: number) => string;
-    readonly reviewedLabel: string;
-    readonly materialLanguage: string;
-    readonly materialLanguageValue: string;
-    readonly format: string;
-    readonly extent: string;
-    readonly access: string;
-    readonly freeAccess: string;
-    readonly coverAlt: (title: string) => string;
-    readonly pdfAfterLogin: string;
-    readonly pdfUnavailable: string;
     readonly adaptationLabel: string;
-    readonly contentsAria: string;
-    readonly contentsHeading: string;
-    readonly contentsIntro: string;
-    readonly chapterAria: (title: string) => string;
-    readonly minutesShort: (minutes: number) => string;
     readonly companionPrefix: string;
     readonly backToCatalog: string;
   };
   readonly error: {
-    readonly eyebrow: string;
     readonly title: string;
     readonly body: string;
     readonly retry: string;
@@ -182,50 +175,34 @@ export const BOOK_PAGE_COPY: Readonly<Record<Locale, BookPageCopy>> = {
       freeReadingEdition: "Kostenlose HTML-Lesefassung",
     },
     catalog: {
-      caps: (books, minutes) =>
-        `Lernbücher · ${books} ${books === 1 ? "Buch" : "Bücher"} · ${minutes} Min. Lesezeit`,
-      heading: "Bücher zum Nachrechnen",
-      lede: "Jede Zahl mit Stichprobe, Zeitraum und Grenze. Kostenlos im Browser, ohne Konto.",
-      rowMeta: (edition, chapters, minutes) =>
-        `${edition} · ${chapters} Kapitel · ${minutes} Min.`,
+      heading: "Ein Buch über KI auf Firmenwebsites",
+      lede: (title, minutes) =>
+        `„${title}“ wertet Firmenwebsites, Stellenanzeigen und Pressemeldungen aus. Du liest es kostenlos im Browser und brauchst dafür etwa ${minutes} Minuten.`,
+      missing: "Das Buch lässt sich gerade nicht laden. Versuch es später noch einmal.",
+      finding: {
+        claim: (factor) => `Lange Startseiten erwähnen KI ${factor}\u00a0Mal so oft wie kurze`,
+        reading:
+          "Die Startseiten sind nach Textlänge in fünf gleich große Gruppen geteilt. Oben steht der Anteil mit dem Wort KI, unten die mittlere Textlänge in Zeichen (Median).",
+        bar: (group, length, value) =>
+          `Gruppe ${group} von 5, im Median ${length} Zeichen: ${value} mit dem Wort KI`,
+        source: ({ pages, unread, range, period }) =>
+          `Quelle: eigene Auswertung von ${pages} Startseiten, gelesen von ${period}. Das Intervall des Faktors reicht von ${range}. ${unread} Seiten ohne lesbaren Text fehlen. Die Zahlen zeigen einen Zusammenhang und keine Ursache, denn auf einer langen Seite ist mehr Platz für jedes Wort.`,
+      },
+      chaptersHeading: "Das findest du in den Kapiteln heraus",
       readChapter: (chapter) => `Kapitel ${chapter} lesen`,
       openBook: "Zum Buch",
       pdfAfterLogin: (pages) => `PDF, ${pages} Seiten, nach Anmeldung`,
-      byAuthor: (author) => `von ${author}`,
-      reviewed: (date) => `geprüft am ${date}`,
+      reviewed: (date) => `Zuletzt geprüft am ${date}.`,
       aggregates: (minHits) =>
-        `nur Aggregate, jede Zahl aus mindestens ${minHits} Treffern`,
-      companion: "Begleitkurs",
+        `Jede Zahl beruht auf mindestens ${minHits} Treffern.`,
+      companion: (course) => `Zum Kurs ${course}`,
     },
     detail: {
-      context: "Lernpfad · Stufe 6: Vertiefen",
-      contextBody:
-        "Das Lernbuch vertieft den begleitenden Kurs mit Quellen und Einordnung.",
-      kicker: "Lernbuch · Offene HTML-Lesefassung",
-      chapterCount: (count) => `${count} Kapitel`,
-      readingTime: (minutes) => `ca. ${minutes} Min.`,
-      reviewedLabel: "Geprüft",
-      materialLanguage: "Materialsprache",
-      materialLanguageValue: "Deutsch",
-      format: "Format",
-      extent: "Umfang",
-      access: "Online-Zugang",
-      freeAccess: "Kostenlos, ohne Konto",
-      coverAlt: (title) => `Deutsche Titelseite: ${title}`,
-      pdfAfterLogin: "Anmelden, um das deutsche PDF herunterzuladen",
-      pdfUnavailable: "PDF-Download in dieser Version nicht verfügbar",
       adaptationLabel: "Redaktioneller Hinweis",
-      contentsAria: "Inhaltsverzeichnis",
-      contentsHeading: "Inhaltsverzeichnis",
-      contentsIntro:
-        "Die Kapitel öffnen im deutschen Reader, der maßgeblichen Fassung.",
-      chapterAria: (title) => `Kapitel „${title}“ öffnen`,
-      minutesShort: (minutes) => `${minutes} Min.`,
       companionPrefix: "Begleitender Kurs",
       backToCatalog: "Zur Buchübersicht",
     },
     error: {
-      eyebrow: "Bücher",
       title: "Die Buchseite konnte nicht geladen werden.",
       body: "Lade die Seite erneut.",
       retry: "Erneut laden",
@@ -254,50 +231,34 @@ export const BOOK_PAGE_COPY: Readonly<Record<Locale, BookPageCopy>> = {
       freeReadingEdition: "Free English HTML reading edition",
     },
     catalog: {
-      caps: (books, minutes) =>
-        `Books · ${books} ${books === 1 ? "book" : "books"} · ${minutes} min read`,
-      heading: "Books you can check",
-      lede: "Every number with its sample, window and limit. Free in your browser, no account.",
-      rowMeta: (edition, chapters, minutes) =>
-        `${edition} · ${chapters} chapters · ${minutes} min`,
+      heading: "A book about AI on company websites",
+      lede: (title, minutes) =>
+        `“${title}” looks at company websites, job ads and press releases in Germany. You can read it for free in your browser in about ${minutes} minutes.`,
+      missing: "The book cannot be loaded right now. Please try again later.",
+      finding: {
+        claim: (factor) => `Long homepages mention AI ${factor} times as often as short ones`,
+        reading:
+          "The homepages are sorted by the length of their text into five equal groups. The share with the word AI is above each bar, the median number of characters below it.",
+        bar: (group, length, value) =>
+          `Group ${group} of 5, a median of ${length} characters: ${value} with the word AI`,
+        source: ({ pages, unread, range, period }) =>
+          `Source: my own analysis of ${pages} homepages, read from ${period}. The interval of the factor runs from ${range}. ${unread} pages without readable text are missing. The numbers show a link and no cause, because a long page has more room for any word.`,
+      },
+      chaptersHeading: "What you find out in the chapters",
       readChapter: (chapter) => `Read chapter ${chapter}`,
       openBook: "Open the book",
       pdfAfterLogin: (pages) => `German PDF, ${pages} pages, after sign-in`,
-      byAuthor: (author) => `by ${author}`,
-      reviewed: (date) => `reviewed ${date}`,
+      reviewed: (date) => `Last reviewed on ${date}.`,
       aggregates: (minHits) =>
-        `aggregates only, every number from at least ${minHits} hits`,
-      companion: "companion course",
+        `Every number rests on at least ${minHits} hits.`,
+      companion: (course) => `To the ${course} course`,
     },
     detail: {
-      context: "Learning path · Stage 6: Deepen",
-      contextBody:
-        "The book adds sources and context to its companion course.",
-      kicker: "Learning book · Open HTML reading edition",
-      chapterCount: (count) => `${count} chapters`,
-      readingTime: (minutes) => `approx. ${minutes} min`,
-      reviewedLabel: "Reviewed",
-      materialLanguage: "Material language",
-      materialLanguageValue: "English",
-      format: "Format",
-      extent: "Extent",
-      access: "Online access",
-      freeAccess: "Free, no account",
-      coverAlt: (title) => `Source-edition cover for ${title}`,
-      pdfAfterLogin: "Sign in to download the German PDF",
-      pdfUnavailable: "PDF download is unavailable in this version",
       adaptationLabel: "Editorial note",
-      contentsAria: "Table of contents",
-      contentsHeading: "Table of contents",
-      contentsIntro:
-        "The chapters open in the English reader, the maintained edition.",
-      chapterAria: (title) => `Open the chapter “${title}”`,
-      minutesShort: (minutes) => `${minutes} min`,
       companionPrefix: "Companion course",
       backToCatalog: "Back to books",
     },
     error: {
-      eyebrow: "Books",
       title: "The book page could not be loaded.",
       body: "Reload the page.",
       retry: "Reload",
@@ -343,7 +304,7 @@ export function getBookSourceInputs(
   );
 }
 
-/** The short name of a book's companion course, for the provenance line of the shelf. */
+/** The short name of a book's companion course, for the link on /buecher. */
 const COMPANION_COURSE: Readonly<Record<string, Readonly<Record<Locale, string>>>> = {
   "ki-landschaft": { de: "EU AI Act", en: "EU AI Act" },
   "ki-arbeitsalltag": { de: "KI-Führerschein", en: "Everyday AI Literacy" },

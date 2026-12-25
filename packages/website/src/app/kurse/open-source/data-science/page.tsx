@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { CourseOutcomes } from "@/features/courses/components/course-landing-sections";
+import {
+  TechnicalCourseChapters,
+  TechnicalCourseFigure,
+  TechnicalCourseHead,
+  TechnicalCourseLanding,
+  TechnicalCourseSource,
+} from "@/features/courses/components/technical-course-landing";
 import { DataScienceLocaleProvider } from "@/features/courses/data-science/components/locale-context";
+import { ConfoundingSimulator } from "@/features/courses/data-science/components/simulators/confounding-simulator";
 import { getDataScienceCourseCopy } from "@/features/courses/data-science/lib/course-copy";
 import {
   DATA_SCIENCE_CONFIG,
   DATA_SCIENCE_CONFIG_DE,
 } from "@/features/courses/data-science/lib/config";
-import {
-  DS_TRANSLATED_CORE_CHAPTER_IDS,
-  getDsTranslatedCoreChapterMeta,
-} from "@/features/courses/data-science/lib/localized-core-meta";
-import { getDsOverviewComponent } from "@/features/courses/data-science/lib/overview-content";
+import { getDsTranslatedCoreChapterMeta } from "@/features/courses/data-science/lib/localized-core-meta";
+import { dsChapterHref } from "@/features/courses/data-science/lib/routes";
+import { DS_NUMBERED_CHAPTER_IDS } from "@/features/courses/data-science/lib/types";
+import { SITE_CONTAINER } from "@/components/site/classes";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { JsonLd, SITE_URL, type JsonLdGraph } from "@/lib/seo/json-ld";
@@ -19,7 +26,6 @@ import {
   buildTechnicalCourseMetadata,
   technicalCourseHref,
 } from "@/features/courses/technical/routes";
-import { DataScienceLandingReaderShell } from "./landing-reader-shell";
 
 const CANONICAL_PATH = "/kurse/open-source/data-science";
 
@@ -38,18 +44,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DataScienceOverviewPage() {
   const locale = await getRequestLocale();
-  // Metas come from data and the overview component from its own loader, so
-  // this route never reaches the chapter loader map. Pulling the map in placed
-  // every chapter's client simulators in this page's eager client entry.
-  const chapters = DS_TRANSLATED_CORE_CHAPTER_IDS.map((id) => ({
+  // Metas come from data, never from the chapter registry: importing it would
+  // put every chapter's simulators into this page's client code.
+  const chapters = DS_NUMBERED_CHAPTER_IDS.map((id) => ({
     id,
     meta: getDsTranslatedCoreChapterMeta(id, locale),
+    href: dsChapterHref(id, locale),
   }));
-  const overview = chapters[0];
-  const next = chapters[1];
-  if (!overview || overview.id !== "home") {
-    throw new Error("Data Science locale bundle is missing its overview.");
-  }
   const copy = getDataScienceCourseCopy(locale);
   const course = buildTechnicalCourseJsonLd({
     courseSlug: "data-science",
@@ -57,9 +58,7 @@ export default async function DataScienceOverviewPage() {
     name: (locale === "en" ? DATA_SCIENCE_CONFIG : DATA_SCIENCE_CONFIG_DE)
       .title,
     description: copy.jsonLdDescription,
-    teaches: chapters
-      .filter((chapter) => chapter.id !== "home")
-      .map((chapter) => chapter.meta.title),
+    teaches: chapters.map((chapter) => chapter.meta.title),
     timeRequired: "PT2H",
   });
   const { "@context": _context, ...courseNode } = course;
@@ -103,40 +102,71 @@ export default async function DataScienceOverviewPage() {
       },
     ],
   };
-  const OverviewComponent = await getDsOverviewComponent(locale);
+  const landing = copy.landing;
 
   return (
-    <DataScienceLandingReaderShell
-      locale={locale}
-      chapters={chapters.map((chapter) => chapter.meta)}
-    >
+    <>
       <JsonLd data={courseJsonLd} id="data-science-course-jsonld" />
-      <DataScienceLocaleProvider locale={locale}>
-        {/* `ov-landing` scopes the phone layer in ds-v8-scope.css: below sm
-            the overview drops the card grid for Werkzeichnung hairline rows.
-            From sm the landing renders exactly as before. */}
-        <div className="content ov-landing min-w-0">
-          <OverviewComponent chapter={overview.meta} />
-          <nav
-            className="tb mt-12 min-w-0 flex-wrap gap-3"
-            aria-label={copy.reader.paginationLabel}
-          >
-            <span aria-hidden="true" />
-            {next && (
-              <Link
-                className="btn btn-primary max-w-full break-words [overflow-wrap:anywhere]"
-                href={technicalCourseHref("data-science", locale, {
-                  kind: "chapter",
-                  chapterId: next.id,
-                })}
-                prefetch={false}
-              >
-                {copy.reader.next}
-              </Link>
-            )}
-          </nav>
+      <TechnicalCourseLanding courseSlug="data-science" locale={locale}>
+        <TechnicalCourseHead
+          courseSlug="data-science"
+          locale={locale}
+          band="sky"
+          title={landing.title}
+          lead={landing.lead}
+          facts={landing.facts}
+          startHref={dsChapterHref("fund", locale)}
+          units={chapters.map(({ id, meta, href }) => ({
+            id,
+            title: meta.title,
+            href,
+          }))}
+          finish={{
+            href: technicalCourseHref("data-science", locale, {
+              kind: "certificate",
+            }),
+            label: landing.finish,
+          }}
+          progressLabel={landing.progressLabel}
+          unitLabel={landing.unitLabel}
+        />
+
+        <TechnicalCourseFigure
+          title={landing.figure.title}
+          text={landing.figure.text}
+          source={{ href: dsChapterHref("causal", locale), label: landing.figure.source }}
+        >
+          <DataScienceLocaleProvider locale={locale}>
+            <ConfoundingSimulator />
+          </DataScienceLocaleProvider>
+        </TechnicalCourseFigure>
+
+        <div className={`${SITE_CONTAINER} pt-16 lg:pt-28`}>
+          <CourseOutcomes
+            title={landing.outcomesTitle}
+            items={landing.outcomes}
+            wide
+          />
         </div>
-      </DataScienceLocaleProvider>
-    </DataScienceLandingReaderShell>
+
+        <TechnicalCourseChapters
+          courseSlug="data-science"
+          locale={locale}
+          id="chapters"
+          title={landing.chaptersTitle}
+          intro={landing.chaptersIntro}
+          rows={chapters.map(({ id, meta, href }) => ({
+            id,
+            title: meta.title,
+            text: landing.chapters[id],
+            minutes: meta.estimatedMinutes,
+            href,
+            unitIds: [id],
+          }))}
+        />
+
+        <TechnicalCourseSource courseSlug="data-science" locale={locale} />
+      </TechnicalCourseLanding>
+    </>
   );
 }

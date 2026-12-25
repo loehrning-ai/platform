@@ -1617,7 +1617,7 @@ const CV_ENGINE_TOOL_ARTIFACT = {
   title: "CV Engine",
   eyebrow: "Werkzeug · Lebenslauf-Rendering",
   description:
-    "Lokaler YAML-zu-PDF-Build für einseitige Lebensläufe, mit Browser-Editor, A4-Vorschau und optionaler KI. Eine zweite Seite lehnt der Build ab.",
+    "CV Engine macht aus einer Textdatei einen Lebenslauf als PDF, genau eine A4-Seite lang. Wird der Text zu lang, bricht das Programm ab.",
   href: `/open-source/tools/${CV_ENGINE_SLUG}`,
   // Exact string, not a near miss: the detail route maps `"Englisch"` to
   // `inLanguage: "en"` in its JSON-LD and silently falls back to `"de"` for
@@ -1653,27 +1653,27 @@ const CV_ENGINE_TOOL_ARTIFACT = {
   //
   // The same commit has to rewrite `guide.statusNote` and `guide.dataFlow`
   // below and their English twins in display-copy.ts, because both tell the
-  // reader the tool runs on their own machine, and the hub eyebrow in
+  // reader the tool runs on their own machine, and the hub introduction in
   // display-copy.ts, which promises a tool you run yourself.
   delivery: "internal-route",
   launchHref: `/open-source/tools/${CV_ENGINE_SLUG}/live`,
   guide: {
     status: "experimental",
     statusNote:
-      "Das Schema in cv.yaml und die Vorlagen können sich noch ändern, es gibt keine gehostete Instanz, und Antworten auf Issues sind nicht garantiert. Du betreibst das Werkzeug selbst auf deinem Rechner. Das Live-Beispiel zeigt vorab gebaute Seiten einer erfundenen Person. Lies vor dem Konfigurieren docs/data-flow.md im Repository. Das Diagramm darin zeigt, welche Datenwege lokal bleiben.",
+      "Das Format von cv.yaml und die Vorlagen können sich noch ändern. Du betreibst das Werkzeug selbst auf deinem Rechner, eine gehostete Version gibt es nicht. Ich kann nicht versprechen, dass ich auf jedes Issue antworte. Lies docs/data-flow.md im Repository, bevor du etwas konfigurierst. Dort steht, welche Daten auf deinem Rechner bleiben.",
     dataFlow:
-      "Der Kern rendert lokal: cv.yaml, Schriften und CSS bleiben im Checkout; der PDF-Build öffnet keinen Socket und braucht keinen API-Schlüssel. Ohne Konfiguration spricht der Editor nur mit 127.0.0.1 und hält Dokumente im Arbeitsspeicher; dauerhaft speichert nur die selbst betriebene Supabase-Variante (DEPLOY.md). Optionaler KI-Import und Textgenerierung rufen mit deinem Schlüssel nach außen oder bleiben mit Ollama lokal. Das Live-Beispiel hier im Browser lädt nur fertige Seiten einer erfundenen Person; dein eigener Lebenslauf bleibt auf deinem Rechner.",
+      "Der Kern arbeitet auf deinem Rechner. Deine cv.yaml, die Schriften und das CSS bleiben im Ordner des Programms. Der PDF-Build braucht weder Netz noch API-Schlüssel. Ohne Konfiguration spricht der Editor nur mit 127.0.0.1 und hält Dokumente im Arbeitsspeicher. Dauerhaft speichert nur die Supabase-Variante, die du selbst betreibst (DEPLOY.md). Der optionale KI-Import und die Textgenerierung schicken Text mit deinem Schlüssel an deinen Anbieter oder bleiben mit Ollama lokal. Das Beispiel hier im Browser lädt nur fertige Seiten einer erfundenen Person.",
     prerequisites: [
       {
         label: "Python 3.13",
         detail:
-          "Engine und Editor laufen auf CPython 3.13; ältere Versionen sind ungetestet.",
+          "Programm und Editor laufen mit CPython 3.13. Ältere Versionen sind nicht getestet.",
         href: "https://www.python.org/downloads/",
       },
       {
         label: "Pango und Cairo",
         detail:
-          "WeasyPrint setzt das PDF mit diesen Systembibliotheken. Fehlen sie, scheitert der erste Build mit einem Bibliotheksfehler.",
+          "WeasyPrint setzt das PDF mit diesen Systembibliotheken. Ohne sie scheitert der erste Build.",
         href: "https://doc.courtbouillon.org/weasyprint/stable/first_steps.html",
       },
       {
@@ -1684,7 +1684,7 @@ const CV_ENGINE_TOOL_ARTIFACT = {
     ],
     installation: {
       summary:
-        "Du fixierst den Checkout auf den geprüften Quellstand und installierst ihn in einer eigenen virtuellen Umgebung, ohne Account, externen Server oder Schlüssel.",
+        "Das sind dieselben Schritte wie in dem einen Befehl, nur einzeln. Du brauchst kein Konto, keinen Server und keinen Schlüssel.",
       steps: [
         {
           title: "Systembibliotheken installieren",
@@ -1706,16 +1706,16 @@ const CV_ENGINE_TOOL_ARTIFACT = {
           command: "(cd cv-engine && python3 -m venv .venv)",
         },
         {
-          title: "Abhängigkeiten hash-gepinnt installieren",
+          title: "Abhängigkeiten installieren",
           detail:
-            "requirements.lock enthält für jedes Paket den erwarteten Hash; bei einer Abweichung bricht pip ab.",
+            "requirements.lock enthält für jedes Paket den erwarteten Hash. Weicht einer ab, bricht pip ab.",
           command:
             "(cd cv-engine && .venv/bin/python -m pip install --require-hashes -r requirements.lock)",
         },
         {
-          title: "Installation gegen die Testsuite prüfen",
+          title: "Installation prüfen",
           detail:
-            "Die Suite prüft Renderer, Schema, Importer und Sicherheitsregeln ohne laufenden Server. Die End-to-End-Tests brauchen einen gestarteten Editor und bleiben außen vor.",
+            "Die Tests prüfen Renderer, Schema, Importer und Sicherheitsregeln. Die End-to-End-Tests brauchen einen gestarteten Editor und fehlen hier deshalb.",
           command:
             "(cd cv-engine && .venv/bin/python -m pytest tests/ --ignore=tests/e2e)",
         },
@@ -1756,7 +1756,7 @@ const CV_ENGINE_TOOL_ARTIFACT = {
     },
     integration: {
       summary:
-        "content/cv.yaml ist eine gewöhnliche Textdatei: Git, Importer und CI arbeiten direkt mit ihr.",
+        "content/cv.yaml ist eine gewöhnliche Textdatei. Git, der Importer und deine CI arbeiten direkt mit ihr.",
       targets: [
         "YAML",
         "PDF",
@@ -1770,7 +1770,7 @@ const CV_ENGINE_TOOL_ARTIFACT = {
         {
           title: "Den Lebenslauf versionieren",
           detail:
-            "Jede Änderung wird ein Diff, den du auch nach Jahren nachliest. Versioniere content/cv.yaml nur in deinem eigenen privaten Repository.",
+            "In Git siehst du auch nach Jahren, was du wann geändert hast. Versioniere content/cv.yaml nur in deinem eigenen privaten Repository.",
         },
         {
           title: "Vorhandene Dateien einlesen",
@@ -1780,7 +1780,7 @@ const CV_ENGINE_TOOL_ARTIFACT = {
         {
           title: "Den Build in eine Pipeline hängen",
           detail:
-            "Der Exit-Code ist die Schnittstelle: 0 nur bei genau einer Seite. So taugt der Aufruf ohne weiteren Code als CI-Gate.",
+            "Der Build endet nur bei genau einer Seite mit Exit-Code 0. Das kann eine Pipeline ohne weiteren Code prüfen.",
           command:
             "(cd cv-engine && .venv/bin/python engine/build.py --output dist/cv.pdf)",
         },
@@ -1812,7 +1812,7 @@ const CV_ENGINE_TOOL_ARTIFACT = {
         sourcePath: "docs/screenshots/form-experience.png",
         alt: "Das Editor-Formular bei Experience: pro Eintrag eine Karte mit beschrifteten Feldern für Rolle, Firma, Zeitraum und Stichpunkte, dazu Pfeile zum Umsortieren.",
         caption:
-          "Jedes Feld ist beschriftet. Listen sortierst und kürzt du, ohne YAML anzufassen.",
+          "Im Formular ist jedes Feld beschriftet. Listen sortierst und kürzt du, ohne YAML anzufassen.",
         sha256:
           "d371b4d01fefeee52337b1ce2353ce5e1e18906d4da3be7d29bb0e7ac9c5407b",
         sizeBytes: 83782,
@@ -1824,7 +1824,7 @@ const CV_ENGINE_TOOL_ARTIFACT = {
         sourcePath: "docs/screenshots/yaml-view.png",
         alt: "Dieselbe Ansicht mit aktivem YAML-Tab: links der Rohtext mit Syntaxhervorhebung, rechts die unveränderte A4-Vorschau.",
         caption:
-          "Im YAML-Tab schreibst du direkt Text. Formular und Datei teilen eine Quelle.",
+          "Im YAML-Tab schreibst du den Text direkt. Formular und Datei teilen eine Quelle.",
         sha256:
           "49bdb3c9e7e41f2bf56f5b39a4e8808dfc23ec0a5a306152b7ad92ad915423c9",
         sizeBytes: 103048,
@@ -1840,7 +1840,7 @@ const CV_ENGINE_TOOL_ARTIFACT = {
         // different setting and are not shown here.
         alt: "Das geöffnete Darstellungsfeld über dem Formular: Regler für Akzentfarbe, Schrift, Dichte und Papierton, darunter Voreinstellungen wie Default, Forest oder Harvard Crimson.",
         caption:
-          "Passt der Text nicht auf eine Seite, änderst du Akzent, Schrift oder Dichte.",
+          "Passt der Text nicht auf eine Seite, änderst du hier Schrift oder Dichte.",
         sha256:
           "0bd73bcca2ab9b3d670a333e72b4ebcc5e5b03d9d060f7d7df4868d14dfe0bed",
         sizeBytes: 91666,
@@ -1870,13 +1870,13 @@ const CV_ENGINE_TOOL_ARTIFACT = {
     ],
     formula: {
       input: "cv.yaml",
-      process: "WeasyPrint setzt die A4-Seite und zählt die Seiten",
-      output: "cv.pdf, genau eine Seite",
+      process: "WeasyPrint setzt daraus die A4-Seite und zählt die Seiten",
+      output: "cv.pdf mit genau einer Seite",
     },
     // Every token comes from the installation and usage steps above.
     quickstart: {
       command: `git clone https://github.com/loehrning-ai/${CV_ENGINE_SLUG}.git && cd ${CV_ENGINE_SLUG} && git checkout ${CV_ENGINE_REVISION} && python3 -m venv .venv && .venv/bin/python -m pip install --require-hashes -r requirements.lock && cp content/cv.example.yaml content/cv.yaml && .venv/bin/python engine/build.py`,
-      note: "Vorher: brew install pango. Unter Debian oder Ubuntu: Schritt 1 der Installation unten. Braucht Python 3.13, läuft lokal, kein Schlüssel nötig.",
+      note: "Du brauchst Python 3.13 und Pango. Auf dem Mac installiert es brew install pango. Für Debian und Ubuntu steht der Befehl in der Anleitung. Einen API-Schlüssel brauchst du nicht.",
     },
     specimen: { kind: "drawn" },
   },
@@ -1907,7 +1907,7 @@ const REELCODE_TOOL_ARTIFACT = {
   title: "reelcode",
   eyebrow: "Werkzeug · Motion Design",
   description:
-    "Claude-Code-Plugin und Engine: Aus einer project.json wird ein Film mit Musik, in vier Formaten zugleich. Läuft lokal.",
+    "reelcode macht aus einer Textdatei einen kurzen Film mit Musik, gleich in vier Formaten. Mit Claude Code beschreibst du den Film in Worten.",
   href: `/open-source/tools/${REELCODE_SLUG}`,
   language: "Englisch",
   languageTag: "en",
@@ -1928,24 +1928,25 @@ const REELCODE_TOOL_ARTIFACT = {
   guide: {
     status: "experimental",
     statusNote:
-      "Version 0.1. Getestet unter macOS, unter Linux nur in der CI, nicht unter Windows. Das Format von project.json kann sich noch ändern, Antworten auf Issues sind nicht garantiert. Du betreibst das Werkzeug selbst.",
+      "Das ist Version 0.1. Getestet ist sie unter macOS. Unter Linux läuft sie nur in der automatischen Prüfung, unter Windows ist sie nicht getestet. Das Format von project.json kann sich noch ändern. Ich kann nicht versprechen, dass ich auf jedes Issue antworte.",
     dataFlow:
-      "Alles rendert lokal: ein Server auf 127.0.0.1, Chromium ohne Netz, capture lehnt fremde Adressen ab. Netz braucht nur das einmalige Setup (rund 1,2 GB für Chromium und Python-Pakete) und die optionale Sprachausgabe über ElevenLabs mit deinem eigenen Schlüssel.",
+      "Alles rendert auf deinem Rechner. Chromium läuft dabei ohne Netz, und fremde Adressen lehnt reelcode ab. Netz braucht nur das einmalige Einrichten, für rund 1,2 GB Chromium und Python-Pakete. Auch die optionale Sprachausgabe über ElevenLabs braucht Netz und deinen eigenen Schlüssel.",
     prerequisites: [
-      { label: "Node.js 20 oder neuer", detail: "Für CLI und Engine." },
-      { label: "ffmpeg", detail: "Schneidet und kodiert die Formate." },
+      { label: "Node.js 20 oder neuer", detail: "Damit läuft das Programm." },
+      { label: "ffmpeg", detail: "Schneidet und kodiert die Filme." },
       {
         label: "Python 3.12 oder uv",
-        detail: "Für Musik und Mischung auf dem Takt.",
+        detail: "Setzt und mischt die Musik auf dem Takt.",
       },
       {
         label: "Claude Code, optional",
         detail:
-          "Für das Plugin, das Entwurf, Prüfung und Nachbessern steuert.",
+          "Brauchst du nur für das Plugin, das Entwurf, Prüfung und Nachbessern steuert.",
       },
     ],
     installation: {
-      summary: "Klonen, auf den geprüften Stand wechseln, einmal einrichten.",
+      summary:
+        "Das sind dieselben Schritte wie in dem einen Befehl, nur einzeln.",
       steps: [
         {
           title: "Geprüften Quellstand auschecken",
@@ -1973,7 +1974,7 @@ const REELCODE_TOOL_ARTIFACT = {
     },
     usage: {
       summary:
-        "Du beschreibst den Film in project.json, reelcode rendert alle Formate.",
+        "Du beschreibst den Film in project.json, und reelcode rendert alle Formate.",
       steps: [
         {
           title: "Beispielfilm rendern",
@@ -1995,7 +1996,7 @@ const REELCODE_TOOL_ARTIFACT = {
     },
     integration: {
       summary:
-        "Am stärksten mit einem Coding-Agenten: Er schreibt project.json, bewertet seinen Entwurf auf einem Kontaktbogen und bessert nach.",
+        "Am besten arbeitet reelcode mit einem Coding-Agenten zusammen. Der Agent schreibt project.json, prüft seinen Entwurf auf einem Kontaktbogen und bessert nach.",
       targets: ["Claude Code", "andere Coding-Agenten", "project.json", "MP4"],
       steps: [
         {
@@ -2034,7 +2035,7 @@ const REELCODE_TOOL_ARTIFACT = {
         sourcePath: "docs/media/contact-example.jpg",
         alt: "Kontaktbogen mit 32 Bildern aus dem Beispielfilm, in sechs Reihen.",
         caption:
-          "So prüft der Agent seinen Entwurf: Kontaktbogen ansehen, bewerten, nachbessern.",
+          "Auf einem Kontaktbogen wie diesem prüft der Agent seinen Entwurf und bessert danach nach.",
         sha256:
           "5d1ec31012f7fea1d24e6f0a533d08aa02ce7094760c7bb5ba548dbe243e5c4e",
         sizeBytes: 229131,
@@ -2053,12 +2054,12 @@ const REELCODE_TOOL_ARTIFACT = {
     formula: {
       input: "project.json",
       process:
-        "Chromium rendert jedes Bild als seek(t), ffmpeg kodiert, Python setzt Musik auf den Takt",
-      output: "Film in vier Formaten",
+        "Chromium zeichnet jedes Bild, ffmpeg macht daraus Filme, und Python setzt die Musik auf den Takt",
+      output: "ein Film in vier Formaten",
     },
     quickstart: {
       command: `git clone ${REELCODE_REPOSITORY} && cd ${REELCODE_SLUG} && git checkout ${REELCODE_REVISION} && npm install && npx reelcode setup && npx reelcode make example-showreel --formats 1x1`,
-      note: "Braucht Node.js 20, ffmpeg und Python 3.12 oder uv. Das Setup lädt einmal rund 1,2 GB. Danach in Claude Code: /plugin marketplace add loehrning-ai/reelcode",
+      note: "Du brauchst Node.js 20, ffmpeg und Python 3.12 oder uv. Beim ersten Mal lädt der Befehl rund 1,2 GB.",
     },
     specimen: {
       kind: "film",
@@ -2077,7 +2078,7 @@ const REELCODE_TOOL_ARTIFACT = {
             "ac9665ea1e7cb874edbc1e36e5bf8419cd221c4a4e979aa4180f4bb8d33689da",
           sizeBytes: 43469,
         },
-        alt: "Der Beispielfilm: Typo im Takt, von ON THE BEAT bis REELCODE.",
+        alt: "Der Beispielfilm bewegt Schrift im Takt, von ON THE BEAT bis REELCODE.",
       },
       // The last 0.8 s is the loop seam; 15.2 s is the end card.
       endS: 15.2,
@@ -2110,7 +2111,7 @@ const REELCODE_TOOL_ARTIFACT = {
             "02cf30147e0d1959e2d2ba941277557a43c8cd39f2faea85d325cdc3dd7390ad",
           sizeBytes: 41852,
         },
-        alt: "Derselbe Film in 9:16, 1:1 und 4:5, darunter 16:9, Bild für Bild synchron.",
+        alt: "Derselbe Film in 9:16, 1:1 und 4:5, darunter in 16:9. Alle vier laufen synchron.",
       },
     ],
   },

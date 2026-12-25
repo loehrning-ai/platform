@@ -36,7 +36,7 @@ describe("QuestionSheetView", () => {
       expect(item, `#frage-${n}`).not.toBeNull();
       expect(item?.tagName).toBe("LI");
       expect(item?.querySelectorAll("h5")).toHaveLength(1);
-      // The number square is visible text inside the heading, so heading
+      // The number is visible text inside the heading, so heading
       // navigation announces the number the exercise and the print refer to.
       const heading = item!.querySelector("h5")!;
       const number = heading.querySelector(".wz-q__num");
@@ -86,7 +86,10 @@ describe("QuestionSheetView", () => {
       screen.getByRole("heading", { level: 3, name: sheet.meta.title }),
     ).toBeInTheDocument();
     for (const group of sheet.groups) {
-      const heading = screen.getByRole("heading", { level: 4, name: group.title });
+      const heading = screen.getByRole("heading", {
+        level: 4,
+        name: `${group.letter}. ${group.title}`,
+      });
       const section = heading.closest("section");
       expect(section).toHaveAttribute("aria-labelledby", heading.id);
       const list = section?.querySelector("ol");
@@ -110,7 +113,6 @@ describe("QuestionSheetView", () => {
     const openAsides = document.querySelectorAll('[data-kind="open"]');
     expect(openAsides).toHaveLength(withOpen.length);
     for (const aside of openAsides) {
-      expect(aside).toHaveClass("wz-q__aside--open");
       expect(aside).toHaveTextContent(/^Offen\./);
     }
     const second = within(document.getElementById("frage-2")!);
@@ -210,7 +212,7 @@ describe("QuestionSheetView", () => {
     // The licence line repeats the URL as text with the same break points.
     const licence = document.querySelector(".wz-sheet__licence");
     expect(licence).toHaveTextContent(
-      "CC BY 4.0 · loehrning.ai, Tim Löhr, https://loehrning.ai/blog/ki-in-der-ausbildung",
+      "CC BY 4.0, loehrning.ai, Tim Löhr, https://loehrning.ai/blog/ki-in-der-ausbildung",
     );
     expect(licence?.querySelectorAll(".wz-url__part")).toHaveLength(3);
   });

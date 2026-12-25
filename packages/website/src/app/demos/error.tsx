@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import {
+  SITE_BUTTON,
+  SITE_BUTTON_QUIET,
+  SITE_CONTAINER,
+  SITE_H1,
+  SITE_LEAD,
+} from "@/components/site/classes";
 import { reportClientBoundaryError } from "@/lib/observability/client-boundary-error";
 import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
 import { localizeHref, parseLocalePathname } from "@/lib/i18n/locale";
@@ -23,30 +30,16 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
-      <div className="mx-auto max-w-[75rem]">
-        <p className="text-label text-muted-foreground">{copy.indexKicker}</p>
-        <h1 className="mt-3 max-w-[24ch] text-fluid-h1 font-bold text-foreground">
-          {copy.indexHeading}
-        </h1>
-        <p className="mt-4 max-w-[56ch] text-lead text-muted-foreground">
-          {copy.indexBody}
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex min-h-11 items-center bg-brand-cobalt px-5 text-[0.9375rem] font-semibold text-paper transition-colors duration-[120ms] hover:bg-[#1e3790] motion-reduce:transition-none"
-          >
-            {copy.retry}
-          </button>
-          <Link
-            href={localizeHref("/kurse", locale)}
-            className="inline-flex min-h-11 items-center border border-foreground px-5 text-[0.9375rem] font-semibold text-foreground transition-colors duration-[120ms] hover:bg-card-hover motion-reduce:transition-none"
-          >
-            {copy.courses}
-          </Link>
-        </div>
+    <div className={`${SITE_CONTAINER} pb-20 pt-10 lg:pb-28 lg:pt-20`}>
+      <h1 className={`${SITE_H1} max-w-[18ch]`}>{copy.indexHeading}</h1>
+      <p className={`${SITE_LEAD} mt-6 max-w-[52ch] text-muted-foreground`}>{copy.indexBody}</p>
+      <div className="mt-7 flex flex-wrap gap-3">
+        <button type="button" onClick={() => reset()} className={SITE_BUTTON}>
+          {copy.retry}
+        </button>
+        <Link href={localizeHref("/kurse", locale)} className={SITE_BUTTON_QUIET}>
+          {copy.courses}
+        </Link>
       </div>
     </div>
   );

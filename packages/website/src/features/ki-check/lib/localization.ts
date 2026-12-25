@@ -12,42 +12,27 @@ const DIMENSIONS_EN: readonly DimensionMeta[] = [
   {
     id: "grundlagen",
     name: "Understand AI",
-    short: "Basics",
     description: "What AI systems do and where their limits lie.",
-    accent: "kupfer",
-    iconName: "Lightbulb",
   },
   {
     id: "urteil",
     name: "Judge outputs",
-    short: "Judgement",
     description: "Deepfakes, bias, and the reliability of model output.",
-    accent: "amber",
-    iconName: "ScanSearch",
   },
   {
     id: "recht",
     name: "Know the rules",
-    short: "Rules",
     description: "What the EU AI Act means for everyday AI use.",
-    accent: "kupfer",
-    iconName: "Scale",
   },
   {
     id: "verantwortung",
     name: "Work responsibly",
-    short: "Responsibility",
     description: "Data protection, transparency, and traceable decisions.",
-    accent: "sand",
-    iconName: "ShieldCheck",
   },
   {
     id: "praxis",
     name: "Apply AI at work",
-    short: "Practice",
     description: "Use AI deliberately and check the resulting work.",
-    accent: "amber",
-    iconName: "Workflow",
   },
 ];
 
@@ -371,120 +356,186 @@ const STAGE_BANDS_EN: readonly StageBand[] = [
 ];
 
 const RATING_BANDS_EN: readonly RatingBand[] = [
-  { min: 0, max: 25, label: "Starting", toneVar: "--color-brand-amber" },
-  { min: 25, max: 50, label: "Developing", toneVar: "--color-brand-amber" },
-  { min: 50, max: 75, label: "Established", toneVar: "--color-brand-sand" },
-  { min: 75, max: 100.01, label: "Strong", toneVar: "--color-brand-orange" },
+  { min: 0, max: 25, label: "Starting" },
+  { min: 25, max: 50, label: "Developing" },
+  { min: 50, max: 75, label: "Established" },
+  { min: 75, max: 100.01, label: "Strong" },
 ];
 
 export const KI_CHECK_UI_COPY = {
   de: {
-    resultEyebrow: "KI-Check · Dein Ergebnis",
-    resultTitle: "Hier stehst du gerade.",
-    resultIntroduction:
-      "Dein Ergebnis beruht auf deiner Selbsteinschätzung.",
-    overall: "Gesamtstand",
-    scorePlateLabel: "Auswertung des KI-Checks",
-    competencyLegendLabel: "Kompetenzwerte im Profil",
-    level: "Stufe",
-    strength: "Deine Stärke",
-    alsoStrength: "Auch stark",
-    gap: "Größter Lernbedarf",
-    alsoGap: "Auch offen",
-    answered: "Beantwortet",
-    fieldsTitle: "Deine fünf Kompetenzfelder",
-    nextStep: "Dein nächster Schritt",
-    startCourse: "Kurs starten",
-    courseOverview: "Zur Kursübersicht",
-    pathway: "Dein Platz auf dem KI-Kompetenzweg",
-    restart: "Check erneut starten",
-    quizEyebrow: "KI-Kompetenzweg · KI-Check",
-    quizTitle: "Wo stehst du?",
-    quizIntroduction:
-      "Zehn Fragen, ohne Login und ohne Speicherung. Danach siehst du dein Profil und eine Kursempfehlung.",
+    quizTitle: "KI-Check: Wo stehst du?",
     question: "Frage",
     of: "von",
+    topic: "Thema",
     progressLabel: "Fortschritt im KI-Check",
-    dimensionRailLabel: "Kompetenzfelder im KI-Check",
-    back: "Zurück",
-    result: "Zum Ergebnis",
-    next: "Weiter",
-    reassurance:
-      "Antworte nach deiner tatsächlichen Praxis. Durchfallen kannst du nicht.",
-    chooseHint: "Wähle eine Antwort, um ihre Bedeutung zu sehen.",
-    railFactsLabel: "Rahmen",
-    railFacts: [
-      "Kein Login",
-      "Keine Speicherung",
-      "Auswertung im Browser",
-    ],
-    methodSummary: "Methode und Grenzen der Auswertung",
-    methodTitle: "So wird das Profil berechnet",
-    methodBody:
-      "Je Feld ergeben zwei Selbstauskünfte einen Wert von 0 bis 100, der Gesamtstand ist ihr Mittelwert. Unter 50 bei den Grundlagen empfiehlt der Check den Grundlagenkurs, sonst den Kurs zum schwächsten Feld; eine Prüfung ist das nicht.",
+    chooseHint:
+      "Wähle die Antwort, die am ehesten zu dir passt. Durchfallen kannst du nicht.",
     privacyBody:
-      "Die Antworten werden nur in diesem Browser ausgewertet und nicht gespeichert.",
-    pathwayLabels: {
-      pruefen: "Prüfen",
-      grundlagen: "Verstehen",
-      regeln: "Einordnen",
-      anwenden: "Umsetzen",
-      dokumentieren: "Belegen",
-      vertiefen: "Vertiefen",
+      "Du brauchst kein Konto. Deine Antworten werden nur in diesem Browser ausgewertet und nicht gespeichert.",
+    back: "Zurück",
+    next: "Weiter",
+    result: "Zum Ergebnis",
+    resultTitle: "Hier stehst du gerade",
+    overall: (score: number, level: number, label: string) =>
+      `Dein Gesamtwert ist ${score} von 100. Das ist Stufe ${level} von 5: ${label}.`,
+    selfAssessment: "Das Ergebnis beruht auf deiner eigenen Einschätzung.",
+    canTitle: "Das kannst du schon",
+    canEmpty:
+      "Nach deinen Antworten ist hier noch nichts dabei. Der erste Schritt unten setzt kein Vorwissen voraus.",
+    missingTitle: "Das fehlt dir noch",
+    missingEmpty:
+      "Nach deinen Antworten fehlt dir nichts davon. Prüf es an den Schritten unten nach.",
+    nextTitle: "Deine nächsten Schritte",
+    startCourse: "Kurs starten",
+    courseOverview: "Mehr über den Kurs",
+    courseAccess:
+      "Der Kurs ist kostenlos. Du brauchst ein Konto, damit dein Fortschritt bleibt.",
+    fieldsTitle: "Deine Werte in den fünf Themen",
+    outOfHundred: (score: number) => `${score} von 100`,
+    methodSummary: "So wird das Ergebnis berechnet",
+    methodBody:
+      "Je Thema ergeben zwei Antworten einen Wert von 0 bis 100, der Gesamtwert ist ihr Mittelwert. Unter 50 bei „KI verstehen“ empfiehlt der Check den Grundlagenkurs, sonst den Kurs zum schwächsten der anderen Themen. Eine Prüfung ist das nicht.",
+    restart: "Check erneut starten",
+  },
+  en: {
+    quizTitle: "AI check: where do you stand?",
+    question: "Question",
+    of: "of",
+    topic: "Topic",
+    progressLabel: "Progress through the AI check",
+    chooseHint: "Choose the answer that fits you best. You cannot fail.",
+    privacyBody:
+      "You need no login. Your answers are scored only in this browser and are not stored.",
+    back: "Back",
+    next: "Next",
+    result: "View result",
+    resultTitle: "Where you stand now",
+    overall: (score: number, level: number, label: string) =>
+      `Your overall score is ${score} out of 100. That is level ${level} of 5: ${label}.`,
+    selfAssessment: "The result is based on your own assessment.",
+    canTitle: "What you can already do",
+    canEmpty:
+      "Your answers put nothing in this list yet. The first step below needs no prior knowledge.",
+    missingTitle: "What you are still missing",
+    missingEmpty:
+      "By your answers you are missing none of this. Test it with the steps below.",
+    nextTitle: "Your next steps",
+    startCourse: "Start course",
+    courseOverview: "More about the course",
+    courseAccess:
+      "The course is free. You need an account so that your progress is kept.",
+    fieldsTitle: "Your scores in the five topics",
+    outOfHundred: (score: number) => `${score} out of 100`,
+    methodSummary: "How the result is calculated",
+    methodBody:
+      "Two answers per topic give a score from 0 to 100, and the overall score is their mean. Below 50 in “Understand AI” the check recommends the foundation course, otherwise the course for the weakest of the other topics. It is not an exam.",
+    restart: "Restart check",
+  },
+} as const;
+
+/** From this score on, an answer counts as something the learner can do. */
+export const CAN_DO_SCORE = 3;
+
+export interface QuestionFinding {
+  /** Holds for the answers with score 3 and 4. */
+  readonly can: string;
+  /** Holds for the answers with score 1 and 2. */
+  readonly missing: string;
+}
+
+/**
+ * What an answer says about the learner, as one full sentence per question for
+ * the result page. Each sentence has to be true for both answers it covers.
+ */
+export const KI_CHECK_FINDINGS: Readonly<
+  Record<Locale, Readonly<Record<string, QuestionFinding>>>
+> = {
+  de: {
+    g1: {
+      can: "Du kannst in eigenen Worten erklären, wie ein Sprachmodell Text erzeugt.",
+      missing: "Du kannst noch nicht klar erklären, was ein Sprachmodell macht.",
+    },
+    g2: {
+      can: "Du prüfst wichtige Angaben nach, auch wenn die Antwort überzeugend klingt.",
+      missing: "Überzeugend klingende Antworten prüfst du selten oder gar nicht nach.",
+    },
+    u1: {
+      can: "Du prüfst ein auffälliges Video, bevor du es glaubst.",
+      missing: "Dir fehlt ein Weg, ein gefälschtes Video zu erkennen.",
+    },
+    u2: {
+      can: "Du weißt, warum eine KI Menschen benachteiligen kann.",
+      missing: "Du kannst noch nicht erklären, warum eine KI Menschen benachteiligen kann.",
+    },
+    r1: {
+      can: "Du kennst die Grundidee des AI Act.",
+      missing: "Den Inhalt des AI Act kennst du noch nicht.",
+    },
+    r2: {
+      can: "Du weißt, dass bestimmte KI-Inhalte gekennzeichnet werden müssen.",
+      missing: "Du weißt noch nicht, wann man auf KI hinweisen muss.",
+    },
+    v1: {
+      can: "Du achtest darauf, welche Daten in einen KI-Chat dürfen.",
+      missing: "Dir fehlt eine klare Regel, welche Daten in einen KI-Chat dürfen.",
+    },
+    v2: {
+      can: "Du hältst fest, wofür du KI genutzt hast.",
+      missing: "Du schreibst noch nicht auf, wofür du KI genutzt hast.",
+    },
+    p1: {
+      can: "Du arbeitest mit klaren Vorgaben, wenn du KI für eine Aufgabe nutzt.",
+      missing: "Dir fehlt noch eine Methode, um eine Aufgabe mit KI anzugehen.",
+    },
+    p2: {
+      can: "Du prüfst KI-Ergebnisse, bevor du sie für die Arbeit nutzt.",
+      missing: "Du übernimmst KI-Ergebnisse, ohne sie richtig zu prüfen.",
     },
   },
   en: {
-    resultEyebrow: "AI check · Result",
-    resultTitle: "Where you stand now.",
-    resultIntroduction:
-      "Your result is based on your own self-assessment.",
-    overall: "Overall score",
-    scorePlateLabel: "AI check result",
-    competencyLegendLabel: "Competency values in the profile",
-    level: "Level",
-    strength: "Strongest field",
-    alsoStrength: "Also strong",
-    gap: "Main learning gap",
-    alsoGap: "Also developing",
-    answered: "Answered",
-    fieldsTitle: "Five competency fields",
-    nextStep: "Next course",
-    startCourse: "Start course",
-    courseOverview: "Course overview",
-    pathway: "Position in the AI competency path",
-    restart: "Restart check",
-    quizEyebrow: "AI competency path · AI check",
-    quizTitle: "What is your current level?",
-    quizIntroduction:
-      "Ten questions, no login and nothing stored. Then you see your profile and one course recommendation.",
-    question: "Question",
-    of: "of",
-    progressLabel: "Progress through the AI check",
-    dimensionRailLabel: "Competency fields in the AI check",
-    back: "Back",
-    result: "View result",
-    next: "Next",
-    reassurance:
-      "Answer for how you actually work. You cannot fail.",
-    chooseHint: "Choose an answer to see what it means.",
-    railFactsLabel: "Scope",
-    railFacts: ["No login", "Nothing stored", "Scored in your browser"],
-    methodSummary: "Method and limits of this result",
-    methodTitle: "How the profile is calculated",
-    methodBody:
-      "Two self-reported answers per field give a score from 0 to 100, and the overall score is their mean. Below 50 in Basics, the check recommends the foundation course, otherwise the course for your weakest field; it is not an exam.",
-    privacyBody:
-      "Answers are scored only in this browser and are not stored.",
-    pathwayLabels: {
-      pruefen: "Assess",
-      grundlagen: "Understand",
-      regeln: "Classify",
-      anwenden: "Apply",
-      dokumentieren: "Document",
-      vertiefen: "Deepen",
+    g1: {
+      can: "You can say in your own words how a language model writes text.",
+      missing: "You cannot clearly explain yet what a language model does.",
+    },
+    g2: {
+      can: "You check important claims, even when the answer sounds convincing.",
+      missing: "You rarely or never check answers that sound convincing.",
+    },
+    u1: {
+      can: "You check a suspicious video before you believe it.",
+      missing: "You have no way yet to recognise a fake video.",
+    },
+    u2: {
+      can: "You know why an AI system can put people at a disadvantage.",
+      missing: "You cannot explain yet why an AI system can put people at a disadvantage.",
+    },
+    r1: {
+      can: "You know the basic idea of the AI Act.",
+      missing: "You do not know yet what the AI Act says.",
+    },
+    r2: {
+      can: "You know that certain AI content has to be labelled.",
+      missing: "You do not know yet when people have to be told about AI.",
+    },
+    v1: {
+      can: "You pay attention to which data may go into an AI chat.",
+      missing: "You have no clear rule yet for which data may go into an AI chat.",
+    },
+    v2: {
+      can: "You record what you used AI for.",
+      missing: "You do not write down yet what you used AI for.",
+    },
+    p1: {
+      can: "You give AI clear instructions when you use it for a task.",
+      missing: "You have no method yet for tackling a task with AI.",
+    },
+    p2: {
+      can: "You check AI output before you use it for work.",
+      missing: "You use AI output for work without really checking it.",
     },
   },
-} as const;
+};
 
 export const KI_CHECK_PAGE_COPY = {
   de: {

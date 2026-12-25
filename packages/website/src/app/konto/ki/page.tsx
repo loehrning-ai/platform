@@ -1,5 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import {
+  SITE_CONTAINER,
+  SITE_H3,
+  SITE_LINK,
+} from "@/components/site/classes";
+import { PageHead } from "@/components/site/page-head";
+import { cx } from "@/components/werk/cx";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { MCP_ENDPOINT_PATH, MCP_HELP_PATH } from "@/lib/mcp/config";
@@ -11,6 +18,7 @@ import {
   getAuthenticatedUser,
 } from "@/lib/supabase/auth-server";
 import { fetchAccountLlmKeySummary } from "@/lib/llm-keys/store";
+import { KontoSectionFrame } from "../sections/section-frame";
 import {
   fetchAgentAccessEvents,
   fetchAgentTokens,
@@ -22,6 +30,7 @@ import {
 } from "./account-agent-data";
 import { ACCOUNT_CHAT_PROVIDER } from "./agent-account-contract";
 import { ChatWorkbench } from "./chat-workbench";
+import { KI_TEXT } from "./controls";
 import { GrantsPanel } from "./grants-panel";
 import { AGENT_ACCOUNT_COPY, type AgentAccountCopy } from "./ki-copy";
 import type { StoredKeyState } from "./key-form";
@@ -41,9 +50,6 @@ import { TokensPanel } from "./tokens-panel";
  * because a neighbouring capability is missing.
  */
 
-const REGION_HEADING_CLASS =
-  "scroll-mt-24 text-2xl font-bold tracking-[-0.03em] text-foreground";
-
 interface KontoKiSearchParams {
   readonly lektion?: string | string[];
 }
@@ -59,27 +65,24 @@ function ActivityRegion({
 }) {
   if (!events.ok) {
     return (
-      <p
-        role="alert"
-        className="mt-4 text-sm leading-relaxed text-muted-foreground"
-      >
+      <p role="alert" className={KI_TEXT}>
         {copy.activityUnavailable}
       </p>
     );
   }
   if (events.items.length === 0) {
     return (
-      <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+      <p className={KI_TEXT}>
         {copy.activityEmpty}
       </p>
     );
   }
   return (
-    <div className="mt-4 w-full overflow-x-auto">
-      <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
+    <div className="w-full overflow-x-auto">
+      <table className="w-full min-w-[42rem] border-collapse text-left text-[1.0625rem]">
         <caption className="sr-only">{copy.activityTableLabel}</caption>
         <thead>
-          <tr className="border-b border-border">
+          <tr className="border-b border-foreground">
             {[
               copy.activityColumnMoment,
               copy.activityColumnClient,
@@ -90,7 +93,7 @@ function ActivityRegion({
               <th
                 key={heading}
                 scope="col"
-                className="py-2 pr-4 font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground"
+                className="py-2.5 pr-5 font-bold"
               >
                 {heading}
               </th>
@@ -99,20 +102,20 @@ function ActivityRegion({
         </thead>
         <tbody>
           {events.items.map((event) => (
-            <tr key={event.id} className="border-b border-border">
-              <td className="py-2 pr-4 align-top text-muted-foreground">
+            <tr key={event.id} className="border-b border-hairline">
+              <td className="py-2.5 pr-5 align-top text-muted-foreground">
                 {formatUtcMoment(event.createdAt, locale) ?? event.createdAt}
               </td>
-              <td className="py-2 pr-4 align-top font-mono text-xs text-foreground">
+              <td className="whitespace-nowrap py-2.5 pr-5 align-top font-mono text-[0.9375rem]">
                 {event.client}
               </td>
-              <td className="py-2 pr-4 align-top font-mono text-xs text-foreground">
+              <td className="py-2.5 pr-5 align-top font-mono text-[0.9375rem]">
                 {event.tool}
               </td>
-              <td className="py-2 pr-4 align-top text-foreground">
+              <td className="py-2.5 pr-5 align-top">
                 {event.ok ? copy.activityOk : copy.activityFailed}
               </td>
-              <td className="py-2 pr-4 align-top text-muted-foreground">
+              <td className="whitespace-nowrap py-2.5 align-top text-muted-foreground">
                 {copy.activityDuration(event.durationMs)}
               </td>
             </tr>
@@ -133,46 +136,37 @@ function ConnectionRegion({
   readonly ready: boolean;
 }) {
   return (
-    <div className="mt-6 border border-border border-l-[3px] border-l-brand-orange p-4">
-      <p className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground">
-        {copy.endpointHeading}
-      </p>
-      {ready ? (
-        <>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            {copy.endpointBody}
-          </p>
-          <p className="mt-3 text-sm text-foreground">
-            <span className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
-              {copy.endpointLabel}
-              {": "}
-            </span>
-            <code className="font-mono text-sm text-foreground">
-              {absoluteUrl(MCP_ENDPOINT_PATH)}
-            </code>
-          </p>
-          <Link
-            href={localizeHref(MCP_HELP_PATH, locale)}
-            className="mt-3 inline-flex min-h-11 items-center font-mono text-xs font-bold uppercase tracking-[0.08em] text-brand-orange underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-          >
-            {copy.endpointHelpLink}
-          </Link>
-        </>
-      ) : (
-        <>
-          <p className="mt-2 font-semibold text-foreground">
-            {copy.endpointOffTitle}
-          </p>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            {copy.endpointOffBody}
-          </p>
-        </>
-      )}
+    <div className={SITE_CONTAINER}>
+      <div className="grid gap-x-16 gap-y-3 border-t border-foreground py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:py-14">
+        <h2 className={SITE_H3}>{copy.endpointHeading}</h2>
+        {ready ? (
+          <div className="min-w-0">
+            <p className={KI_TEXT}>{copy.endpointBody}</p>
+            <p className="mt-4 flex flex-wrap gap-x-2 text-[1.0625rem]">
+              <span className="font-bold">{copy.endpointLabel}:</span>
+              <code className="min-w-0 break-all font-mono max-sm:text-[0.9375rem]">
+                {absoluteUrl(MCP_ENDPOINT_PATH)}
+              </code>
+            </p>
+            <Link
+              href={localizeHref(MCP_HELP_PATH, locale)}
+              className={cx(SITE_LINK, "mt-2 text-[1.0625rem]")}
+            >
+              {copy.endpointHelpLink}
+            </Link>
+          </div>
+        ) : (
+          <div className="min-w-0">
+            <p className="text-lg font-bold">{copy.endpointOffTitle}</p>
+            <p className={cx(KI_TEXT, "mt-1")}>{copy.endpointOffBody}</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-function PageHeader({
+function KiHeader({
   copy,
   locale,
 }: {
@@ -180,23 +174,14 @@ function PageHeader({
   readonly locale: Locale;
 }) {
   return (
-    <div className="border-b border-border pb-6">
-      <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-brand-orange">
-        {copy.eyebrow}
-      </p>
-      <h1 className="mt-3 text-3xl font-bold leading-tight tracking-[-0.04em] text-foreground sm:text-4xl">
-        {copy.title}
-      </h1>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        {copy.intro}
-      </p>
+    <PageHead title={copy.title} lead={copy.intro}>
       <Link
         href={localizeHref("/konto", locale)}
-        className="mt-3 inline-flex min-h-11 items-center font-mono text-xs font-bold uppercase tracking-[0.08em] text-brand-orange underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+        className={cx(SITE_LINK, "text-[1.0625rem]")}
       >
         {copy.backToAccount}
       </Link>
-    </div>
+    </PageHead>
   );
 }
 
@@ -235,27 +220,18 @@ export default async function KontoKiPage({
   // show only what does not depend on it.
   if (!user) {
     return (
-      <section className="py-8 sm:py-12">
-        <div className="mx-auto w-full max-w-5xl min-w-0 px-4 sm:px-6">
-          <PageHeader copy={copy} locale={locale} />
-          <div
-            role="alert"
-            className="mt-6 border border-border border-l-[3px] border-l-brand-orange bg-kupfer-mist p-4"
-          >
-            <p className="font-semibold text-foreground">
-              {copy.accountUnavailableTitle}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {copy.accountUnavailableBody}
-            </p>
-          </div>
-          <ConnectionRegion
-            copy={copy}
-            locale={locale}
-            ready={features.agentAccess}
-          />
+      <>
+        <KiHeader copy={copy} locale={locale} />
+        <div role="alert" className={cx(SITE_CONTAINER, "pb-12 lg:pb-16")}>
+          <p className="text-xl font-bold">{copy.accountUnavailableTitle}</p>
+          <p className={cx(KI_TEXT, "mt-2")}>{copy.accountUnavailableBody}</p>
         </div>
-      </section>
+        <ConnectionRegion
+          copy={copy}
+          locale={locale}
+          ready={features.agentAccess}
+        />
+      </>
     );
   }
 
@@ -316,40 +292,37 @@ export default async function KontoKiPage({
   ];
 
   return (
-    <section className="py-8 sm:py-12">
-      <div className="mx-auto w-full max-w-5xl min-w-0 px-4 sm:px-6">
-        <PageHeader copy={copy} locale={locale} />
+    <>
+      <KiHeader copy={copy} locale={locale} />
 
-        {/* Second navigation on the page: carries its own accessible name so
-            it never collides with the site navigation in a role query. */}
-        <nav
-          aria-label={copy.sectionNavigationLabel}
-          data-konto-ki-section-nav
-          className="mt-6 flex flex-wrap items-center gap-x-1 gap-y-1 border-y border-border py-1"
-        >
-          {sectionLinks.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="inline-flex min-h-11 items-center px-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground underline-offset-4 hover:text-brand-orange hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+      {/* Second navigation on the page: carries its own accessible name so
+          it never collides with the site navigation in a role query. */}
+      <nav
+        aria-label={copy.sectionNavigationLabel}
+        data-konto-ki-section-nav
+        className={cx(
+          SITE_CONTAINER,
+          "flex flex-wrap items-center gap-x-8 pb-10 text-[1.0625rem]",
+        )}
+      >
+        {sectionLinks.map((item) => (
+          <Link key={item.href} href={item.href} className={SITE_LINK}>
+            {item.label}
+          </Link>
+        ))}
+      </nav>
 
-        <ConnectionRegion
-            copy={copy}
-            locale={locale}
-            ready={features.agentAccess}
-          />
+      <ConnectionRegion
+        copy={copy}
+        locale={locale}
+        ready={features.agentAccess}
+      />
 
-        <h2 id="konto-ki-chat" className={`mt-12 ${REGION_HEADING_CLASS}`}>
-          {copy.chatHeading}
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          {copy.chatIntro}
-        </p>
+      <KontoSectionFrame
+        id="konto-ki-chat"
+        title={copy.chatHeading}
+        intro={copy.chatIntro}
+      >
         {features.byoChat ? (
           <ChatWorkbench
             locale={locale}
@@ -359,51 +332,47 @@ export default async function KontoKiPage({
             lesson={lesson}
           />
         ) : (
-          <div className="mt-4 border border-border border-l-[3px] border-l-brand-orange p-4">
-            <p className="font-semibold text-foreground">{copy.chatOffTitle}</p>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {copy.chatOffBody}
-            </p>
-          </div>
+          <>
+            <p className="text-lg font-bold">{copy.chatOffTitle}</p>
+            <p className={cx(KI_TEXT, "mt-1")}>{copy.chatOffBody}</p>
+          </>
         )}
+      </KontoSectionFrame>
 
-        <h2 id="konto-ki-schluessel" className={`mt-12 ${REGION_HEADING_CLASS}`}>
-          {copy.tokensHeading}
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          {copy.tokensIntro}
-        </p>
+      <KontoSectionFrame
+        id="konto-ki-schluessel"
+        title={copy.tokensHeading}
+        intro={copy.tokensIntro}
+      >
         <TokensPanel
           locale={locale}
           ownerId={user.id}
           initial={tokens}
           agentAccessReady={features.agentAccess}
         />
+      </KontoSectionFrame>
 
-        <h2 id="konto-ki-freigaben" className={`mt-12 ${REGION_HEADING_CLASS}`}>
-          {copy.grantsHeading}
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          {copy.grantsIntro}
-        </p>
+      <KontoSectionFrame
+        id="konto-ki-freigaben"
+        title={copy.grantsHeading}
+        intro={copy.grantsIntro}
+      >
         <GrantsPanel
           locale={locale}
           ownerId={user.id}
           initial={grants}
           oauthServerReady={features.oauthServer}
         />
+      </KontoSectionFrame>
 
-        <h2 id="konto-ki-aktivitaet" className={`mt-12 ${REGION_HEADING_CLASS}`}>
-          {copy.activityHeading}
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          {copy.activityIntro}
-        </p>
+      <KontoSectionFrame
+        id="konto-ki-aktivitaet"
+        title={copy.activityHeading}
+        intro={copy.activityIntro}
+      >
         <ActivityRegion copy={copy} locale={locale} events={events} />
-        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          {copy.activityRetention}
-        </p>
-      </div>
-    </section>
+        <p className={cx(KI_TEXT, "mt-4")}>{copy.activityRetention}</p>
+      </KontoSectionFrame>
+    </>
   );
 }

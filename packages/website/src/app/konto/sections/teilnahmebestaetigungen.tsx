@@ -1,6 +1,12 @@
 import Link from "next/link";
+import {
+  SITE_H3,
+  SITE_LINK,
+  SITE_ROW,
+  SITE_ROW_TITLE,
+} from "@/components/site/classes";
+import { cx } from "@/components/werk/cx";
 import { getCourseConfig } from "@/features/courses/core/config";
-import { Card } from "@/components/ui/card";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import type { AccountPageCopy } from "../account-copy";
 import {
@@ -9,6 +15,7 @@ import {
   type CoveredOutcomeGroup,
 } from "./account-data";
 import { RECORD_VERIFICATION_COPY } from "./region-copy";
+import { KONTO_TEXT, KontoSectionFrame } from "./section-frame";
 
 /**
  * Teilnahmebestätigungen: the records a completed course actually issues.
@@ -43,49 +50,36 @@ export function TeilnahmebestaetigungenSection({
   const verification = RECORD_VERIFICATION_COPY[locale];
 
   return (
-    <section
+    <KontoSectionFrame
       id={KONTO_SECTION_IDS.nachweise}
-      aria-labelledby="konto-nachweise-heading"
-      className="mt-12 scroll-mt-24"
+      title={copy.recordsHeading}
+      intro={copy.recordsIntro}
     >
-      <h2
-        id="konto-nachweise-heading"
-        className="text-2xl font-bold tracking-[-0.03em] text-foreground"
-      >
-        {copy.recordsHeading}
-      </h2>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        {copy.recordsIntro}
-      </p>
-
       {earnedRecords.length > 0 ? (
-        <ul className="mt-4 grid gap-px border border-border bg-border">
+        <ul className="border-b border-hairline">
           {earnedRecords.map((entry) => {
             const config = getCourseConfig(entry.course.slug, locale);
             return (
               <li
                 key={entry.course.slug}
-                className="border-l-[3px] border-l-brand-orange bg-background"
+                className="border-t border-hairline pb-5 pt-5 first:border-t-0 first:pt-0"
               >
                 <Link
                   href={localizeHref(entry.resumeHref, locale)}
-                  className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2.5 hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+                  className={cx(SITE_ROW, "min-h-11")}
                 >
-                  <span className="text-sm font-semibold text-foreground">
-                    {entry.course.title}
-                  </span>{" "}
-                  <span className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-brand-orange">
-                    {copy.recordOpen(config.recordNoun.label)}{" "}
-                    <span aria-hidden="true">→</span>
+                  <span className={SITE_ROW_TITLE}>{entry.course.title}</span>{" "}
+                  <span className="mt-2 block text-[1.0625rem] font-bold underline decoration-1 underline-offset-[5px] group-hover:decoration-[3px]">
+                    {copy.recordOpen(config.recordNoun.label)}
                   </span>
                 </Link>
-                <p className="border-t border-border px-3 py-2 text-sm leading-relaxed text-muted-foreground">
+                <p className={cx(KONTO_TEXT, "mt-1")}>
                   <Link
                     href={localizeHref(
                       `${config.basePath}/verifizierung`,
                       locale,
                     )}
-                    className="inline-flex min-h-11 items-center font-mono text-xs font-bold uppercase tracking-[0.08em] text-brand-orange underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+                    className={cx(SITE_LINK, "text-foreground")}
                   >
                     {verification.link}
                   </Link>
@@ -97,38 +91,31 @@ export function TeilnahmebestaetigungenSection({
           })}
         </ul>
       ) : (
-        <Card className="mt-4">
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {copy.recordsEmpty}
-          </p>
-        </Card>
+        <p className="max-w-[60ch] text-lg leading-relaxed">
+          {copy.recordsEmpty}
+        </p>
       )}
 
       {/* What the completed courses covered. */}
-      <div className="mt-8 flex flex-wrap items-baseline justify-between gap-3">
-        <h3
-          id="outcomes-heading"
-          className="scroll-mt-24 text-lg font-bold tracking-[-0.02em] text-foreground"
-        >
-          {copy.outcomesHeading}
-        </h3>
-        <span className="font-mono text-[12px] font-bold uppercase tracking-[0.1em] text-brand-orange">
-          {copy.outcomeCount(coveredCount, totalOutcomes)}
-        </span>
-      </div>
-
+      <h3 id="outcomes-heading" className={cx(SITE_H3, "mt-12 scroll-mt-24")}>
+        {copy.outcomesHeading}
+      </h3>
       {coveredByCourse.length > 0 ? (
-        <div className="mt-4 space-y-4">
+        <>
+          <p className={cx(KONTO_TEXT, "mt-2")}>
+            {copy.outcomeCount(coveredCount, totalOutcomes)}{" "}
+            {copy.outcomeBoundary}
+          </p>
           {coveredByCourse.map(({ course, items }) => (
-            <div key={course.slug}>
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground">
+            <div key={course.slug} className="mt-7">
+              <h4 className="text-lg font-bold">
                 {copy.outcomeSource(course.title)}
-              </p>
-              <ul className="mt-2 grid gap-px border border-border bg-border sm:grid-cols-2">
+              </h4>
+              <ul className="mt-3 border-b border-hairline">
                 {items.map((outcome) => (
                   <li
                     key={outcome.id}
-                    className="border-l-[3px] border-l-brand-orange bg-background px-3 py-2.5 text-sm font-semibold text-foreground"
+                    className="border-t border-hairline py-2.5 text-[1.0625rem] leading-relaxed"
                   >
                     {outcome.label}
                   </li>
@@ -136,18 +123,12 @@ export function TeilnahmebestaetigungenSection({
               </ul>
             </div>
           ))}
-        </div>
+        </>
       ) : (
-        <Card className="mt-4">
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {copy.noOutcomes}
-          </p>
-        </Card>
+        <p className={cx(KONTO_TEXT, "mt-2")}>
+          {copy.noOutcomes} {copy.outcomeBoundary}
+        </p>
       )}
-
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        {copy.outcomeBoundary}
-      </p>
-    </section>
+    </KontoSectionFrame>
   );
 }

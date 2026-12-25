@@ -1,129 +1,162 @@
 import type { Locale } from "@/lib/i18n/locale";
-import type { OpenSourceArtifact, SoftwareArtifactStatus } from "./artifacts";
+import type {
+  OpenSourceArtifact,
+  SoftwareArtifactDeliveryMode,
+  SoftwareArtifactStatus,
+} from "./artifacts";
 
 export const OPEN_SOURCE_PAGE_COPY = {
   de: {
     metadata: {
-      title: "Open Source",
+      title: "Apps, die ich gebaut habe",
       description:
-        "Offene Werkzeuge von loehrning.ai mit öffentlichem Quellstand, Lizenz und Betriebsanleitung.",
+        "reelcode macht aus einer Textdatei einen kurzen Film, CV Engine einen einseitigen Lebenslauf. Beide laufen auf deinem Rechner, der Code ist offen.",
       socialDescription:
-        "Offene Werkzeuge mit öffentlichem Quellstand, die du selbst betreibst.",
+        "Zwei Programme mit offenem Code, die du auf deinem eigenen Rechner startest.",
     },
-    eyebrow: "Open Source · selbst betreibbar",
-    title: "Werkzeuge zum Anfassen.",
+    title: "Apps, die ich gebaut habe",
     introduction:
-      "Du klonst sie und betreibst sie selbst. Jedes zeigt, was reingeht und was rauskommt.",
+      "Du startest sie auf deinem eigenen Rechner. Der Code ist offen: Du darfst ihn lesen, ändern und weitergeben.",
     externalTab: ", öffnet in neuem Tab",
-    contents: {
-      label: "Inhalt",
-      number: "Nr",
-      tool: "Werkzeug",
-      formula: "Formel",
-      license: "Lizenz",
-      revision: "Stand",
+    contents: "Auf dieser Seite",
+    wall: "Apps",
+    actions: {
+      guide: "Zur Anleitung",
+      tryIt: "Im Browser ausprobieren",
+      source: "Quellcode auf GitHub",
     },
-    wall: "Werkzeuge",
-    plate: {
-      number: "Nr.",
-      input: "Eingabe",
-      output: "Ausgabe",
-      view: "Ansehen",
-      source: "Quellcode",
-      status: "Status",
-      license: "Lizenz",
-      language: "Sprache",
-      revision: "Stand",
-      runs: "Läuft",
-      delivery: {
-        "source-only": "Lokal, ohne Cloud",
-        "internal-route": "Lokal · Beispiel im Browser",
-        "external-service": "Externer Dienst",
-        "hosted-service": "Gehostet von loehrning.ai · Hetzner EU",
-      },
+    /** What this website itself has to offer: its public code. */
+    website: {
+      title: "Auch der Code dieser Website ist offen",
+      before: "Er liegt ",
+      repository: "auf GitHub",
+      between: ". Für Texte, Bilder und ",
+      courses: "Kurse",
+      middle: " gelten eigene Regeln, sie stehen in der ",
+      licensePolicy: "Lizenzrichtlinie",
+      after: ".",
     },
-    rights:
-      "Rechte und Lizenzen: Code unter der Lizenz im Repository, Texte und Bilder siehe Lizenzrichtlinie.",
-    platformCode: "Plattform-Code",
-    licensePolicy: "Lizenzrichtlinie",
-    courses: "Zu den Kursen",
   },
   en: {
     metadata: {
-      title: "Open source",
+      title: "Apps I built",
       description:
-        "Open loehrning.ai tools with a public source revision, license and operating guide.",
+        "reelcode turns a text file into a short film, CV Engine into a one-page CV. Both run on your own computer, and the code is open.",
       socialDescription:
-        "Open tools with a public source revision that you run yourself.",
+        "Two programs with open code that you run on your own computer.",
     },
-    eyebrow: "Open source · self-hosted",
-    title: "Tools you can touch.",
+    title: "Apps I built",
     introduction:
-      "You clone them and run them yourself. Each one shows what goes in and what comes out.",
+      "You run them on your own computer. The code is open: you may read it, change it and pass it on.",
     externalTab: ", opens in a new tab",
-    contents: {
-      label: "Contents",
-      number: "No.",
-      tool: "Tool",
-      formula: "Formula",
-      license: "License",
-      revision: "Revision",
+    contents: "On this page",
+    wall: "Apps",
+    actions: {
+      guide: "Read the guide",
+      tryIt: "Try it in the browser",
+      source: "Source code on GitHub",
     },
-    wall: "Tools",
-    plate: {
-      number: "No.",
-      input: "Input",
-      output: "Output",
-      view: "View",
-      source: "Source",
-      status: "Status",
-      license: "License",
-      language: "Language",
-      revision: "Revision",
-      runs: "Runs",
-      delivery: {
-        "source-only": "Locally, no cloud",
-        "internal-route": "Locally · example in browser",
-        "external-service": "External service",
-        "hosted-service": "Hosted by loehrning.ai · Hetzner EU",
-      },
+    website: {
+      title: "The code of this website is open too",
+      before: "It is ",
+      repository: "on GitHub",
+      between: ". Texts, pictures and ",
+      courses: "courses",
+      middle: " have their own rules, which you find in the ",
+      licensePolicy: "license policy",
+      after: ".",
     },
-    rights:
-      "Rights and licenses: code under the license in its repository, texts and images see the license policy.",
-    platformCode: "Platform source",
-    licensePolicy: "License policy",
-    courses: "Browse the courses",
   },
 } as const;
 
-/** Copy of the specimen stage, ruler and play controls. */
+/**
+ * Status, licence, language and revision as plain sentences. The words in
+ * between are links on the page: licence and revision.
+ */
+export const TOOL_FACTS_COPY = {
+  de: {
+    statuses: {
+      experimental: "Das Programm ist noch experimentell und kann sich ändern.",
+      stable: "Das Programm ist stabil.",
+      maintenance: "Das Programm bekommt nur noch Fehlerkorrekturen.",
+      archived: "Das Programm wird nicht mehr weiterentwickelt.",
+    },
+    delivery: {
+      "source-only": "Es läuft auf deinem Rechner.",
+      "internal-route":
+        "Es läuft auf deinem Rechner, ein Beispiel steht hier im Browser.",
+      "external-service": "Es läuft bei einem anderen Anbieter.",
+      "hosted-service":
+        "Es läuft auf Servern von loehrning.ai bei Hetzner in der EU.",
+    },
+    language: (language: string) => `Sprache: ${language}.`,
+    licenseBefore: "Lizenz: ",
+    /** Named when the record has no license identifier. */
+    license: "Lizenztext",
+    revisionBefore: "Beschrieben ist der Stand ",
+  },
+  en: {
+    statuses: {
+      experimental: "The program is still experimental and may change.",
+      stable: "The program is stable.",
+      maintenance: "The program only receives bug fixes.",
+      archived: "The program is no longer developed.",
+    },
+    delivery: {
+      "source-only": "It runs on your computer.",
+      "internal-route":
+        "It runs on your computer, and an example is here in the browser.",
+      "external-service": "It runs with another provider.",
+      "hosted-service":
+        "It runs on loehrning.ai servers at Hetzner in the EU.",
+    },
+    language: (language: string) => `Language: ${language}.`,
+    licenseBefore: "License: ",
+    license: "license text",
+    revisionBefore: "This page describes revision ",
+  },
+} as const satisfies Record<
+  Locale,
+  {
+    readonly statuses: Record<SoftwareArtifactStatus, string>;
+    readonly delivery: Record<SoftwareArtifactDeliveryMode, string>;
+    readonly language: (language: string) => string;
+    readonly licenseBefore: string;
+    readonly license: string;
+    readonly revisionBefore: string;
+  }
+>;
+
+/** Copy of the film or drawing with its timeline and play controls. */
 export const SPECIMEN_COPY = {
   de: {
     ruler: (title: string) => `Zeitleiste ${title}`,
-    hint: "Ziehen oder tippen zum Spulen",
     play: "Abspielen",
     pause: "Anhalten",
     again: "Nochmal",
-    chapters: (title: string) => `Kapitel von ${title}`,
+    chapters: (title: string) => `Szenen von ${title}`,
+    scenes: "Die Szenen heißen",
   },
   en: {
     ruler: (title: string) => `Timeline ${title}`,
-    hint: "Drag or tap to scrub",
     play: "Play",
     pause: "Pause",
     again: "Again",
-    chapters: (title: string) => `Chapters of ${title}`,
+    chapters: (title: string) => `Scenes of ${title}`,
+    scenes: "The scenes are called",
   },
 } as const;
 
-/** The drawn CV Engine specimen: chapters, toy button, live region, caption. */
+/** The drawn CV Engine build: chapters, button, live region, caption. */
 export const CV_ENGINE_SPECIMEN_COPY = {
   de: {
+    title: "Was passiert, wenn der Text zu lang wird",
+    lead: "Eine zweite Seite druckt CV Engine nicht. Du änderst dann das Layout oder kürzt, und das Programm sagt dir, ob es reicht.",
     chapters: [
-      "Daten rein",
-      "Seite füllt sich",
-      "Zweite Seite, Build bricht ab",
-      "Layout statt Kürzen",
+      "Das Programm liest cv.yaml",
+      "Es setzt den Text auf die Seite",
+      "Mit einer Station mehr beginnt eine zweite Seite, und der Build bricht ab",
+      "Enger gesetzt passt alles wieder auf eine Seite",
     ],
     toy: "Noch eine Station",
     toyBack: "Zurück auf eine Seite",
@@ -131,14 +164,16 @@ export const CV_ENGINE_SPECIMEN_COPY = {
     onePage: "Eine Seite. Exit 0.",
     onePageBadge: "1 Seite",
     twoPagesBadge: "2 Seiten",
-    caption: "Nachgestellt. So verhält sich engine/build.py.",
+    caption: "Die Zeichnung ist nachgestellt. So verhält sich engine/build.py.",
   },
   en: {
+    title: "What happens when the text gets too long",
+    lead: "CV Engine does not print a second page. You then change the layout or cut the text, and the program tells you whether that is enough.",
     chapters: [
-      "Data in",
-      "Page fills up",
-      "Second page, build stops",
-      "Layout, not cuts",
+      "The program reads cv.yaml",
+      "It sets the text on the page",
+      "One more job starts a second page, and the build stops",
+      "Set tighter, everything fits on one page again",
     ],
     toy: "One more job",
     toyBack: "Back to one page",
@@ -146,114 +181,70 @@ export const CV_ENGINE_SPECIMEN_COPY = {
     onePage: "One page. Exit 0.",
     onePageBadge: "1 page",
     twoPagesBadge: "2 pages",
-    caption: "Reconstructed. This is how engine/build.py behaves.",
+    caption: "The drawing is a reconstruction. This is how engine/build.py behaves.",
   },
 } as const;
 
-/** An extra line under a tool's stage, keyed by artifact id. */
-export const STAGE_NOTES: Record<string, Record<Locale, string>> = {
-  "tool:reelcode": {
-    de: "Jedes Bild entsteht aus einer Webseite zu einem Zeitpunkt. An der Zeitleiste hältst du denselben Zeitpunkt.",
-    en: "Every frame comes from a web page at one moment in time. On the timeline you hold that same moment.",
-  },
-};
-
-export const OPEN_SOURCE_SHARED_COPY = {
+/** The real cv.yaml and the page CV Engine made from it, side by side. */
+export const CV_EXAMPLE_COPY = {
   de: {
-    published: "Veröffentlicht",
-    entries: (count: number) =>
-      count === 1 ? "1 Eintrag" : `${count} Einträge`,
-    kinds: { tool: "Werkzeug", project: "Projekt", video: "Video" },
-    statuses: {
-      experimental: "Experimentell",
-      stable: "Stabil",
-      maintenance: "Wartungsmodus",
-      archived: "Archiviert",
-    },
-    detail: "Detail",
-    open: "Öffnen",
-    practiceExample: "Praxisbeispiel",
-    license: "Lizenz",
-    source: "Quelle",
-    commit: "Commit",
-    status: "Status",
-    newTab: "Wird in einem neuen Tab geöffnet.",
+    input: "Das schreibst du in cv.yaml",
+    output: "Das macht CV Engine daraus",
+    file: "cv.yaml von Mira Kessler",
+    page: "Die fertige A4-Seite: der Lebenslauf von Mira Kessler mit Berufserfahrung, Ausbildung, Kenntnissen und Projekten.",
+    caption:
+      "Mira Kessler ist erfunden, die Seite hat CV Engine gesetzt. Deutsche Überschriften kann das Programm seit Pull Request 24, der Stand in der Anleitung ist älter.",
+    pdf: "Das PDF öffnen",
   },
   en: {
-    published: "Published",
-    entries: (count: number) => (count === 1 ? "1 entry" : `${count} entries`),
-    kinds: { tool: "Tool", project: "Project", video: "Video" },
-    statuses: {
-      experimental: "Experimental",
-      stable: "Stable",
-      maintenance: "Maintenance mode",
-      archived: "Archived",
-    },
-    detail: "Details",
-    open: "Open",
-    practiceExample: "Example",
-    license: "License",
-    source: "Source",
-    commit: "Commit",
-    status: "Status",
-    newTab: "Opens in a new tab.",
+    input: "You write this in cv.yaml",
+    output: "CV Engine turns it into this",
+    file: "cv.yaml of Mira Kessler",
+    page: "The finished A4 page: Mira Kessler's CV with experience, education, skills and projects.",
+    caption:
+      "Mira Kessler is invented, and CV Engine set the page. It was built with the version from pull request 24, which is newer than the one in the guide.",
+    pdf: "Open the PDF",
   },
-} as const satisfies Record<
-  Locale,
-  {
-    readonly published: string;
-    readonly entries: (count: number) => string;
-    readonly kinds: Record<OpenSourceArtifact["kind"], string>;
-    readonly statuses: Record<SoftwareArtifactStatus, string>;
-    readonly detail: string;
-    readonly open: string;
-    readonly practiceExample: string;
-    readonly license: string;
-    readonly source: string;
-    readonly commit: string;
-    readonly status: string;
-    readonly newTab: string;
-  }
->;
+} as const;
+
+/** An extra line under a tool's film, keyed by artifact id. */
+export const STAGE_NOTES: Record<string, Record<Locale, string>> = {
+  "tool:reelcode": {
+    de: "Hier läuft er ohne Ton.",
+    en: "It plays without sound here.",
+  },
+};
 
 export const OPEN_SOURCE_DETAIL_COPY = {
   de: {
     breadcrumbHome: "Start",
-    back: "Alle Werkzeuge",
+    breadcrumbApps: "Apps",
+    back: "Alle Apps",
     transcript: "Transkript lesen",
     videoLabel: "Video",
-    language: "Sprache",
-    commit: "Commit",
-    license: "Lizenz",
-    licenseText: "Lizenztext",
     open: "Öffnen",
-    openInternal: "Live-Beispiel",
-    sourceRevision: "Quellstand",
+    openInternal: "Im Browser ausprobieren",
+    source: "Quellcode auf GitHub",
     externalTab: ", öffnet in neuem Tab",
-    oneCommand: "Ein Befehl. Dann läuft es bei dir.",
-    whatItDoes: "Was es macht",
-    formulaColumns: ["Rein", "Dazwischen", "Raus"],
-    realOutput: (count: number) =>
-      `Echtes Ergebnis · ${count} ${count === 1 ? "Aufnahme" : "Aufnahmen"}`,
+    oneCommand: "Auf deinem Rechner starten",
+    oneCommandLead:
+      "Kopiere den Befehl in dein Terminal. Er lädt den Code, richtet alles ein und baut das Beispiel.",
+    pictures: "So sieht es aus",
   },
   en: {
     breadcrumbHome: "Home",
-    back: "All tools",
+    breadcrumbApps: "Apps",
+    back: "All apps",
     transcript: "Read transcript",
     videoLabel: "Video",
-    language: "Language",
-    commit: "Commit",
-    license: "License",
-    licenseText: "License text",
     open: "Open",
-    openInternal: "Live example",
-    sourceRevision: "Source revision",
+    openInternal: "Try it in the browser",
+    source: "Source code on GitHub",
     externalTab: ", opens in a new tab",
-    oneCommand: "One command. Then it runs on your machine.",
-    whatItDoes: "What it does",
-    formulaColumns: ["In", "In between", "Out"],
-    realOutput: (count: number) =>
-      `Real output · ${count} ${count === 1 ? "capture" : "captures"}`,
+    oneCommand: "Run it on your computer",
+    oneCommandLead:
+      "Copy the command into your terminal. It downloads the code, sets everything up and builds the example.",
+    pictures: "What it looks like",
   },
 } as const;
 
@@ -262,26 +253,34 @@ export const SOFTWARE_GUIDE_COPY = {
     copy: "Kopieren",
     copied: "Kopiert",
     copyCommand: (title: string) => `Befehl für ${title}`,
-    dataFlow: "Datenfluss",
-    prerequisites: "Voraussetzungen",
-    installation: "Installation",
-    usage: "Verwendung",
-    integration: "Integration",
-    integrationTargets: "Schnittstellen und Ziele",
-    documentation: "Dokumentation und Vertiefung",
+    howItWorks: "So funktioniert es",
+    input: "Du gibst dem Programm ",
+    outputBefore: "Heraus kommt ",
+    dataFlow: "Wohin deine Daten gehen",
+    prerequisites: "Das brauchst du",
+    installation: "Schritt für Schritt installieren",
+    usage: "So benutzt du es",
+    integration: "Mit anderen Programmen",
+    integrationTargets: "Arbeitet zusammen mit",
+    limits: "Grenzen",
+    documentation: "Zum Weiterlesen",
     externalTab: ", öffnet in neuem Tab",
   },
   en: {
     copy: "Copy",
     copied: "Copied",
     copyCommand: (title: string) => `Command for ${title}`,
-    dataFlow: "Data flow",
-    prerequisites: "Requirements",
-    installation: "Installation",
-    usage: "Use",
-    integration: "Integration",
-    integrationTargets: "Interfaces and targets",
-    documentation: "Documentation and further reading",
+    howItWorks: "How it works",
+    input: "You give the program ",
+    outputBefore: "You get ",
+    dataFlow: "Where your data goes",
+    prerequisites: "What you need",
+    installation: "Install it step by step",
+    usage: "How to use it",
+    integration: "With other programs",
+    integrationTargets: "Works with",
+    limits: "Limits",
+    documentation: "Read more",
     externalTab: ", opens in a new tab",
   },
 } as const;
@@ -334,13 +333,13 @@ export interface ArtifactEnglishCopy {
 const CV_ENGINE_ENGLISH_COPY: ArtifactEnglishCopy = {
   eyebrow: "Tool · CV rendering",
   description:
-    "Local YAML-to-PDF build for one-page CVs, with a browser editor, A4 preview and optional AI. The build rejects a second page.",
+    "CV Engine turns a text file into a CV as a PDF, exactly one A4 page long. If the text gets too long, the program stops.",
   language: "English",
   guide: {
     statusNote:
-      "The cv.yaml schema and templates may still change, there is no hosted instance, and issue responses are not guaranteed. You run the tool yourself on your own computer. The live example shows pages built in advance for an invented person. Before configuring it, read docs/data-flow.md in the repository. Its diagram shows which data paths stay local.",
+      "The format of cv.yaml and the templates may still change. You run the tool yourself on your own computer; there is no hosted version. I cannot promise a reply to every issue. Before you configure anything, read docs/data-flow.md in the repository. It shows which data stays on your computer.",
     dataFlow:
-      "The core runs entirely locally: cv.yaml, fonts and CSS stay in the checkout; the PDF build opens no socket, needs no API key. Unconfigured, the editor talks only to 127.0.0.1 and keeps documents in memory; only the self-hosted Supabase variant (DEPLOY.md) saves them. Optional AI import and text generation call out with your key, or stay local with Ollama. The live example here in the browser only loads finished pages of an invented person; your own CV stays on your machine.",
+      "The core runs entirely locally. Your cv.yaml, the fonts and the CSS stay in the program's folder. The PDF build needs neither network nor API key. Without configuration, the editor talks only to 127.0.0.1 and keeps documents in memory. Only the Supabase variant you host yourself (DEPLOY.md) saves them. The optional AI import and text generation send text to your provider with your key, or stay local with Ollama. The example here in the browser only loads finished pages of an invented person.",
     prerequisites: [
       {
         label: "Python 3.13",
@@ -360,7 +359,7 @@ const CV_ENGINE_ENGLISH_COPY: ArtifactEnglishCopy = {
     ],
     installation: {
       summary:
-        "You pin the checkout to the reviewed source revision and install it in its own virtual environment, with no account, external server or key.",
+        "These are the same steps as in the one command, one by one. You need no account, no server and no key.",
       steps: [
         {
           title: "Install system libraries",
@@ -378,9 +377,9 @@ const CV_ENGINE_ENGLISH_COPY: ArtifactEnglishCopy = {
             "It keeps the dependencies apart from your global Python installation.",
         },
         {
-          title: "Install hash-pinned dependencies",
+          title: "Install the dependencies",
           detail:
-            "requirements.lock records the expected hash for every package; pip stops on any mismatch.",
+            "requirements.lock records the expected hash for every package. If one does not match, pip stops.",
         },
         {
           title: "Verify the installation with the test suite",
@@ -432,7 +431,7 @@ const CV_ENGINE_ENGLISH_COPY: ArtifactEnglishCopy = {
         {
           title: "Add the build to a pipeline",
           detail:
-            "The exit code is the interface: 0 only for exactly one page. That makes the command a CI gate without extra code.",
+            "The build returns exit code 0 only for exactly one page. A pipeline can check that without extra code.",
         },
       ],
     },
@@ -444,17 +443,17 @@ const CV_ENGINE_ENGLISH_COPY: ArtifactEnglishCopy = {
       {
         alt: "The editor form at Experience: one card per entry with labelled fields for role, company, period and bullet points, plus reorder arrows.",
         caption:
-          "Every field has a visible label. Reorder and shorten lists without touching YAML.",
+          "In the form, every field has a visible label. You reorder and shorten lists without touching YAML.",
       },
       {
         alt: "The same screen with the YAML tab active: raw text with syntax highlighting on the left, the unchanged A4 preview on the right.",
         caption:
-          "The YAML tab lets you write text directly. Form and file share one source.",
+          "In the YAML tab you write the text directly. Form and file share one source.",
       },
       {
         alt: "The display panel open above the form: controls for accent colour, font, density and paper tone, then presets such as Default, Forest and Harvard Crimson.",
         caption:
-          "If the text does not fit on one page, change the accent, font or density.",
+          "If the text does not fit on one page, you change the font or the density here.",
       },
       {
         alt: "The finished PDF as one A4 page with header, experience, education, skills and projects.",
@@ -470,24 +469,24 @@ const CV_ENGINE_ENGLISH_COPY: ArtifactEnglishCopy = {
       },
     ],
     formula: {
-      process: "WeasyPrint sets the A4 page and counts the pages",
-      output: "cv.pdf, exactly one page",
+      process: "WeasyPrint sets the A4 page from it and counts the pages",
+      output: "cv.pdf with exactly one page",
     },
     quickstartNote:
-      "First: brew install pango. On Debian or Ubuntu: step 1 of the installation below. Needs Python 3.13, runs locally, no key needed.",
+      "You need Python 3.13 and Pango. On a Mac, brew install pango installs it. For Debian and Ubuntu, the command is in the guide. You do not need an API key.",
   },
 };
 
 const REELCODE_ENGLISH_COPY: ArtifactEnglishCopy = {
   eyebrow: "Tool · Motion design",
   description:
-    "Claude Code plugin and engine: one project.json becomes a film with music, in four formats at once. Runs locally.",
+    "reelcode turns a text file into a short film with music, in four formats at once. With Claude Code, you describe the film in plain words.",
   language: "English",
   guide: {
     statusNote:
-      "Version 0.1. Tested on macOS, on Linux only in CI, not on Windows. The project.json format may still change and issue responses are not guaranteed. You run the tool yourself.",
+      "This is version 0.1. It is tested on macOS. On Linux it only runs in the automated checks, and it is not tested on Windows. The project.json format may still change. I cannot promise a reply to every issue.",
     dataFlow:
-      "Everything renders locally: a server on 127.0.0.1, Chromium without network, capture refuses outside addresses. Network is only needed for the one-time setup (about 1.2 GB for Chromium and Python packages) and the optional ElevenLabs voice-over with your own key.",
+      "Everything renders on your computer. Chromium runs without network, and reelcode refuses outside addresses. Only the one-time setup needs the network, for about 1.2 GB of Chromium and Python packages. The optional ElevenLabs voice-over also needs the network and your own key.",
     prerequisites: [
       { label: "Node.js 20 or newer", detail: "For the CLI and the engine." },
       { label: "ffmpeg", detail: "Cuts and encodes the formats." },
@@ -498,7 +497,7 @@ const REELCODE_ENGLISH_COPY: ArtifactEnglishCopy = {
       },
     ],
     installation: {
-      summary: "Clone, switch to the reviewed revision, set up once.",
+      summary: "These are the same steps as in the one command, one by one.",
       steps: [
         {
           title: "Check out the reviewed source revision",
@@ -522,7 +521,7 @@ const REELCODE_ENGLISH_COPY: ArtifactEnglishCopy = {
     },
     usage: {
       summary:
-        "You describe the film in project.json, reelcode renders every format.",
+        "You describe the film in project.json, and reelcode renders every format.",
       steps: [
         {
           title: "Render the example film",
@@ -541,7 +540,7 @@ const REELCODE_ENGLISH_COPY: ArtifactEnglishCopy = {
     },
     integration: {
       summary:
-        "Strongest with a coding agent: it writes project.json, scores its draft on a contact sheet and fixes it.",
+        "reelcode works best with a coding agent. The agent writes project.json, checks its draft on a contact sheet and fixes it.",
       targets: ["Claude Code", "other coding agents", "project.json", "MP4"],
       steps: [
         {
@@ -566,7 +565,7 @@ const REELCODE_ENGLISH_COPY: ArtifactEnglishCopy = {
       {
         alt: "Contact sheet with 32 frames from the example film, in six rows.",
         caption:
-          "How the agent checks its draft: look at the contact sheet, score it, fix it.",
+          "The agent checks its draft on a contact sheet like this one and then fixes it.",
       },
     ],
     relatedLearning: [
@@ -577,15 +576,15 @@ const REELCODE_ENGLISH_COPY: ArtifactEnglishCopy = {
     ],
     formula: {
       process:
-        "Chromium renders every frame as seek(t), ffmpeg encodes, Python puts music on the beat",
+        "Chromium draws every frame, ffmpeg turns the frames into films, and Python puts the music on the beat",
       output: "a film in four formats",
     },
     quickstartNote:
-      "Needs Node.js 20, ffmpeg and Python 3.12 or uv. Setup downloads about 1.2 GB once. Then in Claude Code: /plugin marketplace add loehrning-ai/reelcode",
+      "You need Node.js 20, ffmpeg and Python 3.12 or uv. The first time, the command downloads about 1.2 GB.",
     specimenAlt:
-      "The example film: type on the beat, from ON THE BEAT to REELCODE.",
+      "The example film moves type on the beat, from ON THE BEAT to REELCODE.",
     outputFilmAlts: [
-      "The same film in 9:16, 1:1 and 4:5, with 16:9 below, frame for frame in sync.",
+      "The same film in 9:16, 1:1 and 4:5, with 16:9 below. All four run in sync.",
     ],
   },
 };

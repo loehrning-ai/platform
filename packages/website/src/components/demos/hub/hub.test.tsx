@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import { act, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEMO_SLUGS } from "@/lib/demos";
 import { compileAllCss, sample } from "@/lib/demo-tiles/motion";
@@ -100,61 +100,31 @@ describe("hub tile scenes", () => {
 });
 
 describe("hub styles", () => {
-  it("draws Glas tiles without any filter, with explicit transitions and fine-pointer hover", () => {
-    // Frost: six tiles cost zero live filters, so no backdrop-filter, filter or gradient here.
-    expect(HAND_RULES).not.toMatch(/backdrop-filter|filter:|gradient|transition:\s*all/);
-    expect(HAND_CSS).toMatch(/\.dt-card \{[^}]*border-radius: 28px/);
-    expect(HAND_CSS).toMatch(/\.dt-cap \{[^}]*border-radius: 20px/);
-    expect(HAND_CSS).toMatch(/@media \(hover: hover\) and \(pointer: fine\)/);
-    expect(HAND_CSS).toMatch(/\.dt-item:has\(\.dt-link:focus-visible\)/);
-    expect(HAND_CSS).toMatch(/prefers-reduced-transparency: reduce/);
-    const transitions = [...HAND_CSS.matchAll(/transition:[^;]+;/g)].map((match) => match[0]);
-    expect(transitions.length).toBeGreaterThan(0);
-    // Only transform and opacity move; a shadow never animates.
-    for (const transition of transitions) {
-      expect(transition).toMatch(/transform/);
-      expect(transition).not.toMatch(/box-shadow/);
-    }
-    // Transitions only without a reduced-motion request.
-    const motionBlock = HAND_CSS.slice(HAND_CSS.indexOf("@media (prefers-reduced-motion: no-preference)"));
-    expect(motionBlock).toContain("transition:");
-    expect(HAND_CSS.slice(0, HAND_CSS.indexOf("@media (prefers-reduced-motion: no-preference)"))).not.toContain(
-      "transition:",
-    );
+  it("draws the pictures without filter, gradient, rounded frame or motion of their own", () => {
+    expect(HAND_RULES).not.toMatch(/filter:|gradient|border-radius|box-shadow|transition|@keyframes/);
+    // A picture that waits for the viewport stays blank in print and in a full-page screenshot.
+    expect(HAND_RULES).not.toMatch(/content-visibility/);
+    expect(HAND_RULES).toMatch(/\.dt-svg\[data-reduced\] \[data-t\]/);
   });
 
   it("never lets the hub import a demo component or its css", () => {
     const page = readFileSync(join(WEBSITE, "src/app/demos/page.tsx"), "utf8");
-    // The shared Glas design system is allowed; no demo's own folder is.
-    expect(page).not.toMatch(/components\/demos\/(?!hub\/|glas\/)[a-z-]+\//);
+    expect(page).not.toMatch(/components\/demos\/(?!hub\/)[a-z-]+\//);
   });
 });
 
 describe("DemoTileStage", () => {
-  type Observed = { callback: IntersectionObserverCallback; elements: Element[] };
-  let observers: Observed[] = [];
   let reduce = false;
+  let fine = true;
 
   beforeEach(() => {
-    observers = [];
     reduce = false;
-    vi.stubGlobal(
-      "IntersectionObserver",
-      class {
-        readonly record: Observed;
-        constructor(callback: IntersectionObserverCallback) {
-          this.record = { callback, elements: [] };
-          observers.push(this.record);
-        }
-        observe(element: Element) {
-          this.record.elements.push(element);
-        }
-        unobserve() {}
-        disconnect() {}
-      },
-    );
+    fine = true;
+    vi.useFakeTimers();
     window.matchMedia = vi.fn((query: string) => ({
-      matches: query.includes("reduce") ? reduce : query.includes("hover: hover"),
+      get matches() {
+        return query.includes("reduce") ? reduce : fine;
+      },
       media: query,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
@@ -162,40 +132,60 @@ describe("DemoTileStage", () => {
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
 
-  const list = () => (
-    <DemoTileStage label="Demos" className="dt-grid">
-      <li data-dt-tile="" className="dt-item" data-scene="w01">
-        <a href="/x">one</a>
-      </li>
-      <li data-dt-tile="" className="dt-item" data-scene="w02">
-        <a href="/y">two</a>
-      </li>
-    </DemoTileStage>
-  );
+  function renderList() {
+    const { container } = render(
+      <DemoTileStage label="Demos" className="grid">
+        <li data-dt-tile="" className="dt-item" data-scene="w01">
+          <a href="/x">one</a>
+        </li>
+        <li data-dt-tile="" className="dt-item" data-scene="w02">
+          <a href="/y">two</a>
+        </li>
+      </DemoTileStage>,
+    );
+    return { container, tiles: Array.from(container.querySelectorAll<HTMLElement>("[data-dt-tile]")) as [HTMLElement, HTMLElement] };
+  }
 
-  it("arms the tiles and plays one when it is first seen", () => {
-    const { container } = render(list());
-    const tiles = container.querySelectorAll("[data-dt-tile]");
-    expect(tiles[0]).toHaveClass("is-armed");
+  it("shows the end frame until a mouse rests on a picture, then plays that one", () => {
+    const { container, tiles } = renderList();
+    expect(container.querySelector(".is-armed, .is-playing")).toBeNull();
+    fireEvent.pointerOver(tiles[0].firstElementChild as Element);
     expect(tiles[0]).not.toHaveClass("is-playing");
-    const record = observers[0] as Observed;
-    act(() => {
-      record.callback(
-        [{ isIntersecting: true, target: tiles[0] } as unknown as IntersectionObserverEntry],
-        {} as IntersectionObserver,
-      );
-    });
-    expect(tiles[0]).toHaveClass("is-playing");
+    act(() => vi.advanceTimersByTime(200));
+    expect(tiles[0]).toHaveClass("is-armed", "is-playing");
     expect(tiles[1]).not.toHaveClass("is-playing");
   });
 
-  it("leaves the end frame alone for reduced motion", () => {
+  it("plays nothing for a pointer that only passes over", () => {
+    const { container, tiles } = renderList();
+    fireEvent.pointerOver(tiles[0]);
+    act(() => vi.advanceTimersByTime(60));
+    fireEvent.pointerLeave(tiles[0].parentElement as Element);
+    act(() => vi.advanceTimersByTime(500));
+    expect(container.querySelector(".is-playing")).toBeNull();
+  });
+
+  it("leaves the end frame alone on a touch screen and with reduced motion", () => {
+    fine = false;
+    const { container, tiles } = renderList();
+    fireEvent.pointerOver(tiles[0]);
+    act(() => vi.advanceTimersByTime(200));
+    fine = true;
     reduce = true;
-    const { container } = render(list());
+    fireEvent.pointerOver(tiles[1]);
+    act(() => vi.advanceTimersByTime(200));
     expect(container.querySelector(".is-armed, .is-playing")).toBeNull();
-    expect(observers).toHaveLength(0);
+  });
+
+  it("returns to the end frame before printing", () => {
+    const { container, tiles } = renderList();
+    fireEvent.pointerOver(tiles[0]);
+    act(() => vi.advanceTimersByTime(200));
+    expect(tiles[0]).toHaveClass("is-playing");
+    fireEvent(window, new Event("beforeprint"));
+    expect(container.querySelector(".is-armed, .is-playing")).toBeNull();
   });
 });

@@ -3,13 +3,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { splitTitle } from "@/app/workshops/workshop-title";
-import { BOOK_PAGE_COPY } from "@/features/books/lib/book-copy";
 import { ENTRY_COPY } from "@/lib/i18n/public-info-copy";
 import { PROFILE_COPY } from "@/lib/i18n/profile-copy";
-import { COURSE_HUB_COPY } from "@/features/courses/catalog/course-hub-copy";
-import { getAiNativeOperatorCourseCopy } from "@/features/courses/ai-native-operator/lib/course-copy";
-import { getDataEngineeringFundamentalsCourseCopy } from "@/features/courses/data-engineering-fundamentals/lib/course-copy";
-import { getDataInfraCourseCopy } from "@/features/courses/data-infrastructure/lib/course-copy";
 import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
 import { getWorkshops } from "@/lib/workshops";
 import {
@@ -39,7 +34,7 @@ const read = (path: string) => readFileSync(join(WEBSITE, path), "utf8");
 // Desktop widths assume a 15px classic scrollbar, which narrows the layout
 // but not the vw the poster size reads.
 
-type Layout = "band-art" | "band" | "course";
+type Layout = "band-art" | "band";
 
 const SCROLLBAR = 15;
 const VIEWPORTS = [320, 390, 1024, 1280, 1440] as const;
@@ -53,10 +48,6 @@ function column(layout: Layout, viewport: number): number {
       return Math.min(layoutWidth, 1200) - 48;
     case "band-art":
       return Math.min(layoutWidth, 1200) - 24 - (Math.min(0.36 * viewport, 480) + 48);
-    case "course":
-      // TechnicalCourseFrame: 72rem track; the header keeps a 20rem right
-      // track and a 3rem gap from lg.
-      return Math.min(layoutWidth - 48, 1152) - 320 - 48;
   }
 }
 
@@ -68,8 +59,6 @@ interface PosterTitle {
   readonly text: string;
   /** `--fit` as the component writes it, when it adds the fallback headroom. */
   readonly fit?: number;
-  /** Copy that lives inside a page file (not exported): each part must still be a literal there. */
-  readonly source?: { readonly file: string; readonly parts: readonly string[] };
 }
 
 interface Surface {
@@ -81,18 +70,6 @@ interface Surface {
 }
 
 const LOCALES = ["de", "en"] as const;
-
-/** Page-local copy (not exported): heading parts as they appear in the file. */
-function literal(id: string, file: string, parts: readonly string[]): PosterTitle {
-  return { id, text: parts.join(" "), source: { file, parts } };
-}
-
-const COURSE_LITERALS = [
-  { file: "src/app/ki-fuehrerschein/page.tsx", de: ["Welche Daten", "ins KI-Tool dürfen."], en: ["Which data may go", "into an AI tool."] },
-  { file: "src/app/eu-ai-act-kurs/page.tsx", de: ["Rollen, Risiken und", "Pflichten einordnen."], en: ["Map roles, risks,", "and duties."] },
-  { file: "src/app/ki-und-gesellschaft/page.tsx", de: ["Zahlen, Fakes,", "Fairness prüfen."], en: ["Check numbers, fakes,", "and fairness."] },
-  { file: "src/app/ai-native/page.tsx", de: ["Erst messen. Dann automatisieren."], en: ["Measure first. Then automate."] },
-] as const;
 
 /**
  * Every band H1 writes `posterTitleFallbackStyle()`: `font-display: optional`
@@ -110,7 +87,7 @@ const SURFACES: readonly Surface[] = ([
   {
     name: "workshop detail bands",
     layout: "band-art",
-    files: ["src/app/workshops/[slug]/workshop-detail-content.tsx"],
+    files: ["src/components/workshops/workshop-band.tsx"],
     titles: LOCALES.flatMap((locale) =>
       getWorkshops(locale).map((workshop) => ({
         id: `${workshop.slug} ${locale}`,
@@ -126,51 +103,18 @@ const SURFACES: readonly Surface[] = ([
   // The blog index is the old bold index again (the giant "Blog."), not a
   // poster band.
   {
-    name: "/kurse headline on paper",
-    layout: "band",
-    files: ["src/app/kurse/page.tsx"],
-    titles: LOCALES.map((locale) => ({
-      id: `kurse ${locale}`,
-      text: COURSE_HUB_COPY[locale].heading,
-      fit: fallbackFitEm(COURSE_HUB_COPY[locale].heading),
-    })),
-  },
-  {
     // The paper pages' H1s share the poster step (SPEC §4: one display size
     // for top-level H1s); the reading pages (posts, lessons) keep 36/52px.
     name: "paper page headlines",
     layout: "band",
     files: [
       "src/app/ueber-mich/ueber-mich-content.tsx",
-      "src/app/buecher/buecher-content.tsx",
       "src/app/einstieg/page.tsx",
     ],
     titles: LOCALES.flatMap((locale) => [
       { id: `ueber-mich ${locale}`, text: PROFILE_COPY[locale].hero.title },
-      {
-        id: `buecher ${locale}`,
-        text: BOOK_PAGE_COPY[locale].catalog.heading,
-      },
       { id: `einstieg ${locale}`, text: ENTRY_COPY[locale].title },
     ]),
-  },
-  {
-    name: "course landing bands",
-    layout: "course",
-    files: ["src/features/courses/components/technical-course-landing.tsx"],
-    titles: [
-      ...LOCALES.flatMap((locale) => [
-        { id: `ai-native-operator ${locale}`, text: getAiNativeOperatorCourseCopy(locale).landing.title },
-        { id: `data-infrastructure ${locale}`, text: getDataInfraCourseCopy(locale).landing.title },
-        {
-          id: `data-engineering-fundamentals ${locale}`,
-          text: getDataEngineeringFundamentalsCourseCopy(locale).landing.title,
-        },
-      ]),
-      ...COURSE_LITERALS.flatMap((page) =>
-        LOCALES.map((locale) => literal(`${page.file} ${locale}`, page.file, page[locale])),
-      ),
-    ],
   },
 ] as const satisfies readonly Surface[]).map(withFallbackFit);
 
@@ -277,9 +221,7 @@ describe("the poster title registry", () => {
   it("covers every surface the spec sets in the poster size", () => {
     expect(SURFACES.map((surface) => surface.name)).toEqual([
       "workshop detail bands",
-      "/kurse headline on paper",
       "paper page headlines",
-      "course landing bands",
     ]);
     for (const surface of SURFACES) {
       expect(surface.titles.length, surface.name).toBeGreaterThanOrEqual(2);
@@ -302,18 +244,6 @@ describe("the poster title registry", () => {
         surface.files.some((file) => /posterTitleFallbackStyle\(/.test(read(file))),
         `${surface.name}: none of ${surface.files.join(", ")} writes posterTitleFallbackStyle()`,
       ).toBe(true);
-    }
-  });
-
-  it("still matches the page-local copy it reads", () => {
-    for (const surface of SURFACES) {
-      for (const { id, source } of surface.titles) {
-        if (!source) continue;
-        const text = read(source.file);
-        for (const part of source.parts) {
-          expect(text, `${id}: "${part}" is no longer in ${source.file}; update the registry`).toContain(`"${part}"`);
-        }
-      }
     }
   });
 

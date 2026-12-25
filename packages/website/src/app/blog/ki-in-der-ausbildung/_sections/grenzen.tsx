@@ -1,19 +1,14 @@
-import { Rich } from "./rich";
-import { SectionHead, copyFor, type SectionProps } from "./shared";
+import { Section, Text } from "../../_components/article";
+import { Paragraphs, copyFor, type SectionProps } from "./shared";
 
 export function Grenzen({ locale, context }: SectionProps) {
-  const paragraphs = copyFor(locale).grenzen;
+  const copy = copyFor(locale);
 
   return (
-    <section className="wz-section" id="grenzen" aria-labelledby="grenzen-h">
-      <SectionHead id="grenzen" index="05" locale={locale} />
-      <div className="wz-body wz-prose">
-        {paragraphs.map((paragraph) => (
-          <p key={paragraph}>
-            <Rich source={paragraph} context={context} />
-          </p>
-        ))}
-      </div>
-    </section>
+    <Section id="grenzen" title={copy.headings.grenzen}>
+      <Text>
+        <Paragraphs sources={copy.grenzen} context={context} />
+      </Text>
+    </Section>
   );
 }

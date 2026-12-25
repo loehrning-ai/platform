@@ -1,21 +1,28 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
+import { SITE_CONTAINER, SITE_H2, SITE_H3 } from "@/components/site/classes";
+import { PageHead } from "@/components/site/page-head";
 import { books } from "@/features/books/lib/books";
 import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { getWorkshopTimeLimitMinutes } from "@/features/courses/core/config";
+import { getRounds } from "@/features/lab/lib/rounds";
+import { LAB_TASKS } from "@/features/lab/lib/tasks";
+import { isGatedCoursePath } from "@/lib/auth/routes";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
   buildLocaleAlternates,
   localizeHref,
   type Locale,
 } from "@/lib/i18n/locale";
-import { HELP_COPY, HELP_LIMITATIONS_COPY } from "@/lib/i18n/public-info-copy";
+import { HELP_COPY } from "@/lib/i18n/public-info-copy";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import {
   getRuntimeFeatures,
   type RuntimeFeatures,
 } from "@/lib/runtime-features";
 import { createPublicPageMetadata } from "@/lib/seo/page-metadata";
+import { helpText, type HelpFacts, type HelpText } from "./hilfe-copy";
+import { TEXT_LINK } from "./text-layout";
 
 const PATH = "/hilfe";
 const ARTICLE_4_SOURCE =
@@ -47,413 +54,150 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-type FaqItem = {
-  readonly question: string;
-  readonly id: string;
-  readonly answer: ReactNode;
-};
+function helpFacts(features: RuntimeFeatures): HelpFacts {
+  const accountCourses = COURSE_CATALOG.filter((course) =>
+    isGatedCoursePath(course.startHref),
+  ).length;
+  const quizMinutes = COURSE_CATALOG.map((course) =>
+    getWorkshopTimeLimitMinutes(course.slug),
+  ).filter((minutes) => minutes > 0);
 
-type Limitation = {
-  readonly id: string;
-  readonly title: string;
-  readonly description: string;
-  readonly mitigation: ReactNode;
-};
-
-function formatCount(
-  template: string,
-  token: "courseCount" | "bookCount",
-  count: number,
-): string {
-  return template.replace(`{${token}}`, String(count));
+  return {
+    tested: LAB_TASKS.some((task) => getRounds(task.slug).length > 0),
+    taskCount: LAB_TASKS.length,
+    courseCount: COURSE_CATALOG.length,
+    accountCourses,
+    openCourses: COURSE_CATALOG.length - accountCourses,
+    quizMinutes: {
+      min: Math.min(...quizMinutes),
+      max: Math.max(...quizMinutes),
+    },
+    bookCount: books.length,
+    account:
+      features.account &&
+      (features.magicLink || features.google || features.github),
+    signIn: {
+      google: features.google,
+      github: features.github,
+      email: features.magicLink,
+    },
+    feedbackForm: features.feedback,
+    ownAi: features.agentAccess,
+  };
 }
 
-function withMailto(text: string): ReactNode {
-  const [before, after = ""] = text.split("tim@loehrning.ai");
-  return (
-    <>
-      {before}
-      <a href="mailto:tim@loehrning.ai">tim@loehrning.ai</a>
-      {after}
-    </>
-  );
-}
-
-function signInAnswer(
-  answers: (typeof HELP_COPY)[Locale]["answers"],
-  features: RuntimeFeatures,
-): string {
-  if (features.magicLink && features.google) return answers.signInBoth;
-  if (features.google) return answers.signInGoogle;
-  if (features.magicLink) return answers.signInMagic;
-  return answers.signInUnavailable;
-}
-
-function getLimitations(
-  locale: Locale,
-  features: RuntimeFeatures,
-): readonly Limitation[] {
-  const copy = HELP_LIMITATIONS_COPY[locale].limitations;
-  const accountAvailable =
-    features.account && (features.magicLink || features.google);
-
-  return [
-    {
-      id: "abschlussdokumente",
-      title: copy.record.title,
-      description: copy.record.description,
-      mitigation: copy.record.mitigation,
-    },
-    {
-      id: "praxisbeispiele",
-      title: copy.simulations.title,
-      description: copy.simulations.description,
-      mitigation: copy.simulations.mitigation,
-    },
-    {
-      id: "aktualitaet",
-      title: copy.freshness.title,
-      description: copy.freshness.description,
-      mitigation: copy.freshness.mitigation,
-    },
-    {
-      id: "fortschritt-lokal",
-      title: copy.progress.title,
-      description: copy.progress.description,
-      mitigation: accountAvailable
-        ? copy.progress.mitigationAvailable
-        : copy.progress.mitigationUnavailable,
-    },
-    {
-      id: "buecher-rechtlich",
-      title: copy.books.title,
-      description:
-        books.length === 1
-          ? copy.books.descriptionOne
-          : copy.books.descriptionMany.replace(
-              "{bookCount}",
-              String(books.length),
-            ),
-      mitigation: copy.books.mitigation,
-    },
-  ];
-}
-
-function limitationsAnswer(
-  locale: Locale,
-  features: RuntimeFeatures,
-): ReactNode {
-  const copy = HELP_LIMITATIONS_COPY[locale];
-  const limitations = getLimitations(locale, features);
-
-  return (
-    <div className="min-w-0" data-limitations-ledger>
-      <p className="max-w-[68ch] leading-6">{copy.intro}</p>
-      <dl className="mt-4 grid gap-px border border-border bg-border sm:grid-cols-2">
-        <div className="min-w-0 bg-background p-3">
-          <dt className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
-            {copy.reviewedLabel}
-          </dt>
-          <dd className="mt-1 font-semibold text-foreground">
-            <time dateTime="2026-08-08">{copy.reviewedDate}</time>
-          </dd>
-        </div>
-        <div className="min-w-0 bg-background p-3">
-          <dt className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
-            {copy.sourceLabel}
-          </dt>
-          <dd className="mt-1">
-            <a href={ARTICLE_4_SOURCE}>EUR-Lex</a>
-          </dd>
-        </div>
-      </dl>
-      <ol className="mt-4 grid min-w-0 gap-2">
-        {limitations.map((item, index) => (
-          <li
-            key={item.id}
-            className="min-w-0 border border-border bg-card p-4"
-          >
-            <div className="flex min-w-0 items-baseline justify-between gap-4">
-              <h3 className="min-w-0 break-words text-base font-bold text-foreground">
-                {item.title}
-              </h3>
-              <span className="shrink-0 font-mono text-xs tabular-nums text-brand-orange">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-            </div>
-            <p className="mt-2 leading-6">{item.description}</p>
-            <p className="mt-3 border-l-[3px] border-brand-orange pl-3 leading-6">
-              <strong className="text-foreground">
-                {copy.consequenceLabel}{" "}
-              </strong>
-              {item.mitigation}
-            </p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-function getFaqItems(
-  locale: Locale,
-  features: RuntimeFeatures,
-): readonly FaqItem[] {
-  const copy = HELP_COPY[locale];
-  const q = copy.questions;
-  const a = copy.answers;
-  const accountAvailable =
-    features.account && (features.magicLink || features.google);
-
-  return [
-    {
-      id: "anfang",
-      question: q.start,
-      answer: (
-        <>
-          {a.startBeforeCheck}
-          <Link href={localizeHref("/ki-check", locale)}>
-            {a.startCheckLink}
-          </Link>
-          {formatCount(a.startBetween, "courseCount", COURSE_CATALOG.length)}
-          <Link href={localizeHref("/kurse", locale)}>
-            {a.startCatalogLink}
-          </Link>
-          {a.startAfterCatalog}
-        </>
-      ),
-    },
-    {
-      id: "konto",
-      question: q.account,
-      answer: accountAvailable ? a.accountAvailable : a.accountUnavailable,
-    },
-    {
-      id: "fortschritt-weg",
-      question: q.progress,
-      answer: accountAvailable ? a.progressSynced : a.progressLocal,
-    },
-    {
-      id: "anmeldung",
-      question: q.signIn,
-      answer: signInAnswer(a, features),
-    },
-    {
-      id: "mehrere-geraete",
-      question: q.devices,
-      answer: accountAvailable ? a.devicesSynced : a.devicesLocal,
-    },
-    {
-      id: "quiz",
-      question: q.quiz,
-      answer: a.quiz,
-    },
-    {
-      id: "abschlussdokumente",
-      question: q.records,
-      answer: (
-        <>
-          {a.recordsBeforeLimits}
-          {a.recordsLimitsLink}
-          {a.recordsAfterLimits}
-        </>
-      ),
-    },
-    {
-      id: "praxisbeispiel",
-      question: q.simulations,
-      answer: a.simulations,
-    },
-    {
-      id: "buecher",
-      question: q.books,
-      answer:
-        books.length === 1
-          ? accountAvailable
-            ? a.oneBookAvailable
-            : a.oneBookUnavailable
-          : formatCount(a.manyBooks, "bookCount", books.length),
-    },
-    {
-      id: "konto-loeschen",
-      question: q.data,
-      answer: accountAvailable ? (
-        <>
-          {a.dataAvailableBeforeLink}
-          <Link
-            href={localizeHref("/konto/datenschutz", locale)}
-            prefetch={false}
-          >
-            {a.dataLink}
-          </Link>
-          {withMailto(a.dataAvailableAfterLink)}
-        </>
-      ) : (
-        withMailto(a.dataUnavailable)
-      ),
-    },
-    {
-      id: "rueckmeldung",
-      question: q.feedback,
-      answer: features.feedback ? (
-        <>
-          {a.feedbackAvailableBeforeLink}
-          <Link href={localizeHref("/feedback", locale)}>{a.feedbackLink}</Link>
-          {a.feedbackAvailableAfterLink}
-        </>
-      ) : (
-        withMailto(a.feedbackUnavailable)
-      ),
-    },
-    {
-      id: "grenzen",
-      question: q.limits,
-      answer: limitationsAnswer(locale, features),
-    },
-  ];
-}
+/** One question or limitation: a line, the heading, the text beside it. */
+const ROW =
+  "grid gap-x-16 gap-y-2 border-t border-foreground py-6 lg:grid-cols-2 lg:py-8";
+const ROW_TITLE = `${SITE_H3} max-w-[28ch] text-balance`;
+const ROW_TEXT = "max-w-[56ch] text-lg leading-relaxed";
 
 function HilfeContent({
   locale,
-  features,
+  text,
 }: {
   readonly locale: Locale;
-  readonly features: RuntimeFeatures;
+  readonly text: HelpText;
 }) {
-  const copy = HELP_COPY[locale];
-  const faqItems = getFaqItems(locale, features);
+  const { limits } = text;
+  const topics = [
+    ...text.groups.flatMap((group) => group.questions),
+    { id: "grenzen", topic: limits.topic, question: limits.question },
+  ];
 
   return (
-    <article
-      className="mx-auto w-full max-w-[70rem] px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:px-8"
-      data-help-reference-board
-    >
-      <header className="overflow-hidden border border-foreground bg-card">
-        <div className="h-1 bg-brand-orange" aria-hidden="true" />
-        <div className="grid min-w-0 lg:grid-cols-[minmax(0,1fr)_25rem]">
-          <div className="min-w-0 p-5 sm:p-7 lg:p-8">
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-brand-orange">
-              {copy.eyebrow}
-            </p>
-            <h1 className="mt-3 max-w-4xl text-pretty text-[clamp(2.25rem,5vw,4.5rem)] font-bold leading-[0.96] tracking-[-0.04em] text-foreground">
-              {copy.title}
-            </h1>
-            <p className="mt-4 max-w-[62ch] text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
-              {copy.intro}
-            </p>
-          </div>
-
+    <article className="pb-20 lg:pb-28">
+      <PageHead
+        band="sky"
+        title={text.title}
+        lead={text.lead}
+        picture={
           <nav
-            aria-label={copy.indexLabel}
-            className="min-w-0 border-t border-foreground bg-kupfer-mist p-4 lg:border-l lg:border-t-0"
+            aria-label={text.indexLabel}
             data-help-topic-index
+            className="min-w-0 lg:self-start lg:pt-3"
           >
-            <div className="flex min-h-11 items-center justify-between gap-3 border border-foreground bg-background px-3">
-              <span
-                className="font-mono text-lg font-bold text-brand-orange"
-                aria-hidden="true"
-              >
-                /
-              </span>
-              <h2 className="min-w-0 flex-1 break-words font-mono text-xs font-bold uppercase tracking-[0.1em] text-foreground">
-                {copy.indexLabel}
-              </h2>
-              <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                {String(faqItems.length).padStart(2, "0")}
-              </span>
-            </div>
-            <ol className="mt-2 grid grid-cols-2 gap-px bg-border">
-              {faqItems.map((item, index) => (
-                <li key={item.id} className="min-w-0 bg-background">
+            <ol className="border-b border-[var(--day-line)] min-[390px]:columns-2 min-[390px]:gap-x-4 sm:gap-x-8">
+              {topics.map((item) => (
+                <li
+                  key={item.id}
+                  className="break-inside-avoid border-t border-[var(--day-line)]"
+                >
                   <Link
                     href={localizeHref(`${PATH}#${item.id}`, locale)}
-                    className="grid min-h-11 min-w-0 grid-cols-[1.6rem_minmax(0,1fr)] items-center gap-1.5 px-2 py-2 text-xs leading-4 text-muted-foreground outline-none transition-colors duration-150 hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-orange motion-reduce:transition-none"
+                    className="flex min-h-11 items-center py-2 text-[1.0625rem] leading-snug underline-offset-4 outline-none hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:-outline-offset-3 focus-visible:outline-[var(--day-ink)]"
                   >
-                    <span className="font-mono tabular-nums text-brand-orange">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="min-w-0 break-words">
-                      {copy.topics[index]}
-                      <span className="sr-only">: {item.question}</span>
-                    </span>
+                    {item.topic}
+                    <span className="sr-only">: {item.question}</span>
                   </Link>
                 </li>
               ))}
             </ol>
           </nav>
-        </div>
-      </header>
+        }
+      />
 
-      <section aria-labelledby="faq-heading" className="mt-7 min-w-0">
-        <div className="grid gap-3 border-b border-foreground pb-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-end">
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-brand-orange">
-            {String(faqItems.length).padStart(2, "0")} / FAQ
-          </p>
-          <h2
-            id="faq-heading"
-            className="text-3xl font-bold tracking-[-0.035em] text-foreground sm:text-4xl"
-          >
-            {copy.faqHeading}
-          </h2>
-        </div>
-
-        <div
-          className="mt-4 grid min-w-0 items-start gap-2 lg:grid-cols-2"
-          data-help-accordion-board
+      {text.groups.map((group) => (
+        <section
+          key={group.title}
+          aria-label={group.title}
+          className={`${SITE_CONTAINER} pt-12 lg:pt-20`}
         >
-          {faqItems.map((item, index) => (
-            <details
-              key={item.id}
-              id={item.id}
-              open={item.id === "grenzen"}
-              className="group min-w-0 scroll-mt-24 border border-border bg-background open:border-foreground open:bg-card"
-              data-limit-anchor={item.id === "grenzen" ? "true" : undefined}
-            >
-              <summary className="grid min-h-14 cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_1.5rem] items-center gap-2 p-3 font-semibold text-foreground outline-none transition-colors duration-150 hover:bg-kupfer-mist hover:text-brand-orange focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-orange motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
-                <span className="flex h-8 w-8 items-center justify-center border border-border bg-card font-mono text-xs tabular-nums text-brand-orange">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="min-w-0 break-words">{item.question}</span>
-                <span
-                  className="shrink-0 text-right font-mono text-muted-foreground transition-transform duration-150 group-open:rotate-45 motion-reduce:transition-none"
-                  aria-hidden="true"
-                >
-                  +
-                </span>
-              </summary>
-              <div className="border-t border-border p-4 text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere] [&_a]:text-foreground [&_a]:underline [&_a]:decoration-brand-orange/50 [&_a]:underline-offset-4 [&_a]:outline-none [&_a]:hover:decoration-brand-orange [&_a]:focus-visible:ring-2 [&_a]:focus-visible:ring-brand-orange">
-                {item.answer}
+          <h2 className={SITE_H2}>{group.title}</h2>
+          <div className="mt-6 lg:mt-9">
+            {group.questions.map((item) => (
+              <div key={item.id} id={item.id} className={ROW}>
+                <h3 className={ROW_TITLE}>{item.question}</h3>
+                <div className={ROW_TEXT}>{item.answer}</div>
               </div>
-            </details>
-          ))}
-        </div>
-
-        <aside className="mt-6 grid min-w-0 border border-foreground bg-kupfer-mist sm:grid-cols-[10rem_minmax(0,1fr)]">
-          <p className="border-b border-foreground p-4 font-mono text-xs font-bold uppercase tracking-[0.12em] text-brand-orange sm:border-b-0 sm:border-r">
-            {copy.updatesEyebrow}
-          </p>
-          <div className="min-w-0 p-4">
-            <h3 className="text-lg font-bold text-foreground">
-              {copy.updatesHeading}
-            </h3>
-            <p className="mt-2 break-words text-sm leading-relaxed text-muted-foreground">
-              {copy.updatesBody}{" "}
-              <Link
-                href={localizeHref("/neuigkeiten", locale)}
-                className="text-foreground underline decoration-brand-orange/50 underline-offset-4 hover:decoration-brand-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-              >
-                {copy.updatesLink}
-              </Link>
-              .
-            </p>
+            ))}
           </div>
-        </aside>
+        </section>
+      ))}
+
+      <section
+        id="grenzen"
+        aria-labelledby="grenzen-titel"
+        className={`${SITE_CONTAINER} pt-12 lg:pt-20`}
+        data-limit-anchor="true"
+        data-limitations-ledger
+      >
+        <h2 id="grenzen-titel" className={`${SITE_H2} max-w-[20ch]`}>
+          {limits.question}
+        </h2>
+        <p className={`${ROW_TEXT} mt-4`}>
+          {limits.reviewed(
+            <time dateTime="2026-08-08">{limits.reviewedDate}</time>,
+            <a href={ARTICLE_4_SOURCE} className={TEXT_LINK}>
+              EUR-Lex
+            </a>,
+          )}
+        </p>
+        <ol className="mt-6 lg:mt-9">
+          {limits.items.map((item) => (
+            <li key={item.title} className={ROW}>
+              <h3 className={ROW_TITLE}>{item.title}</h3>
+              <p className={ROW_TEXT}>{item.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
+
+      <aside className={SITE_CONTAINER}>
+        <p className="border-t border-foreground pt-6 text-lg leading-relaxed">
+          {text.updates}
+        </p>
+      </aside>
     </article>
   );
 }
 
 export default async function HilfePage() {
   const locale = await getRequestLocale();
-  return <HilfeContent locale={locale} features={getRuntimeFeatures()} />;
+  return (
+    <HilfeContent
+      locale={locale}
+      text={helpText(locale, helpFacts(getRuntimeFeatures()))}
+    />
+  );
 }

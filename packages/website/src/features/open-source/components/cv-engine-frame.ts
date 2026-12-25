@@ -91,6 +91,7 @@ export const HEIGHT: Record<Role, number> = {
   name: 0.045, head: 0.032, spillHead: 0.032, line: 0.024, new: 0.024,
   spill: 0.024, gap: 0,
 };
+/** Colours on the white sheet; the section that spills is rust. */
 export const INK_COLOUR: Record<Role, string> = {
   name: "bg-[#121212]", head: "bg-[#121212]", line: "bg-[#827970]",
   new: "bg-[#827970]", spillHead: "bg-[#b73a15]", spill: "bg-[#b73a15]",
@@ -188,7 +189,7 @@ export function cvEngineFrame(clock: number): CvEngineFrame {
   const p = story(clock);
   const look: Record<string, Look> = {};
   // The new station: the rows below it make room, it slides into the gap on
-  // a Mennige band and stays Mennige while the sheet runs to two pages.
+  // a rust band and stays rust while the sheet runs to two pages.
   const room = piecewise([[0.47, 0], [0.5, 1]], p);
   const hot = piecewise([[0.49, 0], [0.51, 1], [0.9, 1], [0.93, 0]], p);
   YAML_ROWS.forEach((_, i) => {

@@ -2,10 +2,10 @@ import type { Locale } from "@/lib/i18n/locale";
 
 export interface AccountPageCopy {
   readonly metadata: { readonly title: string; readonly description: string };
-  readonly eyebrow: string;
   readonly title: string;
   readonly signedIn: (identity: string) => string;
-  readonly localIdentity: string;
+  readonly signedInWithoutEmail: string;
+  readonly noAccount: string;
   readonly logout: string;
   readonly unavailableTitle: string;
   readonly unavailableBody: string;
@@ -16,11 +16,11 @@ export interface AccountPageCopy {
   readonly outcomesCovered: string;
   readonly lastSynchronized: string;
   readonly noSavedProgress: string;
+  readonly countOfTotal: (count: number, total: number) => string;
   readonly continueHeading: string;
-  readonly continueLabel: string;
+  readonly continueProgress: (done: number, total: number) => string;
   readonly resume: string;
   readonly start: string;
-  readonly statusLabel: string;
   readonly allComplete: string;
   readonly booksLink: string;
   readonly coursesHeading: string;
@@ -64,10 +64,8 @@ export interface AccountPageCopy {
   readonly privacyNavigationLabel: string;
   readonly privacyLink: string;
   readonly privacySummary: string;
-  readonly ownerStatisticsEyebrow: string;
   readonly ownerStatisticsTitle: string;
   readonly ownerStatisticsBody: string;
-  readonly ownerStatisticsAction: string;
 }
 
 export const ACCOUNT_COPY = {
@@ -77,11 +75,13 @@ export const ACCOUNT_COPY = {
       description:
         "Konto, Kursfortschritt und behandelte Lernergebnisse der freien KI-Lernplattform.",
     },
-    eyebrow: "Freie Lernplattform · Konto",
-    title: "Dein Lernstand.",
+    title: "Dein Lernstand",
     signedIn: (identity) =>
-      `Angemeldet als ${identity}. Dein Fortschritt wird geräteübergreifend synchronisiert.`,
-    localIdentity: "lokaler Zugriff ohne Konto",
+      `Angemeldet als ${identity}. Dein Fortschritt gilt auf allen Geräten, auf denen du dich anmeldest.`,
+    signedInWithoutEmail:
+      "Du bist angemeldet. Dein Fortschritt gilt auf allen Geräten, auf denen du dich anmeldest.",
+    noAccount:
+      "Hier ist keine Anmeldung eingerichtet. Dein Fortschritt bleibt in diesem Browser.",
     logout: "Abmelden",
     unavailableTitle: "Dein Lernstand ist gerade nicht erreichbar.",
     unavailableBody:
@@ -94,12 +94,15 @@ export const ACCOUNT_COPY = {
     coursesCompleted: "Kurse abgeschlossen",
     outcomesCovered: "Lernergebnisse behandelt",
     lastSynchronized: "Zuletzt synchronisiert",
-    noSavedProgress: "noch kein gespeicherter Lernstand",
+    noSavedProgress: "Noch nichts gespeichert",
+    countOfTotal: (count, total) => `${count} von ${total}`,
     continueHeading: "Weiterlernen",
-    continueLabel: "Weiter lernen",
+    continueProgress: (done, total) =>
+      done === 0
+        ? `Der Kurs hat ${total} Lektionen.`
+        : `Du hast ${done} von ${total} Lektionen abgeschlossen.`,
     resume: "Weiterlernen",
     start: "Starten",
-    statusLabel: "Kursstatus",
     allComplete:
       "Du hast alle Kursnachweise erreicht. Zum Vertiefen gibt es die Lernbücher.",
     booksLink: "Zu den Büchern",
@@ -116,7 +119,7 @@ export const ACCOUNT_COPY = {
     noCoursesMatchFilter: "Kein Kurs entspricht diesem Filter.",
     recordEarned: "Nachweis erreicht",
     lessonProgress: (done, total, percent) =>
-      `${done}/${total} Lektionen · ${percent}%`,
+      `${done} von ${total} Lektionen${done > 0 ? `, ${percent} %` : ""}`,
     progressAria: (title) => `Fortschritt ${title}`,
     viewRecord: "Nachweis ansehen",
     recordsHeading: "Teilnahmebestätigungen",
@@ -126,8 +129,8 @@ export const ACCOUNT_COPY = {
       "Noch kein Kurs abgeschlossen. Deine erste Bestätigung erscheint hier.",
     recordOpen: (record) => `${record} öffnen`,
     outcomesHeading: "Behandelte Lernergebnisse",
-    outcomeCount: (covered, total) => `${covered} von ${total} behandelt`,
-    outcomeSource: (course) => `behandelt in ${course}`,
+    outcomeCount: (covered, total) => `Bisher ${covered} von ${total}.`,
+    outcomeSource: (course) => `Im Kurs „${course}“`,
     noOutcomes:
       "Lernergebnisse erscheinen hier, sobald du einen Kursnachweis erreichst.",
     outcomeBoundary:
@@ -137,7 +140,7 @@ export const ACCOUNT_COPY = {
       {
         key: "books",
         title: "Lernbücher",
-        body: "Lesefassungen zum Nachschlagen.",
+        body: "Längere Texte zum Nachlesen.",
         href: "/buecher",
       },
       {
@@ -155,11 +158,9 @@ export const ACCOUNT_COPY = {
     privacyNavigationLabel: "Kontodatenschutz",
     privacyLink: "Datenschutz und Datenverwaltung",
     privacySummary: "Export, Kursfortschritt zurücksetzen und Konto löschen.",
-    ownerStatisticsEyebrow: "Nur für das Betreiberkonto",
     ownerStatisticsTitle: "Betriebsstatistik",
     ownerStatisticsBody:
-      "Reichweite, Nutzungsereignisse und Kursverlauf der Plattform.",
-    ownerStatisticsAction: "Statistik öffnen",
+      "Reichweite, Nutzung und Kursverlauf der Seite. Dieser Link erscheint nur im Betreiberkonto.",
   },
   en: {
     metadata: {
@@ -167,11 +168,13 @@ export const ACCOUNT_COPY = {
       description:
         "Account, course progress, and covered course outcomes on the open AI learning platform.",
     },
-    eyebrow: "Free learning platform · Account",
-    title: "Your learning record.",
+    title: "Your learning record",
     signedIn: (identity) =>
-      `Signed in as ${identity}. Your progress syncs across devices.`,
-    localIdentity: "local access without an account",
+      `Signed in as ${identity}. Your progress is the same on every device where you sign in.`,
+    signedInWithoutEmail:
+      "You are signed in. Your progress is the same on every device where you sign in.",
+    noAccount:
+      "Sign-in is not set up here. Your progress stays in this browser.",
     logout: "Sign out",
     unavailableTitle: "Your learning record is temporarily unavailable.",
     unavailableBody:
@@ -184,12 +187,15 @@ export const ACCOUNT_COPY = {
     coursesCompleted: "Courses completed",
     outcomesCovered: "Course outcomes covered",
     lastSynchronized: "Last synchronised",
-    noSavedProgress: "no saved learning record",
+    noSavedProgress: "Nothing saved yet",
+    countOfTotal: (count, total) => `${count} of ${total}`,
     continueHeading: "Keep learning",
-    continueLabel: "Continue learning",
+    continueProgress: (done, total) =>
+      done === 0
+        ? `The course has ${total} lessons.`
+        : `You have completed ${done} of ${total} lessons.`,
     resume: "Continue",
     start: "Start",
-    statusLabel: "Course status",
     allComplete:
       "You have earned every course record. The learning books go deeper.",
     booksLink: "Open books",
@@ -206,7 +212,7 @@ export const ACCOUNT_COPY = {
     noCoursesMatchFilter: "No course matches this filter.",
     recordEarned: "Record earned",
     lessonProgress: (done, total, percent) =>
-      `${done}/${total} lessons · ${percent}%`,
+      `${done} of ${total} lessons${done > 0 ? `, ${percent}%` : ""}`,
     progressAria: (title) => `Progress in ${title}`,
     viewRecord: "View record",
     recordsHeading: "Certificates of participation",
@@ -216,8 +222,8 @@ export const ACCOUNT_COPY = {
       "No completed course yet. Your first certificate of participation appears here.",
     recordOpen: (record) => `Open ${record.toLowerCase()}`,
     outcomesHeading: "Covered course outcomes",
-    outcomeCount: (covered, total) => `${covered} of ${total} covered`,
-    outcomeSource: (course) => `covered in ${course}`,
+    outcomeCount: (covered, total) => `${covered} of ${total} so far.`,
+    outcomeSource: (course) => `In the course “${course}”`,
     noOutcomes:
       "Outcomes appear here once you earn a course record.",
     outcomeBoundary:
@@ -227,7 +233,7 @@ export const ACCOUNT_COPY = {
       {
         key: "books",
         title: "Learning books",
-        body: "Long-form reference material.",
+        body: "Longer texts to read up on a topic.",
         href: "/buecher",
       },
       {
@@ -246,10 +252,8 @@ export const ACCOUNT_COPY = {
     privacyLink: "Privacy and data controls",
     privacySummary:
       "Export data, reset course progress, and delete the account.",
-    ownerStatisticsEyebrow: "Operator account only",
     ownerStatisticsTitle: "Operating statistics",
     ownerStatisticsBody:
-      "Reach, usage events and course progression across the platform.",
-    ownerStatisticsAction: "Open statistics",
+      "Reach, usage and course progress across the site. Only the operator account sees this link.",
   },
 } as const satisfies Readonly<Record<Locale, AccountPageCopy>>;

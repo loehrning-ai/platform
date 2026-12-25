@@ -3,7 +3,7 @@
 /**
  * Prints one part of an article. The click sets
  * html[data-print-scope="<scope>"], which the article stylesheet uses to hide
- * everything but that part (post-wz.css, @media print), then opens the
+ * everything but that part (article.css, @media print), then opens the
  * browser's print dialog.
  *
  * The attribute stays set until printing has finished. Desktop browsers block
@@ -18,6 +18,7 @@
  */
 
 import { useEffect, useRef } from "react";
+import { SITE_BUTTON, SITE_BUTTON_QUIET } from "@/components/site/classes";
 
 /** Wait before the fallback listens, so the click that opened print is past. */
 export const PRINT_SCOPE_FALLBACK_MS = 1000;
@@ -29,7 +30,7 @@ export function PrintSheetButton({
 }: {
   label: string;
   scope?: string;
-  /** "secondary" for a second print button on the page: one filled Mennige button per paper page. */
+  /** "secondary" for a second print button on the page. */
   tone?: "primary" | "secondary";
 }) {
   const release = useRef<(() => void) | null>(null);
@@ -82,7 +83,8 @@ export function PrintSheetButton({
   return (
     <button
       type="button"
-      className={tone === "primary" ? "wz-btn wz-btn--primary" : "wz-btn"}
+      data-tone={tone}
+      className={tone === "primary" ? SITE_BUTTON : SITE_BUTTON_QUIET}
       onClick={handleClick}
     >
       {label}

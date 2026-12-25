@@ -11,22 +11,13 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true
 
 const BOOK = "/buecher/ki-landschaft";
 
-test("cover: the first screen holds the numeral, the claim and the caveat; the pause button is a 44px icon inside the box, Kapitel 1 lesen is pinned above the tab bar", async ({ page }) => {
+test("book page: the first screen holds the numeral, the claim and the caveat above the tab bar", async ({ page }) => {
   await page.goto(BOOK);
-  await page.waitForTimeout(2800);
-  const numeral = page.locator("[data-cover-reel] .rt-numeral, [data-book-numeral]").first();
-  await expect(numeral).toBeAttached();
+  await expect(page.locator("[data-book-numeral]")).toBeVisible();
   const caveat = page.locator("[data-book-source]");
   const box = await caveat.boundingBox();
   expect(box).not.toBeNull();
   expect(box!.y + box!.height).toBeLessThan(844 - 56);
-  const pause = page.locator(".cr-pause");
-  if (await pause.isVisible()) {
-    const p = await pause.boundingBox();
-    expect(p!.height).toBeGreaterThanOrEqual(44);
-    expect(p!.width).toBeGreaterThanOrEqual(44);
-    expect(p!.x + p!.width).toBeLessThanOrEqual(390);
-  }
 });
 
 test("chapter: the stage starts high, the pause switch is a 48px labelled switch with a state", async ({ page }) => {

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { RailNav, type RailItem } from "../_components/rail-nav";
+import { ArticleBody, ArticleFoot } from "../_components/article";
+import type { TocItem } from "../_components/article-toc";
+import { postBySlug } from "../_components/posts";
 import { JsonLd, ORG_ID, PERSON_ID, SITE_URL } from "@/lib/seo/json-ld";
-import { BLOG_POSTS } from "@/lib/blog-metadata";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
   buildLocaleAlternates,
@@ -23,6 +24,7 @@ import {
 } from "./post-copy";
 import { richToText, type RichContext } from "./_sections/rich";
 import { Hero } from "./_sections/hero";
+import { Fakten } from "./_sections/fakten";
 import { WarumJetzt } from "./_sections/warum-jetzt";
 import { Rechte } from "./_sections/rechte";
 import { Fragen } from "./_sections/fragen";
@@ -32,10 +34,9 @@ import { Weiterlernen } from "./_sections/weiterlernen";
 import { Quellen } from "./_sections/quellen";
 
 // Dates come from the canonical manifest so they never drift.
-const POST_META = BLOG_POSTS.find((post) => post.slug === POST_SLUG);
-if (!POST_META) throw new Error(`blog manifest has no entry for ${POST_SLUG}`);
-const DATE_PUBLISHED = POST_META.datePublished;
-const DATE_MODIFIED = POST_META.dateModified;
+const POST = postBySlug(POST_SLUG);
+const DATE_PUBLISHED = POST.datePublished;
+const DATE_MODIFIED = POST.dateModified;
 
 function richContext(locale: Locale, sheet: QuestionSheet): RichContext {
   return { locale, stand: formatSheetDate(sheet.meta.lastReviewed, locale) };
@@ -55,7 +56,6 @@ function wordCount(locale: Locale, sheet: QuestionSheet): number {
     ...copy.facts.map((fact) => fact.value),
     ...copy.warumJetzt.paragraphs,
     ...copy.warumJetzt.stations.map((station) => station.what),
-    copy.warumJetzt.legend,
     copy.rechte.intro,
     ...copy.rechte.can.flatMap((item) => [item.text, item.ref ?? ""]),
     ...copy.rechte.cannot.flatMap((item) => [item.text, item.ref ?? ""]),
@@ -182,11 +182,18 @@ function postGraph(locale: Locale, sheet: QuestionSheet) {
   };
 }
 
-function railItems(locale: Locale): readonly RailItem[] {
-  return SECTION_IDS.map((id, index) => ({
+/** The sections, with the groups of the question list below "Die Fragen". */
+function tocItems(locale: Locale, sheet: QuestionSheet): readonly TocItem[] {
+  return SECTION_IDS.filter((id) => id !== "hero").map((id) => ({
     id,
-    num: String(index).padStart(2, "0"),
-    label: POST_COPY[locale].rail[id],
+    label: POST_COPY[locale].toc[id],
+    children:
+      id === "fragen"
+        ? sheet.groups.map((group) => ({
+            id: `fragenliste-gruppe-${group.letter.toLowerCase()}`,
+            label: `${group.letter}. ${group.title}`,
+          }))
+        : undefined,
   }));
 }
 
@@ -198,26 +205,23 @@ export default async function KiInDerAusbildungPage() {
   return (
     <>
       <JsonLd data={postGraph(locale, sheet)} id="ki-in-der-ausbildung-jsonld" />
-      <RailNav
-        kicker={POST_COPY[locale].railKicker}
-        items={railItems(locale)}
-        locale={locale}
-      />
-      {/* Paper reading surface below the IDEA blog hub: only the Kopflinie
-          and the H1 take the scene line (as a lesson takes its track). */}
-      <article
-        className="post-wz"
-        data-plakat-page="idea"
-        data-screen-label={POST_COPY[locale].screenLabel}
-      >
+      <article className="art">
         <Hero {...props} />
-        <WarumJetzt {...props} />
-        <Rechte {...props} />
-        <Fragen {...props} />
-        <Berichtsheft {...props} />
-        <Grenzen {...props} />
-        <Weiterlernen {...props} />
-        <Quellen {...props} />
+        <ArticleBody toc={tocItems(locale, sheet)} locale={locale}>
+          <Fakten {...props} />
+          <WarumJetzt {...props} />
+          <Rechte {...props} />
+          <Fragen {...props} />
+          <Berichtsheft {...props} />
+          <Grenzen {...props} />
+          <Weiterlernen {...props} />
+          <Quellen {...props} />
+        </ArticleBody>
+        <ArticleFoot
+          post={POST}
+          locale={locale}
+          title={POST_COPY[locale].title}
+        />
       </article>
     </>
   );

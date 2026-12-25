@@ -90,14 +90,11 @@ for (const locale of ["de", "en"] as const) {
           await expect(page.locator("[data-kit-setup-step]")).toHaveCount(4);
           await expect(page.locator("[data-kit-setup]")).toContainText("Instructions → Edit");
           await expect(page.locator("[data-kit-setup]")).toContainText("Upload from computer");
-        } else {
-        const tabs = page.locator("[data-kit-tab]");
-        await expect(tabs).not.toHaveCount(0);
-        for (let index = 0; index < await tabs.count(); index++) {
-          await tabs.nth(index).click();
-          await expect(page.locator(`[data-kit-panel="${index + 1}"]`)).toBeVisible();
         }
-        }
+        // Every step of the kit stands open on the page.
+        const steps = page.locator("[data-kit-step]");
+        await expect(steps).not.toHaveCount(0);
+        for (const step of await steps.all()) await expect(step).toBeVisible();
         const link = page.locator('[data-kit-download] a[href$=".zip"]');
         const href = (await link.getAttribute("href"))!;
         const expected = assetManifest.assets.find((asset) => asset.path === `packages/website/public${href}`);

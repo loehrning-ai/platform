@@ -58,7 +58,7 @@ export function FilmStage({
   return (
     <video
       ref={videoRef}
-      className="absolute inset-0 h-full w-full bg-[#121212] object-cover"
+      className="absolute inset-0 h-full w-full object-cover"
       muted
       playsInline
       preload="none"

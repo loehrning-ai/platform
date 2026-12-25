@@ -30,8 +30,6 @@ export const PLAKAT_ROUTES = [
   "/kurse",
   "/demos",
   "/blog",
-  "/ki-fuehrerschein",
-  "/kurse/open-source/ai-native-operator",
 ] as const;
 
 /** §8.3 viewports: the phone in the mobile project, desktop otherwise. */

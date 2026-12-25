@@ -1,6 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { numberWord } from "@/features/courses/catalog/course-hub-copy";
 import { TOTAL_QUESTIONS } from "@/features/ki-check/lib/questions";
+import { LAB_TASKS } from "@/features/lab/lib/tasks";
+import { WORKSHOPS } from "@/lib/workshops";
 
 const { getRequestLocaleMock } = vi.hoisted(() => ({
   getRequestLocaleMock: vi.fn(),
@@ -22,13 +26,13 @@ describe("/einstieg locale content", () => {
     getRequestLocaleMock.mockReset();
   });
 
-  it("renders the German learning structure and all 3 example cards", async () => {
+  it("renders the German decision help and all 3 examples of AI", async () => {
     await renderPage("de");
 
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Was ist Künstliche Intelligenz?",
+        name: "Was ist KI, und wo fängst du an?",
       }),
     ).toBeVisible();
     expect(screen.getByTestId("beispiel-cards")).toBeVisible();
@@ -36,40 +40,60 @@ describe("/einstieg locale content", () => {
       expect(screen.getByTestId(`beispiel-${id}`)).toBeVisible();
     }
     expect(
-      screen.getByText(new RegExp(`${TOTAL_QUESTIONS} Fragen`)),
+      screen.getByText(
+        new RegExp(`stellt dir ${numberWord("de", TOTAL_QUESTIONS)} Fragen`),
+      ),
     ).toBeVisible();
-    const primaryCard = screen
-      .getByRole("heading", { level: 3, name: "KI-Check" })
-      .closest("article");
-    expect(primaryCard).not.toBeNull();
-    // Paper surface (SPEC §2.3): the KI-Check card is a paper card with the
-    // page's one Mennige primary, not a graphit block.
-    expect(primaryCard).not.toHaveClass("dark-section");
-    expect(primaryCard).toHaveClass("bg-card");
-    expect(primaryCard?.querySelector('a[href="/ki-check"]')).not.toBeNull();
   });
 
-  it("puts the choose-and-act instrument before the retained orientation evidence", async () => {
+  it("offers every way in with a real link, before the explanation of AI", async () => {
     await renderPage("de");
 
     const actions = document.querySelector<HTMLElement>(
       "[data-orientation-actions]",
     );
-    const definition = screen
-      .getByRole("heading", { name: "Eine brauchbare Arbeitsdefinition" })
-      .closest("section");
     expect(actions).not.toBeNull();
+    const starts = within(actions!).getAllByRole("listitem");
+    expect(starts).toHaveLength(5);
+    for (const start of starts) {
+      expect(within(start).getByRole("heading", { level: 2 })).toBeVisible();
+    }
+    expect(
+      within(actions!)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual([
+      "/tests",
+      "/ki-check",
+      "/ki-fuehrerschein",
+      "/kurse",
+      "/workshops",
+      "/open-source",
+      "/buecher",
+      "/blog",
+    ]);
+
+    const definition = screen
+      .getByRole("heading", { name: "Was ist Künstliche Intelligenz?" })
+      .closest("section");
     expect(definition).not.toBeNull();
     expect(
       actions!.compareDocumentPosition(definition!) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(
-      document.querySelectorAll("[data-orientation-checklist] li"),
-    ).toHaveLength(3);
-    expect(
-      document.querySelector("[data-orientation-bento]"),
-    ).toHaveTextContent("Ein plausibles Ergebnis kann falsch sein.");
+    expect(definition).toHaveTextContent(
+      "Ein plausibles Ergebnis kann falsch sein",
+    );
+  });
+
+  it("counts tasks, courses and workshops from their catalogs", async () => {
+    await renderPage("de");
+
+    const page = document.body;
+    const word = (count: number) => numberWord("de", count);
+    expect(page).toHaveTextContent(`${word(LAB_TASKS.length)} Aufgaben`);
+    expect(page).toHaveTextContent(`Alle ${word(COURSE_CATALOG.length)} Kurse`);
+    expect(page).toHaveTextContent(`${word(WORKSHOPS.length)} Workshops`);
   });
 
   it("renders reviewed English copy without German learner UI", async () => {
@@ -78,14 +102,14 @@ describe("/einstieg locale content", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "What is artificial intelligence?",
+        name: "What is AI, and where do you start?",
       }),
     ).toBeVisible();
     expect(
       screen.getByRole("heading", { name: "Face recognition" }),
     ).toBeVisible();
     expect(document.body).not.toHaveTextContent(
-      "Wie möchtest du weitermachen?",
+      /Aufgaben|Gesichtserkennung|Künstliche Intelligenz/,
     );
   });
 
@@ -102,6 +126,10 @@ describe("/einstieg locale content", () => {
         "/en/ueber-mich",
         "/en/ki-check",
         "/en/ki-fuehrerschein",
+        "/en/tests",
+        "/en/workshops",
+        "/en/open-source",
+        "/en/buecher",
         "/en/blog",
       ]),
     );

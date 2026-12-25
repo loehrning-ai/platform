@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { RailNav, type RailItem } from "../_components/rail-nav";
+import { ArticleBody, ArticleFoot, ArticleHead } from "../_components/article";
+import type { TocItem } from "../_components/article-toc";
+import { DatesPaper } from "../_components/papers";
+import { postBySlug } from "../_components/posts";
 import { JsonLd, ORG_ID, PERSON_ID, SITE_URL } from "@/lib/seo/json-ld";
-import { BLOG_POSTS } from "@/lib/blog-metadata";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
   buildLocaleAlternates,
@@ -9,7 +11,7 @@ import {
   type Locale,
 } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { Hero } from "./_sections/hero";
+import { Einstieg } from "./_sections/einstieg";
 import { Grundlagen } from "./_sections/grundlagen";
 import { Risikoklassen } from "./_sections/risikoklassen";
 import { Zeitplan } from "./_sections/zeitplan";
@@ -17,7 +19,7 @@ import { Stand2026 } from "./_sections/stand-2026";
 import { DeineRechte } from "./_sections/deine-rechte";
 import { Praxis } from "./_sections/praxis";
 import { Quellen } from "./_sections/quellen";
-import { HeroEn } from "./_sections/en/hero";
+import { EinstiegEn } from "./_sections/en/einstieg";
 import { GrundlagenEn } from "./_sections/en/grundlagen";
 import { RisikoklassenEn } from "./_sections/en/risikoklassen";
 import { ZeitplanEn } from "./_sections/en/zeitplan";
@@ -26,10 +28,10 @@ import { DeineRechteEn } from "./_sections/en/deine-rechte";
 import { PraxisEn } from "./_sections/en/praxis";
 import { QuellenEn } from "./_sections/en/quellen";
 
-// Pull dates from the canonical manifest so they never drift
-const POST_META = BLOG_POSTS.find((p) => p.slug === "eu-ai-act-grundlagen");
-const DATE_PUBLISHED = POST_META?.datePublished ?? "2026-07-16";
-const DATE_MODIFIED = POST_META?.dateModified ?? "2026-07-28";
+// Dates come from the canonical manifest so they never drift.
+const POST = postBySlug("eu-ai-act-grundlagen");
+const DATE_PUBLISHED = POST.datePublished;
+const DATE_MODIFIED = POST.dateModified;
 const PATH = "/blog/eu-ai-act-grundlagen";
 
 const POST_COPY = {
@@ -41,17 +43,23 @@ const POST_COPY = {
       "Risikoklassen, Zeitplan, AI Omnibus und deine Rechte nach Art. 50, 85 und 86. Erklärung ohne Fachjargon, Stand 28. Juli 2026.",
     breadcrumbHome: "Start",
     breadcrumbTitle: "EU AI Act Grundlagen",
-    railKicker: "§ Lesepunkte",
-    rail: [
-      "Einstieg",
-      "Das Gesetz",
-      "Risikoklassen",
-      "Zeitplan",
-      "Stand 2026",
-      "Deine Rechte",
-      "Praxis",
-      "Quellen",
-    ],
+    lead: "Der EU AI Act gilt in Stufen: Teile seit Februar 2025, weitere ab 2. August 2026, die Hochrisiko-Regeln später. Hier steht ohne Fachjargon, was gilt und welche Rechte du bekommst. Stand: 28. Juli 2026, jede Angabe mit Primärquelle.",
+    toc: [
+      { id: "grundlagen", label: "Was das Gesetz regelt" },
+      { id: "risikoklassen", label: "Vier Risikoklassen" },
+      { id: "zeitplan", label: "Zeitplan" },
+      { id: "stand", label: "AI Omnibus" },
+      { id: "rechte", label: "Deine Rechte" },
+      { id: "praxis", label: "Was du tun kannst" },
+      { id: "quellen", label: "Quellen" },
+    ] satisfies readonly TocItem[],
+    courses: {
+      label: "kostenloser Kurs",
+      links: [
+        { href: "/eu-ai-act-kurs", label: "EU AI Act Kurs" },
+        { href: "/ki-fuehrerschein", label: "KI-Führerschein" },
+      ],
+    },
     keywords: [
       "EU AI Act",
       "AI Omnibus",
@@ -69,17 +77,23 @@ const POST_COPY = {
       "Risk classes, the application timeline, the AI Omnibus, and rights under Articles 50, 85, and 86. Current to 28 July 2026.",
     breadcrumbHome: "Home",
     breadcrumbTitle: "EU AI Act foundations",
-    railKicker: "§ Reading points",
-    rail: [
-      "Introduction",
-      "The law",
-      "Risk classes",
-      "Timeline",
-      "Position in 2026",
-      "Your rights",
-      "Practical steps",
-      "Sources",
-    ],
+    lead: "The EU AI Act applies in stages: some provisions since February 2025, more from 2 August 2026, the high-risk rules later. This article explains what applies and which rights you get. Current to 28 July 2026; every legal claim cites a primary source.",
+    toc: [
+      { id: "grundlagen", label: "What the law regulates" },
+      { id: "risikoklassen", label: "Four risk classes" },
+      { id: "zeitplan", label: "Timeline" },
+      { id: "stand", label: "AI Omnibus" },
+      { id: "rechte", label: "Your rights" },
+      { id: "praxis", label: "What you can do" },
+      { id: "quellen", label: "Sources" },
+    ] satisfies readonly TocItem[],
+    courses: {
+      label: "free course",
+      links: [
+        { href: "/eu-ai-act-kurs", label: "EU AI Act course" },
+        { href: "/ki-fuehrerschein", label: "Everyday AI literacy" },
+      ],
+    },
     keywords: [
       "EU AI Act",
       "AI Omnibus",
@@ -174,69 +188,51 @@ function postGraph(locale: Locale) {
   };
 }
 
-function railItems(locale: Locale): readonly RailItem[] {
-  const ids = [
-    "hero",
-    "grundlagen",
-    "risikoklassen",
-    "zeitplan",
-    "stand",
-    "rechte",
-    "praxis",
-    "quellen",
-  ] as const;
-  return ids.map((id, index) => ({
-    id,
-    num: String(index).padStart(2, "0"),
-    label: POST_COPY[locale].rail[index]!,
-  }));
-}
-
 export default async function EuAiActGrundlagenPage() {
   const locale = await getRequestLocale();
+  const copy = POST_COPY[locale];
   return (
     <>
       <JsonLd data={postGraph(locale)} id="eu-ai-act-grundlagen-jsonld" />
-      <RailNav
-        kicker={POST_COPY[locale].railKicker}
-        items={railItems(locale)}
-        locale={locale}
-      />
-
-      {/* Paper reading surface below the IDEA blog hub: only the Kopflinie
-          and the H1 take the scene line (as a lesson takes its track). */}
-      <article
-        className="post-shell"
-        data-plakat-page="idea"
-        data-screen-label={
-          locale === "de"
-            ? "EU AI Act Grundlagen Artikel"
-            : "EU AI Act foundations article"
-        }
-      >
-        {locale === "de" ? (
-          <>
-            <Hero />
-            <Grundlagen />
-            <Risikoklassen />
-            <Zeitplan />
-            <Stand2026 />
-            <DeineRechte />
-            <Praxis />
-            <Quellen />
-          </>
-        ) : (
-          <>
-            <HeroEn />
-            <GrundlagenEn />
-            <RisikoklassenEn />
-            <ZeitplanEn />
-            <Stand2026En />
-            <DeineRechteEn />
-            <PraxisEn />
-            <QuellenEn />
-          </>
-        )}
+      <article className="art">
+        <ArticleHead
+          post={POST}
+          locale={locale}
+          title={copy.title}
+          lead={copy.lead}
+          paper={<DatesPaper locale={locale} />}
+        />
+        <ArticleBody toc={copy.toc} locale={locale}>
+          {locale === "de" ? (
+            <>
+              <Einstieg />
+              <Grundlagen />
+              <Risikoklassen />
+              <Zeitplan />
+              <Stand2026 />
+              <DeineRechte />
+              <Praxis />
+              <Quellen />
+            </>
+          ) : (
+            <>
+              <EinstiegEn />
+              <GrundlagenEn />
+              <RisikoklassenEn />
+              <ZeitplanEn />
+              <Stand2026En />
+              <DeineRechteEn />
+              <PraxisEn />
+              <QuellenEn />
+            </>
+          )}
+        </ArticleBody>
+        <ArticleFoot
+          post={POST}
+          locale={locale}
+          title={copy.title}
+          courses={copy.courses}
+        />
       </article>
     </>
   );

@@ -7,11 +7,11 @@ import {
 
 /**
  * /hilfe smoke + interaction (regression coverage, wave 2). Public, login-free
- * Help/FAQ page: a topic index, static native <details> disclosures, and the
- * retained /neuigkeiten handoff. Assertions target ROLES, the
- * native disclosure toggle, and stable link targets - not exact prose - so a
- * copy refresh stays green while a real regression (missing FAQ list, dead
- * accordion, broken funnel, mobile overflow) fails.
+ * Help/FAQ page: a topic index, every question as a heading with its answer in
+ * view, and the retained /neuigkeiten handoff. Assertions target ROLES, the
+ * topic links, and stable link targets - not exact prose - so a copy refresh
+ * stays green while a real regression (missing FAQ list, dead topic link,
+ * broken funnel, mobile overflow) fails.
  */
 
 const ROUTE = "/hilfe";
@@ -37,16 +37,16 @@ test.describe("/hilfe Help & FAQ", () => {
     ).toEqual([]);
   });
 
-  test("renders the FAQ questions as visible disclosure summaries", async ({
+  test("renders the FAQ questions as visible headings", async ({
     page,
   }) => {
     await page.goto(ROUTE, { waitUntil: "domcontentloaded" });
 
-    // Stable subset of FAQ topics; each is a <summary> label visible even while
-    // collapsed, so an emptied/broken FAQ list is caught (not just a container).
+    // Stable subset of FAQ topics, so an emptied/broken FAQ list is caught
+    // (not just a container).
     for (const question of [
       "Wo fange ich an?",
-      "Warum brauche ich ein Konto?",
+      "Brauche ich ein Konto?",
       // Copy lock updated: the heading uses the umbrella term "Abschlussdokumente",
       // which covers both documents the platform issues (Teilnahmebestätigung and
       // the ki-und-gesellschaft record). The fidelity audit found that the Article 4
@@ -54,29 +54,30 @@ test.describe("/hilfe Help & FAQ", () => {
       "Was bedeuten die Abschlussdokumente?",
     ] as const) {
       await expect(
-        page.getByText(question, { exact: true }),
+        page.getByRole("heading", { name: question, exact: true }),
         `FAQ question missing: ${question}`,
       ).toBeVisible();
     }
   });
 
-  test("accordion reveals its answer when a question is clicked", async ({
+  test("a topic link leads to its question and the answer is in view", async ({
     page,
   }) => {
     await page.goto(ROUTE, { waitUntil: "domcontentloaded" });
 
-    const question = page.getByText("Wie funktionieren Quiz und Neuversuche?", {
-      exact: true,
-    });
-    await expect(question).toBeVisible();
+    await page
+      .locator("[data-help-topic-index]")
+      .getByRole("link", { name: "Wie funktionieren Quiz und Neuversuche?" })
+      .click();
+    await expect(page).toHaveURL(/\/hilfe#quiz$/);
 
-    // "Zeitdruck" occurs only in this item's answer body (verified vs nav +
-    // footer): it resolves to the single <p> hidden by the collapsed <details>.
-    const answer = page.getByText(/Zeitdruck/);
-    await expect(answer).toBeHidden();
-
-    await question.click();
-    await expect(answer).toBeVisible();
+    const quiz = page.locator("#quiz");
+    await expect(
+      quiz.getByRole("heading", {
+        name: "Wie funktionieren Quiz und Neuversuche?",
+      }),
+    ).toBeInViewport();
+    await expect(quiz.getByText(/Abschlussquiz läuft auf Zeit/)).toBeInViewport();
   });
 
   test("topic index resolves the retired limitations route destination", async ({
@@ -86,7 +87,7 @@ test.describe("/hilfe Help & FAQ", () => {
 
     const index = page.locator("[data-help-topic-index]");
     await expect(index).toBeVisible();
-    await expect(index.getByRole("link")).toHaveCount(12);
+    await expect(index.getByRole("link")).toHaveCount(14);
 
     const limitsLink = index.getByRole("link", {
       name: "Welche Einschränkungen sind bekannt?",
@@ -94,9 +95,8 @@ test.describe("/hilfe Help & FAQ", () => {
     await expect(limitsLink).toHaveAttribute("href", "/hilfe#grenzen");
     await limitsLink.click();
     await expect(page).toHaveURL(/\/hilfe#grenzen$/);
-    await expect(page.locator("details#grenzen")).toBeVisible();
-    await expect(page.locator("details#grenzen")).toHaveAttribute("open", "");
-    await expect(page.locator("details#grenzen")).toHaveAttribute(
+    await expect(page.locator("#grenzen")).toBeVisible();
+    await expect(page.locator("#grenzen")).toHaveAttribute(
       "data-limit-anchor",
       "true",
     );
@@ -119,14 +119,12 @@ test.describe("/hilfe Help & FAQ", () => {
     // Provider-free mode must not advertise the disabled server-backed form.
     // The compact page keeps that channel in the relevant FAQ answer instead
     // of repeating it in a second support card.
-    const feedbackDisclosure = page.locator("details#rueckmeldung");
-    await feedbackDisclosure.locator("summary").click();
-    await expect(feedbackDisclosure).toHaveAttribute("open", "");
+    const feedbackAnswer = page.locator("#rueckmeldung");
     await expect(
-      feedbackDisclosure.getByRole("link", { name: "tim@loehrning.ai" }),
+      feedbackAnswer.getByRole("link", { name: "tim@loehrning.ai" }),
     ).toHaveAttribute("href", "mailto:tim@loehrning.ai");
     await expect(
-      feedbackDisclosure.getByRole("link", { name: "tim@loehrning.ai" }),
+      feedbackAnswer.getByRole("link", { name: "tim@loehrning.ai" }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Feedback-Formular" }),
@@ -148,7 +146,7 @@ test.describe("/hilfe mobile", () => {
 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(
-      page.getByText("Wo fange ich an?", { exact: true }),
+      page.getByRole("heading", { name: "Wo fange ich an?" }),
     ).toBeVisible();
 
     const { scrollWidth, innerWidth } = await page.evaluate(() => ({

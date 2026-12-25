@@ -48,7 +48,6 @@ export function isConsentErrorKind(value: unknown): value is ConsentErrorKind {
 
 export interface ConsentPageCopy {
   readonly metadata: { readonly title: string; readonly description: string };
-  readonly eyebrow: string;
   readonly title: string;
   readonly introduction: (clientName: string) => string;
   readonly signedInAs: (identity: string) => string;
@@ -70,7 +69,6 @@ export interface ConsentPageCopy {
   readonly approve: string;
   readonly deny: string;
   readonly denyNote: string;
-  readonly errorEyebrow: string;
   readonly errorHeading: string;
   readonly errorBodies: Record<ConsentErrorKind, string>;
   readonly errorNextStep: string;
@@ -83,7 +81,6 @@ const DE: ConsentPageCopy = {
     description:
       "Prüfe, welche App auf dein Konto zugreifen möchte, und entscheide selbst.",
   },
-  eyebrow: "Freigabe",
   title: "Zugriff für eine App freigeben",
   introduction: (clientName) =>
     `${clientName} möchte in deinem Namen auf loehrning.ai zugreifen.`,
@@ -120,7 +117,6 @@ const DE: ConsentPageCopy = {
   deny: "Ablehnen",
   denyNote:
     "Lehnst du ab, geht die App ohne Zugriff zurück. Dein Konto bleibt unverändert.",
-  errorEyebrow: "Abgebrochen",
   errorHeading: "Freigabe nicht möglich",
   errorBodies: {
     "missing-request":
@@ -144,7 +140,6 @@ const EN: ConsentPageCopy = {
     description:
       "Review which app wants to reach your account, then decide for yourself.",
   },
-  eyebrow: "Authorization",
   title: "Approve access for an app",
   introduction: (clientName) =>
     `${clientName} wants to access loehrning.ai on your behalf.`,
@@ -181,7 +176,6 @@ const EN: ConsentPageCopy = {
   deny: "Deny",
   denyNote:
     "If you deny, the app goes back without access. Your account stays unchanged.",
-  errorEyebrow: "Stopped",
   errorHeading: "Authorization not possible",
   errorBodies: {
     "missing-request":

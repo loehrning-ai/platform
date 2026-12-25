@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TEXT_GRID } from "@/app/hilfe/text-layout";
+import { SITE_CONTAINER, SITE_H3, SITE_LINK } from "@/components/site/classes";
+import { PageHead } from "@/components/site/page-head";
 import { MarkdownRenderer } from "@/features/courses/components/kurs/markdown-renderer";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
@@ -41,71 +44,90 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-function readChangelog(locale: Locale): string {
-  const filename = locale === "de" ? "changelog.md" : "changelog.en.md";
-  return readFileSync(join(process.cwd(), "content", filename), "utf-8");
+const PAGE_COPY: Readonly<
+  Record<
+    Locale,
+    { readonly title: string; readonly lead: string; readonly courses: string }
+  >
+> = {
+  de: {
+    title: "Was ist neu",
+    lead: "Hier steht, was auf loehrning.ai dazugekommen ist und was ich korrigiert habe. Der neueste Eintrag steht oben.",
+    courses: "Alle Kurse ansehen",
+  },
+  en: {
+    title: "What's new",
+    lead: "This page lists what has been added to loehrning.ai and what I have corrected. The newest entry comes first.",
+    courses: "See all courses",
+  },
+};
+
+interface ChangelogEntry {
+  /** ISO date, also the entry's anchor. */
+  readonly date: string;
+  readonly title: string;
+  readonly body: string;
 }
 
-function countChangelogEntries(changelog: string): number {
-  return [...changelog.matchAll(/^##\s+\d{4}-\d{2}-\d{2}:/gm)].length;
+/** Each "## 2026-09-27: Title" in content/changelog.md opens one entry. */
+function readChangelog(locale: Locale): readonly ChangelogEntry[] {
+  const filename = locale === "de" ? "changelog.md" : "changelog.en.md";
+  const source = readFileSync(join(process.cwd(), "content", filename), "utf-8");
+  return source
+    .split(/^(?=## \d{4}-\d{2}-\d{2}: )/m)
+    .flatMap((part) => {
+      const heading = /^## (\d{4}-\d{2}-\d{2}): (.+)$/m.exec(part);
+      if (!heading) return [];
+      const [line, date = "", title = ""] = heading;
+      return [{ date, title, body: part.slice(line.length).trim() }];
+    });
+}
+
+function longDate(date: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-GB", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(new Date(date));
 }
 
 function NeuigkeitenContent({ locale }: { readonly locale: Locale }) {
-  const copy = NEWS_COPY[locale];
-  const changelog = readChangelog(locale);
-  const entryCount = countChangelogEntries(changelog);
+  const copy = PAGE_COPY[locale];
 
   return (
-    <article className="mx-auto w-full max-w-5xl px-4 pb-12 pt-8 sm:px-6 sm:pt-12 lg:px-8">
-      <header className="grid gap-6 border-b border-border pb-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-end">
-        <div className="min-w-0">
-          <div className="h-[3px] w-16 bg-brand-orange" />
-          <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[0.14em] text-brand-orange">
-            {copy.eyebrow}
-          </p>
-          <h1 className="mt-3 text-pretty text-[clamp(2.25rem,5vw,4.5rem)] font-bold leading-[0.96] tracking-[-0.04em] text-foreground">
-            {copy.title}
-          </h1>
-          <p className="mt-4 max-w-[68ch] text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
-            {copy.intro}
-          </p>
-        </div>
+    <article className="pb-20 lg:pb-28">
+      <PageHead title={copy.title} lead={copy.lead} />
 
-        <dl className="border-y border-border">
-          <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3 py-3 lg:grid-cols-1 lg:px-4">
-            <dt className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              {copy.statusLabel}
-            </dt>
-            <dd className="min-w-0 break-words text-sm font-semibold text-foreground">
-              {copy.statusValue.replace("{count}", String(entryCount))}
-            </dd>
-          </div>
-          <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3 border-t border-border py-3 lg:grid-cols-1 lg:px-4">
-            <dt className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              {copy.sourceLabel}
-            </dt>
-            <dd className="min-w-0 break-words text-sm font-semibold text-foreground">
-              {copy.sourceValue}
-            </dd>
-          </div>
-        </dl>
-      </header>
+      <ol className={SITE_CONTAINER}>
+        {readChangelog(locale).map((entry) => (
+          <li
+            key={entry.date}
+            id={entry.date}
+            className={`${TEXT_GRID} gap-y-2 border-t border-foreground py-7 lg:py-10`}
+          >
+            <time dateTime={entry.date} className="text-lg lg:pt-1">
+              {longDate(entry.date, locale)}
+            </time>
+            <div className="min-w-0">
+              <h2 className={SITE_H3}>{entry.title}</h2>
+              <div className="mt-4 break-words text-[1.0625rem] [&_.prose-kupfer]:max-w-[60ch] [&_h3]:mb-1.5 [&_h3]:mt-5 [&_h3]:font-sans [&_h3]:text-[1.0625rem] [&_h3]:font-bold [&_h3]:tracking-normal [&_li]:text-foreground [&_p]:text-foreground [&_ul]:ml-5">
+                <MarkdownRenderer content={entry.body} />
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
 
-      <section aria-label={copy.eyebrow} className="py-8">
-        <div className="min-w-0 border-l border-border pl-4 sm:pl-6 [&_.prose-kupfer>h2]:scroll-mt-24 [&_.prose-kupfer>h2]:border-t [&_.prose-kupfer>h2]:border-border [&_.prose-kupfer>h2]:pt-6 [&_.prose-kupfer>h2]:text-pretty [&_.prose-kupfer>h3]:font-mono [&_.prose-kupfer>h3]:text-xs [&_.prose-kupfer>h3]:font-bold [&_.prose-kupfer>h3]:uppercase [&_.prose-kupfer>h3]:tracking-[0.12em] [&_.prose-kupfer>h3]:text-brand-orange [&_.prose-kupfer_ul]:ml-5 [&_.prose-kupfer_li]:break-words">
-          <MarkdownRenderer content={changelog} />
-        </div>
-      </section>
-
-      <footer className="border-y border-border py-6">
-        <Link
-          href={localizeHref("/kurse", locale)}
-          className="inline-flex min-h-11 items-center gap-3 font-mono text-xs font-bold text-foreground underline decoration-brand-orange/50 underline-offset-4 hover:decoration-brand-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-        >
-          {copy.catalogLink}
-          <span aria-hidden="true">→</span>
-        </Link>
-      </footer>
+      <div className={SITE_CONTAINER}>
+        <p className="border-t border-foreground pt-4">
+          <Link
+            href={localizeHref("/kurse", locale)}
+            prefetch={false}
+            className={SITE_LINK}
+          >
+            {copy.courses}
+          </Link>
+        </p>
+      </div>
     </article>
   );
 }

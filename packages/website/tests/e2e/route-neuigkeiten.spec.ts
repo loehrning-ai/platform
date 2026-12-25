@@ -7,8 +7,8 @@ import {
 
 /**
  * /neuigkeiten smoke + structure (regression coverage). A small static changelog
- * page: it reads content/changelog.md and renders it through the shared
- * MarkdownRenderer under a fixed "Was ist neu" heading. The page has no
+ * page: it reads content/changelog.md and renders each dated entry as one row,
+ * the body through the shared MarkdownRenderer, under a "Was ist neu" heading. The page has no
  * interactive control, so the "key interaction" here is proving the changelog
  * markdown actually rendered. Regressions worth catching: the page fails to
  * load, the markdown renders empty (missing entry heading or update list), or
@@ -28,9 +28,7 @@ test.describe("/neuigkeiten changelog", () => {
     expect(response?.status(), `status for ${ROUTE}`).toBe(200);
     await expect(page).not.toHaveURL(/\/login/);
 
-    // The page renders its own <h1> plus the markdown's leading "# Was ist neu",
-    // so two level-1 headings share this text; assert the first is visible.
-    const h1 = page.getByRole("heading", { level: 1 }).first();
+    const h1 = page.getByRole("heading", { level: 1 });
     await expect(h1).toBeVisible();
     await expect(h1).toContainText("Was ist neu");
 
@@ -50,7 +48,7 @@ test.describe("/neuigkeiten changelog", () => {
     // these assertions. The changelog is the only content region inside it.
     const main = page.getByRole("main");
 
-    // Each changelog entry is an <h2> date-stamped section heading. A visible
+    // Each changelog entry has its title as an <h2> beside its date. A visible
     // first entry catches a failed or empty markdown render.
     const entryHeadings = main.getByRole("heading", { level: 2 });
     await expect(entryHeadings.first()).toBeVisible();

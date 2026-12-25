@@ -11,7 +11,6 @@ import type { Locale } from "@/lib/i18n/locale";
  */
 export interface StatistikPageCopy {
   readonly metadata: { readonly title: string; readonly description: string };
-  readonly eyebrow: string;
   readonly title: string;
   readonly intro: string;
   readonly unavailableTitle: string;
@@ -63,7 +62,6 @@ export const STATISTIK_COPY = {
       title: "Betriebsstatistik | Freie Lernplattform",
       description: "Interne, zusammengefasste Betriebsstatistik.",
     },
-    eyebrow: "Konto",
     title: "Betriebsstatistik",
     intro:
       "Die Seite zählt die Nutzung bei jedem Aufruf neu und speichert nichts.",
@@ -134,7 +132,6 @@ export const STATISTIK_COPY = {
       title: "Operating statistics | Open Learning Platform",
       description: "Internal, aggregated operating statistics.",
     },
-    eyebrow: "Account",
     title: "Operating statistics",
     intro:
       "The page recounts usage on each request and stores nothing.",

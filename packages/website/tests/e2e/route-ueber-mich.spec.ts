@@ -7,9 +7,9 @@ const LOCALES = [
     route: "/ueber-mich",
     htmlLang: "de",
     title: "Über Tim Löhr",
-    h1: "Ich baue loehrning.ai, damit KI-Wissen prüfbar bleibt.",
+    h1: "Ich bin Tim Löhr",
     timeline: "Berufliche Stationen",
-    academic: "Akademischer Hintergrund",
+    academic: "Studium",
     feedback: "/feedback",
     otherLocale: "/en/ueber-mich",
   },
@@ -18,9 +18,9 @@ const LOCALES = [
     route: "/en/ueber-mich",
     htmlLang: "en",
     title: "About Tim Löhr",
-    h1: "I build loehrning.ai so AI knowledge stays verifiable.",
+    h1: "I am Tim Löhr",
     timeline: "Professional timeline",
-    academic: "Academic background",
+    academic: "Studies",
     feedback: "/en/feedback",
     otherLocale: "/ueber-mich",
   },
@@ -68,7 +68,7 @@ async function settle(page: Page) {
       new Promise((resolve) => setTimeout(resolve, 10_000)),
     ]);
     // Bring pending images into view before awaiting them. The profile's
-    // employer logos are loading="lazy" and sit below the fold, and WebKit at
+    // pictures are loading="lazy" and sit below the fold, and WebKit at
     // this viewport does not fetch them until they approach it, so their load
     // event never fires and awaiting them below hangs until the test times
     // out. Chromium's lazy-loading distance threshold is generous enough to
@@ -248,8 +248,8 @@ for (const localeCase of LOCALES) {
         width: (image as HTMLImageElement).naturalWidth,
       })),
     );
-    // The portrait, the FAU mark and the Apple and Meta marks in the
-    // former-employer band (Red Bull is inline SVG).
+    // The portrait, the timetable and the CV Engine screenshot (the workshop
+    // poster is inline SVG).
     expect(imageState.length).toBeGreaterThanOrEqual(3);
     expect(
       imageState.every((image) => image.complete && image.width > 0),
@@ -379,7 +379,7 @@ test("reduced-motion preference leaves every profile section visible", async ({
     LOCALES[1].h1,
     LOCALES[1].timeline,
     LOCALES[1].academic,
-    "Contact me directly",
+    "Write to me",
   ]) {
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
   }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n/locale";
+import { KI_BUTTON, KI_BUTTON_MAIN, KI_INPUT, KI_LABEL, KI_MESSAGE, KI_TEXT } from "./controls";
 import {
   decodeAccountChatEvent,
   type AccountChatStreamEvent,
@@ -45,11 +46,6 @@ export interface ChatLessonContext {
   /** Short human label for the chip. */
   readonly label: string;
 }
-
-const INPUT_CLASS =
-  "min-h-11 w-full min-w-0 rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange";
-const BUTTON_CLASS =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-foreground hover:border-brand-orange hover:text-brand-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange disabled:opacity-50";
 
 export function ChatPanel({
   locale,
@@ -238,12 +234,12 @@ export function ChatPanel({
   }
 
   return (
-    <div className="mt-6">
+    <div className="mt-12">
       {models.length > 1 ? (
         <div className="max-w-sm">
           <label
             htmlFor={modelFieldId}
-            className="block font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            className={KI_LABEL}
           >
             {copy.modelLabel}
           </label>
@@ -252,7 +248,7 @@ export function ChatPanel({
             value={model}
             onChange={(event) => setModel(event.target.value)}
             disabled={streaming}
-            className={`mt-2 ${INPUT_CLASS}`}
+            className={KI_INPUT}
           >
             {models.map((candidate) => (
               <option key={candidate} value={candidate}>
@@ -260,12 +256,12 @@ export function ChatPanel({
               </option>
             ))}
           </select>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          <p className={`mt-1 ${KI_TEXT}`}>
             {copy.modelHint}
           </p>
         </div>
       ) : (
-        <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
+        <p className={KI_TEXT}>
           {copy.modelLabel}
           {": "}
           {model}
@@ -273,14 +269,14 @@ export function ChatPanel({
       )}
 
       {lesson && lessonAttached ? (
-        <p className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="inline-flex min-h-11 items-center border-l-[3px] border-brand-orange bg-kupfer-mist px-3 text-xs font-semibold text-foreground">
+        <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <span className="text-[1.0625rem] font-bold">
             {copy.chatLessonChip(lesson.label)}
           </span>
           <button
             type="button"
             onClick={() => setLessonAttached(false)}
-            className={BUTTON_CLASS}
+            className={KI_BUTTON}
           >
             {copy.chatLessonRemove}
           </button>
@@ -289,26 +285,29 @@ export function ChatPanel({
 
       <section
         aria-label={copy.chatLogLabel}
-        className="mt-4 border border-border bg-background"
+        className="mt-4 border-y border-foreground"
       >
         {turns.length === 0 ? (
-          <p className="p-4 text-sm leading-relaxed text-muted-foreground">
+          <p className={`py-6 ${KI_TEXT}`}>
             {copy.chatEmpty}
           </p>
         ) : (
-          <ul className="grid gap-px bg-border">
+          <ul>
             {turns.map((turn) => (
-              <li key={turn.id} className="bg-background p-4">
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-brand-orange">
+              <li
+                key={turn.id}
+                className="border-t border-hairline py-5 first:border-t-0"
+              >
+                <p className="text-[1.0625rem] font-bold">
                   {turn.role === "user"
                     ? copy.chatRoleUser
                     : copy.chatRoleAssistant}
                 </p>
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                <p className="mt-1 max-w-[65ch] whitespace-pre-wrap break-words text-[1.0625rem] leading-relaxed">
                   {turn.content}
                 </p>
                 {turn.tools.length > 0 ? (
-                  <p className="mt-2 font-mono text-xs text-muted-foreground">
+                  <p className={`mt-2 ${KI_TEXT}`}>
                     {copy.chatToolUsed(turn.tools.join(", "))}
                   </p>
                 ) : null}
@@ -318,20 +317,20 @@ export function ChatPanel({
         )}
       </section>
 
-      <p role="status" className="mt-2 min-h-5 text-xs leading-relaxed text-muted-foreground">
+      <p role="status" className={`mt-2 min-h-7 ${KI_TEXT}`}>
         {streaming ? copy.chatSending : ""}
       </p>
 
       {error ? (
         <p
           role="alert"
-          className="mt-2 border-l-[3px] border-brand-orange pl-3 text-sm leading-relaxed text-foreground"
+          className={`mt-2 ${KI_MESSAGE}`}
         >
           {error}
         </p>
       ) : null}
       {!hasKey ? (
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        <p className={`mt-2 ${KI_TEXT}`}>
           {copy.chatNeedsKey}
         </p>
       ) : null}
@@ -339,7 +338,7 @@ export function ChatPanel({
       <form onSubmit={handleSend} className="mt-4">
         <label
           htmlFor={messageFieldId}
-          className="block font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground"
+          className={KI_LABEL}
         >
           {copy.chatLabel}
         </label>
@@ -351,13 +350,13 @@ export function ChatPanel({
           placeholder={copy.chatPlaceholder}
           onChange={(event) => setDraft(event.target.value)}
           disabled={!hasKey || streaming}
-          className={`mt-2 ${INPUT_CLASS}`}
+          className={KI_INPUT}
         />
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-3">
           <button
             type="submit"
             disabled={!hasKey || streaming || !ready || draft.trim().length === 0}
-            className={BUTTON_CLASS}
+            className={KI_BUTTON_MAIN}
           >
             {streaming ? copy.chatSending : copy.chatSend}
           </button>
@@ -365,20 +364,20 @@ export function ChatPanel({
             <button
               type="button"
               onClick={() => abortRef.current?.abort()}
-              className={BUTTON_CLASS}
+              className={KI_BUTTON}
             >
               {copy.chatStop}
             </button>
           ) : null}
           {turns.length > 0 ? (
-            <button type="button" onClick={handleClear} className={BUTTON_CLASS}>
+            <button type="button" onClick={handleClear} className={KI_BUTTON}>
               {copy.chatClear}
             </button>
           ) : null}
         </div>
       </form>
 
-      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+      <p className={`mt-4 ${KI_TEXT}`}>
         {copy.chatTranscriptNote}
       </p>
     </div>

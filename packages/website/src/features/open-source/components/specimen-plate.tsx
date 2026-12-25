@@ -13,8 +13,6 @@ import type { Locale } from "@/lib/i18n/locale";
 import type { SpecimenChapter } from "@/features/open-source/lib/artifacts";
 import {
   chapterIndexAt,
-  chapterLengths,
-  formatSeconds,
   rewindMs,
   rulerKeyTarget,
   smoothstep,
@@ -22,6 +20,7 @@ import {
 } from "@/features/open-source/lib/specimen-clock";
 import { getSpecimenConductor } from "./specimen-conductor";
 import { driverSlot } from "./stage-driver";
+import { SITE_BUTTON_QUIET } from "@/components/site/classes";
 import "./specimen.css";
 
 /** The plate's words, resolved on the server so no copy table ships. */
@@ -29,9 +28,10 @@ export interface PlateCopy {
   readonly play: string;
   readonly pause: string;
   readonly again: string;
-  readonly hint: string;
   readonly ruler: string;
   readonly chapters: string;
+  /** Leads into the scene names of a film: "Die Szenen heißen". */
+  readonly scenes: string;
 }
 
 /** The drawn specimen's toy: where it holds and what it says. */
@@ -47,51 +47,26 @@ type Mode = "rest" | "paused" | "rewind" | "play" | "tween";
 type Ui = "fresh" | "running" | "paused" | "done";
 
 const RUNNING: readonly Mode[] = ["rewind", "play", "tween"];
-const ROW_REM = 2.75;
 /**
  * Autoplay shows the finished frame this long before the tape rewinds: long
  * enough to read as the result, short enough that motion starts within 1 s.
  */
 const AUTOPLAY_HOLD_MS = 300;
 
+/** The scene on screen is underlined, in the sentence and in the list. */
+const SCENE =
+  "decoration-2 underline-offset-4 data-[current]:text-[var(--day-ink,#121212)] data-[current]:underline";
+
 /**
- * Where the parts of a plate sit. `stack`: one column, the stage right under
- * the head. From lg on the whole column is capped so stage and ruler fit a
- * 900 px high screen, and centred in the plate, so head, stage, chapters and
- * colophon all end on one vertical. Below sm the stage and ruler bleed to the
- * plate border (the plate's p-3), so the film is the hero of a phone screen.
- * `detail`: stage left, chapters right, no head or foot.
+ * A tool's stage with its timeline, play button and text equivalent. A film
+ * names its scenes in the caption below it. A drawn build stands beside
+ * `aside` and a list of its steps, one line each.
  */
-export type PlateLayout = "stack" | "detail";
-
-const PLACE: Record<
-  PlateLayout,
-  { grid: string; surface: string; frame: string; stage: string; chapters: string; foot: string }
-> = {
-  stack: {
-    grid: "grid gap-3 sm:gap-5 lg:mx-auto lg:w-full lg:max-w-[max(22rem,calc(100svh-25rem))]",
-    surface: "max-sm:-mx-3",
-    frame: "border-y sm:border-x",
-    stage: "",
-    chapters: "",
-    foot: "",
-  },
-  detail: {
-    grid: "grid gap-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-8",
-    surface: "",
-    frame: "border",
-    stage: "lg:col-span-6 lg:row-span-2",
-    chapters: "lg:col-span-6 lg:col-start-7",
-    foot: "lg:col-span-6 lg:col-start-7",
-  },
-};
-
 export function SpecimenPlate({
   id,
   number,
   title,
   locale,
-  layout,
   stage,
   endS,
   beatS,
@@ -99,45 +74,36 @@ export function SpecimenPlate({
   copy,
   toy,
   caption,
-  head,
-  foot,
+  aside,
 }: {
   readonly id: string;
   readonly number: number;
   readonly title: string;
   readonly locale: Locale;
-  readonly layout: PlateLayout;
   /** The stage markup; it fills the driver slot of `id` once mounted. */
   readonly stage: ReactNode;
   readonly endS: number;
-  /** Beat ticks on the ruler, and the keyboard step. */
+  /** The keyboard step. */
   readonly beatS?: number;
   readonly chapters: readonly SpecimenChapter[];
   readonly copy: PlateCopy;
-  /** Only the drawn specimen has a toy; its chapters are words, not code. */
+  /** Only the drawn build has a toy. */
   readonly toy?: PlateToy;
   /** Always-visible line under the stage (with the chapter list, its text equivalent). */
   readonly caption: string;
-  /** Number, title and formula, above the stage. */
-  readonly head?: ReactNode;
-  /** Description, facts and actions. */
-  readonly foot?: ReactNode;
+  /** Heading and text beside the stage. With it the chapters are a list. */
+  readonly aside?: ReactNode;
 }) {
   const stepS = beatS ?? endS / 100;
-  const beats = beatS
-    ? Array.from({ length: Math.floor(endS / beatS) + 1 }, (_, i) => i * beatS)
-    : [];
-  const lengths = chapterLengths(chapters, endS);
-  const columns = chapters.length > 4 ? 2 : 1;
-  const rows = Math.ceil(chapters.length / columns);
   const lastIndex = chapters.length - 1;
 
   const driverRef = driverSlot(id);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const rulerRef = useRef<HTMLDivElement>(null);
-  const playheadRef = useRef<HTMLSpanElement>(null);
+  const fillRef = useRef<HTMLSpanElement>(null);
+  const handleRef = useRef<HTMLSpanElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const markerRef = useRef<HTMLSpanElement>(null);
+  const scenesRef = useRef<HTMLOListElement>(null);
   const liveRef = useRef<HTMLParagraphElement>(null);
   const [ui, setUi] = useState<Ui>("fresh");
   const [toyOn, setToyOn] = useState(false);
@@ -150,6 +116,8 @@ export function SpecimenPlate({
     played: false,
     userPaused: false,
     chapter: lastIndex,
+    /** The underlined scene; none while the finished frame rests. */
+    marked: -1,
     from: 0,
     to: 0,
     t0: 0,
@@ -161,13 +129,16 @@ export function SpecimenPlate({
     (s: number, exact: boolean) => {
       const c = clock.current;
       c.s = s;
-      if (playheadRef.current) {
-        playheadRef.current.style.transform = `translateX(${((s / endS) * 100).toFixed(3)}%)`;
-      }
+      const moved = `translateX(${((s / endS) * 100).toFixed(3)}%)`;
+      if (fillRef.current) fillRef.current.style.transform = moved;
+      if (handleRef.current) handleRef.current.style.transform = moved;
       const index = chapterIndexAt(chapters, s);
-      if (index !== c.chapter && markerRef.current) {
-        const col = Math.floor(index / rows);
-        markerRef.current.style.transform = `translate(${col * 100}%, ${(index % rows) * 100}%)`;
+      const marked = s >= endS - 1e-3 ? -1 : index;
+      if (marked !== c.marked) {
+        const items = scenesRef.current?.children;
+        items?.[c.marked]?.firstElementChild?.removeAttribute("data-current");
+        items?.[marked]?.firstElementChild?.setAttribute("data-current", "");
+        c.marked = marked;
       }
       if ((exact || index !== c.chapter) && inputRef.current) {
         inputRef.current.value = String(Math.round(s * 1000));
@@ -178,7 +149,7 @@ export function SpecimenPlate({
       }
       c.chapter = index;
     },
-    [chapters, endS, locale, rows],
+    [chapters, endS, locale],
   );
 
   const settle = useCallback(
@@ -482,138 +453,122 @@ export function SpecimenPlate({
 
   const label =
     ui === "running" ? copy.pause : ui === "done" ? copy.again : copy.play;
-  const detail = layout === "detail";
-  const place = PLACE[layout];
-
-  return (
-    <div className={place.grid}>
-      {head ? <div className="min-w-0">{head}</div> : null}
-      <div className={`min-w-0 ${place.stage}`}>
+  const player = (
+    <div className="min-w-0">
+      <div
+        ref={surfaceRef}
+        className="specimen-surface select-none"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+      >
         <div
-          ref={surfaceRef}
-          data-bleed={layout === "stack" ? "" : undefined}
-          className={`specimen-surface select-none ${place.surface}`}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerCancel}
+          aria-hidden="true"
+          className="relative aspect-square w-full overflow-hidden"
         >
-          <div
-            aria-hidden="true"
-            className={`relative aspect-square w-full overflow-hidden border-foreground bg-[#121212] ${place.frame}`}
-          >
-            {stage}
-          </div>
-          <div ref={rulerRef} className="specimen-ruler">
-            {beats.map((s) => (
-              <span
-                key={s}
-                aria-hidden="true"
-                className="specimen-tick"
-                style={{ left: `${(s / endS) * 100}%` }}
-              />
-            ))}
-            {chapters.map((chapter, index) => (
-              <span
-                key={chapter.label}
-                aria-hidden="true"
-                className="specimen-tick specimen-tick-major"
-                style={{ left: `${(chapter.atS / endS) * 100}%` }}
-              >
-                {detail ? (
-                  <span className="specimen-tick-number">{index + 1}</span>
-                ) : null}
-              </span>
-            ))}
+          {stage}
+        </div>
+        <div ref={rulerRef} className="specimen-ruler mt-1">
+          <span aria-hidden="true" className="specimen-track">
             <span
-              ref={playheadRef}
-              aria-hidden="true"
-              className="specimen-playhead"
+              ref={fillRef}
+              className="specimen-fill"
               style={{ transform: "translateX(100%)" }}
             />
-            <input
-              ref={inputRef}
-              type="range"
-              className="specimen-input"
-              min={0}
-              max={Math.round(endS * 1000)}
-              step="any"
-              defaultValue={Math.round(endS * 1000)}
-              aria-label={copy.ruler}
-              aria-valuetext={valueText(locale, chapters, endS, endS)}
-              onFocus={() => driverRef.current?.prepare?.()}
-              onInput={(event) =>
-                userSeek(Number(event.currentTarget.value) / 1000, false)
-              }
-              onKeyDown={onRulerKey}
+          </span>
+          {chapters.slice(1).map((chapter) => (
+            <span
+              key={chapter.label}
+              aria-hidden="true"
+              className="specimen-tick"
+              style={{ left: `${(chapter.atS / endS) * 100}%` }}
             />
-          </div>
+          ))}
+          <span
+            ref={handleRef}
+            aria-hidden="true"
+            className="specimen-handle"
+            style={{ transform: "translateX(100%)" }}
+          />
+          <input
+            ref={inputRef}
+            type="range"
+            className="specimen-input"
+            min={0}
+            max={Math.round(endS * 1000)}
+            step="any"
+            defaultValue={Math.round(endS * 1000)}
+            aria-label={copy.ruler}
+            aria-valuetext={valueText(locale, chapters, endS, endS)}
+            onFocus={() => driverRef.current?.prepare?.()}
+            onInput={(event) =>
+              userSeek(Number(event.currentTarget.value) / 1000, false)
+            }
+            onKeyDown={onRulerKey}
+          />
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={onPlayButton}
+          className={`${SITE_BUTTON_QUIET} min-w-[8.5rem]`}
+        >
+          {label}
+          <span className="sr-only">{`: ${title}`}</span>
+        </button>
+        {toy ? (
           <button
             type="button"
-            onClick={onPlayButton}
-            className="inline-flex min-h-11 min-w-[7.5rem] items-center justify-center border-2 border-foreground bg-background px-4 text-sm font-semibold text-foreground transition-colors duration-100 hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background active:bg-foreground active:text-background"
+            aria-pressed={toyOn}
+            onClick={onToy}
+            className={SITE_BUTTON_QUIET}
           >
-            {label}
-            <span className="sr-only">{`: ${title}`}</span>
+            {toyOn ? toy.back : toy.on}
           </button>
-          {toy ? (
-            <button
-              type="button"
-              aria-pressed={toyOn}
-              onClick={onToy}
-              className="inline-flex min-h-11 items-center justify-center border-2 border-foreground bg-background px-4 text-sm font-semibold text-foreground transition-colors duration-100 hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background active:bg-foreground active:text-background"
-            >
-              {toyOn ? toy.back : toy.on}
-            </button>
-          ) : null}
-          <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
-            {copy.hint}
-          </span>
-        </div>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          {caption}
-        </p>
-        {toy ? (
-          <p ref={liveRef} aria-live="polite" className="sr-only" />
         ) : null}
       </div>
-
-      <ol
-        aria-label={copy.chapters}
-        className={`relative grid self-start border-t border-foreground ${place.chapters}`}
-        style={{
-          gridTemplateRows: `repeat(${rows}, ${ROW_REM}rem)`,
-          gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-          gridAutoFlow: "column",
-        }}
-      >
-        <span
-          ref={markerRef}
-          aria-hidden="true"
-          className="specimen-marker"
-          style={{
-            width: `${100 / columns}%`,
-            height: `${ROW_REM}rem`,
-            transform: `translate(${Math.floor(lastIndex / rows) * 100}%, ${(lastIndex % rows) * 100}%)`,
-          }}
-        />
-        {chapters.map((chapter, index) => (
-          <li
-            key={chapter.label}
-            className="flex min-w-0 items-center justify-between gap-2 border-b border-[var(--color-hairline)] pl-4 pr-2 text-sm"
-          >
-            <span className={`min-w-0 truncate text-foreground ${toy ? "" : "font-mono"}`}>
-              {chapter.label}
-            </span>
-            <span className="shrink-0 font-mono text-xs text-muted-foreground">
-              {formatSeconds(locale, lengths[index])}
-            </span>
-          </li>
-        ))}
-      </ol>
-      {foot ? <div className={`min-w-0 ${place.foot}`}>{foot}</div> : null}
+      <div className="mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--day-soft,#4f4640)]">
+        <p className="inline">{caption}</p>
+        {aside ? null : (
+          <>
+            {` ${copy.scenes} `}
+            <ol ref={scenesRef} aria-label={copy.chapters} className="inline">
+              {chapters.map((chapter, index) => (
+                <li key={chapter.label} className="inline">
+                  <span className={SCENE}>{chapter.label}</span>
+                  {index < lastIndex ? ", " : "."}
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </div>
+      {toy ? <p ref={liveRef} aria-live="polite" className="sr-only" /> : null}
+    </div>
+  );
+  if (!aside) return player;
+  return (
+    <div className="grid items-start gap-x-16 gap-y-10 lg:grid-cols-2">
+      <div className="min-w-0 lg:order-2">
+        {aside}
+        <ol
+          ref={scenesRef}
+          aria-label={copy.chapters}
+          className="mt-8 border-b border-foreground text-[1.0625rem] leading-relaxed"
+        >
+          {chapters.map((chapter) => (
+            <li
+              key={chapter.label}
+              className="border-t border-foreground py-3.5"
+            >
+              <span className={SCENE}>{chapter.label}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      {player}
     </div>
   );
 }

@@ -20,7 +20,8 @@ test.describe("workshop self-study journey", () => {
     await openHub(page);
     // Each hub row has exactly one link into its workshop page.
     const workshop = page.getByRole("link", {
-      name: "Workshop ansehen: Geschäftsberichte mit KI lesen",
+      name: "Geschäftsberichte mit KI lesen",
+      exact: true,
     });
     await expect(workshop).toBeVisible();
     await workshop.click();
@@ -32,20 +33,17 @@ test.describe("workshop self-study journey", () => {
     );
     await expect(page.locator("body")).not.toContainText("No paid service");
     // Detail page: the band is the workshop's poster (IDEA for W02) and holds
-    // no buttons; the stage right under it carries the two action cards: the
-    // deck and the kit zip. There is no agenda section, no numbered red line,
-    // no outcomes list and no visible case section. The material list, the
-    // audience, needs, scope, the case and its figures sit behind one
-    // disclosure, which starts collapsed.
+    // the three first actions; the material section names each file again with
+    // its size. There is no agenda section, no numbered red line and nothing
+    // that collapses.
     const cover = page.locator("[data-cover-band]");
     await expect(cover).toHaveAttribute("data-plakat", "idea");
-    await expect(cover.locator("a:not([data-cover-back])")).toHaveCount(0);
+    await expect(cover.locator("a:not([data-cover-back])")).toHaveCount(3);
     const stage = page.locator("[data-workshop-stage]");
     await expect(stage.getByRole("link", { name: /^Folien ansehen/ })).toHaveAttribute(
       "href",
       "/workshops/geschaeftsberichte-mit-ki-lesen/slides.html",
     );
-    // The demo is one clear link away: card A's secondary link.
     await expect(stage.getByRole("link", { name: /^Demo öffnen/ })).toHaveAttribute(
       "href",
       "/demos/geschaeftsberichte-mit-ki-lesen?source=workshop",
@@ -57,8 +55,8 @@ test.describe("workshop self-study journey", () => {
     await expect(page.getByRole("list", { name: "Ablauf" })).toHaveCount(0);
     await expect(page.locator("[data-workshop-redline]")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Nach dem Workshop" })).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 2, name: "Der Fall" })).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 2, name: "Was ist das Kit?" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Der Fall: NORTHWIND GmbH" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Schritt für Schritt" })).toBeVisible();
     await expect(page.locator("main details, main summary")).toHaveCount(0);
   });
 
@@ -140,39 +138,50 @@ test.describe("workshop self-study journey", () => {
     const rows = page.getByTestId("workshop-row");
     await expect(rows).toHaveCount(7);
 
-    // A phone row is a list line, not a card: the poster tile (104px wide, 4:5,
-    // so 130px tall), duration, title and one "you leave with" sentence. The
-    // brand face measures 163px with the row's 16px padding; 190px leaves room
-    // for the wider fallback face and stays far under a card.
-    for (const row of await rows.all()) {
+    // The newest workshop leads with its poster at full width.
+    const lead = await rows.first().boundingBox();
+    const poster = await rows.first().locator("[data-workshop-tile]").boundingBox();
+    expect(poster!.width).toBeGreaterThanOrEqual(lead!.width - 1);
+
+    // Every other row is a list line, not a card: the poster (128px wide, 4:5,
+    // so 160px tall), the title, whose job it is and the time. 190px leaves
+    // room for the wider fallback face and stays far under a card.
+    for (const row of (await rows.all()).slice(1)) {
       const box = await row.boundingBox();
       expect(box, "row bounds").not.toBeNull();
       expect(box!.height).toBeLessThan(190);
-      await expect(row.locator("[data-workshop-question]")).toHaveCount(0);
-      await expect(row.locator("h3 + p")).toBeHidden();
+      await expect(row.locator("dl")).toBeHidden();
+      await expect(row.locator("[data-workshop-meta]")).toBeVisible();
       await expect(row.locator("[data-workshop-tile]")).toBeVisible();
       // The one link covers the whole row on a phone.
-      const link = row.getByRole("link");
-      await expect(link).toHaveCount(1);
-      const target = await link.boundingBox();
-      expect(target!.height).toBeGreaterThanOrEqual(Math.min(44, box!.height));
-      expect(target!.width).toBeGreaterThanOrEqual(box!.width - 1);
-      // The outcome runs the full text width: it never sits in a narrow
-      // column beside its label.
-      const facts = await row.locator("dl").boundingBox();
-      const heading = await row.locator("h3").boundingBox();
-      expect(facts!.x).toBeLessThanOrEqual(heading!.x + 1);
-      expect(facts!.width).toBeGreaterThanOrEqual(heading!.width);
+      await expect(row.getByRole("link")).toHaveCount(1);
+      const covered = await row.evaluate((element) => {
+        element.scrollIntoView({ block: "center", behavior: "instant" });
+        const bounds = element.getBoundingClientRect();
+        const link = element.querySelector("a");
+        return [
+          [0.05, 0.1],
+          [0.5, 0.5],
+          [0.95, 0.9],
+        ].every(
+          ([x, y]) =>
+            document
+              .elementFromPoint(bounds.left + bounds.width * x!, bounds.top + bounds.height * y!)
+              ?.closest("a") === link,
+        );
+      });
+      expect(covered, "the link covers the row").toBe(true);
     }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     // No route rail between cover and list.
     await expect(page.locator("#workshop-route-heading")).toHaveCount(0);
     // The first workshop starts inside the first screen.
     const first = await rows.first().boundingBox();
     expect(first!.y).toBeLessThan(664);
-    // Tapping the row body (not the arrow) opens the workshop.
-    const outcome = rows.nth(5).locator("[data-workshop-output]");
-    await outcome.scrollIntoViewIfNeeded();
-    const spot = await outcome.boundingBox();
+    // Tapping the row body (not the title) opens the workshop.
+    const meta = rows.nth(5).locator("[data-workshop-meta]");
+    await meta.scrollIntoViewIfNeeded();
+    const spot = await meta.boundingBox();
     await page.mouse.click(spot!.x + 20, spot!.y + spot!.height / 2);
     await expect(page).toHaveURL(/\/workshops\/geschaeftsberichte-mit-ki-lesen$/);
   });
@@ -182,7 +191,7 @@ test.describe("workshop self-study journey", () => {
     // face loaded) mapped through the SVG's screen transform must sit inside
     // every clipping ancestor: the nested poster viewport, the poster box and
     // the band. A numeral cut at an edge reads as a bug, not as a bleed.
-    // Workshop 05's gate scene sits on the stage and holds no text; every band shows its poster numeral.
+    // The hub's rows carry the numerals; a workshop's own band shows the poster without one.
     const routes = [
       "/workshops",
       "/workshops/esg-berichte-mit-ki",
@@ -255,14 +264,15 @@ test.describe("workshop self-study journey", () => {
 
   test("sets the seven workshops as seven posters in seven palettes", async ({ page }) => {
     await openHub(page);
-    // The hub opens on a paper header (highlighted title, pastel geometry,
-    // catalogue card); the seven posters are the rows.
+    // The hub opens on a white head; the seven posters are the rows, and the
+    // one coloured band asks teams to write.
     await expect(page.locator("[data-cover-band]")).toHaveCount(0);
-    const hero = page.locator("[data-workshop-hero]");
-    await expect(hero).toBeVisible();
-    await expect(hero.locator("h1 span.box-decoration-clone")).toHaveText("mit Fall und Vorlage.");
-    await expect(hero.locator("[data-workshop-geometry]")).toHaveCount(2);
-    await expect(page.getByRole("complementary", { name: "Im Katalog" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "KI-Workshops zum Mitmachen" }),
+    ).toBeVisible();
+    await expect(
+      page.locator("[data-band]").getByRole("link", { name: "Workshop anfragen" }),
+    ).toHaveAttribute("href", "/#brief-workshop");
     const rows = page.getByTestId("workshop-row");
     await expect(rows).toHaveCount(7);
     // Each row shows its own poster; the seven palettes are distinct and in
@@ -299,7 +309,7 @@ test.describe("workshop self-study journey", () => {
       await expect(band).toHaveClass(new RegExp(`\\bplakat-${plakat}\\b`));
       bandGrounds.add(await band.evaluate((element) => getComputedStyle(element).backgroundColor));
       // No question card in the band, no agenda and no numbered red line on
-      // the page; the case section is gone with the accordion.
+      // the page.
       await expect(page.locator("[data-question-card]")).toHaveCount(0);
       await expect(band.locator("[data-case-question]")).toHaveCount(0);
       await expect(page.locator("[data-workshop-redline], #ablauf")).toHaveCount(0);

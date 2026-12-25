@@ -2,6 +2,13 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import {
+  SITE_CONTAINER,
+  SITE_H1,
+  SITE_LEAD,
+  SITE_LINK,
+} from "@/components/site/classes";
+import { cx } from "@/components/werk/cx";
 import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
 import type { CourseSlug } from "@/features/courses/core/types";
@@ -22,7 +29,26 @@ import {
   withAccountDeletionOriginLock,
 } from "@/features/courses/progress/lib/account-deletion-lock";
 import { ProgressSyncNotice } from "@/components/auth/progress-sync-notice";
+import { KONTO_H2, KONTO_TEXT } from "../sections/section-frame";
 import { isDefiniteDeleteFailure } from "./deletion-response-policy";
+
+/** The heading on the left, the explanation and the controls on the right. */
+const ROW =
+  "grid gap-x-16 gap-y-6 border-t border-foreground py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:py-20";
+
+const FOCUS =
+  "outline-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-3 focus-visible:outline-foreground";
+
+const CONTROL = `${FOCUS} inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center rounded-md border px-5 py-2 text-center text-[1.0625rem] font-bold leading-snug disabled:cursor-not-allowed disabled:border-track disabled:bg-track disabled:text-muted-foreground`;
+const CONTROL_MAIN =
+  "border-brand-orange bg-brand-orange text-white hover:border-kupfer-dark hover:bg-kupfer-dark";
+const CONTROL_QUIET = "border-foreground bg-background hover:bg-card-hover";
+const CONTROL_DANGER =
+  "border-red-700 bg-background text-destructive hover:bg-card-hover";
+/** The second, final press of a reset or a deletion. */
+const CONTROL_CONFIRM = "border-red-700 bg-red-700 text-white hover:bg-red-800";
+const CONTROL_CANCEL = `${FOCUS} inline-flex min-h-11 cursor-pointer items-center text-[1.0625rem] font-bold underline decoration-1 underline-offset-[5px] hover:decoration-[3px]`;
+const DISCLOSURE = `${FOCUS} flex min-h-11 w-fit cursor-pointer items-center text-[1.0625rem] font-bold underline decoration-1 underline-offset-[5px] hover:decoration-[3px] [&::-webkit-details-marker]:hidden`;
 
 function localized(locale: Locale, de: string, en: string): string {
   return locale === "en" ? en : de;
@@ -109,6 +135,31 @@ function definiteDeleteFailureMessage(
   return localized(locale, `Fehler ${status}`, `Error ${status}`);
 }
 
+type PrivacyControl = "export" | "reset" | "delete";
+
+interface ControlFailure {
+  readonly control: PrivacyControl;
+  readonly message: string;
+}
+
+/** Shown right above the button that failed, not at the top of the page. */
+function FailureMessage({
+  control,
+  failure,
+}: {
+  readonly control: PrivacyControl;
+  readonly failure: ControlFailure | null;
+}) {
+  return failure?.control === control ? (
+    <p
+      role="alert"
+      className="mt-6 max-w-[62ch] text-lg font-bold leading-relaxed text-destructive"
+    >
+      {failure.message}
+    </p>
+  ) : null;
+}
+
 export function DatenschutzClient({
   locale = "de",
 }: {
@@ -124,7 +175,9 @@ export function DatenschutzClient({
   const [deleteState, setDeleteState] = useState<
     "idle" | "confirming" | "loading" | "error" | "unknown"
   >("idle");
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [failure, setFailure] = useState<ControlFailure | null>(null);
+  const fail = (control: PrivacyControl, message: string) =>
+    setFailure({ control, message });
   const resetButtonRefs = useRef<
     Partial<Record<CourseSlug, HTMLButtonElement | null>>
   >({});
@@ -132,11 +185,12 @@ export function DatenschutzClient({
 
   async function handleExport() {
     setExportState("loading");
-    setErrorMsg(null);
+    setFailure(null);
     const accountId = getActiveProgressAccountId();
     if (!accountId) {
       setExportState("error");
-      setErrorMsg(
+      fail(
+        "export",
         localized(
           locale,
           "Die Kontozuordnung ist noch nicht sicher bestätigt. Lade die Seite neu und starte den Export dann erneut.",
@@ -215,7 +269,8 @@ export function DatenschutzClient({
       setExportState("started");
     } catch (err) {
       setExportState("error");
-      setErrorMsg(
+      fail(
+        "export",
         err instanceof Error
           ? err.message
           : localized(locale, "Unbekannter Fehler", "Unknown error"),
@@ -226,16 +281,17 @@ export function DatenschutzClient({
   async function handleResetCourse(slug: CourseSlug) {
     if ((resetStates[slug] ?? "idle") !== "confirming") {
       setResetStates((states) => ({ ...states, [slug]: "confirming" }));
-      setErrorMsg(null);
+      setFailure(null);
       return;
     }
 
     setResetStates((s) => ({ ...s, [slug]: "loading" }));
-    setErrorMsg(null);
+    setFailure(null);
     const accountId = getActiveProgressAccountId();
     if (!accountId) {
       setResetStates((states) => ({ ...states, [slug]: "error" }));
-      setErrorMsg(
+      fail(
+        "reset",
         localized(
           locale,
           "Die Kontozuordnung ist noch nicht sicher bestätigt. Lade die Seite neu und setze den Kurs dann zurück.",
@@ -291,7 +347,8 @@ export function DatenschutzClient({
       setResetStates((s) => ({ ...s, [slug]: "done" }));
     } catch (err) {
       setResetStates((s) => ({ ...s, [slug]: "error" }));
-      setErrorMsg(
+      fail(
+        "reset",
         err instanceof Error
           ? err.message
           : localized(locale, "Unbekannter Fehler", "Unknown error"),
@@ -318,7 +375,8 @@ export function DatenschutzClient({
       const existing = getAccountDeletionControlState();
       if (existing.phase === "pending" || existing.phase === "confirmed") {
         setDeleteState("unknown");
-        setErrorMsg(
+        fail(
+          "delete",
           localized(
             locale,
             "In diesem Browser läuft bereits eine Kontolöschung oder wartet auf Bestätigung, deshalb wurde keine weitere Anfrage gesendet. Lade die Seite neu und prüfe den Kontostatus.",
@@ -327,7 +385,8 @@ export function DatenschutzClient({
         );
       } else {
         setDeleteState("error");
-        setErrorMsg(
+        fail(
+          "delete",
           localized(
             locale,
             "Die Löschung konnte lokal nicht sicher vorbereitet werden. Es wurde keine Löschanfrage gesendet. Lade die Seite neu und prüfe, ob der Browser Website-Daten speichern darf.",
@@ -349,7 +408,8 @@ export function DatenschutzClient({
       // A lost client response cannot prove whether the server committed the
       // deletion. Keep sync paused and local data untouched.
       setDeleteState("unknown");
-      setErrorMsg(
+      fail(
+        "delete",
         localized(
           locale,
           "Wegen eines Verbindungsfehlers ist der Löschstatus unklar. Sende die Löschung nicht erneut. Lade die Seite neu: Klappt keine Anmeldung mehr, ist das Konto gelöscht. Sonst schreib an tim@loehrning.ai.",
@@ -372,7 +432,7 @@ export function DatenschutzClient({
       // server committed, so it must keep synchronization paused.
       if (!isDefiniteDeleteFailure(body?.error, res.status)) {
         setDeleteState("unknown");
-        setErrorMsg(unknownDeleteStatusMessage(locale));
+        fail("delete", unknownDeleteStatusMessage(locale));
         return;
       }
 
@@ -381,7 +441,8 @@ export function DatenschutzClient({
         // a failed storage write prevented durable release of the local sync
         // barrier. Do not enable another request until ownership is reconciled.
         setDeleteState("unknown");
-        setErrorMsg(
+        fail(
+          "delete",
           localized(
             locale,
             "Der Server hat die Löschung abgelehnt, aber die lokale Sperre konnte nicht sicher aufgehoben werden. Sende sie nicht erneut, lade die Seite neu und prüfe den Kontostatus.",
@@ -391,7 +452,8 @@ export function DatenschutzClient({
         return;
       }
       setDeleteState("error");
-      setErrorMsg(
+      fail(
+        "delete",
         definiteDeleteFailureMessage(locale, body?.error, res.status),
       );
       return;
@@ -400,7 +462,8 @@ export function DatenschutzClient({
     if (body?.deleted !== true || body.ownerId !== accountId) {
       // An invalid success payload has the same ambiguity as a lost response.
       setDeleteState("unknown");
-      setErrorMsg(
+      fail(
+        "delete",
         localized(
           locale,
           "Der Server hat die Löschung nicht eindeutig bestätigt. Sende sie nicht erneut; deine lokalen Lerndaten bleiben, bis der Kontostatus geklärt ist.",
@@ -415,7 +478,8 @@ export function DatenschutzClient({
       // complete cross-tab cleanup protocol. Do not redirect while another tab
       // may still need explicit recovery.
       setDeleteState("unknown");
-      setErrorMsg(
+      fail(
+        "delete",
         localized(
           locale,
           "Das Konto ist gelöscht, aber die lokale Bereinigung konnte nicht vollständig koordiniert werden. Die Synchronisierung bleibt gesperrt; öffne die Seite in keinem weiteren Tab und schreib an tim@loehrning.ai.",
@@ -438,7 +502,8 @@ export function DatenschutzClient({
     const accountId = getActiveProgressAccountId();
     if (!accountId) {
       setDeleteState("error");
-      setErrorMsg(
+      fail(
+        "delete",
         localized(
           locale,
           "Die Kontozuordnung ist noch nicht sicher bestätigt. Lade die Seite neu und starte die Löschung dann erneut.",
@@ -452,7 +517,7 @@ export function DatenschutzClient({
     // accounts. The deletion scalar and storage cutover are also global; two
     // account-specific locks could otherwise publish competing generations.
     setDeleteState("loading");
-    setErrorMsg(null);
+    setFailure(null);
     const result = await withAccountDeletionOriginLock(
       { ifAvailable: true },
       (lease) => performAccountDeletion(accountId, lease),
@@ -460,7 +525,8 @@ export function DatenschutzClient({
     if (result.kind === "acquired") return;
     if (result.kind === "contended") {
       setDeleteState("unknown");
-      setErrorMsg(
+      fail(
+        "delete",
         localized(
           locale,
           "In einem anderen Tab läuft bereits eine Kontolöschung. Warte dort auf das Ergebnis und lade diese Seite danach neu; von hier wurde nichts gesendet.",
@@ -471,11 +537,12 @@ export function DatenschutzClient({
     }
     if (result.kind === "operation-failed") {
       setDeleteState("unknown");
-      setErrorMsg(unknownDeleteStatusMessage(locale));
+      fail("delete", unknownDeleteStatusMessage(locale));
       return;
     }
     setDeleteState("error");
-    setErrorMsg(
+    fail(
+      "delete",
       localized(
         locale,
         "Die Löschsperre konnte nicht sicher aktiviert werden, deshalb ist hier keine sichere tabübergreifende Kontolöschung möglich. Es wurde keine Löschanfrage gesendet.",
@@ -485,8 +552,8 @@ export function DatenschutzClient({
   }
 
   return (
-    <section className="py-8 sm:py-12" aria-labelledby="account-privacy-title">
-      <div className="mx-auto max-w-5xl break-words px-4 sm:px-6 lg:px-8">
+    <section aria-labelledby="account-privacy-title" className="break-words">
+      <div className={cx(SITE_CONTAINER, "pb-10 pt-8 lg:pb-16 lg:pt-14")}>
         <nav
           aria-label={localized(
             locale,
@@ -496,75 +563,65 @@ export function DatenschutzClient({
         >
           <Link
             href={localizeHref("/konto", locale)}
-            className="inline-flex min-h-11 items-center font-mono text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground underline decoration-transparent underline-offset-4 hover:text-foreground hover:decoration-brand-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+            className={cx(SITE_LINK, "text-[1.0625rem]")}
           >
-            {localized(locale, "← Zurück zum Konto", "← Back to account")}
+            {localized(locale, "Zurück zum Konto", "Back to account")}
           </Link>
         </nav>
 
-        <header className="mt-3 border-b border-border pb-6">
-          <div className="h-[3px] w-16 bg-brand-orange" aria-hidden="true" />
-          <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[0.18em] text-brand-orange">
-            {localized(
-              locale,
-              "Freie Lernplattform · Datenschutz",
-              "Open learning platform · Privacy",
-            )}
-          </p>
-          <h1
-            id="account-privacy-title"
-            className="mt-3 text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[0.98] tracking-[-0.04em] text-foreground"
-          >
-            {localized(
-              locale,
-              "Datenschutz & Datenverwaltung.",
-              "Privacy and data management.",
-            )}
-          </h1>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {localized(
-              locale,
-              "Daten exportieren, Kursfortschritt zurücksetzen oder das Konto löschen.",
-              "Export your data, reset course progress or delete your account.",
-            )}
-          </p>
-        </header>
-
-        {errorMsg ? (
-          <p
-            role="alert"
-            className="mt-4 border border-red-500 border-l-[3px] bg-red-500/10 px-4 py-3 font-mono text-xs leading-relaxed text-destructive"
-          >
-            {errorMsg}
-          </p>
-        ) : null}
-
-        <ProgressSyncNotice locale={locale} />
-
-        <article
-          data-privacy-control="export"
-          className="mt-6 border border-border border-t-[3px] border-t-brand-orange"
+        <h1
+          id="account-privacy-title"
+          className={cx(SITE_H1, "mt-5 max-w-[18ch] hyphens-auto lg:mt-8")}
         >
-          <header className="grid gap-2 border-b border-border bg-card p-4 sm:grid-cols-[2.5rem_minmax(0,1fr)]">
-            <span className="font-mono text-xs font-bold text-brand-orange">
-              01
-            </span>
-            <h2 className="text-lg font-bold tracking-[-0.02em] text-foreground">
+          {localized(
+            locale,
+            "Datenschutz & Datenverwaltung",
+            "Privacy and data management",
+          )}
+        </h1>
+        <p
+          className={cx(SITE_LEAD, "mt-6 max-w-[52ch] text-muted-foreground")}
+        >
+          {localized(
+            locale,
+            "Du kannst deine Daten exportieren, den Kursfortschritt zurücksetzen oder das Konto löschen.",
+            "Export your data, reset course progress or delete your account.",
+          )}
+        </p>
+
+        <ProgressSyncNotice
+          locale={locale}
+          className="mt-8 max-w-[62ch] text-[1.0625rem] font-bold leading-relaxed"
+        />
+      </div>
+
+      <article data-privacy-control="export" className={SITE_CONTAINER}>
+        <div className={ROW}>
+          <h2 className={KONTO_H2}>
+            {localized(
+              locale,
+              "Meine Daten exportieren (Art. 20 DSGVO)",
+              "Export my data (Article 20 GDPR)",
+            )}
+          </h2>
+          <div className="min-w-0">
+            <p className={KONTO_TEXT}>
               {localized(
                 locale,
-                "Meine Daten exportieren (Art. 20 DSGVO)",
-                "Export my data (Article 20 GDPR)",
+                "Du erhältst eine JSON-Datei mit E-Mail-Adresse, Kursfortschritt, historischen Quizversuchen, Dokumenten aus dem Lebenslauf-Editor und Exportzeitpunkt.",
+                "You receive a JSON file with your email address, course progress, historical quiz attempts, resume editor documents and the export time.",
               )}
-            </h2>
-          </header>
-          <div className="p-4">
-            <p className="max-w-4xl text-sm leading-relaxed text-muted-foreground">
+            </p>
+            <p className={cx(KONTO_TEXT, "mt-3")}>
               {localized(
                 locale,
-                "Du erhältst eine JSON-Datei mit E-Mail-Adresse, Kursfortschritt, historischen Quizversuchen, Dokumenten aus dem Lebenslauf-Editor und Exportzeitpunkt. Dazu kommen deine Identitätsdaten aus der Anmeldung, einzeln je verknüpfter Anmeldeidentität: Anmeldeverfahren, Kontokennung beim Anmeldedienst und Bestätigungsstatus der E-Mail, bei Google oder GitHub auch Name und Profilbild-Adresse, bei GitHub der Benutzername. Prüfe, dass",
-                "You receive a JSON file with your email address, course progress, historical quiz attempts, resume editor documents and the export time. It also holds your identity data from sign-in, listed for each linked sign-in identity: sign-in method, account identifier at the sign-in service and email verification status, with Google or GitHub also name and profile-picture address, with GitHub the username. Check that",
-              )}{" "}
-              <code className="mx-1 font-mono text-[0.9em] text-foreground">
+                "Dazu kommen deine Identitätsdaten aus der Anmeldung, einzeln je verknüpfter Anmeldeidentität: Anmeldeverfahren, Kontokennung beim Anmeldedienst und Bestätigungsstatus der E-Mail, bei Google oder GitHub auch Name und Profilbild-Adresse, bei GitHub der Benutzername.",
+                "It also holds your identity data from sign-in, listed for each linked sign-in identity: sign-in method, account identifier at the sign-in service and email verification status, with Google or GitHub also name and profile-picture address, with GitHub the username.",
+              )}
+            </p>
+            <p className={cx(KONTO_TEXT, "mt-3")}>
+              {localized(locale, "Prüfe, dass", "Check that")}{" "}
+              <code className="font-mono text-[0.9em] text-foreground">
                 export_complete
               </code>{" "}
               {localized(locale, "auf", "is set to")}{" "}
@@ -572,7 +629,7 @@ export function DatenschutzClient({
                 true
               </code>
               {localized(locale, " steht. Das Feld", ". The field")}{" "}
-              <code className="mx-1 font-mono text-[0.9em] text-foreground">
+              <code className="font-mono text-[0.9em] text-foreground">
                 sections
               </code>{" "}
               {localized(
@@ -581,12 +638,13 @@ export function DatenschutzClient({
                 "lists every data area with its status, including tool documents once this server hosts them, so you can tell an empty area from an unreadable one.",
               )}
             </p>
+            <FailureMessage control="export" failure={failure} />
             <button
               type="button"
               onClick={handleExport}
               disabled={exportState === "loading"}
               aria-busy={exportState === "loading"}
-              className="mt-4 inline-flex min-h-11 items-center gap-2 border border-brand-orange bg-brand-orange px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.06em] text-white hover:border-kupfer-dark hover:bg-kupfer-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange disabled:opacity-50"
+              className={cx(CONTROL, CONTROL_MAIN, "mt-6")}
             >
               {exportState === "loading"
                 ? localized(locale, "Wird exportiert…", "Exporting…")
@@ -598,172 +656,167 @@ export function DatenschutzClient({
               <p
                 role="status"
                 aria-live="polite"
-                className="mt-3 max-w-4xl text-sm leading-relaxed text-muted-foreground"
+                className={cx(KONTO_TEXT, "mt-4")}
               >
                 {localized(
                   locale,
                   "Der Download wurde angefordert. Öffne die JSON-Datei erst, wenn er fertig ist, und prüfe den Marker",
                   "The download was requested. Open the JSON file once it has finished and check the marker",
                 )}{" "}
-                <code className="mx-1 font-mono text-[0.9em] text-foreground">
+                <code className="font-mono text-[0.9em] text-foreground">
                   export_complete
                 </code>
                 .
               </p>
             ) : null}
           </div>
-        </article>
+        </div>
+      </article>
 
-        <article
-          data-privacy-control="reset"
-          className="mt-6 border border-border border-t-[3px] border-t-brand-orange"
-        >
-          <header className="grid gap-2 border-b border-border bg-card p-4 sm:grid-cols-[2.5rem_minmax(0,1fr)]">
-            <span className="font-mono text-xs font-bold text-brand-orange">
-              02
-            </span>
-            <h2 className="text-lg font-bold tracking-[-0.02em] text-foreground">
-              {localized(
-                locale,
-                "Kursfortschritt zurücksetzen",
-                "Reset course progress",
-              )}
-            </h2>
-          </header>
-          <details className="border-b border-border">
-            <summary className="flex min-h-11 cursor-pointer items-center px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.1em] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-orange">
-              {localized(
-                locale,
-                "Was zurückgesetzt wird",
-                "What a reset deletes",
-              )}
-            </summary>
-            <p className="border-t border-border px-4 py-3 text-sm leading-relaxed text-muted-foreground">
-              {localized(
-                locale,
-                "Löscht Lektionen, Quiz- und Abschlussstatus eines Kurses auf dem Server und in diesem Browser. Andere Kurse sowie kursübergreifende XP, Badges, Streaks und Checkpoints bleiben. Der Server behält den Reset-Zeitpunkt als Schutz gegen veraltete Geräte; er steht im Export und verschwindet mit dem Konto.",
-                "Deletes lesson, quiz and completion status for one course on the server and in this browser. Other courses and cross-course XP, badges, streaks and checkpoints stay. The server keeps the reset time to guard against stale devices; it appears in the export and is deleted with the account.",
-              )}
-            </p>
-          </details>
-          <ul className="divide-y divide-border">
-            {/*
-              COURSE_CATALOG is the canonical list of live courses using the
-              unified local and server progress engine. Raw slugs never become
-              labels on this compliance-sensitive page.
-            */}
-            {courses.map((course) => {
-              const slug = course.slug;
-              const state = resetStates[slug] ?? "idle";
-              const confirmationId = `reset-confirmation-${slug}`;
-              const resetAction =
-                state === "loading"
-                  ? localized(locale, "Zurücksetzen…", "Resetting…")
-                  : state === "done"
-                    ? localized(locale, "Zurückgesetzt", "Reset")
-                    : state === "confirming"
-                      ? localized(
-                          locale,
-                          "Ja, endgültig zurücksetzen",
-                          "Yes, reset permanently",
-                        )
-                      : localized(locale, "Zurücksetzen", "Reset");
-              const cancelAction = localized(locale, "Abbrechen", "Cancel");
-              return (
-                <li key={slug} className="grid min-w-0 gap-3 p-4">
-                  <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                    <span className="min-w-0 break-words text-sm font-semibold text-foreground">
-                      {course.title}
-                    </span>
-                    <div className="flex min-w-0 flex-wrap gap-2">
-                      <button
-                        ref={(node) => {
-                          resetButtonRefs.current[slug] = node;
-                        }}
-                        type="button"
-                        onClick={() => handleResetCourse(slug)}
-                        disabled={state === "loading" || state === "done"}
-                        aria-label={`${resetAction}: ${course.title}`}
-                        aria-busy={state === "loading"}
-                        aria-expanded={state === "confirming"}
-                        aria-controls={
-                          state === "confirming" ? confirmationId : undefined
-                        }
-                        aria-describedby={
-                          state === "confirming" ? confirmationId : undefined
-                        }
-                        className={`inline-flex min-h-11 max-w-full items-center border px-3 py-2 font-mono text-xs font-bold uppercase tracking-[0.08em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange disabled:opacity-50 ${
-                          state === "confirming"
-                            ? "border-red-600 bg-red-700 text-white"
-                            : "border-border bg-background text-muted-foreground hover:border-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {resetAction}
-                      </button>
-                      {state === "confirming" ? (
+      <article data-privacy-control="reset" className={SITE_CONTAINER}>
+        <div className={ROW}>
+          <h2 className={KONTO_H2}>
+            {localized(
+              locale,
+              "Kursfortschritt zurücksetzen",
+              "Reset course progress",
+            )}
+          </h2>
+          <div className="min-w-0">
+            <details>
+              <summary className={DISCLOSURE}>
+                {localized(
+                  locale,
+                  "Was zurückgesetzt wird",
+                  "What a reset deletes",
+                )}
+              </summary>
+              <p className={cx(KONTO_TEXT, "mt-1")}>
+                {localized(
+                  locale,
+                  "Löscht Lektionen, Quiz- und Abschlussstatus eines Kurses auf dem Server und in diesem Browser. Andere Kurse sowie kursübergreifende XP, Badges, Streaks und Checkpoints bleiben. Der Server behält den Reset-Zeitpunkt als Schutz gegen veraltete Geräte; er steht im Export und verschwindet mit dem Konto.",
+                  "Deletes lesson, quiz and completion status for one course on the server and in this browser. Other courses and cross-course XP, badges, streaks and checkpoints stay. The server keeps the reset time to guard against stale devices; it appears in the export and is deleted with the account.",
+                )}
+              </p>
+            </details>
+            <FailureMessage control="reset" failure={failure} />
+            <ul className="mt-4 border-b border-hairline">
+              {/*
+                COURSE_CATALOG is the canonical list of live courses using the
+                unified local and server progress engine. Raw slugs never become
+                labels on this compliance-sensitive page.
+              */}
+              {courses.map((course) => {
+                const slug = course.slug;
+                const state = resetStates[slug] ?? "idle";
+                const confirmationId = `reset-confirmation-${slug}`;
+                const resetAction =
+                  state === "loading"
+                    ? localized(locale, "Zurücksetzen…", "Resetting…")
+                    : state === "done"
+                      ? localized(locale, "Zurückgesetzt", "Reset")
+                      : state === "confirming"
+                        ? localized(
+                            locale,
+                            "Ja, endgültig zurücksetzen",
+                            "Yes, reset permanently",
+                          )
+                        : localized(locale, "Zurücksetzen", "Reset");
+                const cancelAction = localized(locale, "Abbrechen", "Cancel");
+                return (
+                  <li
+                    key={slug}
+                    className="grid min-w-0 gap-3 border-t border-hairline py-4"
+                  >
+                    <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                      <span className="min-w-0 break-words text-lg font-bold">
+                        {course.title}
+                      </span>
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2">
                         <button
+                          ref={(node) => {
+                            resetButtonRefs.current[slug] = node;
+                          }}
                           type="button"
-                          onClick={() => cancelResetCourse(slug)}
-                          aria-label={`${cancelAction}: ${course.title}`}
-                          className="inline-flex min-h-11 items-center px-3 py-2 font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+                          onClick={() => handleResetCourse(slug)}
+                          disabled={state === "loading" || state === "done"}
+                          aria-label={`${resetAction}: ${course.title}`}
+                          aria-busy={state === "loading"}
+                          aria-expanded={state === "confirming"}
+                          aria-controls={
+                            state === "confirming" ? confirmationId : undefined
+                          }
+                          aria-describedby={
+                            state === "confirming" ? confirmationId : undefined
+                          }
+                          className={cx(
+                            CONTROL,
+                            state === "confirming"
+                              ? CONTROL_CONFIRM
+                              : CONTROL_QUIET,
+                          )}
                         >
-                          {cancelAction}
+                          {resetAction}
                         </button>
-                      ) : null}
+                        {state === "confirming" ? (
+                          <button
+                            type="button"
+                            onClick={() => cancelResetCourse(slug)}
+                            aria-label={`${cancelAction}: ${course.title}`}
+                            className={CONTROL_CANCEL}
+                          >
+                            {cancelAction}
+                          </button>
+                        ) : null}
+                      </div>
                     </div>
-                  </div>
-                  {state === "confirming" ? (
-                    <p
-                      id={confirmationId}
-                      role="alert"
-                      className="w-full border border-red-500 border-l-[3px] bg-red-500/10 px-3 py-2 text-sm leading-relaxed text-destructive"
-                    >
-                      {localized(
-                        locale,
-                        `Fortschritt für ${course.title} wirklich zurücksetzen? Lektionen, Quiz- und Abschlussstatus werden auf dem Server und in diesem Browser gelöscht.`,
-                        `Reset progress for ${course.title}? Lesson, quiz and completion status will be deleted on the server and in this browser.`,
-                      )}
-                    </p>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        </article>
+                    {state === "confirming" ? (
+                      <p
+                        id={confirmationId}
+                        role="alert"
+                        className="max-w-[62ch] text-[1.0625rem] font-bold leading-relaxed text-destructive"
+                      >
+                        {localized(
+                          locale,
+                          `Fortschritt für ${course.title} wirklich zurücksetzen? Lektionen, Quiz- und Abschlussstatus werden auf dem Server und in diesem Browser gelöscht.`,
+                          `Reset progress for ${course.title}? Lesson, quiz and completion status will be deleted on the server and in this browser.`,
+                        )}
+                      </p>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </article>
 
-        <article
-          data-privacy-control="delete"
-          className="mt-6 border border-red-900/60 border-l-[3px] border-l-red-700"
-        >
-          <header className="grid gap-2 border-b border-red-900/40 bg-red-950/5 p-4 sm:grid-cols-[2.5rem_minmax(0,1fr)]">
-            <span className="font-mono text-xs font-bold text-destructive">
-              03
-            </span>
-            <h2 className="text-lg font-bold tracking-[-0.02em] text-foreground">
-              {localized(
-                locale,
-                "Konto löschen (Art. 17 DSGVO)",
-                "Delete account (Article 17 GDPR)",
-              )}
-            </h2>
-          </header>
-          <div className="p-4">
-            <p className="max-w-4xl text-sm font-medium leading-relaxed text-foreground">
+      <article data-privacy-control="delete" className={SITE_CONTAINER}>
+        <div className={ROW}>
+          <h2 className={KONTO_H2}>
+            {localized(
+              locale,
+              "Konto löschen (Art. 17 DSGVO)",
+              "Delete account (Article 17 GDPR)",
+            )}
+          </h2>
+          <div className="min-w-0">
+            <p className="max-w-[62ch] text-[1.0625rem] leading-relaxed">
               {localized(
                 locale,
                 "Löscht dauerhaft dein Lernkonto, deine E-Mail-Adresse, den Kursfortschritt auf dem Server, historische Bewertungsversuche und den bei der Anmeldung gespeicherten Identitätsdatensatz, bei Google samt Kontokennung, Name und Profilbild-Adresse. Das lässt sich nicht rückgängig machen.",
                 "Permanently deletes your learning account, email address, server-side course progress, historical assessment attempts and the identity record stored at sign-in, with Google including account identifier, name and profile-picture address. This cannot be undone.",
               )}
             </p>
-            <details className="mt-3 border border-border">
-              <summary className="flex min-h-11 cursor-pointer items-center px-3 py-2 font-mono text-xs font-bold uppercase tracking-[0.1em] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-orange">
+            <details className="mt-3">
+              <summary className={DISCLOSURE}>
                 {localized(
                   locale,
                   "Technische Lösch- und Sperrmarker",
                   "Technical deletion and stale-tab markers",
                 )}
               </summary>
-              <p className="border-t border-border px-3 py-3 text-sm leading-relaxed text-muted-foreground">
+              <p className={cx(KONTO_TEXT, "mt-1")}>
                 {localized(
                   locale,
                   "Pseudonyme Zähler zum Missbrauchsschutz und zwischengespeicherte KI-Antworten enthalten keine rohe Kontokennung und laufen nach den Fristen der Datenschutzerklärung aus. Nach der Löschung bleibt ein lokaler Löschmarker mit der technischen Kontokennung höchstens 30 Tage, damit auch pausierte Tabs ihre Lerndaten entfernen. Danach sperren eine zufällige technische Generation und eine per SHA-256 aus der Kontokennung abgeleitete Löschkennung ohne rohe Kontokennung veraltete Tabs dauerhaft. Es bleiben höchstens 128 solcher Kennungen; bei mehr ersetzt eine globale Generation die einzelnen, nur die Kennung der laufenden Löschung bleibt, damit sie sich sicher erneut verarbeiten lässt.",
@@ -775,7 +828,7 @@ export function DatenschutzClient({
               <p
                 id="delete-account-confirmation"
                 role="alert"
-                className="mt-4 border border-red-500 border-l-[3px] bg-red-500/10 px-4 py-3 text-sm font-bold leading-relaxed text-destructive"
+                className="mt-6 max-w-[62ch] text-lg font-bold leading-relaxed text-destructive"
               >
                 {localized(
                   locale,
@@ -784,7 +837,8 @@ export function DatenschutzClient({
                 )}
               </p>
             ) : null}
-            <div className="mt-4 flex min-w-0 flex-wrap gap-2">
+            <FailureMessage control="delete" failure={failure} />
+            <div className="mt-5 flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2">
               <button
                 ref={deleteButtonRef}
                 type="button"
@@ -799,11 +853,12 @@ export function DatenschutzClient({
                     ? "delete-account-confirmation"
                     : undefined
                 }
-                className={`inline-flex min-h-11 max-w-full items-center whitespace-normal border px-4 py-2 text-center font-mono text-xs font-bold uppercase tracking-[0.06em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 disabled:opacity-50 ${
+                className={cx(
+                  CONTROL,
                   deleteState === "confirming"
-                    ? "border-red-700 bg-red-700 text-white"
-                    : "border-red-700 bg-background text-destructive hover:bg-red-950/5"
-                }`}
+                    ? CONTROL_CONFIRM
+                    : CONTROL_DANGER,
+                )}
               >
                 {deleteState === "loading"
                   ? localized(locale, "Wird gelöscht…", "Deleting…")
@@ -825,15 +880,15 @@ export function DatenschutzClient({
                 <button
                   type="button"
                   onClick={cancelDelete}
-                  className="inline-flex min-h-11 items-center px-3 py-2 font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+                  className={CONTROL_CANCEL}
                 >
                   {localized(locale, "Abbrechen", "Cancel")}
                 </button>
               ) : null}
             </div>
           </div>
-        </article>
-      </div>
+        </div>
+      </article>
     </section>
   );
 }

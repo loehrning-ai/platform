@@ -47,11 +47,11 @@ export interface DemoCopy {
   /** The one honest line about the data, shown once under the band. */
   readonly syntheticDataLabel: string;
   /**
-   * The hub's job line, the biggest text on the tile: verb first, about the
-   * visitor, at most 56 characters ("Prüf, ob dein Jahreswert zwölf Monate hat.").
+   * The hub's title for the demo, and its link: what you do in it, verb first,
+   * at most 56 characters ("Prüf, ob dein Jahreswert zwölf Monate hat.").
    */
   readonly job: string;
-  /** The hub tile: the surprise in one sentence, and what the visitor leaves with. */
+  /** The hub tile: one sentence on what happens in the demo, and what the visitor leaves with. */
   readonly tile: {
     readonly hook: string;
     readonly take: string;
@@ -70,7 +70,7 @@ export interface Demo extends DemoCopy {
   /** The workshop's poster palette and motif (workshopPlakat(slug)). */
   readonly plakat: PlakatKey;
   readonly motif: MotifId;
-  /** About how long one run takes, in minutes (the detail page, not the hub). */
+  /** About how long one run takes, in minutes. */
   readonly minutes: number;
   /** Every demo runs on invented data. */
   readonly illustrative: true;
@@ -109,7 +109,7 @@ export const demos: readonly Demo[] = [
       "Firma und Zahlen sind erfunden. Die Demo rechnet in deinem Browser und sendet nichts. Die Antworten von Claude am Ende der Demo sind aufgezeichnete Läufe.",
     job: "Prüf die Prognose deines Tools an ihren alten Fehlern.",
     tile: {
-      hook: "Linsensuppe 2025: Die Prognose macht 21 % kleinere Fehler als „wie letzte Woche“. Die Prüfregel hält sie trotzdem 15 Wochen an.",
+      hook: "Du vergleichst die Prognose eines Tools mit der einfachsten Regel, „wie letzte Woche“, und entscheidest, wann sie ohne Freigabe in die Planung darf.",
       take: "Eine Prüfregel und ein Skill für deinen Claude",
     },
     en: {
@@ -122,7 +122,7 @@ export const demos: readonly Demo[] = [
         "The company and its numbers are invented. The demo runs in your browser and sends nothing. The Claude answers at the end of the demo are recorded runs.",
       job: "Check your tool's forecast against its past errors.",
       tile: {
-        hook: "Lentil soup 2025: the forecast's errors are 21% smaller than with \"same as last week\". The release rule still stops it for 15 weeks.",
+        hook: "You compare a tool's forecast with the simplest rule, \"same as last week\", and decide when it may go into planning without sign-off.",
         take: "A release rule and a skill for your Claude",
       },
     },
@@ -148,7 +148,7 @@ export const demos: readonly Demo[] = [
       "NORTHWIND ist erfunden, die Zahlen stammen aus dem Workshop-Kit und werden in deinem Browser gerechnet. Keine KI, nichts wird gesendet.",
     job: "Leg fest, was deine Kennzahl zählt.",
     tile: {
-      hook: "Dieselbe CSV sagt besser, gleich und schlechter. Je nachdem, was man zählt.",
+      hook: "Aus derselben Datei kommt heraus, dass die Qualität gestiegen, gleich geblieben und gesunken ist, je nachdem, was man zählt.",
       take: "Kennzahlen-Steckbrief als Skill",
     },
     en: {
@@ -160,7 +160,7 @@ export const demos: readonly Demo[] = [
         "NORTHWIND is invented, the figures come from the workshop kit and are worked out in your browser. No AI, nothing is sent.",
       job: "Pin down what your metric counts.",
       tile: {
-        hook: "The same CSV says better, same and worse. It depends on what you count.",
+        hook: "The same file shows that quality went up, stayed the same and went down, depending on what you count.",
         take: "metric cards as a skill",
       },
     },
@@ -184,9 +184,9 @@ export const demos: readonly Demo[] = [
     question: "Zeig Ending MRR je Monat für das letzte abgeschlossene Quartal. Stichtag: 1. Juli 2026.",
     syntheticDataLabel:
       "FOLDLINE ist erfunden, die Zahlen stammen aus dem Workshop-Kit und werden in deinem Browser gerechnet. Claudes Antwort ist aus einem Probelauf beim Bau des Kurses aufgezeichnet. Keine KI läuft hier, nichts wird gesendet.",
-    job: "Füll fünf Kästchen, bevor eine KI-Zahl weitergeht.",
+    job: "Prüf eine KI-Zahl, bevor du sie weitergibst.",
     tile: {
-      hook: "Die Datei stimmt, Claudes Tabelle nicht: 75.890 statt 334.675.",
+      hook: "Claude liest die richtige Datei und rechnet trotzdem die falsche Zahl aus. Du füllst eine Karte mit fünf Kästchen aus, die den Fehler findet.",
       take: "Fünf Kästchen und die Dateien für deinen Claude.",
       takeLabel: "",
     },
@@ -197,9 +197,9 @@ export const demos: readonly Demo[] = [
       question: "Show ending MRR by month for the last complete quarter. Clock: 1 July 2026.",
       syntheticDataLabel:
         "FOLDLINE is invented, the numbers come from the workshop kit and are worked out in your browser. Claude's answer was recorded in a rehearsal while building the course. No AI runs here, nothing is sent.",
-      job: "Fill five boxes before an AI number goes out.",
+      job: "Check an AI number before you pass it on.",
       tile: {
-        hook: "The file is right, Claude's table is not: 75,890, not 334,675.",
+        hook: "Claude reads the right file and still works out the wrong number. You fill in a card with five boxes that catches the mistake.",
         take: "Five boxes and three files for your Claude.",
         takeLabel: "",
       },
@@ -224,9 +224,9 @@ export const demos: readonly Demo[] = [
     question: "Welche Antworten belegen unsere Dateien, und welches Dokument fehlt?",
     syntheticDataLabel:
       "Erfundenes Weingut, Dateien aus dem Workshop-Kit. Auf dieser Seite läuft keine KI. Die Claude-Antworten sind Aufzeichnungen.",
-    job: "Leg jede ESG-Antwort neben ihre Datei.",
+    job: "Finde den Beleg zu jeder ESG-Antwort.",
     tile: {
-      hook: "12 von 40 ha, abgelaufen am 31.08.2026. Das Zertifikat liegt bei.",
+      hook: "Du suchst in den Dateien eines Weinguts die Zeile, die eine Antwort belegt, und merkst, dass ein Zertifikat abgelaufen ist.",
       take: "Nachweisprobe, Claude-Skill und Nachweisregister für deinen Ordner",
     },
     en: {
@@ -236,9 +236,9 @@ export const demos: readonly Demo[] = [
       question: "Which answers do our files back, and which document is missing?",
       syntheticDataLabel:
         "Invented winery, files from the workshop kit. No AI runs on this page. The Claude answers are recordings.",
-      job: "Put every ESG answer next to its file.",
+      job: "Find the evidence for every ESG answer.",
       tile: {
-        hook: "12 of 40 ha, expired 31.08.2026. The certificate is attached.",
+        hook: "You look through a winery's files for the line that backs an answer, and notice that a certificate has expired.",
         take: "evidence check, Claude skill and evidence register for your folder",
       },
     },
@@ -262,9 +262,9 @@ export const demos: readonly Demo[] = [
     question: "Welche der dreizehn Fragen der Liste beantwortet der Ordner der erfundenen Firma am 27. November, und was tust du zuerst?",
     syntheticDataLabel:
       "Erfundener Fall aus Workshop 05: Gradba-Pro, Bitola, 24 Beschäftigte und alle Personen sind erfunden. Auf dieser Seite läuft keine KI. Was du eingibst, bleibt in deinem Browser.",
-    job: "Prüf, welche Papiere vor dem Inspektor halten.",
+    job: "Prüf, ob die Papiere für den Inspektor reichen.",
     tile: {
-      hook: "Der Ordner sieht voll aus. Von dreizehn Fragen des Inspektors belegen die Papiere nur zwei.",
+      hook: "Der Ordner sieht voll aus, aber seine Papiere belegen nur zwei von dreizehn Fragen des Arbeitsinspektors.",
       take: "eine Tabelle mit dreizehn Fragen und ein Skill, der ohne Zitat nichts zählt",
     },
     en: {
@@ -274,9 +274,9 @@ export const demos: readonly Demo[] = [
       question: "Which of the thirteen questions on the list does the folder of the invented firm answer on 27 November, and what do you do first?",
       syntheticDataLabel:
         "Invented case from Workshop 05: Gradba-Pro, Bitola, 24 staff and every person are invented. No AI runs on this page. What you enter stays in your browser.",
-      job: "Check which papers hold up before the inspector.",
+      job: "Check whether the papers satisfy the inspector.",
       tile: {
-        hook: "The folder looks full. Of the inspector's thirteen questions, the papers prove only two.",
+        hook: "The folder looks full, but its papers prove only two of the labour inspector's thirteen questions.",
         take: "a table of thirteen questions and a skill that counts nothing without a quote",
       },
     },
@@ -300,9 +300,9 @@ export const demos: readonly Demo[] = [
     question: "Welches Angebot ist günstiger?",
     syntheticDataLabel:
       "Firma, Lieferanten und Zahlen sind erfunden, und jede Zahl steht im Kit. Auf dieser Seite läuft keine KI; die Claude-Antwort ist eine Aufzeichnung.",
-    job: "Bring drei Angebote auf eine Basis.",
+    job: "Rechne drei Angebote auf dieselbe Basis um.",
     tile: {
-      hook: "Der billigste Stückpreis ist das teuerste Angebot.",
+      hook: "Der niedrigste Stückpreis gehört zum teuersten Angebot, sobald Fracht, Lager und Einmalkosten dazukommen.",
       take: "eine Vergleichsbasis und ein Skill, der keine fehlende Zeile als 0 zählt",
     },
     en: {
@@ -312,9 +312,9 @@ export const demos: readonly Demo[] = [
       question: "Which offer costs less?",
       syntheticDataLabel:
         "The company, the suppliers and the numbers are invented, and every number is in the kit. No AI runs on this page; the Claude answer is a recording.",
-      job: "Bring three offers onto one basis.",
+      job: "Put three offers on the same basis.",
       tile: {
-        hook: "The lowest unit price is the most expensive offer.",
+        hook: "The lowest unit price belongs to the most expensive offer once freight, storage and one-off costs are added.",
         take: "a comparison basis and a skill that never counts a missing line as 0",
       },
     },
@@ -338,9 +338,9 @@ export const demos: readonly Demo[] = [
     question: "In welcher Quelle liegt die Ursache?",
     syntheticDataLabel:
       "Erfundener Fall aus Workshop 07: Sivec Outdoor, Skopje, 41 Beschäftigte und jede Zeile sind erfunden. Auf dieser Seite läuft keine KI; die Claude-Antwort ist eine Aufzeichnung.",
-    job: "Finde die Quelle, in der die Ursache liegt.",
+    job: "Finde heraus, warum ein Shop Bestellungen verliert.",
     tile: {
-      hook: "Die Ursache steht nicht in der Änderungsliste.",
+      hook: "Ein Onlineshop verliert Bestellungen aus Deutschland. Du testest fünf Verdächtige an seinen Daten, bis die Ursache feststeht.",
       take: "eine Vorhersage, die hält, und ein Morgenbriefing",
     },
     en: {
@@ -350,9 +350,9 @@ export const demos: readonly Demo[] = [
       question: "Which source holds the cause?",
       syntheticDataLabel:
         "Invented case from Workshop 07: Sivec Outdoor, Skopje, 41 staff and every row are invented. No AI runs on this page; the Claude answer is a recording.",
-      job: "Find the source that holds the cause.",
+      job: "Find out why a shop is losing orders.",
       tile: {
-        hook: "The cause is not in the change log.",
+        hook: "An online shop is losing orders from Germany. You test five suspects against its data until you know the cause.",
         take: "a prediction that holds and a morning briefing",
       },
     },

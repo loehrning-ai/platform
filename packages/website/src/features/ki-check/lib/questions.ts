@@ -14,7 +14,7 @@ import type {
   StageBand,
 } from "./types";
 
-/** Canonical dimension order used for the radar, the steps and the results. */
+/** Canonical dimension order of the questions and the results. */
 export const DIMENSION_ORDER: readonly DimensionId[] = [
   "grundlagen",
   "urteil",
@@ -27,42 +27,27 @@ export const DIMENSIONS: readonly DimensionMeta[] = [
   {
     id: "grundlagen",
     name: "KI verstehen",
-    short: "Grundlagen",
     description: "Was KI im Kern macht und wo ihre Grenzen liegen.",
-    accent: "kupfer",
-    iconName: "Lightbulb",
   },
   {
     id: "urteil",
     name: "Kritisch einordnen",
-    short: "Urteil",
     description: "Deepfakes, Verzerrungen und die Verlässlichkeit von KI.",
-    accent: "amber",
-    iconName: "ScanSearch",
   },
   {
     id: "recht",
     name: "Regeln kennen",
-    short: "Recht",
     description: "Was der EU AI Act für den Alltag mit KI bedeutet.",
-    accent: "kupfer",
-    iconName: "Scale",
   },
   {
     id: "verantwortung",
     name: "Verantwortung tragen",
-    short: "Verantwortung",
     description: "Datenschutz, Transparenz und nachvollziehbare Nutzung.",
-    accent: "sand",
-    iconName: "ShieldCheck",
   },
   {
     id: "praxis",
     name: "In der Arbeit anwenden",
-    short: "Praxis",
     description: "KI gezielt einsetzen und Ergebnisse prüfen.",
-    accent: "amber",
-    iconName: "Workflow",
   },
 ] as const;
 
@@ -368,7 +353,7 @@ export const STAGE_BANDS: readonly StageBand[] = [
     min: 40,
     max: 60,
     blurb:
-      "Du setzt KI für alltägliche Aufgaben ein und erkennst mehrere Risiken. Vertiefe die schwächeren Felder.",
+      "Du setzt KI für alltägliche Aufgaben ein und erkennst mehrere Risiken. Vertiefe die schwächeren Themen.",
   },
   {
     level: 4,
@@ -384,16 +369,16 @@ export const STAGE_BANDS: readonly StageBand[] = [
     min: 80,
     max: 100,
     blurb:
-      "Du prüfst KI-Ergebnisse kritisch, schützt Daten und dokumentierst wichtige Entscheidungen. Vertiefe das Feld mit dem niedrigsten Wert.",
+      "Du prüfst KI-Ergebnisse kritisch, schützt Daten und dokumentierst wichtige Entscheidungen. Vertiefe das Thema mit dem niedrigsten Wert.",
   },
 ] as const;
 
-/** Per-dimension rating labels + bar tint, keyed by the normalized 0-100 score. */
+/** Per-dimension rating labels, keyed by the normalized 0-100 score. */
 export const RATING_BANDS: readonly RatingBand[] = [
-  { min: 0, max: 25, label: "Startpunkt", toneVar: "--color-brand-amber" },
-  { min: 25, max: 50, label: "Im Aufbau", toneVar: "--color-brand-amber" },
-  { min: 50, max: 75, label: "Solide", toneVar: "--color-brand-sand" },
-  { min: 75, max: 100.01, label: "Stark", toneVar: "--color-brand-orange" },
+  { min: 0, max: 25, label: "Startpunkt" },
+  { min: 25, max: 50, label: "Im Aufbau" },
+  { min: 50, max: 75, label: "Solide" },
+  { min: 75, max: 100.01, label: "Stark" },
 ] as const;
 
 export function dimensionMetaFor(id: DimensionId): DimensionMeta {

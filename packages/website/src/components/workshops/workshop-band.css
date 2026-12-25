@@ -1,0 +1,16 @@
+/*
+ * The band of a workshop page and its kit page: the scene's own button pair
+ * and ink, handed to the site's button and link classes. The scene scopes
+ * (.plakat-*) set the ground and the text colour.
+ */
+[data-workshop-band] {
+  --day-ink: var(--color-scene-ink);
+  --day-button: var(--color-scene-button);
+  --day-button-ink: var(--color-scene-button-text);
+  --day-button-hover: color-mix(in oklab, var(--color-scene-button) 84%, black);
+}
+
+/* Two scenes set dark words on a light button: it gets lighter instead. */
+[data-workshop-band]:is(.plakat-lemons, .plakat-autumn) {
+  --day-button-hover: color-mix(in oklab, var(--color-scene-button) 72%, white);
+}

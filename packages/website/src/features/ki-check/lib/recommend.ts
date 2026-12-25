@@ -7,11 +7,6 @@
 
 import { getCatalogCourse } from "@/features/courses/catalog/catalog";
 import { localizeCatalogCourse } from "@/features/courses/catalog/catalog-copy";
-import {
-  courseBadges,
-  courseFacts,
-  type CourseAccent,
-} from "@/features/courses/catalog/tracks";
 import type { CourseSlug } from "@/features/courses/core/types";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import type { DimensionId, DimensionResult, KiCheckResult } from "./types";
@@ -44,47 +39,72 @@ export interface KiCheckRecommendation {
   readonly courseTitle: string;
   readonly courseHref: string;
   readonly startHref: string;
-  readonly badge: string;
-  readonly iconName: string;
-  readonly accent: CourseAccent;
+  readonly coverImage?: string;
+  readonly coverImageAlt: string;
   readonly focusDimensionId: DimensionId;
   readonly focusDimensionName: string;
   readonly reasoning: string;
   readonly kind: RecommendationKind;
 }
 
-/** Reason lines per focus dimension for the gap case (du-form, warm). */
-const GAP_REASONING: Record<DimensionId, string> = {
-  grundlagen:
-    "„KI verstehen“ ist dein schwächstes Feld. Der Kurs „{title}“ behandelt Funktionsweise, Fehlertypen und Prüfung.",
-  urteil:
-    "„Kritisch einordnen“ ist dein schwächstes Feld. Der Kurs „{title}“ behandelt Deepfakes, Verzerrungen und Quellenprüfung.",
-  recht:
-    "„Regeln kennen“ ist dein schwächstes Feld. Der Kurs „{title}“ ordnet Rollen, Risikoklassen und Pflichten des AI Act ein.",
-  verantwortung:
-    "„Verantwortung tragen“ ist dein schwächstes Feld. Der Kurs „{title}“ behandelt Datenschutz, Transparenz und Nachweise.",
-  praxis:
-    "„In der Arbeit anwenden“ ist dein schwächstes Feld. Der Kurs „{title}“ zeigt eine Methode für Prompts, Werkzeuge und Prüfung.",
+/** Why this field, one line per focus dimension. */
+const WEAKEST: Record<Locale, Record<DimensionId, string>> = {
+  de: {
+    grundlagen: "„KI verstehen“ ist dein schwächstes Thema.",
+    urteil: "„Kritisch einordnen“ ist dein schwächstes Thema.",
+    recht: "„Regeln kennen“ ist dein schwächstes Thema.",
+    verantwortung: "„Verantwortung tragen“ ist dein schwächstes Thema.",
+    praxis: "„In der Arbeit anwenden“ ist dein schwächstes Thema.",
+  },
+  en: {
+    grundlagen: "“Understand AI” is your weakest topic.",
+    urteil: "“Judge outputs” is your weakest topic.",
+    recht: "“Know the rules” is your weakest topic.",
+    verantwortung: "“Work responsibly” is your weakest topic.",
+    praxis: "“Apply AI at work” is your weakest topic.",
+  },
 };
 
-const FOUNDATION_REASONING =
-  "Beginne mit den Grundlagen. Der Kurs „{title}“ setzt kein Vorwissen voraus und erklärt Funktionsweise, Fehlertypen, Datenschutz und das Prüfen von Ergebnissen.";
-
-const GAP_REASONING_EN: Record<DimensionId, string> = {
-  grundlagen:
-    "“Understand AI” is your weakest field. {title} covers how AI works, typical errors and checks.",
-  urteil:
-    "“Judge outputs” is your weakest field. {title} covers deepfakes, bias and source checks.",
-  recht:
-    "“Know the rules” is your weakest field. {title} explains the AI Act's roles, risk classes and duties.",
-  verantwortung:
-    "“Work responsibly” is your weakest field. {title} covers data protection, transparency and records.",
-  praxis:
-    "“Apply AI at work” is your weakest field. {title} shows a method for prompts, tools and checks.",
+/** What the recommended course covers, with the course title filled in. */
+const COURSE_COVERS: Record<Locale, Record<DimensionId, string>> = {
+  de: {
+    grundlagen:
+      "Der Kurs „{title}“ behandelt Funktionsweise, Fehlertypen und Prüfung.",
+    urteil:
+      "Der Kurs „{title}“ behandelt Deepfakes, Verzerrungen und Quellenprüfung.",
+    recht:
+      "Der Kurs „{title}“ ordnet Rollen, Risikoklassen und Pflichten des AI Act ein.",
+    verantwortung:
+      "Der Kurs „{title}“ behandelt Datenschutz, Transparenz und Nachweise.",
+    praxis:
+      "Der Kurs „{title}“ zeigt eine Methode für Prompts, Werkzeuge und Prüfung.",
+  },
+  en: {
+    grundlagen: "{title} covers how AI works, typical errors and checks.",
+    urteil: "{title} covers deepfakes, bias and source checks.",
+    recht: "{title} explains the AI Act's roles, risk classes and duties.",
+    verantwortung: "{title} covers data protection, transparency and records.",
+    praxis: "{title} shows a method for prompts, tools and checks.",
+  },
 };
 
-const FOUNDATION_REASONING_EN =
-  "Start with the basics. {title} needs no prior knowledge and covers how AI works, typical errors, data protection and checking output.";
+const FOUNDATION_REASONING: Record<Locale, string> = {
+  de: "Beginne mit den Grundlagen. Der Kurs „{title}“ setzt kein Vorwissen voraus und erklärt Funktionsweise, Fehlertypen, Datenschutz und das Prüfen von Ergebnissen.",
+  en: "Start with the basics. {title} needs no prior knowledge and covers how AI works, typical errors, data protection and checking output.",
+};
+
+/** With the full score everywhere, no topic is the weakest. */
+function reasoningFor(
+  focus: DimensionResult,
+  kind: RecommendationKind,
+  locale: Locale,
+): string {
+  if (kind === "foundation") return FOUNDATION_REASONING[locale];
+  const covers = COURSE_COVERS[locale][focus.id];
+  return focus.normalizedScore < 100
+    ? `${WEAKEST[locale][focus.id]} ${covers}`
+    : covers;
+}
 
 function build(
   focus: DimensionResult,
@@ -96,35 +116,20 @@ function build(
   const course = baseCourse
     ? localizeCatalogCourse(baseCourse, locale)
     : undefined;
-  const meta = courseFacts(slug);
 
   const title =
     course?.title ?? (locale === "de" ? "Kernkurs" : "Foundation course");
-  const template =
-    locale === "de"
-      ? kind === "foundation"
-        ? FOUNDATION_REASONING
-        : GAP_REASONING[focus.id]
-      : kind === "foundation"
-        ? FOUNDATION_REASONING_EN
-        : GAP_REASONING_EN[focus.id];
 
   return {
     slug,
     courseTitle: title,
     courseHref: localizeHref(course?.href ?? "/kurse", locale),
     startHref: localizeHref(course?.startHref ?? "/kurse", locale),
-    badge:
-      locale === "de"
-        ? meta.badge
-        : courseBadges(slug, locale)
-            .map(({ label }) => label)
-            .join(" · "),
-    iconName: meta.iconName,
-    accent: meta.accent,
+    coverImage: course?.coverImage,
+    coverImageAlt: course?.coverImageAlt ?? "",
     focusDimensionId: focus.id,
     focusDimensionName: focus.name,
-    reasoning: template.replace("{title}", title),
+    reasoning: reasoningFor(focus, kind, locale).replace("{title}", title),
     kind,
   };
 }
@@ -156,4 +161,111 @@ export function recommend(
   })[0];
 
   return build(weakest, "gap", locale);
+}
+
+export interface PracticeStep {
+  readonly dimensionId: DimensionId;
+  readonly title: string;
+  readonly body: string;
+  readonly linkLabel: string;
+  readonly href: string;
+}
+
+interface PracticeCopy {
+  readonly title: string;
+  readonly body: string;
+  readonly linkLabel: string;
+}
+
+/** One open page per dimension that trains it without an account. */
+const PRACTICE: Record<
+  DimensionId,
+  { readonly href: string } & Record<Locale, PracticeCopy>
+> = {
+  grundlagen: {
+    href: "/tests/nachschlagen",
+    de: {
+      title: "Stell deiner KI eine Frage, die du nachprüfen kannst",
+      body: "In dieser Aufgabe geht es um den Preis für einen neuen Personalausweis. Die richtige Antwort steht dabei, du vergleichst sie mit der Antwort deiner KI.",
+      linkLabel: "Zur Aufgabe mit dem Ausweis",
+    },
+    en: {
+      title: "Ask your AI something you can check",
+      body: "This task asks what a new German ID card costs. The correct answer is on the page, and you compare it with what your AI says. The page is in German.",
+      linkLabel: "Go to the ID card task",
+    },
+  },
+  urteil: {
+    href: "/tests/nachrichten",
+    de: {
+      title: "Such Betrugsnachrichten, erst selbst und dann mit KI",
+      body: "Auf dem Blatt stehen fünf erfundene Nachrichten. Entscheide, welche Betrug sind, frag danach deine KI und vergleiche mit der Lösung.",
+      linkLabel: "Zur Aufgabe mit den Nachrichten",
+    },
+    en: {
+      title: "Look for scam messages, first yourself and then with AI",
+      body: "The sheet shows five invented messages. Decide which ones are scams, then ask your AI and compare with the solution. The page is in German.",
+      linkLabel: "Go to the message task",
+    },
+  },
+  recht: {
+    href: "/blog/eu-ai-act-grundlagen",
+    de: {
+      title: "Lies, was der EU AI Act bedeutet",
+      body: "Der Artikel erklärt das Gesetz für Leute, die nicht Jura studiert haben.",
+      linkLabel: "Zum Artikel über den AI Act",
+    },
+    en: {
+      title: "Read what the EU AI Act means",
+      body: "The article explains the law for people who are not lawyers.",
+      linkLabel: "Go to the article on the AI Act",
+    },
+  },
+  verantwortung: {
+    href: "/demos/audit-vorbereitung-mit-ki",
+    de: {
+      title: "Prüf, welche Nachweise halten",
+      body: "In dieser Übung liegt der Ordner einer erfundenen Firma vor dir. Du siehst, welche Papiere eine Frage belegen und welche nicht.",
+      linkLabel: "Zur Übung mit dem Ordner",
+    },
+    en: {
+      title: "Check which evidence holds up",
+      body: "This exercise gives you the folder of an invented firm. You see which papers answer a question and which do not.",
+      linkLabel: "Go to the folder exercise",
+    },
+  },
+  praxis: {
+    href: "/tests/mail",
+    de: {
+      title: "Lass deine KI eine lange Mail kürzen",
+      body: "Vergleiche ihre Kurzfassung mit der Lösung. So siehst du, ob etwas Wichtiges fehlt.",
+      linkLabel: "Zur Aufgabe mit der Mail",
+    },
+    en: {
+      title: "Let your AI shorten a long email",
+      body: "Compare its summary with the solution. You see whether something important is missing. The page is in German.",
+      linkLabel: "Go to the email task",
+    },
+  },
+};
+
+/**
+ * Two things to try after the course: one for the recommended field and one
+ * for the next weakest field.
+ */
+export function practiceSteps(
+  result: KiCheckResult,
+  recommendation: KiCheckRecommendation,
+  locale: Locale = "de",
+): readonly PracticeStep[] {
+  const second = result.gaps.find(
+    ({ id }) => id !== recommendation.focusDimensionId,
+  );
+  return [recommendation.focusDimensionId, ...(second ? [second.id] : [])].map(
+    (dimensionId) => ({
+      dimensionId,
+      ...PRACTICE[dimensionId][locale],
+      href: localizeHref(PRACTICE[dimensionId].href, locale),
+    }),
+  );
 }

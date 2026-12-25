@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Locale } from "@/lib/i18n/locale";
+import { KI_BUTTON, KI_MESSAGE, KI_TEXT } from "./controls";
 import type { OAuthGrantView, RegionOutcome } from "./account-agent-data";
 import { OAUTH_GRANTS_ENDPOINT } from "./agent-account-contract";
 import { agentErrorMessage } from "./error-messages";
@@ -17,9 +18,6 @@ import { formatUtcMoment } from "./moment";
  * `unavailable` means the list could not be read, which must never render as
  * "nothing has access". Only a successful read shows an empty state.
  */
-
-const BUTTON_CLASS =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-foreground hover:border-brand-orange hover:text-brand-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange disabled:opacity-50";
 
 export function GrantsPanel({
   locale,
@@ -45,9 +43,9 @@ export function GrantsPanel({
 
   if (notConfigured) {
     return (
-      <div className="mt-4 border border-border border-l-[3px] border-l-brand-orange p-4">
-        <p className="font-semibold text-foreground">{copy.grantsSetupTitle}</p>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+      <div>
+        <p className="text-lg font-bold">{copy.grantsSetupTitle}</p>
+        <p className={`mt-1 ${KI_TEXT}`}>
           {copy.grantsSetupBody}
         </p>
       </div>
@@ -58,7 +56,7 @@ export function GrantsPanel({
     return (
       <p
         role="alert"
-        className="mt-4 text-sm leading-relaxed text-muted-foreground"
+        className={KI_TEXT}
       >
         {copy.grantsUnavailable}
       </p>
@@ -101,11 +99,11 @@ export function GrantsPanel({
   }
 
   return (
-    <div className="mt-4">
+    <div>
       {error ? (
         <p
           role="alert"
-          className="mb-3 border-l-[3px] border-brand-orange pl-3 text-sm leading-relaxed text-foreground"
+          className={`mb-4 ${KI_MESSAGE}`}
         >
           {error}
         </p>
@@ -113,34 +111,34 @@ export function GrantsPanel({
       {notice ? (
         <p
           role="status"
-          className="mb-3 border-l-[3px] border-brand-orange pl-3 text-sm leading-relaxed text-foreground"
+          className={`mb-4 ${KI_MESSAGE}`}
         >
           {notice}
         </p>
       ) : null}
 
       {grants.length === 0 ? (
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <p className={KI_TEXT}>
           {copy.grantsEmpty}
         </p>
       ) : (
         <ul
           aria-label={copy.grantsListLabel}
-          className="grid gap-px border border-border bg-border"
+          className="border-b border-hairline"
         >
           {grants.map((grant) => (
             <li
               key={grant.clientId}
-              className="flex flex-wrap items-start justify-between gap-3 bg-background p-3"
+              className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3 border-t border-hairline py-5"
             >
               <div className="min-w-0">
-                <p className="font-semibold text-foreground">
+                <p className="break-words text-lg font-bold">
                   {grant.clientName ?? grant.clientId}
                 </p>
-                <p className="mt-1 font-mono text-xs text-muted-foreground">
+                <p className="mt-1 break-all font-mono text-[0.9375rem] text-muted-foreground">
                   {grant.clientId}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                <p className={`mt-1 ${KI_TEXT}`}>
                   {copy.grantScopesLabel}
                   {": "}
                   {grant.scopes.length > 0
@@ -148,7 +146,7 @@ export function GrantsPanel({
                     : copy.grantNoScopes}
                 </p>
                 {grant.grantedAt ? (
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  <p className={`mt-1 ${KI_TEXT}`}>
                     {copy.grantGranted(
                       formatUtcMoment(grant.grantedAt, locale) ??
                         grant.grantedAt,
@@ -160,7 +158,7 @@ export function GrantsPanel({
                 type="button"
                 onClick={() => handleRevoke(grant.clientId)}
                 disabled={revoking !== null}
-                className={BUTTON_CLASS}
+                className={KI_BUTTON}
               >
                 {revoking === grant.clientId
                   ? copy.grantRevoking

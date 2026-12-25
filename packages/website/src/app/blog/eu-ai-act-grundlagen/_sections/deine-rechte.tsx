@@ -1,13 +1,24 @@
+import type { ReactNode } from "react";
+import {
+  Row,
+  Rows,
+  Section,
+  SubHeading,
+  Text,
+} from "../../_components/article";
+
 interface Recht {
   readonly frage: string;
-  readonly artikel: string;
-  readonly antwort: React.ReactNode;
+  readonly law: string;
+  readonly since: string;
+  readonly antwort: ReactNode;
 }
 
 const RECHTE: readonly Recht[] = [
   {
     frage: "Muss mir ein Chatbot sagen, dass er kein Mensch ist?",
-    artikel: "Art. 50 Abs. 1 · ab 2. August 2026",
+    law: "Art. 50 Abs. 1",
+    since: "ab 2. August 2026",
     antwort: (
       <>
         Grundsätzlich ja. Systeme, die direkt mit Menschen interagieren,
@@ -19,7 +30,8 @@ const RECHTE: readonly Recht[] = [
   },
   {
     frage: "Müssen Deepfakes gekennzeichnet sein?",
-    artikel: "Art. 50 Abs. 2 und 4 · ab 2. August 2026",
+    law: "Art. 50 Abs. 2 und 4",
+    since: "ab 2. August 2026",
     antwort: (
       <>
         Ja, auf zwei Ebenen: Anbieter generativer Systeme müssen Ausgaben
@@ -33,7 +45,8 @@ const RECHTE: readonly Recht[] = [
   },
   {
     frage: "Kann ich eine Erklärung verlangen, wenn KI über mich mitentscheidet?",
-    artikel: "Art. 86 · ab 2. August 2026",
+    law: "Art. 86",
+    since: "ab 2. August 2026",
     antwort: (
       <>
         Ja. Trifft ein Betreiber auf Basis der Ausgabe eines
@@ -48,7 +61,8 @@ const RECHTE: readonly Recht[] = [
   },
   {
     frage: "Wovor schützt mich das Gesetz schon heute?",
-    artikel: "Art. 5 · seit 2. Februar 2025",
+    law: "Art. 5",
+    since: "seit 2. Februar 2025",
     antwort: (
       <>
         Vor den verbotenen Praktiken: Social Scoring, Emotionserkennung am
@@ -61,7 +75,8 @@ const RECHTE: readonly Recht[] = [
   },
   {
     frage: "Wo kann ich mich beschweren?",
-    artikel: "Art. 85 · ab 2. August 2026",
+    law: "Art. 85",
+    since: "ab 2. August 2026",
     antwort: (
       <>
         Bei der zuständigen Marktüberwachungsbehörde deines Landes, wenn du
@@ -75,7 +90,8 @@ const RECHTE: readonly Recht[] = [
   },
   {
     frage: "Und das Recht auf einen Menschen statt der Maschine?",
-    artikel: "Art. 22 DSGVO · gilt seit 2018",
+    law: "Art. 22 DSGVO",
+    since: "gilt seit 2018",
     antwort: (
       <>
         Das regelt die DSGVO: Art. 22 gibt dir bei rein automatisierten
@@ -90,38 +106,38 @@ const RECHTE: readonly Recht[] = [
 
 export function DeineRechte() {
   return (
-    <section className="section" id="rechte">
-      <div className="kicker">
-        <span className="kicker__num">05</span>Deine Rechte
-        <span className="kicker__line" />
-      </div>
-      <h2 className="heading">
-        Sechs Fragen, sechs <span className="em">Artikel.</span>
-      </h2>
-      <p className="dek">
-        Was du verlangen kannst, mit Artikel und Datum. Im Einzelfall gelten
-        Ausnahmen und Übergangsregeln.
-      </p>
+    <Section id="rechte" title="Deine Rechte in sechs Fragen">
+      <Text>
+        <p className="art-lead">
+          Was du verlangen kannst, mit Artikel und Datum. Im Einzelfall gelten
+          Ausnahmen und Übergangsregeln.
+        </p>
+      </Text>
 
-      <div className="qa">
-        {RECHTE.map((r) => (
-          <div className="qa__item" key={r.frage}>
-            <div className="qa__mark">§</div>
-            <div>
-              <div className="qa__q">{r.frage}</div>
-              <div className="qa__from">{r.artikel}</div>
-              <div className="qa__a">{r.antwort}</div>
-            </div>
-          </div>
+      <Rows>
+        {RECHTE.map((recht) => (
+          <Row
+            key={recht.frage}
+            heading={recht.frage}
+            margin={
+              <>
+                <b>{recht.law}</b>, {recht.since}
+              </>
+            }
+          >
+            <p>{recht.antwort}</p>
+          </Row>
         ))}
-      </div>
+      </Rows>
 
-      <div className="margin-note" style={{ maxWidth: 720, margin: "40px auto 0" }}>
-        <b>Bei konkreten Rechtsfragen</b>
-        Diese Erklärung ersetzt keine Rechtsberatung. Erste Anlaufstellen:
-        Verbraucherzentrale (verbraucherzentrale.de) oder eine Kanzlei für
-        IT- und Medienrecht.
-      </div>
-    </section>
+      <SubHeading>Bei konkreten Rechtsfragen</SubHeading>
+      <Text>
+        <p>
+          Diese Erklärung ersetzt keine Rechtsberatung. Erste Anlaufstellen:
+          Verbraucherzentrale (verbraucherzentrale.de) oder eine Kanzlei für
+          IT- und Medienrecht.
+        </p>
+      </Text>
+    </Section>
   );
 }

@@ -286,10 +286,10 @@ export const COURSE_META: AiNativeOperatorCourseMeta = {
     "Learn to pick, build and govern model-assisted workflows and measure their effect.",
   duration: "About 4 hours of reading and 30 exercises",
   outcomes: [
-    "Decide which tasks a model may take on",
-    "Write specs, evaluations, release controls, and rollback criteria",
-    "Set workflow, team, retrieval, authorization, and decision boundaries",
-    "Keep registries, audit trails, guardrails, and credible outcome comparisons",
+    "You decide which tasks a model may take on.",
+    "You write specs, evaluations, release controls and rollback criteria.",
+    "You set boundaries for workflows, teams, retrieval, authorization and decisions.",
+    "You keep registries, audit trails, guardrails and credible comparisons of results.",
   ],
 };
 
@@ -299,10 +299,10 @@ export const COURSE_META_DE: AiNativeOperatorCourseMeta = {
     "Du lernst, modellgestützte Abläufe auszuwählen, zu bauen, zu steuern und ihre Wirkung zu messen.",
   duration: "Etwa 4 Stunden Lesezeit und 30 Übungen",
   outcomes: [
-    "Entscheiden, welche Aufgaben ein Modell übernehmen darf",
-    "Spezifikationen, Evaluationen, Freigaben und Rücknahmekriterien schreiben",
-    "Grenzen für Abläufe, Teams, Abruf, Berechtigungen und Entscheidungen setzen",
-    "Register, Prüfpfade, Schutzgrößen und belastbare Ergebnisvergleiche führen",
+    "Du entscheidest, welche Aufgaben ein Modell übernehmen darf.",
+    "Du schreibst Spezifikationen, Evaluationen, Freigaben und Rücknahmekriterien.",
+    "Du setzt Grenzen für Abläufe, Teams, Abruf, Berechtigungen und Entscheidungen.",
+    "Du führst Register, Prüfpfade, Schutzgrößen und belastbare Ergebnisvergleiche.",
   ],
 };
 

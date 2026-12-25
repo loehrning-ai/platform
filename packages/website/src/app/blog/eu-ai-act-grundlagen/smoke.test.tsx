@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { getRequestLocaleMock } = vi.hoisted(() => ({
@@ -11,12 +11,17 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 
 import EuAiActGrundlagenPage, { generateMetadata } from "./page";
 
+/** The page's text with ordinary spaces ("Art. 50" is joined by U+00A0). */
+function pageText(): string {
+  return (document.body.textContent ?? "").replaceAll("\u00a0", " ");
+}
+
 describe("EuAiActGrundlagenPage", () => {
   beforeEach(() => {
     getRequestLocaleMock.mockReset();
   });
 
-  it("renders the German article and all seven sections", async () => {
+  it("renders the German article and all its sections", async () => {
     getRequestLocaleMock.mockResolvedValue("de");
     render(await EuAiActGrundlagenPage());
 
@@ -24,6 +29,8 @@ describe("EuAiActGrundlagenPage", () => {
       screen.getByRole("heading", { level: 1, name: /EU AI Act/ }),
     ).toBeInTheDocument();
     for (const id of [
+      "hero",
+      "einstieg",
       "grundlagen",
       "risikoklassen",
       "zeitplan",
@@ -34,13 +41,54 @@ describe("EuAiActGrundlagenPage", () => {
     ]) {
       expect(document.getElementById(id), `section #${id}`).not.toBeNull();
     }
-    const text = document.body.textContent ?? "";
+    const text = pageText();
     expect(text).toContain("veröffentlicht und in Kraft");
     expect(text).toContain("27. Juli 2026");
     expect(text).toContain("2. August 2026");
     expect(text).toContain("2. Dezember 2027");
     expect(text).toContain("28. Juli 2026");
+    expect(text).toContain(
+      "Von Tim Löhr, erschienen am 16. Juli 2026, zuletzt geprüft am 28. Juli 2026.",
+    );
     expect(text).not.toContain("Weiterlesen");
+  });
+
+  it("lists the sections in the contents and leads back to all articles", async () => {
+    getRequestLocaleMock.mockResolvedValue("de");
+    render(await EuAiActGrundlagenPage());
+
+    const contents = screen.getByRole("navigation", { name: "Inhalt" });
+    const links = within(contents).getAllByRole("link");
+    expect(links).toHaveLength(7);
+    for (const link of links) {
+      const id = link.getAttribute("href")!.slice(1);
+      expect(document.getElementById(id)?.tagName, `#${id}`).toBe("SECTION");
+    }
+    expect(screen.getByRole("link", { name: "Alle Artikel" })).toHaveAttribute(
+      "href",
+      "/blog",
+    );
+    expect(screen.getByRole("link", { name: "Tim Löhr" })).toHaveAttribute(
+      "href",
+      "/ueber-mich",
+    );
+  });
+
+  it("ends with a citation and the free courses", async () => {
+    getRequestLocaleMock.mockResolvedValue("de");
+    render(await EuAiActGrundlagenPage());
+
+    expect(document.getElementById("zitieren")).toHaveTextContent(
+      "Löhr, Tim (2026): Der EU AI Act: was er bedeutet, wenn du keine Juristin bist. loehrning.ai, zuletzt geprüft am 28. Juli 2026. https://loehrning.ai/blog/eu-ai-act-grundlagen",
+    );
+    expect(screen.getByRole("link", { name: "EU AI Act Kurs" })).toHaveAttribute(
+      "href",
+      "/eu-ai-act-kurs",
+    );
+    expect(screen.getByRole("link", { name: "KI-Führerschein" })).toHaveAttribute(
+      "href",
+      "/ki-fuehrerschein",
+    );
   });
 
   it("renders the reviewed English article, links, and metadata without German UI copy", async () => {
@@ -50,16 +98,22 @@ describe("EuAiActGrundlagenPage", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "The EU AI Act: what it means if you are not a lawyer.",
+        name: "The EU AI Act: what it means if you are not a lawyer",
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("navigation", { name: "§ Reading points" }),
+      screen.getByRole("navigation", { name: "Contents" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Back to the blog" }),
+      screen.getByRole("link", { name: "All articles" }),
     ).toHaveAttribute("href", "/en/blog");
-    expect(document.body).toHaveTextContent("Current to 28 July 2026");
+    expect(pageText()).toContain("Current to 28 July 2026");
+    expect(
+      screen.getByRole("link", { name: "EU AI Act course" }),
+    ).toHaveAttribute("href", "/en/eu-ai-act-kurs");
+    expect(
+      screen.getByRole("link", { name: "Everyday AI literacy" }),
+    ).toHaveAttribute("href", "/en/ki-fuehrerschein");
     expect(document.body).not.toHaveTextContent("Deine Rechte");
     expect(document.body).not.toHaveTextContent("Weiterlesen");
     expect(document.body).not.toHaveTextContent("Continue reading");

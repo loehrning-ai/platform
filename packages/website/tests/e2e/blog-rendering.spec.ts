@@ -14,15 +14,15 @@ const LOCALES = [
     locale: "de",
     prefix: "",
     articleTitle: /EU AI Act/,
-    indexIntro: /Artikel zum EU AI Act/,
-    indexIssue: /^\d+ Artikel$/,
+    indexQuestion: /Was gilt schon, was kommt später/,
+    readingTime: /\d+ Minuten Lesezeit/,
   },
   {
     locale: "en",
     prefix: "/en",
     articleTitle: /The EU AI Act/,
-    indexIntro: /Articles on the EU AI Act/,
-    indexIssue: /^\d+ articles?$/,
+    indexQuestion: /What already applies, what comes later/,
+    readingTime: /\d+ minute read/,
   },
 ] as const;
 
@@ -32,17 +32,16 @@ for (const variant of LOCALES) {
   }) => {
     await page.goto(`${variant.prefix}/blog`);
     await expect(page.locator("html")).toHaveAttribute("lang", variant.locale);
-    await expect(page.locator("h1")).toHaveText("Blog.");
-    // The risograph issue sheet names the newest number and the count.
-    const issue = page.locator('[data-risograph-sheet="issue"]');
-    await expect(issue).toBeVisible();
-    await expect(issue.locator("b")).toHaveText(variant.indexIssue);
-    await expect(issue).toContainText(/Nº \d{2}/);
-    await expect(page.locator("main")).toContainText(variant.indexIntro);
-    // One featured sheet for the newest post, earlier posts below it.
-    await expect(
-      page.locator('[data-editorial-article="featured"]'),
-    ).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveText("Blog");
+    // Every article stands on its own band with its question and reading time.
+    const article = page.locator("main li[data-band]").filter({
+      has: page.locator(
+        `a[href="${variant.prefix}/blog/eu-ai-act-grundlagen"]`,
+      ),
+    });
+    await expect(article).toHaveCount(1);
+    await expect(article).toContainText(variant.indexQuestion);
+    await expect(article).toContainText(variant.readingTime);
     await expect(
       page
         .locator(`a[href="${variant.prefix}/blog/eu-ai-act-grundlagen"]`)
@@ -109,7 +108,7 @@ test("blog: eu-ai-act-grundlagen states the enacted Omnibus and revised applicat
   page,
 }) => {
   await page.goto("/blog/eu-ai-act-grundlagen");
-  const article = page.locator("article.post-shell");
+  const article = page.locator("article.art");
   // The route can initially stream the shared blog loading shell. Wait for
   // the article landmark itself instead of sampling that fallback.
   await expect(article).toBeVisible({ timeout: 15_000 });
@@ -122,9 +121,9 @@ test("blog: eu-ai-act-grundlagen states the enacted Omnibus and revised applicat
   const text = (await article.textContent()) ?? "";
   // The post must not regress to the superseded pre-publication status.
   expect(text).toMatch(/veröffentlicht und in Kraft/);
-  expect(text).toMatch(/27\. Juli 2026/);
-  expect(text).toMatch(/2\. Dezember 2027/);
-  expect(text).toMatch(/2\. August 2028/);
+  expect(text).toMatch(/27\.\sJuli\s2026/);
+  expect(text).toMatch(/2\.\sDezember\s2027/);
+  expect(text).toMatch(/2\.\sAugust\s2028/);
   expect(text).not.toMatch(/noch nicht in Kraft/);
 });
 
@@ -132,15 +131,15 @@ test("blog: English article states the enacted Omnibus and revised application d
   page,
 }) => {
   await page.goto("/en/blog/eu-ai-act-grundlagen");
-  const article = page.locator("article.post-shell");
+  const article = page.locator("article.art");
   await expect(article).toBeVisible({ timeout: 15_000 });
   await expect(article).toContainText("published and in force", {
     timeout: 15_000,
   });
   const text = (await article.textContent()) ?? "";
-  expect(text).toMatch(/27 July 2026/);
-  expect(text).toMatch(/2 December 2027/);
-  expect(text).toMatch(/2 August 2028/);
+  expect(text).toMatch(/27\sJuly\s2026/);
+  expect(text).toMatch(/2\sDecember\s2027/);
+  expect(text).toMatch(/2\sAugust\s2028/);
   expect(text).not.toMatch(/not yet in force/i);
 });
 
@@ -202,14 +201,14 @@ test.describe("blog without JavaScript", () => {
       );
       expect(response?.status()).toBe(200);
 
-      const timelineSteps = page.locator(".pipeline__step");
-      const riskSteps = page.locator(".ladder__step");
+      const timelineSteps = page.locator("#zeitplan ol > li");
+      const riskSteps = page.locator("#risikoklassen ol > li");
       await expect(timelineSteps.first()).toBeVisible();
       await expect(riskSteps.first()).toBeVisible();
       await expect(timelineSteps.first()).toContainText(/2024|2025|2026/);
       await expect(riskSteps.first()).not.toHaveCSS("opacity", "0");
 
-      const timelineLink = page.locator('.railbar__item[href="#zeitplan"]');
+      const timelineLink = page.locator('.art-toc a[href="#zeitplan"]');
       await expect(timelineLink).toBeVisible();
       await timelineLink.click();
       await expect(page).toHaveURL(/#zeitplan$/);

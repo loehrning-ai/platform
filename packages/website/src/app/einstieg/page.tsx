@@ -1,18 +1,39 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { TEXT_LINK } from "@/app/hilfe/text-layout";
+import { PosterArt } from "@/components/plakat";
+import {
+  SITE_BUTTON,
+  SITE_CONTAINER,
+  SITE_H2,
+  SITE_H3,
+  SITE_LINK,
+} from "@/components/site/classes";
+import { PageHead } from "@/components/site/page-head";
+import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
+import { numberWord } from "@/features/courses/catalog/course-hub-copy";
+import {
+  COURSE_PICTURE_HEIGHT,
+  COURSE_PICTURE_WIDTH,
+  coursePeoplePicture,
+} from "@/features/courses/components/course-people-picture";
 import { TOTAL_QUESTIONS } from "@/features/ki-check/lib/questions";
-import { ButtonLink, Kicker, SectionHead } from "@/components/werk";
+import { LAB_TASKS } from "@/features/lab/lib/tasks";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
   buildLocaleAlternates,
   localizeHref,
   type Locale,
 } from "@/lib/i18n/locale";
-import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { ENTRY_COPY } from "@/lib/i18n/public-info-copy";
+import { getRequestLocale } from "@/lib/i18n/request-locale";
+import { workshopPlakat } from "@/lib/plakat/palettes";
 import { JsonLd, ORG_ID, SITE_URL } from "@/lib/seo/json-ld";
 import { createPublicPageMetadata } from "@/lib/seo/page-metadata";
-import { posterTitleFallbackStyle } from "@/lib/plakat/fit";
+import { WORKSHOPS } from "@/lib/workshops";
+import { ENTRY_PAGE_COPY } from "./einstieg-copy";
 
 const PATH = "/einstieg";
 const AI_ACT_SOURCE = "https://eur-lex.europa.eu/eli/reg/2024/1689/oj";
@@ -45,55 +66,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-function ExampleIcon({ id }: { readonly id: string }) {
-  const common = {
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.5,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true,
-    className: "h-7 w-7",
-  };
-
-  if (id === "gesicht") {
-    return (
-      <svg {...common}>
-        <rect x="5" y="2" width="14" height="20" rx="2" />
-        <path d="M9 10a3 3 0 0 0 6 0" />
-        <circle cx="9.5" cy="8.5" r=".5" fill="currentColor" />
-        <circle cx="14.5" cy="8.5" r=".5" fill="currentColor" />
-      </svg>
-    );
-  }
-
-  if (id === "route") {
-    return (
-      <svg {...common}>
-        <path d="M4 19c4-7 6-10 9-10 2.5 0 3.5 2 7 2" />
-        <circle cx="4" cy="19" r="2" />
-        <circle cx="20" cy="11" r="2" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg {...common}>
-      <path d="M4 7h16M4 12h11M4 17h7" />
-      <circle cx="18" cy="17" r="2" />
-    </svg>
-  );
-}
-
 function EinstiegContent({ locale }: { readonly locale: Locale }) {
-  const copy = ENTRY_COPY[locale];
+  const { metadata } = ENTRY_COPY[locale];
   const localizedPath = localizeHref(PATH, locale);
   const article = {
     "@context": "https://schema.org" as const,
     "@type": "Article",
-    headline: copy.metadata.title,
-    description: copy.metadata.description,
+    headline: metadata.title,
+    description: metadata.description,
     url: `${SITE_URL}${localizedPath}`,
     inLanguage: locale === "de" ? "de-DE" : "en-GB",
     isAccessibleForFree: true,
@@ -101,234 +81,236 @@ function EinstiegContent({ locale }: { readonly locale: Locale }) {
     publisher: { "@id": ORG_ID },
   };
 
+  const { title, lead, starts, ai, author, authorLink } =
+    ENTRY_PAGE_COPY[locale];
+  const word = (count: number) => numberWord(locale, count);
+  const learnPicture = coursePeoplePicture("ki-fuehrerschein");
+  const teamPoster = workshopPlakat("esg-berichte-mit-ki");
+  const picture = {
+    alt: "",
+    sizes: "(min-width: 1024px) 18rem, (min-width: 640px) 15rem, 100vw",
+  } as const;
+
   return (
     <>
       <JsonLd data={article} id="einstieg-article-jsonld" />
 
-      {/* Paper surface (SPEC §2.3): sentence-case labels, hairline rows, one
-          Mennige primary. The column is the header's (75rem less its 1.5rem
-          gutters), so the H1 starts under the logo at every width. */}
-      <article
-        className="mx-auto w-full max-w-[75rem] px-4 pb-12 pt-6 sm:px-6 sm:pt-8"
-        data-orientation-instrument
-      >
-        <header className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end lg:gap-10">
-          <div className="@container min-w-0">
-            <Kicker>{copy.eyebrow.split(" / ")[0]}</Kicker>
-            {/* The site's one display step for top-level H1s (SPEC §4):
-                the poster title on paper, fit to its longest word, as /kurse. */}
-            <h1
-              className="poster-title mt-3 max-w-[16ch] text-foreground"
-              style={posterTitleFallbackStyle(copy.title)}
-            >
-              {copy.title}
-            </h1>
-            <p className="mt-4 max-w-[62ch] text-pretty text-body text-muted-foreground">
-              {copy.intro}
-            </p>
-          </div>
+      <article>
+        <PageHead title={title} lead={lead} />
 
-          {/* Three plain facts: a numbered label would add no meaning. */}
-          <ul
-            className="min-w-0 border-t-2 border-foreground"
-            data-orientation-checklist
+        <ol className={SITE_CONTAINER} data-orientation-actions>
+          <Start
+            title={starts.tests.title}
+            text={starts.tests.text(word(LAB_TASKS.length))}
+            picture={
+              <Image
+                {...picture}
+                src="/lab/papers/fahrplan.webp"
+                width={1960}
+                height={1914}
+                priority
+                className="h-full w-full object-cover object-top"
+              />
+            }
           >
-            {copy.facts.map((fact) => (
-              <li
-                key={fact}
-                className="min-w-0 break-words border-b border-border py-3 text-sm font-semibold text-foreground"
-              >
-                {fact}
-              </li>
-            ))}
-          </ul>
-        </header>
+            <Link
+              href={localizeHref("/tests", locale)}
+              prefetch={false}
+              className={SITE_BUTTON}
+            >
+              {starts.tests.action}
+            </Link>
+          </Start>
+
+          <Start
+            title={starts.learn.title}
+            text={starts.learn.text(word(TOTAL_QUESTIONS))}
+            picture={
+              learnPicture ? (
+                <Image
+                  {...picture}
+                  src={learnPicture.src}
+                  width={COURSE_PICTURE_WIDTH}
+                  height={COURSE_PICTURE_HEIGHT}
+                  sizes="(min-width: 640px) 26rem, 150vw"
+                  className={`h-full w-full object-cover ${learnPicture.focus}`}
+                />
+              ) : null
+            }
+          >
+            <StartLink href="/ki-check" locale={locale}>
+              {starts.learn.action}
+            </StartLink>
+            <StartLink href="/ki-fuehrerschein" locale={locale}>
+              {starts.learn.course}
+            </StartLink>
+            <StartLink href="/kurse" locale={locale}>
+              {starts.learn.courses(word(COURSE_CATALOG.length))}
+            </StartLink>
+          </Start>
+
+          <Start
+            title={starts.team.title}
+            text={starts.team.text(word(WORKSHOPS.length))}
+            picture={
+              teamPoster ? (
+                <span aria-hidden="true" className="block h-full">
+                  <PosterArt
+                    plakat={teamPoster.plakat}
+                    motif={teamPoster.motif}
+                    preserveAspectRatio="xMidYMax slice"
+                  />
+                </span>
+              ) : null
+            }
+          >
+            <StartLink href="/workshops" locale={locale}>
+              {starts.team.action}
+            </StartLink>
+          </Start>
+
+          <Start
+            title={starts.apps.title}
+            text={starts.apps.text("")}
+            picture={
+              <Image
+                {...picture}
+                src="/artifacts/tools/cv-engine/demo/yaml-view.webp"
+                width={1440}
+                height={900}
+                className="h-full w-full border border-hairline object-cover"
+              />
+            }
+          >
+            <StartLink href="/open-source" locale={locale}>
+              {starts.apps.action}
+            </StartLink>
+          </Start>
+
+          <Start
+            title={starts.read.title}
+            text={starts.read.text("")}
+            picture={
+              <Image
+                {...picture}
+                src="/book-covers/ki-landschaft-2026-1.png"
+                width={778}
+                height={1100}
+                className="h-full w-full object-cover object-[50%_72%]"
+              />
+            }
+          >
+            <StartLink href="/buecher" locale={locale}>
+              {starts.read.action}
+            </StartLink>
+            <StartLink href="/blog" locale={locale}>
+              {starts.read.blog}
+            </StartLink>
+          </Start>
+        </ol>
 
         <section
-          aria-labelledby="weiter-heading"
-          className="mt-10 sm:mt-14"
-          data-orientation-actions
+          aria-labelledby="definition-heading"
+          data-band="apricot"
+          className="mt-10 lg:mt-16"
         >
-          <SectionHead id="weiter-heading" title={copy.nextHeading} size="compact" />
-
-          <div className="mt-5 grid min-w-0 gap-4 lg:grid-cols-12 lg:gap-6">
-            <article className="flex min-w-0 flex-col border border-foreground bg-card p-5 sm:p-6 lg:col-span-6">
-              <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-3">
-                <Kicker>{copy.primaryLabel}</Kicker>
-                <span className="text-caption tabular-nums text-muted-foreground">
-                  {copy.primaryMeta}
-                </span>
-              </div>
-              <h3 className="mt-3 text-fluid-h3 font-bold text-foreground">
-                {copy.primaryTitle}
-              </h3>
-              <p className="mt-3 max-w-[54ch] flex-1 break-words text-sm leading-6 text-muted-foreground">
-                {copy.primaryBody.replace("{count}", String(TOTAL_QUESTIONS))}
-              </p>
-              <ButtonLink
-                href={localizeHref("/ki-check", locale)}
-                locale={locale}
-                className="mt-5 self-start"
-              >
-                {copy.primaryCta}
-              </ButtonLink>
-            </article>
-
-            {[
-              {
-                label: copy.courseLabel,
-                title: copy.courseTitle,
-                body: copy.courseBody,
-                href: "/ki-fuehrerschein",
-                cta: copy.courseCta,
-              },
-              {
-                label: copy.primerLabel,
-                title: copy.primerTitle,
-                body: copy.primerBody,
-                href: "/blog",
-                cta: copy.primerCta,
-              },
-            ].map((option) => (
-              <article
-                key={option.href}
-                className="flex min-w-0 flex-col border-t border-border pt-4 lg:col-span-3 lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0"
-              >
-                <Kicker>{option.label}</Kicker>
-                <h3 className="mt-2 text-xl font-bold text-foreground">
-                  {option.title}
-                </h3>
-                <p className="mt-2 flex-1 break-words text-sm leading-6 text-muted-foreground">
-                  {option.body}
-                </p>
-                <ButtonLink
-                  href={localizeHref(option.href, locale)}
-                  locale={locale}
-                  variant="text"
-                  className="mt-3 self-start"
-                >
-                  {option.cta}
-                </ButtonLink>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section aria-labelledby="definition-heading" className="mt-12 min-w-0 sm:mt-16">
-          <SectionHead
-            id="definition-heading"
-            title={copy.definitionHeading}
-            size="compact"
-          />
-          <p className="mt-5 max-w-[60ch] border-l-2 border-mennige pl-4 text-pretty text-lg leading-7 text-foreground sm:text-xl">
-            {copy.definition}
-          </p>
-          <details className="group mt-4 max-w-3xl border-t border-border pt-2">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
-              <span>{copy.definitionSourceLabel}</span>
-              <span
-                aria-hidden="true"
-                className="transition-transform duration-150 group-open:rotate-45 motion-reduce:transition-none"
-              >
-                +
-              </span>
-            </summary>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              {copy.definitionSource}{" "}
-              <a
-                href={AI_ACT_SOURCE}
-                className="break-words text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-              >
-                EUR-Lex
-              </a>
-            </p>
-          </details>
-        </section>
-
-        <section aria-labelledby="beispiele-heading" className="mt-12 sm:mt-16">
-          <SectionHead
-            id="beispiele-heading"
-            title={copy.examplesHeading}
-            size="compact"
-          />
-
           <div
-            className="mt-2 grid min-w-0 md:grid-cols-2 md:gap-x-8"
-            data-testid="beispiel-cards"
-            data-orientation-bento
+            className={`${SITE_CONTAINER} grid gap-x-16 gap-y-10 py-12 lg:grid-cols-2 lg:py-20`}
           >
-            {copy.examples.map((example) => (
-              <article
-                key={example.id}
-                className="grid min-w-0 grid-cols-[2.5rem_minmax(0,1fr)] gap-3 border-b border-border py-5"
-                data-testid={`beispiel-${example.id}`}
-              >
-                <span className="text-foreground">
-                  <ExampleIcon id={example.id} />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-label text-muted-foreground">
-                    {example.task}
-                  </p>
-                  <h3 className="mt-1 text-pretty text-xl font-bold text-foreground">
-                    {example.heading}
-                  </h3>
-                  <p className="mt-2 break-words text-sm leading-6 text-muted-foreground">
-                    {example.body}
-                  </p>
-                </div>
-              </article>
-            ))}
+            <div className="max-w-[56ch] text-lg leading-relaxed">
+              <h2 id="definition-heading" className={SITE_H2}>
+                {ai.title}
+              </h2>
+              <p className="mt-5">{ai.definition}</p>
+              <p className="mt-3">
+                {ai.source}{" "}
+                <a href={AI_ACT_SOURCE} className={TEXT_LINK}>
+                  EUR-Lex
+                </a>
+              </p>
+              <h3 className={`${SITE_H3} mt-9`}>{ai.limitTitle}</h3>
+              <p className="mt-2">{ai.limit}</p>
+            </div>
 
-            <aside className="min-w-0 border-b border-border py-5 md:border-b-0 md:border-l-2 md:border-l-mennige md:pl-6">
-              <p className="text-label text-muted-foreground">
-                {copy.boundaryLabel}
-              </p>
-              <h3 className="mt-1 text-pretty text-xl font-bold text-foreground">
-                {copy.boundaryHeading}
-              </h3>
-              <p className="mt-2 break-words text-sm leading-6 text-muted-foreground">
-                {copy.boundaryBody}
-              </p>
-            </aside>
+            <ul data-testid="beispiel-cards" className="lg:pt-2">
+              {ai.examples.map((example) => (
+                <li
+                  key={example.id}
+                  data-testid={`beispiel-${example.id}`}
+                  className="border-t border-[var(--day-ink)] py-5"
+                >
+                  <h3 className={SITE_H3}>{example.title}</h3>
+                  <p className="mt-2 max-w-[56ch] text-lg leading-relaxed">
+                    {example.text}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
-        <section aria-labelledby="faq-heading" className="mt-12 sm:mt-16">
-          <SectionHead id="faq-heading" title={copy.faqHeading} size="compact" />
-          <div className="mt-2 min-w-0 border-b border-border">
-            {copy.faqs.map((faq) => (
-              <details
-                key={faq.question}
-                className="group min-w-0 scroll-mt-24 border-t border-border first:border-t-0"
-              >
-                <summary className="grid min-h-14 cursor-pointer list-none grid-cols-[minmax(0,1fr)_1rem] items-center gap-3 py-3 font-semibold text-foreground outline-none hover:underline hover:decoration-border hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-orange [&::-webkit-details-marker]:hidden">
-                  <span className="min-w-0 break-words">{faq.question}</span>
-                  <span
-                    className="text-muted-foreground transition-transform duration-150 group-open:rotate-45 motion-reduce:transition-none"
-                    aria-hidden="true"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="max-w-[64ch] pb-4 text-sm leading-6 text-muted-foreground">
-                  {"answer" in faq ? faq.answer : faq.answerBeforeLink}
-                  {"linkLabel" in faq ? (
-                    <Link
-                      href={localizeHref("/ueber-mich", locale)}
-                      className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-                    >
-                      {faq.linkLabel}
-                    </Link>
-                  ) : null}
-                  {"answerAfterLink" in faq ? faq.answerAfterLink : null}
-                </p>
-              </details>
-            ))}
-          </div>
-        </section>
+        <p
+          className={`${SITE_CONTAINER} flex flex-wrap items-center gap-x-3 py-10 text-lg lg:py-14`}
+        >
+          {author}
+          <StartLink href="/ueber-mich" locale={locale}>
+            {authorLink}
+          </StartLink>
+        </p>
       </article>
     </>
+  );
+}
+
+/** One way in: a picture of it, what the visitor wants, what to do. */
+function Start({
+  title,
+  text,
+  picture,
+  children,
+}: {
+  readonly title: string;
+  readonly text: string;
+  readonly picture: ReactNode;
+  readonly children: ReactNode;
+}) {
+  return (
+    <li className="grid gap-x-10 gap-y-5 border-t border-foreground py-6 sm:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-x-16 lg:py-8">
+      <div className="aspect-[16/10] overflow-hidden sm:self-start">
+        {picture}
+      </div>
+      <div className="grid gap-x-12 gap-y-3 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
+        <h2 className={`${SITE_H3} max-w-[20ch] text-balance lg:text-3xl`}>
+          {title}
+        </h2>
+        <div>
+          <p className="max-w-[56ch] text-lg leading-relaxed">{text}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-7 gap-y-1">
+            {children}
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function StartLink({
+  href,
+  locale,
+  children,
+}: {
+  readonly href: string;
+  readonly locale: Locale;
+  readonly children: ReactNode;
+}) {
+  return (
+    <Link
+      href={localizeHref(href, locale)}
+      prefetch={false}
+      className={`${SITE_LINK} text-[1.0625rem]`}
+    >
+      {children}
+    </Link>
   );
 }
 

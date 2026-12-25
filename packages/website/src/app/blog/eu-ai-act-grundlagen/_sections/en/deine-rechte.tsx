@@ -1,15 +1,24 @@
 import type { ReactNode } from "react";
+import {
+  Row,
+  Rows,
+  Section,
+  SubHeading,
+  Text,
+} from "../../../_components/article";
 
 interface RightEn {
   readonly question: string;
-  readonly article: string;
+  readonly law: string;
+  readonly since: string;
   readonly answer: ReactNode;
 }
 
 const RIGHTS_EN: readonly RightEn[] = [
   {
     question: "Must a chatbot tell me that it is not human?",
-    article: "Article 50(1) · from 2 August 2026",
+    law: "Article 50(1)",
+    since: "from 2 August 2026",
     answer: (
       <>
         Generally, yes. Systems that interact directly with people must be
@@ -21,7 +30,8 @@ const RIGHTS_EN: readonly RightEn[] = [
   },
   {
     question: "Must deepfakes be labelled?",
-    article: "Article 50(2) and (4) · from 2 August 2026",
+    law: "Article 50(2) and (4)",
+    since: "from 2 August 2026",
     answer: (
       <>
         Yes, at two levels. Providers of generative systems must mark outputs in
@@ -36,7 +46,8 @@ const RIGHTS_EN: readonly RightEn[] = [
   {
     question:
       "Can I ask for an explanation when AI affects a decision about me?",
-    article: "Article 86 · from 2 August 2026",
+    law: "Article 86",
+    since: "from 2 August 2026",
     answer: (
       <>
         Yes. If a deployer makes a decision based on the output of an Annex III
@@ -51,7 +62,8 @@ const RIGHTS_EN: readonly RightEn[] = [
   },
   {
     question: "What does the law already protect me from?",
-    article: "Article 5 · since 2 February 2025",
+    law: "Article 5",
+    since: "since 2 February 2025",
     answer: (
       <>
         The prohibited practices: social scoring, emotion recognition in
@@ -64,7 +76,8 @@ const RIGHTS_EN: readonly RightEn[] = [
   },
   {
     question: "Where can I lodge a complaint?",
-    article: "Article 85 · from 2 August 2026",
+    law: "Article 85",
+    since: "from 2 August 2026",
     answer: (
       <>
         To the competent market-surveillance authority in your country, if you
@@ -78,7 +91,8 @@ const RIGHTS_EN: readonly RightEn[] = [
   },
   {
     question: "What about a right to a person instead of a machine?",
-    article: "Article 22 GDPR · applicable since 2018",
+    law: "Article 22 GDPR",
+    since: "applicable since 2018",
     answer: (
       <>
         The GDPR covers this. For solely automated individual decisions with
@@ -93,41 +107,38 @@ const RIGHTS_EN: readonly RightEn[] = [
 
 export function DeineRechteEn() {
   return (
-    <section className="section" id="rechte">
-      <div className="kicker">
-        <span className="kicker__num">05</span>Your rights
-        <span className="kicker__line" />
-      </div>
-      <h2 className="heading">
-        Six questions, six <span className="em">articles.</span>
-      </h2>
-      <p className="dek">
-        What you can ask for, with article and date. Exceptions and transition
-        rules may apply in a specific case.
-      </p>
+    <Section id="rechte" title="Your rights in six questions">
+      <Text>
+        <p className="art-lead">
+          What you can ask for, with article and date. Exceptions and
+          transition rules may apply in a specific case.
+        </p>
+      </Text>
 
-      <div className="qa">
+      <Rows>
         {RIGHTS_EN.map((right) => (
-          <div className="qa__item" key={right.question}>
-            <div className="qa__mark">§</div>
-            <div>
-              <div className="qa__q">{right.question}</div>
-              <div className="qa__from">{right.article}</div>
-              <div className="qa__a">{right.answer}</div>
-            </div>
-          </div>
+          <Row
+            key={right.question}
+            heading={right.question}
+            margin={
+              <>
+                <b>{right.law}</b>, {right.since}
+              </>
+            }
+          >
+            <p>{right.answer}</p>
+          </Row>
         ))}
-      </div>
+      </Rows>
 
-      <div
-        className="margin-note"
-        style={{ maxWidth: 720, margin: "40px auto 0" }}
-      >
-        <b>For a specific legal question</b>
-        This explanation is not legal advice. In Germany, first points of
-        contact include a consumer advice centre (verbraucherzentrale.de) or a
-        law firm specialising in technology and media law.
-      </div>
-    </section>
+      <SubHeading>For a specific legal question</SubHeading>
+      <Text>
+        <p>
+          This explanation is not legal advice. In Germany, first points of
+          contact include a consumer advice centre (verbraucherzentrale.de) or
+          a law firm specialising in technology and media law.
+        </p>
+      </Text>
+    </Section>
   );
 }

@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { LogOut } from "lucide-react";
+import {
+  SITE_BUTTON,
+  SITE_BUTTON_QUIET,
+  SITE_CONTAINER,
+  SITE_H3,
+} from "@/components/site/classes";
+import { PageHead } from "@/components/site/page-head";
+import { cx } from "@/components/werk/cx";
 import {
   GLOBAL_ACTIVITY_FLOOR,
   MIN_REPORTABLE_COUNT,
@@ -22,6 +29,7 @@ import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { reportApiError } from "@/lib/observability/api-error";
 import { createNoindexPageMetadata } from "@/lib/seo/page-metadata";
+import { KONTO_TEXT, KontoSectionFrame } from "../sections/section-frame";
 import { STATISTIK_COPY, type StatistikPageCopy } from "./statistik-copy";
 
 /**
@@ -51,11 +59,9 @@ export const dynamic = "force-dynamic";
 
 const STATISTIK_PATH = "/konto/statistik";
 
-const HEADING_CLASS =
-  "text-2xl font-bold tracking-[-0.03em] text-foreground";
-const SUBHEADING_CLASS = "text-base font-bold text-foreground";
-const MUTED_TEXT_CLASS = "text-sm leading-relaxed text-muted-foreground";
-const PANEL_CLASS = "mt-6 rounded-md border border-border bg-card p-5";
+/** Rows separated by lines, the label on the left and its value on the right. */
+const ROW_CLASS =
+  "flex flex-wrap items-baseline justify-between gap-x-8 border-t border-hairline py-3";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -88,28 +94,18 @@ function PageShell({
   readonly children: React.ReactNode;
 }) {
   return (
-    <section className="py-8 sm:py-12">
-      <div className="mx-auto w-full max-w-5xl min-w-0 px-4 sm:px-6">
-        <div className="border-b border-border pb-6">
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-brand-orange">
-            {copy.eyebrow}
-          </p>
-          <h1 className="mt-3 text-3xl font-bold leading-tight tracking-[-0.04em] text-foreground sm:text-4xl">
-            {copy.title}
-          </h1>
-          <p className={`mt-3 max-w-2xl ${MUTED_TEXT_CLASS}`}>{copy.intro}</p>
-        </div>
-        {children}
-      </div>
-    </section>
+    <>
+      <PageHead title={copy.title} lead={copy.intro} titleClassName="break-words" />
+      {children}
+    </>
   );
 }
 
 function UnavailablePanel({ copy }: { readonly copy: StatistikPageCopy }) {
   return (
-    <div role="alert" className={PANEL_CLASS}>
-      <h2 className={SUBHEADING_CLASS}>{copy.unavailableTitle}</h2>
-      <p className={`mt-2 ${MUTED_TEXT_CLASS}`}>{copy.unavailableBody}</p>
+    <div role="alert" className={cx(SITE_CONTAINER, "pb-20 lg:pb-32")}>
+      <h2 className={SITE_H3}>{copy.unavailableTitle}</h2>
+      <p className={cx(KONTO_TEXT, "mt-2")}>{copy.unavailableBody}</p>
     </div>
   );
 }
@@ -122,24 +118,23 @@ function ReauthPanel({
   readonly locale: Locale;
 }) {
   return (
-    <div className={PANEL_CLASS} data-testid="statistik-reauth">
-      <h2 className={SUBHEADING_CLASS}>{copy.reauthTitle}</h2>
-      <p className={`mt-2 ${MUTED_TEXT_CLASS}`}>{copy.reauthBody}</p>
-      <p className={`mt-4 ${MUTED_TEXT_CLASS}`}>{copy.reauthSignOutStep}</p>
-      <form action="/auth/logout" method="post" className="mt-2">
-        <button
-          type="submit"
-          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border bg-card px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground hover:border-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        >
+    <div
+      className={cx(SITE_CONTAINER, "pb-20 lg:pb-32")}
+      data-testid="statistik-reauth"
+    >
+      <h2 className={SITE_H3}>{copy.reauthTitle}</h2>
+      <p className={cx(KONTO_TEXT, "mt-2")}>{copy.reauthBody}</p>
+      <p className="mt-7 text-lg font-bold">{copy.reauthSignOutStep}</p>
+      <form action="/auth/logout" method="post" className="mt-3">
+        <button type="submit" className={SITE_BUTTON}>
           {copy.reauthSignOut}
-          <LogOut size={14} aria-hidden="true" />
         </button>
       </form>
-      <p className={`mt-4 ${MUTED_TEXT_CLASS}`}>{copy.reauthSignInStep}</p>
+      <p className="mt-7 text-lg font-bold">{copy.reauthSignInStep}</p>
       {/* A plain anchor, not next/link: nothing on this page is prefetched. */}
       <a
         href={loginHref(locale)}
-        className="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-foreground underline underline-offset-4 hover:text-brand-orange"
+        className={cx(SITE_BUTTON_QUIET, "mt-3")}
       >
         {copy.reauthSignIn}
       </a>
@@ -164,27 +159,30 @@ function CountTable({
 }) {
   return (
     <div className="mt-3 w-full overflow-x-auto">
-      <table className="w-full border-collapse text-left text-sm">
+      <table className="w-full border-collapse text-left text-[1.0625rem]">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-border text-muted-foreground">
-            <th scope="col" className="py-2 pr-4 font-medium">
+          <tr className="border-b border-foreground">
+            <th scope="col" className="py-2.5 pr-4 font-bold">
               {valueColumn}
             </th>
-            <th scope="col" className="py-2 text-right font-medium">
+            <th scope="col" className="py-2.5 text-right font-bold">
               {countColumn}
             </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.label} className="border-b border-border/60">
+            <tr key={row.label} className="border-b border-hairline">
               <td
-                className={`py-2 pr-4 text-foreground ${monospaceValues ? "break-all font-mono text-xs" : ""}`}
+                className={cx(
+                  "py-2.5 pr-4",
+                  monospaceValues && "break-all font-mono text-[0.9375rem]",
+                )}
               >
                 {row.label}
               </td>
-              <td className="py-2 text-right tabular-nums text-foreground">
+              <td className="py-2.5 text-right tabular-nums">
                 {formatCount(row.count, locale)}
               </td>
             </tr>
@@ -216,14 +214,14 @@ function PlatformFigures({
 }) {
   if (aggregates.state === "unavailable") {
     return (
-      <p role="alert" className={`mt-4 ${MUTED_TEXT_CLASS}`}>
+      <p role="alert" className={KONTO_TEXT}>
         {copy.platformUnavailable}
       </p>
     );
   }
   if (aggregates.state === "insufficient-data") {
     return (
-      <p className={`mt-4 ${MUTED_TEXT_CLASS}`} data-testid="statistik-insufficient">
+      <p className={KONTO_TEXT} data-testid="statistik-insufficient">
         {copy.insufficientData}
       </p>
     );
@@ -233,19 +231,25 @@ function PlatformFigures({
   const totals = Object.entries(copy.totalLabels) as [AdminTotalMetric, string][];
   return (
     <>
-      <dl aria-label={copy.totalsLabel} className="mt-4 grid gap-3 sm:grid-cols-2">
+      <dl aria-label={copy.totalsLabel} className="border-b border-hairline">
         {totals.map(([metric, label]) => (
-          <div key={metric} className="rounded-md border border-border bg-card p-4">
-            <dt className={MUTED_TEXT_CLASS}>{label}</dt>
-            <dd className="mt-1 text-xl font-bold tabular-nums text-foreground">
+          <div key={metric} className={ROW_CLASS}>
+            <dt className="text-[1.0625rem]">{label}</dt>
+            <dd
+              className={
+                typeof aggregates.totals[metric] === "number"
+                  ? "text-xl font-bold tabular-nums"
+                  : "text-[1.0625rem] text-muted-foreground"
+              }
+            >
               {totalValue(aggregates.totals[metric], copy, locale)}
             </dd>
           </div>
         ))}
       </dl>
-      <h3 className={`mt-8 ${SUBHEADING_CLASS}`}>{copy.coursesHeading}</h3>
+      <h3 className={cx(SITE_H3, "mt-12")}>{copy.coursesHeading}</h3>
       {aggregates.courses.length === 0 ? (
-        <p className={`mt-3 ${MUTED_TEXT_CLASS}`}>{copy.coursesNone}</p>
+        <p className={cx(KONTO_TEXT, "mt-3")}>{copy.coursesNone}</p>
       ) : (
         <CountTable
           caption={copy.coursesHeading}
@@ -259,7 +263,7 @@ function PlatformFigures({
         />
       )}
       {aggregates.coursesIncomplete ? (
-        <p className={`mt-3 ${MUTED_TEXT_CLASS}`}>{copy.coursesIncomplete}</p>
+        <p className={cx(KONTO_TEXT, "mt-3")}>{copy.coursesIncomplete}</p>
       ) : null}
     </>
   );
@@ -275,17 +279,14 @@ function PlatformSection({
   readonly locale: Locale;
 }) {
   return (
-    <section aria-labelledby="statistik-plattform" className="mt-10">
-      <h2 id="statistik-plattform" className={HEADING_CLASS}>
-        {copy.platformHeading}
-      </h2>
+    <KontoSectionFrame id="statistik-plattform" title={copy.platformHeading}>
       <PlatformFigures aggregates={aggregates} copy={copy} locale={locale} />
-      <ul className={`mt-6 list-disc space-y-1 pl-5 ${MUTED_TEXT_CLASS}`}>
+      <ul className={cx(KONTO_TEXT, "mt-10 list-disc space-y-1.5 pl-5")}>
         <li>{copy.accountTotalsNote}</li>
         <li>{copy.ownerRowsNote}</li>
         <li>{copy.thresholdNote(GLOBAL_ACTIVITY_FLOOR, MIN_REPORTABLE_COUNT)}</li>
       </ul>
-    </section>
+    </KontoSectionFrame>
   );
 }
 
@@ -307,14 +308,14 @@ function BreakdownBlock({
   readonly monospaceValues?: boolean;
 }) {
   return (
-    <div className="mt-8">
-      <h3 className={SUBHEADING_CLASS}>{heading}</h3>
+    <div className="mt-12">
+      <h3 className={SITE_H3}>{heading}</h3>
       {section.state === "unavailable" ? (
-        <p role="status" className={`mt-3 ${MUTED_TEXT_CLASS}`}>
+        <p role="status" className={cx(KONTO_TEXT, "mt-3")}>
           {copy.sectionUnavailable}
         </p>
       ) : section.data.length === 0 ? (
-        <p className={`mt-3 ${MUTED_TEXT_CLASS}`}>{copy.sectionEmpty}</p>
+        <p className={cx(KONTO_TEXT, "mt-3")}>{copy.sectionEmpty}</p>
       ) : (
         <CountTable
           caption={heading}
@@ -342,10 +343,10 @@ function ReachFigures({
   readonly locale: Locale;
 }) {
   if (analytics.state === "disabled") {
-    return <p className={`mt-4 ${MUTED_TEXT_CLASS}`}>{copy.reachDisabled}</p>;
+    return <p className={KONTO_TEXT}>{copy.reachDisabled}</p>;
   }
   if (analytics.state === "not-enabled") {
-    return <p className={`mt-4 ${MUTED_TEXT_CLASS}`}>{copy.reachNotEnabled}</p>;
+    return <p className={KONTO_TEXT}>{copy.reachNotEnabled}</p>;
   }
 
   const titles = courseTitles(locale);
@@ -354,24 +355,27 @@ function ReachFigures({
   const { totals } = analytics;
   return (
     <>
-      <p className={`mt-3 max-w-2xl ${MUTED_TEXT_CLASS}`}>
+      <p className={cx(KONTO_TEXT, "mt-3")}>
         {copy.reachIntro(analytics.windowDays)}
       </p>
       {totals.state === "unavailable" ? (
-        <p role="status" className={`mt-4 ${MUTED_TEXT_CLASS}`}>
+        <p role="status" className={KONTO_TEXT}>
           {copy.sectionUnavailable}
         </p>
       ) : (
-        <dl aria-label={copy.reachTotalsLabel} className="mt-4 grid gap-3 sm:grid-cols-2">
+        <dl
+          aria-label={copy.reachTotalsLabel}
+          className="mt-6 border-b border-hairline"
+        >
           {(
             [
               [copy.pageviews, totals.data.pageviews],
               [copy.visitors, totals.data.visitors],
             ] as const
           ).map(([label, value]) => (
-            <div key={label} className="rounded-md border border-border bg-card p-4">
-              <dt className={MUTED_TEXT_CLASS}>{label}</dt>
-              <dd className="mt-1 text-xl font-bold tabular-nums text-foreground">
+            <div key={label} className={ROW_CLASS}>
+              <dt className="text-[1.0625rem]">{label}</dt>
+              <dd className="text-xl font-bold tabular-nums">
                 {formatCount(value, locale)}
               </dd>
             </div>
@@ -421,7 +425,7 @@ function ReachFigures({
         locale={locale}
         monospaceValues
       />
-      <p className={`mt-6 ${MUTED_TEXT_CLASS}`}>
+      <p className={cx(KONTO_TEXT, "mt-6")}>
         {copy.reachThresholdNote(MIN_REPORTABLE_COUNT)}
       </p>
     </>
@@ -438,12 +442,9 @@ function ReachSection({
   readonly locale: Locale;
 }) {
   return (
-    <section aria-labelledby="statistik-reichweite" className="mt-12">
-      <h2 id="statistik-reichweite" className={HEADING_CLASS}>
-        {copy.reachHeading}
-      </h2>
+    <KontoSectionFrame id="statistik-reichweite" title={copy.reachHeading}>
       <ReachFigures analytics={analytics} copy={copy} locale={locale} />
-    </section>
+    </KontoSectionFrame>
   );
 }
 

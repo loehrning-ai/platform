@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { TEXT_LINK } from "@/app/hilfe/text-layout";
+import { SITE_BUTTON, SITE_H2, SITE_LINK } from "@/components/site/classes";
 import {
   localizeHref,
   parseLocalePathname,
   type Locale,
 } from "@/lib/i18n/locale";
 import { FEEDBACK_COPY } from "@/lib/i18n/public-info-copy";
+import { FEEDBACK_PAGE_COPY } from "./feedback-copy";
 
 type Category = "inhalt" | "technik" | "lernweg" | "sonstiges";
 type Status = "idle" | "sending" | "success" | "error" | "rate-limit";
@@ -42,7 +45,7 @@ function renderErrorWithMailto(text: string) {
       {before}
       <a
         href="mailto:tim@loehrning.ai"
-        className="font-semibold text-foreground underline decoration-current/40 underline-offset-4 hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+        className={TEXT_LINK}
       >
         tim@loehrning.ai
       </a>
@@ -53,11 +56,18 @@ function renderErrorWithMailto(text: string) {
 
 export function FeedbackForm({ locale = "de" }: { readonly locale?: Locale }) {
   const copy = FEEDBACK_COPY[locale].form;
+  const page = FEEDBACK_PAGE_COPY[locale];
   const [category, setCategory] = useState<Category>("inhalt");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [validationError, setValidationError] = useState<string | null>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
+  const successRef = useRef<HTMLHeadingElement>(null);
+
+  // The form and its focused button are gone once the message is stored.
+  useEffect(() => {
+    if (status === "success") successRef.current?.focus();
+  }, [status]);
 
   const isValid = message.trim().length >= 10;
   const numberFormatter = new Intl.NumberFormat(
@@ -113,23 +123,19 @@ export function FeedbackForm({ locale = "de" }: { readonly locale?: Locale }) {
       <div
         role="status"
         aria-live="polite"
-        className="mt-6 border border-border border-l-[3px] border-l-brand-orange bg-card p-4 sm:p-6"
+        className="border-t border-foreground pt-6"
       >
-        <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-brand-orange">
-          200 / OK
-        </p>
-        <h2 className="mt-4 text-2xl font-bold tracking-[-0.03em] text-foreground">
+        <h2 ref={successRef} tabIndex={-1} className={`${SITE_H2} outline-none`}>
           {copy.successTitle}
         </h2>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-4 max-w-[56ch] text-lg leading-relaxed">
           {copy.successBody}
         </p>
         <Link
           href={localizeHref("/neuigkeiten", locale)}
-          className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground underline decoration-brand-orange/50 underline-offset-4 hover:decoration-brand-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+          className={`${SITE_LINK} mt-4 text-[1.0625rem]`}
         >
-          {locale === "de" ? "Neuigkeiten öffnen" : "Open updates"}
-          <span aria-hidden="true">→</span>
+          {page.updates}
         </Link>
       </div>
     );
@@ -143,43 +149,45 @@ export function FeedbackForm({ locale = "de" }: { readonly locale?: Locale }) {
         : null;
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 space-y-6" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-8" noValidate>
       <fieldset>
-        <legend className="text-sm font-semibold text-foreground">
+        <legend className="pb-3 text-lg font-bold">
           {copy.categoryLegend}
         </legend>
-        <div className="mt-4 grid gap-px overflow-hidden border border-border bg-border sm:grid-cols-2">
-          {copy.categories.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              onClick={() => setCategory(item.value)}
-              aria-pressed={category === item.value}
-              className={[
-                "min-h-12 min-w-0 break-words border-l-[3px] bg-background px-4 py-3 text-left text-sm",
-                "focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-orange",
-                category === item.value
-                  ? "border-l-brand-orange bg-kupfer-mist font-semibold text-foreground"
-                  : "border-l-transparent text-muted-foreground hover:bg-card hover:text-foreground",
-              ].join(" ")}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="border-b border-foreground">
+          {copy.categories.map((item) => {
+            const chosen = category === item.value;
+            return (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => setCategory(item.value)}
+                aria-pressed={chosen}
+                className={`flex min-h-12 w-full cursor-pointer items-center gap-3.5 border-t border-foreground py-3 text-left text-[1.0625rem] leading-snug outline-none hover:underline hover:underline-offset-4 focus-visible:outline-3 focus-visible:outline-solid focus-visible:-outline-offset-3 focus-visible:outline-foreground ${chosen ? "font-bold" : ""}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid size-5 shrink-0 place-items-center rounded-full border-2 border-foreground"
+                >
+                  {chosen ? (
+                    <span className="size-2.5 rounded-full bg-foreground" />
+                  ) : null}
+                </span>
+                <span className="min-w-0 break-words">{item.label}</span>
+              </button>
+            );
+          })}
         </div>
       </fieldset>
 
       <div>
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <label
-            htmlFor="feedback-message"
-            className="text-sm font-semibold text-foreground"
-          >
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <label htmlFor="feedback-message" className="text-lg font-bold">
             {copy.messageLabel}
           </label>
           <span
             id="feedback-message-requirement"
-            className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground"
+            className="text-base text-muted-foreground"
           >
             {copy.requirement}
           </span>
@@ -200,7 +208,7 @@ export function FeedbackForm({ locale = "de" }: { readonly locale?: Locale }) {
               setStatus("idle");
             }
           }}
-          rows={6}
+          rows={7}
           maxLength={2000}
           required
           minLength={10}
@@ -211,23 +219,26 @@ export function FeedbackForm({ locale = "de" }: { readonly locale?: Locale }) {
               : "feedback-message-requirement feedback-message-count"
           }
           placeholder={copy.placeholder}
-          className="mt-3 w-full resize-y border border-border bg-background px-4 py-3 text-base leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:border-brand-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="mt-3 block w-full resize-y rounded-md border border-foreground bg-white px-4 py-3 text-lg leading-relaxed outline-none placeholder:text-muted focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-foreground aria-invalid:border-2 aria-invalid:border-destructive"
         />
         {validationError ? (
           <p
             id="feedback-message-error"
             role="alert"
-            className="mt-2 text-sm text-destructive"
+            className="mt-3 text-[1.0625rem] font-bold text-destructive"
           >
             {validationError}
           </p>
         ) : null}
         <p
           id="feedback-message-count"
-          className="mt-2 text-right font-mono text-xs tabular-nums text-muted-foreground"
+          className="mt-2 text-right text-[0.9375rem] tabular-nums text-muted-foreground"
         >
           {numberFormatter.format(message.length)} /{" "}
           {numberFormatter.format(2000)}
+        </p>
+        <p className="mt-2 max-w-[56ch] text-pretty text-[1.0625rem] leading-relaxed">
+          {page.keepOut}
         </p>
       </div>
 
@@ -235,7 +246,7 @@ export function FeedbackForm({ locale = "de" }: { readonly locale?: Locale }) {
         <p
           role="alert"
           aria-live="polite"
-          className="border-l-2 border-destructive pl-4 text-sm leading-relaxed text-destructive"
+          className="max-w-[56ch] text-[1.0625rem] font-bold leading-relaxed text-destructive"
         >
           {renderErrorWithMailto(requestError)}
         </p>
@@ -244,15 +255,10 @@ export function FeedbackForm({ locale = "de" }: { readonly locale?: Locale }) {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="inline-flex min-h-12 w-full select-none items-center justify-between gap-4 border border-brand-orange bg-brand-orange px-5 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.08em] text-white hover:border-kupfer-dark hover:bg-kupfer-dark disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-auto sm:min-w-56"
+        className={`${SITE_BUTTON} disabled:cursor-default disabled:opacity-60`}
       >
-        <span>{status === "sending" ? copy.sending : copy.submit}</span>
-        <span aria-hidden="true">{status === "sending" ? "···" : "→"}</span>
+        {status === "sending" ? copy.sending : copy.submit}
       </button>
-
-      <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
-        {copy.privacyNote}
-      </p>
     </form>
   );
 }

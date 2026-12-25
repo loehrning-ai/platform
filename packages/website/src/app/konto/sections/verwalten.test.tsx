@@ -40,11 +40,12 @@ describe("Konto verwalten region", () => {
     const deletion = within(region).getByRole("link", {
       name: /^Konto löschen/,
     });
-    expect(deletion.className).toContain("border-l-red-700");
-    expect(
-      within(region).getByRole("link", { name: /^Daten exportieren/ })
-        .className,
-    ).toContain("border-l-brand-orange");
+    // In words first, the destructive colour comes on top.
+    expect(deletion).toHaveTextContent(/endgültig/);
+    expect(deletion.querySelector(".text-destructive")).toHaveTextContent(
+      "Konto löschen",
+    );
+    expect(region.querySelectorAll(".text-destructive")).toHaveLength(1);
   });
 
   it("keeps one privacy landmark with one link inside it", () => {

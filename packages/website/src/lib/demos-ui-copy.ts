@@ -13,19 +13,18 @@ export const DEMOS_PAGE_COPY = {
       detailSuffix: "Demo",
     },
     catalog: {
+      /** The line above the title on the share card. */
       kicker: "Demos · im Browser",
-      heading: "Sechs Demos zum Ausprobieren",
-      introduction:
-        "Zu jedem Workshop gibt es hier eine Demo, die du in wenigen Minuten im Browser durchspielst. Jede zeigt an einem erfundenen Fall den einen Fehler, um den es im Workshop geht, und lässt dich danach dein eigenes Material prüfen. Am Ende jeder Demo bekommst du die Dateien und einen Skill für deinen Claude.",
+      heading: "Probier die Workshops im Browser aus",
+      lede: (min: number, max: number) =>
+        `Zu jedem Workshop gibt es eine Demo von ${min} bis ${max} Minuten mit einem erfundenen Fall. Die Dateien und einen Skill für Claude kannst du mitnehmen.`,
+      privacy: "Eigene Daten, die du einfügst, bleiben in deinem Browser-Tab. In den Demos rechnet keine KI, und du brauchst kein Konto.",
       listHeading: "Die Demos",
-      workshopNumber: (number: string) => `Workshop ${number}`,
-      takeLabel: "Mitnehmen",
-      open: "Demo öffnen",
-      toWorkshops: "Zu den Workshops",
-      promiseTitle: "Was du in einer Demo einfügst, bleibt in deinem Browser-Tab und wird an keinen Server geschickt.",
-      promiseBody: "Die Firmen und Zahlen in den Demos sind erfunden. Sie bauen auf den Fällen aus den Workshops auf.",
+      minutes: (minutes: number) => `${minutes} Minuten`,
+      workshop: (topic: string) => `Workshop ${topic}`,
       provenance:
-        "Du brauchst kein Konto, und in den Demos rechnet keine KI. Wo eine Demo eine Antwort von Claude zeigt, ist es die Aufzeichnung eines echten Laufs.",
+        "Die Firmen und Zahlen in den Demos sind erfunden und bauen auf den Fällen aus den Workshops auf. Wo eine Demo eine Antwort von Claude zeigt, ist es die Aufzeichnung eines echten Laufs.",
+      toWorkshops: "Zu den Workshops",
     },
     detail: {
       home: "Start",
@@ -180,14 +179,7 @@ export const DEMOS_PAGE_COPY = {
       share: "Link schicken",
       shareCopied: "Link kopiert",
     },
-    hub: {
-      lede: "Zu jedem Workshop gibt es hier eine Demo, die du in wenigen Minuten im Browser durchspielst. Jede zeigt an einem erfundenen Fall den einen Fehler, um den es im Workshop geht, und lässt dich danach dein eigenes Material prüfen. Am Ende jeder Demo bekommst du die Dateien und einen Skill für deinen Claude.",
-      kicker: (number: string, topic: string) => `${number} · ${topic}`,
-      meta: (minutes: number) => `${minutes} Min · ohne Konto`,
-      artifacts: { kit: "Kit", skill: "Skill", vorlage: "Vorlage" },
-    },
     errors: {
-      indexKicker: "Demos nicht verfügbar",
       indexHeading: "Die Demos konnten nicht geladen werden.",
       indexBody: "Lade die Seite neu oder öffne die Kurse.",
       detailKicker: "Demo nicht verfügbar",
@@ -199,7 +191,7 @@ export const DEMOS_PAGE_COPY = {
     },
     og: {
       alt: "loehrning.ai Demo zum Workshop",
-      fallbackTitle: "Sechs Demos zum Ausprobieren",
+      fallbackTitle: "Demos zum Ausprobieren",
       fallbackSubtitle: "Eine Demo je Workshop, mit erfundenen Daten.",
     },
   },
@@ -215,18 +207,16 @@ export const DEMOS_PAGE_COPY = {
     },
     catalog: {
       kicker: "Demos · in your browser",
-      heading: "Six demos to try",
-      introduction:
-        "Each workshop has a demo you can play through in your browser in a few minutes. Each one uses an invented case to show the one mistake the workshop is about, then lets you check your own material. Every demo ends with the files and a skill for your own Claude.",
+      heading: "Try the workshops in your browser",
+      lede: (min: number, max: number) =>
+        `Each workshop has a demo of ${min} to ${max} minutes with an invented case. You can take the files and a skill for Claude with you.`,
+      privacy: "Your own data stays in your browser tab when you paste it. No AI does the working in the demos, and you need no account.",
       listHeading: "The demos",
-      workshopNumber: (number: string) => `Workshop ${number}`,
-      takeLabel: "Take away",
-      open: "Open the demo",
-      toWorkshops: "To the workshops",
-      promiseTitle: "What you paste into a demo stays in your browser tab and is never sent to a server.",
-      promiseBody: "The companies and numbers in the demos are invented. They are built on the cases from the workshops.",
+      minutes: (minutes: number) => `${minutes} minutes`,
+      workshop: (topic: string) => `${topic} workshop`,
       provenance:
-        "You need no account, and no AI does the working in the demos. Where a demo shows an answer from Claude, it is a recording of a real run.",
+        "The companies and numbers in the demos are invented and built on the cases from the workshops. Where a demo shows an answer from Claude, it is a recording of a real run.",
+      toWorkshops: "To the workshops",
     },
     detail: {
       home: "Home",
@@ -379,14 +369,7 @@ export const DEMOS_PAGE_COPY = {
       share: "Send link",
       shareCopied: "Link copied",
     },
-    hub: {
-      lede: "Each workshop has a demo you can play through in your browser in a few minutes. Each one uses an invented case to show the one mistake the workshop is about, then lets you check your own material. Every demo ends with the files and a skill for your own Claude.",
-      kicker: (number: string, topic: string) => `${number} · ${topic}`,
-      meta: (minutes: number) => `${minutes} min · no account`,
-      artifacts: { kit: "Kit", skill: "Skill", vorlage: "Template" },
-    },
     errors: {
-      indexKicker: "Demos unavailable",
       indexHeading: "The demos could not be loaded.",
       indexBody: "Reload the page or open the courses.",
       detailKicker: "Demo unavailable",
@@ -398,7 +381,7 @@ export const DEMOS_PAGE_COPY = {
     },
     og: {
       alt: "loehrning.ai workshop demo",
-      fallbackTitle: "Six demos to try",
+      fallbackTitle: "Demos to try",
       fallbackSubtitle: "One demo per workshop, on invented data.",
     },
   },

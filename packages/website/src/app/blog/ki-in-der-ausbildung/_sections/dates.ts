@@ -1,8 +1,7 @@
 /**
- * Legal dates for post Nº 02 come from the legal registry, never from copy
+ * Legal dates of this article come from the legal registry, never from copy
  * literals. German shows the registry's displayDateDE; English formats the
- * ISO date. Route states compare with the sheet's lastReviewed, never with
- * the clock, so the page renders the same on every request.
+ * ISO date.
  */
 
 import { requireLegalClaim } from "@/lib/legal-registry";
@@ -14,10 +13,6 @@ function isoOf(claimId: string): string {
   const iso = claim.effectiveDate ?? claim.enforcementDate;
   if (!iso) throw new Error(`legal claim ${claimId} has no date`);
   return iso;
-}
-
-export function claimIso(claimId: string): string {
-  return isoOf(claimId);
 }
 
 export function claimDate(claimId: string, locale: Locale): string {
@@ -46,20 +41,4 @@ export function claimRange(
       ? start.slice(0, -(startYear.length + 1))
       : start;
   return `${first}${joiner}${end}`;
-}
-
-export type StationState = "past" | "current" | "future";
-
-/**
- * past: the (end) date is on or before the review date; current: the review
- * date falls inside the window; future: everything else.
- */
-export function stationState(
-  startIso: string,
-  endIso: string,
-  reviewedIso: string,
-): StationState {
-  if (endIso <= reviewedIso) return "past";
-  if (startIso <= reviewedIso) return "current";
-  return "future";
 }

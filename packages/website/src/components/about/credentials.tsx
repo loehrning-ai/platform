@@ -1,122 +1,68 @@
-import Image from "next/image";
-import { BookOpen, GraduationCap, Globe2 } from "lucide-react";
+import { SITE_H3 } from "@/components/site/classes";
 import type { Locale } from "@/lib/i18n/locale";
 import { PROFILE_COPY } from "@/lib/i18n/profile-copy";
+import {
+  PROFILE_ROW,
+  PROFILE_ROW_SIDE,
+  PROFILE_ROW_TEXT,
+  ProfileSection,
+} from "./profile-section";
 
-const ICONS = {
-  degree: GraduationCap,
-  international: Globe2,
-  research: BookOpen,
-} as const;
-
-// Institution marks, keyed by credential id. Only degree carries one today.
-const INSTITUTION_MARKS: Partial<
-  Record<"degree" | "international" | "research", { src: string; width: number; height: number }>
-> = {
-  degree: { src: "/ueber-mich/logos/fau.svg", width: 196, height: 28 },
-};
-
-const CREDENTIAL_STYLES = {
-  degree: "bg-brand-peach/45 md:col-span-7",
-  international: "bg-brand-sky/45 md:col-span-5 md:mt-8",
-  research: "bg-paper md:col-span-10 md:col-start-2",
-} as const;
-
-const ICON_STYLES = {
-  degree: "bg-brand-acid/70",
-  international: "bg-brand-pink/65",
-  research: "bg-brand-teal/45",
-} as const;
-
+/** Where Tim studied, and the two papers he wrote or co-wrote. */
 export function Credentials({ locale }: { readonly locale: Locale }) {
-  const copy = PROFILE_COPY[locale].credentials;
+  const { studies, publications } = PROFILE_COPY[locale];
 
   return (
-    <section
-      id="ausbildung"
-      className="border-t border-border bg-background py-10"
-      aria-labelledby="credentials-heading"
-      data-credential-spread
-    >
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <header className="min-w-0 border-b border-border pb-6">
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-brand-orange">
-            {copy.eyebrow}
-          </p>
-          <h2
-            id="credentials-heading"
-            className="mt-3 text-pretty text-3xl font-bold tracking-[-0.04em] text-foreground"
-          >
-            {copy.title}
-          </h2>
-        </header>
-
-        <div className="mt-7 grid min-w-0 gap-4 md:grid-cols-12 md:gap-5">
-          {copy.cards.map((credential, index) => {
-            const Icon = ICONS[credential.id];
-            return (
-              <article
-                key={credential.id}
-                className={`group relative min-w-0 border-t-[3px] border-foreground p-5 shadow-card ring-1 ring-foreground/15 sm:p-6 ${CREDENTIAL_STYLES[credential.id]}`}
+    <>
+      <ProfileSection
+        id="ausbildung"
+        title={studies.title}
+        className="mt-14 lg:mt-20"
+      >
+        <ul className="border-b border-border">
+          {studies.items.map((study) => (
+            <li key={study.id} className={PROFILE_ROW}>
+              <p className={PROFILE_ROW_SIDE}>{study.place}</p>
+              <h3 className={SITE_H3}>{study.title}</h3>
+              <p
+                className={`${PROFILE_ROW_TEXT} sm:col-start-2 lg:col-start-3`}
               >
-                <div className="flex items-center justify-between gap-4">
-                  <span className={`inline-flex h-11 w-11 items-center justify-center text-foreground ring-1 ring-foreground/25 ${ICON_STYLES[credential.id]}`}>
-                    <Icon size={20} aria-hidden="true" />
-                  </span>
-                  <span className="font-mono text-xs font-bold tabular-nums text-muted-foreground">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <h3 className="mt-5 break-words text-pretty text-xl font-bold tracking-[-0.025em] text-foreground [overflow-wrap:anywhere]">
-                  {credential.title}
-                </h3>
-                {credential.subtitle ? (
-                  // Mennige tief, not Mennige: brand-orange on the peach tint is
-                  // 4.2:1, below AA for this 14px line; kupfer-dark clears it.
-                  <p className="mt-2 break-words text-sm font-semibold text-kupfer-dark [overflow-wrap:anywhere]">
-                    {credential.subtitle}
-                  </p>
-                ) : null}
-                {INSTITUTION_MARKS[credential.id] ? (
-                  <Image
-                    src={INSTITUTION_MARKS[credential.id]!.src}
-                    alt=""
-                    aria-hidden="true"
-                    width={INSTITUTION_MARKS[credential.id]!.width}
-                    height={INSTITUTION_MARKS[credential.id]!.height}
-                    loading="eager"
-                    className="mt-3 h-7 w-auto max-w-full object-contain object-left opacity-90"
-                  />
-                ) : null}
-                <p className="mt-3 max-w-2xl break-words text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
-                  {credential.detail}
-                </p>
-                {credential.evidence ? (
-                  <ul className="mt-4 grid gap-3 border-t border-border pt-4 md:grid-cols-2">
-                    {credential.evidence.map((item) => (
-                      <li
-                        key={item.href}
-                        className="grid min-w-0 grid-cols-[0.5rem_minmax(0,1fr)] gap-3 bg-brand-acid/25 px-3 py-2 text-xs leading-relaxed text-muted-foreground ring-1 ring-foreground/15"
-                      >
-                        <span
-                          className="mt-[0.42rem] h-1.5 w-1.5 bg-brand-orange"
-                          aria-hidden="true"
-                        />
-                        <a
-                          href={item.href}
-                          className="inline-flex min-h-11 min-w-0 items-center break-words underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-current [overflow-wrap:anywhere]"
-                        >
-                          {item.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </article>
-            );
-          })}
-        </div>
-      </div>
-    </section>
+                {study.detail}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </ProfileSection>
+
+      <ProfileSection
+        id="publikationen"
+        title={publications.title}
+        className="mt-14 lg:mt-20"
+      >
+        <ul className="border-b border-border">
+          {publications.items.map((paper) => (
+            <li
+              key={paper.href}
+              className="grid gap-x-8 gap-y-1 border-t border-border py-5 sm:grid-cols-[8.5rem_minmax(0,1fr)]"
+            >
+              <p className="text-[1.0625rem] leading-relaxed text-muted-foreground">
+                {paper.year}
+              </p>
+              <div className="max-w-[65ch] text-[1.0625rem] leading-relaxed">
+                <a
+                  href={paper.href}
+                  lang="en"
+                  className="font-bold underline decoration-1 underline-offset-[5px] outline-none hover:decoration-[3px] focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                >
+                  {paper.title}
+                </a>
+                <p className="mt-2">{paper.source}</p>
+                <p className="text-muted-foreground">{paper.about}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </ProfileSection>
+    </>
   );
 }

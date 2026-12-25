@@ -49,10 +49,26 @@ describe("EU AI Act course landing page", () => {
     render(await EuAiActKursLandingPage());
 
     expect(
-      screen.getByRole("heading", { name: /Map roles, risks, and duties/ }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Roles, risks and duties under the EU AI Act",
+      }),
     ).toBeInTheDocument();
-    expect(screen.getByText("10 hands-on lessons")).toBeInTheDocument();
-    expect(screen.getByText("Final quiz with 20 questions")).toBeInTheDocument();
+    expect(
+      screen.getByText(/The ten lessons take about an hour/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/a final quiz opens, with 20 questions and 25 minutes/),
+    ).toBeInTheDocument();
+    // The version of the law the course covers, and when it was last checked.
+    expect(
+      screen.getByText(
+        /Regulation \(EU\) 2024\/1689 in the version in force since 27\sJuly\s2026/,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/last reviewed on 4 October 2026/),
+    ).toBeInTheDocument();
     // The course plan lists all five modules by title.
     expect(screen.getByText("Does it apply to me?")).toBeInTheDocument();
     expect(screen.getByText("Put it into practice")).toBeInTheDocument();
@@ -105,8 +121,8 @@ describe("EU AI Act course landing page", () => {
       locale: "en_GB",
       alternateLocale: ["de_DE"],
     });
-    // No page image: the route's opengraph-image.tsx (the Lemons card) is the
-    // share image, and an explicit one here would replace it (SPEC §3.15).
+    // No page image: the route's opengraph-image.tsx is the share image, and
+    // an explicit one here would replace it.
     expect(metadata.openGraph).not.toHaveProperty("images");
     expect(existsSync(join(__dirname, "opengraph-image.tsx"))).toBe(true);
   });

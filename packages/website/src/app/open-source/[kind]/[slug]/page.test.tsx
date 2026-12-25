@@ -194,18 +194,17 @@ describe("OpenSourceArtifactDetailPage", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: PROJECT.title }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Nr\. 01/)).toBeInTheDocument();
     // One && step per display line; the copy button keeps the exact string.
     const quickstart = container.querySelector("code[data-quickstart]")?.textContent ?? "";
     expect(quickstart.split("\n")).toHaveLength(4);
     expect(quickstart.replaceAll("\n", " ")).toBe(PROJECT.guide.quickstart.command);
-    expect(screen.getByText("Needs Python 3.13.")).toBeInTheDocument();
-    expect(screen.getByText("Stabil")).toBeInTheDocument();
+    expect(screen.getByText(/Needs Python 3\.13\./)).toBeInTheDocument();
+    expect(screen.getByText("Das Programm ist stabil.")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: PROJECT.source.revision.slice(0, 7) + ", öffnet in neuem Tab" }),
     ).toHaveAttribute("href", PROJECT.source.revisionHref);
     expect(
-      screen.getByRole("heading", { name: "Datenfluss" }),
+      screen.getByRole("heading", { name: "Wohin deine Daten gehen" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Local project data stays on the local machine."),
@@ -217,9 +216,9 @@ describe("OpenSourceArtifactDetailPage", () => {
     ).toHaveAttribute("href", PROJECT.launchHref);
     expect(
       screen.getByRole("link", {
-        name: "Quellstand, öffnet in neuem Tab",
+        name: "Quellcode auf GitHub, öffnet in neuem Tab",
       }),
-    ).toHaveAttribute("href", PROJECT.source.revisionHref);
+    ).toHaveAttribute("href", PROJECT.source.href);
   });
 
   it("renders English controls, localized routes, metadata, and breadcrumbs", async () => {
@@ -236,19 +235,24 @@ describe("OpenSourceArtifactDetailPage", () => {
     const { container } = render(
       await OpenSourceArtifactDetailPage({ params: PARAMS }),
     );
-    expect(screen.getByRole("link", { name: "All tools" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "All apps" })).toHaveAttribute(
       "href",
       "/en/open-source",
     );
     expect(
-      screen.getByRole("heading", { name: "Data flow" }),
+      screen.getByRole("heading", { name: "Where your data goes" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Open, opens in a new tab" }),
     ).toHaveAttribute("href", PROJECT.launchHref);
     expect(
       screen.getByRole("link", {
-        name: "Source revision, opens in a new tab",
+        name: "Source code on GitHub, opens in a new tab",
+      }),
+    ).toHaveAttribute("href", PROJECT.source.href);
+    expect(
+      screen.getByRole("link", {
+        name: `${PROJECT.source.revision.slice(0, 7)}, opens in a new tab`,
       }),
     ).toHaveAttribute("href", PROJECT.source.revisionHref);
     expect(

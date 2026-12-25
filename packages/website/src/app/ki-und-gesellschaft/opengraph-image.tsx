@@ -9,7 +9,7 @@ export const alt =
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Grundlagenpfad 02 in the Lemons scene (SPEC §2.2, §3.15). */
+/** The share card: course name, the page's own title, length and cost. */
 export default async function Image() {
   const locale = resolveFoundationCourseContentLocale(
     "ki-und-gesellschaft",
@@ -18,16 +18,18 @@ export default async function Image() {
   const copy =
     locale === "en"
       ? {
-          caps: "AI and Society · Foundation course",
-          title: "Jobs figures. Fakes. Fairness.",
-          subtitle: "3 modules, 8 hands-on lessons, 40 minutes.",
+          caps: "AI and Society",
+          title: "Check jobs figures, fakes and fairness",
+          subtitle: "A free course of eight lessons, about 40 minutes in total.",
           trailing: "/en/ki-und-gesellschaft",
+          titleSize: 68,
         }
       : {
-          caps: "KI und Gesellschaft · Grundlagenkurs",
-          title: "Jobzahlen. Fakes. Fairness.",
-          subtitle: "3 Module, 8 Lektionen mit Übung, 40 Minuten.",
+          caps: "KI und Gesellschaft",
+          title: "Jobzahlen, Fakes und Fairness prüfen",
+          subtitle: "Ein kostenloser Kurs mit acht Lektionen, zusammen etwa 40 Minuten.",
           trailing: "/ki-und-gesellschaft",
+          titleSize: 68,
         };
 
   return new ImageResponse(

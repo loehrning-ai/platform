@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const localeState = vi.hoisted(() => ({ value: "de" as "de" | "en" }));
@@ -13,16 +14,21 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 }));
 
 vi.mock("./learning-atlas", () => ({
-  LearningAtlas: ({ locale, access }: {
+  LearningAtlas: ({ locale, access, intro, help }: {
     readonly locale: "de" | "en";
     readonly access: Readonly<Record<string, string>>;
+    readonly intro: ReactNode;
+    readonly help: ReactNode;
   }) => (
     <div
       data-testid="learning-atlas"
       data-locale={locale}
       data-foundation-access={access["ki-fuehrerschein"]}
       data-public-access={access["data-infrastructure"]}
-    />
+    >
+      {intro}
+      {help}
+    </div>
   ),
 }));
 
@@ -36,7 +42,7 @@ describe("course hub introduction", () => {
     runtime.account = false;
   });
 
-  it("puts the diagnostic and learning atlas in the first route section", async () => {
+  it("hands the title and the KI-Check to the course finder and ends with cost and workshops", async () => {
     render(await KursePage());
 
     expect(
@@ -48,21 +54,14 @@ describe("course hub introduction", () => {
     expect(
       screen.queryByText(/Vier Grundlagenkurse bilden das Fundament/),
     ).not.toBeInTheDocument();
+    const atlas = within(screen.getByTestId("learning-atlas"));
+    expect(atlas.getByRole("heading", { level: 1 })).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "In fünf Minuten einordnen" }),
+      atlas.getByRole("link", { name: "In fünf Minuten einordnen" }),
     ).toHaveAttribute("href", "/ki-check");
 
-    const diagnostic = screen.getByRole("link", {
-      name: "In fünf Minuten einordnen",
-    });
-    const atlas = screen.getByTestId("learning-atlas");
-    expect(
-      diagnostic.compareDocumentPosition(atlas) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-
-    // Workshops appear once as the practical companion, with the registry
-    // count, and the cost note states its facts in plain text.
+    // Workshops appear once, with the registry's count, and the cost note
+    // states its facts in plain text.
     expect(
       screen.getByRole("heading", { level: 2, name: "Lieber an einem Fall arbeiten?" }),
     ).toBeInTheDocument();
@@ -77,15 +76,15 @@ describe("course hub introduction", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Kosten und Konto" }),
     ).toBeInTheDocument();
-    // The cost note sits before the workshop band and offers one action.
+    // The cost note stands before the workshops and offers one action.
     expect(
       screen.getByRole("link", { name: "Lernkonto anlegen" }),
     ).toHaveAttribute("href", "/konto");
     expect(screen.queryByRole("link", { name: "Über mich" })).toBeNull();
     const accessHeading = screen.getByRole("heading", { level: 2, name: "Kosten und Konto" });
-    const band = document.querySelector("[data-kurse-workshops]") as HTMLElement;
+    const workshops = document.querySelector("[data-kurse-workshops]") as HTMLElement;
     expect(
-      accessHeading.compareDocumentPosition(band) &
+      accessHeading.compareDocumentPosition(workshops) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(document.querySelector("details")).toBeNull();

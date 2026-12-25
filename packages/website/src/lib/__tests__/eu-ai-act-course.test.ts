@@ -9,6 +9,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { getCourseConfig } from "@/features/courses/core/data";
 import { getLegalClaim } from "../legal-registry";
 
 const CONTENT_DIR = join(process.cwd(), "content/eu-ai-act-kurs");
@@ -138,17 +139,20 @@ describe("landing page", () => {
     expect(content).toContain('courseWorkload: "PT1H"');
     expect(content).not.toContain("PT1H50M");
     expect(content).toContain("10 Lektionen mit Übung");
-    expect(content).toContain("Abschlussquiz mit 20 Fragen");
+    // The quiz numbers come from the course config, not from the copy.
+    expect(content).toContain("Abschlussquiz mit ${questions} Fragen");
+    expect(content).toContain("finalQuizFacts(getCourseConfig(COURSE_SLUG, locale))");
+    expect(getCourseConfig("eu-ai-act-kurs").workshopQuizQuestionCount).toBe(20);
     expect(readFile("app/eu-ai-act-kurs/kurs/layout.tsx")).toContain('courseWorkload: "PT1H"');
   });
 
   it("states concrete, hands-on outcomes and the two-track audience", () => {
     const content = readFile("app/eu-ai-act-kurs/page.tsx");
     expect(content).toContain("EU AI Act Kurs: Rollen, Risiken und Pflichten");
-    expect(content).toContain("Einen Anwendungsfall in sechs Fragen einer Risikoklasse zuordnen");
+    expect(content).toContain("Sie ordnen einen Anwendungsfall mit sechs Fragen einer Risikoklasse zu.");
     expect(content).toContain("Module 1 und 2");
     expect(content).toContain("Ab Modul 3");
-    expect(content).toContain("Ohne Programmier- oder Jura-Vorkenntnisse");
+    expect(content).toContain("Programmieren oder Jura müssen Sie dafür nicht können.");
   });
 
   it("states that participation or its record does not prove Article 4 compliance", () => {

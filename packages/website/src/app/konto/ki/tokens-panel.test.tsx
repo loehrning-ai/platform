@@ -230,7 +230,7 @@ describe("personal access token panel", () => {
       screen.getByRole("button", { name: COPY.tokenRevoke }),
       screen.getByLabelText(COPY.tokenNameLabel),
     ]) {
-      expect(control.className).toContain("min-h-11");
+      expect(control.className).toMatch(/\bmin-h-1[12]\b/);
     }
   });
 });

@@ -56,7 +56,7 @@ describe("KI-Führerschein landing page", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /Which data may go\s*into an AI tool\./,
+        name: "Which data may go into an AI tool",
       }),
     ).toBeInTheDocument();
     expect(screen.getByText("What may go in?")).toBeInTheDocument();
@@ -101,8 +101,8 @@ describe("KI-Führerschein landing page", () => {
       locale: "en_GB",
       alternateLocale: ["de_DE"],
     });
-    // No page image: the route's opengraph-image.tsx (the Lemons card) is the
-    // share image, and an explicit one here would replace it (SPEC §3.15).
+    // No page image: the route's opengraph-image.tsx is the share image, and
+    // an explicit one here would replace it.
     expect(metadata.openGraph).not.toHaveProperty("images");
     expect(existsSync(join(__dirname, "opengraph-image.tsx"))).toBe(true);
   });

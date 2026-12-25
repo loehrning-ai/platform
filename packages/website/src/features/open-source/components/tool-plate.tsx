@@ -1,7 +1,14 @@
-import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import {
+  SITE_BUTTON,
+  SITE_BUTTON_QUIET,
+  SITE_CONTAINER,
+  SITE_H2,
+  SITE_H3,
+  SITE_LEAD,
+  SITE_LINK,
+} from "@/components/site/classes";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import {
   OPEN_SOURCE_ARTIFACT_CANDIDATES,
@@ -11,21 +18,130 @@ import {
 } from "@/features/open-source/lib/artifacts";
 import {
   CV_ENGINE_SPECIMEN_COPY,
+  CV_EXAMPLE_COPY,
+  OPEN_SOURCE_DETAIL_COPY,
   OPEN_SOURCE_PAGE_COPY,
-  OPEN_SOURCE_SHARED_COPY,
+  SOFTWARE_GUIDE_COPY,
   SPECIMEN_COPY,
   STAGE_NOTES,
+  TOOL_FACTS_COPY,
   localizeOpenSourceArtifact,
 } from "@/features/open-source/lib/display-copy";
+import { toolBand } from "@/features/open-source/lib/tool-band";
+import { CommandBlock } from "./command-block";
 import { CV_ENGINE_DURATION_S, CV_ENGINE_TOY_P } from "./cv-engine-frame";
 import { CvEngineStage, cvEngineChapters } from "./cv-engine-stage";
+import { CvExampleNote, CvExamplePage, CvYamlSheet } from "./cv-example";
 import { FilmStage } from "./film-stage";
-import { SpecimenPlate, type PlateLayout } from "./specimen-plate";
+import { SpecimenPlate } from "./specimen-plate";
+import "@/components/site/bands.css";
 
 type SoftwareArtifact = ToolArtifact | ProjectArtifact;
 
-/** `EINGABE cv.yaml → AUSGABE cv.pdf, genau eine Seite`, arrow kept with its word. */
-export function Formula({
+function plateCopy(title: string, locale: Locale) {
+  const words = SPECIMEN_COPY[locale];
+  return {
+    play: words.play,
+    pause: words.pause,
+    again: words.again,
+    ruler: words.ruler(title),
+    chapters: words.chapters(title),
+    scenes: words.scenes,
+  };
+}
+
+/** The tool's own film with its controls, or its screenshot without one. */
+export function ToolPicture({
+  artifact,
+  number,
+  locale,
+}: {
+  /** Already localized. */
+  readonly artifact: SoftwareArtifact;
+  readonly number: string;
+  readonly locale: Locale;
+}) {
+  const { specimen, screenshot } = artifact.guide;
+  if (specimen?.kind !== "film") {
+    return (
+      <figure>
+        <Image
+          src={screenshot.src}
+          alt=""
+          width={screenshot.width}
+          height={screenshot.height}
+          sizes="(min-width: 1024px) 40rem, calc(100vw - 2.5rem)"
+          className="h-auto w-full"
+        />
+        <figcaption className="mt-4 text-base leading-relaxed text-[var(--day-soft,#4f4640)]">
+          {screenshot.alt}
+        </figcaption>
+      </figure>
+    );
+  }
+  const note = STAGE_NOTES[artifact.id]?.[locale];
+  return (
+    // The film and its button fit on one screen together.
+    <div className="lg:max-w-[max(24rem,calc(100svh-15rem))]">
+      <SpecimenPlate
+        id={artifact.id}
+        number={Number(number)}
+        title={artifact.title}
+        locale={locale}
+        copy={plateCopy(artifact.title, locale)}
+        stage={<FilmStage id={artifact.id} film={specimen.film} />}
+        endS={specimen.endS}
+        beatS={specimen.beatS}
+        chapters={specimen.chapters}
+        caption={[specimen.film.alt, note].filter(Boolean).join(" ")}
+      />
+    </div>
+  );
+}
+
+/** CV Engine's drawn build: what happens when a second page begins. */
+export function DrawnBuild({
+  artifact,
+  number,
+  locale,
+}: {
+  readonly artifact: SoftwareArtifact;
+  readonly number: string;
+  readonly locale: Locale;
+}) {
+  const cv = CV_ENGINE_SPECIMEN_COPY[locale];
+  return (
+    <SpecimenPlate
+      id={artifact.id}
+      number={Number(number)}
+      title={artifact.title}
+      locale={locale}
+      copy={plateCopy(artifact.title, locale)}
+      stage={<CvEngineStage id={artifact.id} locale={locale} />}
+      endS={CV_ENGINE_DURATION_S}
+      chapters={cvEngineChapters(locale)}
+      caption={cv.caption}
+      toy={{
+        atS: CV_ENGINE_TOY_P * CV_ENGINE_DURATION_S,
+        on: cv.toy,
+        back: cv.toyBack,
+        saidOn: cv.twoPages,
+        saidBack: cv.onePage,
+      }}
+      aside={
+        <>
+          <h2 id="second-page" className={SITE_H2}>
+            {cv.title}
+          </h2>
+          <p className="mt-5 max-w-[56ch] text-lg leading-relaxed">{cv.lead}</p>
+        </>
+      }
+    />
+  );
+}
+
+/** Status, where it runs, licence, language and revision, as sentences. */
+export function ToolFacts({
   artifact,
   locale,
   className = "",
@@ -34,263 +150,209 @@ export function Formula({
   readonly locale: Locale;
   readonly className?: string;
 }) {
-  const formula = artifact.guide.formula;
-  if (!formula) return null;
-  const copy = OPEN_SOURCE_PAGE_COPY[locale].plate;
+  const copy = TOOL_FACTS_COPY[locale];
+  const link =
+    "underline decoration-1 underline-offset-4 outline-none hover:decoration-[3px] focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--day-ink,#121212)]";
   return (
-    <p className={`text-pretty leading-snug text-foreground ${className}`}>
-      <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
-        {copy.input}
-      </span>{" "}
-      <code className="font-mono font-semibold">{formula.input}</code>
-      {" "}
-      <span className="whitespace-nowrap">
-        <span aria-hidden="true">→</span>
-        {" "}
-        <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
-          {copy.output}
+    <p
+      className={`max-w-[62ch] text-base leading-relaxed text-[var(--day-soft,#4f4640)] ${className}`}
+    >
+      <span>{copy.statuses[artifact.guide.status]}</span>{" "}
+      {copy.delivery[artifact.delivery]} {copy.language(artifact.language)}{" "}
+      {copy.licenseBefore}
+      <a href={artifact.license.href} className={link}>
+        {artifact.license.licenseId ?? copy.license}
+      </a>
+      . {copy.revisionBefore}
+      <a
+        href={artifact.source.revisionHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${link} font-mono text-[0.9375rem]`}
+      >
+        {artifact.source.revision.slice(0, 7)}
+        <span className="sr-only">
+          {OPEN_SOURCE_PAGE_COPY[locale].externalTab}
         </span>
-      </span>{" "}
-      <span className="font-semibold">{formula.output}</span>
+      </a>
+      .
     </p>
   );
 }
 
-/**
- * The plate's stage with its head and foot: the specimen, or the lead
- * screenshot when a tool has none.
- */
-export function PlateStage({
-  artifact,
-  number,
-  locale,
-  layout,
-  head,
-  foot,
-}: {
-  readonly artifact: SoftwareArtifact;
-  readonly number: string;
-  readonly locale: Locale;
-  readonly layout: PlateLayout;
-  readonly head?: ReactNode;
-  readonly foot?: ReactNode;
-}) {
-  const { specimen, screenshot } = artifact.guide;
-  if (!specimen) {
-    return (
-      <div className="grid gap-5">
-        {head}
-        <figure className="min-w-0">
-          <div className="relative aspect-square w-full overflow-hidden border border-foreground bg-[#121212]">
-            <Image
-              src={screenshot.src}
-              alt=""
-              fill
-              sizes="(min-width: 1024px) 40vw, calc(100vw - 32px)"
-              className="object-contain"
-            />
-          </div>
-          <figcaption className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            {screenshot.alt}
-          </figcaption>
-        </figure>
-        {foot}
-      </div>
-    );
-  }
-  const words = SPECIMEN_COPY[locale];
-  const copy = {
-    play: words.play,
-    pause: words.pause,
-    again: words.again,
-    hint: words.hint,
-    ruler: words.ruler(artifact.title),
-    chapters: words.chapters(artifact.title),
-  };
-  const plate = {
-    id: artifact.id,
-    number: Number(number),
-    title: artifact.title,
-    locale,
-    layout,
-    copy,
-    head,
-    foot,
-  };
-  if (specimen.kind === "drawn") {
-    const cv = CV_ENGINE_SPECIMEN_COPY[locale];
-    return (
-      <SpecimenPlate
-        {...plate}
-        stage={<CvEngineStage id={artifact.id} locale={locale} />}
-        endS={CV_ENGINE_DURATION_S}
-        chapters={cvEngineChapters(locale)}
-        caption={cv.caption}
-        toy={{
-          atS: CV_ENGINE_TOY_P * CV_ENGINE_DURATION_S,
-          on: cv.toy,
-          back: cv.toyBack,
-          saidOn: cv.twoPages,
-          saidBack: cv.onePage,
-        }}
-      />
-    );
-  }
-  const note = STAGE_NOTES[artifact.id]?.[locale];
-  return (
-    <SpecimenPlate
-      {...plate}
-      stage={<FilmStage id={artifact.id} film={specimen.film} />}
-      endS={specimen.endS}
-      beatS={specimen.beatS}
-      chapters={specimen.chapters}
-      caption={[specimen.film.alt, note].filter(Boolean).join(" ")}
-    />
-  );
-}
-
-/** Status, license, language, revision, how it runs: two columns, words wrap whole. */
-export function Colophon({
+/** Try it (if there is a route), read the guide, read the code. */
+function ToolActions({
   artifact,
   locale,
+  className = "",
 }: {
   readonly artifact: SoftwareArtifact;
   readonly locale: Locale;
+  readonly className?: string;
 }) {
   const copy = OPEN_SOURCE_PAGE_COPY[locale];
-  const shared = OPEN_SOURCE_SHARED_COPY[locale];
-  const link =
-    "inline-flex min-h-11 min-w-11 items-center underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:decoration-2";
-  const rows = [
-    [copy.plate.status, shared.statuses[artifact.guide.status]],
-    [
-      copy.plate.license,
-      <a key="license" href={artifact.license.href} className={link}>
-        {artifact.license.licenseId ?? shared.license}
-      </a>,
-    ],
-    [copy.plate.language, artifact.language],
-    [
-      copy.plate.revision,
+  const about = <span className="sr-only">{`: ${artifact.title}`}</span>;
+  const tryHref =
+    artifact.delivery === "internal-route" ? artifact.launchHref : undefined;
+  return (
+    <div
+      className={`flex flex-wrap items-center gap-x-6 gap-y-3 ${className}`}
+    >
+      {tryHref ? (
+        <Link href={localizeHref(tryHref, locale)} className={SITE_BUTTON}>
+          {copy.actions.tryIt}
+          {about}
+        </Link>
+      ) : null}
+      <Link
+        href={localizeHref(artifact.href, locale)}
+        className={SITE_BUTTON_QUIET}
+      >
+        {copy.actions.guide}
+        {about}
+      </Link>
       <a
-        key="revision"
-        href={artifact.source.revisionHref}
+        href={artifact.source.href}
         target="_blank"
         rel="noopener noreferrer"
-        className={`${link} font-mono text-sm`}
+        className={SITE_LINK}
       >
-        {artifact.source.revision.slice(0, 7)}
-        <span className="sr-only">{copy.externalTab}</span>
-      </a>,
-    ],
-    [copy.plate.runs, copy.plate.delivery[artifact.delivery]],
-  ] as const;
-  return (
-    <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] border-t border-foreground text-sm">
-      {rows.map(([term, value]) => (
-        <div key={term} className="contents">
-          <dt className="flex min-h-11 items-center border-b border-[var(--color-hairline)] pr-4 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
-            {term}
-          </dt>
-          <dd className="flex min-h-11 min-w-0 items-center border-b border-[var(--color-hairline)] leading-5 text-foreground">
-            {value}
-          </dd>
-        </div>
-      ))}
-    </dl>
+        {copy.actions.source}
+        <span className="sr-only">{`: ${artifact.title}${copy.externalTab}`}</span>
+      </a>
+    </div>
   );
 }
 
-const ACTION =
-  "inline-flex min-h-11 items-center justify-center gap-2 border-2 border-foreground px-4 text-sm font-semibold transition-colors duration-100";
-
-export function ToolPlate({
-  artifact: registryArtifact,
-  number,
+function RunText({
+  artifact,
   locale,
 }: {
   readonly artifact: SoftwareArtifact;
-  readonly number: string;
   readonly locale: Locale;
 }) {
-  const artifact = localizeOpenSourceArtifact(registryArtifact, locale);
-  const copy = OPEN_SOURCE_PAGE_COPY[locale];
-  const shared = OPEN_SOURCE_SHARED_COPY[locale];
-  const titleId = `nr-${number}-title`;
-  const head = (
-    <header>
-      <div className="flex items-baseline justify-between gap-3">
-        <h2
-          id={titleId}
-          className="min-w-0 text-[1.75rem] font-bold leading-none tracking-[-0.04em] sm:text-[2.25rem]"
-        >
-          <Link
-            href={localizeHref(artifact.href, locale)}
-            className="underline-offset-[6px] hover:underline focus-visible:underline"
-          >
-            {artifact.title}
-          </Link>
-        </h2>
-        <p className="shrink-0 font-mono text-xs font-bold uppercase tracking-[0.12em]">
-          <span className="hidden text-muted-foreground sm:inline">
-            {shared.kinds[artifact.kind]}
-            {artifact.license.licenseId ? ` · ${artifact.license.licenseId} · ` : " · "}
-          </span>
-          <span className="text-brand-orange">{`${copy.plate.number} ${number}`}</span>
-        </p>
-      </div>
-      <Formula artifact={artifact} locale={locale} className="mt-1.5 text-sm sm:mt-3 sm:text-base" />
-    </header>
-  );
-  const foot = (
-    <div>
-      <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
-        {artifact.description}
-      </p>
-      <Colophon artifact={artifact} locale={locale} />
-      <div className="mt-4 flex flex-wrap gap-3">
-        <Link
-          href={localizeHref(artifact.href, locale)}
-          className={`${ACTION} bg-foreground text-background hover:bg-background hover:text-foreground focus-visible:bg-background focus-visible:text-foreground active:bg-background active:text-foreground`}
-        >
-          {copy.plate.view}
-          <span className="sr-only">{`: ${artifact.title}`}</span>
-        </Link>
-        <a
-          href={artifact.source.revisionHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${ACTION} bg-background text-foreground hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background active:bg-foreground active:text-background`}
-        >
-          {copy.plate.source}
-          <span className="sr-only">{`: ${artifact.title}${copy.externalTab}`}</span>
-          <ExternalLink size={14} aria-hidden="true" />
-        </a>
-      </div>
-    </div>
-  );
+  const copy = OPEN_SOURCE_DETAIL_COPY[locale];
   return (
-    <li
-      id={`nr-${number}`}
-      className="min-w-0 scroll-mt-24 border border-foreground bg-background p-3 sm:p-6"
+    <>
+      <h3 className={SITE_H3}>{copy.oneCommand}</h3>
+      <p className="mt-3 max-w-[56ch] text-[1.0625rem] leading-relaxed">
+        {copy.oneCommandLead} {artifact.guide.quickstart?.note}
+      </p>
+    </>
+  );
+}
+
+interface EntryProps {
+  readonly artifact: SoftwareArtifact;
+  readonly number: string;
+  readonly locale: Locale;
+}
+
+/** A tool with a film: the film large, everything else beside it. */
+function FilmEntry({ artifact, number, locale }: EntryProps) {
+  const titleId = `nr-${number}-title`;
+  const { quickstart } = artifact.guide;
+  return (
+    <article
+      aria-labelledby={titleId}
+      data-band={toolBand(artifact.id)}
     >
-      <article aria-labelledby={titleId}>
-        <PlateStage
-          artifact={artifact}
-          number={number}
-          locale={locale}
-          layout="stack"
-          head={head}
-          foot={foot}
-        />
-      </article>
-    </li>
+      <div
+        className={`${SITE_CONTAINER} grid gap-x-16 gap-y-9 py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:py-20`}
+      >
+        <header className="lg:col-start-2">
+          <h2 id={titleId} className={SITE_H2}>
+            {artifact.title}
+          </h2>
+          <p className={`${SITE_LEAD} mt-4 max-w-[46ch]`}>
+            {artifact.description}
+          </p>
+          <ToolActions artifact={artifact} locale={locale} className="mt-6" />
+        </header>
+        <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          <ToolPicture artifact={artifact} number={number} locale={locale} />
+        </div>
+        <div className="min-w-0 lg:col-start-2">
+          {quickstart ? (
+            <>
+              <RunText artifact={artifact} locale={locale} />
+              <div className="mt-5">
+                <CommandBlock
+                  command={quickstart.command}
+                  label={SOFTWARE_GUIDE_COPY[locale].copyCommand(artifact.title)}
+                  locale={locale}
+                />
+              </div>
+            </>
+          ) : null}
+          <ToolFacts artifact={artifact} locale={locale} className="mt-6" />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** CV Engine: the file and the page it becomes lie side by side on the band. */
+function CvEntry({ artifact, number, locale }: EntryProps) {
+  const titleId = `nr-${number}-title`;
+  const copy = CV_EXAMPLE_COPY[locale];
+  const { quickstart } = artifact.guide;
+  const caption = "mb-4 text-lg font-bold leading-snug";
+  return (
+    <article aria-labelledby={titleId}>
+      <header
+        className={`${SITE_CONTAINER} grid gap-x-16 gap-y-4 pb-10 pt-14 lg:grid-cols-2 lg:pb-14 lg:pt-24`}
+      >
+        <h2 id={titleId} className={SITE_H2}>
+          {artifact.title}
+        </h2>
+        <div>
+          <p className={`${SITE_LEAD} max-w-[46ch]`}>{artifact.description}</p>
+          <ToolActions artifact={artifact} locale={locale} className="mt-6" />
+        </div>
+      </header>
+      <div data-band={toolBand(artifact.id)}>
+        <div
+          className={`${SITE_CONTAINER} grid gap-x-10 gap-y-10 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:py-16`}
+        >
+          <div className="flex min-w-0 flex-col">
+            <h3 className={caption}>{copy.input}</h3>
+            {/* As tall as the page beside it; on a phone a short excerpt. */}
+            <div className="relative h-80 lg:h-auto lg:flex-1">
+              <CvYamlSheet locale={locale} className="absolute inset-0" />
+            </div>
+          </div>
+          <div className="min-w-0">
+            <h3 className={caption}>{copy.output}</h3>
+            <CvExamplePage locale={locale} />
+          </div>
+          <CvExampleNote locale={locale} className="lg:col-start-2" />
+        </div>
+      </div>
+      <div
+        className={`${SITE_CONTAINER} grid gap-x-16 gap-y-6 pt-12 lg:grid-cols-2 lg:pt-16`}
+      >
+        <div className="min-w-0">
+          {quickstart ? <RunText artifact={artifact} locale={locale} /> : null}
+          <ToolFacts artifact={artifact} locale={locale} className="mt-6" />
+        </div>
+        {quickstart ? (
+          <div className="min-w-0">
+            <CommandBlock
+              command={quickstart.command}
+              label={SOFTWARE_GUIDE_COPY[locale].copyCommand(artifact.title)}
+              locale={locale}
+            />
+          </div>
+        ) : null}
+      </div>
+    </article>
   );
 }
 
 /**
- * The wall of plates, newest first. Numbers come from the append-only
- * candidate order; the column count follows the number of tools.
+ * All tools, newest first, each across the full width with its real output.
+ * Anchor numbers come from the append-only candidate order.
  */
 export function ToolWall({
   artifacts,
@@ -302,32 +364,26 @@ export function ToolWall({
   readonly order?: readonly { readonly id: string }[];
 }) {
   const plates = plateEntries(artifacts, order);
-  const count = plates.length;
-  const columns =
-    count >= 5
-      ? "lg:grid-cols-2 xl:grid-cols-3"
-      : count >= 2
-        ? "lg:grid-cols-2"
-        : "";
   return (
     <ol
       aria-label={OPEN_SOURCE_PAGE_COPY[locale].wall}
-      data-entry-count={count}
-      className={`grid gap-6 ${columns}`}
+      data-entry-count={plates.length}
     >
-      {plates.map(({ artifact, number }) => (
-        <ToolPlate
-          key={artifact.id}
-          artifact={artifact}
-          number={number}
-          locale={locale}
-        />
-      ))}
+      {plates.map(({ artifact: registryArtifact, number }) => {
+        const artifact = localizeOpenSourceArtifact(registryArtifact, locale);
+        const Entry =
+          artifact.guide.specimen?.kind === "drawn" ? CvEntry : FilmEntry;
+        return (
+          <li key={artifact.id} id={`nr-${number}`} className="scroll-mt-20">
+            <Entry artifact={artifact} number={number} locale={locale} />
+          </li>
+        );
+      })}
     </ol>
   );
 }
 
-/** Plates with their numbers, newest first. */
+/** Tools with their numbers, newest first. */
 export function plateEntries(
   artifacts: readonly SoftwareArtifact[],
   order: readonly { readonly id: string }[] = OPEN_SOURCE_ARTIFACT_CANDIDATES,

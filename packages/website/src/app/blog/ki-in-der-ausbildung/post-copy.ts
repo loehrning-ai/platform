@@ -69,14 +69,12 @@ export interface PostCopy {
   readonly breadcrumbHome: string;
   readonly breadcrumbTitle: string;
   readonly articleSection: string;
-  readonly screenLabel: string;
-  readonly railKicker: string;
-  readonly rail: Readonly<Record<SectionId, string>>;
+  /** The short names in the table of contents. */
+  readonly toc: Readonly<Record<Exclude<SectionId, "hero">, string>>;
   readonly headings: Readonly<Record<Exclude<SectionId, "hero">, string>>;
   readonly keywords: readonly string[];
   /** Shown on a row whose linked page is in the other language. */
   readonly otherLanguage: Readonly<Partial<Record<PageLanguage, string>>>;
-  readonly metaReading: string;
   readonly lede: string;
   /** The hero's action row: jump to the sheet, print it, download it. */
   readonly heroActions: {
@@ -91,9 +89,7 @@ export interface PostCopy {
   readonly warumJetzt: {
     readonly paragraphs: readonly string[];
     readonly routeLabel: string;
-    readonly states: Readonly<Record<"past" | "current" | "future", string>>;
     readonly stations: readonly RouteStation[];
-    readonly legend: string;
   };
   readonly rechte: {
     readonly intro: string;
@@ -203,10 +199,7 @@ export const POST_COPY: Readonly<Record<Locale, PostCopy>> = {
     breadcrumbHome: "Start",
     breadcrumbTitle: "KI in der Ausbildung",
     articleSection: "KI in der Ausbildung",
-    screenLabel: "KI in der Ausbildung Artikel",
-    railKicker: "§ Lesepunkte",
-    rail: {
-      hero: "Einstieg",
+    toc: {
       "warum-jetzt": "Warum jetzt",
       rechte: "Rechte",
       fragen: "Die Fragen",
@@ -234,12 +227,11 @@ export const POST_COPY: Readonly<Record<Locale, PostCopy>> = {
       "KI-Verordnung",
     ],
     otherLanguage: { en: "auf Englisch" },
-    metaReading: "Min. Lesezeit",
     lede: "Wenn dein Betrieb einen KI-Tutor, eine Lernplattform oder einen Schreibassistenten für Azubis einführt, fallen die wichtigen Entscheidungen vor dem ersten Login.",
     heroActions: {
       jump: "Zur Fragenliste",
       print: "Drucken",
-      download: "Markdown",
+      download: "Herunterladen",
     },
     facts: [
       {
@@ -262,10 +254,7 @@ export const POST_COPY: Readonly<Record<Locale, PostCopy>> = {
         "Im öffentlichen Dienst gelten andere Gesetze und andere Wahltermine.",
       ],
       routeLabel: "Termine",
-      states: { past: "gilt schon", current: "läuft gerade", future: "kommt noch" },
       stations: STATIONS_DE,
-      legend:
-        "Stationen mit Stand {stand}. Gefüllt heißt, die Regel gilt schon. Markiert heißt, sie läuft gerade. Umrandet heißt, sie kommt noch.",
     },
     rechte: {
       intro:
@@ -357,7 +346,7 @@ export const POST_COPY: Readonly<Record<Locale, PostCopy>> = {
       print: "Fragenliste drucken",
       download: "Als Markdown herunterladen",
       printNote: "Druckt auf A4, keine Frage wird auf zwei Seiten getrennt.",
-      exerciseLabel: "Übung · 15 Minuten",
+      exerciseLabel: "Übung, 15 Minuten",
       exercise:
         "Wähl ein Werkzeug, das in eurer Ausbildung schon läuft, zum Beispiel eine Lernplattform. Beantworte [die Fragen 3, 6 und 7](#frage-3) so weit, wie du es ohne Rückfrage kannst. Jede Lücke ist ein Punkt für die nächste JAV-Sitzung.",
     },
@@ -511,10 +500,7 @@ export const POST_COPY: Readonly<Record<Locale, PostCopy>> = {
     breadcrumbHome: "Home",
     breadcrumbTitle: "AI in apprenticeships",
     articleSection: "AI in apprenticeships",
-    screenLabel: "AI in apprenticeships article",
-    railKicker: "§ Reading points",
-    rail: {
-      hero: "Introduction",
+    toc: {
       "warum-jetzt": "Why now",
       rechte: "Rights",
       fragen: "The questions",
@@ -543,12 +529,11 @@ export const POST_COPY: Readonly<Record<Locale, PostCopy>> = {
       "AI Act",
     ],
     otherLanguage: { de: "in German" },
-    metaReading: "min read",
     lede: "When your company introduces an AI tutor, a learning platform or a writing assistant for trainees, the important decisions are made before the first login.",
     heroActions: {
       jump: "To the question list",
       print: "Print",
-      download: "Markdown",
+      download: "Download",
     },
     facts: [
       {
@@ -571,14 +556,7 @@ export const POST_COPY: Readonly<Record<Locale, PostCopy>> = {
         "The public sector has different laws and different election dates.",
       ],
       routeLabel: "Dates",
-      states: {
-        past: "already applies",
-        current: "running now",
-        future: "still to come",
-      },
       stations: STATIONS_EN,
-      legend:
-        "Milestones as of {stand}. A filled station means the rule already applies. A marked station is running now. An outlined station means it is still to come.",
     },
     rechte: {
       intro:
@@ -670,7 +648,7 @@ export const POST_COPY: Readonly<Record<Locale, PostCopy>> = {
       print: "Print the question list",
       download: "Download as Markdown",
       printNote: "Prints on A4, and no question breaks across two pages.",
-      exerciseLabel: "Exercise · 15 minutes",
+      exerciseLabel: "Exercise, 15 minutes",
       exercise:
         "Pick a tool that already runs in your apprenticeship training, for example a learning platform. Answer [questions 3, 6 and 7](#frage-3) as far as you can without asking anyone. Every gap is an item for the next JAV meeting.",
     },

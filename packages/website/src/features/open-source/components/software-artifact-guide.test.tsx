@@ -101,12 +101,13 @@ describe("SoftwareArtifactGuide", () => {
     const { container } = render(<SoftwareArtifactGuide artifact={TOOL} />);
 
     for (const heading of [
-      "Voraussetzungen",
-      "Datenfluss",
-      "Installation",
-      "Verwendung",
-      "Integration",
-      "Dokumentation und Vertiefung",
+      "Das brauchst du",
+      "Schritt für Schritt installieren",
+      "So benutzt du es",
+      "Mit anderen Programmen",
+      "Wohin deine Daten gehen",
+      "Grenzen",
+      "Zum Weiterlesen",
     ]) {
       expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     }
@@ -114,6 +115,9 @@ describe("SoftwareArtifactGuide", () => {
       screen.getByText(
         "Input and generated reports remain on the local machine.",
       ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("The input contract is usable but may still change."),
     ).toBeInTheDocument();
     const commands = [...container.querySelectorAll("pre code")].map(
       (code) => code.textContent,
@@ -155,12 +159,13 @@ describe("SoftwareArtifactGuide", () => {
     render(<SoftwareArtifactGuide artifact={TOOL} locale="en" />);
 
     for (const heading of [
-      "Data flow",
-      "Requirements",
-      "Installation",
-      "Use",
-      "Integration",
-      "Documentation and further reading",
+      "What you need",
+      "Install it step by step",
+      "How to use it",
+      "With other programs",
+      "Where your data goes",
+      "Limits",
+      "Read more",
     ]) {
       expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     }

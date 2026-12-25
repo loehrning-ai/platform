@@ -7,79 +7,59 @@ import type { Locale } from "@/lib/i18n/locale";
  */
 export interface KitPageCopy {
   readonly metaTitleSuffix: string;
-  readonly kitKicker: string;
+  readonly home: string;
   readonly backToWorkshop: string;
   readonly backAria: (workshopTitle: string) => string;
-  readonly toDownload: string;
-  readonly home: string;
-  readonly workshops: string;
-  readonly statsLabel: string;
-  readonly stepperLabel: string;
+  readonly downloadAction: string;
+  readonly free: string;
+  readonly insideHeading: string;
+  readonly homeHeading: string;
+  /** The first two steps of every kit without its own setup list. */
+  readonly unzip: (fileName: string) => string;
+  readonly openStart: (name: string) => string;
   readonly inLabel: string;
+  readonly actionLabel: string;
   readonly claudeLabel: string;
   readonly outLabel: string;
   readonly resultLabel: string;
   readonly fileLabel: string;
-  readonly nextPrompt: (title: string) => string;
-  readonly restart: string;
-  readonly setupHeading: string;
-  readonly homeHeading: string;
-  readonly downloadHeading: string;
-  readonly downloadAction: string;
-  readonly downloadMeta: (sizeLabel: string) => string;
-  readonly freeNote: string;
-  readonly insideHeading: string;
 }
 
 export const KIT_PAGE_COPY: Readonly<Record<Locale, KitPageCopy>> = {
   de: {
     metaTitleSuffix: "Kit",
-    kitKicker: "Kit",
+    home: "Start",
     backToWorkshop: "Zum Workshop",
     backAria: (title) => `Zurück zum Workshop ${title}`,
-    toDownload: "Zum Download",
-    home: "Start",
-    workshops: "Workshops",
-    statsLabel: "Das Kit in Zahlen",
-    stepperLabel: "Die Prompts des Kits",
-    inLabel: "Rein",
-    claudeLabel: "Claude",
-    outLabel: "Raus",
-    resultLabel: "Dein Tipp",
-    fileLabel: "Datei",
-    nextPrompt: (title) => `Weiter: ${title}`,
-    restart: "Noch einmal von vorn",
-    setupHeading: "Zuerst das Projekt",
-    homeHeading: "So geht es zu Hause",
-    downloadHeading: "Dein Download",
     downloadAction: "Kit herunterladen",
-    downloadMeta: (size) => `ZIP · ${size}`,
-    freeNote: "kostenlos, ohne Anmeldung",
+    free: "Kostenlos, ohne Anmeldung.",
     insideHeading: "Das ist drin",
+    homeHeading: "So geht es zu Hause",
+    unzip: (fileName) => `Lade ${fileName} herunter und entpacke die Datei.`,
+    openStart: (name) => `Öffne zuerst ${name}. Dort steht, in welcher Reihenfolge du weitermachst.`,
+    inLabel: "Du nimmst",
+    actionLabel: "Das passiert",
+    claudeLabel: "Claude",
+    outLabel: "Du bekommst",
+    resultLabel: "Ergebnis",
+    fileLabel: "Datei",
   },
   en: {
     metaTitleSuffix: "Kit",
-    kitKicker: "Kit",
+    home: "Home",
     backToWorkshop: "To the workshop",
     backAria: (title) => `Back to the workshop ${title}`,
-    toDownload: "To the download",
-    home: "Home",
-    workshops: "Workshops",
-    statsLabel: "The kit in numbers",
-    stepperLabel: "The prompts of the kit",
-    inLabel: "In",
-    claudeLabel: "Claude",
-    outLabel: "Out",
-    resultLabel: "Your bet",
-    fileLabel: "File",
-    nextPrompt: (title) => `Next: ${title}`,
-    restart: "Start again",
-    setupHeading: "The Project first",
-    homeHeading: "Replay it at home",
-    downloadHeading: "Your download",
     downloadAction: "Download the kit",
-    downloadMeta: (size) => `ZIP · ${size}`,
-    freeNote: "free, no sign-up",
+    free: "Free, no sign-up.",
     insideHeading: "What is inside",
+    homeHeading: "How to use it at home",
+    unzip: (fileName) => `Download ${fileName} and unzip it.`,
+    openStart: (name) => `Open ${name} first. It tells you the order of the next steps.`,
+    inLabel: "You take",
+    actionLabel: "What happens",
+    claudeLabel: "Claude",
+    outLabel: "You get",
+    resultLabel: "Result",
+    fileLabel: "File",
   },
 };

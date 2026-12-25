@@ -14,19 +14,28 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 
 import OpenSourcePage, { generateMetadata } from "./page";
 
+// jsdom measures nothing; the CV page only needs the observer to exist.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    disconnect() {}
+  },
+);
+
 describe("OpenSourcePage", () => {
   beforeEach(() => {
     getRequestLocaleMock.mockReset();
     getRequestLocaleMock.mockResolvedValue("de");
   });
 
-  it("numbers the published tools from the candidate order", async () => {
+  it("shows every published tool and says that the website's code is open", async () => {
     const { container } = render(await OpenSourcePage());
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Werkzeuge zum Anfassen." }),
+      screen.getByRole("heading", { level: 1, name: "Apps, die ich gebaut habe" }),
     ).toBeInTheDocument();
-    const wall = screen.getByRole("list", { name: "Werkzeuge" });
+    const wall = screen.getByRole("list", { name: "Apps" });
     expect(wall).toHaveAttribute(
       "data-entry-count",
       String(OPEN_SOURCE_TOOL_ARTIFACTS.length),
@@ -38,7 +47,15 @@ describe("OpenSourcePage", () => {
     expect(container.querySelector("#nr-03")).toBeNull();
     expect(screen.queryByText(/rotfaden/)).toBeNull();
     // Below three tools the plates are the contents: no table repeats them.
-    expect(screen.queryByRole("navigation", { name: "Inhalt" })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Auf dieser Seite" })).toBeNull();
+    expect(screen.getByRole("link", { name: /^auf GitHub/ })).toHaveAttribute(
+      "href",
+      "https://github.com/loehrning-ai/platform",
+    );
+    expect(screen.getByRole("link", { name: "Lizenzrichtlinie" })).toHaveAttribute(
+      "href",
+      "/open-source/lizenzrichtlinie",
+    );
 
     const graph = JSON.parse(
       container.querySelector<HTMLScriptElement>("script#open-source-jsonld")
@@ -47,7 +64,7 @@ describe("OpenSourcePage", () => {
     expect(graph[1].hasPart).toHaveLength(OPEN_SOURCE_TOOL_ARTIFACTS.length);
   });
 
-  it("puts the newest plate first and gives every ruler a name", () => {
+  it("puts the newest app first, each with its real output and its links", () => {
     const artifacts = OPEN_SOURCE_TOOL_ARTIFACTS;
 
     const { container } = render(
@@ -67,11 +84,57 @@ describe("OpenSourcePage", () => {
       "#nr-02",
       "#nr-01",
     ]);
-    for (const title of ["reelcode", "CV Engine"]) {
+
+    // reelcode plays its film; CV Engine shows the file beside the page.
+    const [reelcode, cvEngine] = plates.map((plate) =>
+      within(plate as HTMLElement),
+    );
+    expect(
+      reelcode.getByRole("slider", { name: "Zeitleiste reelcode" }),
+    ).toBeInTheDocument();
+    expect(
+      reelcode.getByRole("button", { name: "Abspielen: reelcode" }),
+    ).toBeInTheDocument();
+    expect(
+      within(reelcode.getByRole("list", { name: "Szenen von reelcode" }))
+        .getAllByRole("listitem")
+        .map((scene) => scene.textContent?.replace(/[,.]\s*$/, "")),
+    ).toEqual([
+      "scale",
+      "kinetic",
+      "slam",
+      "ticker",
+      "grid",
+      "montage",
+      "formats",
+      "end",
+    ]);
+    expect(
+      cvEngine.getByRole("region", { name: "cv.yaml von Mira Kessler" }),
+    ).toHaveTextContent("name: Mira Kessler");
+    expect(
+      cvEngine.getByRole("img", { name: /Lebenslauf von Mira Kessler/ }),
+    ).toBeInTheDocument();
+    expect(
+      cvEngine.getByRole("link", { name: "Im Browser ausprobieren: CV Engine" }),
+    ).toHaveAttribute("href", "/open-source/tools/cv-engine/live");
+
+    artifacts.forEach((artifact) => {
+      const plate = artifact.title === "reelcode" ? reelcode : cvEngine;
       expect(
-        screen.getByRole("slider", { name: `Zeitleiste ${title}` }),
-      ).toBeInTheDocument();
-    }
+        plate.getByRole("link", { name: `Zur Anleitung: ${artifact.title}` }),
+      ).toHaveAttribute("href", artifact.href);
+      expect(
+        plate.getByRole("link", {
+          name: `Quellcode auf GitHub: ${artifact.title}, öffnet in neuem Tab`,
+        }),
+      ).toHaveAttribute("href", artifact.source.href);
+      expect(
+        plate.getByRole("link", {
+          name: `${artifact.source.revision.slice(0, 7)}, öffnet in neuem Tab`,
+        }),
+      ).toHaveAttribute("href", artifact.source.revisionHref);
+    });
   });
 
   it("renders the English page with localized routes and structured data", async () => {
@@ -79,10 +142,10 @@ describe("OpenSourcePage", () => {
     const { container } = render(await OpenSourcePage());
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Tools you can touch." }),
+      screen.getByRole("heading", { level: 1, name: "Apps I built" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "License policy" }),
+      screen.getByRole("link", { name: "license policy" }),
     ).toHaveAttribute("href", "/en/open-source/lizenzrichtlinie");
 
     const graph = JSON.parse(
@@ -99,8 +162,8 @@ describe("OpenSourcePage", () => {
   });
 
   it.each([
-    ["de", "/open-source", "Open Source", "de_DE"],
-    ["en", "/en/open-source", "Open source", "en_GB"],
+    ["de", "/open-source", "Apps, die ich gebaut habe", "de_DE"],
+    ["en", "/en/open-source", "Apps I built", "en_GB"],
   ] as const)(
     "emits %s metadata with a language-specific canonical",
     async (locale, canonical, title, openGraphLocale) => {

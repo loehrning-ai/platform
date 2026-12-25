@@ -58,7 +58,6 @@ export interface AgentHelpCopy {
     readonly title: string;
     readonly description: string;
   };
-  readonly eyebrow: string;
   readonly title: string;
   readonly intro: string;
   readonly indexLabel: string;

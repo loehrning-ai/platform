@@ -8,20 +8,18 @@ import {
 /** Provider-free build contract; no authentication or provider responses are mocked. */
 const COPY = {
   de: {
-    recommendation: "Offener Einstieg ohne Lernkonto",
-    recommendationShort: "Ohne Konto",
-    groupUnavailable: "hier nicht verfügbar",
-    overviewAction: "Hier nicht verfügbar · Kursübersicht",
-    alternative: "Offene Alternative ohne Lernkonto: Data Infrastructure",
+    recommendation: "Ohne Konto kannst du hiermit anfangen",
+    groupUnavailable: "die Anmeldung ist hier nicht verfügbar",
+    overviewAction: "Kurs ansehen",
+    alternative: "Ohne Konto anfangen: Data Infrastructure",
     foundation: "KI-Führerschein",
     openCourse: "Data Infrastructure",
   },
   en: {
-    recommendation: "Open starting point without an account",
-    recommendationShort: "No account",
-    groupUnavailable: "unavailable here",
-    overviewAction: "Unavailable here · Course overview",
-    alternative: "Open alternative without an account: Data Infrastructure",
+    recommendation: "You can start here without an account",
+    groupUnavailable: "sign-in isn't available here",
+    overviewAction: "View course",
+    alternative: "Start without an account: Data Infrastructure",
     foundation: "Everyday AI Literacy",
     openCourse: "Data Infrastructure",
   },
@@ -141,8 +139,8 @@ for (const locale of ["de", "en"] as const) {
           "data-course-access",
           "unavailable",
         );
-        // Every course in this group shares the state, so on a phone the
-        // group head discloses it once instead of each row repeating it.
+        // Every course in this group shares the state, so the group head
+        // discloses it once instead of each row repeating it.
         await expect(
           unavailable.locator("[data-course-access-label]"),
         ).toHaveCount(0);
@@ -151,24 +149,19 @@ for (const locale of ["de", "en"] as const) {
           .locator("[data-group-access]");
         await expect(groupAccess).toBeVisible();
         await expect(groupAccess).toContainText(copy.groupUnavailable);
-        // The state words wrap as one unit; check that unit, not the inline
-        // wrapper whose " · " may end the line above.
-        const groupState = groupAccess.getByText(copy.groupUnavailable, {
-          exact: true,
-        });
-        await groupState.scrollIntoViewIfNeeded();
+        await groupAccess.scrollIntoViewIfNeeded();
         await settleFontsAndFrame(page);
-        await expectReadable(groupState);
+        // The paragraph around it: a wrapped inline element has gaps between
+        // its lines.
+        await expectReadable(groupAccess.locator("xpath=.."));
         const action = proof.getByRole("link");
         await expect(action).toHaveAttribute("href", lesson);
         await proof.scrollIntoViewIfNeeded();
         await settleFontsAndFrame(page);
-        // Below sm the card prints the short label on one line; the full
-        // label stays in the accessible text (asserted above).
         await expectReadable(
-          proof.getByText(copy.recommendationShort, { exact: true }),
+          proof.getByText(copy.recommendation, { exact: true }),
         );
-        await expectReadable(action.locator("span").first());
+        await expectReadable(action);
         await expectTapTarget(action);
         await page.screenshot({
           path: testInfo.outputPath("atlas-default-before-tap.png"),
@@ -206,7 +199,7 @@ for (const locale of ["de", "en"] as const) {
         await expect(alternative).toHaveAttribute("href", lesson);
         await proof.scrollIntoViewIfNeeded();
         await settleFontsAndFrame(page);
-        await expectReadable(action.locator("span").first());
+        await expectReadable(action);
         await expectReadable(alternative);
         await expectTapTarget(action);
         await expectTapTarget(alternative);

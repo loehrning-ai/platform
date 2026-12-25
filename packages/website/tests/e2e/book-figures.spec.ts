@@ -39,8 +39,6 @@ const hoverCapable = (page: Page): Promise<boolean> =>
 
 test.describe("data book cover", () => {
   test("the headline number and its field of 1.000 squares are on the first screen of a laptop", async ({ page }) => {
-    // The settled poster is what the first screen holds without motion; the live reel replaces it once it plays.
-    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(BOOK_PATH, { waitUntil: "load" });
     const stage = page.locator("[data-book-stage]");
@@ -49,7 +47,7 @@ test.describe("data book cover", () => {
     const box = await numeral.boundingBox();
     expect(box, "numeral box").not.toBeNull();
     expect(box!.y + box!.height, "numeral must end above the fold (800px)").toBeLessThan(800);
-    // One square is 0,1 %: the whole field is 1.000 squares, the headline share is that many in Mennige.
+    // One square is 0,1 %: the whole field is 1.000 squares, the headline share is that many highlighted.
     const field = stage.locator("svg.cr-field");
     const filled = Number(await field.getAttribute("data-cover-squares"));
     expect(filled).toBeGreaterThan(0);
@@ -63,56 +61,22 @@ test.describe("data book cover", () => {
     await expect(page.getByText("Vorläufig")).toHaveCount(0);
   });
 
-  test("the cover has the poster band, card A, card B or its honest note, and nothing collapses", async ({ page }) => {
+  test("the page has one band and the way into chapter 1, and nothing collapses", async ({ page }) => {
     await page.goto(BOOK_PATH, { waitUntil: "load" });
-    await expect(page.locator("[data-cover-band]")).toBeVisible();
+    await expect(page.locator("main [data-band]")).toHaveCount(1);
     await expect(page.locator("[data-book-start]")).toHaveAttribute("href", chapterPath(chapters()[0]!.slug));
     await expect(page.locator("main details, main summary, main [aria-expanded]")).toHaveCount(0);
   });
 
-  test.describe("the reel without script", () => {
+  test.describe("without script", () => {
     test.use({ javaScriptEnabled: false });
 
-    test("shows the settled server poster and no pause switch", async ({ page }) => {
+    test("shows the finished field and no motion switch", async ({ page }) => {
       await page.goto(BOOK_PATH, { waitUntil: "load" });
-      const reel = page.locator("[data-cover-reel]");
-      await expect(reel).toBeVisible();
-      await expect(reel).toHaveAttribute("data-state", "poster");
-      await expect(reel.locator("svg.cr-field")).toBeVisible();
-      await expect(reel.getByRole("switch", { includeHidden: true })).toBeHidden();
+      const stage = page.locator("[data-book-stage]");
+      await expect(stage.locator("svg.cr-field")).toBeVisible();
+      await expect(stage.getByRole("switch", { includeHidden: true })).toHaveCount(0);
     });
-  });
-
-  test("the live reel exposes a working pause and resume switch", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto(BOOK_PATH, { waitUntil: "load" });
-    await hydrated(page);
-    const reel = page.locator("[data-cover-reel]");
-    await reel.scrollIntoViewIfNeeded();
-    // Idle loading may replace the server poster after hydration. Wait for
-    // that explicit state instead of branching on an earlier attribute read.
-    await expect(reel).toHaveAttribute("data-state", "playing");
-    const pause = reel.getByRole("switch", { name: "Bewegung anhalten" });
-    await expect(pause).toBeVisible();
-    await expect(pause).toHaveAttribute("aria-checked", "false");
-    await pause.click();
-    await expect(reel).toHaveAttribute("data-state", "paused");
-    const resume = reel.getByRole("switch", { name: "Bewegung starten" });
-    await expect(resume).toBeVisible();
-    await expect(resume).toHaveAttribute("aria-checked", "true");
-    await resume.click();
-    await expect(reel).toHaveAttribute("data-state", "playing");
-    await expect(pause).toHaveAttribute("aria-checked", "false");
-  });
-
-  test("reduced motion keeps the settled cover", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(BOOK_PATH, { waitUntil: "load" });
-    await hydrated(page);
-    await page.waitForTimeout(500);
-    await expect(page.locator("[data-cover-reel]")).toHaveAttribute("data-state", "poster");
-    await expect(page.locator("[data-cover-reel] svg.cr-field")).toBeVisible();
-    await expect(page.locator("[data-cover-reel]").getByRole("switch", { includeHidden: true })).toBeHidden();
   });
 });
 

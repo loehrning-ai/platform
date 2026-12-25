@@ -199,6 +199,6 @@ describe("bring-your-own-key form", () => {
     const field = screen.getByLabelText(COPY.keyLabel);
     expect(field).toHaveAttribute("type", "password");
     expect(field).toHaveAttribute("autocomplete", "off");
-    expect(field.className).toContain("min-h-11");
+    expect(field.className).toMatch(/\bmin-h-1[12]\b/);
   });
 });

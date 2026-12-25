@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { createElement } from "react";
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -10,10 +9,6 @@ const { getRequestLocaleMock } = vi.hoisted(() => ({
 
 vi.mock("@/lib/i18n/request-locale", () => ({
   getRequestLocale: getRequestLocaleMock,
-}));
-
-vi.mock("next/image", () => ({
-  default: (props: Record<string, unknown>) => createElement("img", props),
 }));
 
 import BookOverviewPage, { generateMetadata } from "./page";
@@ -70,9 +65,9 @@ describe("book detail locale metadata and UI", () => {
       screen.getByRole("heading", { level: 1, name: "Seen from the outside" }),
     ).toBeVisible();
     expect(screen.getByText(/Tim Löhr/)).toBeVisible();
-    // The cover page is the insight layout: the poster band, the stage and a visible chapter list.
-    expect(container.querySelector("[data-cover-band]")).not.toBeNull();
-    expect(container.querySelector("[data-book-stage]")).not.toBeNull();
+    // The title and the headline share stand in one band, then a visible chapter list.
+    expect(container.querySelector("[data-book-stage] h1")).not.toBeNull();
+    expect(container.querySelector("[data-book-stage] [data-book-numeral]")).toHaveTextContent(/^\d+\.\d%$/);
     expect(container.querySelector("details, summary")).toBeNull();
 
     const contents = screen.getByRole("navigation", {
@@ -117,13 +112,12 @@ describe("book detail locale metadata and UI", () => {
     });
   });
 
-  it("uses a compact flat overview while preserving server-owned metadata", () => {
+  it("stays flat while preserving server-owned metadata", () => {
     const source = readFileSync(
       resolve(process.cwd(), "src/app/buecher/[slug]/page.tsx"),
       "utf8",
     );
 
-    expect(source).toContain("priority");
     expect(source).toContain('id="book-detail-jsonld"');
     expect(source).not.toMatch(/text-\[(?:9|10|11)(?:\.\d+)?px\]/);
     expect(source).not.toMatch(/rounded-(?:lg|xl|2xl|3xl|full)/);

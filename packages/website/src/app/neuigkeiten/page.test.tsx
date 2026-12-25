@@ -28,14 +28,17 @@ describe("Updates locale content", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Was ist neu" }),
     ).toBeVisible();
-    expect(screen.getByText("4 dokumentiert")).toBeVisible();
+    expect(document.querySelectorAll("ol > li time[datetime]")).toHaveLength(4);
     expect(
       screen.getByRole("heading", { name: /Fragenliste zu KI in der Ausbildung/ }),
     ).toBeVisible();
     expect(
       screen.getByRole("heading", { name: /Zweisprachige Plattformrevision/ }),
     ).toBeVisible();
-    expect(screen.getByRole("heading", { name: /2026-07-16/ })).toBeVisible();
+    expect(screen.getByText("16. Juli 2026")).toHaveAttribute(
+      "datetime",
+      "2026-07-16",
+    );
     expect(screen.getAllByRole("listitem").length).toBeGreaterThan(0);
   });
 
@@ -48,7 +51,8 @@ describe("Updates locale content", () => {
     expect(
       screen.getByRole("heading", { name: /Blog published/ }),
     ).toBeVisible();
-    expect(screen.getByText("4 documented")).toBeVisible();
+    expect(document.querySelectorAll("ol > li time[datetime]")).toHaveLength(4);
+    expect(screen.getByText("16 July 2026")).toBeVisible();
     expect(
       screen.getByRole("heading", { name: /Question list on AI in apprenticeships/ }),
     ).toBeVisible();
@@ -56,7 +60,7 @@ describe("Updates locale content", () => {
       screen.getByRole("heading", { name: /Bilingual platform revision/ }),
     ).toBeVisible();
     expect(
-      screen.getByRole("link", { name: /Open the current course catalog/ }),
+      screen.getByRole("link", { name: "See all courses" }),
     ).toHaveAttribute("href", "/en/kurse");
     expect(document.body).not.toHaveTextContent("Hinzugefügt");
   });

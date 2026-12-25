@@ -1,7 +1,10 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { LAB_TASKS, labTaskHref } from "@/features/lab/lib/tasks";
 import { QUESTIONS } from "./questions";
 import { computeResult } from "./scoring";
-import { FOUNDATION_THRESHOLD, recommend } from "./recommend";
+import { FOUNDATION_THRESHOLD, practiceSteps, recommend } from "./recommend";
 import type { Answer, DimensionId } from "./types";
 
 function makeAnswers(
@@ -20,6 +23,14 @@ function recommendFor(
   fallback = 1,
 ) {
   return recommend(computeResult(makeAnswers(perDim, fallback)));
+}
+
+/** A task of the test lab, or a route folder of its own. */
+function pageExists(href: string): boolean {
+  return (
+    LAB_TASKS.some(({ slug }) => labTaskHref(slug) === href) ||
+    existsSync(path.join(process.cwd(), "src/app", href, "page.tsx"))
+  );
 }
 
 describe("recommend", () => {
@@ -73,28 +84,74 @@ describe("recommend", () => {
     expect(rec.focusDimensionId).not.toBe("grundlagen");
   });
 
-  it("carries a badge, an icon name and a kupfer accent for the core course", () => {
+  it("carries the course's own cover picture and its description", () => {
     const rec = recommendFor({}, 1);
-    expect(rec.badge.length).toBeGreaterThan(0);
-    expect(rec.iconName.length).toBeGreaterThan(0);
-    expect(rec.accent).toBe("kupfer");
+    expect(rec.coverImage).toMatch(/^\//);
+    expect(rec.coverImageAlt.length).toBeGreaterThan(0);
     expect(rec.startHref.length).toBeGreaterThan(0);
+  });
+
+  it("calls a topic the weakest only when points are missing there", () => {
+    expect(recommendFor({ recht: 1 }, 4).reasoning).toContain(
+      "schwächstes Thema",
+    );
+    expect(recommendFor({}, 4).reasoning).not.toContain("schwächstes Thema");
   });
 
   it("keeps FOUNDATION_THRESHOLD at the solid boundary", () => {
     expect(FOUNDATION_THRESHOLD).toBe(50);
   });
 
-  it("localizes the English recommendation title, paths, badge, and reasoning", () => {
+  it("localizes the English recommendation title, paths, and reasoning", () => {
     const result = computeResult(makeAnswers({}, 1));
     const rec = recommend(result, "en");
 
     expect(rec.courseTitle).toBe("Everyday AI Literacy");
     expect(rec.courseHref).toBe("/en/ki-fuehrerschein");
     expect(rec.startHref).toBe("/en/ki-fuehrerschein/kurs");
-    expect(rec.badge).toContain("DE + EN");
-    expect(rec.badge).toContain("participation record");
     expect(rec.reasoning).toContain("Everyday AI Literacy");
     expect(rec.reasoning).not.toMatch(/\b(?:Du|dein|Kurs)\b/);
+  });
+});
+
+describe("practiceSteps", () => {
+  it("starts with the recommended topic and adds the next weakest one", () => {
+    const result = computeResult(makeAnswers({ praxis: 1, urteil: 2 }, 4));
+    const steps = practiceSteps(result, recommend(result));
+
+    expect(steps.map(({ dimensionId }) => dimensionId)).toEqual([
+      "praxis",
+      "urteil",
+    ]);
+    expect(steps.map(({ href }) => href)).toEqual([
+      "/tests/mail",
+      "/tests/nachrichten",
+    ]);
+  });
+
+  it("points to a page that exists for every topic", () => {
+    const dimensions = [...new Set(QUESTIONS.map((q) => q.dimensionId))];
+    for (const dimensionId of dimensions) {
+      const result = computeResult(makeAnswers({ [dimensionId]: 1 }, 4));
+      for (const { href } of practiceSteps(result, recommend(result))) {
+        expect(
+          pageExists(href),
+          `${dimensionId} links to ${href}`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("keeps English visitors on English routes and names German-only pages", () => {
+    const result = computeResult(makeAnswers({}, 1));
+    const steps = practiceSteps(result, recommend(result, "en"), "en");
+
+    expect(steps).toHaveLength(2);
+    for (const step of steps) {
+      expect(step.href).toMatch(/^\/en\//);
+      if (step.href.startsWith("/en/tests/")) {
+        expect(step.body).toContain("The page is in German.");
+      }
+    }
   });
 });

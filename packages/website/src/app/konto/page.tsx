@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LogOut } from "lucide-react";
+import {
+  SITE_BUTTON_QUIET,
+  SITE_CONTAINER,
+  SITE_H1,
+  SITE_H3,
+  SITE_LINK,
+  SITE_ROW,
+} from "@/components/site/classes";
+import { cx } from "@/components/werk/cx";
 import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
 import {
@@ -200,160 +208,165 @@ export default async function KontoPage({
     },
   ];
 
+  const identity = authUnavailable
+    ? copy.authUnavailableIdentity
+    : !user
+      ? copy.noAccount
+      : user.email
+        ? copy.signedIn(user.email)
+        : copy.signedInWithoutEmail;
+
   return (
-    <section className="py-8 sm:py-12">
-      <div className="mx-auto w-full max-w-5xl min-w-0 px-4 sm:px-6">
-        {/* Header */}
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
-          <div>
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-brand-orange">
-              {copy.eyebrow}
-            </p>
-            <h1 className="mt-3 text-3xl font-bold leading-tight tracking-[-0.04em] text-foreground sm:text-4xl">
-              {copy.title}
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              {authUnavailable
-                ? copy.authUnavailableIdentity
-                : copy.signedIn(user?.email ?? copy.localIdentity)}
-            </p>
-          </div>
-          {authUnavailable ? null : (
-            <form action="/auth/logout" method="post">
-              <button
-                type="submit"
-                className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border bg-card px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground hover:border-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
-                {copy.logout}
-                <LogOut size={14} aria-hidden="true" />
-              </button>
-            </form>
-          )}
+    <>
+      <header
+        className={cx(
+          SITE_CONTAINER,
+          "grid gap-x-16 gap-y-7 pb-8 pt-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:pb-12 lg:pt-20",
+        )}
+      >
+        <div className="min-w-0">
+          <h1 className={SITE_H1}>{copy.title}</h1>
+          <p className="mt-5 max-w-[60ch] break-words text-lg leading-relaxed text-muted-foreground">
+            {identity}
+          </p>
         </div>
-
-        {showOwnerStatistics ? (
-          <div
-            data-testid="konto-owner-statistics"
-            className="mt-6 border border-border border-l-[3px] border-l-brand-orange bg-card"
-          >
-            <Link
-              href={localizeHref("/konto/statistik", locale)}
-              prefetch={false}
-              className="flex min-h-11 flex-col gap-1 px-4 py-3 hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-            >
-              <span className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground">
-                {copy.ownerStatisticsEyebrow}
-              </span>
-              <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <span className="text-base font-semibold text-foreground">
-                  {copy.ownerStatisticsTitle}
-                </span>
-                <span className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-brand-orange">
-                  {copy.ownerStatisticsAction} <span aria-hidden="true">→</span>
-                </span>
-              </span>
-              <span className="text-sm leading-relaxed text-muted-foreground">
-                {copy.ownerStatisticsBody}
-              </span>
-            </Link>
-          </div>
+        {user && !authUnavailable ? (
+          <form action="/auth/logout" method="post">
+            <button type="submit" className={SITE_BUTTON_QUIET}>
+              {copy.logout}
+            </button>
+          </form>
         ) : null}
+      </header>
 
-        {/* Persistent account navigation over the regions below. Deliberately
-            not sticky: the site nav is already `fixed top-0 z-50`, so a second
-            sticky bar would stack on it. Its accessible name is distinct from
-            privacyNavigationLabel so getByRole("navigation", { name: "Account
-            privacy" }) stays a single match. */}
-        <nav
-          aria-label={copy.sectionNavigationLabel}
-          data-konto-section-nav
-          className="mt-6 border-y border-border"
+      {showOwnerStatistics ? (
+        <div
+          data-testid="konto-owner-statistics"
+          className={cx(SITE_CONTAINER, "pb-8")}
         >
-          {/* Below lg the links form one swipeable tab strip: every section
-              stays reachable in a single 44px row that scrolls and settles by
-              touch or by moving focus, and `data-konto-tab` names each
-              destination for the account workbench to hook into. The strip
-              keeps 4px of padding all round so the focus ring is not clipped
-              by the scroll box. Snapping is `proximity`, not `mandatory`:
-              three to five tabs share the viewport at 390px, so there is no
-              page to enforce, and mandatory would jerk the strip to a tab
-              edge on every small drag. From lg the links wrap as before. */}
-          <div
-            data-konto-tabs
-            className="flex snap-x snap-proximity items-center gap-x-1 overflow-x-auto overscroll-x-contain scroll-px-1 px-1 py-1 [scrollbar-width:none] lg:flex-wrap lg:gap-y-1 lg:overflow-visible lg:px-0"
+          <Link
+            href={localizeHref("/konto/statistik", locale)}
+            prefetch={false}
+            className={cx(SITE_ROW, "border-t border-hairline pt-5")}
           >
-            {sectionLinks.map((item) => (
-              <Link
-                key={item.key}
-                href={item.href}
-                data-konto-tab={item.key}
-                className="inline-flex min-h-11 shrink-0 snap-start items-center whitespace-nowrap px-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground underline-offset-4 hover:text-brand-orange hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange lg:shrink lg:whitespace-normal"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-        </nav>
+            <span
+              className={cx(
+                SITE_H3,
+                "underline decoration-1 underline-offset-[5px] group-hover:decoration-[3px]",
+              )}
+            >
+              {copy.ownerStatisticsTitle}
+            </span>{" "}
+            <span className="mt-1.5 block text-[1.0625rem] leading-relaxed text-muted-foreground">
+              {copy.ownerStatisticsBody}
+            </span>
+          </Link>
+        </div>
+      ) : null}
 
-        {/* A stopped or exhausted background sync leaves the record below
-            stale on other devices. It was previously announced only on
-            /konto/datenschutz, which a learner reading their record never
-            passes through. */}
-        <ProgressSyncNotice locale={locale} />
+      {/* Persistent account navigation over the regions below. Deliberately
+          not sticky: the site nav is already `fixed top-0 z-50`, so a second
+          sticky bar would stack on it. Its accessible name is distinct from
+          privacyNavigationLabel so getByRole("navigation", { name: "Account
+          privacy" }) stays a single match. */}
+      <nav
+        aria-label={copy.sectionNavigationLabel}
+        data-konto-section-nav
+        className={cx(SITE_CONTAINER, "pb-6 lg:pb-10")}
+      >
+        {/* Below lg the links form one swipeable strip: every section stays
+            reachable in a single 44px row that scrolls and settles by touch
+            or by moving focus, and `data-konto-tab` names each destination
+            for the account workbench to hook into. The strip keeps padding
+            all round so the focus ring is not clipped by the scroll box.
+            Snapping is `proximity`, not `mandatory`: several links share the
+            viewport at 390px, so there is no page to enforce, and mandatory
+            would jerk the strip to an edge on every small drag. From lg the
+            links wrap. */}
+        <div
+          data-konto-tabs
+          className="-mx-1 flex snap-x snap-proximity items-center gap-x-6 overflow-x-auto overscroll-x-contain scroll-px-1 px-1 py-1 [scrollbar-width:none] lg:flex-wrap lg:gap-x-8 lg:overflow-visible"
+        >
+          {sectionLinks.map((item) => (
+            <Link
+              key={item.key}
+              href={item.href}
+              data-konto-tab={item.key}
+              className={cx(
+                SITE_LINK,
+                "shrink-0 snap-start whitespace-nowrap text-[1.0625rem]",
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      </nav>
 
-        <WeiterlernenSection
+      {/* A stopped or exhausted background sync leaves the record below
+          stale on other devices. It was previously announced only on
+          /konto/datenschutz, which a learner reading their record never
+          passes through. */}
+      <ProgressSyncNotice
+        locale={locale}
+        className={cx(
+          SITE_CONTAINER,
+          "pb-8 text-[1.0625rem] font-bold leading-relaxed",
+        )}
+      />
+
+      <WeiterlernenSection
+        copy={copy}
+        locale={locale}
+        progressUnavailable={progressUnavailable}
+        authUnavailable={authUnavailable}
+        coursesDone={coursesDone}
+        courseCount={COURSE_CATALOG.length}
+        coveredCount={coveredCount}
+        totalOutcomes={totalOutcomes}
+        updatedAt={updatedAt}
+        nextCourse={nextCourse}
+      />
+
+      {progressUnavailable ? null : (
+        <MeineKurseSection
           copy={copy}
           locale={locale}
-          progressUnavailable={progressUnavailable}
-          authUnavailable={authUnavailable}
-          coursesDone={coursesDone}
-          courseCount={COURSE_CATALOG.length}
+          activeLevel={activeLevel}
+          activeSort={activeSort}
+          myCourses={myCourses}
+          availableCourses={availableCourses}
+        />
+      )}
+
+      {/* Both regions take the locale the page already resolved. Werkzeuge
+          renders its source-only card in the same pass with it, instead of
+          resolving the request locale a second time behind its own boundary,
+          and Deine KI would otherwise print German copy on /en/konto once
+          agent access is enabled.
+
+          Werkzeuge also takes the account id from the verified user above,
+          which is what filters its documents read to a single owner. The
+          prop is required, so this page cannot quietly stop passing it, and
+          it is null in exactly the states the read above leaves without a
+          session (an auth outage, or a deployment with no auth at all), in
+          which case the region reads nothing at all. */}
+      <WerkzeugeSection locale={locale} userId={user?.id ?? null} />
+
+      <DeineKiSection locale={locale} />
+
+      {progressUnavailable ? null : (
+        <TeilnahmebestaetigungenSection
+          copy={copy}
+          locale={locale}
+          earnedRecords={earnedRecords}
           coveredCount={coveredCount}
           totalOutcomes={totalOutcomes}
-          updatedAt={updatedAt}
-          nextCourse={nextCourse}
+          coveredByCourse={coveredByCourse}
         />
+      )}
 
-        {progressUnavailable ? null : (
-          <MeineKurseSection
-            copy={copy}
-            locale={locale}
-            activeLevel={activeLevel}
-            activeSort={activeSort}
-            myCourses={myCourses}
-            availableCourses={availableCourses}
-          />
-        )}
-
-        {/* Both regions take the locale the page already resolved. Werkzeuge
-            renders its source-only card in the same pass with it, instead of
-            resolving the request locale a second time behind its own boundary,
-            and Deine KI would otherwise print German copy on /en/konto once
-            agent access is enabled.
-
-            Werkzeuge also takes the account id from the verified user above,
-            which is what filters its documents read to a single owner. The
-            prop is required, so this page cannot quietly stop passing it, and
-            it is null in exactly the states the read above leaves without a
-            session (an auth outage, or a deployment with no auth at all), in
-            which case the region reads nothing at all. */}
-        <WerkzeugeSection locale={locale} userId={user?.id ?? null} />
-
-        <DeineKiSection locale={locale} />
-
-        {progressUnavailable ? null : (
-          <TeilnahmebestaetigungenSection
-            copy={copy}
-            locale={locale}
-            earnedRecords={earnedRecords}
-            coveredCount={coveredCount}
-            totalOutcomes={totalOutcomes}
-            coveredByCourse={coveredByCourse}
-          />
-        )}
-
-        <KontoVerwaltenSection copy={copy} locale={locale} />
-      </div>
-    </section>
+      <KontoVerwaltenSection copy={copy} locale={locale} />
+    </>
   );
 }

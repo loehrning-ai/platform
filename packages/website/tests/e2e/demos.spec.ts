@@ -7,7 +7,7 @@ import { expectGlassBudget } from "./fixtures/glass";
 test.describe("/demos hub", () => {
   for (const locale of ["de", "en"] as const) {
     const prefix = locale === "en" ? "/en" : "";
-    test(`${prefix || "/"}demos lists the six workshop demos as tiles, in order`, async ({ page }) => {
+    test(`${prefix || "/"}demos lists every workshop demo as a tile, in order`, async ({ page }) => {
       const response = await page.goto(`${prefix}/demos`, { waitUntil: "domcontentloaded" });
       expect(response?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
@@ -19,13 +19,13 @@ test.describe("/demos hub", () => {
       const localized = getDemosForLocale(locale);
       for (const [index, demo] of localized.entries()) {
         const tile = tiles.nth(index);
-        await expect(tile.getByRole("heading", { level: 3 })).toHaveText(demo.title);
-        await expect(tile.locator("[data-demo-job]")).toHaveText(demo.job);
-        await expect(tile.getByRole("link", { name: demo.title })).toHaveAttribute(
+        const name = demo.job.replace(/\.$/, "");
+        await expect(tile.getByRole("heading", { level: 3 })).toHaveText(name);
+        await expect(tile.getByRole("link", { name })).toHaveAttribute(
           "href",
           `${prefix}/demos/${demo.slug}?source=gallery`,
         );
-        await expect(tile.locator("[data-demo-workshop-kicker]")).toHaveAttribute(
+        await expect(tile.locator("[data-demo-workshop-link]")).toHaveAttribute(
           "href",
           `${prefix}/workshops/${demo.workshopSlug}`,
         );
@@ -45,8 +45,8 @@ test.describe("/demos hub", () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(0);
-      const tile = await page.locator(".dt-card").first().boundingBox();
-      expect(tile?.width ?? 0).toBeGreaterThan(width - 40);
+      const tile = await page.locator('[data-testid="demo-tile"]').first().boundingBox();
+      expect(tile?.width ?? 0).toBeGreaterThanOrEqual(width - 40);
       expect((tile?.x ?? 0) + (tile?.width ?? 0)).toBeLessThanOrEqual(width);
     });
   }
@@ -61,20 +61,25 @@ test.describe("/demos hub", () => {
         const top = bar ? bar.getBoundingClientRect().top : window.innerHeight;
         return Math.min(top, window.innerHeight);
       });
-      const lede = await page.locator(".hub4-lede").boundingBox();
+      const lede = await page.locator("[data-demo-privacy]").boundingBox();
       expect((lede?.y ?? 999) + (lede?.height ?? 999), `${path}: the introduction ends above the fold`).toBeLessThanOrEqual(fold);
-      const tile = await page.locator(".dt-card").first().boundingBox();
-      // At least the top third of tile 1 (its moving scene) is visible, so the page reads as a list of demos.
+      const tile = await page.locator('[data-testid="demo-tile"]').first().boundingBox();
+      // At least the top third of tile 1 (its picture) is visible, so the page reads as a list of demos.
       expect(fold - (tile?.y ?? 999), `${path}: tile 1 shows below the introduction`).toBeGreaterThanOrEqual(120);
       await expectGlassBudget(page, `${path} at 390 x 664`);
     }
   });
 
-  test("a tile plays once when seen, then holds the end frame", async ({ page }) => {
+  test("a tile plays once when the keyboard reaches it, then holds the end frame", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/demos", { waitUntil: "networkidle" });
+    await page.locator('[data-app-hydration-marker="true"][data-hydrated="true"]').waitFor({ state: "attached" });
+    // Nothing moves on scroll: every picture shows its end frame until then.
+    await expect(page.locator(".is-armed, .is-playing")).toHaveCount(0);
     const first = page.locator("[data-dt-tile]").first();
-    await first.scrollIntoViewIfNeeded();
+    await first.locator("[data-demo-job]").focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
     await expect(first).toHaveClass(/is-playing/);
     const settled = await first.evaluate(
       (element) => element.getAnimations({ subtree: true }).length,

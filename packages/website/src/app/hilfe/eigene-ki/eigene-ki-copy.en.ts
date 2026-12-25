@@ -7,8 +7,7 @@ export const AGENT_HELP_COPY_EN: AgentHelpCopy = {
     description:
       "Connect Claude Desktop, Claude Code and Codex to the learning platform, create an access token, and chat in your account with your own Anthropic key.",
   },
-  eyebrow: "Free learning platform · Help",
-  title: "Connect your own AI.",
+  title: "Connect your own AI",
   intro:
     "Through an MCP server, your AI program reads the courses, lessons, workshops, book chapters and open-source tools in the same wording you see in the browser.",
   indexLabel: "On this page",
@@ -18,8 +17,8 @@ export const AGENT_HELP_COPY_EN: AgentHelpCopy = {
     body: "The public content needs no account and no token.",
   },
   statusOff: {
-    title: "Access is off in this environment.",
-    body: "Until the operator switches it on, the address returns an error.",
+    title: "Access is off at the moment.",
+    body: "Until I switch it on, the address returns an error.",
   },
   sectionTitles: {
     overview: "What this is",
@@ -40,7 +39,7 @@ export const AGENT_HELP_COPY_EN: AgentHelpCopy = {
       `${toolCount} public tools: list courses, fetch a course or lesson, workshops with materials, book chapters, open-source tools, search, and the learning path as a graph.`,
       "Every tool takes the language de or en. Without it you get the German text.",
     ],
-    readOnlyTitle: "Read only.",
+    readOnlyTitle: "Your program only reads.",
     readOnlyBody:
       "No tool records progress, ticks a box, signs you up, or issues a certificate of participation.",
   },
@@ -103,7 +102,7 @@ export const AGENT_HELP_COPY_EN: AgentHelpCopy = {
       `claude mcp add --transport http loehrning ${serverUrl} \\
   --header "Authorization: Bearer lat_..."`,
     format:
-      "A token starts with lat_. Only a verifier is stored, so not even the operator can show it again. If you lose it, revoke it and create a new one.",
+      "A token starts with lat_. Only a verifier is stored, so I cannot show it to you again either. If you lose it, revoke it and create a new one.",
     bearerActive:
       "With a token, two more read-only tools appear: your progress and your next step. From the next request on, the server refuses a revoked token, even for the public tools.",
     bearerPending: "",
@@ -124,9 +123,9 @@ export const AGENT_HELP_COPY_EN: AgentHelpCopy = {
       "The transcript stays in your browser only. Clear the site data and it is gone.",
     limits: (messagesPerHour, toolCalls) =>
       `${messagesPerHour} messages per hour, up to ${toolCalls} tool calls per message. Then the chat stops.`,
-    offTitle: "The chat is not set up in this environment.",
+    offTitle: "The chat is not set up at the moment.",
     offBody:
-      "Until the operator switches it on, no key is stored and no request is made.",
+      "Until I switch it on, no key is stored and no request is made.",
     accountLink: "Go to the chat in your account",
   },
   addresses: {

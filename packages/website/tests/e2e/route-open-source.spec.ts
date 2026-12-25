@@ -78,15 +78,6 @@ test("hub: numbered plates, newest first, rest frames, a working ruler", async (
     expect(await video.getAttribute("poster")).toMatch(/\.jpg$/);
     expect(await video.evaluate((node: HTMLVideoElement) => node.paused)).toBe(true);
   }
-  if (SOFTWARE.some((artifact) => artifact.guide.specimen?.kind === "drawn")) {
-    for (const text of [CV_ENGINE_SPECIMEN_COPY.de.onePageBadge, "exit 0"]) {
-      const node = page.getByText(text).first();
-      await expect(node).toBeAttached();
-      expect(
-        await node.evaluate((element) => getComputedStyle(element).opacity),
-      ).toBe("1");
-    }
-  }
 
   const ruler = page.getByRole("slider").first();
   await ruler.focus();
@@ -111,6 +102,20 @@ test("hub: numbered plates, newest first, rest frames, a working ruler", async (
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     OPEN_SOURCE_PAGE_COPY.en.title,
   );
+
+  // The drawn build stands on its tool's own page, at rest on one page.
+  const drawn = SOFTWARE.find((artifact) => artifact.guide.specimen?.kind === "drawn");
+  if (drawn) {
+    await page.goto(drawn.href);
+    const build = page.getByRole("region", { name: CV_ENGINE_SPECIMEN_COPY.de.title });
+    for (const text of [CV_ENGINE_SPECIMEN_COPY.de.onePageBadge, "exit 0"]) {
+      const node = build.getByText(text).first();
+      await expect(node).toBeAttached();
+      expect(
+        await node.evaluate((element) => getComputedStyle(element).opacity),
+      ).toBe("1");
+    }
+  }
 
   const meaningful = meaningfulBrowserErrors(errors);
   expect(meaningful, formatBrowserErrors(meaningful)).toEqual([]);

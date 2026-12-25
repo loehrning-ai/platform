@@ -1,9 +1,9 @@
 import type { ComponentType } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { DeineRechte } from "../deine-rechte";
 import { Grundlagen } from "../grundlagen";
-import { Hero } from "../hero";
+import { Einstieg } from "../einstieg";
 import { Praxis } from "../praxis";
 import { Quellen } from "../quellen";
 import { Risikoklassen } from "../risikoklassen";
@@ -11,7 +11,7 @@ import { Stand2026 } from "../stand-2026";
 import { Zeitplan } from "../zeitplan";
 import { DeineRechteEn } from "./deine-rechte";
 import { GrundlagenEn } from "./grundlagen";
-import { HeroEn } from "./hero";
+import { EinstiegEn } from "./einstieg";
 import { PraxisEn } from "./praxis";
 import { QuellenEn } from "./quellen";
 import { RisikoklassenEn } from "./risikoklassen";
@@ -25,7 +25,7 @@ const SECTION_PAIRS: readonly (readonly [
   ComponentType,
   ComponentType,
 ])[] = [
-  ["hero", Hero, HeroEn],
+  ["introduction", Einstieg, EinstiegEn],
   ["foundations", Grundlagen, GrundlagenEn],
   ["risk classes", Risikoklassen, RisikoklassenEn],
   ["timeline", Zeitplan, ZeitplanEn],
@@ -49,9 +49,7 @@ function elementShape(element: Element): unknown {
     tag: element.tagName.toLowerCase(),
     id: element.getAttribute("id"),
     className: element.getAttribute("class"),
-    dataScreenLabel: element.getAttribute("data-screen-label"),
-    dataStage: element.getAttribute("data-stage"),
-    style: element.getAttribute("style"),
+    dataRepeats: element.getAttribute("data-repeats"),
     target: element.getAttribute("target"),
     rel: element.getAttribute("rel"),
     children: Array.from(element.children, elementShape),
@@ -68,7 +66,7 @@ function renderShape(Component: ComponentType): unknown {
 function EnglishSections() {
   return (
     <>
-      <HeroEn />
+      <EinstiegEn />
       <GrundlagenEn />
       <RisikoklassenEn />
       <ZeitplanEn />
@@ -91,14 +89,7 @@ describe("English EU AI Act article sections", () => {
   it("renders every required section with reviewed English legal copy", () => {
     render(<EnglishSections />);
 
-    expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: "The EU AI Act: what it means if you are not a lawyer.",
-      }),
-    ).not.toBeNull();
     for (const id of [
-      "hero",
       "einstieg",
       "grundlagen",
       "risikoklassen",
@@ -111,7 +102,8 @@ describe("English EU AI Act article sections", () => {
       expect(document.getElementById(id), `section #${id}`).not.toBeNull();
     }
 
-    const text = document.body.textContent ?? "";
+    // Legal references and dates are joined by U+00A0.
+    const text = (document.body.textContent ?? "").replaceAll("\u00a0", " ");
     for (const requiredText of [
       "Regulation (EU) 2024/1689",
       "Regulation (EU) 2026/1744",
@@ -128,34 +120,24 @@ describe("English EU AI Act article sections", () => {
       expect(text).toContain(requiredText);
     }
     expect(text).not.toMatch(/Quelle:|Deine Rechte|Weiterlesen|Was du jetzt/);
-    expect(document.querySelectorAll(".ladder__step")).toHaveLength(4);
-    expect(document.querySelectorAll(".pipeline__step")).toHaveLength(5);
-    expect(document.querySelectorAll(".qa__item")).toHaveLength(6);
+    expect(document.querySelectorAll("#risikoklassen ol > li")).toHaveLength(4);
+    expect(document.querySelectorAll("#zeitplan ol > li")).toHaveLength(5);
+    expect(document.querySelectorAll("#rechte li h3")).toHaveLength(6);
   });
 
-  it("preserves every reviewed external source URL and locale-safe course links", () => {
+  it("preserves every reviewed external source URL", () => {
     const { container } = render(<QuellenEn />);
     const externalLinks = Array.from(
-      container.querySelectorAll<HTMLAnchorElement>("a.source"),
+      container.querySelectorAll<HTMLAnchorElement>("li a[href]"),
       (anchor) => anchor.href,
     );
 
     expect(externalLinks).toEqual(EXTERNAL_SOURCE_URLS);
     for (const anchor of container.querySelectorAll<HTMLAnchorElement>(
-      "a.source",
+      "li a[href]",
     )) {
       expect(anchor.target).toBe("_blank");
       expect(anchor.rel).toBe("noopener noreferrer");
     }
-    expect(
-      screen
-        .getByRole("link", { name: "EU AI Act course" })
-        .getAttribute("href"),
-    ).toBe("/en/eu-ai-act-kurs");
-    expect(
-      screen
-        .getByRole("link", { name: "Everyday AI literacy" })
-        .getAttribute("href"),
-    ).toBe("/en/ki-fuehrerschein");
   });
 });

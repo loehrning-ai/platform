@@ -8,7 +8,7 @@ export const alt = "KI-Führerschein / Everyday AI Literacy course on loehrning.
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Grundlagenpfad 01 in the Lemons scene (SPEC §2.2, §3.15). */
+/** The share card: course name, the page's own title, length and cost. */
 export default async function Image() {
   const locale = resolveFoundationCourseContentLocale(
     "ki-fuehrerschein",
@@ -17,15 +17,15 @@ export default async function Image() {
   const copy =
     locale === "en"
       ? {
-          caps: "Everyday AI Literacy · Foundation course",
-          title: "AI at work.",
-          subtitle: "4 modules, 8 hands-on lessons, about 45 min.",
+          caps: "Everyday AI Literacy",
+          title: "Which data may go into an AI tool",
+          subtitle: "A free course of eight lessons, about 45 minutes in total.",
           trailing: "/en/ki-fuehrerschein",
         }
       : {
-          caps: "KI-Führerschein · Grundlagenkurs",
-          title: "KI im Alltag.",
-          subtitle: "4 Module, 8 Lektionen mit Übung, ca. 45 Min.",
+          caps: "KI-Führerschein",
+          title: "Welche Daten ins KI-Tool dürfen",
+          subtitle: "Ein kostenloser Kurs mit acht Lektionen, zusammen etwa 45 Minuten.",
           trailing: "/ki-fuehrerschein",
         };
 

@@ -1,7 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { KiCheckClient } from "@/features/ki-check/components/ki-check-client";
-import { KI_CHECK_CONTENT } from "@/features/ki-check/lib/localization";
+import {
+  KI_CHECK_CONTENT,
+  KI_CHECK_FINDINGS,
+} from "@/features/ki-check/lib/localization";
 import { QUESTIONS } from "@/features/ki-check/lib/questions";
 import { trackKiCheck } from "@/lib/analytics/events";
 import {
@@ -12,62 +21,6 @@ import {
 vi.mock("@/lib/analytics/events", () => ({ trackKiCheck: vi.fn() }));
 
 const trackKiCheckMock = vi.mocked(trackKiCheck);
-
-/**
- * framer-motion is stubbed to plain elements so `m.*` and AnimatePresence render
- * their children synchronously (no exit-animation timing in jsdom). This lets us
- * drive the REAL wizard and assert focus management + the result content.
- */
-vi.mock("framer-motion", async () => {
-  const { createElement, forwardRef, Fragment } = await import("react");
-  const cache = new Map<string, unknown>();
-  const DROP = new Set([
-    "initial",
-    "animate",
-    "exit",
-    "transition",
-    "variants",
-    "custom",
-    "whileInView",
-    "whileHover",
-    "whileTap",
-    "viewport",
-    "layout",
-  ]);
-  const clean = (p: Record<string, unknown>) => {
-    const o: Record<string, unknown> = {};
-    for (const k in p) if (!DROP.has(k)) o[k] = p[k];
-    return o;
-  };
-  const m = new Proxy(
-    {},
-    {
-      get: (_t, tag: string) => {
-        if (!cache.has(tag)) {
-          cache.set(
-            tag,
-            forwardRef<HTMLElement, Record<string, unknown>>((props, ref) =>
-              createElement(tag, { ...clean(props), ref }),
-            ),
-          );
-        }
-        return cache.get(tag);
-      },
-    },
-  );
-  const Pass = ({ children }: { children?: unknown }) =>
-    createElement(Fragment, null, children as never);
-  return {
-    __esModule: true,
-    m,
-    motion: m,
-    AnimatePresence: Pass,
-    LazyMotion: Pass,
-    MotionConfig: Pass,
-    domAnimation: {},
-    useReducedMotion: () => false,
-  };
-});
 
 afterEach(() => {
   cleanup();
@@ -92,15 +45,15 @@ describe("KiCheckClient", () => {
     render(<KiCheckClient />);
 
     expect(
-      screen.getByRole("group", {
-        name: "Kompetenzfelder im KI-Check",
-      }),
-    ).toBeVisible();
-    expect(
-      screen.queryByRole("navigation", {
-        name: "Kompetenzfelder im KI-Check",
-      }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("heading", { level: 1, name: "KI-Check: Wo stehst du?" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Frage 1 von 10")).toBeVisible();
+    const progress = screen.getByRole("progressbar", {
+      name: "Fortschritt im KI-Check",
+    });
+    expect(progress).toHaveAttribute("aria-valuetext", "Frage 1 von 10");
+    expect(progress).toHaveAttribute("aria-valuenow", "0");
+    expect(progress).toHaveAttribute("aria-valuemax", "10");
 
     // First question visible; the next question is not.
     expect(
@@ -166,7 +119,7 @@ describe("KiCheckClient", () => {
     }
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Hier stehst du gerade." }),
+      screen.getByRole("heading", { level: 1, name: "Hier stehst du gerade" }),
     ).toHaveFocus();
   });
 
@@ -177,15 +130,18 @@ describe("KiCheckClient", () => {
     }
 
     // All-lowest answers -> composite 0, stage 1 "Neugierig", foundation course.
-    expect(screen.getByText("Gesamtstand")).toBeInTheDocument();
-    expect(screen.getByText(/Stufe 1: Neugierig/)).toBeInTheDocument();
-    expect(screen.getByText("Dein nächster Schritt")).toBeInTheDocument();
     expect(
-      screen.getByRole("list", { name: "Kompetenzwerte im Profil" }),
+      screen.getByText(
+        /Dein Gesamtwert ist 0 von 100\. Das ist Stufe 1 von 5: Neugierig\./,
+      ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Methode und Grenzen der Auswertung"),
+      screen.getByRole("heading", { level: 2, name: "Deine nächsten Schritte" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "KI-Führerschein" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("So wird das Ergebnis berechnet")).toBeVisible();
 
     const start = screen.getByRole("link", { name: /Kurs starten/ });
     expect(start).toHaveAttribute("href", "/ki-fuehrerschein/kurs");
@@ -194,6 +150,66 @@ describe("KiCheckClient", () => {
         '[data-diagnostic-state="result"] [data-primary-action]',
       ),
     ).toHaveLength(1);
+  });
+
+  it("says in sentences what works and what is missing", () => {
+    render(<KiCheckClient />);
+    // The top answer to the first question, the lowest to all the others.
+    fireEvent.click(
+      screen.getByRole("radio", { name: QUESTIONS[0].options[3].text }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Weiter" }));
+    for (let i = 1; i < QUESTIONS.length; i += 1) {
+      answerFirstAndAdvance(QUESTIONS[i], i === QUESTIONS.length - 1);
+    }
+
+    const listAfter = (name: string) =>
+      within(
+        screen.getByRole("heading", { level: 2, name })
+          .parentElement as HTMLElement,
+      )
+        .getAllByRole("listitem")
+        .map((item) => item.textContent);
+    const findings = KI_CHECK_FINDINGS.de;
+    expect(listAfter("Das kannst du schon")).toEqual([
+      findings[QUESTIONS[0].id].can,
+    ]);
+    expect(listAfter("Das fehlt dir noch")).toEqual(
+      QUESTIONS.slice(1).map(({ id }) => findings[id].missing),
+    );
+  });
+
+  it("gives every topic its score and rating as text", () => {
+    render(<KiCheckClient />);
+    for (let i = 0; i < QUESTIONS.length; i += 1) {
+      answerFirstAndAdvance(QUESTIONS[i], i === QUESTIONS.length - 1);
+    }
+
+    const rows = within(
+      document.querySelector("[data-ki-check-values]") as HTMLElement,
+    ).getAllByRole("listitem");
+    expect(rows).toHaveLength(KI_CHECK_CONTENT.de.dimensions.length);
+    KI_CHECK_CONTENT.de.dimensions.forEach(({ name }, index) => {
+      expect(
+        within(rows[index]).getByRole("heading", { level: 3, name }),
+      ).toBeInTheDocument();
+      expect(rows[index]).toHaveTextContent("0 von 100");
+      expect(rows[index]).toHaveTextContent("Startpunkt");
+    });
+  });
+
+  it("offers two things to try on this site after the course", () => {
+    render(<KiCheckClient />);
+    for (let i = 0; i < QUESTIONS.length; i += 1) {
+      answerFirstAndAdvance(QUESTIONS[i], i === QUESTIONS.length - 1);
+    }
+
+    expect(
+      screen.getByRole("link", { name: "Zur Aufgabe mit dem Ausweis" }),
+    ).toHaveAttribute("href", "/tests/nachschlagen");
+    expect(
+      screen.getByRole("link", { name: "Zur Aufgabe mit den Nachrichten" }),
+    ).toHaveAttribute("href", "/tests/nachrichten");
   });
 
   it("returns focus to the first question after a restart", () => {
@@ -235,7 +251,7 @@ describe("KiCheckClient", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "What is your current level?",
+        name: "AI check: where do you stand?",
       }),
     ).toBeInTheDocument();
     expect(
@@ -254,12 +270,13 @@ describe("KiCheckClient", () => {
     }
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Where you stand now." }),
+      screen.getByRole("heading", { level: 1, name: "Where you stand now" }),
     ).toHaveFocus();
-    expect(screen.getByText("Level 1: Starting")).toBeInTheDocument();
-    expect(screen.getByText("Everyday AI Literacy")).toBeInTheDocument();
     expect(
-      screen.getByText("Method and limits of this result"),
+      screen.getByText(/That is level 1 of 5: Starting\./),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Everyday AI Literacy" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Start course/ })).toHaveAttribute(
       "href",
@@ -298,7 +315,7 @@ describe("KiCheckClient", () => {
     it("sends only step labels and the recommended course slug, never answers", () => {
       render(<KiCheckClient />);
       completeRun();
-      for (const name of [/Kurs starten/, /Kursübersicht/]) {
+      for (const name of [/Kurs starten/, /Mehr über den Kurs/]) {
         const link = screen.getByRole("link", { name });
         // Keep jsdom from attempting a navigation; the click still bubbles.
         link.addEventListener("click", (event) => event.preventDefault());

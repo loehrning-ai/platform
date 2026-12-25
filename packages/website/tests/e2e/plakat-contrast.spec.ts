@@ -61,10 +61,9 @@ const NUMERAL_SHARE = 0.25;
  * paper, /kurse keeps its H1 on paper per SPEC §3.4, §4). Their posters, where
  * they have any, are still scenes.
  *
- * The /demos hub is Glas (demos v4): its H1 sits on the living field under
- * glass plates, not on a poster band. Glas text contrast (4.5:1 with no credit
- * for blur) is held by src/lib/glas.test.ts; band or poster text added to the
- * hub later is still measured here.
+ * The /demos hub has its H1 on white and no poster band; its pictures are
+ * aria-hidden drawings. Band or poster text added to the hub later is still
+ * measured here.
  */
 const PAPER_HERO_ROUTES = new Set<string>(["/", "/workshops", "/kurse", "/demos"]);
 /**

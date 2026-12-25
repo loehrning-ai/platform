@@ -34,4 +34,22 @@ describe("root not-found boundary", () => {
       );
     },
   );
+
+  it.each([
+    ["de", ["/tests", "/workshops", "/kurse", "/blog"]],
+    ["en", ["/en/tests", "/en/workshops", "/en/kurse", "/en/blog"]],
+  ] as const)(
+    "offers the main routes and a way to report the link in %s",
+    async (locale, hrefs) => {
+      getRequestLocaleMock.mockResolvedValue(locale);
+      render(await NotFound());
+
+      const links = screen
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href"));
+      expect(links).toEqual(expect.arrayContaining([...hrefs]));
+      expect(links).toContain("mailto:tim@loehrning.ai");
+      expect(screen.getByText("404")).toBeInTheDocument();
+    },
+  );
 });

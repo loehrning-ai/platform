@@ -1,36 +1,45 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
+import {
+  SITE_CONTAINER,
+  SITE_H1,
+  SITE_H2,
+  SITE_LEAD,
+  SITE_LINK,
+} from "@/components/site/classes";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { readRootLicensePolicy } from "@/features/open-source/lib/license-policy.server";
+import { GITHUB_ORG } from "@/lib/seo/entity";
 import { createPublicPageMetadata } from "@/lib/seo/page-metadata";
+
+const REPOSITORY_FILES = `${GITHUB_ORG.url}/platform/blob/main`;
 
 const LICENSE_PAGE_COPY = {
   de: {
     title: "Lizenzrichtlinie",
     description:
-      "Verbindliche Lizenzzuordnung für Code, Lerninhalte, Medien, Schriften und Marken der loehrning.ai Lernplattform.",
-    back: "Open Source",
-    eyebrow: "Repository-Richtlinie",
-    introduction:
-      "Diese Seite wird beim Build direkt aus der verbindlichen Datei",
-    introductionAfter:
-      "im Repository-Stamm erzeugt. Der folgende Richtlinientext steht im englischen Original; er ist keine getrennte redaktionelle Kopie.",
-    digest: "SHA-256 des Richtlinientexts",
+      "Welche Lizenz für Code, Kurstexte, Bilder, Schriften und Marken von loehrning.ai gilt.",
+    back: "Alle Apps",
+    lead: "Hier steht, was du aus dem Code und den Inhalten dieser Website verwenden darfst. Es gilt der englische Text.",
+    sourceBefore: "Der Text kommt unverändert aus",
+    sourceLink: "LICENSE_POLICY.md auf GitHub",
+    digest: "SHA-256 der Datei:",
+    externalTab: ", öffnet in neuem Tab",
   },
   en: {
     title: "License policy",
     description:
-      "Binding license allocation for code, course content, media, fonts, and trademarks in the loehrning.ai learning platform.",
-    back: "Open source",
-    eyebrow: "Repository policy",
-    introduction:
-      "This page is generated at build time directly from the binding",
-    introductionAfter:
-      "file at the repository root. The policy below is the English original, not a separate editorial copy.",
-    digest: "SHA-256 of the policy text",
+      "Which license covers the code, course texts, pictures, fonts and trademarks of loehrning.ai.",
+    back: "All apps",
+    lead: "This page says what you may use from the code and the content of this website.",
+    sourceBefore: "The text comes unchanged from",
+    sourceLink: "LICENSE_POLICY.md on GitHub",
+    digest: "SHA-256 of the file:",
+    externalTab: ", opens in a new tab",
   },
 } as const;
 
@@ -63,50 +72,114 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const TEXT_LINK =
+  "font-bold underline decoration-1 underline-offset-4 outline-none hover:decoration-[3px] focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-foreground";
+
+/** Paths in the file are relative to the repository root. */
+function policyComponents(externalTab: string): Components {
+  return {
+    a: ({ href = "", children }) => (
+      <a
+        href={href.startsWith("https://") ? href : `${REPOSITORY_FILES}/${href}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${TEXT_LINK} [overflow-wrap:anywhere]`}
+      >
+        {children}
+        <span className="sr-only">{externalTab}</span>
+      </a>
+    ),
+    ul: ({ children }) => (
+      <ul className="list-disc space-y-1.5 pl-5">{children}</ul>
+    ),
+    code: ({ children }) => (
+      <code className="font-mono text-[0.9375rem] [overflow-wrap:anywhere]">
+        {children}
+      </code>
+    ),
+  };
+}
+
+/** The file's title and opening, then one part per `##` heading. */
+function policyParts(markdown: string) {
+  const [opening = "", ...parts] = markdown.split(/^## /m);
+  return {
+    opening: opening.replace(/^# .*\n+/, ""),
+    parts: parts.map((part) => {
+      const end = part.indexOf("\n");
+      return { title: part.slice(0, end).trim(), text: part.slice(end + 1) };
+    }),
+  };
+}
+
 export default async function LicensePolicyPage() {
   const locale = await getRequestLocale();
   const copy = LICENSE_PAGE_COPY[locale];
   const policy = readRootLicensePolicy();
+  const { opening, parts } = policyParts(policy.markdown);
+  const components = policyComponents(copy.externalTab);
+  const markdown = (text: string) => (
+    <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      {text}
+    </ReactMarkdown>
+  );
 
   return (
-    <section className="py-8 sm:py-12" aria-labelledby="license-policy-title">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <Link
-          href={localizeHref("/open-source", locale)}
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-        >
-          <ArrowLeft size={15} aria-hidden="true" />
+    <article aria-labelledby="license-policy-title">
+      <header className={`${SITE_CONTAINER} pb-10 pt-4 lg:pb-16 lg:pt-8`}>
+        <Link href={localizeHref("/open-source", locale)} className={SITE_LINK}>
           {copy.back}
         </Link>
-        <div className="mt-4 h-[3px] w-16 bg-brand-orange" />
-        <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[0.16em] text-brand-orange">
-          {copy.eyebrow}
-        </p>
-        <h1
-          id="license-policy-title"
-          className="mt-3 text-[clamp(2.25rem,4vw,4rem)] font-bold leading-[0.96] tracking-[-0.04em]"
-        >
+        <h1 id="license-policy-title" className={`${SITE_H1} mt-5`}>
           {copy.title}
         </h1>
-        <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted-foreground">
-          {copy.introduction}{" "}
-          <code className="text-foreground">LICENSE_POLICY.md</code>{" "}
-          {copy.introductionAfter}
+        <p className={`${SITE_LEAD} mt-5 max-w-[52ch] text-muted-foreground`}>
+          {copy.lead}
         </p>
-        <dl className="mt-4 border border-border border-l-[3px] border-l-brand-orange bg-card p-4 text-sm">
-          <div>
-            <dt className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
-              {copy.digest}
-            </dt>
-            <dd className="mt-2 break-all font-mono text-xs text-foreground">
-              {policy.sha256}
-            </dd>
-          </div>
-        </dl>
-        <pre className="mt-6 overflow-x-auto whitespace-pre-wrap border border-border bg-card p-4 font-mono text-sm leading-relaxed text-foreground sm:p-5">
-          <code>{policy.markdown}</code>
-        </pre>
+      </header>
+
+      <div className={SITE_CONTAINER} lang="en">
+        <div className="max-w-[62ch] space-y-4 pb-10 text-lg leading-relaxed lg:pb-14">
+          {markdown(opening)}
+        </div>
+        {parts.map((part) => (
+          <section
+            key={part.title}
+            className="grid gap-x-16 gap-y-4 border-t border-foreground py-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-10"
+          >
+            <h2 className={`${SITE_H2} max-w-[18ch] lg:text-4xl`}>
+              {part.title}
+            </h2>
+            <div className="min-w-0 max-w-[62ch] space-y-4 text-[1.0625rem] leading-relaxed">
+              {markdown(part.text)}
+            </div>
+          </section>
+        ))}
       </div>
-    </section>
+
+      <div className={`${SITE_CONTAINER} pb-16 lg:pb-24`}>
+        <div className="space-y-2 border-t border-foreground pt-7 text-base leading-relaxed text-muted-foreground">
+          <p>
+            {copy.sourceBefore}{" "}
+            <a
+              href={`${REPOSITORY_FILES}/LICENSE_POLICY.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={TEXT_LINK}
+            >
+              {copy.sourceLink}
+              <span className="sr-only">{copy.externalTab}</span>
+            </a>
+            .
+          </p>
+          <p>
+            {copy.digest}{" "}
+            <code className="break-all font-mono text-[0.9375rem]">
+              {policy.sha256}
+            </code>
+          </p>
+        </div>
+      </div>
+    </article>
   );
 }

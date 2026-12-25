@@ -60,11 +60,14 @@ describe("src/app/global-error.tsx", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Die Anwendung konnte nicht geladen werden.",
     );
+    expect(screen.getByText(/^Versuch es noch einmal\./)).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Ein unerwarteter Fehler ist aufgetreten.",
-      ),
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "Zur Startseite" }),
+    ).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Fehler melden" })).toHaveAttribute(
+      "href",
+      "mailto:tim@loehrning.ai",
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Erneut laden" }));
     expect(reset).toHaveBeenCalledTimes(1);
@@ -89,8 +92,8 @@ describe("src/app/global-error.tsx", () => {
     expect(screen.getByText("Fehler-ID: 3123456789")).toHaveStyle({
       color: "#4f4640",
     });
-    // Paper, never a black ground.
-    expect(document.body).toHaveStyle({ backgroundColor: "#f7f1e7" });
+    // White paper, never a black ground.
+    expect(document.body).toHaveStyle({ backgroundColor: "#ffffff" });
 
     consoleError.mockRestore();
   });
@@ -108,6 +111,10 @@ describe("src/app/global-error.tsx", () => {
       "The application could not be loaded.",
     );
     expect(screen.getByRole("button", { name: "Retry" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute(
+      "href",
+      "/en",
+    );
 
     consoleError.mockRestore();
   });

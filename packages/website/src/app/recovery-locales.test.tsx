@@ -65,11 +65,11 @@ describe("localized recovery boundaries", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "The artifact page could not be loaded.",
+        name: "The page could not be loaded",
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Back to the directory" }),
+      screen.getByRole("link", { name: "All apps" }),
     ).toHaveAttribute("href", "/en/open-source");
     fireEvent.click(screen.getByRole("button", { name: "Reload" }));
     expect(reset).toHaveBeenCalledTimes(1);

@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { SITE_H3, SITE_LINK, SITE_ROW } from "@/components/site/classes";
+import { cx } from "@/components/werk/cx";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import type { AccountPageCopy } from "../account-copy";
 import { KONTO_SECTION_IDS } from "./account-data";
 import { ACCOUNT_CONTROLS_COPY } from "./region-copy";
+import { KONTO_TEXT, KontoSectionFrame } from "./section-frame";
 
 /**
  * Konto verwalten: where the learner's data is, and where the controls for it
@@ -30,81 +33,56 @@ export function KontoVerwaltenSection({
   const privacyHref = localizeHref("/konto/datenschutz", locale);
 
   return (
-    <section
+    <KontoSectionFrame
       id={KONTO_SECTION_IDS.verwalten}
-      aria-labelledby="konto-verwalten-heading"
-      className="mt-12 scroll-mt-24"
+      title={copy.sectionSettings}
+      intro={controls.intro}
     >
-      <h2
-        id="konto-verwalten-heading"
-        className="text-2xl font-bold tracking-[-0.03em] text-foreground"
-      >
-        {copy.sectionSettings}
-      </h2>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        {controls.intro}
-      </p>
-
-      {/* Export, reset and deletion. The deletion row carries the destructive
-          accent so the irreversible control is not one grey row among three. */}
-      <ul className="mt-4 grid gap-px border border-border bg-border">
+      {/* Export, reset and deletion. Deletion says in words that it is final
+          and carries the destructive colour on top. */}
+      <ul className="border-b border-hairline">
         {controls.items.map((item) => (
-          <li key={item.id} className="bg-background">
+          <li
+            key={item.id}
+            className="border-t border-hairline first:border-t-0"
+          >
             <Link
               href={privacyHref}
-              className={`flex min-h-11 flex-col justify-center gap-1 border-l-[3px] px-3 py-2.5 hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
-                item.id === "delete"
-                  ? "border-l-red-700"
-                  : "border-l-brand-orange"
-              }`}
+              data-konto-control={item.id}
+              className={cx(
+                SITE_ROW,
+                "min-h-11 py-5",
+                item.id === "export" && "pt-0",
+              )}
             >
-              <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <span className="text-sm font-semibold text-foreground">
-                  {item.title}
-                </span>{" "}
-                <span
-                  className={`font-mono text-xs font-bold uppercase tracking-[0.08em] ${
-                    item.id === "delete"
-                      ? "text-destructive"
-                      : "text-brand-orange"
-                  }`}
-                >
-                  {item.action} <span aria-hidden="true">→</span>
-                </span>
-              </span>
-              <span className="text-sm leading-relaxed text-muted-foreground">
-                {item.body}
-              </span>
+              <span
+                className={cx(
+                  SITE_H3,
+                  "underline decoration-1 underline-offset-[5px] group-hover:decoration-[3px]",
+                  item.id === "delete" && "text-destructive",
+                )}
+              >
+                {item.title}
+              </span>{" "}
+              <span className={cx(KONTO_TEXT, "mt-2 block")}>{item.body}</span>
             </Link>
           </li>
         ))}
       </ul>
 
       {/* Storage and legacy-export disclosure */}
-      <div className="mt-4 border border-border border-l-[3px] border-l-brand-orange p-4">
-        <p className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground">
-          {copy.localDataHeading}
-        </p>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          {copy.localDataBody}
-        </p>
-      </div>
+      <h3 className={cx(SITE_H3, "mt-12")}>{copy.localDataHeading}</h3>
+      <p className={cx(KONTO_TEXT, "mt-2")}>{copy.localDataBody}</p>
 
-      <nav
-        aria-label={copy.privacyNavigationLabel}
-        className="mt-4 border-t border-border pt-4"
-      >
-        <p className="text-sm text-muted-foreground">
-          <Link
-            href={privacyHref}
-            className="inline-flex min-h-11 items-center font-mono text-xs font-bold uppercase tracking-[0.08em] text-brand-orange underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-          >
-            {copy.privacyLink}
-          </Link>
-          {": "}
-          {copy.privacySummary}
-        </p>
+      <nav aria-label={copy.privacyNavigationLabel} className="mt-6">
+        <Link
+          href={privacyHref}
+          className={cx(SITE_LINK, "text-[1.0625rem]")}
+        >
+          {copy.privacyLink}
+        </Link>
+        <p className={KONTO_TEXT}>{copy.privacySummary}</p>
       </nav>
-    </section>
+    </KontoSectionFrame>
   );
 }

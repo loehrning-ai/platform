@@ -1,31 +1,47 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { JsonLd, ORG_ID, SITE_URL } from "@/lib/seo/json-ld";
+import { PageHead } from "@/components/site/page-head";
 import {
-  TECHNICAL_COURSE_LEDGER_LINK_CLASS,
-  TECHNICAL_COURSE_PRIMARY_ACTION_CLASS,
-  TECHNICAL_COURSE_SECONDARY_ACTION_CLASS,
-  TechnicalCourseFrame,
-  TechnicalCourseHeader,
-} from "@/features/courses/components/technical-course-landing";
+  SITE_CONTAINER,
+  SITE_H2,
+  SITE_LINK,
+  SITE_ROW,
+  SITE_ROW_TITLE,
+} from "@/components/site/classes";
 import {
-  CourseBlockLedger,
-  CourseBoundaryColumn,
-  CourseBoundaryDetails,
-  CourseLandingSection,
-  CourseNoteList,
-  CourseOutcomeList,
+  courseExcerpt,
+  CourseLanding,
+  CourseLessonPlan,
+  CourseNote,
+  CourseNotes,
+  CourseOutcomes,
+  CoursePicture,
+  CourseStart,
+  finalQuizFacts,
+  lessonTask,
+  type CourseExcerpt,
 } from "@/features/courses/components/course-landing-sections";
 import { TechnicalCourseProgressBar } from "@/features/courses/components/technical-course-progress";
-import { getRequestLocale } from "@/lib/i18n/request-locale";
+import { getAiNativeTrustSignals } from "@/features/courses/ai-native/lib/content";
+import {
+  getCourseMeta,
+  getModuleLessons,
+  getModules,
+} from "@/features/courses/ai-native/lib/data";
+import { getGlossaryEntries } from "@/features/courses/ai-native/lib/glossary";
+import { getCourseConfig } from "@/features/courses/core/data";
 import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
+import { evaluateNumber } from "@/features/courses/lesson-engine/lib/expression";
+import type { CalculatorProps } from "@/features/courses/widgets/components/lab/calculator";
+import { getRequestLocale } from "@/lib/i18n/request-locale";
 import {
   buildLocaleAlternates,
   localizeHref,
   type Locale,
 } from "@/lib/i18n/locale";
-import { getCourseMeta, getModules } from "@/features/courses/ai-native/lib/data";
-import { getAiNativeTrustSignals } from "@/features/courses/ai-native/lib/content";
+import { JsonLd, ORG_ID, SITE_URL } from "@/lib/seo/json-ld";
+
+type QuizFacts = ReturnType<typeof finalQuizFacts>;
 
 const COURSE_PATH = "/ai-native";
 
@@ -48,39 +64,69 @@ const LANDING_COPY = {
       "zitierte KI-Antworten gegen Quellen prüfen",
       "einen Ablauf mit Prüfungen, Fehlerpfad und Freigabe testen",
     ],
-    eyebrow: "Mit KI arbeiten · kostenlos",
-    heading: "Erst messen. Dann automatisieren.",
+    heading: "Mit KI arbeiten: erst messen, dann automatisieren",
     intro:
-      "Für alle, die KI in der eigenen Arbeit einsetzen. Du misst, ob sich KI für eine Aufgabe lohnt, begrenzt, was ein Werkzeug sehen und tun darf, und testest einen Ablauf mit präparierten Fehlern, bis er hält. Jede Lektion: eine Idee mit Quelle, eine Übung, zwei Fragen.",
-    scopeLead: "Abgrenzung:",
-    scopeBefore: "Dieser Kurs betrifft deine eigene tägliche Arbeit. ",
-    scopeLink: "AI-Native Operator",
-    scopeAfter: " behandelt KI auf Ebene der ganzen Organisation.",
+      "Du misst, ob sich KI für eine Aufgabe lohnt, und legst fest, was ein Werkzeug sehen und tun darf. Danach baust du einen Ablauf und testest ihn mit vorbereiteten Fehlern.",
     start: "Mit Lektion 1 beginnen",
     workspace: "Kursübersicht öffnen",
-    factsLabel: "Auf einen Blick",
+    facts: (minutes: number) =>
+      `Die neun Lektionen dauern zusammen etwa ${minutes} Minuten. Der Kurs kostet nichts, du brauchst nur ein Lernkonto. Er gilt für jedes KI-Werkzeug.`,
     progressLabel: "Fortschritt in Mit KI arbeiten",
     lessonsLabel: "Lektionen",
-    outcomesHeading: "Was du danach kannst",
+    outcomesHeading: "Das kannst du danach",
     outcomes: [
-      { title: "Messen, ob sich KI für eine Aufgabe netto lohnt, und die richtigen Aufgaben zuerst wählen" },
-      { title: "Dauerhaften Kontext schlank halten und Werkzeugrechte so vergeben, dass Prompt-Injection wenig anrichten kann" },
-      { title: "Zitierte Antworten gegen Quellen prüfen und veraltete Notizen erkennen" },
-      { title: "Einen Ablauf mit Prüfungen, Fehlerpfad und Freigabe testen und einen Pilot mit Stoppkriterium planen" },
+      "Du misst, ob KI bei einer Aufgabe unterm Strich Zeit spart, und wählst die Aufgaben, mit denen du anfängst.",
+      "Du gibst einem Werkzeug nur die Rechte, die es braucht. Eine eingeschleuste Anweisung kann dann wenig anrichten.",
+      "Du prüfst zitierte Antworten an der Quelle und erkennst veraltete Notizen.",
+      "Du testest einen Ablauf mit Prüfungen und Freigabe und planst einen Pilot, der ein klares Ende hat.",
     ],
-    modulesHeading: "Module",
-    topicsLabel: "Lektionen im Modul",
-    resourcesHeading: "Außerdem",
+    excerpt: {
+      heading: "Wie lange dauert es wirklich?",
+      body: ({ rework, reworkMinutes }: { rework: string; reworkMinutes: string }) =>
+        `Mit KI ist der Entwurf schnell da. Dazu kommen das Prüfen und die Nacharbeit, in diesem Beispiel bei ${rework} der Durchgänge und dann ${reworkMinutes} Minuten.`,
+      total: "Mit KI zusammen",
+      unit: "Min.",
+      saved: (minutes: string) =>
+        `Übrig bleiben ${minutes} Minuten pro Durchgang.`,
+      source: (lesson: number) =>
+        `In Lektion ${lesson} rechnest du das mit einer eigenen Aufgabe durch.`,
+    },
+    curriculumHeading: "Lehrplan",
+    curriculumIntro:
+      "Zu jeder Lektion gehören eine Übung und zwei Fragen. Die Lektionen öffnen sich, sobald du mit deinem Lernkonto angemeldet bist.",
+    minutes: (count: number) => `${count} Min.`,
+    quiz: ({ questions, minutes, percent }: QuizFacts) =>
+      `Nach der letzten Lektion öffnet sich ein Abschlussquiz mit ${questions} Fragen und ${minutes} Minuten Zeit. Ab ${percent} Prozent hast du bestanden und kannst deine Teilnahmebestätigung als PDF herunterladen.`,
+    scopeBefore: "Dieser Kurs betrifft deine eigene tägliche Arbeit. Der Kurs ",
+    scopeLink: "AI-Native Operator",
+    scopeAfter: " behandelt KI auf Ebene der ganzen Organisation.",
+    resourcesHeading: "Passt dazu",
     resources: [
-      { href: "/ai-native/glossar", label: "Glossar", output: "16 Begriffe" },
-      { href: "/demos", label: "Praxisbeispiele", output: "Übungen aus den Workshops, mit erfundenen Daten" },
-      { href: "/ki-fuehrerschein", label: "KI-Führerschein", output: "Empfohlener Einstieg" },
+      {
+        href: "/ki-fuehrerschein",
+        label: "KI-Führerschein",
+        output: "Der Kurs davor. Er zeigt, welche Daten in ein KI-Tool dürfen.",
+      },
+      {
+        href: "/ai-native/glossar",
+        label: "Glossar",
+        output: (terms: number) => `${terms} Begriffe aus dem Kurs, ohne Anmeldung lesbar.`,
+      },
+      {
+        href: "/demos",
+        label: "Praxisbeispiele",
+        output: "Übungen aus den Workshops, mit erfundenen Daten.",
+      },
     ],
-    boundarySummary: "Zugang, Nachweis und Herkunft",
-    boundary: [
+    notesHeading: "Gut zu wissen",
+    accessHeading: "Zugang und Übungen",
+    access: [
       "Der Kurs braucht ein kostenloses Lernkonto, ohne Zahlungsdaten.",
       "Die Live-Übung nutzt ein echtes Modell, wenn der Live-Modus verfügbar ist. Sonst siehst du aufgezeichnete, als solche gekennzeichnete Beispiele.",
-      "Der Kurs erklärt keine einzelnen Produkte. Wie du Werkzeuge einrichtest, steht in deren Dokumentation; die Prinzipien hier gelten für jedes.",
+      "Der Kurs erklärt keine einzelnen Produkte. Wie du Werkzeuge einrichtest, steht in deren Dokumentation.",
+    ],
+    recordHeading: "Nachweis und Herkunft",
+    record: [
       "Die lokale Teilnahmebestätigung beruht auf gespeichertem Fortschritt und Selbstprüfung und ist keine externe Prüfung, Akkreditierung oder Konformitätsbestätigung.",
     ],
   },
@@ -100,39 +146,68 @@ const LANDING_COPY = {
       "check cited AI answers against sources",
       "test a workflow with checks, a fallback path and approval",
     ],
-    eyebrow: "Working with AI · free",
-    heading: "Measure first. Then automate.",
+    heading: "Working with AI: measure first, then automate",
     intro:
-      "For anyone using AI in their own work. You measure whether AI pays off for a task, limit what a tool may see and do, and test a workflow with booby-trapped errors until it holds. Every lesson: one idea with a source, one exercise, two questions.",
-    scopeLead: "Scope:",
-    scopeBefore: "This course is about your own daily work. ",
-    scopeLink: "AI-Native Operator",
-    scopeAfter: " covers AI at the level of the whole organisation.",
+      "You measure whether AI pays off for a task and decide what a tool may see and do. Then you build a workflow and test it with prepared errors.",
     start: "Start with lesson 1",
     workspace: "Open course hub",
-    factsLabel: "At a glance",
+    facts: (minutes: number) =>
+      `The nine lessons take about ${minutes} minutes in total. The course costs nothing, all you need is a learning account. It applies to any AI tool.`,
     progressLabel: "Working with AI progress",
     lessonsLabel: "lessons",
     outcomesHeading: "What you can do afterwards",
     outcomes: [
-      { title: "Measure whether AI pays off net for a task and pick the right tasks first" },
-      { title: "Keep persistent context lean and grant tool permissions so prompt injection can do little damage" },
-      { title: "Check cited answers against sources and spot stale notes" },
-      { title: "Test a workflow with checks, a fallback path and approval, and plan a pilot with a stop criterion" },
+      "You measure whether AI saves time on a task once everything is counted, and pick the tasks to start with.",
+      "You give a tool only the permissions it needs, so an injected instruction can do little damage.",
+      "You check cited answers at the source and spot stale notes.",
+      "You test a workflow with checks and approval, and plan a pilot that has a clear end.",
     ],
-    modulesHeading: "Modules",
-    topicsLabel: "Lessons in this module",
-    resourcesHeading: "Also useful",
+    excerpt: {
+      heading: "How long does it really take?",
+      body: ({ rework, reworkMinutes }: { rework: string; reworkMinutes: string }) =>
+        `With AI the draft is there quickly. Then come review and rework, in this example on ${rework} of runs, at ${reworkMinutes} minutes each.`,
+      total: "With AI in total",
+      unit: "min",
+      saved: (minutes: string) => `That leaves ${minutes} minutes per run.`,
+      source: (lesson: number) =>
+        `In lesson ${lesson} you run the numbers on a task of your own.`,
+    },
+    curriculumHeading: "Course plan",
+    curriculumIntro:
+      "Every lesson comes with an exercise and two questions. The lessons open once you are signed in with your learning account.",
+    minutes: (count: number) => `${count} min`,
+    quiz: ({ questions, minutes, percent }: QuizFacts) =>
+      `After the last lesson a final quiz opens, with ${questions} questions and ${minutes} minutes to answer them. You pass with ${percent} percent and can then download your certificate of participation as a PDF.`,
+    scopeBefore: "This course is about your own daily work. The course ",
+    scopeLink: "AI-Native Operator",
+    scopeAfter: " covers AI at the level of the whole organisation.",
+    resourcesHeading: "Goes well with it",
     resources: [
-      { href: "/ai-native/glossar", label: "Glossary", output: "16 terms" },
-      { href: "/demos", label: "Practice examples", output: "Workshop exercises on invented data" },
-      { href: "/ki-fuehrerschein", label: "Everyday AI Literacy", output: "Recommended first" },
+      {
+        href: "/ki-fuehrerschein",
+        label: "Everyday AI Literacy",
+        output: "The course before this one. It shows which data may go into an AI tool.",
+      },
+      {
+        href: "/ai-native/glossar",
+        label: "Glossary",
+        output: (terms: number) => `${terms} terms from the course, open without an account.`,
+      },
+      {
+        href: "/demos",
+        label: "Practice examples",
+        output: "Workshop exercises on invented data.",
+      },
     ],
-    boundarySummary: "Access, record, and provenance",
-    boundary: [
+    notesHeading: "Good to know",
+    accessHeading: "Access and exercises",
+    access: [
       "The course needs a free learning account, with no payment details.",
       "The live exercise uses a real model when live mode is available. Otherwise you see recorded examples, labelled as such.",
-      "The course does not teach individual products. How to set up a tool is in its documentation; the principles here apply to any of them.",
+      "The course does not teach individual products. How to set up a tool is in its documentation.",
+    ],
+    recordHeading: "Record and provenance",
+    record: [
       "The local completion record rests on stored progress and self-review and is not an external examination, accreditation or compliance finding.",
     ],
   },
@@ -159,15 +234,13 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       locale: locale === "en" ? "en_GB" : "de_DE",
       alternateLocale: [locale === "en" ? "de_DE" : "en_GB"],
-      // The share image is this route's opengraph-image.tsx (the Lemons card, SPEC §3.15).
+      // The share image is this route's opengraph-image.tsx (the Lemons card).
     },
   };
 }
 
-// Breadcrumb + Course @graph (shared course architecture): mirrors the KI-Führerschein
-// and EU-AI-Act landing pages so all three courses emit a breadcrumb trail and
-// a free-access Course node. The breadcrumb runs Start → Kurse → AI-Native so
-// the new /kurse hub is part of the indexed trail.
+// Breadcrumb and free Course node, as on the other three course pages. The
+// trail runs Start, Kurse, this course, so /kurse is part of it.
 function buildCourseJsonLd(locale: Locale) {
   const copy = LANDING_COPY[locale];
   const meta = getCourseMeta(locale);
@@ -220,6 +293,93 @@ function buildCourseJsonLd(locale: Locale) {
   };
 }
 
+type LandingCopy = (typeof LANDING_COPY)[Locale];
+
+/**
+ * The first lesson's calculation with its own start values: one bar without
+ * AI, and the steps with AI laid end to end so they add up to their total.
+ */
+function NetTimeFigure({
+  excerpt,
+  copy,
+  locale,
+}: {
+  readonly excerpt: CourseExcerpt<CalculatorProps>;
+  readonly copy: LandingCopy["excerpt"];
+  readonly locale: Locale;
+}) {
+  const { chart, inputs, outputs } = excerpt.exercise.props;
+  const language = locale === "en" ? "en-GB" : "de-DE";
+  const number = (value: number) =>
+    new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(value);
+  const scope: Record<string, number> = Object.fromEntries(
+    inputs.map((input) => [input.id, input.default]),
+  );
+  for (const output of outputs) {
+    scope[output.id] = evaluateNumber(output.formula, scope);
+  }
+  const [without, ...steps] = (chart?.bars ?? []).map((bar) => ({
+    label: bar.label,
+    value: evaluateNumber(bar.formula, scope),
+  }));
+  if (!without) return null;
+  const rows = [
+    { ...without, from: 0, ai: false },
+    ...steps.map((step, index) => ({
+      ...step,
+      from: steps
+        .slice(0, index)
+        .reduce((sum, previous) => sum + previous.value, 0),
+      ai: true,
+    })),
+    { label: copy.total, value: scope.withAi, from: 0, ai: true },
+  ];
+  const longest = Math.max(...rows.map((row) => row.from + row.value));
+
+  return (
+    <section className="min-w-0">
+      <h2 className={SITE_H2}>{copy.heading}</h2>
+      <p className="mt-4 max-w-[56ch] text-lg leading-relaxed text-muted-foreground">
+        {copy.body({
+          rework: new Intl.NumberFormat(language, { style: "percent" }).format(
+            scope.rework,
+          ),
+          reworkMinutes: number(scope.reworkMin),
+        })}
+      </p>
+      <dl className="mt-7 border-b border-foreground">
+        {rows.map((row, index) => (
+          <div
+            key={row.label}
+            className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 py-3.5 ${
+              index === 0 || index === 1 || index === rows.length - 1
+                ? "border-t border-foreground"
+                : ""
+            } ${index === 0 || index === rows.length - 1 ? "font-bold" : ""}`}
+          >
+            <dt className="min-w-0 text-[1.0625rem]">{row.label}</dt>
+            <dd className="text-right text-[1.0625rem] tabular-nums">
+              {number(row.value)} {copy.unit}
+            </dd>
+            <span aria-hidden="true" className="col-span-2 block h-5">
+              <span
+                className={`block h-full min-w-1 rounded-r-[4px] ${row.ai ? "bg-[#2747b5]" : "bg-[#827970]"}`}
+                style={{
+                  marginLeft: `${(row.from / longest) * 100}%`,
+                  width: `${(row.value / longest) * 100}%`,
+                }}
+              />
+            </span>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-5 max-w-[56ch] text-lg leading-relaxed">
+        {copy.saved(number(scope.saved))} {copy.source(excerpt.position)}
+      </p>
+    </section>
+  );
+}
+
 export default async function AiNativePage() {
   const locale = resolveFoundationCourseContentLocale(
     "ai-native",
@@ -227,143 +387,149 @@ export default async function AiNativePage() {
   );
   const copy = LANDING_COPY[locale];
   const meta = getCourseMeta(locale);
-  const modules = getModules(locale);
+  const modules = await Promise.all(
+    getModules(locale).map(async (module) => ({
+      ...module,
+      lessons: await getModuleLessons(module.id, locale),
+    })),
+  );
   // Lessons include their exercise, so the module minutes are the course time.
   const courseMinutes =
     Math.round(
       modules.reduce((sum, module) => sum + module.durationMinutes, 0) / 10,
     ) * 10;
-  const trustSignals = getAiNativeTrustSignals(locale);
-  const firstLessonHref = localizeHref(
-    "/ai-native/kurs/modul_1/messen-1-1",
-    locale,
+  const netTime = courseExcerpt<CalculatorProps>(
+    modules.flatMap((module) => module.lessons),
+    "messen-1-1",
+    "calculator",
   );
+  const terms = getGlossaryEntries(locale).length;
 
   return (
     <>
       <JsonLd data={buildCourseJsonLd(locale)} id="ai-native-landing-jsonld" />
-      <TechnicalCourseFrame courseId="ai-native" lang={locale}>
-        <TechnicalCourseHeader
-          eyebrow={copy.eyebrow}
+      <CourseLanding courseId="ai-native" lang={locale}>
+        {/* From lg the picture fills the band's right side to the page edge. */}
+        <PageHead
+          band="apricot"
           title={copy.heading}
-          intro={copy.intro}
-          primaryAction={
-            <Link
-              href={firstLessonHref}
-              prefetch={false}
-              className={TECHNICAL_COURSE_PRIMARY_ACTION_CLASS}
-            >
-              {copy.start} <span aria-hidden="true">→</span>
-            </Link>
+          titleClassName="max-w-[15ch]"
+          lead={copy.intro}
+          className="relative max-lg:[&>div]:pb-0"
+          picture={
+            <div className="max-lg:-mx-5 max-lg:sm:-mx-8 lg:absolute lg:inset-y-0 lg:right-0 lg:w-[43%]">
+              <CoursePicture
+                slug="ai-native"
+                sizes="(min-width: 1024px) 100rem, 180vw"
+                className="aspect-[4/3] lg:aspect-auto lg:h-full"
+              />
+            </div>
           }
-          secondaryAction={
-            <Link
-              href={localizeHref("/ai-native/kurs", locale)}
-              prefetch={false}
-              className={TECHNICAL_COURSE_SECONDARY_ACTION_CLASS}
-            >
-              {copy.workspace}
-            </Link>
-          }
-          facts={[
-            `${meta.totalModules} ${locale === "de" ? "Module" : "modules"}`,
-            `${meta.totalLessons} ${copy.lessonsLabel}`,
-            locale === "de"
-              ? `ca. ${courseMinutes} Min. mit Übungen`
-              : `About ${courseMinutes} min with exercises`,
-          ]}
-          factsLabel={copy.factsLabel}
-          progress={
-            <TechnicalCourseProgressBar
-              courseSlug="ai-native"
-              totalLessons={meta.totalLessons}
-              label={copy.progressLabel}
-              unitLabel={copy.lessonsLabel}
-            />
-          }
-        />
-
-        <p
-          data-course-scope
-          className="mt-8 max-w-[65ch] text-body leading-relaxed text-foreground"
         >
-          <strong>{copy.scopeLead}</strong> {copy.scopeBefore}
-          <Link
-            href={localizeHref(OPERATOR_PATH, locale)}
-            prefetch={false}
-            // Vertical padding lifts the in-sentence link to the 44px target
-            // floor; the matching negative margin keeps the line box, so the
-            // paragraph's rhythm does not change.
-            className="-my-3 inline-block py-3 underline decoration-border underline-offset-4 hover:decoration-foreground"
-          >
-            {copy.scopeLink}
-          </Link>
-          {copy.scopeAfter}
-        </p>
-
-        <CourseLandingSection title={copy.outcomesHeading}>
-          <CourseOutcomeList items={copy.outcomes} />
-        </CourseLandingSection>
-
-        <CourseLandingSection title={copy.modulesHeading}>
-          <CourseBlockLedger
-            rows={modules.map((module) => ({
-              id: module.id,
-              number: String(module.number).padStart(2, "0"),
-              title: module.title,
-              description: module.description,
-              meta: `${module.lessonCount} ${copy.lessonsLabel} · ${module.durationMinutes} ${locale === "de" ? "Min." : "min"}`,
-              extra: (
-                <details className="group/topics mt-3 max-w-[60ch]">
-                  <summary
-                    aria-label={`${copy.topicsLabel}: ${module.title}`}
-                    className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-label text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground [&::-webkit-details-marker]:hidden"
-                  >
-                    {copy.topicsLabel}
-                    <span aria-hidden="true" className="group-open/topics:hidden">+</span>
-                    <span aria-hidden="true" className="hidden group-open/topics:inline">−</span>
-                  </summary>
-                  <CourseNoteList items={module.topics} />
-                </details>
-              ),
-            }))}
+          <CourseStart
+            href={localizeHref("/ai-native/kurs/modul_1/messen-1-1", locale)}
+            label={copy.start}
+            secondary={{
+              href: localizeHref("/ai-native/kurs", locale),
+              label: copy.workspace,
+            }}
+            facts={copy.facts(courseMinutes)}
+            progress={
+              <TechnicalCourseProgressBar
+                courseSlug="ai-native"
+                totalLessons={meta.totalLessons}
+                label={copy.progressLabel}
+                unitLabel={copy.lessonsLabel}
+              />
+            }
           />
-        </CourseLandingSection>
+        </PageHead>
 
-        <CourseLandingSection title={copy.resourcesHeading}>
-          <nav aria-label={copy.resourcesHeading} className="border-t border-hairline">
+        <div
+          className={`${SITE_CONTAINER} grid gap-x-16 gap-y-14 pt-14 lg:grid-cols-2 lg:pt-24`}
+        >
+          <CourseOutcomes title={copy.outcomesHeading} items={copy.outcomes} />
+          {netTime ? (
+            <NetTimeFigure
+              excerpt={netTime}
+              copy={copy.excerpt}
+              locale={locale}
+            />
+          ) : null}
+        </div>
+
+        <CourseLessonPlan
+          title={copy.curriculumHeading}
+          intro={copy.curriculumIntro}
+          modules={modules.map((module) => ({
+            id: module.id,
+            title: module.title,
+            lessons: module.lessons.map((lesson) => ({
+              id: lesson.id,
+              title: lesson.title,
+              task: lessonTask(lesson),
+              minutes: copy.minutes(lesson.durationMinutes),
+              href: localizeHref(
+                `/ai-native/kurs/${module.id}/${lesson.id}`,
+                locale,
+              ),
+            })),
+          }))}
+        >
+          <p>
+            {copy.quiz(finalQuizFacts(getCourseConfig("ai-native", locale)))}
+          </p>
+          <p data-course-scope className="mt-4">
+            {copy.scopeBefore}
+            {/* The margin keeps the 44px target from spreading the lines. */}
+            <Link
+              href={localizeHref(OPERATOR_PATH, locale)}
+              prefetch={false}
+              className={`${SITE_LINK} -my-3`}
+            >
+              {copy.scopeLink}
+            </Link>
+            {copy.scopeAfter}
+          </p>
+        </CourseLessonPlan>
+
+        <section className={`${SITE_CONTAINER} pt-16 lg:pt-28`}>
+          <h2 className={SITE_H2}>{copy.resourcesHeading}</h2>
+          <ul className="mt-6 border-b border-foreground lg:mt-8">
             {copy.resources.map((resource) => (
-              <Link
-                key={resource.href}
-                href={localizeHref(resource.href, locale)}
-                className={`${TECHNICAL_COURSE_LEDGER_LINK_CLASS} grid-cols-[minmax(0,1fr)_1.5rem] sm:grid-cols-[minmax(0,1fr)_auto_1.5rem]`}
-              >
-                <span className="break-words text-body font-semibold text-foreground">
-                  {resource.label}
-                </span>
-                <span className="hidden break-words text-caption text-muted-foreground tabular-nums sm:block sm:text-right">
-                  {resource.output}
-                </span>
-                <span
-                  className="arrow-nudge text-foreground motion-reduce:transition-none"
-                  aria-hidden="true"
+              <li key={resource.href} className="border-t border-foreground">
+                <Link
+                  href={localizeHref(resource.href, locale)}
+                  prefetch={false}
+                  className={`${SITE_ROW} grid gap-x-12 gap-y-1 py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:items-baseline`}
                 >
-                  →
-                </span>
-              </Link>
+                  <span className={SITE_ROW_TITLE}>{resource.label}</span>
+                  <span className="text-lg text-muted-foreground">
+                    {typeof resource.output === "function"
+                      ? resource.output(terms)
+                      : resource.output}
+                  </span>
+                </Link>
+              </li>
             ))}
-          </nav>
-        </CourseLandingSection>
+          </ul>
+        </section>
 
-        <CourseBoundaryDetails summary={copy.boundarySummary}>
-          <CourseBoundaryColumn>
-            <CourseNoteList items={copy.boundary} />
-          </CourseBoundaryColumn>
-          <CourseBoundaryColumn>
-            <CourseNoteList items={trustSignals} />
-          </CourseBoundaryColumn>
-        </CourseBoundaryDetails>
-      </TechnicalCourseFrame>
+        <CourseNotes title={copy.notesHeading}>
+          <CourseNote title={copy.accessHeading}>
+            {copy.access.map((note) => (
+              <p key={note}>{note}</p>
+            ))}
+          </CourseNote>
+          <CourseNote title={copy.recordHeading}>
+            {[...copy.record, ...getAiNativeTrustSignals(locale)].map(
+              (note) => (
+                <p key={note}>{note}</p>
+              ),
+            )}
+          </CourseNote>
+        </CourseNotes>
+      </CourseLanding>
     </>
   );
 }
