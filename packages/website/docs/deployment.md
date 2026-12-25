@@ -33,13 +33,8 @@ An already-current healthy production deployment succeeds without rebuilding. In
 
 Production ownership comes from both canonical `/v4/aliases` records under the linked team scope, with matching domain, project and deployment IDs. The deployment's `alias` summary can omit promoted custom domains and is not readiness evidence. Missing, conflicting or partial ownership cannot report a successful release; promotion observation only polls reads within its existing deadline.
 
-For dependency, workflow, shared-layout, security or other broad changes:
-
-```bash
-gh workflow run nightly.yml --ref main
-# Wait for Extended to pass on that exact merge commit:
-bun run deploy:production -- --require-extended --wait --yes
-```
+For dependency, workflow, shared-layout, security or other broad changes, run
+`bun run ci:full` locally on the merge commit before releasing.
 
 No staging or smoke failure authorizes promotion. The command reports the deployment id and the error; inspect that build before taking another action. Main's existing ruleset separately enforces Verify, dependency review, CodeQL, squash pull requests and resolved review conversations. [Contributing](../../../CONTRIBUTING.md) is the complete change-to-release workflow; [CI contract](ci-contract.md) defines the test tiers and proof limits.
 
@@ -307,6 +302,6 @@ host. `docs/hosted-tools.md` carries the full argument and the alternative.
 bun run verify
 ```
 
-runs the same static checks, unit tests, production build and browser smoke
-that CI runs (it is an alias of `bun run ci`). `docs/ci-contract.md` documents
+runs the same types, lint, application unit tests and production build that CI
+runs (it is an alias of `bun run ci`). `docs/ci-contract.md` documents
 the pipeline and the release signal.

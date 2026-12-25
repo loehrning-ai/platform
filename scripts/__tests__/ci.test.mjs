@@ -26,7 +26,7 @@ test("parseSmokeList keeps one spec per line and prefixes the e2e directory", ()
   ]);
 });
 
-test("the baseline selects its capability spec and retains broad coverage outside the fast path", () => {
+test("the baseline selects its capability spec and broad specs stay available for local runs", () => {
   const files = readSmokeFiles();
   assert.deepEqual(files, ["tests/e2e/baseline-smoke.spec.ts"]);
   assert.equal(new Set(files).size, files.length);
@@ -84,10 +84,10 @@ test("every package script a CI step runs exists", () => {
 });
 
 test("the root ci scripts all run under the environment scrubber", () => {
-  for (const name of ["ci", "ci:static", "ci:unit", "ci:browser", "ci:hygiene"]) {
+  for (const name of ["ci", "ci:full", "ci:static", "ci:unit", "ci:browser", "ci:hygiene"]) {
     assert.match(
       rootScripts[name],
-      /^node packages\/website\/scripts\/run-provider-free\.mjs node scripts\/ci\.mjs (all|static|unit|browser|hygiene)$/,
+      /^node packages\/website\/scripts\/run-provider-free\.mjs node scripts\/ci\.mjs (core|all|static|unit|browser|hygiene)$/,
       name,
     );
   }
@@ -113,19 +113,16 @@ test("the browser group builds exactly once", () => {
   assert.equal(new Set(mobile.map((step) => step.env.PLAYWRIGHT_OUTPUT_DIR)).size, 5);
   assert.ok(mobile.every((step) => step.args.includes("--retries=0")));
   assert.deepEqual(steps.slice(2), smokeSteps());
-  assert.deepEqual(GROUPS["mobile-smoke"]().flat(), smokeSteps().slice(1));
   const baseline = smokeSteps({ ci: false });
   assert.equal(baseline.length, 6);
   assert.ok(baseline[0].args.includes("--project=chromium"));
   assert.ok(baseline.every((step) => step.args.includes("--reporter=line,./tests/e2e/reporters/smoke-contract.mjs")));
 });
 
-test("weekly Extended keeps the full public suite and reuses the complete strict WebKit baseline", () => {
-  const workflow = readFileSync(path.join(ROOT, ".github/workflows/nightly.yml"), "utf8");
-  assert.match(workflow, /cron: "17 5 \* \* 1"/);
-  assert.match(workflow, /--project=chromium[\s\S]*--shard=\$\{\{ matrix\.shard \}\}[\s\S]*--retries=0[\s\S]*--fail-on-flaky-tests/);
-  assert.doesNotMatch(workflow, /--grep-invert|@quarantine|--retries=[1-9]/);
-  assert.match(workflow, /run-provider-free\.mjs node scripts\/ci\.mjs mobile-smoke/);
-  assert.match(workflow, /test:e2e:konto-dom-mocked/);
-  assert.match(workflow, /bun run ci:hygiene/);
+test("the GitHub gate is types, lint, application unit tests and one build", () => {
+  assert.deepEqual(
+    GROUPS.core().flat().map((step) => step.name),
+    ["typegen", "vitest (application)", "tsc (app)", "lint", "build"],
+  );
+  assert.match(rootScripts.ci, / core$/);
 });

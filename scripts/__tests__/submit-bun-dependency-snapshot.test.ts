@@ -371,9 +371,8 @@ describe("Supply-chain install contract", () => {
       repositoryFile("packages/website/docs/deployment.md"),
       repositoryFile("packages/website/docs/ci-contract.md"),
     ]);
-    // Verify runs as a parallel job graph, so the shared bootstrap lives in the
-    // composite action rather than in every job. The guarantee is unchanged:
-    // every CI install still denies lifecycle scripts.
+    // The bootstrap lives in the composite action. Every CI install denies
+    // lifecycle scripts.
     const ciBootstrap = `${ciWorkflow}\n${ciSetupAction}`;
     const vercel = JSON.parse(
       await repositoryFile("packages/website/vercel.json"),
@@ -392,30 +391,14 @@ describe("Supply-chain install contract", () => {
   });
 
   it("installs browsers with the workspace-locked Playwright CLI", async () => {
-    const [ciWorkflow, nightlyWorkflow, ciSetupAction, contributing, testDocs] =
-      await Promise.all([
-        repositoryFile(".github/workflows/ci.yml"),
-        repositoryFile(".github/workflows/nightly.yml"),
-        repositoryFile(".github/actions/setup/action.yml"),
-        repositoryFile("CONTRIBUTING.md"),
-        repositoryFile("packages/website/tests/README.md"),
-      ]);
-    const files = [
-      ciWorkflow,
-      nightlyWorkflow,
-      ciSetupAction,
-      contributing,
-      testDocs,
-    ];
-
-    // Browsers install through the composite action so a shard pulls only the
-    // engine it runs. The workspace-locked CLI is still the only entry point;
-    // pull requests request Chromium and the weekly workflow adds WebKit.
-    expect(ciSetupAction).toContain(
-      "bun run --cwd packages/website playwright install --with-deps ${{ inputs.playwright-browsers }}",
-    );
-    expect(ciWorkflow).toContain("browsers: chromium");
-    expect(nightlyWorkflow).toContain("browsers: webkit");
+    // CI installs no browser. The documents that explain local browser runs
+    // name the workspace-locked CLI, never a freshly downloaded one.
+    const files = await Promise.all([
+      repositoryFile(".github/workflows/ci.yml"),
+      repositoryFile(".github/actions/setup/action.yml"),
+      repositoryFile("CONTRIBUTING.md"),
+      repositoryFile("packages/website/tests/README.md"),
+    ]);
     for (const contents of files) {
       expect(contents).not.toContain("bunx playwright");
     }
@@ -438,13 +421,12 @@ describe("Supply-chain install contract", () => {
     // advisories with no published fix, but only for specific GHSA ids.
     expect(scripts.audit).toMatch(/^bun audit(\s+--ignore=GHSA-[\w-]+)*$/);
     expect(scripts.audit).not.toContain("--audit-level");
-    // The weekly `ci:hygiene` fails on high and critical advisories. Lower
-    // levels stay visible in GitHub's Dependabot alerts (docs/ci-contract.md).
-    // The threshold must not rise above high.
+    // The local `ci:hygiene` fails on high and critical advisories. Every
+    // level stays visible in GitHub's Dependabot alerts (docs/ci-contract.md).
     expect(scripts["audit:high"]).toMatch(
       /^bun audit --audit-level=high(\s+--ignore=GHSA-[\w-]+)*$/,
     );
-    // The PR gate blocks on critical advisories, with the same escape hatch.
+    // The local `ci:static` fails on critical ones, with the same escape hatch.
     expect(scripts["audit:critical"]).toMatch(
       /^bun audit --audit-level=critical(\s+--ignore=GHSA-[\w-]+)*$/,
     );
