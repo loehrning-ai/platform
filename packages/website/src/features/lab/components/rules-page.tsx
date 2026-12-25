@@ -65,7 +65,7 @@ const RULES: readonly {
   {
     title: "Ohne Geld der Anbieter",
     text: [
-      "Von OpenAI, Google und Microsoft nehme ich nichts an, weder Geld noch geschenkte Abos. Ich habe nie für sie gearbeitet und halte keine Anteile an ihnen oder an Meta. Geld verdienen will ich mit KI-Tests und Workshops für Firmen.",
+      "Von OpenAI, Google und Microsoft nehme ich nichts an, weder Geld noch geschenkte Abos. Ich habe nie für sie gearbeitet und halte keine Aktien von ihnen oder von Meta. Geld verdienen will ich mit KI-Tests und Workshops für Firmen.",
       "Claude, eine KI von Anthropic, hilft mir bei der Website, den Aufgaben und den Texten. Deshalb teste ich Claude in der ersten Runde nicht mit. Bei Meta war ich angestellt, auch Meta AI ist deshalb nicht dabei.",
       "Die Chats führe ich selbst, und die Antworten bewerte ich selbst.",
     ],
