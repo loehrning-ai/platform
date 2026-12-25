@@ -10,20 +10,20 @@
  * statischen Dateien liegen unter public/workshops/<slug>/ und werden vom
  * Next.js-Server ab Site-Root ausgeliefert.
  *
- * Add a new workshop by appending an entry below (or a sibling module, as
- * workshops-data-readiness.ts does); never duplicate this array in a page
+ * Add a new workshop by appending an entry below (or in the
+ * workshop's own folder, as ../datenbereitschaft-fuer-ki/workshop.ts does); never duplicate this array in a page
  * component.
  */
 
 import { demoForWorkshop } from "./demos";
 import type { Locale } from "@/lib/i18n/locale";
 import type { WorkshopKit } from "./workshop-kit";
-import { DATA_READINESS_WORKSHOP } from "@/features/workshops/datenbereitschaft-fuer-ki/workshop";
-import { FORECASTING_KIT } from "@/features/workshops/ki-prognosen-einschaetzen/kit";
-import { AUDIT_WORKSHOP } from "@/features/workshops/audit-vorbereitung-mit-ki/workshop";
-import { OFFERS_WORKSHOP } from "@/features/workshops/angebote-mit-ki-vergleichen/workshop";
-import { ROOT_CAUSE_WORKSHOP } from "@/features/workshops/ursachen-mit-ki-finden/workshop";
-import { ESG_REPORTING_WORKSHOP } from "@/features/workshops/esg-berichte-mit-ki/workshop";
+import { DATA_READINESS_WORKSHOP } from "../datenbereitschaft-fuer-ki/workshop";
+import { FORECASTING_KIT } from "../ki-prognosen-einschaetzen/kit";
+import { AUDIT_WORKSHOP } from "../audit-vorbereitung-mit-ki/workshop";
+import { OFFERS_WORKSHOP } from "../angebote-mit-ki-vergleichen/workshop";
+import { ROOT_CAUSE_WORKSHOP } from "../ursachen-mit-ki-finden/workshop";
+import { ESG_REPORTING_WORKSHOP } from "../esg-berichte-mit-ki/workshop";
 import { DECK_KEYS } from "./deck-keys-copy";
 
 /** Two-digit catalogue number. "07" is the root cause workshop (Gezeit palette). */

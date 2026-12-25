@@ -22,7 +22,7 @@ import { claimDate, claimRange } from "./dates";
 
 export interface RichContext {
   readonly locale: Locale;
-  /** The sheet's lastReviewed, formatted for the locale. */
+  /** The article's date, formatted for the locale. */
   readonly stand: string;
 }
 

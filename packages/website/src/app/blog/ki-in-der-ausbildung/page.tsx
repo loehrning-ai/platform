@@ -38,8 +38,9 @@ const POST = postBySlug(POST_SLUG);
 const DATE_PUBLISHED = POST.datePublished;
 const DATE_MODIFIED = POST.dateModified;
 
-function richContext(locale: Locale, sheet: QuestionSheet): RichContext {
-  return { locale, stand: formatSheetDate(sheet.meta.lastReviewed, locale) };
+/** The article has its own date; the question list prints its last review itself. */
+function richContext(locale: Locale): RichContext {
+  return { locale, stand: formatSheetDate(DATE_MODIFIED, locale) };
 }
 
 function countWords(text: string): number {
@@ -48,7 +49,7 @@ function countWords(text: string): number {
 
 /** Words of the article copy plus the rendered sheet, for BlogPosting.wordCount. */
 function wordCount(locale: Locale, sheet: QuestionSheet): number {
-  const context = richContext(locale, sheet);
+  const context = richContext(locale);
   const copy = POST_COPY[locale];
   const prose = [
     copy.title,
@@ -200,7 +201,7 @@ function tocItems(locale: Locale, sheet: QuestionSheet): readonly TocItem[] {
 export default async function KiInDerAusbildungPage() {
   const locale = await getRequestLocale();
   const sheet = await loadQuestionSheet(SHEET_SLUG, locale);
-  const props = { locale, sheet, context: richContext(locale, sheet) };
+  const props = { locale, sheet, context: richContext(locale) };
 
   return (
     <>

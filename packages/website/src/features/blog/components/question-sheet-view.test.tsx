@@ -144,7 +144,7 @@ describe("QuestionSheetView", () => {
       sheet.questionCount,
     );
     expect(document.body).not.toHaveTextContent("Rechtsgrundlage");
-    expect(document.body).toHaveTextContent("Last editorial review: 25 December 2026.");
+    expect(document.body).toHaveTextContent("Last editorial review: 27 September 2026.");
     const basis = document.querySelector("#frage-1 .wz-q__basis p");
     expect(basis?.textContent).toContain(`Section${NBSP}90(1)`);
     expect(

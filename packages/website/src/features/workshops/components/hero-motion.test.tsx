@@ -64,7 +64,7 @@ describe("hero-motion source contract", () => {
       const imports = [...readFileSync(join(DIR, file), "utf8").matchAll(/^import .* from "([^"]+)";/gm)].map((match) => match[1]);
       for (const specifier of imports) expect(specifier, file).toMatch(/^(?:react|(?:\.|\.\.\/[a-z-]+\/hero)\/hero-[a-z-]+)$/);
     }
-    expect(readFileSync(join(DIR, LINKS), "utf8")).toContain('import "@/features/workshops/audit-vorbereitung-mit-ki/hero/hero-links.css";');
-    expect(readFileSync(join(DIR, ROOTS), "utf8")).toContain('import "@/features/workshops/ursachen-mit-ki-finden/hero/hero-roots.css";');
+    expect(readFileSync(join(DIR, LINKS), "utf8")).toContain('import "./hero-links.css";');
+    expect(readFileSync(join(DIR, ROOTS), "utf8")).toContain('import "./hero-roots.css";');
   });
 });

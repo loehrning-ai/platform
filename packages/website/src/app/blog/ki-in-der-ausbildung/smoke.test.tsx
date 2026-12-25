@@ -359,7 +359,7 @@ describe("KiInDerAusbildungPage", () => {
       encodingFormat: "text/markdown",
       url: "https://loehrning.ai/vorlagen/ki-in-der-ausbildung-fragen.md",
       license: "https://creativecommons.org/licenses/by/4.0/",
-      dateModified: "2026-12-25",
+      dateModified: "2026-09-27",
     });
   });
 });

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ReactElement } from "react";
 import { OG_FONT_FAMILY, OG_SIZE, OgPoster } from "@/lib/plakat/og";
-import { PLAKAT, type CoursePlakat } from "@/lib/plakat/palettes";
+import { PAPER, PLAKAT, SITE_GROUNDS, type CoursePlakat } from "@/lib/plakat/palettes";
 
 /**
  * The share cards of the courses: the course's name, its title and one
@@ -11,11 +11,11 @@ import { PLAKAT, type CoursePlakat } from "@/lib/plakat/palettes";
  * the page's own sky band and shows four posters.
  */
 
-const INK = "#121212";
-const WHITE = "#ffffff";
+const INK = PAPER.druckschwarz;
+const WHITE = SITE_GROUNDS.white;
 /** The accent of the wordmark, and the sky band (components/site/bands.css). */
-const ACCENT = "#b73a15";
-const SKY = "#a9ddfc";
+const ACCENT = PAPER.mennige;
+const SKY = SITE_GROUNDS.sky;
 
 const INSET = 64;
 const FOOT_HEIGHT = 80;

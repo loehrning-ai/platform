@@ -249,6 +249,9 @@ export const PAPER = {
   mennige: "#b73a15",
 } as const;
 
+/** The site's white ground and its sky band (src/components/site/bands.css), for share cards. */
+export const SITE_GROUNDS = { white: "#ffffff", sky: "#a9ddfc" } as const;
+
 /** Share cards with a fixed scene. Workshops and courses use the maps above. */
 export const ROUTE_PLAKAT = {
   demos: "idea",
