@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { KIT_PAGE_COPY } from "@/components/workshops/kit-copy";
-import { KitPage } from "@/components/workshops/kit-page";
+import { KIT_PAGE_COPY } from "@/features/workshops/components/kit-copy";
+import { KitPage } from "@/features/workshops/components/kit-page";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { JsonLd, ORG_ID, SITE_URL } from "@/lib/seo/json-ld";
-import { workshopKitPath } from "@/lib/workshop-kit";
+import { workshopKitPath } from "@/features/workshops/catalog/workshop-kit";
 import {
   getWorkshopBySlug,
   getWorkshopKitSlugs,
   workshopKitMaterial,
-} from "@/lib/workshops";
-import { WORKSHOP_PAGE_COPY } from "../../workshop-copy";
+} from "@/features/workshops/catalog/workshops";
+import { WORKSHOP_PAGE_COPY } from "@/features/workshops/components/workshop-copy";
 
 interface Props {
   params: Promise<{ slug: string }>;

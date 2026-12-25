@@ -18,10 +18,10 @@ import {
   AGENT_HELP_COPY,
   AGENT_HELP_SECTION_IDS,
   AGENT_HELP_SECTION_ORDER,
-} from "./eigene-ki-copy";
+} from "@/features/ai-access/help/eigene-ki-copy";
 import { MCP_ENDPOINT_PATH, MCP_RATE_LIMIT_MAX } from "@/lib/mcp/config";
-import { ACCOUNT_CHAT_USER_RATE_LIMIT_MAX } from "@/lib/anthropic-chat/config";
-import { MAX_ACTIVE_TOKENS } from "@/app/konto/ki/agent-account-contract";
+import { ACCOUNT_CHAT_USER_RATE_LIMIT_MAX } from "@/features/ai-access/chat/lib/config";
+import { MAX_ACTIVE_TOKENS } from "@/features/ai-access/settings/lib/agent-account-contract";
 import { absoluteUrl } from "@/lib/seo/entity";
 
 /**

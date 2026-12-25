@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { DEMOS_PAGE_COPY } from "../../src/lib/demos-ui-copy";
+import { DEMOS_PAGE_COPY } from "../../src/features/workshops/demos/lib/demos-ui-copy";
 import { expectGlasBudget } from "./fixtures/glas-budget";
 
 /*

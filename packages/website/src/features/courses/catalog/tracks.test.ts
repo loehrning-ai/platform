@@ -74,7 +74,7 @@ describe("learner-first course model", () => {
     }
   });
 
-  it("keeps the record badge honest against lib/course/config.ts", () => {
+  it("keeps the record badge honest against courses/core/config.ts", () => {
     // The native courses' record kind must match what the engine actually
     // issues: a "Lernnachweis"-titled record is a Lernnachweis, an English
     // config issues a "certificate", otherwise a

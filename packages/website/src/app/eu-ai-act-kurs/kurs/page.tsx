@@ -1,12 +1,13 @@
 import { getBlocks } from "@/features/courses/core/data";
 import type { ModuleOverviewModule } from "@/features/courses/lesson-engine/components/module-overview";
-import { KursContent } from "./kurs-content";
+import { KursContent } from "@/features/courses/eu-ai-act-kurs/components/kurs-content";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 
 // Server half of the course hub (performance hardening): derives slim module
 // summaries from the course-data module so lesson bodies stay out of this
-// route's client bundle. The interactive hub UI lives in ./kurs-content.tsx.
+// route's client bundle. The interactive hub UI lives in
+// features/courses/eu-ai-act-kurs/components/kurs-content.tsx.
 
 const COURSE_SLUG = "eu-ai-act-kurs" as const;
 

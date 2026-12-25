@@ -5,7 +5,7 @@ import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { localizeHref } from "@/lib/i18n/locale";
 import { resolveFoundationCourseContentLocale } from "@/features/courses/core/localization";
 import { SITE_URL } from "@/lib/seo/json-ld";
-import { KursContent } from "./kurs-content";
+import { KursContent } from "@/features/courses/ai-native/components/kurs/kurs-content";
 
 // Server half of the course hub: slim module summaries (ids, titles,
 // durations) for the shared ModuleOverview, so lesson bodies stay out of the

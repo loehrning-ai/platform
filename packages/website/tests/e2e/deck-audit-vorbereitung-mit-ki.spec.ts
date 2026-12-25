@@ -26,7 +26,7 @@ const MAIN_IDS = ["cover", "today", "why", "sectors", "we", "letter", "time", "k
 const APPENDIX_IDS = ["a1", "a2", "a3", "a4"] as const;
 /** The slides that show a recorded Claude take (steps 1 to 4) and so carry the take chip. */
 const TAKE_SLIDES = ["step1", "step2", "register"] as const;
-/** Visual law V1 exemptions, the same list as `workshop05-visual.test.mjs`: icon masks, the globe canvas, the unused tile back. */
+/** Visual law V1 exemptions, the same list as `workshops/audit-vorbereitung-mit-ki/__tests__/visual.test.mjs`: icon masks, the globe canvas, the unused tile back. */
 const V1_EXEMPT = [".ico", "[data-glyph]", "canvas", ".tile > .face--back"] as const;
 
 const hash = (page: Page) => page.evaluate(() => decodeURIComponent(location.hash));

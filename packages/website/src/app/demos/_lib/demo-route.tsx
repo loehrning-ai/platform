@@ -1,13 +1,13 @@
 import type { ComponentType } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { DemoComponentProps } from "@/components/demos/demo-page";
-import { DemoPageV3 } from "@/components/demos/shell/demo-page-v3";
-import { DemoPageV4 } from "@/components/demos/shell/demo-page-v4";
-import type { Beat } from "@/lib/demo-beats";
-import { demoShell } from "@/lib/demo-intros";
-import { getDemoForLocale, type DemoSlug } from "@/lib/demos";
-import { DEMOS_PAGE_COPY } from "@/lib/demos-ui-copy";
+import type { DemoComponentProps } from "@/features/workshops/demos/components/demo-page";
+import { DemoPageV3 } from "@/features/workshops/demos/components/shell/demo-page-v3";
+import { DemoPageV4 } from "@/features/workshops/demos/components/shell/demo-page-v4";
+import type { Beat } from "@/features/workshops/demos/lib/demo-beats";
+import { demoShell } from "@/features/workshops/demos/lib/demo-intros";
+import { getDemoForLocale, type DemoSlug } from "@/features/workshops/catalog/demos";
+import { DEMOS_PAGE_COPY } from "@/features/workshops/demos/lib/demos-ui-copy";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
@@ -51,7 +51,7 @@ export async function demoMetadata(slug: string): Promise<Metadata> {
  * in. Each route file imports only its own component (and so its own CSS),
  * so a demo page ships one demo, not all six. A demo runs on the v3 shell
  * until its intro.ts says SHELL = "v4" (the Glas shell); either way it
- * passes its beats (src/lib/demo-cases/<slug>/beats.ts).
+ * passes its beats (src/features/workshops/<slug>/case/beats.ts).
  */
 export async function renderDemoRoute(
   slug: DemoSlug,

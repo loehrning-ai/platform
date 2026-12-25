@@ -5,7 +5,7 @@ import type { Locale } from "@/lib/i18n/locale";
 import { getRuntimeFeatures } from "@/lib/runtime-features";
 import { LEGAL_IDENTITY } from "@/lib/legal-identity";
 import { createNoindexPageMetadata } from "@/lib/seo/page-metadata";
-import { FeedbackForm } from "./feedback-form";
+import { FeedbackForm } from "@/features/feedback/components/feedback-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();

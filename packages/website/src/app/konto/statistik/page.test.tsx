@@ -2,9 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import type { AdminAggregates } from "@/lib/admin/analytics-aggregates";
-import type { VercelAnalytics } from "@/lib/admin/vercel-analytics";
-import { STATISTIK_COPY } from "./statistik-copy";
+import type { AdminAggregates } from "@/features/account/statistics/analytics-aggregates";
+import type { VercelAnalytics } from "@/features/account/statistics/vercel-analytics";
+import { STATISTIK_COPY } from "@/features/account/statistics/statistik-copy";
 
 const mocks = vi.hoisted(() => ({
   requireAdminUser: vi.fn(),
@@ -20,15 +20,15 @@ vi.mock("next/navigation", () => ({
   redirect: mocks.redirect,
   notFound: mocks.notFound,
 }));
-vi.mock("@/lib/auth/admin-identity", () => ({
+vi.mock("@/features/account/statistics/admin-identity", () => ({
   requireAdminUser: mocks.requireAdminUser,
 }));
-vi.mock("@/lib/admin/analytics-aggregates", () => ({
+vi.mock("@/features/account/statistics/analytics-aggregates", () => ({
   GLOBAL_ACTIVITY_FLOOR: 20,
   MIN_REPORTABLE_COUNT: 5,
   readAdminAggregates: mocks.readAdminAggregates,
 }));
-vi.mock("@/lib/admin/vercel-analytics", () => ({
+vi.mock("@/features/account/statistics/vercel-analytics", () => ({
   readVercelAnalytics: mocks.readVercelAnalytics,
 }));
 vi.mock("@/lib/i18n/request-locale", () => ({
@@ -296,14 +296,22 @@ describe("/konto/statistik figures", () => {
 
 describe("/konto/statistik directory", () => {
   const directory = __dirname;
-  const sources = readdirSync(directory).filter((name) =>
-    /\.(ts|tsx)$/.test(name),
-  );
+  const sourcesIn = (folder: string) =>
+    readdirSync(folder)
+      .filter((name) => /\.(ts|tsx)$/.test(name))
+      .map((name) => join(folder, name));
+  // The route and the feature folder its copy, gate and numbers live in.
+  const sources = [
+    directory,
+    join(process.cwd(), "src/features/account/statistics"),
+  ].flatMap(sourcesIn);
 
   it("contains no client component", () => {
-    expect(sources.length).toBeGreaterThan(0);
+    expect(sources).toContain(
+      join(process.cwd(), "src/features/account/statistics/statistik-copy.ts"),
+    );
     for (const name of sources) {
-      const source = readFileSync(join(directory, name), "utf8");
+      const source = readFileSync(name, "utf8");
       expect(source, name).not.toMatch(/^\s*["']use client["']/m);
     }
   });

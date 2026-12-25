@@ -4,8 +4,8 @@ import { useState, useRef, type JSX } from "react";
 import Link from "next/link";
 import { m } from "framer-motion";
 import { DemoOverline } from "./_shared";
-import { useDemoLocale } from "@/components/demos/demo-locale";
-import { EASE_OUT_EXPO } from "@/lib/animations";
+import { useDemoLocale } from "@/features/courses/components/demo-locale";
+import { EASE_OUT_EXPO } from "@/features/courses/components/animations";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 

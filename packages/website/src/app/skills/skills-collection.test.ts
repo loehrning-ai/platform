@@ -16,7 +16,7 @@ import {
   readSkillDocument,
   skillsContentRoot,
   SKILL_DOCUMENT_FILENAME,
-} from "@/app/skills/_lib/registry";
+} from "@/lib/skills/registry";
 import {
   GET,
   dynamic,

@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { GLAS_DESKTOP_MIN_WIDTH, GLAS_LIVE_BUDGET } from "../../../src/lib/glas";
+import { GLAS_DESKTOP_MIN_WIDTH, GLAS_LIVE_BUDGET } from "../../../src/features/workshops/demos/lib/glas";
 
 /**
  * The Glas budget on demo routes: live backdrop-filter layers the visitor can

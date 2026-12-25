@@ -1,0 +1,340 @@
+import type { Locale } from "@/lib/i18n/locale";
+
+export type ProfileMilestone = Readonly<{
+  period: string;
+  role: string;
+  company: string;
+  description: string;
+}>;
+
+export type ProfileCredential = Readonly<{
+  id: "degree" | "international" | "research";
+  title: string;
+  subtitle?: string;
+  detail: string;
+  evidence?: readonly Readonly<{ label: string; href: string }>[];
+}>;
+
+type ProfileCopy = Readonly<{
+  metadata: Readonly<{
+    title: string;
+    description: string;
+    socialTitle: string;
+    portraitAlt: string;
+  }>;
+  breadcrumbHome: string;
+  personJobTitle: string;
+  personDescription: string;
+  knowsAbout: readonly string[];
+  hero: Readonly<{
+    eyebrow: string;
+    title: string;
+    intro: string;
+    detail: string;
+    portraitCaption: string;
+    roleLabel: string;
+    roleValue: string;
+    focusLabel: string;
+    focusValue: string;
+    accessLabel: string;
+    accessValue: string;
+  }>;
+  stations: Readonly<{
+    ariaLabel: string;
+    eyebrow: string;
+    title: string;
+    notice: string;
+  }>;
+  timeline: Readonly<{
+    eyebrow: string;
+    title: string;
+    ariaLabel: string;
+    currentLabel: string;
+    milestones: readonly ProfileMilestone[];
+  }>;
+  credentials: Readonly<{
+    eyebrow: string;
+    title: string;
+    cards: readonly ProfileCredential[];
+  }>;
+  contact: Readonly<{
+    eyebrow: string;
+    title: string;
+    intro: string;
+    linksLabel: string;
+    email: string;
+    linkedIn: string;
+    linkedInCompany: string;
+    github: string;
+    feedbackPrefix: string;
+    feedbackLabel: string;
+  }>;
+}>;
+
+export const PROFILE_COPY: Readonly<Record<Locale, ProfileCopy>> = {
+  de: {
+    metadata: {
+      title: "Über Tim Löhr",
+      description:
+        "Profil von Tim Löhr, Kurator von loehrning.ai: berufliche Stationen, Ausbildung und Kontakt.",
+      socialTitle: "Tim Löhr · Kurator von loehrning.ai",
+      portraitAlt: "Tim Löhr vor der Golden Gate Bridge",
+    },
+    breadcrumbHome: "Start",
+    personJobTitle: "Kurator von loehrning.ai",
+    personDescription:
+      "Tim Löhr entwickelt loehrning.ai: frei zugängliche Kurse, Praxisbeispiele und Notizen zu KI, Datenarbeit und technischer Praxis.",
+    knowsAbout: [
+      "KI-Kompetenz",
+      "Data Engineering",
+      "Dateninfrastruktur",
+      "AI-native Workflows",
+      "EU AI Act",
+    ],
+    hero: {
+      eyebrow: "Person und Arbeit",
+      title: "Ich baue loehrning.ai, damit KI-Wissen prüfbar bleibt.",
+      intro:
+        "Ich bin Tim Löhr und habe als Data Scientist bei Apple und Red Bull und als Data Engineer bei Meta gearbeitet.",
+      detail:
+        "Vier Grundlagen-Reader benötigen ein kostenloses Lernkonto, alles andere ist ohne Konto erreichbar.",
+      portraitCaption: "Tim Löhr · loehrning.ai",
+      roleLabel: "Rolle",
+      roleValue: "Kurator und Entwickler",
+      focusLabel: "Schwerpunkte",
+      focusValue: "KI-Kompetenz · Datenarbeit · technische Praxis",
+      accessLabel: "Plattform",
+      accessValue: "Freier Zugang · öffentliche Quellen",
+    },
+    stations: {
+      ariaLabel: "Frühere berufliche Stationen",
+      eyebrow: "Berufliche Einordnung",
+      title: "Frühere Arbeitgeber",
+      notice:
+        "Die Unternehmen nenne ich nur als berufliche Stationen. Sie unterstützen oder empfehlen loehrning.ai nicht.",
+    },
+    timeline: {
+      eyebrow: "Laufbahn",
+      title: "Berufliche Stationen",
+      ariaLabel: "Chronologie der beruflichen Stationen",
+      currentLabel: "Aktuell",
+      milestones: [
+        {
+          period: "2021",
+          role: "Werkstudent",
+          company: "Amazon",
+          description: "Erste Datenrolle neben dem Studium.",
+        },
+        {
+          period: "2022–2024",
+          role: "Data Scientist",
+          company: "Apple",
+          description: "Analytics, Datenmodelle und operative Auswertung.",
+        },
+        {
+          period: "2024–2025",
+          role: "Data Scientist",
+          company: "Red Bull",
+          description:
+            "KI-Werkzeuge für Fachbereiche, MLOps und Supply-Chain-Analytics.",
+        },
+        {
+          period: "2025–2026",
+          role: "Data Engineer",
+          company: "Meta",
+          description: "Datenqualität, Pipelines und Analytics-Systeme.",
+        },
+        {
+          period: "Seit 2026",
+          role: "Kurator",
+          company: "loehrning.ai",
+          description:
+            "Freie Kurse, Bücher, Demos und technische Arbeitsnotizen.",
+        },
+      ],
+    },
+    credentials: {
+      eyebrow: "Ausbildung und Forschung",
+      title: "Akademischer Hintergrund",
+      cards: [
+        {
+          id: "degree",
+          title: "M.Sc. Informatik",
+          subtitle: "FAU Erlangen-Nürnberg",
+          detail:
+            "Abschluss mit Auszeichnung und Deutschlandstipendium. Schwerpunkte: Daten, Machine Learning und Software Engineering.",
+        },
+        {
+          id: "international",
+          title: "Internationale Ausbildung",
+          subtitle: "Oxford ML Summer School · EELISA Pisa",
+          detail:
+            "NLP × Finance in Oxford und Innovation Management an der Scuola Superiore Sant'Anna in Pisa.",
+        },
+        {
+          id: "research",
+          title: "KI-Forschung",
+          detail:
+            "Machine Learning in klinischen Studien und angewandter Datenanalyse.",
+          evidence: [
+            {
+              label:
+                "Fachartikel: KI-Trendanalyse in Healthcare-Podcasts · Evolutionary Intelligence (2024)",
+              href: "https://doi.org/10.1007/s12065-023-00878-4",
+            },
+            {
+              label:
+                "Konferenzbeitrag: Auswahl einer Studienpopulation für Diabetes-Studien · GI SKILL 2021",
+              href: "https://dl.gi.de/handle/20.500.12116/37772",
+            },
+          ],
+        },
+      ],
+    },
+    contact: {
+      eyebrow: "Kontakt",
+      title: "Direkter Kontakt",
+      intro:
+        "Schreib mir bei Fragen, Korrekturen oder zur Zusammenarbeit per E-Mail oder LinkedIn.",
+      linksLabel: "Kontaktwege",
+      email: "E-Mail schreiben",
+      linkedIn: "Auf LinkedIn schreiben",
+      linkedInCompany: "loehrning.ai auf LinkedIn",
+      github: "GitHub-Profil öffnen",
+      feedbackPrefix: "Inhaltliche Fehler meldest du auch über",
+      feedbackLabel: "das Feedback-Formular",
+    },
+  },
+  en: {
+    metadata: {
+      title: "About Tim Löhr",
+      description:
+        "Profile of Tim Löhr, curator of loehrning.ai: previous roles, education, and contact details.",
+      socialTitle: "Tim Löhr · Curator of loehrning.ai",
+      portraitAlt: "Tim Löhr in front of the Golden Gate Bridge",
+    },
+    breadcrumbHome: "Home",
+    personJobTitle: "Curator of loehrning.ai",
+    personDescription:
+      "Tim Löhr develops loehrning.ai: freely available courses, applied examples, and notes on AI, data work, and technical practice.",
+    knowsAbout: [
+      "AI literacy",
+      "Data engineering",
+      "Data infrastructure",
+      "AI-native workflows",
+      "EU AI Act",
+    ],
+    hero: {
+      eyebrow: "Person and work",
+      title: "I build loehrning.ai so AI knowledge stays verifiable.",
+      intro:
+        "I am Tim Löhr; I worked as a data scientist at Apple and Red Bull and as a data engineer at Meta.",
+      detail:
+        "Four foundation readers require a free learning account; everything else is open without one.",
+      portraitCaption: "Tim Löhr · loehrning.ai",
+      roleLabel: "Role",
+      roleValue: "Curator and developer",
+      focusLabel: "Focus",
+      focusValue: "AI literacy · data work · technical practice",
+      accessLabel: "Platform",
+      accessValue: "Free access · public sources",
+    },
+    stations: {
+      ariaLabel: "Previous professional roles",
+      eyebrow: "Professional context",
+      title: "Previous employers",
+      notice:
+        "I name these companies only as past roles. They do not endorse or support loehrning.ai.",
+    },
+    timeline: {
+      eyebrow: "Career",
+      title: "Professional timeline",
+      ariaLabel: "Chronology of professional roles",
+      currentLabel: "Current",
+      milestones: [
+        {
+          period: "2021",
+          role: "Working student",
+          company: "Amazon",
+          description: "First data role alongside university studies.",
+        },
+        {
+          period: "2022–2024",
+          role: "Data scientist",
+          company: "Apple",
+          description: "Analytics, data models, and operational analysis.",
+        },
+        {
+          period: "2024–2025",
+          role: "Data scientist",
+          company: "Red Bull",
+          description:
+            "AI tools for specialist teams, MLOps, and supply-chain analytics.",
+        },
+        {
+          period: "2025–2026",
+          role: "Data engineer",
+          company: "Meta",
+          description: "Data quality, pipelines, and analytics systems.",
+        },
+        {
+          period: "Since 2026",
+          role: "Curator",
+          company: "loehrning.ai",
+          description:
+            "Free courses, books, demos, and technical working notes.",
+        },
+      ],
+    },
+    credentials: {
+      eyebrow: "Education and research",
+      title: "Academic background",
+      cards: [
+        {
+          id: "degree",
+          title: "M.Sc. Computer Science",
+          subtitle: "FAU Erlangen-Nuremberg",
+          detail:
+            "Graduated with distinction and received a Deutschlandstipendium. Focus: data, machine learning, and software engineering.",
+        },
+        {
+          id: "international",
+          title: "International education",
+          subtitle: "Oxford ML Summer School · EELISA Pisa",
+          detail: "NLP × Finance at Oxford and Innovation Management at Scuola Superiore Sant'Anna, Pisa.",
+        },
+        {
+          id: "research",
+          title: "AI research",
+          detail:
+            "Machine learning in clinical trials and applied data analysis.",
+          evidence: [
+            {
+              label:
+                "Journal article: AI trend analysis in healthcare podcasts · Evolutionary Intelligence (2024)",
+              href: "https://doi.org/10.1007/s12065-023-00878-4",
+            },
+            {
+              label:
+                "Conference paper: identifying a trial population for diabetes studies · GI SKILL 2021",
+              href: "https://dl.gi.de/handle/20.500.12116/37772",
+            },
+          ],
+        },
+      ],
+    },
+    contact: {
+      eyebrow: "Contact",
+      title: "Contact me directly",
+      intro:
+        "Write to me by email or LinkedIn with questions, corrections or collaboration ideas.",
+      linksLabel: "Contact methods",
+      email: "Send an email",
+      linkedIn: "Message me on LinkedIn",
+      linkedInCompany: "loehrning.ai on LinkedIn",
+      github: "Open GitHub profile",
+      feedbackPrefix: "You can also report content errors through",
+      feedbackLabel: "the feedback form",
+    },
+  },
+} as const;

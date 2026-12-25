@@ -6,7 +6,7 @@ import { VercelTelemetry } from "@/components/analytics/vercel-telemetry";
 import { MotionProvider } from "@/components/motion-provider";
 import { HydrationMarker } from "@/components/hydration-marker";
 import { LearningOwnerBoundary } from "@/features/courses/progress/components/learning-owner-boundary";
-import { UserProgressSync } from "@/components/auth/user-progress-sync";
+import { UserProgressSync } from "@/features/account/progress-sync/user-progress-sync";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import { MobileTabBar } from "@/components/mobile-tab-bar";

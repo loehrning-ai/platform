@@ -36,7 +36,7 @@ describe("Edge-safe module boundary", () => {
     (file) => {
       const source = sourceOf(file);
       expect(source).not.toMatch(/from\s+["']node:/);
-      expect(source).not.toContain("@/lib/auth/admin-identity");
+      expect(source).not.toContain("@/features/account/statistics/admin-identity");
     },
   );
 });

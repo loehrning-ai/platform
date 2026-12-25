@@ -584,7 +584,7 @@ describe("production database migration contract", () => {
       "user_id uuid not null references auth.users(id) on delete cascade",
     );
 
-    // Column shapes the writer in src/lib/llm-keys/envelope.ts produces. A
+    // Column shapes the writer in src/features/ai-access/keys/envelope.ts produces. A
     // clear key, a JWT, or an empty string cannot satisfy them, so a sealing
     // mistake fails at the INSERT instead of persisting a readable credential.
     expect(createBlock).toContain("check (provider in ('anthropic'))");

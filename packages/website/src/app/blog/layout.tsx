@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 
-import "./_styles/blog.css";
-import "./_styles/blog-index.css";
-import "./_styles/post.css";
-import "./_styles/post-wz.css";
+import "@/features/blog/styles/blog.css";
+import "@/features/blog/styles/blog-index.css";
+import "@/features/blog/styles/post.css";
+import "@/features/blog/styles/post-wz.css";
 
 const typing = localFont({
   src: [

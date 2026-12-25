@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 /**
- * The shared deck key contract (scripts/workshops/deck-keys.js): ArrowRight,
+ * The shared deck key contract (workshops/shared/deck-keys.js): ArrowRight,
  * ArrowLeft, r or Shift+R back to the cover, P presenter, Escape out of an
  * appendix. Space, PageDown, End and the digits do nothing. Storage and the
  * presenter channel are named per deck id.
@@ -57,7 +57,7 @@ for (const deck of [
 }
 
 /**
- * Workshop 06 keeps rotfaden's own engine (scripts/workshops/sync-deck-keys.mjs, DECK_KEYS_EQUIVALENT): the
+ * Workshop 06 keeps rotfaden's own engine (workshops/shared/sync-deck-keys.mjs, DECK_KEYS_EQUIVALENT): the
  * five contract keys behave as everywhere else. It binds more on top (ArrowDown, PageDown and Space forward,
  * ArrowUp, PageUp back), so only End and the digits are checked as unbound here.
  */

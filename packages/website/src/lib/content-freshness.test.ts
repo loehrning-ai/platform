@@ -4,14 +4,14 @@ vi.mock("@/lib/i18n/request-locale", () => ({
   getRequestLocale: async () => "de" as const,
 }));
 import { SITE_CONTENT_DATE } from "./content-freshness";
-import { BLOG_POSTS } from "./blog-metadata";
+import { BLOG_POSTS } from "@/features/blog/lib/blog-metadata";
 import sitemap from "@/app/sitemap";
 import { GET as getLlmsTxt } from "@/app/llms.txt/route";
 import { GET as getKnowledgeGraph } from "@/app/api/knowledge-graph.json/route";
 import { generateMetadata as generateEuAiActGrundlagenMetadata } from "@/app/blog/eu-ai-act-grundlagen/page";
 import { generateMetadata as generateKiInDerAusbildungMetadata } from "@/app/blog/ki-in-der-ausbildung/page";
 import { demoMetadata } from "@/app/demos/_lib/demo-route";
-import { demos } from "./demos";
+import { demos } from "@/features/workshops/catalog/demos";
 
 type ArticleOpenGraph = {
   type?: string;

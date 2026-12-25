@@ -26,7 +26,7 @@ import {
   useOwnerAwareProgressReadiness,
 } from "@/features/courses/components/owner-aware-progress";
 import { reportClientBoundaryError } from "@/lib/observability/client-boundary-error";
-import { useDemoLocale } from "@/components/demos/demo-locale";
+import { useDemoLocale } from "@/features/courses/components/demo-locale";
 import type {
   AiRubricEntry,
   ExerciseKind,

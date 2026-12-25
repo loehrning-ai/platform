@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { RailNav, type RailItem } from "../_components/rail-nav";
+import { RailNav, type RailItem } from "@/features/blog/components/rail-nav";
 import { JsonLd, ORG_ID, PERSON_ID, SITE_URL } from "@/lib/seo/json-ld";
-import { BLOG_POSTS } from "@/lib/blog-metadata";
+import { BLOG_POSTS } from "@/features/blog/lib/blog-metadata";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
   buildLocaleAlternates,
@@ -9,22 +9,22 @@ import {
   type Locale,
 } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { Hero } from "./_sections/hero";
-import { Grundlagen } from "./_sections/grundlagen";
-import { Risikoklassen } from "./_sections/risikoklassen";
-import { Zeitplan } from "./_sections/zeitplan";
-import { Stand2026 } from "./_sections/stand-2026";
-import { DeineRechte } from "./_sections/deine-rechte";
-import { Praxis } from "./_sections/praxis";
-import { Quellen } from "./_sections/quellen";
-import { HeroEn } from "./_sections/en/hero";
-import { GrundlagenEn } from "./_sections/en/grundlagen";
-import { RisikoklassenEn } from "./_sections/en/risikoklassen";
-import { ZeitplanEn } from "./_sections/en/zeitplan";
-import { Stand2026En } from "./_sections/en/stand-2026";
-import { DeineRechteEn } from "./_sections/en/deine-rechte";
-import { PraxisEn } from "./_sections/en/praxis";
-import { QuellenEn } from "./_sections/en/quellen";
+import { Hero } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/hero";
+import { Grundlagen } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/grundlagen";
+import { Risikoklassen } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/risikoklassen";
+import { Zeitplan } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/zeitplan";
+import { Stand2026 } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/stand-2026";
+import { DeineRechte } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/deine-rechte";
+import { Praxis } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/praxis";
+import { Quellen } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/quellen";
+import { HeroEn } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/hero";
+import { GrundlagenEn } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/grundlagen";
+import { RisikoklassenEn } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/risikoklassen";
+import { ZeitplanEn } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/zeitplan";
+import { Stand2026En } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/stand-2026";
+import { DeineRechteEn } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/deine-rechte";
+import { PraxisEn } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/praxis";
+import { QuellenEn } from "@/features/blog/articles/eu-ai-act-grundlagen/sections/en/quellen";
 
 // Pull dates from the canonical manifest so they never drift
 const POST_META = BLOG_POSTS.find((p) => p.slug === "eu-ai-act-grundlagen");

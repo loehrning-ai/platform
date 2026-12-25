@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GET } from "./route";
 import { SITE_CONTENT_DATE } from "@/lib/content-freshness";
 import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
-import { getMachineCourse } from "@/lib/machine-surfaces";
+import { getMachineCourse } from "@/features/courses/discovery/machine-surface";
 
 describe("GET /api/courses.json", () => {
   it("serves the public course catalog with open CORS and an hour of cache", async () => {

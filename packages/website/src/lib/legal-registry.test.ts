@@ -250,7 +250,8 @@ describe("cross-content date drift detection", () => {
 
   it("rejects hardcoded German dates in course JSON that lack registry provenance", () => {
     const contentDir = join(__dirname, "..", "..", "content");
-    const jsonFiles = walkJson(contentDir);
+    // Recorded Claude runs are data, kept byte for byte; their dates belong to the practice case.
+    const jsonFiles = walkJson(contentDir).filter((file) => !file.startsWith(join(contentDir, "recordings/")));
     const approved = buildApprovedSet();
     const violations: Array<{ file: string; line: number; dateStr: string }> = [];
 

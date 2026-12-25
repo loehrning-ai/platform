@@ -20,7 +20,7 @@ import {
   isCspReportMediaType,
   isSampledCspViolation,
   parseCspViolations,
-} from "./csp-violation";
+} from "../../../lib/security/csp-violation";
 
 // The durable limiter and the structured log share the runtime every other
 // public API route runs on.

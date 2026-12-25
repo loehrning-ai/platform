@@ -1,7 +1,7 @@
 import type { McpServerOptions } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "mcp-handler";
-import { recordAgentAccessEvent } from "@/lib/agent-access/record";
-import { readAgentProgressSnapshot } from "@/lib/agent-access/progress-snapshot";
+import { recordAgentAccessEvent } from "@/features/ai-access/agent-store/record";
+import { readAgentProgressSnapshot } from "@/features/ai-access/agent-store/progress-snapshot";
 import { reportApiError } from "@/lib/observability/api-error";
 import { isAgentAccessReady } from "@/lib/provider-readiness";
 import { withPrivateNoStore } from "@/lib/security/private-response";
@@ -13,7 +13,7 @@ import { isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
 import {
   agentUnauthorizedResponse,
   resolveAgentPrincipal,
-} from "@/lib/mcp/auth";
+} from "@/features/ai-access/mcp/auth";
 import {
   MCP_MAX_REQUEST_BYTES,
   MCP_MAX_TOOL_INPUT_ELEMENTS,
@@ -23,21 +23,21 @@ import {
   MCP_SERVER_NAME,
   MCP_SERVER_VERSION,
 } from "@/lib/mcp/config";
-import { renderMcpExplainer } from "@/lib/mcp/explainer";
+import { renderMcpExplainer } from "@/features/ai-access/mcp/explainer";
 import {
   logMcpRequestEvent,
   type McpRequestEvent,
-} from "@/lib/mcp/observability";
-import { readBoundedText, withReplayedBody } from "@/lib/mcp/request-body";
+} from "@/features/ai-access/mcp/observability";
+import { readBoundedText, withReplayedBody } from "@/features/ai-access/mcp/request-body";
 import {
   MCP_SERVER_INSTRUCTIONS,
   registerMcpResources,
   registerMcpTools,
-} from "@/lib/mcp/server";
+} from "@/features/ai-access/mcp/server";
 import {
   registerAuthenticatedMcpTools,
   type AuthenticatedToolContext,
-} from "@/lib/mcp/tools/authenticated";
+} from "@/features/ai-access/mcp/tools/authenticated";
 
 /**
  * Public MCP endpoint.

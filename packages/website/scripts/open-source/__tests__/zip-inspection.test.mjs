@@ -575,7 +575,7 @@ test("PNG entries pass only when the caller opts in and every chunk validates", 
 
 test("Workshop 04's kit passes with its reviewed PNG and no ZIP extra fields", async () => {
   const archive = await readFile(workshopKitPath);
-  // The deterministic builder (scripts/workshop04/kit-archive.mjs) writes no
+  // The deterministic builder (workshops/esg-berichte-mit-ki/kit-archive.mjs) writes no
   // extra fields, so the kit passes without the Unix-metadata allowance.
   const entries = inspectZipArchive(archive, { label: "workshop04.zip", allowPngEntries: true });
   assert.ok(entries.some((entry) => entry.path === "crvena-zemja-esg-kit/answers/ANSWERS.md"));

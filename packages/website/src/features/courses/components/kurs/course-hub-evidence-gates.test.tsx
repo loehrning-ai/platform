@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import { KursContent as KiFuehrerscheinHub } from "@/app/ki-fuehrerschein/kurs/kurs-content";
+import { KursContent as KiFuehrerscheinHub } from "@/features/courses/ki-fuehrerschein/components/kurs-content";
 import type { ComponentType } from "react";
 import type { BlockSummary } from "@/features/courses/core/types";
 import type { Locale } from "@/lib/i18n/locale";
-import { KursContent as EuAiActHub } from "@/app/eu-ai-act-kurs/kurs/kurs-content";
-import { KursContent as SocietyHub } from "@/app/ki-und-gesellschaft/kurs/kurs-content";
+import { KursContent as EuAiActHub } from "@/features/courses/eu-ai-act-kurs/components/kurs-content";
+import { KursContent as SocietyHub } from "@/features/courses/ki-und-gesellschaft/components/kurs-content";
 import {
   CANONICAL_LESSON_IDS,
   isLessonEngineCourse,

@@ -37,17 +37,17 @@ import {
   readCache,
   reservedTokenBudget,
   writeCache,
-} from "./engine";
+} from "@/features/courses/widgets/lib/practice/engine";
 import {
   isPracticeProviderError,
   type PracticeProviderFailureKind,
-} from "./provider-adapter";
+} from "@/features/courses/widgets/lib/practice/provider-adapter";
 import type {
   PracticeError,
   PracticeErrorCode,
   PracticeResponse,
 } from "../../../../lib/ai-practice/types";
-import { practiceRequestSchema } from "./validation";
+import { practiceRequestSchema } from "@/features/courses/widgets/lib/practice/validation";
 
 export const runtime = "edge";
 

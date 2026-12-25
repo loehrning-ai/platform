@@ -63,7 +63,7 @@ const NUMERAL_SHARE = 0.25;
  *
  * The /demos hub is Glas (demos v4): its H1 sits on the living field under
  * glass plates, not on a poster band. Glas text contrast (4.5:1 with no credit
- * for blur) is held by src/lib/glas.test.ts; band or poster text added to the
+ * for blur) is held by src/features/workshops/demos/lib/glas.test.ts; band or poster text added to the
  * hub later is still measured here.
  */
 const PAPER_HERO_ROUTES = new Set<string>(["/", "/workshops", "/kurse", "/demos"]);

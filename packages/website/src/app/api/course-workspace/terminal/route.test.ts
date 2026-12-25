@@ -26,7 +26,7 @@ vi.mock("@/lib/security/rate-limit", () => ({
 vi.mock("@/lib/observability/api-error", () => ({
   reportApiError: mocks.report,
 }));
-vi.mock("./sandbox-adapter", () => {
+vi.mock("@/features/courses/projects/lib/terminal/sandbox-adapter", () => {
   class SyntheticTerminalExecutionError extends Error {
     readonly kind: "timeout" | "unavailable";
     constructor(kind: "timeout" | "unavailable") {
@@ -41,7 +41,7 @@ vi.mock("./sandbox-adapter", () => {
 });
 
 import { POST, maxDuration, runtime } from "./route";
-import { SyntheticTerminalExecutionError } from "./sandbox-adapter";
+import { SyntheticTerminalExecutionError } from "@/features/courses/projects/lib/terminal/sandbox-adapter";
 import { REPOSITORY_TERMINAL_COMMANDS } from "@/features/courses/projects/lib/terminal-types";
 
 const VALID_REQUEST = {

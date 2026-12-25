@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { UeberMichContent } from "./ueber-mich-content";
+import { UeberMichContent } from "@/features/about/components/ueber-mich-content";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
   buildLocaleAlternates,
   localizeHref,
   type Locale,
 } from "@/lib/i18n/locale";
-import { PROFILE_COPY } from "@/lib/i18n/profile-copy";
+import { PROFILE_COPY } from "@/features/about/lib/profile-copy";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { JsonLd, PERSON_ID, SITE_URL, WEBSITE_ID } from "@/lib/seo/json-ld";
 import { PERSON_SAME_AS_URLS, TIM_ENTITY } from "@/lib/seo/entity";

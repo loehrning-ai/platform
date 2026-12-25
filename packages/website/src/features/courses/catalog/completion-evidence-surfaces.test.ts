@@ -55,14 +55,14 @@ describe("completion-evidence surface contract", () => {
       "features/courses/components/kurs/certificate-page.tsx",
       "features/courses/components/kurs/course-assessment-cta.tsx",
       "features/courses/components/kurs/workshop-quiz-page.tsx",
-      "app/kurse/learning-atlas.tsx",
+      "features/courses/components/hub/learning-atlas.tsx",
       "app/konto/page.tsx",
       // The account page's per-course derivation moved into these two, so the
       // rule has to follow the code: the record list and the continuation card
       // are built here, from completedCanonicalLessonCount and
       // isCourseRecordEarned rather than raw completion bits.
-      "app/konto/sections/account-data.ts",
-      "app/konto/sections/teilnahmebestaetigungen.tsx",
+      "features/account/overview/lib/account-data.ts",
+      "features/account/overview/components/teilnahmebestaetigungen.tsx",
     ]) {
       expect(source(relativePath), relativePath).not.toMatch(
         /\.lessons\[[^\]]+\]\?*\.completed/,

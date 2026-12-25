@@ -24,7 +24,7 @@ vi.mock("@/lib/observability/api-error", () => ({
 }));
 
 import { POST, runtime } from "./route";
-import { isSampledCspViolation, STYLE_SAMPLE_RATE } from "./csp-violation";
+import { isSampledCspViolation, STYLE_SAMPLE_RATE } from "../../../lib/security/csp-violation";
 import { hashedClientRateLimitKey } from "@/lib/security/rate-limit";
 
 const NONCE = "AbCdEfGhIjKlMnOpQrStUv";

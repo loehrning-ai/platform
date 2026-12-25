@@ -26,6 +26,8 @@ import { inflateRawSync } from "node:zlib";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEBSITE = path.join(ROOT, "packages/website");
+/** One folder per workshop, beside what they share (catalog, demos, components); relative to WEBSITE. */
+const WORKSHOPS = "src/features/workshops";
 const ALLOW_PATH = path.join(ROOT, "scripts/copy-lint.allow.json");
 
 /* ── Rules ─────────────────────────────────────────────────────────────── */
@@ -139,9 +141,9 @@ export const RULES = [
 /**
  * The v4 language standard (demos v4, "Glas"): the clear-cut rules only, for
  * the copy that already follows it. They run on every demo intro
- * (src/lib/demo-cases/<slug>/intro.ts), on every file of a demo whose intro
+ * (src/features/workshops/<slug>/case/intro.ts), on every file of a demo whose intro
  * says SHELL = "v4", and on the v4, claudeScene, catalog and hub blocks of
- * src/lib/demos-ui-copy.ts. Label roles (chips, buttons, the activity line)
+ * src/features/workshops/demos/lib/demos-ui-copy.ts. Label roles (chips, buttons, the activity line)
  * may use the middle dot, so the separator rule only fires on sentences.
  */
 export const V4_ACRONYMS = new Set([
@@ -230,7 +232,7 @@ export const EXEMPT = [
     reason: "a question sheet: each heading is a question to put to the employer, and it asks whether a tool scores or sets countdowns",
   },
   {
-    file: /^packages\/website\/src\/lib\/demo-cases\/[^/]+\/parse\.ts$/,
+    file: /^packages\/website\/src\/features\/workshops\/[^/]+\/case\/parse\.ts$/,
     rules: ["dash"],
     reason: "parsers recognise dashes in pasted text; they never show one",
   },
@@ -261,26 +263,29 @@ const rel = (file) => path.relative(ROOT, file).split(path.sep).join("/");
 export function targets() {
   const site = (...parts) => path.join(WEBSITE, ...parts);
   const code = [
-    ...walk(site("src/lib/demo-cases"), isSourceFile),
-    ...walk(site("src/components/demos"), isSourceFile),
-    ...["demos.ts", "demos-ui-copy.ts", "demo-takehome.ts", "demo-beats.ts", "claude-ui.ts"].map((name) => site("src/lib", name)),
-    ...readdirSync(site("src/lib"))
-      .filter((name) => /^workshops.*\.ts$/.test(name) && !/\.test\.ts$/.test(name))
-      .map((name) => site("src/lib", name)),
+    // Each workshop: its registry modules, its case and its demo.
+    ...readdirSync(site(WORKSHOPS)).flatMap((slug) => [
+      ...["workshop.ts", "kit.ts"].map((name) => site(WORKSHOPS, slug, name)),
+      ...["case", "demo"].flatMap((folder) => walk(site(WORKSHOPS, slug, folder), isSourceFile)),
+    ]),
+    // What the workshops share: the catalog and the demo shell.
+    ...["workshops.ts", "demos.ts"].map((name) => site(WORKSHOPS, "catalog", name)),
+    ...walk(site(WORKSHOPS, "demos/components"), isSourceFile),
+    ...["demos-ui-copy.ts", "demo-takehome.ts", "demo-beats.ts", "claude-ui.ts"].map((name) => site(WORKSHOPS, "demos/lib", name)),
   ].filter(existsSync);
 
   const prose = [
     ...walk(site("content/skills"), (file) => file.endsWith("SKILL.md")),
     ...walk(site("content/vorlagen"), (file) => file.endsWith(".md")),
     ...walk(site("public/workshops"), (file) => PROSE_EXTENSIONS.has(path.extname(file))),
-    ...walk(path.join(ROOT, "scripts/workshop04/overlay"), (file) => PROSE_EXTENSIONS.has(path.extname(file))),
-    ...walk(path.join(ROOT, "scripts/workshop05/kit"), (file) => PROSE_EXTENSIONS.has(path.extname(file))),
-    ...walk(path.join(ROOT, "scripts/workshop06/kit"), (file) => PROSE_EXTENSIONS.has(path.extname(file))),
+    ...walk(path.join(ROOT, "workshops/esg-berichte-mit-ki/overlay"), (file) => PROSE_EXTENSIONS.has(path.extname(file))),
+    ...walk(path.join(ROOT, "workshops/audit-vorbereitung-mit-ki/kit"), (file) => PROSE_EXTENSIONS.has(path.extname(file))),
+    ...walk(path.join(ROOT, "workshops/angebote-mit-ki-vergleichen/kit"), (file) => PROSE_EXTENSIONS.has(path.extname(file))),
   ].filter((file) => !/\/(PUBLICATION|ASSET-RIGHTS)\.md$/.test(file));
 
   const json = [
     ...walk(WEBSITE, (file) => /\/deck-copy[^/]*\.json$/.test(file)),
-    ...walk(path.join(ROOT, "scripts"), (file) => /\/deck-copy[^/]*\.json$/.test(file) || /\/deck-src\/notes\.json$/.test(file)),
+    ...walk(path.join(ROOT, "workshops"), (file) => /\/deck-copy[^/]*\.json$/.test(file) || /\/deck-src\/notes\.json$/.test(file)),
   ];
 
   // Decks and presenter views: the visible text nodes and the spoken
@@ -466,13 +471,13 @@ export function lintLines(file, lines, { markdown = false, code = false, v4 = fa
  * and of a v4 demo's folders, the v4 blocks of demos-ui-copy.ts, else none.
  */
 export function v4Lines(relative, source, lines, shellOf = demoShellOf) {
-  if (/\/src\/lib\/demo-cases\/[^/]+\/intro\.ts$/.test(relative)) return lines;
+  if (/\/src\/features\/workshops\/[^/]+\/case\/intro\.ts$/.test(relative)) return lines;
   // A generated mirror of a kit (its first line says so) is the kit's own
   // text; the kit is linted as prose inside its zip, so the v4 rules skip it.
   if (/^\/\/ GENERATED by /.test(source)) return [];
-  const slug = /\/src\/(?:lib\/demo-cases|components\/demos)\/([^/]+)\//.exec(relative)?.[1];
+  const slug = /\/src\/features\/workshops\/([^/]+)\/(?:case|demo)\//.exec(relative)?.[1];
   if (slug && shellOf(slug) === "v4") return lines;
-  if (!relative.endsWith("src/lib/demos-ui-copy.ts")) return [];
+  if (!relative.endsWith("src/features/workshops/demos/lib/demos-ui-copy.ts")) return [];
   const ts = typescript();
   const file = ts.createSourceFile("copy.ts", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const ranges = [];
@@ -489,7 +494,7 @@ export function v4Lines(relative, source, lines, shellOf = demoShellOf) {
 
 /** SHELL of a demo, read from its intro.ts ("v3" when there is none). */
 export function demoShellOf(slug) {
-  const intro = path.join(WEBSITE, "src/lib/demo-cases", slug, "intro.ts");
+  const intro = path.join(WEBSITE, WORKSHOPS, slug, "case/intro.ts");
   if (!existsSync(intro)) return "v3";
   return /SHELL[^=]*=\s*["']v4["']/.test(readFileSync(intro, "utf8")) ? "v4" : "v3";
 }

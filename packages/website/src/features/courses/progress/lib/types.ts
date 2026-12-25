@@ -3,8 +3,8 @@
 // ONE progress store across all three courses (KI-Führerschein,
 // EU-AI-Act-Kurs, AI-Native). Both legacy schemas migrate FORWARD into this
 // shape and are NEVER wiped:
-//   • `course-progress::<slug>`  (the two free courses; lib/course/progress.ts)
-//   • `ai-native-progress-v1`     (AI-Native; lib/ai-native/progress.ts)
+//   • `course-progress::<slug>`  (the two free courses; courses/core/progress.ts)
+//   • `ai-native-progress-v1`     (AI-Native; courses/ai-native/lib/progress.ts)
 //
 // XP, streaks, badges, and checkpoints live here so gamification and the
 // /kurse hub read one source of truth.

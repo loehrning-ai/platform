@@ -6,9 +6,9 @@ import { CheckCircle2, Loader2, Sparkles, XCircle } from "lucide-react";
 import { ExerciseShell, ExerciseResetButton, submitExercise } from "./_shell";
 import { gradeWithAI, type GradeWithAIResult } from "./_ai-grade";
 import type { AiRubricEntry, ModuleId } from "@/features/courses/ai-native/lib/types";
-import { EASE_OUT_EXPO } from "@/lib/animations";
+import { EASE_OUT_EXPO } from "@/features/courses/components/animations";
 import { cn } from "@/lib/utils";
-import { useDemoLocale } from "@/components/demos/demo-locale";
+import { useDemoLocale } from "@/features/courses/components/demo-locale";
 import {
   getLearningOwnerContext,
   getOwnedSessionLearningItem,

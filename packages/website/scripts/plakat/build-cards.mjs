@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Social cards of the five workshops (Werkzeichnung v2, SPEC §3.15):
+ * Social cards of the workshops (Werkzeichnung v2, SPEC §3.15):
  * public/workshops/<slug>/card-preview.webp at 1200 x 630.
  *
  *   left   the scene ground with the caps line (the workshop's eyebrow), the
@@ -11,7 +11,7 @@
  *          the workshop's format; the tile would vanish on Rost (1.07:1)
  *          and Ultramarin (2.21:1), so it keeps its paper
  *
- * Copy comes from src/lib/workshops.ts (German, the site's default locale),
+ * Copy comes from src/features/workshops/catalog/workshops.ts (German, the site's default locale),
  * colours, motifs and numerals from src/lib/plakat, the type is Figtree
  * from public/fonts. Chromium (Playwright) renders the card at twice the size;
  * sharp scales it down and encodes WebP.
@@ -26,7 +26,7 @@
  * PLAKAT_CHROMIUM=/path/to/chromium):
  *   node scripts/plakat/build-cards.mjs          render and write every card
  *   node scripts/plakat/build-cards.mjs --check  write nothing; exit 1 when a card is stale
- * Then, for Workshop 03, node scripts/course03/refresh-published.mjs (bundle
+ * Then, for Workshop 03, node workshops/datenbereitschaft-fuer-ki/refresh-published.mjs (bundle
  * manifest), and update the ASSET_MANIFEST.json rows of the other three with
  * node scripts/scaffold-asset.mjs.
  */
@@ -54,7 +54,7 @@ const STRIP_RULE_BELOW = 1.5;
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-// src/lib/workshops.ts imports its siblings without an extension, as the Next
+// src/features/workshops/catalog/workshops.ts imports its siblings without an extension, as the Next
 // toolchain allows; resolve those to .ts for Node's type stripping.
 register(
   `data:text/javascript,${encodeURIComponent(`
@@ -69,8 +69,8 @@ export async function resolve(specifier, context, next) {
   }
 }`)}`,
 );
-const { getWorkshops } = await import(pathToFileURL(join(WEBSITE, "src/lib/workshops.ts")).href);
-const { splitTitle } = await import(pathToFileURL(join(WEBSITE, "src/app/workshops/workshop-title.ts")).href);
+const { getWorkshops } = await import(pathToFileURL(join(WEBSITE, "src/features/workshops/catalog/workshops.ts")).href);
+const { splitTitle } = await import(pathToFileURL(join(WEBSITE, "src/features/workshops/components/workshop-title.ts")).href);
 
 const FONTS = [
   [400, "figtree-regular-v1.woff2"],
@@ -252,4 +252,4 @@ lock.version = 1;
 lock.cards = Object.fromEntries(Object.entries(lock.cards).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 writeFileSync(LOCK, `${JSON.stringify(lock, null, 2)}\n`);
 console.log(`Wrote ${written.length} cards:\n  ${written.join("\n  ")}`);
-console.log("Next: node scripts/course03/refresh-published.mjs (Workshop 03) and the ASSET_MANIFEST.json rows of the others.");
+console.log("Next: node workshops/datenbereitschaft-fuer-ki/refresh-published.mjs (Workshop 03) and the ASSET_MANIFEST.json rows of the others.");

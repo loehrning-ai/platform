@@ -25,7 +25,7 @@ describe("public book route provider-independence", () => {
       "utf8",
     );
     const library = readFileSync(
-      join(process.cwd(), "src/app/buecher/buecher-content.tsx"),
+      join(process.cwd(), "src/features/books/library/buecher-content.tsx"),
       "utf8",
     );
 

@@ -5,7 +5,7 @@ import postcss from "postcss";
 import { describe, expect, it } from "vitest";
 import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { courseGroupFor } from "@/features/courses/catalog/tracks";
-import { getWorkshops } from "@/lib/workshops";
+import { getWorkshops } from "@/features/workshops/catalog/workshops";
 import {
   COURSE_PLAKAT,
   coursePlakat,

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { AGENT_ACCESS_TOKENS_TABLE } from "@/lib/agent-access/personal-tokens";
+import { AGENT_ACCESS_TOKENS_TABLE } from "@/features/ai-access/agent-store/personal-tokens";
 import {
   hasJsonContentType,
   readBoundedJson,
@@ -19,7 +19,7 @@ import {
   AGENT_ACCESS_TOKEN_NAME_MAX_LENGTH,
   MAX_ACTIVE_AGENT_ACCESS_TOKENS,
   mintPersonalAccessToken,
-} from "./mint";
+} from "@/features/ai-access/agent-store/mint";
 
 /**
  * Personal access tokens for agent clients.

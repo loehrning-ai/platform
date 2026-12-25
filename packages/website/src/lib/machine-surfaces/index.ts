@@ -1,10 +1,10 @@
 /**
- * Public machine surfaces: one place that turns the canonical registries into
- * records a machine can read.
+ * Public machine surfaces: the envelope, the response headers and the learning
+ * graph facet that every machine-readable record shares.
  *
- * The JSON endpoints under /api and the agent tools import from here, so a
- * catalog change reaches every machine consumer at once and no consumer keeps
- * a catalog of its own.
+ * Each area builds its own records from its canonical registry
+ * (features/courses/discovery, features/workshops/catalog), so no machine
+ * consumer keeps a catalog of its own.
  */
 
 export {
@@ -17,33 +17,3 @@ export type { MachineSurfaceEnvelope } from "./envelope";
 
 export { machineGraphFacet } from "./graph";
 export type { MachineGraphFacet } from "./graph";
-
-export {
-  buildMachineCourseCatalog,
-  getMachineCourse,
-  listMachineCourses,
-  listMachineCourseSlugs,
-} from "./courses";
-export type {
-  MachineCourse,
-  MachineCourseCatalogEntry,
-  MachineCourseCatalogPayload,
-  MachineCourseSource,
-} from "./courses";
-
-export {
-  buildMachineWorkshopCatalog,
-  getMachineWorkshop,
-  listMachineWorkshops,
-  listMachineWorkshopSlugs,
-} from "./workshops";
-export type {
-  MachineWorkshop,
-  MachineWorkshopCase,
-  MachineWorkshopCatalogEntry,
-  MachineWorkshopCatalogPayload,
-  MachineWorkshopMaterial,
-  MachineWorkshopMetric,
-  MachineWorkshopRealWorldCase,
-  MachineWorkshopStep,
-} from "./workshops";

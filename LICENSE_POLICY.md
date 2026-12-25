@@ -9,10 +9,12 @@ The following original project material is licensed under [LICENSES/MIT.txt](LIC
 - root configuration and public documentation, excluding `CODE_OF_CONDUCT.md`,
   `marketing/**`, and brand artwork;
 - `scripts/**`, including root verification tools and their tests;
-- `packages/website/src/**`, excluding the exact reserved paths `src/fonts/**`, `src/app/blog/**`, `src/lib/blog-metadata.ts`, and the ISC-licensed generated file `src/lib/country-polylines-3d.ts`;
+- `packages/website/src/**`, excluding the exact reserved paths `src/fonts/**`, `src/app/blog/**`, `src/features/blog/**`, and the ISC-licensed generated file `src/lib/country-polylines-3d.ts`;
 - `packages/website/scripts/**`;
 - `packages/website/tests/**`;
 - `packages/website/supabase/migrations/**`;
+- `packages/website/content/recordings/**`, the recorded Claude runs that the demos replay;
+- `workshops/**`, the builders of the workshop decks and kits and their tests;
 - package, TypeScript, ESLint, Tailwind, PostCSS, Playwright, Vitest, Next.js, and Sentry configuration files.
 
 The versioned runtime faces under `packages/website/public/fonts/**` are not
@@ -73,8 +75,8 @@ Files under `packages/website/public/imported-courses/**` retain the license of 
 Unless a file contains a more permissive notice, the following material is copyright Tim Löhr, all rights reserved:
 
 - `packages/website/content/books/**`;
-- original course prose and quiz content under `packages/website/content/**` outside `content/vorlagen/**`;
-- the blog editorial bundle under `packages/website/src/app/blog/**` and its catalog metadata in `packages/website/src/lib/blog-metadata.ts`;
+- original course prose and quiz content under `packages/website/content/**` outside `content/vorlagen/**` and `content/recordings/**`;
+- the blog editorial bundle under `packages/website/src/app/blog/**` and `packages/website/src/features/blog/**`, including its catalog metadata in `packages/website/src/features/blog/lib/blog-metadata.ts`;
 - authored website and LinkedIn drafts under `marketing/drafts/**`;
 - methodology material under `packages/website/public/methodology/**`;
 - book-cover images under `packages/website/public/book-covers/**`.

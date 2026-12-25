@@ -16,7 +16,7 @@ import {
  * through ki-und-gesellschaft and its canonical engine lesson ids now that
  * every block course runs on the lesson engine. The lesson-engine
  * dispatch is covered at the end of this file and in
- * components/lesson-engine/lesson-flow.test.tsx.
+ * features/courses/lesson-engine/components/lesson-flow.test.tsx.
  *
  * Drives the REAL <LessonLayout /> orchestrator. It owns the active-lesson
  * state, the mobile drawer, and the "next lesson" SCROLL behaviour. Assertions

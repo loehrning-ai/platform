@@ -1,5 +1,6 @@
 // Flat ESLint config for @loehrning/website (ESLint 9).
 // Correctness-oriented: real-bug rules are errors, stylistic noise is warn/off.
+import { readdirSync } from "node:fs";
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -66,25 +67,14 @@ const SHARED_IMPORTS_FEATURE_MESSAGE =
   "src/lib and src/components are shared: they must not import a feature. Move the code into src/features/<area>, or pass the data in from the route.";
 /**
  * Shared modules that still read a feature. The list may only shrink: the home
- * composes features until it becomes one, the others list every feature for
- * machines (MCP, sitemap data, search) or sync course progress to the account.
+ * composes features until it becomes one, the others name every feature's
+ * events, lessons or private fields in one place.
  */
 const SHARED_IMPORTS_FEATURE_LEGACY = [
   "src/components/home/**",
-  "src/lib/home/**",
-  "src/components/auth/progress-sync-notice.tsx",
-  "src/components/auth/user-progress-sync-runtime.tsx",
-  "src/components/auth/user-progress-sync.tsx",
-  "src/components/ui/freshness-badge.tsx",
-  "src/lib/admin/analytics-aggregates.ts",
-  "src/lib/agent-access/progress-snapshot.ts",
   "src/lib/analytics/events.ts",
-  "src/lib/demos.ts",
   "src/lib/learning-graph/**",
-  "src/lib/machine-surfaces/courses.ts",
-  "src/lib/mcp/**",
   "src/lib/observability/sentry-privacy.ts",
-  "src/lib/seo/course-discovery.ts",
 ];
 const restrictedImports = (...patterns) => [
   "error",
@@ -93,6 +83,26 @@ const restrictedImports = (...patterns) => [
     patterns: [bannedVercelAnalyticsSubpaths(false), bannedSpeedInsights, ...patterns],
   },
 ];
+
+/** One entry per feature: the other features it may read. Its own files use relative paths or its own alias. */
+const FEATURES = [
+  { feature: "courses", reads: ["workshops/catalog"] },
+  { feature: "books", reads: ["courses/progress"] },
+  { feature: "open-source", reads: [] },
+  { feature: "ki-check", reads: ["courses/catalog", "courses/core"] },
+  { feature: "blog", reads: ["courses/catalog"] },
+  { feature: "about", reads: [] },
+  { feature: "feedback", reads: [] },
+  { feature: "workshops", reads: ["courses/core"] },
+  { feature: "account", reads: ["courses/catalog", "courses/core", "courses/progress", "open-source/lib"] },
+  {
+    feature: "ai-access",
+    reads: ["books/lib", "courses/catalog", "courses/core", "courses/progress", "open-source/lib", "workshops/catalog"],
+  },
+];
+for (const feature of readdirSync(`${import.meta.dirname}/src/features`)) {
+  if (!FEATURES.some((entry) => entry.feature === feature)) throw new Error(`eslint.config.mjs: src/features/${feature} needs an entry in FEATURES that says which features it may read.`);
+}
 
 export default tseslint.config(
   {
@@ -170,13 +180,7 @@ export default tseslint.config(
       "no-restricted-imports": restrictedImports(featureImports(SHARED_IMPORTS_FEATURE_MESSAGE)),
     },
   },
-  ...[
-    // One entry per feature: the other features it may read. Its own files use relative paths or its own alias.
-    { feature: "courses", reads: [] },
-    { feature: "books", reads: ["courses/progress"] },
-    { feature: "open-source", reads: [] },
-    { feature: "ki-check", reads: ["courses/catalog", "courses/core"] },
-  ].map(({ feature, reads }) => ({
+  ...FEATURES.map(({ feature, reads }) => ({
     files: [`src/features/${feature}/**/*.{ts,tsx}`],
     rules: {
       "no-restricted-imports": restrictedImports(
@@ -195,9 +199,8 @@ export default tseslint.config(
     // shell's open counter in demo-open-tracker.tsx goes through the analytics
     // wrapper and carries no input.)
     files: [
-      "src/components/demos/**/*.{ts,tsx}",
-      "src/lib/demo-cases/**/*.{ts,tsx}",
-      "src/lib/demo-tiles/**/*.{ts,tsx}",
+      "src/features/workshops/*/{demo,case}/**/*.{ts,tsx}",
+      "src/features/workshops/demos/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-syntax": [

@@ -1,5 +1,5 @@
 import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
-import { demos } from "@/lib/demos";
+import { demos } from "@/features/workshops/catalog/demos";
 import { books } from "@/features/books/lib/books";
 import { LEARNING_EDGES, LEARNING_NODES } from "./data";
 import type { LearningEdge, LearningNode } from "./types";

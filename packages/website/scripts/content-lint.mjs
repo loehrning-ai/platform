@@ -84,10 +84,14 @@ function walkDir(dir, predicate, results = []) {
   return results;
 }
 
+// Recorded Claude runs (content/recordings) are kept byte for byte as Claude
+// wrote them, so the editorial rules for authored content do not apply.
+const RECORDINGS_DIR = join(ROOT, "content", "recordings") + "/";
+const isAuthored = (f) => !f.startsWith(RECORDINGS_DIR);
 const contentJsonFiles = walkDir(join(ROOT, "content"), (f) =>
-  f.endsWith(".json"),
+  f.endsWith(".json") && isAuthored(f),
 );
-const contentMdFiles = walkDir(join(ROOT, "content"), (f) => f.endsWith(".md"));
+const contentMdFiles = walkDir(join(ROOT, "content"), (f) => f.endsWith(".md") && isAuthored(f));
 // Question-sheet templates (CC BY 4.0) under content/vorlagen. The template
 // rules below (sources, freshness, metadata, placeholder exemptions) apply to
 // them.
@@ -95,7 +99,7 @@ const templateMdFiles = walkDir(join(ROOT, "content", "vorlagen"), (f) =>
   f.endsWith(".md"),
 );
 
-// TSX files in app/, components/ and features/ (not test files)
+// TSX files in app/, components/, features/ and lib/ (not test files)
 const tsxFiles = [
   ...walkDir(
     join(ROOT, "src", "app"),
@@ -107,6 +111,10 @@ const tsxFiles = [
   ),
   ...walkDir(
     join(ROOT, "src", "features"),
+    (f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"),
+  ),
+  ...walkDir(
+    join(ROOT, "src", "lib"),
     (f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"),
   ),
 ];
@@ -1195,7 +1203,7 @@ const FRESHNESS_SURFACE_FILES = [
   // that is where the date is read; the routes receive it through the builder.
   "src/lib/machine-surfaces/envelope.ts",
 ];
-const BLOG_MANIFEST_FILE = "src/lib/blog-metadata.ts";
+const BLOG_MANIFEST_FILE = "src/features/blog/lib/blog-metadata.ts";
 const ISO_DATE_PATTERN = /\d{4}-\d{2}-\d{2}/;
 
 function isCodeCommentLine(line) {

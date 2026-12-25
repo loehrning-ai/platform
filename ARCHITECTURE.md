@@ -17,28 +17,65 @@ The root `bun.lock` is the only JavaScript dependency lockfile. The platform sca
 | Layer | Holds | May import |
 | --- | --- | --- |
 | `app/` | Routes, metadata, route handlers. `app/en/` is generated. | everything below |
-| `features/<area>/` | One product area: its components, logic, copy and tests. | `components/`, `lib/`, and the features listed for it in `eslint.config.mjs` |
-| `components/` | Shared interface parts: navigation, footer, `ui/`, `werk/`, `plakat/`. | `lib/` |
-| `lib/` | Shared code without an interface: languages, security, Supabase, search data. | `lib/` |
+| `features/<area>/` | One product area: its components, logic, copy and tests. | `components/`, `lib/`, and the features listed for it in `packages/website/eslint.config.mjs` |
+| `components/` | Shared interface parts: navigation, footer, the home page, `ui/`, `werk/`, `plakat/`. | `lib/` |
+| `lib/` | Shared code without an interface: languages, security, Supabase, analytics, search data, the figure renderer. | `lib/` |
 
-The product areas so far:
+Every product area is one folder. A feature uses relative paths or its own `@/features/<area>/` path for its own files. It reads another feature only through that feature's `@/features/` path, because lint checks this form.
 
-- `features/courses/`: `catalog/` (which courses exist, tracks, completion), `core/` (types, content loading, quizzes), `components/` (readers, certificates), `lesson-engine/`, `widgets/`, `projects/`, `progress/`, and one folder for each course with its own code (`ai-native/`, `ai-native-operator/`, `data-infrastructure/`, `data-engineering-fundamentals/`, `data-science/`).
-- `features/books/`: `reader/`, `figures/`, `explorer/`, `book-pdf/`, `lib/`.
-- `features/open-source/`: the tool pages and the artifact registry.
-- `features/ki-check/`: the self-assessment.
+| Feature | Holds | May read |
+| --- | --- | --- |
+| `courses/` | `catalog/` (which courses exist, tracks, completion), `core/` (types, content loading, quizzes), `technical/` (routes and languages of the visual-learning courses), `lesson-engine/`, `widgets/`, `projects/`, `progress/`, `components/` (readers, course hub, certificate pages), `certificate-pdf/`, `discovery/` (machine-readable course data), and one folder for each course with its own code | `workshops/catalog` |
+| `books/` | `library/` (the overview), `reader/`, `figures/`, `explorer/`, `book-pdf/`, `lib/` | `courses/progress` |
+| `open-source/` | The tool pages and the artifact registry | none |
+| `ki-check/` | The self-assessment | `courses/catalog`, `courses/core` |
+| `workshops/` | `catalog/` (the workshop and demo registries), `components/` (workshop pages, stage, kit page), `demos/` (what all demos share: page shell, hub, Glas, Claude scene), and one folder for each workshop | `courses/core` |
+| `account/` | `login/`, `overview/` (`/konto`), `privacy/`, `progress-sync/`, `statistics/`, `cv-engine/` (the handover to the hosted tool) | `courses/catalog`, `courses/core`, `courses/progress`, `open-source/lib` |
+| `ai-access/` | `mcp/` (tools, resources and bearer check of `/api/mcp`), `agent-store/` (tokens, audit rows), `keys/` (stored provider keys), `chat/`, `consent/`, `settings/` (`/konto/ki`), `help/` | `books/lib`, `courses/catalog`, `courses/core`, `courses/progress`, `open-source/lib`, `workshops/catalog` |
+| `blog/` | `articles/<slug>/`, `components/`, `lib/`, `styles/` | `courses/catalog` |
+| `about/` | The profile page | none |
+| `feedback/` | The feedback form | none |
 
-Workshops, demos, the account area and the blog still live in `components/`, `lib/` and `app/`. They move the same way, one area for each pull request.
+Lint enforces the direction with `no-restricted-imports` in `packages/website/eslint.config.mjs`. The `reads` list of a feature there is the binding version of the last column. Add an entry only when the dependency is meant to stay. Test files are not linted, so a test may compare two areas.
 
-Lint enforces the direction (`no-restricted-imports` in `packages/website/eslint.config.mjs`). The shared modules that still read a feature are listed there by name; that list may only shrink. A new area, such as a set of published tests, starts as its own folder under `features/`, with its content under `content/<area>/` and its routes in `app/<area>/`.
+Four shared places still read features. They are listed in `SHARED_IMPORTS_FEATURE_LEGACY` in the same file, and that list may only shrink:
 
-Content registries are the source of truth:
+- `src/components/home/**` puts the home page together from courses, books and demos. It leaves the list when the home page becomes a feature.
+- `src/lib/analytics/events.ts` names the events of every feature in one place and turns a lesson id into its number in the course.
+- `src/lib/learning-graph/**` connects courses, books, demos and workshops, so it reads all their registries.
+- `src/lib/observability/sentry-privacy.ts` needs the course slugs to recognise certificate addresses in error reports.
+
+### Folders outside `src`
+
+- `packages/website/content/` holds authored text: courses, books, skills, templates and the changelog. `content/recordings/<slug>/` holds the recorded Claude runs that the demos replay, as JSON with the files a run wrote. Recordings are evidence and are never edited.
+- `packages/website/public/workshops/<slug>/` holds the published decks, kits and pages of a workshop.
+- `workshops/<slug>/` at the repository root holds the sources and builders of those published files, and `workshops/shared/` holds what several workshops use. [workshops/README.md](workshops/README.md) describes how to build and check them.
+- `scripts/` at the repository root holds verification, release and packaging tools. `packages/website/scripts/` holds the generators and checks of the website.
+
+### Where new work goes
+
+All paths in this table without a root folder are inside `packages/website`.
+
+| New | Code | Content and published files | Registration and route |
+| --- | --- | --- | --- |
+| Workshop | `src/features/workshops/<slug>/`: `workshop.ts` (registry entry), `kit.ts` (kit page), `hero/` (stage scene) | Sources and builders in `workshops/<slug>/` at the repository root, results in `public/workshops/<slug>/` | `src/features/workshops/catalog/workshops.ts`. The routes `/workshops/<slug>` and `/workshops/<slug>/kit` exist already. Follow [the workshop standard](packages/website/docs/workshop-standard.md). |
+| Demo | `src/features/workshops/<slug>/demo/` (components, hub tile) and `src/features/workshops/<slug>/case/` (data, logic, copy, intro) | Recorded runs in `content/recordings/<slug>/claude-runs/` | `src/features/workshops/catalog/demos.ts` and a route folder `src/app/demos/<slug>/`. `src/features/workshops/demos/components/demo-contract.test.ts` checks the folder contract. |
+| Course | `src/features/courses/<course>/` for the parts that only this course has | `content/<course>/`, with the English version in `en/`. The visual-learning courses keep their lessons as code in their feature folder. | `src/features/courses/catalog/catalog.ts`, for account-backed courses also `config.ts` and `data.ts` in `src/features/courses/core/`. Routes are in `src/app/<course>/` or `src/app/kurse/open-source/<course>/`. |
+| Article | `src/features/blog/articles/<slug>/` | The text sits in the article's `sections/` | `src/features/blog/lib/blog-metadata.ts` first, then `src/app/blog/<slug>/` |
+| Account page | A folder in `src/features/account/`, or in `src/features/ai-access/` when the page is about the learner's own AI | none | `src/app/konto/<page>/`, with its endpoints in `src/app/api/account/` |
+| Product area | A new folder in `src/features/` and a `reads` entry for it in `eslint.config.mjs`. Without the entry lint stops with an error. | `content/<area>/` | `src/app/<area>/` |
+
+A route file reads the locale, builds the metadata and puts components together. Code that a second file needs goes into the feature, because a feature may not import from `src/app`. Pages that are mostly text, such as the help and legal pages, have no feature folder. Never write a file in `src/app/en/` by hand. `bun run --cwd packages/website english-routes:generate` creates that tree from the German routes.
+
+Content registries are the source of truth. The paths are inside `packages/website`:
 
 - `src/features/courses/catalog/catalog.ts` for native courses and linked technical labs;
 - `src/features/books/lib/books.ts` for books;
-- `src/lib/demos.ts` for demonstrations;
-- `src/lib/vorlagen.ts` for templates;
-- `src/lib/blog-metadata.ts` for articles;
+- `src/features/workshops/catalog/workshops.ts` for workshops;
+- `src/features/workshops/catalog/demos.ts` for demonstrations;
+- `src/lib/vorlagen/registry.ts` for templates;
+- the folders in `content/skills/` for skills, read by `src/lib/skills/registry.ts`;
+- `src/features/blog/lib/blog-metadata.ts` for articles;
 - `src/features/open-source/lib/artifacts.ts` for future tools, projects, and videos published under the `loehrning-ai` GitHub organization (imported labs stay in `src/features/courses/catalog/catalog.ts`);
 - `src/lib/crawl/contract.ts` for public indexing behavior.
 

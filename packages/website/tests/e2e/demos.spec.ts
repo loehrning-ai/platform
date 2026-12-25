@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { RETIRED_DEMO_REDIRECTS } from "../../src/lib/demo-redirects";
-import { demoLede, demos, getDemosForLocale } from "../../src/lib/demos";
-import { DEMOS_PAGE_COPY } from "../../src/lib/demos-ui-copy";
+import { demoLede, demos, getDemosForLocale } from "../../src/features/workshops/catalog/demos";
+import { DEMOS_PAGE_COPY } from "../../src/features/workshops/demos/lib/demos-ui-copy";
 import { expectGlassBudget } from "./fixtures/glass";
 
 test.describe("/demos hub", () => {

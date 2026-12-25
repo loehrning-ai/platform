@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Compiles every demo's tile tracks (src/components/demos/<slug>/tile-motion.ts)
- * to src/components/demos/hub/tile-scenes.css.
+ * Compiles every demo's tile tracks (src/features/workshops/<slug>/demo/tile-motion.ts)
+ * to src/features/workshops/demos/components/hub/tile-scenes.css.
  *
  *   bun run demo-tiles:generate   write the file
  *   bun run demo-tiles:check      fail when the committed file is stale
@@ -14,15 +14,15 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const WEBSITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const OUT = join(WEBSITE, "src/components/demos/hub/tile-scenes.css");
+const OUT = join(WEBSITE, "src/features/workshops/demos/components/hub/tile-scenes.css");
 const load = (relative) => import(pathToFileURL(join(WEBSITE, relative)).href);
 
-const { DEMO_SLUGS } = await load("src/lib/demos.ts");
-const { compileAllCss } = await load("src/lib/demo-tiles/motion.ts");
+const { DEMO_SLUGS } = await load("src/features/workshops/catalog/demos.ts");
+const { compileAllCss } = await load("src/features/workshops/demos/lib/demo-tiles/motion.ts");
 
 const scenes = [];
 for (const [index, slug] of DEMO_SLUGS.entries()) {
-  const file = `src/components/demos/${slug}/tile-motion.ts`;
+  const file = `src/features/workshops/${slug}/demo/tile-motion.ts`;
   if (!existsSync(join(WEBSITE, file))) throw new Error(`${file} is missing`);
   const { MOTION } = await load(file);
   scenes.push({ scene: `w0${index + 1}`, motion: MOTION });

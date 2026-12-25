@@ -5,8 +5,8 @@ import {
   isSkillName,
   SKILL_DOCUMENT_FILENAME,
   skillsContentRoot,
-} from "@/app/skills/_lib/registry";
-import { BLOG_POSTS } from "@/lib/blog-metadata";
+} from "@/lib/skills/registry";
+import { BLOG_POSTS } from "@/features/blog/lib/blog-metadata";
 import { SITE_CONTENT_DATE } from "@/lib/content-freshness";
 import { STAND_DATE } from "@/lib/content-meta";
 import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
@@ -16,7 +16,7 @@ import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { localizeHref } from "@/lib/i18n/locale";
 import { OPEN_SOURCE_ARTIFACT_SECTIONS } from "@/features/open-source/lib/artifacts";
 import { SITE_ENTITY, SITE_ORIGIN, TIM_ENTITY } from "@/lib/seo/entity";
-import { getWorkshops } from "@/lib/workshops";
+import { getWorkshops } from "@/features/workshops/catalog/workshops";
 
 export const dynamic = "force-static";
 

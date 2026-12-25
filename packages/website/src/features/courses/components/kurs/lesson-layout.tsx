@@ -21,7 +21,7 @@ import {
   subscribe,
 } from "@/features/courses/progress/lib";
 import type { CourseSlug, Lesson } from "@/features/courses/core/types";
-import { FreshnessBadge } from "@/components/ui/freshness-badge";
+import { FreshnessBadge } from "@/features/courses/components/kurs/freshness-badge";
 import { MotionProvider } from "@/components/motion-provider";
 import type { BlockFreshness } from "@/features/courses/core/data";
 import type { Locale } from "@/lib/i18n/locale";

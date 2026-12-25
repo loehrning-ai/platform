@@ -7,7 +7,7 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import CourseHubPage from "./kurs/page";
-import { KursContent } from "./kurs/kurs-content";
+import { KursContent } from "@/features/courses/ki-und-gesellschaft/components/kurs-content";
 import BlockPage, {
   generateMetadata as generateBlockMetadata,
 } from "./kurs/[blockId]/page";

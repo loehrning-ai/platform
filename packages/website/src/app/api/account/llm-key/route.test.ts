@@ -54,15 +54,15 @@ vi.mock("@/lib/security/rate-limit", () => ({
   hashedClientRateLimitKey: async (namespace: string) =>
     `${namespace}:ip-hmac-sha256-v1:${"a".repeat(64)}`,
 }));
-vi.mock("@/lib/llm-keys/provider-validation", () => ({
+vi.mock("@/features/ai-access/keys/provider-validation", () => ({
   validateAccountLlmKey: () => mockValidateKey(),
 }));
-vi.mock("@/lib/llm-keys/store", () => ({
+vi.mock("@/features/ai-access/keys/store", () => ({
   upsertAccountLlmKey: (...args: unknown[]) => mockUpsert(...args),
   deleteAccountLlmKey: (...args: unknown[]) => mockDelete(...args),
 }));
 
-import { openAccountKey, type SealedAccountKey } from "@/lib/llm-keys/envelope";
+import { openAccountKey, type SealedAccountKey } from "@/features/ai-access/keys/envelope";
 import { DELETE, POST, maxDuration, runtime } from "./route";
 
 const ENDPOINT = "http://localhost/api/account/llm-key";

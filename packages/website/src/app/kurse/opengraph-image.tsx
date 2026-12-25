@@ -4,7 +4,7 @@ import { ALL_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { localizeHref } from "@/lib/i18n/locale";
 import { COURSE_PLAKAT } from "@/lib/plakat/palettes";
-import { CatalogOgCard, courseOgFonts } from "./course-og-card";
+import { CatalogOgCard, courseOgFonts } from "../../lib/plakat/course-og-card";
 
 export const alt =
   "loehrning.ai course catalog: AI foundations, visual learning, and applied workshops in German and English";

@@ -9,7 +9,7 @@ vi.mock("@/lib/i18n/request-locale", () => ({
 }));
 
 import { generateMetadata } from "./page";
-import { getWorkshopBySlug } from "@/lib/workshops";
+import { getWorkshopBySlug } from "@/features/workshops/catalog/workshops";
 
 const props = {
   params: Promise.resolve({ slug: "ki-prognosen-einschaetzen" }),

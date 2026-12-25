@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { BOOK_RAIL_SHOWN, MobileRails } from "./mobile-rails";
 import { HOME_COPY } from "./home-copy";
 import { books } from "@/features/books/lib/books";
-import { getDemosForLocale } from "@/lib/demos";
+import { getDemosForLocale } from "@/features/workshops/catalog/demos";
 
 /** Every rail item is a link, so the whole tile is the touch target. */
 function railLinks(container: HTMLElement): readonly HTMLAnchorElement[] {

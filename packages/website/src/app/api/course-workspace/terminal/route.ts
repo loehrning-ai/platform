@@ -19,12 +19,12 @@ import { getAuthenticatedUser } from "@/lib/supabase/auth-server";
 import {
   executeSyntheticWorkspace,
   SyntheticTerminalExecutionError,
-} from "./sandbox-adapter";
+} from "@/features/courses/projects/lib/terminal/sandbox-adapter";
 import type {
   SyntheticTerminalError,
   SyntheticTerminalResponse,
 } from "@/features/courses/projects/lib/terminal-types";
-import { syntheticTerminalRequestSchema } from "./validation";
+import { syntheticTerminalRequestSchema } from "@/features/courses/projects/lib/terminal/validation";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

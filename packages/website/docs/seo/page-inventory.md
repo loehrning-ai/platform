@@ -8,8 +8,8 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 
 - Source of truth: `src/lib/crawl/contract.ts` (crawl contract) plus the
   content catalogs (`src/features/books/lib/books.ts`, book chapter manifests,
-  `src/lib/demos.ts`,
-  `src/lib/blog-metadata.ts`, `src/features/courses/catalog/catalog.ts`,
+  `src/features/workshops/catalog/demos.ts`,
+  `src/features/blog/lib/blog-metadata.ts`, `src/features/courses/catalog/catalog.ts`,
   `src/features/open-source/lib/artifacts.ts`).
 - Generated from the canonical content date: 2026-09-27. Owner of every page: Tim Löhr.
 - This is a mechanically generated publication inventory, not a fabricated
@@ -54,8 +54,8 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 
 | Canonical URL | Title | Description | Source/proof asset | Freshness evidence | Owner |
 | --- | --- | --- | --- | --- | --- |
-| https://loehrning.ai/blog/eu-ai-act-grundlagen | Der EU AI Act: was er bedeutet, wenn du keine Juristin bist | Was schon gilt und was ab 2. August 2026 dazukommt. Stand: AI Omnibus, Juli 2026. | src/lib/blog-metadata.ts + src/app/blog/eu-ai-act-grundlagen/page.tsx | manifest dateModified 2026-07-28 | Tim Löhr |
-| https://loehrning.ai/blog/ki-in-der-ausbildung | KI in der Ausbildung: Fragen für JAV und Betriebsrat | Rechte von JAV und Betriebsrat, 20 Fragen zum Drucken, mit Quellen. | src/lib/blog-metadata.ts + src/app/blog/ki-in-der-ausbildung/page.tsx | manifest dateModified 2026-09-27 | Tim Löhr |
+| https://loehrning.ai/blog/eu-ai-act-grundlagen | Der EU AI Act: was er bedeutet, wenn du keine Juristin bist | Was schon gilt und was ab 2. August 2026 dazukommt. Stand: AI Omnibus, Juli 2026. | src/features/blog/lib/blog-metadata.ts + src/app/blog/eu-ai-act-grundlagen/page.tsx | manifest dateModified 2026-07-28 | Tim Löhr |
+| https://loehrning.ai/blog/ki-in-der-ausbildung | KI in der Ausbildung: Fragen für JAV und Betriebsrat | Rechte von JAV und Betriebsrat, 20 Fragen zum Drucken, mit Quellen. | src/features/blog/lib/blog-metadata.ts + src/app/blog/ki-in-der-ausbildung/page.tsx | manifest dateModified 2026-09-27 | Tim Löhr |
 
 ### Buch-Detailseiten (1)
 
@@ -81,13 +81,13 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 
 | Canonical URL | Title | Description | Source/proof asset | Freshness evidence | Owner |
 | --- | --- | --- | --- | --- | --- |
-| https://loehrning.ai/demos/ki-prognosen-einschaetzen | Die Fehlerliste | Du prüfst die Prognose deines Tools an ihren eigenen alten Fehlern und legst fest, wann sie ohne Freigabe in… | src/lib/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
-| https://loehrning.ai/demos/geschaeftsberichte-mit-ki-lesen | Eine Datei, drei Antworten | Eine Datei aus dem Workshop-Kit, eine Frage, drei richtig gerechnete Antworten. Danach legst du eine eigene K… | src/lib/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
-| https://loehrning.ai/demos/datenbereitschaft-fuer-ki | Die Fragekarte | Eine richtige Datei, eine falsche Tabelle: Fünf Kästchen fangen den Fehler, bevor die Zahl weitergeht. Am End… | src/lib/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
-| https://loehrning.ai/demos/esg-berichte-mit-ki | Nachweisprobe | Ein Ordner, drei Anfragen, eine nachgereichte Rechnung. Du verbindest jede Antwort mit der Zeile, die sie bel… | src/lib/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
-| https://loehrning.ai/demos/audit-vorbereitung-mit-ki | Ordner und Register | Dreizehn Fragen des Arbeitsinspektors, ein Ordner mit den Papieren einer erfundenen Firma. Rate den Status de… | src/lib/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
-| https://loehrning.ai/demos/angebote-mit-ki-vergleichen | Die Vergleichsbasis | Drei Angebote, eine Basis: gleiche Menge, je Stück, bis ins Werk, mit Einmalkosten und Skonto. Schätz zuerst,… | src/lib/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
-| https://loehrning.ai/demos/ursachen-mit-ki-finden | Schichten und Bohrung | Ein erfundener Onlineshop verliert Bestellungen aus Deutschland. Du wählst zuerst deinen Verdacht, testest fü… | src/lib/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
+| https://loehrning.ai/demos/ki-prognosen-einschaetzen | Die Fehlerliste | Du prüfst die Prognose deines Tools an ihren eigenen alten Fehlern und legst fest, wann sie ohne Freigabe in… | src/features/workshops/catalog/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
+| https://loehrning.ai/demos/geschaeftsberichte-mit-ki-lesen | Eine Datei, drei Antworten | Eine Datei aus dem Workshop-Kit, eine Frage, drei richtig gerechnete Antworten. Danach legst du eine eigene K… | src/features/workshops/catalog/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
+| https://loehrning.ai/demos/datenbereitschaft-fuer-ki | Die Fragekarte | Eine richtige Datei, eine falsche Tabelle: Fünf Kästchen fangen den Fehler, bevor die Zahl weitergeht. Am End… | src/features/workshops/catalog/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
+| https://loehrning.ai/demos/esg-berichte-mit-ki | Nachweisprobe | Ein Ordner, drei Anfragen, eine nachgereichte Rechnung. Du verbindest jede Antwort mit der Zeile, die sie bel… | src/features/workshops/catalog/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
+| https://loehrning.ai/demos/audit-vorbereitung-mit-ki | Ordner und Register | Dreizehn Fragen des Arbeitsinspektors, ein Ordner mit den Papieren einer erfundenen Firma. Rate den Status de… | src/features/workshops/catalog/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
+| https://loehrning.ai/demos/angebote-mit-ki-vergleichen | Die Vergleichsbasis | Drei Angebote, eine Basis: gleiche Menge, je Stück, bis ins Werk, mit Einmalkosten und Skonto. Schätz zuerst,… | src/features/workshops/catalog/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
+| https://loehrning.ai/demos/ursachen-mit-ki-finden | Schichten und Bohrung | Ein erfundener Onlineshop verliert Bestellungen aus Deutschland. Du wählst zuerst deinen Verdacht, testest fü… | src/features/workshops/catalog/demos.ts | canonical content date 2026-09-27 | Tim Löhr |
 
 ### Technische Labore (importierte Kurse) (0)
 

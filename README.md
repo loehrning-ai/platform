@@ -2,7 +2,7 @@
 
 Open-source application code for [loehrning.ai](https://loehrning.ai), a free German-language platform for practical AI literacy and EU AI Act learning.
 
-The application includes four native account-backed German learning paths, four native visual-learning courses (data infrastructure, data engineering, data science, AI operating models), three browser-readable books, governance templates, interactive demonstrations, and public learning APIs. Books, demos, templates, the visual-learning courses, course landing pages, and verification pages work without an account. The four native core curricula require a configured Supabase learning account for their lesson readers, quizzes, progress, and certificates. Analytics, observability, and AI-assisted features remain disabled when their environment variables are absent. Anthropic-backed exercises additionally require the complete Supabase quota backend; production rate limiting fails closed without it.
+The application includes four native account-backed German learning paths, four native visual-learning courses (data infrastructure, data engineering, data science, AI operating models), three browser-readable books, workshops with slides and participant kits, one interactive demonstration for each workshop, governance templates, and public learning APIs. Books, workshops, demos, templates, the visual-learning courses, course landing pages, and verification pages work without an account. The four native core curricula require a configured Supabase learning account for their lesson readers, quizzes, progress, and certificates. Analytics, observability, and AI-assisted features remain disabled when their environment variables are absent. Anthropic-backed exercises additionally require the complete Supabase quota backend; production rate limiting fails closed without it.
 
 "Open source" applies to the application code and the files explicitly assigned an open license. It does not automatically apply to every course, book, brand asset, or other source-visible editorial file. Those materials remain reviewable and buildable in this repository, but reuse is governed file-by-file by [LICENSE_POLICY.md](LICENSE_POLICY.md). This is not a repository-wide open-content license.
 
@@ -125,18 +125,26 @@ Agent access (`MCP_SERVER_ENABLED=true`) adds a second daily retention job. Migr
 ```text
 packages/
   website/
-    content/       Authored courses, books, and templates
-    public/        Public static assets and imported-course proof
+    content/       Authored courses, books, skills, and templates, and recorded Claude runs
+    docs/          Development, deployment, CI, and content contracts
+    public/        Public static assets, published workshop files, and imported-course proof
+    scripts/       Generators and checks of the website
     src/           Next.js application and tests
       app/         Routes
-      features/    One folder for each product area (courses, books, open source, KI-Check)
+      features/    One folder for each product area: courses, books, open-source, ki-check,
+                   workshops, account, ai-access, blog, about, feedback
       components/  Shared interface parts
       lib/         Shared code without an interface
+    supabase/      Database migrations
     tests/e2e/     Playwright browser tests
+workshops/         Sources, builders and tests of the workshop decks and kits, one folder per workshop
 scripts/           Root verification, release, and packaging gates
+marketing/         Public editorial plan, templates, and drafts
 LICENSES/          License texts referenced by LICENSE_POLICY.md
 .github/           CI workflows (Verify, Extended) and issue templates
 ```
+
+The section "Source layout" in [ARCHITECTURE.md](ARCHITECTURE.md) describes each folder, the import rules between them, and where a new workshop, demo, course, article, or account page goes. [workshops/README.md](workshops/README.md) describes how to build and check the workshop files.
 
 The repository is deliberately a one-workspace monorepo. Future standalone learning modules or tools can be added under `packages/` after they pass the licensing, secret-scan, build, and browser-proof gates documented in [ARCHITECTURE.md](ARCHITECTURE.md). The exact registry, commit-pinning, asset, discovery, and browser admission sequence is [ARTIFACT_PUBLICATION.md](ARTIFACT_PUBLICATION.md).
 
