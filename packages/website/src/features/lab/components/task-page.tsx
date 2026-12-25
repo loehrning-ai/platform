@@ -7,19 +7,19 @@ import type { LabRound } from "../lib/round-format";
 import { taskStatus } from "../lib/status";
 import { LAB_TASKS, labTaskHref, type LabTask } from "../lib/tasks";
 import {
-  LAB_BUTTON,
-  LAB_BUTTON_QUIET,
-  LAB_CONTAINER,
-  LAB_H1,
-  LAB_H2,
-  LAB_H3,
-  LAB_LINK,
-  LAB_PAPER,
-} from "./classes";
+  SITE_BUTTON,
+  SITE_BUTTON_QUIET,
+  SITE_CONTAINER,
+  SITE_H1,
+  SITE_H2,
+  SITE_H3,
+  SITE_LINK,
+  SITE_PAPER,
+} from "@/components/site/classes";
 import { CopyPrompt } from "./copy-prompt";
 import { RoundResults } from "./round-results";
 import { SolutionCheck } from "./solution-check";
-import "./day.css";
+import "@/components/site/bands.css";
 
 function answerMail(task: LabTask): string {
   const subject = `KI lag daneben: ${task.name.de}`;
@@ -45,7 +45,7 @@ function Step({
 }) {
   return (
     <li className="border-t border-foreground pb-9 pt-5">
-      <h2 className={LAB_H3}>{title}</h2>
+      <h2 className={SITE_H3}>{title}</h2>
       <div className="mt-3 space-y-4 text-[1.0625rem] leading-relaxed">
         {children}
       </div>
@@ -71,20 +71,20 @@ export function TaskPage({
   const { paper } = task;
 
   return (
-    <article lang="de" data-white-ground="">
+    <article lang="de">
       <header
         data-day={task.part}
         className="bg-[var(--day-ground)] text-[var(--day-ink)]"
       >
-        <div className={`${LAB_CONTAINER} pb-10 pt-4 sm:pb-14 lg:pt-8`}>
+        <div className={`${SITE_CONTAINER} pb-10 pt-4 sm:pb-14 lg:pt-8`}>
           <Link
             href={localizeHref("/tests", locale)}
             prefetch={false}
-            className={LAB_LINK}
+            className={SITE_LINK}
           >
             Alle acht Aufgaben
           </Link>
-          <h1 className={`${LAB_H1} mt-5 max-w-[18ch]`}>{task.question.de}</h1>
+          <h1 className={`${SITE_H1} mt-5 max-w-[18ch]`}>{task.question.de}</h1>
           <p className="mt-5 text-lg">
             {task.name.de}, {task.hour} Uhr. {taskStatus(task, rounds)}.
           </p>
@@ -92,7 +92,7 @@ export function TaskPage({
       </header>
 
       <div
-        className={`${LAB_CONTAINER} grid gap-10 pt-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16 lg:pt-14`}
+        className={`${SITE_CONTAINER} grid gap-10 pt-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16 lg:pt-14`}
       >
         <figure className="lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:self-start">
           <Image
@@ -102,7 +102,7 @@ export function TaskPage({
             alt={paper.alt}
             priority
             sizes="(min-width: 1024px) 38rem, calc(100vw - 2.5rem)"
-            className={`${LAB_PAPER} mx-auto h-auto max-h-[calc(100svh-var(--nav-h)-7rem)] w-auto max-w-full`}
+            className={`${SITE_PAPER} mx-auto h-auto max-h-[calc(100svh-var(--nav-h)-7rem)] w-auto max-w-full`}
           />
           <figcaption className="mt-4 text-center text-base text-muted-foreground">
             Alles auf diesem Blatt ist erfunden.
@@ -116,7 +116,7 @@ export function TaskPage({
               <a
                 href={`/lab/papers/${paper.file}.png`}
                 download={`loehrning-${task.slug}.png`}
-                className={LAB_BUTTON}
+                className={SITE_BUTTON}
               >
                 Bild speichern
               </a>
@@ -169,7 +169,7 @@ export function TaskPage({
           >
             <details className="group">
               <summary
-                className={`${LAB_BUTTON_QUIET} list-none [&::-webkit-details-marker]:hidden`}
+                className={`${SITE_BUTTON_QUIET} list-none [&::-webkit-details-marker]:hidden`}
               >
                 <span className="group-open:hidden">Lösung zeigen</span>
                 <span className="hidden group-open:inline">
@@ -220,7 +220,7 @@ export function TaskPage({
             </details>
           </Step>
           <li className="border-t border-foreground pb-9 pt-5">
-            <h2 className={LAB_H3}>Tipp für den Alltag</h2>
+            <h2 className={SITE_H3}>Tipp für den Alltag</h2>
             <p className="mt-3 text-[1.0625rem] leading-relaxed">
               {task.habit}
             </p>
@@ -233,8 +233,8 @@ export function TaskPage({
         </ol>
       </div>
 
-      <section className={`${LAB_CONTAINER} pt-8 lg:pt-14`}>
-        <h2 className={LAB_H2}>Meine Ergebnisse</h2>
+      <section className={`${SITE_CONTAINER} pt-8 lg:pt-14`}>
+        <h2 className={SITE_H2}>Meine Ergebnisse</h2>
         <div className="mt-5">
           {rounds.length === 0 ? (
             <p className="max-w-[60ch] text-lg leading-relaxed">
@@ -261,7 +261,7 @@ export function TaskPage({
 
       <nav
         aria-label="Weitere Aufgaben"
-        className={`${LAB_CONTAINER} mt-14 grid gap-px pb-16 sm:grid-cols-2 lg:mt-20 lg:pb-24`}
+        className={`${SITE_CONTAINER} mt-14 grid gap-px pb-16 sm:grid-cols-2 lg:mt-20 lg:pb-24`}
       >
         {neighbours.map(({ label, task: other }) =>
           other ? (
@@ -276,7 +276,7 @@ export function TaskPage({
                 {label}, {other.hour} Uhr
               </span>
               <span
-                className={`${LAB_H3} mt-2 block group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4`}
+                className={`${SITE_H3} mt-2 block group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4`}
               >
                 {other.question.de}
               </span>

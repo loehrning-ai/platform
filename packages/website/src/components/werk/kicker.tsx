@@ -8,14 +8,14 @@ export type KickerProps = {
 };
 
 /**
- * Sentence-case label that replaces the mono all-caps eyebrow: 14px, 600,
- * +0.02em, Schiefer, tabular figures. Use it in a page hero, a cover band or
+ * A plain sentence-case line above a title: 16px, Schiefer, tabular figures.
+ * Use it in a page hero, a cover band or
  * an object header ("Workshop 03 · 75 Min."). Section heads get no kicker;
  * the Kopflinie does that job.
  */
 export function Kicker({ children, className, as: Tag = "p" }: KickerProps) {
   return (
-    <Tag className={cx("text-label text-muted-foreground tabular-nums", className)}>
+    <Tag className={cx("text-muted-foreground tabular-nums", className)}>
       {children}
     </Tag>
   );

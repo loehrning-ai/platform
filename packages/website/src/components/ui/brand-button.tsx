@@ -7,8 +7,7 @@ import type { ReactNode } from "react";
 /*
  * BrandButton — loehrning.ai signature button
  *
- * Warm editorial control: compact, tactile, and intentionally softer than the
- * remaining brutalist frames. Color inversion and a small lift signal action.
+ * The same shape as SITE_BUTTON: flat, 6px radius, the colour deepens on hover.
  *
  * variant:
  *   "primary"  — Kupfer (#A5370F) fill, white text
@@ -57,14 +56,14 @@ export function BrandButton({
 }: BrandButtonProps) {
   const base = cn(
     // Layout
-    "inline-flex min-h-11 items-center justify-center font-semibold tracking-[-0.01em]",
+    "inline-flex min-h-11 items-center justify-center font-bold",
     // Gate nowrap: long German CTAs (+ arrow + lg padding) could exceed a ~320px
     // column and leak a horizontal scrollbar. Wrap on phones, nowrap from sm up.
     "select-none max-w-full whitespace-normal text-center sm:whitespace-nowrap",
-    // Shape — soft studio label, still clearly bounded and never a pill
-    "rounded-xl border shadow-card",
+    // Shape: the site's button, 6px radius, flat
+    "rounded-md border",
     // Transition
-    "transition-[background-color,border-color,box-shadow,color,opacity,transform] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-card-hover motion-reduce:transform-none motion-reduce:transition-none",
+    "transition-[background-color,border-color,color,opacity] duration-150 motion-reduce:transition-none",
     sizeMap[size],
     // Disabled
     disabled && "pointer-events-none opacity-40",
@@ -93,11 +92,11 @@ export function BrandButton({
     },
     ghost: {
       dark: cn(
-        "border-transparent bg-transparent text-muted-foreground shadow-none",
+        "border-transparent bg-transparent text-muted-foreground",
         "hover:text-foreground hover:underline underline-offset-4",
       ),
       light: cn(
-        "border-transparent bg-transparent text-muted-foreground shadow-none",
+        "border-transparent bg-transparent text-muted-foreground",
         "hover:text-foreground hover:underline underline-offset-4",
       ),
     },

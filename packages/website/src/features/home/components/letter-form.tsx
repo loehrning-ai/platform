@@ -2,10 +2,10 @@
 
 import { useEffect, useId, useState } from "react";
 import {
-  LAB_BUTTON,
-  LAB_H3,
-  LAB_PAPER,
-} from "@/features/lab/components/classes";
+  SITE_BUTTON,
+  SITE_H3,
+  SITE_PAPER,
+} from "@/components/site/classes";
 import type { Locale } from "@/lib/i18n/locale";
 import { TIM_ENTITY } from "@/lib/seo/entity";
 import { HOME_COPY, type LetterKind } from "../lib/home-copy";
@@ -65,7 +65,7 @@ export function LetterForm({ locale }: { readonly locale: Locale }) {
               className="mt-1 size-5 shrink-0 cursor-pointer scroll-mt-[40svh] accent-foreground"
             />
             <span>
-              <span className={`${LAB_H3} block`}>{entry.name}</span>
+              <span className={`${SITE_H3} block`}>{entry.name}</span>
               <span className="mt-1 block max-w-[48ch] leading-relaxed">
                 {entry.text}
               </span>
@@ -74,7 +74,7 @@ export function LetterForm({ locale }: { readonly locale: Locale }) {
         ))}
       </fieldset>
 
-      <div className={`${LAB_PAPER} self-start p-6 sm:p-10`}>
+      <div className={`${SITE_PAPER} self-start p-6 sm:p-10`}>
         <p className="text-xl">{copy.greeting}</p>
         <label htmlFor={field} className="mt-6 block text-xl">
           {kind.opening}
@@ -88,7 +88,7 @@ export function LetterForm({ locale }: { readonly locale: Locale }) {
           className="mt-2 block w-full resize-y border-0 border-b-2 border-foreground bg-[#f6f5f1] p-3 text-xl leading-relaxed outline-none placeholder:text-muted focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-foreground"
         />
         <p className="mt-6 text-xl">{copy.closing}</p>
-        <a href={mailto} className={`${LAB_BUTTON} mt-8`}>
+        <a href={mailto} className={`${SITE_BUTTON} mt-8`}>
           {copy.open}
         </a>
         <p className="mt-5 leading-relaxed text-muted-foreground">

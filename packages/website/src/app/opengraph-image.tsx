@@ -14,7 +14,7 @@ export const contentType = "image/png";
 
 /**
  * The root social card: the homepage's promise beside one of the test papers,
- * on the noon colour of the day (features/lab/components/day.css). The paper
+ * on the noon colour of the day (components/site/bands.css). The paper
  * runs off the right and the bottom edge, so it reads as a real sheet at
  * thumbnail size.
  */

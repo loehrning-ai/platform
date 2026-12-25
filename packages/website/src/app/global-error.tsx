@@ -54,7 +54,7 @@ export default function GlobalError({
           padding: "1.5rem",
           textAlign: "center",
           // Paper, never a black ground: Kalkweiß with Druckschwarz text.
-          backgroundColor: "#f7f1e7",
+          backgroundColor: "#ffffff",
           color: "#121212",
           fontFamily:
             "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
@@ -92,7 +92,7 @@ export default function GlobalError({
           style={{
             border: "1px solid #b73a15",
             borderRadius: "0.625rem",
-            backgroundColor: "#fffcf5",
+            backgroundColor: "#ffffff",
             color: "#121212",
             padding: "0.75rem 1.5rem",
             fontSize: "0.875rem",

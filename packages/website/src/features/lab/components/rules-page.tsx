@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { TIM_ENTITY } from "@/lib/seo/entity";
-import { LAB_CONTAINER, LAB_H1, LAB_H2, LAB_LEAD } from "./classes";
-import "./day.css";
+import { SITE_CONTAINER, SITE_H1, SITE_H2, SITE_LEAD } from "@/components/site/classes";
+import "@/components/site/bands.css";
 
 /*
  * A draft on purpose. Every sentence here binds Tim in public, so the page
@@ -58,10 +58,10 @@ const RULES: readonly {
 /** How Tim tests. Version, limits and a way to object. */
 export function RulesPage({ locale }: { readonly locale: Locale }) {
   return (
-    <article lang="de" data-white-ground="">
-      <div className={`${LAB_CONTAINER} pb-10 pt-10 lg:pb-16 lg:pt-20`}>
-        <h1 className={LAB_H1}>So teste ich</h1>
-        <p className={`${LAB_LEAD} mt-6 max-w-[52ch] text-muted-foreground`}>
+    <article lang="de">
+      <div className={`${SITE_CONTAINER} pb-10 pt-10 lg:pb-16 lg:pt-20`}>
+        <h1 className={SITE_H1}>So teste ich</h1>
+        <p className={`${SITE_LEAD} mt-6 max-w-[52ch] text-muted-foreground`}>
           Das ist mein Plan für die erste Runde. Du kannst die Aufgaben schon
           jetzt genauso mit deiner KI ausprobieren.
         </p>
@@ -70,13 +70,13 @@ export function RulesPage({ locale }: { readonly locale: Locale }) {
         </p>
       </div>
 
-      <ol className={LAB_CONTAINER}>
+      <ol className={SITE_CONTAINER}>
         {RULES.map((rule) => (
           <li
             key={rule.title}
             className="grid gap-3 border-t border-foreground py-7 lg:grid-cols-2 lg:gap-16 lg:py-10"
           >
-            <h2 className={`${LAB_H2} max-w-[18ch] lg:text-4xl`}>
+            <h2 className={`${SITE_H2} max-w-[18ch] lg:text-4xl`}>
               {rule.title}
             </h2>
             <div className="max-w-[56ch] space-y-3 text-lg leading-relaxed">
@@ -90,10 +90,10 @@ export function RulesPage({ locale }: { readonly locale: Locale }) {
 
       <section data-day="mittag" className="mt-12 bg-[var(--day-ground)] lg:mt-20">
         <div
-          className={`${LAB_CONTAINER} grid gap-10 py-12 lg:grid-cols-2 lg:gap-16 lg:py-20`}
+          className={`${SITE_CONTAINER} grid gap-10 py-12 lg:grid-cols-2 lg:gap-16 lg:py-20`}
         >
           <div>
-            <h2 className={LAB_H2}>Was drei Versuche nicht zeigen</h2>
+            <h2 className={SITE_H2}>Was drei Versuche nicht zeigen</h2>
             <div className="mt-4 max-w-[56ch] space-y-3 text-lg leading-relaxed">
               <p>
                 Drei Versuche zeigen, ob ein Fehler vorkommt. Wie oft er
@@ -107,7 +107,7 @@ export function RulesPage({ locale }: { readonly locale: Locale }) {
             </div>
           </div>
           <div>
-            <h2 className={LAB_H2}>Du hast einen Fehler gefunden?</h2>
+            <h2 className={SITE_H2}>Du hast einen Fehler gefunden?</h2>
             <p className="mt-4 max-w-[56ch] text-lg leading-relaxed">
               Schreib mir an{" "}
               <a

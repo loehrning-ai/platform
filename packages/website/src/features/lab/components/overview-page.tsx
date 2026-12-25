@@ -4,8 +4,8 @@ import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import type { LabRound } from "../lib/round-format";
 import { taskStatus } from "../lib/status";
 import { LAB_TASKS, labTaskHref } from "../lib/tasks";
-import { LAB_CONTAINER, LAB_H1, LAB_H3, LAB_LEAD, LAB_LINK } from "./classes";
-import "./day.css";
+import { SITE_CONTAINER, SITE_H1, SITE_H3, SITE_LEAD, SITE_LINK } from "@/components/site/classes";
+import "@/components/site/bands.css";
 
 /** All eight tasks in the order of the day, with Tim's status for each. */
 export function OverviewPage({
@@ -16,12 +16,12 @@ export function OverviewPage({
   readonly locale: Locale;
 }) {
   return (
-    <div lang="de" data-white-ground="">
-      <div className={`${LAB_CONTAINER} pb-10 pt-10 lg:pb-16 lg:pt-20`}>
-        <h1 className={`${LAB_H1} max-w-[17ch]`}>
+    <div lang="de">
+      <div className={`${SITE_CONTAINER} pb-10 pt-10 lg:pb-16 lg:pt-20`}>
+        <h1 className={`${SITE_H1} max-w-[17ch]`}>
           Acht Aufgaben, mit denen du deine KI prüfst
         </h1>
-        <p className={`${LAB_LEAD} mt-6 max-w-[52ch] text-muted-foreground`}>
+        <p className={`${SITE_LEAD} mt-6 max-w-[52ch] text-muted-foreground`}>
           Such dir eine aus, gib sie deiner KI und vergleiche die Antwort mit
           der Lösung. Die kostenlose Version von ChatGPT, Gemini oder Copilot
           reicht dafür.
@@ -29,13 +29,13 @@ export function OverviewPage({
         <Link
           href={localizeHref("/so-teste-ich", locale)}
           prefetch={false}
-          className={`${LAB_LINK} mt-4`}
+          className={`${SITE_LINK} mt-4`}
         >
           So teste ich selbst
         </Link>
       </div>
 
-      <ol className={`${LAB_CONTAINER} pb-16 lg:pb-28`}>
+      <ol className={`${SITE_CONTAINER} pb-16 lg:pb-28`}>
         {LAB_TASKS.map((task) => (
           <li key={task.slug} className="border-t border-foreground">
             <Link
@@ -62,7 +62,7 @@ export function OverviewPage({
               </span>
               <span className="block px-4 py-4 sm:px-7 sm:py-5 lg:px-10">
                 <span
-                  className={`${LAB_H3} block text-balance group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 lg:text-3xl`}
+                  className={`${SITE_H3} block text-balance group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 lg:text-3xl`}
                 >
                   {task.question.de}
                 </span>

@@ -20,7 +20,7 @@ export type SectionHeadProps = {
 };
 
 /**
- * Section head with a Kopflinie: a 2px rule, then the heading and an
+ * Section head with a Kopflinie: a 1px rule, then the heading and an
  * optional right-aligned caption on one baseline. Replaces orange left rules
  * and eyebrow-plus-heading stacks. Content below should start about mt-8.
  *
@@ -40,7 +40,7 @@ export function SectionHead({
 }: SectionHeadProps) {
   const compact = size === "compact";
   return (
-    <header className={cx("border-t-2 border-scene-line pt-4", compact && "pt-3 sm:pt-4", className)}>
+    <header className={cx("border-t border-scene-line pt-5", compact && "pt-4 sm:pt-5", className)}>
       <div
         className={cx(
           "flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2",
@@ -50,7 +50,7 @@ export function SectionHead({
         <Heading
           id={id}
           className={cx(
-            "font-bold text-foreground",
+            "font-headline font-semibold text-foreground",
             Heading === "h2" ? "text-fluid-h2" : "text-fluid-h3",
             compact &&
               (Heading === "h2"
@@ -61,7 +61,7 @@ export function SectionHead({
           {title}
         </Heading>
         {caption ? (
-          <p className="text-caption text-muted-foreground tabular-nums">{caption}</p>
+          <p className="text-muted-foreground tabular-nums">{caption}</p>
         ) : null}
       </div>
       {description ? (

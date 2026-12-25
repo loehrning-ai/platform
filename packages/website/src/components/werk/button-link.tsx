@@ -7,7 +7,7 @@ export type ButtonVariant = "primary" | "ink" | "secondary" | "text";
 export type ButtonTone = "paper" | "scene";
 
 const BUTTON_BASE =
-  "group inline-flex min-h-11 items-center gap-2 px-5 text-[0.9375rem] font-semibold transition-colors duration-[120ms] focus-visible:transition-none motion-reduce:transition-none";
+  "group inline-flex min-h-12 items-center gap-2 rounded-md px-5 text-[1.0625rem] font-bold transition-colors duration-[120ms] focus-visible:transition-none motion-reduce:transition-none";
 
 const SCENE_PRIMARY =
   "min-h-12 border-2 border-scene-button bg-scene-button text-[1.0625rem] text-scene-button-text [&>span:first-child]:decoration-2 [&>span:first-child]:underline-offset-4 hover:[&>span:first-child]:underline";
@@ -49,7 +49,7 @@ export const BUTTON_CLASSES: Record<ButtonTone, Record<ButtonVariant, string>> =
       BUTTON_BASE,
       "border border-foreground bg-transparent text-foreground hover:bg-card-hover",
     ),
-    text: "group inline-flex min-h-11 items-center gap-1.5 font-semibold text-foreground underline decoration-border underline-offset-4 transition-colors duration-[120ms] hover:decoration-foreground focus-visible:transition-none motion-reduce:transition-none",
+    text: "group inline-flex min-h-11 items-center gap-1.5 font-bold text-foreground underline decoration-border underline-offset-4 transition-colors duration-[120ms] hover:decoration-foreground focus-visible:transition-none motion-reduce:transition-none",
   },
   scene: {
     primary: cx(BUTTON_BASE, SCENE_PRIMARY),
@@ -58,7 +58,7 @@ export const BUTTON_CLASSES: Record<ButtonTone, Record<ButtonVariant, string>> =
       BUTTON_BASE,
       "min-h-12 border-2 border-scene-ink bg-transparent text-[1.0625rem] text-scene-ink hover:border-scene-button hover:bg-scene-button hover:text-scene-button-text",
     ),
-    text: "group inline-flex min-h-11 items-center gap-1.5 text-[1.0625rem] font-semibold text-scene-ink underline decoration-scene-ink decoration-1 underline-offset-4 transition-colors duration-[120ms] hover:decoration-2 focus-visible:transition-none motion-reduce:transition-none",
+    text: "group inline-flex min-h-11 items-center gap-1.5 text-[1.0625rem] font-bold text-scene-ink underline decoration-scene-ink decoration-1 underline-offset-4 transition-colors duration-[120ms] hover:decoration-2 focus-visible:transition-none motion-reduce:transition-none",
   },
 };
 
@@ -84,7 +84,7 @@ export type ButtonLinkProps = {
 };
 
 /**
- * Link styled as a Werkzeichnung button. Square, 44px target, visible label.
+ * Link styled as a button. 6px radius, 48px tall, visible label.
  * Internal hrefs use next/link; external and download links use <a>.
  */
 export function ButtonLink({

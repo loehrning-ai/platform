@@ -1,6 +1,6 @@
 import { germanDate } from "../lib/status";
 import { resultsByApp, type LabRound } from "../lib/round-format";
-import { LAB_H3 } from "./classes";
+import { SITE_H3 } from "@/components/site/classes";
 import { RunMarks } from "./run-marks";
 
 /**
@@ -23,7 +23,7 @@ export function RoundResults({ round }: { readonly round: LabRound }) {
         {results.map((result) => (
           <li key={result.app} className="border-b border-hairline py-4">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <h3 className={`${LAB_H3} min-w-32`}>{result.app}</h3>
+              <h3 className={`${SITE_H3} min-w-32`}>{result.app}</h3>
               <RunMarks verdicts={result.runs.map((run) => run.verdict)} />
               <p>
                 {result.counted === 0

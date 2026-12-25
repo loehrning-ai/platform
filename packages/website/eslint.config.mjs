@@ -65,13 +65,10 @@ const APP_IMPORTS = {
 const SHARED_IMPORTS_FEATURE_MESSAGE =
   "src/lib and src/components are shared: they must not import a feature. Move the code into src/features/<area>, or pass the data in from the route.";
 /**
- * Shared modules that still read a feature. The list may only shrink: the home
- * composes features until it becomes one, the others list every feature for
- * machines (MCP, sitemap data, search) or sync course progress to the account.
+ * Shared modules that still read a feature. The list may only shrink: they
+ * list every feature for machines (MCP, sitemap data, search) or sync course progress to the account.
  */
 const SHARED_IMPORTS_FEATURE_LEGACY = [
-  "src/components/home/**",
-  "src/lib/home/**",
   "src/components/auth/progress-sync-notice.tsx",
   "src/components/auth/user-progress-sync-runtime.tsx",
   "src/components/auth/user-progress-sync.tsx",
@@ -176,6 +173,8 @@ export default tseslint.config(
     { feature: "books", reads: ["courses/progress"] },
     { feature: "open-source", reads: [] },
     { feature: "ki-check", reads: ["courses/catalog", "courses/core"] },
+    { feature: "lab", reads: [] },
+    { feature: "home", reads: ["lab"] },
   ].map(({ feature, reads }) => ({
     files: [`src/features/${feature}/**/*.{ts,tsx}`],
     rules: {

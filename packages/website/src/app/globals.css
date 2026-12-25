@@ -214,10 +214,8 @@
      overlays (menus, dialogs, popovers). shadow-card and shadow-card-hover
      remain for routes that have not moved to Werkzeichnung yet. */
   --shadow-overlay: 0 1px 2px rgba(18, 18, 18, 0.06), 0 12px 32px rgba(18, 18, 18, 0.1);
-  --shadow-card:
-    0 2px 8px rgba(18, 18, 18, 0.05), 0 16px 44px rgba(18, 18, 18, 0.07);
-  --shadow-card-hover:
-    0 4px 12px rgba(18, 18, 18, 0.07), 0 24px 56px rgba(18, 18, 18, 0.12);
+  --shadow-card: 0 1px 2px rgba(18, 18, 18, 0.06);
+  --shadow-card-hover: 0 1px 3px rgba(18, 18, 18, 0.1);
 
   /* Lesson engine ("Lab"): the lesson reader and its exercise widgets are a
      calm, elevated learning surface, deliberately unlike the flat poster and
@@ -288,12 +286,11 @@
   --text-num-lg: 2.5rem;
   --text-num-lg--line-height: 1;
   --text-num-lg--letter-spacing: -0.01em;
-  /* Poster headline: 50px at 390, 96px from 1280. Band H1s only, set through
-     .poster-title below, which adds the word-fit rule. The -0.04em tracking is
-     allowed nowhere else (docs/experience-system.md, Poster layer). */
-  --text-poster: clamp(3.125rem, 1.9rem + 5.2vw, 6rem);
-  --text-poster--line-height: 0.92;
-  --text-poster--letter-spacing: -0.04em;
+  /* Poster headline: 44px at 390, 80px from 1240. Band H1s only, set through
+     .poster-title below, which adds the word-fit rule. */
+  --text-poster: clamp(2.75rem, 1.75rem + 4.2vw, 5rem);
+  --text-poster--line-height: 1;
+  --text-poster--letter-spacing: -0.018em;
 
   /* Nav height token — fixed so every sticky offset shares one geometry. */
   --nav-h: 4rem;
@@ -388,6 +385,29 @@
      an OS in dark mode, matching the paper page. */
   :root {
     color-scheme: light;
+  }
+
+  /* The ground of every page outside the readers: white, with neutral tones
+     for hover, recessed areas and lines. The @theme values above stay the
+     paper of the course and book readers, where people read for a long time.
+     Without :has() support the site stays on paper. */
+  :root:not(:has([data-reader="focus"])) {
+    --color-background: #ffffff;
+    --color-card: #ffffff;
+    --color-paper: #ffffff;
+    --color-card-hover: #f3f3f1;
+    --color-inset: #f3f2ee;
+    --color-hairline: #dcdad6;
+    --color-track: #dcdad6;
+    --color-scene-ground: #ffffff;
+  }
+
+  /* One headline face. Weight and size come from the utilities. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-headline);
+    font-variant-numeric: proportional-nums;
   }
 
   /* The page scene line. Below a band, the Kopflinie, the StatRow values and
@@ -591,13 +611,11 @@
     box-shadow: 0 0 60px -12px rgba(168, 144, 112, 0.15);
   }
 
-  /* Editorial overline — used across all sections */
+  /* Plain line above a title. New pages do without it. */
   .overline {
     font-family: var(--font-sans);
-    font-size: 0.875rem;
+    font-size: 1rem;
     line-height: 1.4;
-    font-weight: 700;
-    letter-spacing: -0.01em;
     color: var(--color-muted-foreground);
   }
 
@@ -937,40 +955,27 @@
   }
 
   /* Werkzeichnung helpers. Tailwind recipes live in src/components/werk. */
-  /* Sentence-case label (kicker): Schiefer, 14px, 600, +0.02em. */
+  /* Plain line above or beside a title: Schiefer, 16px. */
   .kicker {
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    font-size: 1rem;
+    line-height: 1.4;
     color: var(--color-muted-foreground);
     font-variant-numeric: tabular-nums;
   }
 
-  /* Kopflinie: the 2px rule above a section head, in the scene line: ink on
+  /* Kopflinie: the 1px rule above a section head, in the scene line: ink on
      paper, the scene's paper ink below a band, the band's ink inside one. */
   .kopflinie {
-    border-top: 2px solid var(--color-scene-line);
-    padding-top: 1rem;
+    border-top: 1px solid var(--color-scene-line);
+    padding-top: 1.25rem;
   }
 
-  /* The poster's one line of small spaced caps, set once per scene as a
-     graphic element. Never a UI label or a button, and only inside a
-     .plakat-* scope. The DOM text stays sentence case, so screen readers and
-     copy-paste get normal words. */
+  /* The one line above a poster's title: plain sentence case in the scene
+     ink. 17px, which is also the smallest size allowed on Rost. */
   .plakat-caps {
-    font-size: 0.875rem; /* 14px */
-    line-height: 1.3;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    font-variant-numeric: tabular-nums;
+    font-size: 1.0625rem;
+    line-height: 1.35;
     color: var(--color-scene-ink);
-  }
-  .plakat-autumn .plakat-caps,
-  [data-plakat-page="autumn"] [data-plakat-band] .plakat-caps {
-    font-size: 1.0625rem; /* 17px: the Rost rule */
-    letter-spacing: 0.12em;
   }
 
   /* Poster headline: the longest unbreakable word always fits its column.
@@ -983,9 +988,10 @@
     font-size: max(2.125rem, min(var(--text-poster), calc(100cqi / var(--fit, 0.01))));
     line-height: var(--text-poster--line-height);
     letter-spacing: var(--text-poster--letter-spacing);
-    font-weight: 700;
+    font-family: var(--font-headline);
+    font-weight: 600;
     text-wrap: balance;
-    padding-bottom: 0.06em; /* descenders survive line-height 0.92 in overflow-hidden bands */
+    padding-bottom: 0.06em; /* descenders survive the tight line height in overflow-hidden bands */
   }
 
   .card-hover {

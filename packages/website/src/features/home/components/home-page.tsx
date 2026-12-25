@@ -1,15 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  LAB_BUTTON,
-  LAB_CONTAINER,
-  LAB_H1,
-  LAB_H2,
-  LAB_H3,
-  LAB_LEAD,
-  LAB_LINK,
-  LAB_PAPER,
-} from "@/features/lab/components/classes";
+  SITE_BUTTON,
+  SITE_CONTAINER,
+  SITE_H1,
+  SITE_H2,
+  SITE_H3,
+  SITE_LEAD,
+  SITE_LINK,
+  SITE_PAPER,
+} from "@/components/site/classes";
 import { RoundGrid } from "@/features/lab/components/round-grid";
 import type { LabRound } from "@/features/lab/lib/round-format";
 import {
@@ -27,7 +27,7 @@ import { HOME_COPY } from "../lib/home-copy";
 import { letterAnchor } from "../lib/letter";
 import { DayGlobe } from "./day-globe";
 import { LetterForm } from "./letter-form";
-import "@/features/lab/components/day.css";
+import "@/components/site/bands.css";
 
 const GERMANY = outlinePath(germany);
 
@@ -51,7 +51,7 @@ function PaperLink({
           {HOME_COPY[locale].hero.hour(task.hour)}
         </span>
         <span
-          className={`${LAB_H3} mt-1 block text-balance group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4`}
+          className={`${SITE_H3} mt-1 block text-balance group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4`}
         >
           {task.question[locale]}
         </span>
@@ -66,7 +66,7 @@ function PaperLink({
           height={paper.height}
           alt=""
           sizes="(min-width: 640px) 26rem, 40vw"
-          className={`${LAB_PAPER} h-auto w-full transition-transform duration-200 group-hover:-translate-y-1.5 motion-reduce:transform-none motion-reduce:transition-none`}
+          className={`${SITE_PAPER} h-auto w-full transition-transform duration-200 group-hover:-translate-y-1.5 motion-reduce:transform-none motion-reduce:transition-none`}
         />
       </span>
     </Link>
@@ -87,20 +87,20 @@ export function HomePage({
   );
 
   return (
-    <div data-white-ground="">
+    <div>
       <DayGlobe locale={locale} outline={GERMANY} tested={tested}>
-        <h1 className={`${LAB_H1} max-w-[14ch]`}>{copy.hero.title}</h1>
-        <p className={`${LAB_LEAD} mt-5 max-w-[44ch]`}>{copy.hero.lead}</p>
+        <h1 className={`${SITE_H1} max-w-[14ch]`}>{copy.hero.title}</h1>
+        <p className={`${SITE_LEAD} mt-5 max-w-[44ch]`}>{copy.hero.lead}</p>
       </DayGlobe>
 
       <section aria-labelledby="papers-title">
         <div
-          className={`${LAB_CONTAINER} grid gap-x-16 gap-y-4 pb-10 pt-16 lg:grid-cols-2 lg:pb-14 lg:pt-28`}
+          className={`${SITE_CONTAINER} grid gap-x-16 gap-y-4 pb-10 pt-16 lg:grid-cols-2 lg:pb-14 lg:pt-28`}
         >
-          <h2 id="papers-title" className={LAB_H2}>
+          <h2 id="papers-title" className={SITE_H2}>
             {copy.papers.title}
           </h2>
-          <p className={`${LAB_LEAD} max-w-[46ch] text-muted-foreground`}>
+          <p className={`${SITE_LEAD} max-w-[46ch] text-muted-foreground`}>
             {copy.papers.lead}
           </p>
         </div>
@@ -111,10 +111,10 @@ export function HomePage({
             className="bg-[var(--day-ground)] text-[var(--day-ink)]"
           >
             <div
-              className={`${LAB_CONTAINER} grid gap-x-12 gap-y-6 pt-8 sm:grid-cols-2 lg:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)] lg:pt-12`}
+              className={`${SITE_CONTAINER} grid gap-x-12 gap-y-6 pt-8 sm:grid-cols-2 lg:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)] lg:pt-12`}
             >
               <h3
-                className={`${LAB_H2} sm:col-span-2 lg:col-span-1 lg:text-4xl`}
+                className={`${SITE_H2} sm:col-span-2 lg:col-span-1 lg:text-4xl`}
               >
                 {part.name[locale]}
               </h3>
@@ -127,10 +127,10 @@ export function HomePage({
       </section>
 
       <section
-        className={`${LAB_CONTAINER} grid gap-x-16 gap-y-10 py-16 lg:grid-cols-2 lg:py-28`}
+        className={`${SITE_CONTAINER} grid gap-x-16 gap-y-10 py-16 lg:grid-cols-2 lg:py-28`}
       >
         <div>
-          <h2 className={LAB_H2}>{copy.round.title}</h2>
+          <h2 className={SITE_H2}>{copy.round.title}</h2>
           <div className="mt-5 max-w-[54ch] space-y-4 text-lg leading-relaxed">
             {copy.round.body.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -139,7 +139,7 @@ export function HomePage({
           <Link
             href={localizeHref("/so-teste-ich", locale)}
             prefetch={false}
-            className={`${LAB_LINK} mt-4`}
+            className={`${SITE_LINK} mt-4`}
           >
             {copy.round.rules}
           </Link>
@@ -151,10 +151,10 @@ export function HomePage({
         />
       </section>
 
-      <section className={`${LAB_CONTAINER} pb-16 lg:pb-28`}>
+      <section className={`${SITE_CONTAINER} pb-16 lg:pb-28`}>
         <div className="grid gap-x-16 gap-y-4 lg:grid-cols-2">
-          <h2 className={LAB_H2}>{copy.workshops.title}</h2>
-          <p className={`${LAB_LEAD} max-w-[46ch] text-muted-foreground`}>
+          <h2 className={SITE_H2}>{copy.workshops.title}</h2>
+          <p className={`${SITE_LEAD} max-w-[46ch] text-muted-foreground`}>
             {copy.workshops.lead}
           </p>
         </div>
@@ -167,7 +167,7 @@ export function HomePage({
                 className="group grid gap-x-16 gap-y-1 py-5 outline-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-foreground lg:grid-cols-2"
               >
                 <span
-                  className={`${LAB_H3} group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4`}
+                  className={`${SITE_H3} group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4`}
                 >
                   {workshop.title}
                 </span>
@@ -183,15 +183,15 @@ export function HomePage({
             </li>
           ))}
         </ul>
-        <a href={`#${letterAnchor("workshop")}`} className={`${LAB_BUTTON} mt-8`}>
+        <a href={`#${letterAnchor("workshop")}`} className={`${SITE_BUTTON} mt-8`}>
           {copy.workshops.ask}
         </a>
       </section>
 
-      <section className={`${LAB_CONTAINER} pb-16 lg:pb-28`}>
+      <section className={`${SITE_CONTAINER} pb-16 lg:pb-28`}>
         <div className="grid gap-x-16 gap-y-4 lg:grid-cols-2">
-          <h2 className={LAB_H2}>{copy.apps.title}</h2>
-          <p className={`${LAB_LEAD} max-w-[46ch] text-muted-foreground`}>
+          <h2 className={SITE_H2}>{copy.apps.title}</h2>
+          <p className={`${SITE_LEAD} max-w-[46ch] text-muted-foreground`}>
             {copy.apps.lead}
           </p>
         </div>
@@ -206,7 +206,7 @@ export function HomePage({
                 sizes="(min-width: 1024px) 44rem, 100vw"
                 className="h-auto w-full border border-hairline"
               />
-              <h3 className={`${LAB_H3} mt-5`}>{app.name}</h3>
+              <h3 className={`${SITE_H3} mt-5`}>{app.name}</h3>
               <p className="mt-2 max-w-[52ch] text-lg leading-relaxed">
                 {app.text}
               </p>
@@ -214,7 +214,7 @@ export function HomePage({
                 <Link
                   href={localizeHref(app.href, locale)}
                   prefetch={false}
-                  className={LAB_LINK}
+                  className={SITE_LINK}
                 >
                   {app.action}
                 </Link>
@@ -222,7 +222,7 @@ export function HomePage({
                   href={app.code}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={LAB_LINK}
+                  className={SITE_LINK}
                 >
                   {copy.apps.code}
                   <span className="sr-only"> ({app.name})</span>
@@ -234,8 +234,8 @@ export function HomePage({
       </section>
 
       <section className="bg-brand-acid text-foreground">
-        <div className={`${LAB_CONTAINER} py-14 lg:py-24`}>
-          <h2 className={LAB_H2}>{copy.letter.title}</h2>
+        <div className={`${SITE_CONTAINER} py-14 lg:py-24`}>
+          <h2 className={SITE_H2}>{copy.letter.title}</h2>
           <div className="mt-6 lg:mt-10">
             <LetterForm locale={locale} />
           </div>
@@ -243,7 +243,7 @@ export function HomePage({
       </section>
 
       <section
-        className={`${LAB_CONTAINER} grid gap-x-16 gap-y-8 py-16 sm:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-2 lg:py-28`}
+        className={`${SITE_CONTAINER} grid gap-x-16 gap-y-8 py-16 sm:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-2 lg:py-28`}
       >
         <Image
           src={TIM_ENTITY.portraitPath}
@@ -254,7 +254,7 @@ export function HomePage({
           className="h-auto w-3/5 sm:w-full lg:max-w-[30rem]"
         />
         <div>
-          <h2 className={LAB_H2}>{copy.about.title}</h2>
+          <h2 className={SITE_H2}>{copy.about.title}</h2>
           <p className="mt-5 max-w-[54ch] text-lg leading-relaxed">
             {copy.about.text}
           </p>
@@ -275,7 +275,7 @@ export function HomePage({
           <Link
             href={localizeHref("/ueber-mich", locale)}
             prefetch={false}
-            className={`${LAB_LINK} mt-2`}
+            className={`${SITE_LINK} mt-2`}
           >
             {copy.about.more}
           </Link>
@@ -283,7 +283,7 @@ export function HomePage({
       </section>
 
       <p
-        className={`${LAB_CONTAINER} pb-8 text-sm leading-relaxed text-muted-foreground`}
+        className={`${SITE_CONTAINER} pb-8 text-sm leading-relaxed text-muted-foreground`}
       >
         {copy.credit}
       </p>

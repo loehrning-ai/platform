@@ -6,11 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import { cx } from "@/components/werk/cx";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import {
-  LAB_BUTTON,
-  LAB_H3,
-  LAB_LINK,
-  LAB_PAPER,
-} from "@/features/lab/components/classes";
+  SITE_BUTTON,
+  SITE_H3,
+  SITE_LINK,
+  SITE_PAPER,
+} from "@/components/site/classes";
 import {
   LAB_TASKS,
   labTaskHref,
@@ -272,7 +272,7 @@ export function DayGlobe({
                   sizes="(min-width: 1024px) 20rem, 13rem"
                   draggable={false}
                   className={cx(
-                    LAB_PAPER,
+                    SITE_PAPER,
                     "h-auto w-full",
                     entry.slug !== task.slug && "hidden",
                   )}
@@ -344,21 +344,21 @@ export function DayGlobe({
 
         <div className="mt-7 lg:mt-9 lg:self-start">
           <p className="text-lg">{copy.hour(task.hour)}</p>
-          <p className={`${LAB_H3} mt-1 min-h-[2.4em] max-w-[24ch] sm:min-h-0`}>
+          <p className={`${SITE_H3} mt-1 min-h-[2.4em] max-w-[24ch] sm:min-h-0`}>
             {task.question[locale]}
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3">
             <Link
               href={localizeHref(labTaskHref(task.slug), locale)}
               prefetch={false}
-              className={LAB_BUTTON}
+              className={SITE_BUTTON}
             >
               {copy.open}
             </Link>
             <Link
               href={localizeHref("/tests", locale)}
               prefetch={false}
-              className={LAB_LINK}
+              className={SITE_LINK}
             >
               {copy.all}
             </Link>
