@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { COURSE_PATH, DECK, lessonPath, LESSONS } from "@/features/courses/ai-native-firma/program";
 import {
   contentLocalesForPath,
   hasEnglishContentParity,
@@ -40,6 +41,9 @@ describe("translated-content parity registry", () => {
       "/ki-fuehrerschein",
       "/ki-und-gesellschaft",
       "/kurse",
+      COURSE_PATH,
+      ...LESSONS.map((lesson) => lessonPath(lesson.slug)),
+      DECK.href,
       "/kurse/open-source/ai-native-operator",
       "/kurse/open-source/data-engineering-fundamentals",
       "/kurse/open-source/data-infrastructure",

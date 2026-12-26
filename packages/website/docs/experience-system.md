@@ -126,7 +126,7 @@ Every learning instrument follows three steps: **Commit** (predict, choose or bu
 - The learner tries before hints or a model answer appear. Feedback says what changed, why, and what to look at next.
 - Progress means a decision, an explanation, a recall or a finished piece of work. No points, streaks or badges: `konto/page.test.tsx` checks the account page.
 - Generated and invented examples are labelled. Provenance shows origin, not truth. AI never writes the learner's answer unexplained.
-- `/kurse` keeps its goal choice, the resolved next step and the progress of each course; `/konto` is one page with labelled sections, not a tree of routes.
+- `/kurse` names one course for the whole company, its presentation and the courses for one person, and shows no progress; `/konto` is one page with labelled sections, not a tree of routes.
 - `/konto`, `/login`, `/feedback` and their forms stay flat: no shadows, no lifting on hover, no `transition-all`.
 
 ## Motion

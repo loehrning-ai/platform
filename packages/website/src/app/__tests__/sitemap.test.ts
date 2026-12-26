@@ -4,6 +4,7 @@ import robots from "../robots";
 import { BLOG_POSTS } from "@/features/blog/lib/blog-metadata";
 import { books } from "@/features/books/lib/books";
 import { getBookChapterList } from "@/features/books/lib/book-reader-content";
+import { COURSE_PATH, DECK, lessonPath, LESSONS } from "@/features/courses/ai-native-firma/program";
 import { LAB_TASKS } from "@/features/lab/lib/tasks";
 import { demos } from "@/features/workshops/catalog/demos";
 import { ALL_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
@@ -37,7 +38,7 @@ describe("sitemap()", () => {
     // Sitemap composition (public-content contract):
     //   every non-dynamic public-indexable contract entry
     //   + catalog detail pages (books, published book chapters, demos, lab tasks,
-    //     workshops)
+    //     lessons of the company course, workshops)
     //   + every published open-source artifact (tools, projects, and videos)
     //     from the canonical registry
     //   + BLOG_POSTS.length (manifest-driven)
@@ -46,6 +47,7 @@ describe("sitemap()", () => {
       publishedBookChapters.length +
       demos.length +
       LAB_TASKS.length +
+      LESSONS.length +
       getWorkshopSlugs().length +
       getWorkshopKitSlugs().length;
     const expectedStatic = CRAWL_CONTRACT.filter(
@@ -217,6 +219,14 @@ describe("sitemap()", () => {
     for (const slug of getWorkshopKitSlugs()) {
       expect(urls).toContain(`https://loehrning.ai/workshops/${slug}/kit`);
       expect(urls).toContain(`https://loehrning.ai/en/workshops/${slug}/kit`);
+    }
+  });
+
+  it("includes the company course, its lessons and the presentation in both languages", () => {
+    const urls = result.map((entry) => entry.url);
+    for (const path of [COURSE_PATH, ...LESSONS.map((lesson) => lessonPath(lesson.slug)), DECK.href]) {
+      expect(urls).toContain(`https://loehrning.ai${path}`);
+      expect(urls).toContain(`https://loehrning.ai/en${path}`);
     }
   });
 

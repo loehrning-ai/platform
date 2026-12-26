@@ -3,6 +3,7 @@ import { GET as getKnowledgeGraph } from "@/app/api/knowledge-graph.json/route";
 import { GET as getLlmsTxt } from "@/app/llms.txt/route";
 import sitemap from "@/app/sitemap";
 import { COURSES_GRAPH, createCoursesGraph } from "@/features/courses/discovery/course-discovery";
+import { COURSE, DECK, lessonPath, LESSONS } from "@/features/courses/ai-native-firma/program";
 import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
 import { getCrawlRoute } from "@/lib/crawl/contract";
@@ -73,17 +74,32 @@ function courseItemListEntries(): readonly ItemListEntry[] {
 }
 
 describe("course discovery consistency", () => {
-  it("models the foundation as an ordered path and visual learning as an unordered collection", () => {
+  it("lists the company course first, the foundation as an ordered path and visual learning as an unordered collection", () => {
     const lists = COURSES_GRAPH["@graph"].filter(
       (node) => node["@type"] === "ItemList",
     );
-    expect(lists).toHaveLength(2);
+    expect(lists).toHaveLength(3);
     expect(lists[0]).toMatchObject({
+      name: "Mach deine Firma AI native",
+      numberOfItems: 1,
+      itemListElement: [
+        {
+          url: `https://loehrning.ai${COURSE.href}`,
+          item: {
+            inLanguage: "de",
+            hasCourseInstance: {
+              url: `https://loehrning.ai${lessonPath(LESSONS[0]!.slug)}`,
+            },
+          },
+        },
+      ],
+    });
+    expect(lists[1]).toMatchObject({
       name: "Grundlagenpfad von loehrning.ai",
       itemListOrder: "https://schema.org/ItemListOrderAscending",
       numberOfItems: 4,
     });
-    expect(lists[1]).toMatchObject({
+    expect(lists[2]).toMatchObject({
       name: "Visuelles Lernen von loehrning.ai",
       itemListOrder: "https://schema.org/ItemListUnordered",
       numberOfItems: COURSE_CATALOG.length - 4 + IMPORTED_COURSE_CATALOG.length,
@@ -116,6 +132,20 @@ describe("course discovery consistency", () => {
         course.slug,
       ).toBe(true);
     }
+  });
+
+  it("puts the company course and its presentation first among the learning material in llms.txt", async () => {
+    const lines = (await getLlmsTxt({} as never).text()).split("\n");
+    const first = lines.indexOf("## Kurs für die ganze Firma");
+
+    expect(first).toBeGreaterThan(-1);
+    expect(lines.slice(first + 2, first + 6)).toEqual([
+      `- Mach deine Firma AI native: https://loehrning.ai${COURSE.href}`,
+      `  - English: Make your company AI native: https://loehrning.ai/en${COURSE.href}`,
+      `- Präsentation: Was es heißt, AI native zu werden: https://loehrning.ai${DECK.href}`,
+      `  - English: Presentation: What it means to become AI native: https://loehrning.ai/en${DECK.href}`,
+    ]);
+    expect(first).toBeLessThan(lines.indexOf("## Grundlagenpfad"));
   });
 
   it("publishes every unprefixed native course as German content", () => {
@@ -151,13 +181,14 @@ describe("course discovery consistency", () => {
       (node) => node["@type"] === "ItemList",
     );
     expect(lists.map((list) => list.name)).toEqual([
+      "Make your company AI native",
       "loehrning.ai foundation path",
       "loehrning.ai visual learning",
     ]);
 
     const entries = lists.flatMap((list) => list.itemListElement);
     const localizedCourses = localizeCatalog(COURSE_CATALOG, "en");
-    expect(entries).toHaveLength(localizedCourses.length);
+    expect(entries).toHaveLength(1 + localizedCourses.length);
 
     for (const course of localizedCourses) {
       const entry = entries.find(

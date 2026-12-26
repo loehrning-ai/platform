@@ -29,14 +29,8 @@ for (const locale of ["de", "en"] as const) {
       await page.setViewportSize({ width: 390, height: 844 });
       await openApp(page, `${prefix}/kurse?source=smoke#main-content`);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
-      // The root marker can precede the catalogue island. Exercise its real
-      // URL-state handler before replacing the document through the locale link.
-      const goal = page.locator('[data-learning-goal="judge"]');
-      await goal.click();
-      await expect(goal).toHaveAttribute("aria-pressed", "true");
-      await expect(page).toHaveURL(new RegExp(`${prefix}/kurse\\?source=smoke&goal=judge#main-content$`));
       const other = locale === "de" ? "en" : "de";
-      const destination = `${other === "en" ? "/en" : ""}/kurse?source=smoke&goal=judge#main-content`;
+      const destination = `${other === "en" ? "/en" : ""}/kurse?source=smoke#main-content`;
       const destinationUrl = new RegExp(`${destination.replace("?", "\\?")}$`);
       const switcher = page.locator('[data-language-switch]:visible').first().locator(`a[hreflang="${other}"]`);
       await expect(switcher).toHaveAttribute("href", destination);
@@ -48,7 +42,6 @@ for (const locale of ["de", "en"] as const) {
       await page.locator(HYDRATED).waitFor({ state: "attached" });
       await expect(page).toHaveURL(destinationUrl);
       await expect(page.locator("html")).toHaveAttribute("lang", other);
-      await expect(page.locator('[data-learning-goal="judge"]')).toHaveAttribute("aria-pressed", "true");
       await expectContained(page);
     } finally {
       scripts.dispose();

@@ -48,6 +48,12 @@ const PUBLIC_INDEXABLE_PATHS = [
   "/einstieg",
   "/ki-check",
   "/kurse",
+  // The course for a whole company and the presentation of the same story. Its
+  // lessons are pages for search as well, unlike the readers of the other
+  // courses; src/app/sitemap.ts lists them one by one.
+  "/kurse/ai-native-firma",
+  "/kurse/ai-native-firma/:slug",
+  "/praesentationen/ai-native-firma",
   // The 4 formerly imported courses now own real static routes. The dormant
   // generic import route was removed when the pending catalog became empty;
   // a future import must add its route and crawl contract together.

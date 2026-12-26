@@ -398,11 +398,3 @@ export function demoForWorkshop(workshopSlug: string): Demo | undefined {
 export function demoLede(demo: Pick<DemoCopy, "title" | "question" | "oneLiner">): string {
   return demo.question === demo.title ? demo.oneLiner : demo.question;
 }
-
-/**
- * Demos bound to a course, in workshop order. Empty for courses no workshop
- * practises for; callers render nothing then.
- */
-export function demosForCourse(courseSlug: CourseSlug): readonly Demo[] {
-  return demos.filter((demo) => demo.courseSlug === courseSlug);
-}

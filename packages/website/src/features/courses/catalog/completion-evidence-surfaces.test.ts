@@ -55,7 +55,6 @@ describe("completion-evidence surface contract", () => {
       "features/courses/components/kurs/certificate-page.tsx",
       "features/courses/components/kurs/course-assessment-cta.tsx",
       "features/courses/components/kurs/workshop-quiz-page.tsx",
-      "features/courses/components/hub/learning-atlas.tsx",
       "app/konto/page.tsx",
       // The account page's per-course derivation moved into these two, so the
       // rule has to follow the code: the record list and the continuation card

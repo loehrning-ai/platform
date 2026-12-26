@@ -3,14 +3,14 @@ import { COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 /**
  * The Grundlagenpfad courses' editorial illustrations (people, desks and
  * documents in Ultramarin, Butter and Mennige; public/course-covers, 1440 x
- * 630). The home page, /kurse, /einstieg and the course landing pages show
+ * 630). /einstieg and the course landing pages show
  * them; the catalog screenshots of the Technikkurse are never used as pictures.
  */
 export interface CoursePeoplePicture {
   readonly src: string;
   /**
-   * Where a crop narrower than 16:7 keeps its subject (the /kurse
-   * thumbnail, the phone rows and the square and 4:3 frames of the landing pages).
+   * Where a crop narrower than 16:7 keeps its subject (the square and 4:3
+   * frames of the landing pages).
    * A static Tailwind class, so the utility is generated.
    */
   readonly focus: string;

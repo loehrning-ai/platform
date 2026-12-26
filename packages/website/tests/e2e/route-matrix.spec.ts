@@ -17,6 +17,7 @@
  */
 
 import { test, expect, type Page } from "@playwright/test";
+import { COURSE_PATH, DECK, lessonPath, LESSONS } from "../../src/features/courses/ai-native-firma/program";
 import { MODULE_IDS, MODULE_LESSON_COUNTS } from "../../src/features/courses/ai-native-operator/lib/types";
 
 // ---------------------------------------------------------------------------
@@ -28,6 +29,9 @@ const PUBLIC_ROUTES = [
   "/einstieg",
   "/ki-check",
   "/kurse",
+  COURSE_PATH,
+  ...LESSONS.map((lesson) => lessonPath(lesson.slug)),
+  DECK.href,
   "/ki-fuehrerschein",
   "/eu-ai-act-kurs",
   "/ai-native",

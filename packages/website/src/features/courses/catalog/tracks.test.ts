@@ -3,7 +3,6 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
 import {
   COURSE_FACTS,
-  COURSE_SECTIONS,
   RECORD_LABEL,
   courseBadges,
   courseFactsFor,
@@ -154,15 +153,6 @@ describe("learner-first course model", () => {
       expect(courseIconName(slug)).not.toBe("");
     }
     expect(courseIconName("unknown-slug")).toBe("BookOpen");
-  });
-
-  it("exposes both learner-facing sections", () => {
-    expect(COURSE_SECTIONS.spine.title).toBe("Grundlagenpfad");
-    expect(COURSE_SECTIONS.deeper.title).toBe("Visuelles Lernen");
-    expect(COURSE_SECTIONS.deeper.eyebrow).toBe("4 Kurse · Quellcode auf GitHub");
-    expect(COURSE_SECTIONS.deeper.blurb).not.toMatch(/Prompting|Coding-Agenten/);
-    expect(COURSE_SECTIONS.spine.blurb).toContain("selbst ausgestellt");
-    expect(COURSE_SECTIONS.deeper.blurb).toContain("selbst ausgestellt");
   });
 
   it("carries an accent + badge for every course (migrated from TRACK_META)", () => {

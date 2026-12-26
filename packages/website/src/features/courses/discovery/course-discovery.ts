@@ -1,3 +1,4 @@
+import { COURSE, lessonPath, LESSONS } from "@/features/courses/ai-native-firma/program";
 import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
 import { courseFacts } from "@/features/courses/catalog/tracks";
@@ -49,7 +50,18 @@ function courseItems(locale: Locale): readonly CourseDiscoveryItem[] {
   return [...nativeCourses, ...importedCourses];
 }
 
-function courseListItem(course: CourseDiscoveryItem, index: number) {
+/** The course for a whole company stands beside the catalog, in a list of its own. */
+function companyCourse(locale: Locale): Omit<CourseDiscoveryItem, "group"> {
+  return {
+    title: COURSE.title[locale],
+    description: COURSE.description[locale],
+    href: localizeHref(COURSE.href, locale),
+    language: locale,
+    launchHref: localizeHref(lessonPath(LESSONS[0]!.slug), locale),
+  };
+}
+
+function courseListItem(course: Omit<CourseDiscoveryItem, "group">, index: number) {
   const url = absoluteHref(course.href);
   return {
     "@type": "ListItem" as const,
@@ -77,6 +89,7 @@ function courseListItem(course: CourseDiscoveryItem, index: number) {
 }
 
 export function createCoursesGraph(locale: Locale) {
+  const companyItems = [companyCourse(locale)];
   const items = courseItems(locale);
   const foundationItems = items.filter((course) => course.group === "spine");
   const technicalItems = items.filter((course) => course.group === "deeper");
@@ -102,6 +115,13 @@ export function createCoursesGraph(locale: Locale) {
             item: catalogUrl,
           },
         ],
+      },
+      {
+        "@type": "ItemList" as const,
+        name: COURSE.title[locale],
+        itemListOrder: "https://schema.org/ItemListUnordered" as const,
+        numberOfItems: companyItems.length,
+        itemListElement: companyItems.map(courseListItem),
       },
       {
         "@type": "ItemList" as const,

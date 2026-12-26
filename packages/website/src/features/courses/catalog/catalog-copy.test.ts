@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { COURSE_CATALOG } from "./catalog";
 import { localizeCatalog } from "./catalog-copy";
-import { COURSE_HUB_COPY, COURSE_PROMISES } from "./course-hub-copy";
-import { courseBadges, courseSections } from "./tracks";
+import { LESSONS } from "../ai-native-firma/program";
+import { COURSE_HUB_COPY, COURSE_PROMISES, numberWord } from "./course-hub-copy";
+import { courseBadges, courseGroupFor } from "./tracks";
 
 describe("course catalogue locale copy", () => {
   it("keeps factual German copy for all four bilingual visual-learning courses", () => {
@@ -74,67 +75,48 @@ describe("course catalogue locale copy", () => {
     }
   });
 
-  it("provides localized section, badge, and page metadata copy", () => {
-    expect(courseSections("en").spine.title).toBe("Foundation path");
-    expect(courseSections("de").deeper.title).toBe("Visuelles Lernen");
-    expect(courseSections("en").deeper.title).toBe("Visual learning");
+  it("provides localized badge copy", () => {
     expect(
       courseBadges("ki-fuehrerschein", "en").map(({ label }) => label),
     ).toEqual(["DE + EN", "participation record"]);
-    expect(COURSE_HUB_COPY.de.intro).toContain("Vier Grundlagenkurse");
-    expect(COURSE_HUB_COPY.en.intro).toContain("Four foundation courses");
-    expect(COURSE_HUB_COPY.de.intro.split(/\s+/).length).toBeLessThanOrEqual(20);
-    expect(COURSE_HUB_COPY.en.intro.split(/\s+/).length).toBeLessThanOrEqual(20);
-    expect(COURSE_HUB_COPY.en.metadataTitle).toContain("AI courses");
-    // The access note gives the reason for the account in the same sentence.
-    expect(COURSE_HUB_COPY.de.accessBody).toContain("damit dein Fortschritt");
-    expect(COURSE_HUB_COPY.en.accessBody).toContain("to keep your progress");
-    // Every course has a down-to-earth promise in both locales.
+  });
+
+  it("gives every course one promise in both locales, opening with the action", () => {
     for (const course of COURSE_CATALOG) {
-      // The ledger intro states the frame once; a row opens with the action.
       expect(COURSE_PROMISES.de[course.slug], course.slug).toMatch(/\.$/);
       expect(COURSE_PROMISES.en[course.slug], course.slug).toMatch(/\.$/);
       expect(COURSE_PROMISES.de[course.slug], course.slug).not.toMatch(/^Nach dem Kurs/);
       expect(COURSE_PROMISES.en[course.slug], course.slug).not.toMatch(/^After this/);
     }
-    // The one cost note (every width) keeps the three facts in at most two
-    // sentences.
+  });
+
+  it("counts the lessons and courses on /kurse as the registries do", () => {
+    const spine = COURSE_CATALOG.filter((course) => courseGroupFor(course.slug) === "spine").length;
+    const deeper = COURSE_CATALOG.filter((course) => courseGroupFor(course.slug) === "deeper").length;
     for (const locale of ["de", "en"] as const) {
-      const note = COURSE_HUB_COPY[locale].accessBody;
-      expect(note.split(/(?<=\.)\s/).length).toBeLessThanOrEqual(2);
-      expect(Object.keys(COURSE_HUB_COPY[locale])).not.toContain("accessBodyShort");
+      const copy = COURSE_HUB_COPY[locale];
+      const word = (count: number) => new RegExp(`\\b${numberWord(locale, count)}\\b`, "i");
+      expect(copy.intro).toMatch(word(LESSONS.length));
+      expect(copy.metadataDescription).toMatch(word(COURSE_CATALOG.length));
+      expect(copy.aloneIntro).toMatch(word(spine));
+      expect(copy.technicalHeading).toMatch(word(deeper));
     }
-    expect(COURSE_HUB_COPY.de.accessBody).toContain("nicht akkreditiert");
-    expect(COURSE_HUB_COPY.en.accessBody).toContain("not accredited");
-    for (const text of [
-      ...Object.values(COURSE_PROMISES.de),
-      ...Object.values(COURSE_PROMISES.en),
-      COURSE_HUB_COPY.de.accessBody,
-      COURSE_HUB_COPY.en.accessBody,
-      COURSE_HUB_COPY.de.intro,
-      COURSE_HUB_COPY.en.intro,
-    ]) {
-      expect(text).not.toMatch(/[\u2013\u2014]/);
+  });
+
+  it("gives the reason for the account in the same sentence", () => {
+    expect(COURSE_HUB_COPY.de.aloneIntro).toContain("mit Konto, damit dein Fortschritt");
+    expect(COURSE_HUB_COPY.en.aloneIntro).toContain("with an account, so your progress");
+  });
+
+  it("keeps typographic dashes out of the page copy and the promises", () => {
+    for (const locale of ["de", "en"] as const) {
+      const copy = COURSE_HUB_COPY[locale];
+      for (const text of [
+        ...Object.values(COURSE_PROMISES[locale]),
+        ...Object.values(copy).map((value) => (typeof value === "function" ? value(8) : value)),
+      ]) {
+        expect(text).not.toMatch(/[\u2013\u2014]/);
+      }
     }
-    expect(COURSE_HUB_COPY.de.metadataTitle).toContain("KI-Kurse");
-    expect(COURSE_HUB_COPY.de.accessBody).toContain(
-      "und für das Buch-PDF",
-    );
-    expect(COURSE_HUB_COPY.en.accessBody).toContain(
-      "and the book PDF",
-    );
-    // The account is needed only in those two cases.
-    expect(COURSE_HUB_COPY.de.accessBody).toContain(
-      "nur für die vier Grundlagenkurse",
-    );
-    expect(COURSE_HUB_COPY.en.accessBody).toContain(
-      "need an account only for the four foundation courses",
-    );
-    expect(COURSE_HUB_COPY.de.accessBody).not.toContain(
-      "Downloads bleiben ohne Konto erreichbar",
-    );
-    expect(COURSE_HUB_COPY.en.accessBody).not.toContain(
-      "downloads remain available without an account",
-    );
   });
 });

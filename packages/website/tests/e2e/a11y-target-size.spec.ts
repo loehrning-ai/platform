@@ -1,4 +1,5 @@
 import { test, expect, type Locator } from "@playwright/test";
+import { COURSE_HUB_COPY } from "../../src/features/courses/catalog/course-hub-copy";
 
 /**
  * Product target-size floor at the 390x844 mobile viewport. WCAG 2.2 SC 2.5.8
@@ -7,7 +8,7 @@ import { test, expect, type Locator } from "@playwright/test";
  * This spec spot-checks the highest-traffic interactive
  * controls that axe cannot measure automatically: the nav hamburger toggle,
  * the book-overview links on /buecher, the chapter prev/next links in the
- * book reader, and the learning-atlas decisions on /kurse.
+ * book reader, and the actions and course rows on /kurse.
  *
  * Every control measured here must clear 44px in BOTH dimensions outright. If
  * a control shrinks below the product floor this fails without relying on a
@@ -106,23 +107,22 @@ test.describe("a11y: 44px product target floor at 390x844", () => {
     await expectMinTargetSize(prevLink, "reader prev-chapter link");
   });
 
-  test("learning-atlas decisions are large-enough touch targets", async ({
+  test("the actions and course rows on /kurse are large-enough touch targets", async ({
     page,
   }) => {
     await page.goto("/kurse", { waitUntil: "domcontentloaded" });
-    const goals = page
-      .getByRole("group", { name: "Lernziel auswählen" })
-      .getByRole("button");
-    await expect(goals).toHaveCount(4);
-    for (let i = 0; i < 4; i++) {
-      await expectMinTargetSize(goals.nth(i), `Lernziel #${i + 1}`);
+    const main = page.getByRole("main");
+    const copy = COURSE_HUB_COPY.de;
+    // Two actions and eight courses, four of them behind the summary.
+    await expectMinTargetSize(main.locator("summary"), "technical courses summary");
+    await main.locator("summary").click();
+    for (const name of [copy.action, copy.deckAction]) {
+      await expectMinTargetSize(main.getByRole("link", { name, exact: true }), name);
     }
-
-    const nextProof = page.getByTestId("next-proof").getByRole("link");
-    // Without accounts: the fitting course's page and the open alternative.
-    await expect(nextProof).toHaveCount(2);
-    for (let i = 0; i < 2; i++) {
-      await expectMinTargetSize(nextProof.nth(i), `Nächster-Nachweis CTA #${i + 1}`);
+    const rows = main.getByRole("listitem").getByRole("link");
+    await expect(rows).toHaveCount(8);
+    for (let i = 0; i < 8; i++) {
+      await expectMinTargetSize(rows.nth(i), `course row #${i + 1}`);
     }
   });
 

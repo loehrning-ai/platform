@@ -6,13 +6,14 @@ import {
   CANONICAL_SECTION_IDS,
   lessonCompletionEvidenceCheckpointId,
 } from "../../src/features/courses/catalog/completion";
+import { COURSE_HUB_COPY } from "../../src/features/courses/catalog/course-hub-copy";
 import { checkpointKey } from "../../src/features/courses/progress/lib/types";
 import { exposeAllAuditedContent } from "./fixtures/a11y-visibility";
 
 /**
  * shared course architecture — E2E coverage for the new course
  * surfaces:
- *   1. `/kurse` unified hub renders the native progression and imported lane.
+ *   1. `/kurse` names and links every native and ported course.
  *   2. AI-Native has a public, non-sales preview page.
  *   3. AI-Native course internals, quiz, certificate form, and lessons are
  *      public-noindex learning surfaces, not login walls.
@@ -73,20 +74,18 @@ test.describe("/kurse unified hub", () => {
     expect(PORTED_COURSE_CATALOG).toHaveLength(4);
   });
 
-  test("renders the native progression and ported open-source lane (no 404)", async ({
+  test("names the native and the ported courses (no 404)", async ({
     page,
   }) => {
     const res = await page.goto("/kurse", { waitUntil: "domcontentloaded" });
     expect(res?.status(), "/kurse should not 404").toBeLessThan(400);
 
-    await expect(page.locator("h1")).toContainText("Kostenlose KI-Kurse");
+    await expect(page.locator("h1")).toHaveText(COURSE_HUB_COPY.de.heading);
 
     await expect(page.locator("body")).toContainText("KI-Führerschein");
     await expect(page.locator("body")).toContainText("EU AI Act Kurs");
     await expect(page.locator("body")).toContainText("Mit KI arbeiten");
 
-    await expect(page.locator("body")).toContainText("Grundlagenpfad");
-    await expect(page.locator("body")).toContainText("Visuelles Lernen");
     for (const course of PORTED_COURSE_CATALOG) {
       await expect(page.locator("body")).toContainText(course.title);
     }
@@ -98,6 +97,10 @@ test.describe("/kurse unified hub", () => {
     for (const href of ["/ki-fuehrerschein", "/eu-ai-act-kurs", "/ai-native"]) {
       await expect(main.locator(`a[href^="${href}"]`).first()).toBeVisible();
     }
+    // The technical courses stand behind one line that opens on demand.
+    await main
+      .getByText(COURSE_HUB_COPY.de.technicalHeading, { exact: true })
+      .click();
     for (const href of [
       "/kurse/open-source/data-engineering-fundamentals",
       "/kurse/open-source/data-science",

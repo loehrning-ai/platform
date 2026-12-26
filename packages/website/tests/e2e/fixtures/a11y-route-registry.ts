@@ -1,4 +1,7 @@
+import { COURSE_PATH, DECK, lessonPath, LESSONS } from "../../../src/features/courses/ai-native-firma/program";
 import type { Locale } from "../../../src/lib/i18n/locale";
+
+const LESSON_PATHS = LESSONS.map((lesson) => lessonPath(lesson.slug));
 
 /**
  * Public routes added after the original accessibility sweep was established.
@@ -15,6 +18,11 @@ export const SUPPLEMENTAL_A11Y_ROUTE_GROUPS: Readonly<
     "/ki-check",
     "/en/ki-check",
   ],
+  "Kurs für die ganze Firma": [COURSE_PATH, `/en${COURSE_PATH}`],
+  // Two groups, because the axe suite scans a group in one test.
+  "Firmenkurs, Lektionen 1 bis 4": LESSON_PATHS.slice(0, 4),
+  "Firmenkurs, Lektionen 5 bis 8": LESSON_PATHS.slice(4),
+  "Präsentation": [DECK.href, `/en${DECK.href}`],
   "Referenz & Wissen": [
     "/neuigkeiten",
     "/en/neuigkeiten",

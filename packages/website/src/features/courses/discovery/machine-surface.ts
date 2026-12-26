@@ -12,10 +12,13 @@
  *   - src/lib/i18n/content-parity.ts   which locales really have a page
  *   - src/lib/learning-graph           stage, level, evidence mode, access
  *
- * Adding or changing a course means editing the catalog. Nothing here.
+ * Adding or changing a catalog course means editing the catalog. Nothing here.
+ * The course for a whole company stands beside the catalog: it has no account,
+ * progress or record. Its facts come from ai-native-firma/program.ts.
  */
 
 import { isProtectedPlatformPath } from "@/lib/auth/routes";
+import { COURSE, lessonPath, LESSONS, STEPS } from "@/features/courses/ai-native-firma/program";
 import {
   COURSE_CATALOG,
   PORTED_COURSE_CATALOG,
@@ -26,6 +29,7 @@ import {
   COURSE_LEVEL_LABELS_BY_LOCALE,
   localizeCatalogCourse,
 } from "@/features/courses/catalog/catalog-copy";
+import { COURSE_HUB_COPY } from "@/features/courses/catalog/course-hub-copy";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { SUPPORTED_LOCALES, type Locale } from "@/lib/i18n/locale";
 import { absoluteUrl } from "@/lib/seo/entity";
@@ -55,8 +59,8 @@ export interface MachineCourseSource {
 export interface MachineCourse {
   readonly slug: string;
   readonly locale: Locale;
-  /** Position in the recommended learning path, 1-based. */
-  readonly step: number;
+  /** Position in the recommended learning path, 1-based. Null for a course beside it. */
+  readonly step: number | null;
   readonly title: string;
   readonly eyebrow: string;
   readonly tagline: string;
@@ -83,7 +87,7 @@ export interface MachineCourse {
 /** One course across every locale that has a reviewed page. */
 export interface MachineCourseCatalogEntry {
   readonly slug: string;
-  readonly step: number;
+  readonly step: number | null;
   readonly available_locales: readonly Locale[];
   readonly localized: Readonly<Partial<Record<Locale, MachineCourse>>>;
 }
@@ -149,48 +153,103 @@ function machineCourse(course: CatalogCourse, locale: Locale): MachineCourse {
   };
 }
 
-/** Every catalog course in one locale, in learning-path order. */
-export function listMachineCourses(locale: Locale): readonly MachineCourse[] {
-  return COURSE_CATALOG.map((course) => machineCourse(course, locale));
+const COMPANY_COURSE_SLUG = "ai-native-firma";
+
+const COMPANY_COURSE_COPY = {
+  de: {
+    audience: "Firmen und Teams, die einen Ablauf an Claude übergeben wollen",
+    duration: `ca. ${COURSE.minutes} Min.`,
+    unitLabel: "Schritte",
+    language: "Deutsch + Englisch",
+  },
+  en: {
+    audience: "Companies and teams that want to hand a workflow over to Claude",
+    duration: `about ${COURSE.minutes} min`,
+    unitLabel: "steps",
+    language: "English + German",
+  },
+} as const satisfies Record<Locale, unknown>;
+
+/** The course for a whole company, in the same shape as a catalog course. */
+function companyCourse(locale: Locale): MachineCourse {
+  const copy = COMPANY_COURSE_COPY[locale];
+  const startHref = lessonPath(LESSONS[0]!.slug);
+
+  return {
+    slug: COMPANY_COURSE_SLUG,
+    locale,
+    step: null,
+    title: COURSE.title[locale],
+    eyebrow: COURSE_HUB_COPY[locale].heading,
+    tagline: COURSE.summary[locale],
+    description: COURSE.description[locale],
+    audience: copy.audience,
+    level: "einstieg",
+    level_label: COURSE_LEVEL_LABELS_BY_LOCALE[locale].einstieg,
+    duration: copy.duration,
+    duration_minutes: COURSE.minutes,
+    lesson_count: LESSONS.length,
+    unit_label: copy.unitLabel,
+    unit_count: STEPS.length,
+    topics: [],
+    material_language: copy.language,
+    url: absoluteLocalizedUrl(COURSE.href, locale),
+    start_url: absoluteLocalizedUrl(startHref, locale),
+    requires_login: isProtectedPlatformPath(startHref),
+    available_locales: contentLocalesForPath(COURSE.href),
+    graph: machineGraphFacet(`course:${COMPANY_COURSE_SLUG}`),
+    source: null,
+  };
 }
 
-/** One course in one locale, or null when the slug is not in the catalog. */
+/** The course for a whole company, then every catalog course in learning-path order. */
+export function listMachineCourses(locale: Locale): readonly MachineCourse[] {
+  return [
+    companyCourse(locale),
+    ...COURSE_CATALOG.map((course) => machineCourse(course, locale)),
+  ];
+}
+
+/** One course in one locale, or null when no course has the slug. */
 export function getMachineCourse(
   slug: string,
   locale: Locale,
 ): MachineCourse | null {
+  if (slug === COMPANY_COURSE_SLUG) return companyCourse(locale);
   const course = COURSE_CATALOG.find((entry) => entry.slug === slug);
   return course ? machineCourse(course, locale) : null;
 }
 
-/** Slugs a machine consumer may address, in learning-path order. */
+/** Slugs a machine consumer may address, in the order of listMachineCourses. */
 export function listMachineCourseSlugs(): readonly string[] {
-  return COURSE_CATALOG.map((course) => course.slug);
+  return [COMPANY_COURSE_SLUG, ...COURSE_CATALOG.map((course) => course.slug)];
 }
 
-function catalogEntry(course: CatalogCourse): MachineCourseCatalogEntry {
-  const locales = contentLocalesForPath(course.href);
-
+function catalogEntry(course: MachineCourse): MachineCourseCatalogEntry {
   return {
     slug: course.slug,
     step: course.step,
-    available_locales: locales,
+    available_locales: course.available_locales,
     localized: Object.fromEntries(
-      locales.map((locale) => [locale, machineCourse(course, locale)]),
+      course.available_locales.map((locale) => [
+        locale,
+        getMachineCourse(course.slug, locale),
+      ]),
     ),
   };
 }
 
 /** The complete `/api/courses.json` payload. */
 export function buildMachineCourseCatalog(): MachineCourseCatalogPayload {
+  const courses = listMachineCourses("de");
   return {
     ...machineSurfaceEnvelope({
       name: COURSES_SURFACE_NAME,
       pagePath: COURSES_PAGE_PATH,
-      count: COURSE_CATALOG.length,
+      count: courses.length,
     }),
     catalog_url: absoluteUrl(COURSE_HUB_PATH),
     locales: SUPPORTED_LOCALES,
-    courses: COURSE_CATALOG.map(catalogEntry),
+    courses: courses.map(catalogEntry),
   };
 }

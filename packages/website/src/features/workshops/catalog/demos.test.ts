@@ -6,7 +6,6 @@ import {
   demoForWorkshop,
   demoLede,
   demos,
-  demosForCourse,
   getDemoForLocale,
   getDemosForLocale,
 } from "./demos";
@@ -127,15 +126,5 @@ describe("demo registry", () => {
         expect(existsSync(join(WEBSITE, "src/features/workshops", slug, "demo", file)), `${slug}/${file}`).toBe(true);
       }
     }
-  });
-
-  it("binds the demos to the workshops' courses", () => {
-    expect(demosForCourse("data-science").map((demo) => demo.slug)).toEqual([
-      "ki-prognosen-einschaetzen",
-    ]);
-    expect(demosForCourse("data-engineering-fundamentals").map((demo) => demo.slug)).toEqual([
-      "datenbereitschaft-fuer-ki",
-    ]);
-    expect(demosForCourse("ki-fuehrerschein")).toEqual([]);
   });
 });

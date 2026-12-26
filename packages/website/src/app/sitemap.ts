@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { BLOG_POSTS } from "@/features/blog/lib/blog-metadata";
 import { books } from "@/features/books/lib/books";
 import { getBookChapterList } from "@/features/books/lib/book-reader-content";
+import { lessonPath, LESSONS } from "@/features/courses/ai-native-firma/program";
 import { LAB_TASKS, labTaskHref } from "@/features/lab/lib/tasks";
 import { demos } from "@/features/workshops/catalog/demos";
 import { getWorkshopKitSlugs, getWorkshopSlugs } from "@/features/workshops/catalog/workshops";
@@ -150,6 +151,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ? LAB_TASKS.map((task) => makeEntry(labTaskHref(task.slug), 0.8, "monthly"))
     : [];
 
+  const lessonEntries: Entry[] = contractIncludesPattern("/kurse/ai-native-firma/:slug")
+    ? LESSONS.map((lesson) => makeEntry(lessonPath(lesson.slug), 0.6, "monthly"))
+    : [];
+
   const demoEntries: Entry[] = contractIncludesPattern("/demos/:slug")
     ? demos.map((demo) => makeEntry(`/demos/${demo.slug}`, 0.6, "monthly"))
     : [];
@@ -178,6 +183,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return expandLocalizedEntries([
     ...publicPages,
     ...labEntries,
+    ...lessonEntries,
     ...bookEntries,
     ...bookChapterEntries,
     ...demoEntries,

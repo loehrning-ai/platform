@@ -12,12 +12,13 @@ describe("German discovery record copy", () => {
     expect(description).not.toMatch(/Testsieger|Vergleichstest|Rangliste/i);
   });
 
-  it("states the course catalogue scope accurately in metadata", () => {
+  it("states the scope of the course page accurately in metadata", () => {
     const description = COURSE_HUB_COPY.de.metadataDescription;
 
-    expect(description).toContain("Acht Kurse auf Deutsch und Englisch");
-    expect(description).toContain("Quellstand");
-    expect(description).toContain("Workshops und ein Buch");
+    expect(description).toContain("Ein Kurs für die ganze Firma");
+    expect(description).toContain("eine Präsentation für die Leitung");
+    expect(description).toContain("acht Kurse zum Alleinlernen");
+    expect(description).toContain("auf Deutsch und Englisch");
     expect(description).not.toMatch(/\bZertifikat\b/i);
   });
 });

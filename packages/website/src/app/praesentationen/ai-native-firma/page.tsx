@@ -3,14 +3,22 @@ import type { Metadata } from "next";
 import { DECK } from "@/features/courses/ai-native-firma/program";
 import { SLIDES } from "@/features/presentations/ai-native-firma/slides";
 import { Deck } from "@/features/presentations/components/deck";
-import { localizeHref } from "@/lib/i18n/locale";
+import { contentLocalesForPath } from "@/lib/i18n/content-parity";
+import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { JsonLd, SITE_URL } from "@/lib/seo/json-ld";
 import { createPublicPageMetadata } from "@/lib/seo/page-metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
-  return createPublicPageMetadata({ title: DECK.title[locale], description: DECK.description[locale], path: DECK.href, locale });
+  const localizedPath = localizeHref(DECK.href, locale);
+  return {
+    ...createPublicPageMetadata({ title: DECK.title[locale], description: DECK.description[locale], path: localizedPath, locale }),
+    alternates: {
+      ...buildLocaleAlternates(DECK.href, contentLocalesForPath(DECK.href)),
+      canonical: localizedPath,
+    },
+  };
 }
 
 export default async function PresentationRoute() {

@@ -39,6 +39,7 @@ const ENGLISH_CONTENT_PARITY_PATHS = new Set<string>([
   "/ki-check",
   "/ki-und-gesellschaft",
   "/kurse",
+  "/kurse/ai-native-firma",
   "/kurse/open-source/ai-native-operator",
   "/kurse/open-source/data-engineering-fundamentals",
   "/kurse/open-source/data-science",
@@ -48,6 +49,7 @@ const ENGLISH_CONTENT_PARITY_PATHS = new Set<string>([
   "/open-source/lizenzrichtlinie",
   "/open-source/tools/cv-engine",
   "/open-source/tools/cv-engine/live",
+  "/praesentationen/ai-native-firma",
   "/ueber-mich",
   "/workshops",
   "/workshops/angebote-mit-ki-vergleichen",
@@ -69,8 +71,13 @@ const ENGLISH_CONTENT_PARITY_PATHS = new Set<string>([
   "/workshops/ursachen-mit-ki-finden/kit",
 ]);
 
+// The lessons of this course hold every text in both languages, and the type
+// checker enforces it, so a lesson needs no entry of its own above.
+const BILINGUAL_LESSONS_PREFIX = "/kurse/ai-native-firma/";
+
 export function contentLocalesForPath(pathname: string): readonly Locale[] {
-  return ENGLISH_CONTENT_PARITY_PATHS.has(pathname)
+  return ENGLISH_CONTENT_PARITY_PATHS.has(pathname) ||
+    pathname.startsWith(BILINGUAL_LESSONS_PREFIX)
     ? (["de", "en"] as const)
     : (["de"] as const);
 }

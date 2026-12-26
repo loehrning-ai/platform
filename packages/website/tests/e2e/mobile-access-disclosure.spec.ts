@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { COURSE_HUB_COPY } from "../../src/features/courses/catalog/course-hub-copy";
 import { settleFontsAndFrame } from "./fixtures/settle";
 import {
   collectBrowserErrors,
@@ -6,22 +7,6 @@ import {
 } from "./fixtures/console";
 
 /** Provider-free build contract; no authentication or provider responses are mocked. */
-const COPY = {
-  de: {
-    recommendation: "Ohne Konto kannst du hiermit anfangen",
-    groupUnavailable: "die Anmeldung ist hier nicht verfügbar",
-    overviewAction: "Kurs ansehen",
-    alternative: "Workshop öffnen: Sind deine Daten bereit für KI?",
-    foundation: "KI-Führerschein",
-  },
-  en: {
-    recommendation: "You can start here without an account",
-    groupUnavailable: "sign-in isn't available here",
-    overviewAction: "View course",
-    alternative: "Open the workshop: Are your data ready for AI?",
-    foundation: "Everyday AI Literacy",
-  },
-} as const;
 
 async function openHydrated(page: Page, route: string): Promise<void> {
   const response = await page.goto(route, { waitUntil: "domcontentloaded" });
@@ -97,11 +82,8 @@ async function expectDestination(page: Page, pathname: string): Promise<void> {
 for (const locale of ["de", "en"] as const) {
   for (const width of [320, 390] as const) {
     test.describe(`provider-free access: ${locale} at ${width}px`, () => {
-      const copy = COPY[locale];
       const prefix = locale === "en" ? "/en" : "";
-      const workshop = `${prefix}/workshops/datenbereitschaft-fuer-ki`;
       const overview = `${prefix}/ki-fuehrerschein`;
-      const atlasRoute = `${prefix}/kurse`;
 
       // The spec sets its own phone so it runs in any project, including the
       // full desktop Chromium suite.
@@ -111,115 +93,27 @@ for (const locale of ["de", "en"] as const) {
         hasTouch: true,
       });
 
-      test.beforeEach(async ({ page }) => {
+      test("the course page says that sign-in is missing and still opens the course overview", async ({
+        page,
+      }) => {
         test.setTimeout(90_000);
-        await page.addInitScript(() => localStorage.clear());
-      });
-
-      test("the unchosen atlas default names its course and offers an open workshop", async ({
-        page,
-      }, testInfo) => {
         const errors = collectBrowserErrors(page);
-        await openHydrated(page, atlasRoute);
-        const proof = page.getByTestId("next-proof");
-        await expect(
-          proof.getByRole("heading", { name: copy.foundation, exact: true }),
-        ).toBeVisible();
-        await expect(
-          proof.getByText(copy.recommendation, { exact: true }),
-        ).toBeVisible();
-        const unavailable = page.locator(
-          '[data-course-slug="ki-fuehrerschein"]',
-        );
-        await expect(unavailable).toHaveAttribute(
-          "data-course-access",
-          "unavailable",
-        );
-        // Every course in this group shares the state, so the group head
-        // discloses it once instead of each row repeating it.
-        await expect(
-          unavailable.locator("[data-course-access-label]"),
-        ).toHaveCount(0);
-        const groupAccess = unavailable
-          .locator("xpath=ancestor::section[1]")
-          .locator("[data-group-access]");
-        await expect(groupAccess).toBeVisible();
-        await expect(groupAccess).toContainText(copy.groupUnavailable);
-        await groupAccess.scrollIntoViewIfNeeded();
-        await settleFontsAndFrame(page);
-        // The paragraph around it: a wrapped inline element has gaps between
-        // its lines.
-        await expectReadable(groupAccess.locator("xpath=.."));
-        const action = proof.locator("[data-open-course-alternative]");
-        await expect(action).toHaveAccessibleName(copy.alternative);
-        await expect(action).toHaveAttribute("href", workshop);
-        const recommendation = proof.getByText(copy.recommendation, {
-          exact: true,
-        });
-        await recommendation.scrollIntoViewIfNeeded();
-        await settleFontsAndFrame(page);
-        await expectReadable(recommendation);
-        await action.scrollIntoViewIfNeeded();
-        await settleFontsAndFrame(page);
-        await expectReadable(action);
-        await expectTapTarget(action);
-        await page.screenshot({
-          path: testInfo.outputPath("atlas-default-before-tap.png"),
-        });
-        await testInfo.attach("atlas-default-before-tap", {
-          path: testInfo.outputPath("atlas-default-before-tap.png"),
-          contentType: "image/png",
-        });
-        await action.tap();
-        await expectDestination(page, workshop);
-        await expect(page.locator("main h1")).toBeVisible();
-        expect(meaningfulBrowserErrors(errors)).toEqual([]);
-      });
+        await openHydrated(page, `${prefix}/kurse`);
 
-      test("an explicit start goal retains its course and names the open alternative", async ({
-        page,
-      }, testInfo) => {
-        const errors = collectBrowserErrors(page);
-        const explicitRoute = `${atlasRoute}?goal=start`;
-        await openHydrated(page, explicitRoute);
-        await expect(
-          page.locator('[data-learning-goal="start"]'),
-        ).toHaveAttribute("aria-pressed", "true");
-        const proof = page.getByTestId("next-proof");
-        await expect(
-          proof.getByRole("heading", { name: copy.foundation, exact: true }),
-        ).toBeVisible();
-        const action = proof.getByRole("link").first();
-        await expect(action).toHaveAttribute("href", overview);
-        await expect(action).toContainText(copy.overviewAction);
-        const alternative = proof.locator("[data-open-course-alternative]");
-        await expect(alternative).toHaveAccessibleName(copy.alternative);
-        await expect(alternative).toHaveAttribute("href", workshop);
-        await action.scrollIntoViewIfNeeded();
+        // One sentence for all four courses, in the text above them.
+        const note = page.getByText(COURSE_HUB_COPY[locale].aloneUnavailable);
+        await expect(note).toHaveCount(1);
+        await note.scrollIntoViewIfNeeded();
         await settleFontsAndFrame(page);
-        await expectReadable(action);
-        await alternative.scrollIntoViewIfNeeded();
-        await settleFontsAndFrame(page);
-        await expectReadable(alternative);
-        await expectTapTarget(action);
-        await expectTapTarget(alternative);
-        await page.screenshot({
-          path: testInfo.outputPath("atlas-explicit-before-tap.png"),
-        });
-        await testInfo.attach("atlas-explicit-before-tap", {
-          path: testInfo.outputPath("atlas-explicit-before-tap.png"),
-          contentType: "image/png",
-        });
+        await expectReadable(note);
 
-        await action.tap();
+        const course = page.getByRole("main").locator(`a[href="${overview}"]`);
+        await course.scrollIntoViewIfNeeded();
+        await settleFontsAndFrame(page);
+        await expectReadable(course);
+        await expectTapTarget(course);
+        await course.tap();
         await expectDestination(page, overview);
-        await expect(page.locator("main h1")).toBeVisible();
-        await openHydrated(page, explicitRoute);
-        await expect(
-          proof.getByRole("heading", { name: copy.foundation, exact: true }),
-        ).toBeVisible();
-        await alternative.tap();
-        await expectDestination(page, workshop);
         await expect(page.locator("main h1")).toBeVisible();
         expect(meaningfulBrowserErrors(errors)).toEqual([]);
       });

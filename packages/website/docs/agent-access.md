@@ -25,7 +25,7 @@ are the ones the handlers set.
 | --- | --- | --- | --- |
 | `/api/mcp` | POST | The MCP Streamable HTTP transport (JSON-RPC). `Content-Type: application/json` is required. | `isAgentAccessReady()` is false: 503 with a JSON-RPC error |
 | `/api/mcp` | GET | A self-contained HTML explainer with the setup for Claude Desktop, Claude Code and Codex, `?locale=en` for English, `X-Robots-Tag: noindex, follow`, cached 600 s. | `isAgentAccessReady()` is false: 503 plain text |
-| `/api/courses.json` | GET | The course catalog as machine records, derived from the same registries the tools read. CORS `*`, cached 3600 s. | never (public page content) |
+| `/api/courses.json` | GET | The course catalog as machine records, derived from the same registries the tools read. The course for a whole company (`ai-native-firma`) comes first; the tools do not list it yet. CORS `*`, cached 3600 s. | never (public page content) |
 | `/api/workshops.json` | GET | The workshop catalog with the materials manifest. Same headers. | never |
 | `/api/books.json`, `/api/knowledge-graph.json`, `/llms.txt` | GET | The existing machine surfaces; `llms.txt` lists everything in this table. | never |
 | `/.well-known/oauth-protected-resource/api/mcp` | GET | RFC 9728 protected resource metadata for the endpoint: `resource` is `https://loehrning.ai/api/mcp`, `scopes_supported`, `bearer_methods_supported: ["header"]`, documentation and policy links. Cached 300 s, CORS `*`. | `isAgentAccessReady()` is false: 404, `Cache-Control: no-store` |

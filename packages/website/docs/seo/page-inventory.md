@@ -10,6 +10,7 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
   content catalogs (`src/features/books/lib/books.ts`, book chapter manifests,
   `src/features/workshops/catalog/demos.ts`,
   `src/features/blog/lib/blog-metadata.ts`, `src/features/courses/catalog/catalog.ts`,
+  `src/features/courses/ai-native-firma/program.ts`,
   `src/features/open-source/lib/artifacts.ts`).
 - Generated from the canonical content date: 2026-12-25. Owner of every page: Tim Löhr.
 - This is a mechanically generated publication inventory, not a fabricated
@@ -19,7 +20,7 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 
 ## Indexable pages (class: public-indexable)
 
-### Static pages (28)
+### Static pages (30)
 
 | Canonical URL | Source/proof asset | Freshness evidence | In sitemap | Owner |
 | --- | --- | --- | --- | --- |
@@ -29,6 +30,8 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 | https://loehrning.ai/einstieg | src/app/einstieg/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
 | https://loehrning.ai/ki-check | src/app/ki-check/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
 | https://loehrning.ai/kurse | src/app/kurse/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
+| https://loehrning.ai/kurse/ai-native-firma | src/app/kurse/ai-native-firma/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
+| https://loehrning.ai/praesentationen/ai-native-firma | src/app/praesentationen/ai-native-firma/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
 | https://loehrning.ai/kurse/open-source/data-infrastructure | src/app/kurse/open-source/data-infrastructure/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
 | https://loehrning.ai/kurse/open-source/data-engineering-fundamentals | src/app/kurse/open-source/data-engineering-fundamentals/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
 | https://loehrning.ai/kurse/open-source/data-science | src/app/kurse/open-source/data-science/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
@@ -90,6 +93,19 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 | https://loehrning.ai/demos/audit-vorbereitung-mit-ki | Ordner und Register | Dreizehn Fragen des Arbeitsinspektors, ein Ordner mit den Papieren einer erfundenen Firma. Rate den Status de… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-25 | Tim Löhr |
 | https://loehrning.ai/demos/angebote-mit-ki-vergleichen | Die Vergleichsbasis | Drei Angebote, eine Basis: gleiche Menge, je Stück, bis ins Werk, mit Einmalkosten und Skonto. Schätz zuerst,… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-25 | Tim Löhr |
 | https://loehrning.ai/demos/ursachen-mit-ki-finden | Schichten und Bohrung | Ein erfundener Onlineshop verliert Bestellungen aus Deutschland. Du wählst zuerst deinen Verdacht, testest fü… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-25 | Tim Löhr |
+
+### Lektionen: Mach deine Firma AI native (8)
+
+| Canonical URL | Title | Description | Source/proof asset | Freshness evidence | Owner |
+| --- | --- | --- | --- | --- | --- |
+| https://loehrning.ai/kurse/ai-native-firma/eine-woche-bestellungen | 312 Bestellungen, eine Woche | Wo die Zeit wirklich bleibt. | src/features/courses/ai-native-firma/program.ts | canonical content date 2026-12-25 | Tim Löhr |
+| https://loehrning.ai/kurse/ai-native-firma/wissen-in-notion | Was Claude wissen muss | Eine Seite Wissen schlägt das große Modell. | src/features/courses/ai-native-firma/program.ts | canonical content date 2026-12-25 | Tim Löhr |
+| https://loehrning.ai/kurse/ai-native-firma/zahlen-in-bigquery | Alle Zahlen an einem Ort | BigQuery, ein eigener Bericht und Fragen in normalem Deutsch. | src/features/courses/ai-native-firma/program.ts | canonical content date 2026-12-25 | Tim Löhr |
+| https://loehrning.ai/kurse/ai-native-firma/freigabe-in-slack | Claude bereitet vor, Mehmet gibt frei | Eine Freigabe in Slack, bei der noch jemand hinschaut. | src/features/courses/ai-native-firma/program.ts | canonical content date 2026-12-25 | Tim Löhr |
+| https://loehrning.ai/kurse/ai-native-firma/eigenes-crm | Ein CRM, das zu euch passt | Wann es sich lohnt, selbst zu bauen. | src/features/courses/ai-native-firma/program.ts | canonical content date 2026-12-25 | Tim Löhr |
+| https://loehrning.ai/kurse/ai-native-firma/google-ads-und-meta | Werbung nach dem, was übrig bleibt | Google Ads und Meta, gemessen an der eigenen Marge. | src/features/courses/ai-native-firma/program.ts | canonical content date 2026-12-25 | Tim Löhr |
+| https://loehrning.ai/kurse/ai-native-firma/testfaelle | Der Test, bevor es losgeht | Wie viele Fehler findet deiner? Und lohnt es sich? | src/features/courses/ai-native-firma/program.ts | canonical content date 2026-12-25 | Tim Löhr |
+| https://loehrning.ai/kurse/ai-native-firma/betrieb | Wer sich kümmert | Rechte, Kosten, Aus-Schalter. Dein Plan auf einer Seite. | src/features/courses/ai-native-firma/program.ts | canonical content date 2026-12-25 | Tim Löhr |
 
 ### Technische Labore (importierte Kurse) (0)
 

@@ -17,19 +17,20 @@ describe("GET /api/courses.json", () => {
     const body = await response.json();
     expect(body.schema).toBe("https://loehrning.ai/schema/courses/v1");
     expect(body.last_updated).toBe(SITE_CONTENT_DATE);
-    expect(body.count).toBe(COURSE_CATALOG.length);
+    expect(body.count).toBe(COURSE_CATALOG.length + 1);
     expect(body.page_url).toBe("https://loehrning.ai/api/courses.json");
     expect(body.catalog_url).toBe("https://loehrning.ai/kurse");
     expect(body.locales).toEqual(["de", "en"]);
   });
 
-  it("returns every catalog course in both locales, straight from the builder", async () => {
+  it("returns the company course and every catalog course in both locales, straight from the builder", async () => {
     const response = await GET();
     const body = await response.json();
 
-    expect(body.courses.map((course: { slug: string }) => course.slug)).toEqual(
-      COURSE_CATALOG.map((course) => course.slug),
-    );
+    expect(body.courses.map((course: { slug: string }) => course.slug)).toEqual([
+      "ai-native-firma",
+      ...COURSE_CATALOG.map((course) => course.slug),
+    ]);
 
     for (const course of body.courses) {
       expect(course.localized.de).toEqual(

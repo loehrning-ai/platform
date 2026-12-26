@@ -9,11 +9,12 @@ import {
 import { BLOG_POSTS } from "@/features/blog/lib/blog-metadata";
 import { SITE_CONTENT_DATE } from "@/lib/content-freshness";
 import { STAND_DATE } from "@/lib/content-meta";
+import { COURSE, DECK } from "@/features/courses/ai-native-firma/program";
 import { COURSE_CATALOG, IMPORTED_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { localizeCatalog } from "@/features/courses/catalog/catalog-copy";
 import { courseFacts } from "@/features/courses/catalog/tracks";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
-import { localizeHref } from "@/lib/i18n/locale";
+import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { OPEN_SOURCE_ARTIFACT_SECTIONS } from "@/features/open-source/lib/artifacts";
 import { SITE_ENTITY, SITE_ORIGIN, TIM_ENTITY } from "@/lib/seo/entity";
 import { getWorkshops } from "@/features/workshops/catalog/workshops";
@@ -89,6 +90,20 @@ function courseLines(group: "spine" | "deeper"): string {
       ),
     )
     .join("\n");
+}
+
+/** The course for a whole company and the presentation of the same story. */
+function companyCourseLines(): string {
+  // The slide title keeps "AI native" together with a no-break space.
+  const deckTitle = (locale: Locale) => DECK.title[locale].replace("\u00a0", " ");
+  return [
+    localizedEntry(COURSE.title.de, COURSE.href, COURSE.title.en),
+    localizedEntry(
+      `Präsentation: ${deckTitle("de")}`,
+      DECK.href,
+      `Presentation: ${deckTitle("en")}`,
+    ),
+  ].join("\n");
 }
 
 function importedCourseLines(): string {
@@ -196,6 +211,7 @@ function renderBody(): string {
     ? `## Externe technische Labore\n\n${externalLabs}`
     : "";
   const sections = [
+    `## Kurs für die ganze Firma\n\n${companyCourseLines()}`,
     `## Grundlagenpfad\n\n${courseLines("spine")}`,
     `## Visuelles Lernen\n\n${courseLines("deeper")}`,
     `## Workshops\n\n${workshopLines()}`,

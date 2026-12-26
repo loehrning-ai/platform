@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import { LessonPage } from "@/features/courses/ai-native-firma/components/lesson-page";
 import { getLesson } from "@/features/courses/ai-native-firma/lessons";
 import { COURSE, COURSE_PATH, lessonPath, LESSONS } from "@/features/courses/ai-native-firma/program";
+import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { JsonLd, SITE_URL } from "@/lib/seo/json-ld";
 import { createPublicPageMetadata } from "@/lib/seo/page-metadata";
-import { localizeHref } from "@/lib/i18n/locale";
+import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 
 interface LessonRouteProps {
   readonly params: Promise<{ readonly lektion: string }>;
@@ -24,12 +25,20 @@ export async function generateMetadata({ params }: LessonRouteProps): Promise<Me
   const entry = LESSONS.find((item) => item.slug === lektion);
   if (!entry) return {};
   const locale = await getRequestLocale();
-  return createPublicPageMetadata({
-    title: entry.title[locale],
-    description: entry.summary[locale],
-    path: lessonPath(entry.slug),
-    locale,
-  });
+  const path = lessonPath(entry.slug);
+  const localizedPath = localizeHref(path, locale);
+  return {
+    ...createPublicPageMetadata({
+      title: entry.title[locale],
+      description: entry.summary[locale],
+      path: localizedPath,
+      locale,
+    }),
+    alternates: {
+      ...buildLocaleAlternates(path, contentLocalesForPath(path)),
+      canonical: localizedPath,
+    },
+  };
 }
 
 export default async function LessonRoute({ params }: LessonRouteProps) {
