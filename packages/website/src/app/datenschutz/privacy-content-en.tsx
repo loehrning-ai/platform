@@ -1,12 +1,18 @@
-import type { RuntimeFeatures } from "@/lib/runtime-features";
+import type {
+  AgentRuntimeFeatures,
+  RuntimeFeatures,
+} from "@/lib/runtime-features";
 import { formatServiceAddress, LEGAL_IDENTITY } from "@/lib/legal-identity";
 import { localizeHref } from "@/lib/i18n/locale";
 import { LegalPage, LegalSection } from "./legal-page";
+import { AgentAccessPrivacy, AgentAccessRetention } from "./privacy-agent-access";
 
 export function EnglishPrivacyContent({
   features,
+  agent,
 }: {
   readonly features: RuntimeFeatures;
+  readonly agent: AgentRuntimeFeatures;
 }) {
   const address = LEGAL_IDENTITY.serviceAddress;
   const formattedAddress = formatServiceAddress(address);
@@ -14,7 +20,7 @@ export function EnglishPrivacyContent({
   return (
     <LegalPage
       title="Privacy policy"
-      date="Last updated: 13 September 2026"
+      date="Last updated: 25 December 2026"
       contentsLabel="Contents"
     >
       <LegalSection title="1. Controller">
@@ -605,11 +611,12 @@ export function EnglishPrivacyContent({
               no later call, physical removal can take up to eight days
               after expiry.
             </p>
+            <AgentAccessPrivacy locale="en" agent={agent} />
           </>
         ) : (
           <p>
-            The Supabase learning account, magic-link and Google sign-in,
-            server-side progress synchronisation, and account management are
+            The Supabase learning account, sign-in with a magic link, Google
+            or GitHub, server-side progress synchronisation, and account management are
             disabled in this deployment. Progress remains exclusively in the
             relevant browser. Later activation of the learning account
             requires a complete server configuration, a confirmed EU region,
@@ -694,6 +701,7 @@ export function EnglishPrivacyContent({
                 24 hours for account deletions; physical cleanup no later
                 than eight days after expiry.
               </li>
+              <AgentAccessRetention locale="en" agent={agent} />
               <li>
                 Local completion markers for account-deletion requests that
                 were successfully confirmed or definitively failed and were

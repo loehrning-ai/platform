@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { LegalPage, LegalSection } from "./legal-page";
+import { AgentAccessPrivacy, AgentAccessRetention } from "./privacy-agent-access";
 import { EnglishPrivacyContent } from "./privacy-content-en";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { buildLocaleAlternates, localizeHref } from "@/lib/i18n/locale";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { getRuntimeFeatures } from "@/lib/runtime-features";
+import {
+  getAgentRuntimeFeatures,
+  getRuntimeFeatures,
+} from "@/lib/runtime-features";
 import { formatServiceAddress, LEGAL_IDENTITY } from "@/lib/legal-identity";
 import { createPublicPageMetadata } from "@/lib/seo/page-metadata";
 
@@ -52,7 +56,10 @@ export default async function DatenschutzPage() {
   const locale = await getRequestLocale();
   const features = getRuntimeFeatures();
   return locale === "en" ? (
-    <EnglishPrivacyContent features={features} />
+    <EnglishPrivacyContent
+      features={features}
+      agent={getAgentRuntimeFeatures()}
+    />
   ) : (
     <GermanPrivacyContent />
   );
@@ -60,13 +67,14 @@ export default async function DatenschutzPage() {
 
 function GermanPrivacyContent() {
   const features = getRuntimeFeatures();
+  const agent = getAgentRuntimeFeatures();
   const address = LEGAL_IDENTITY.serviceAddress;
   const formattedAddress = formatServiceAddress(address);
 
   return (
     <LegalPage
       title="Datenschutzerklärung"
-      date="Stand: 13. September 2026"
+      date="Stand: 25. Dezember 2026"
       contentsLabel="Inhalt"
     >
       <LegalSection title="1. Verantwortlicher">
@@ -692,11 +700,12 @@ function GermanPrivacyContent() {
               Bereinigungsjob entfernt; ohne weiteren Aufruf kann die
               physische Entfernung bis zu acht Tage nach Ablauf dauern.
             </p>
+            <AgentAccessPrivacy locale="de" agent={agent} />
           </>
         ) : (
           <p>
-            Supabase-Lernkonto, Magic-Link- und Google-Anmeldung,
-            serverseitige Fortschrittssynchronisierung und Kontoverwaltung
+            Supabase-Lernkonto, die Anmeldung mit Magic-Link, Google und
+            GitHub, serverseitige Fortschrittssynchronisierung und Kontoverwaltung
             sind in dieser Bereitstellung deaktiviert. Fortschritt verbleibt
             ausschließlich im jeweiligen Browser. Bei einer späteren
             Aktivierung verlangt das Lernkonto eine vollständige
@@ -782,6 +791,7 @@ function GermanPrivacyContent() {
                 Kontolöschungen 24 Stunden; physische Bereinigung spätestens
                 bis zu acht Tage nach Ablauf.
               </li>
+              <AgentAccessRetention locale="de" agent={agent} />
               <li>
                 Lokale Abschlussmarker für erfolgreich bestätigte oder
                 eindeutig gescheiterte und abgebrochene Kontolöschanfragen:
