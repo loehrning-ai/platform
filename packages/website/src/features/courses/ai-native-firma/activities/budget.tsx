@@ -33,23 +33,23 @@ const COPY = {
   en: {
     captions: [
       "of sales a day, according to Google and Meta",
-      "of it is really in your orders",
-      "is left after buying the goods",
-      "left over a day, after goods and ads",
+      "really shows up in your orders",
+      "left after buying the goods",
+      "left per day, after goods and ads",
     ],
     task: "Move the sliders. Together they always make €120.",
-    parts: ["counted twice", "goods", "ads", "left over"],
+    parts: ["counted twice", "goods", "ads", "left"],
     budget: "Budget",
-    result: { reported: "Reported sales", left: "Left over" },
+    result: { reported: "Reported sales", left: "Left" },
     margin: "margin",
-    reveal: "Show what is left over",
+    reveal: "Show what’s left",
     optimum: "Show the best split",
     again: "Start again",
     possible: (amount: string) => `${amount} is the most you can get.`,
-    top: "The two report no more than this for €120.",
+    top: "That’s the most the two will report for €120.",
     turn: (amount: string) => `Split it again. ${amount} is the most you can get.`,
-    gain: (amount: string) => `The same budget, ${amount} a day more than with your first split.`,
-    done: "This is the most it can bring.",
+    gain: (amount: string) => `Same budget, ${amount} a day more than with your first split.`,
+    done: "That’s the maximum.",
   },
 } as const;
 
@@ -95,7 +95,7 @@ function Row({ campaign, euros, label, amount, measure, smooth, locale, onChange
   return (
     <li ref={row} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 border-t border-foreground bg-background py-3 lg:grid-cols-[13rem_minmax(0,1fr)_4rem_5.5rem_minmax(0,1fr)] lg:py-2.5">
       <div>
-        <h4 className={SITE_H3}>{campaign.name[locale]}</h4>
+        <h3 className={SITE_H3}>{campaign.name[locale]}</h3>
         <p className="text-[0.9375rem] leading-snug">
           {campaign.platform}
           {measure === "left" && <>, {copy.margin} {Math.round(campaign.margin * 100)}{locale === "de" ? "\u00a0%" : "%"}</>}
@@ -149,6 +149,9 @@ export function Budget({ locale }: { readonly locale: Locale }) {
   const rows = useRef(new Map<string, HTMLLIElement>());
   const places = useRef(new Map<string, number>());
   const running = useRef<(() => void) | null>(null);
+  const buttons = useRef<HTMLDivElement>(null);
+  /** A button was pressed that is about to give way to another one. */
+  const passOn = useRef(false);
 
   const measure: Measure = cut === 3 ? "left" : "reported";
   const totals = totalsOf(budgets);
@@ -164,6 +167,15 @@ export function Budget({ locale }: { readonly locale: Locale }) {
     running.current = null;
   };
   useEffect(() => () => running.current?.(), []);
+
+  // The focus goes on to the button that takes the place of the pressed one.
+  useEffect(() => {
+    if (!passOn.current || document.activeElement !== document.body) return;
+    const next = buttons.current?.querySelector<HTMLButtonElement>("button:not(:disabled)");
+    if (!next) return;
+    passOn.current = false;
+    next.focus({ preventScroll: true });
+  }, [cut, reached]);
 
   const remember = () => {
     for (const [id, element] of rows.current) places.current.set(id, element.getBoundingClientRect().top);
@@ -198,6 +210,7 @@ export function Budget({ locale }: { readonly locale: Locale }) {
 
   const reveal = () => {
     stop();
+    passOn.current = true;
     // On a phone the button lies far below the bill that is about to change.
     if (window.innerWidth < 1024) root.current?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
     setFirst(totals.left);
@@ -213,6 +226,7 @@ export function Budget({ locale }: { readonly locale: Locale }) {
 
   const change = (id: string, euros: number) => {
     stop();
+    passOn.current = false;
     if (cut === 1 || cut === 2) {
       remember();
       setCut(3);
@@ -223,6 +237,7 @@ export function Budget({ locale }: { readonly locale: Locale }) {
 
   const showBest = () => {
     stop();
+    passOn.current = true;
     setSmooth(false);
     const from = budgets;
     const to = BEST[measure];
@@ -232,6 +247,7 @@ export function Budget({ locale }: { readonly locale: Locale }) {
 
   const restart = () => {
     stop();
+    passOn.current = true;
     remember();
     setSmooth(true);
     setBudgets(even());
@@ -301,7 +317,7 @@ export function Budget({ locale }: { readonly locale: Locale }) {
         ))}
       </ul>
 
-      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div ref={buttons} className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
         {cut < 3 ? (
           <button type="button" className={SITE_BUTTON} disabled={cut > 0} onClick={reveal}>{copy.reveal}</button>
         ) : (

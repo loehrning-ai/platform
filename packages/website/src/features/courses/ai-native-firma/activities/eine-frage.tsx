@@ -6,7 +6,6 @@ import { SITE_BUTTON } from "@/components/site/classes";
 import type { Locale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
-import { planKey, useStored } from "../components/store";
 import { COLUMNS, HIGHEST, MONDAY, SHEETS, type DefinitionId } from "./eine-frage-zahlen";
 
 const ANSWERS = [
@@ -33,44 +32,30 @@ const COPY = {
     },
     fix: "Das gilt ab jetzt für alle",
     same: "Jetzt sagen alle dasselbe.",
-    saved: "Der Satz steht in deinem Plan.",
-    kept: "In deinem Plan steht schon ein eigener Satz. Der bleibt.",
+    yours: "Schreib unten den Satz für eure Zahl.",
     again: "Noch einmal",
-    sentence: {
-      bestellt: "Verkauft ist eine Bestellung an dem Tag, an dem sie eingeht. Listenpreis, ohne Umsatzsteuer.",
-      eingetragen: "Verkauft ist eine Bestellung an dem Tag, an dem sie im System steht. Listenpreis, ohne Umsatzsteuer.",
-      verschickt: "Verkauft ist eine Bestellung an dem Tag, an dem sie das Lager verlässt. Listenpreis, ohne Umsatzsteuer.",
-    },
   },
   en: {
     legend: "Three answers to the question",
-    said: (euros: string) => `“${euros} euros”`,
+    said: (euros: string) => `“€${euros}”`,
     why: "Why?",
     meaning: { bestellt: "ordered on Monday", eingetragen: "entered on Monday", verschickt: "shipped on Monday" },
     query: ["SELECT SUM(value)", "FROM reports.orders", (id: DefinitionId) => `WHERE DATE(${{ bestellt: "ordered", eingetragen: "entered", verschickt: "shipped" }[id]}_at)`, "  = '2026-12-14'"],
     queryName: "The query in BigQuery",
     orders: "orders on Monday",
-    days: [["Mon", "Monday"], ["Tue", "Tuesday"], ["Wed", "Wednesday"], ["Thu", "Thursday"], ["Fri", "Friday"], ["Mon", "Monday"]],
-    after: "after",
+    days: [["Mon", "Monday"], ["Tue", "Tuesday"], ["Wed", "Wednesday"], ["Thu", "Thursday"], ["Fri", "Friday"], ["next Mon", "next Monday"]],
+    after: "",
     note: {
       bestellt: () => "Blue is everything that was ordered on Monday.",
-      eingetragen: (later: number) => `Mehmet only gets to ${later} of the blue slips on Tuesday.`,
-      verschickt: (later: number) => `Kofi packs until 3 pm. ${later} blue slips leave on Tuesday.`,
+      eingetragen: (later: number) => `Mehmet doesn’t get to ${later} of the blue slips until Tuesday.`,
+      verschickt: (later: number) => `Kofi packs until 3 pm. ${later} blue slips don’t go out until Tuesday.`,
     },
     fix: "This counts for everybody now",
     same: "Now everybody says the same.",
-    saved: "The sentence is in your plan.",
-    kept: "Your plan already holds a sentence of your own. It stays.",
+    yours: "Write the sentence for your own figure below.",
     again: "Once more",
-    sentence: {
-      bestellt: "An order is sold on the day it arrives. List price, without VAT.",
-      eingetragen: "An order is sold on the day it is in the system. List price, without VAT.",
-      verschickt: "An order is sold on the day it leaves the warehouse. List price, without VAT.",
-    },
   },
 } as const;
-
-const OURS: readonly string[] = [...Object.values(COPY.de.sentence), ...Object.values(COPY.en.sentence)];
 
 /** Slips per row of a column, on a phone and from there on. */
 const ROW = { tall: 5, wide: 6 } as const;
@@ -111,18 +96,12 @@ export function EineFrage({ locale }: { readonly locale: Locale }) {
   const [choice, setChoice] = useState<DefinitionId>("bestellt");
   const [seen, setSeen] = useState<readonly DefinitionId[]>(["bestellt"]);
   const [fixed, setFixed] = useState(false);
-  const [plan, setPlan] = useStored(planKey("definition"));
-  const own = Boolean(plan?.trim()) && !OURS.includes(plan!);
   const monday = MONDAY[choice];
 
   const choose = (id: DefinitionId) => {
     setChoice(id);
     setFixed(false);
     if (!seen.includes(id)) setSeen([...seen, id]);
-  };
-  const fix = () => {
-    setFixed(true);
-    if (!own) setPlan(copy.sentence[choice]);
   };
 
   return (
@@ -135,7 +114,7 @@ export function EineFrage({ locale }: { readonly locale: Locale }) {
             <label
               key={id}
               className={cn(
-                "grid min-h-20 cursor-pointer grid-cols-[4.25rem_minmax(0,1fr)] content-center items-baseline border-t border-foreground px-3 py-3 transition-colors duration-200 last-of-type:border-b has-focus-visible:relative has-focus-visible:outline-3 has-focus-visible:outline-solid has-focus-visible:outline-foreground sm:grid-cols-[5.25rem_minmax(0,1fr)] sm:px-4 lg:min-h-24",
+                "grid min-h-20 cursor-pointer grid-cols-[5.25rem_minmax(0,1fr)] content-center items-baseline border-t border-foreground px-3 py-3 transition-colors duration-200 last-of-type:border-b has-focus-visible:relative has-focus-visible:outline-3 has-focus-visible:outline-solid has-focus-visible:outline-foreground sm:px-4 lg:min-h-24",
                 fixed || choice === id ? "bg-[#a9ddfc]" : "hover:bg-[#a9ddfc]/25",
               )}
             >
@@ -168,12 +147,12 @@ export function EineFrage({ locale }: { readonly locale: Locale }) {
           <button
             type="button"
             className={fixed ? "order-last min-h-11 cursor-pointer text-[1.0625rem] font-bold underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-foreground" : SITE_BUTTON}
-            onClick={fixed ? () => setFixed(false) : fix}
+            onClick={() => setFixed(!fixed)}
           >
             {fixed ? copy.again : copy.fix}
           </button>
           <p role="status" className="text-[1.0625rem] leading-relaxed">
-            {fixed && <><strong className="font-bold">{copy.same}</strong> {own ? copy.kept : copy.saved}</>}
+            {fixed && <><strong className="font-bold">{copy.same}</strong> {copy.yours}</>}
           </p>
         </div>
       </div>

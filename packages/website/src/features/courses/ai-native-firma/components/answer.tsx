@@ -5,7 +5,7 @@ import type { Grade, MailAnswer } from "../data/mails";
 
 const COPY = {
   de: { r: "richtig", o: "offen", w: "falsch", m: "keine Antwort", empty: "Trägt nichts ein und lässt die Mail liegen.", noAmount: "Menge offen", noArticle: "Artikel offen", said: "Claudes Begründung" },
-  en: { r: "right", o: "left open", w: "wrong", m: "no answer", empty: "Enters nothing and leaves the mail.", noAmount: "amount open", noArticle: "article open", said: "Claude’s reason (it answered in German)" },
+  en: { r: "right", o: "left open", w: "wrong", m: "no answer", empty: "Enters nothing and leaves the email.", noAmount: "amount open", noArticle: "product open", said: "Claude’s reason (it answered in German)" },
 } as const;
 
 /** The mark of an answer: the same three signs as on the slips. */

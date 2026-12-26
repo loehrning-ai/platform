@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 import { SITE_BUTTON_QUIET, SITE_H3 } from "@/components/site/classes";
 import type { Locale } from "@/lib/i18n/locale";
@@ -31,21 +31,20 @@ const COPY = {
     emptyText: "Nimm 20 Mails auf einen Schlag oder wähl selbst nach Art.",
     finds: ["Dein Test findet keine der vier", "Dein Test findet eine von vier", "Dein Test findet zwei von vier", "Dein Test findet drei von vier", "Dein Test findet alle vier"],
     score: (right: number, all: number) => `${right} von ${all} Antworten stimmen.`,
-    misses: (count: number) => `Ihm fehlen Arten mit ${count} der 46 Fehler.`,
+    misses: (count: number) => `Es fehlen noch Arten mit ${count} der 46 Fehler.`,
     complete: "Das ist gut so: Ein Test soll Fehler zeigen.",
-    clean: "Dieselben Mails, kein falscher Eintrag",
+    clean: "Mit Regeln kein falscher Eintrag",
     cleanText: "So siehst du, ob eine Änderung geholfen hat.",
-    blind: (kinds: string) => `Über diese Arten sagt dein Test aber nichts: ${kinds}.`,
+    blind: (count: number) => `Zu den Arten mit ${count} der 46 Fehler sagt dein Test aber nichts.`,
     round: "Was Claude bekommt",
     rounds: ["Nur Artikelliste", "Wissen und Regeln"],
     wrong: "Die 46 falschen aus Runde 1",
+    hidden: "noch nicht gefunden",
+    wrongOnes: (count: number) => `${count} falsche`,
     pick: "Tipp auf einen Zettel und lies die Mail.",
     open: (id: string, grade: string) => `Mail ${id} lesen, ${grade}`,
     grades: { r: "richtig", o: "offen gelassen", w: "falsch", m: "keine Antwort" },
     right: "Richtig wäre",
-    noEntry: "Nichts eingetragen",
-    noAmount: "Menge fehlt",
-    noArticle: "Artikel fehlt",
     ask: "Den Kunden fragen",
     forward: "An Kollegen weiterleiten",
   },
@@ -56,26 +55,25 @@ const COPY = {
     inTest: "In the test",
     total: (at: number) => `${at} of ${SIZE}`,
     more: (kind: string) => `One more email: ${kind}`,
-    less: (kind: string) => `One email less: ${kind}`,
+    less: (kind: string) => `One email fewer: ${kind}`,
     emptyTitle: "Your test is still empty",
     emptyText: "Take 20 emails in one go or choose them by kind.",
     finds: ["Your test finds none of the four", "Your test finds one of four", "Your test finds two of four", "Your test finds three of four", "Your test finds all four"],
     score: (right: number, all: number) => `${right} of ${all} answers are right.`,
-    misses: (count: number) => `It lacks kinds with ${count} of the 46 errors.`,
-    complete: "That is good: a test should show errors.",
-    clean: "The same emails, no wrong entry",
+    misses: (count: number) => `It misses the kinds behind ${count} of the 46 errors.`,
+    complete: "That’s good: a test should show errors.",
+    clean: "With the rules, no wrong entry",
     cleanText: "This is how you see whether a change has helped.",
-    blind: (kinds: string) => `But your test says nothing about these kinds: ${kinds}.`,
+    blind: (count: number) => `But your test says nothing about the kinds behind ${count} of the 46 errors.`,
     round: "What Claude gets",
-    rounds: ["List of articles only", "Knowledge and rules"],
+    rounds: ["Product list only", "Knowledge and rules"],
     wrong: "The 46 wrong ones from round 1",
+    hidden: "not found yet",
+    wrongOnes: (count: number) => `${count} wrong`,
     pick: "Tap a slip to read the email.",
     open: (id: string, grade: string) => `Read email ${id}, ${grade}`,
     grades: { r: "right", o: "left open", w: "wrong", m: "no answer" },
-    right: "Right would be",
-    noEntry: "Nothing entered",
-    noAmount: "amount missing",
-    noArticle: "article missing",
+    right: "The right entry",
     ask: "Ask the customer",
     forward: "Forward to a colleague",
   },
@@ -119,6 +117,9 @@ export function TestBench({ locale }: { readonly locale: Locale }) {
   const [open, setOpen] = useState<number | null>(null);
   const [mail, setMail] = useState<Mail | null>(null);
   const reader = useRef<Reader | null>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  /** On a phone a tapped slip brings its mail up; an added one does not. */
+  const tapped = useRef(false);
   const row = useRef(new Map<number, HTMLButtonElement>());
 
   useEffect(() => {
@@ -133,6 +134,19 @@ export function TestBench({ locale }: { readonly locale: Locale }) {
       current = false;
     };
   }, [open, locale]);
+
+  const comeUp = () => {
+    tapped.current = false;
+    if (window.matchMedia("(width < 64rem)").matches) sheet.current?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
+  };
+  useEffect(() => {
+    if (tapped.current && mail) comeUp();
+  }, [mail]);
+  const read = (index: number) => {
+    if (index === open) return comeUp();
+    tapped.current = true;
+    setOpen(index);
+  };
 
   const chosen = (kind: string) => test.filter((index) => week.kinds[index] === kind);
   const change = (next: readonly number[]) => {
@@ -162,37 +176,57 @@ export function TestBench({ locale }: { readonly locale: Locale }) {
   const right = test.filter((index) => gradeAt(round, index) === "r").length;
   const after = round === "haiku-regeln";
   const title = test.length === 0 ? copy.emptyTitle : after ? copy.clean : copy.finds[found.size];
+  const unseen = missed.reduce((sum, group) => sum + group.wrong.length, 0);
   const rest = test.length === 0 ? copy.emptyText : after
-    ? missed.length > 0 ? copy.blind(missed.map((group) => group.text[locale]).join(", ")) : copy.cleanText
-    : missed.length > 0 ? copy.misses(missed.reduce((sum, group) => sum + group.wrong.length, 0)) : copy.complete;
+    ? unseen > 0 ? copy.blind(unseen) : copy.cleanText
+    : unseen > 0 ? copy.misses(unseen) : copy.complete;
+  // The fullest row decides how far the slips stand apart, in every row.
+  const gaps = Math.max(1, ...KIND_GROUPS.map((group) => chosen(group.id).length - 1));
   const shown = open !== null && mail?.index === open ? mail : null;
   const answer = shown?.answers[round];
 
   return (
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-14">
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-10 xl:grid-cols-[minmax(0,1fr)_25rem] xl:gap-x-14">
       <div className="max-lg:contents">
-      <div className="flex flex-wrap items-center gap-2 max-lg:order-1 sm:gap-3">
-        <button type="button" className={cn(SITE_BUTTON_QUIET, "px-4 sm:px-5")} onClick={() => change(week.ids.slice(0, SIZE).map((_, index) => index))}>{copy.presets[0]}</button>
-        <button type="button" className={cn(SITE_BUTTON_QUIET, "px-4 sm:px-5")} onClick={() => { change(draw(draws + 3)); setDraws(draws + 1); }}>{copy.presets[1]}</button>
-        {test.length > 0 && <button type="button" className="min-h-12 cursor-pointer px-2 text-[1.0625rem] font-bold underline underline-offset-4" onClick={() => change([])}>{copy.presets[2]}</button>}
+        <div className="flex flex-wrap items-center gap-2 max-lg:order-1 sm:gap-3">
+          <button type="button" className={cn(SITE_BUTTON_QUIET, "px-4 sm:px-5")} onClick={() => change(week.ids.slice(0, SIZE).map((_, index) => index))}>{copy.presets[0]}</button>
+          <button type="button" className={cn(SITE_BUTTON_QUIET, "px-4 sm:px-5")} onClick={() => { change(draw(draws + 3)); setDraws(draws + 1); }}>{copy.presets[1]}</button>
+          {test.length > 0 && <button type="button" className="min-h-12 cursor-pointer px-2 text-[1.0625rem] font-bold underline underline-offset-4" onClick={(event) => { (event.currentTarget.previousElementSibling as HTMLElement).focus({ preventScroll: true }); change([]); }}>{copy.presets[2]}</button>}
+        </div>
+        <div aria-live="polite" className="max-lg:order-2 max-lg:sticky max-lg:top-[var(--nav-h-compact)] max-lg:z-10 max-lg:-mx-5 max-lg:border-b max-lg:border-foreground max-lg:bg-background max-lg:px-5 max-lg:py-3 max-lg:sm:-mx-8 max-lg:sm:px-8 lg:mt-6">
+          <p className={SITE_H3}>{title}</p>
+          <p className="mt-1.5 text-[1.0625rem] leading-snug text-pretty">{test.length > 0 && <strong className="font-bold">{copy.score(right, test.length)} </strong>}{rest}</p>
+        </div>
       </div>
 
-      <div className="max-lg:order-3 lg:mt-6">
-        <div aria-hidden="true" className="flex items-baseline justify-between gap-4 border-b border-foreground pb-2 text-[1.0625rem] lg:grid lg:grid-cols-[12.5rem_6.5rem_8.5rem_minmax(0,1fr)]">
+      <fieldset disabled={test.length === 0} className="disabled:opacity-40 max-lg:order-4 lg:self-end">
+        <legend className="text-[1.0625rem] font-bold">{copy.round}</legend>
+        <div className="mt-2 grid grid-cols-2 border border-foreground">
+          {ROUNDS.map((choice, index) => (
+            <label key={choice} className={cn("flex min-h-12 cursor-pointer items-center justify-center px-1.5 py-2 text-center text-[1.0625rem] leading-snug has-focus-visible:outline-3 has-focus-visible:outline-solid has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground", index === 1 && "border-l border-foreground", round === choice && "bg-[#ddf45a] font-bold")}>
+              <input type="radio" name="test-round" className="sr-only" checked={round === choice} onChange={() => setRound(choice)} />
+              {copy.rounds[index]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="max-lg:order-3">
+        <div aria-hidden="true" className="flex items-baseline justify-between gap-4 border-b border-foreground pb-2 text-[1.0625rem] lg:grid lg:grid-cols-[14rem_8.5rem_minmax(0,1fr)] lg:gap-0 xl:grid-cols-[12.5rem_6.5rem_8.5rem_minmax(0,1fr)]">
           <span>{copy.kind}</span>
-          <span className="max-lg:hidden">{copy.inWeek}</span>
+          <span className="max-xl:hidden">{copy.inWeek}</span>
           <span className="lg:text-center">{copy.inTest}</span>
           <strong className="hidden text-right font-bold tabular-nums lg:block">{copy.total(test.length)}</strong>
         </div>
-        <ul>
+        <ul style={{ "--gaps": gaps } as CSSProperties}>
           {KIND_GROUPS.map((group) => {
             const name = group.text[locale];
             const list = chosen(group.id);
             const all = MEMBERS.get(group.id)!.length;
             return (
-              <li key={group.id} className="grid min-h-[3.75rem] grid-cols-[minmax(0,1fr)_8.5rem] items-center border-b border-foreground/25 py-1 text-[1.0625rem] leading-snug lg:min-h-12 lg:grid-cols-[12.5rem_6.5rem_8.5rem_minmax(0,1fr)] lg:py-0">
-                <span className={cn("max-lg:self-end", list.length === 0 && "max-lg:row-span-2 max-lg:self-center")}>{name}<span className="ml-2 tabular-nums lg:hidden">({all})</span></span>
-                <span className="tabular-nums max-lg:hidden">{all}</span>
+              <li key={group.id} className="grid min-h-[3.75rem] grid-cols-[minmax(0,1fr)_8.5rem] items-center border-b border-foreground/25 py-1 text-[1.0625rem] leading-snug lg:min-h-12 lg:grid-cols-[14rem_8.5rem_minmax(0,1fr)] xl:grid-cols-[12.5rem_6.5rem_8.5rem_minmax(0,1fr)] lg:py-0">
+                <span className={cn("max-lg:self-end", list.length === 0 && "max-lg:row-span-2 max-lg:self-center")}>{name}<span className="ml-2 tabular-nums xl:hidden">({all})</span></span>
+                <span className="tabular-nums max-xl:hidden">{all}</span>
                 <span className="flex items-center justify-between max-lg:col-start-2 max-lg:row-span-2 max-lg:row-start-1">
                   <Step label={copy.less(name)} sign="−" disabled={list.length === 0} onClick={() => remove(group.id)} />
                   <strong className="min-w-6 text-center font-bold tabular-nums">{list.length}</strong>
@@ -209,7 +243,7 @@ export function TestBench({ locale }: { readonly locale: Locale }) {
                         active={open === index}
                         label={copy.open(week.ids[index]!, copy.grades[grade])}
                         hold={(node) => { if (node) row.current.set(index, node); else row.current.delete(index); }}
-                        onClick={() => setOpen(index)}
+                        onClick={() => read(index)}
                       />
                     );
                   })}
@@ -220,31 +254,13 @@ export function TestBench({ locale }: { readonly locale: Locale }) {
         </ul>
       </div>
 
-      </div>
-      <div className="max-lg:contents">
-      <div aria-live="polite" className="max-lg:order-2 max-lg:sticky max-lg:top-[var(--nav-h-compact)] max-lg:z-10 max-lg:-mx-5 max-lg:border-b max-lg:border-foreground max-lg:bg-background max-lg:px-5 max-lg:py-3 max-lg:sm:-mx-8 max-lg:sm:px-8 lg:min-h-[5.5rem]">
-        <p className={SITE_H3}>{title}</p>
-        <p className="mt-1.5 max-w-[52ch] text-[1.0625rem] leading-snug text-pretty">{test.length > 0 && <strong className="font-bold">{copy.score(right, test.length)} </strong>}{rest}</p>
-      </div>
-      <div className="max-lg:order-4 lg:mt-5">
-        <fieldset disabled={test.length === 0} className="disabled:opacity-40">
-          <legend className="text-[1.0625rem] font-bold">{copy.round}</legend>
-          <div className="mt-2 grid grid-cols-2 border border-foreground">
-            {ROUNDS.map((choice, index) => (
-              <label key={choice} className={cn("flex min-h-12 cursor-pointer items-center justify-center px-1.5 py-2 text-center text-[1.0625rem] leading-snug has-focus-visible:outline-3 has-focus-visible:outline-solid has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground", index === 1 && "border-l border-foreground", round === choice && "bg-[#ddf45a] font-bold")}>
-                <input type="radio" name="test-round" className="sr-only" checked={round === choice} onChange={() => setRound(choice)} />
-                {copy.rounds[index]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <p className="mt-5 text-[1.0625rem] font-bold">{copy.wrong}</p>
+      <div className="max-lg:order-5 lg:col-start-1 lg:row-start-3">
+        <p className="text-[1.0625rem] font-bold">{copy.wrong}</p>
         <ul className="mt-1.5 space-y-1 text-[1.0625rem] leading-snug">
           {FAILING.map((group) => (
             <li key={group.id} className="grid grid-cols-[11.5rem_minmax(0,1fr)] items-center">
-              <span className={cn(found.has(group.id) && "font-bold")}>{group.text[locale]}</span>
-              <span role="img" aria-label={String(group.wrong.length)} className="flex flex-wrap gap-0.5">
+              <span className={cn(found.has(group.id) && "font-bold")}>{found.has(group.id) ? group.text[locale] : copy.hidden}</span>
+              <span role="img" aria-label={copy.wrongOnes(group.wrong.length)} className="flex flex-wrap gap-0.5">
                 {group.wrong.map((index, order) => (
                   <TurningSlip key={index} face={!found.has(group.id) ? "faint" : after ? FACES[gradeAt(round, index)] : "wrong"} delay={order * 18} small className="h-[0.6875rem] w-2" />
                 ))}
@@ -252,32 +268,32 @@ export function TestBench({ locale }: { readonly locale: Locale }) {
             </li>
           ))}
         </ul>
-
-        <div aria-live="polite" className="mt-5 border-t border-foreground pt-5">
-          {!shown || !answer ? (
-            <p className="text-[1.0625rem]">{copy.pick}</p>
-          ) : (
-            <div key={shown.id} className="transition duration-300 ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none">
-              <MailSheet mail={shown} locale={locale} />
-              <div className={cn("mt-4", answer.grade !== "r" && "grid grid-cols-2 gap-x-6")}>
-                <AnswerOfClaude answer={answer} locale={locale} />
-                {answer.grade !== "r" && (
-                  <div className="text-[1.0625rem] leading-normal">
-                    <p className="font-bold">{copy.right}</p>
-                    {shown.expected.length > 0 ? (
-                      <ul className="mt-2 space-y-1">
-                        {shown.expected.map((line) => <li key={line.sku} className="tabular-nums">{line.amount} × {line.sku} {line.name}</li>)}
-                      </ul>
-                    ) : (
-                      <p className="mt-2">{shown.action === "rueckfrage" ? copy.ask : copy.forward}</p>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
       </div>
+
+      {/* Beside the table the mail starts at its top, on a phone it comes last. */}
+      <div ref={sheet} aria-live="polite" className="lg:col-start-2 lg:row-span-2 lg:row-start-2 max-lg:order-6 max-lg:scroll-mt-32 max-lg:border-t max-lg:border-foreground max-lg:pt-5">
+        {!shown || !answer ? (
+          <p className="text-[1.0625rem]">{copy.pick}</p>
+        ) : (
+          <div key={shown.id} className="transition duration-300 ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none">
+            <MailSheet mail={shown} locale={locale} />
+            <div className={cn("mt-4", answer.grade !== "r" && "grid grid-cols-2 gap-x-6")}>
+              <AnswerOfClaude answer={answer} locale={locale} />
+              {answer.grade !== "r" && (
+                <div className="text-[1.0625rem] leading-normal">
+                  <p className="font-bold">{copy.right}</p>
+                  {shown.expected.length > 0 ? (
+                    <ul className="mt-2 space-y-1">
+                      {shown.expected.map((line) => <li key={line.sku} className="tabular-nums">{line.amount} × {line.sku} {line.name}</li>)}
+                    </ul>
+                  ) : (
+                    <p className="mt-2">{shown.action === "rueckfrage" ? copy.ask : copy.forward}</p>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -319,7 +335,7 @@ function PickedSlip({ face, order, active, label, hold, onClick }: { readonly fa
   }, []);
 
   return (
-    <span className="min-w-0 shrink basis-[1.875rem] last:shrink-0">
+    <span className="w-[min(1.875rem,calc((100%_-_1.5rem)/var(--gaps)))] shrink-0 last:w-6">
       <button
         ref={(node) => { button.current = node; hold(node); }}
         type="button"

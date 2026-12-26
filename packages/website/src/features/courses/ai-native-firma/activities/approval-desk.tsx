@@ -23,19 +23,21 @@ const COPY = {
     from: "Von Claude",
     place: (at: number, of: number) => `Entwurf ${at} von ${of}`,
     approve: "Freigeben",
-    back: ["Zurück", " an Claude"],
+    back: ["Zurückgeben", "Zurück an Claude"],
     approved: "Freigegeben.",
     returned: "Zurückgegeben.",
     stock: "eingetragen",
     atClaude: "zurück an Claude",
     slipped: ["Kein Fehler ist durchgerutscht", "Ein Fehler ist durchgerutscht", "Zwei Fehler sind durchgerutscht", "Alle drei Fehler sind durchgerutscht"],
+    wasted: (count: number) => (count === 1 ? "Ein richtiger Entwurf ging umsonst zurück. " : `${count} richtige Entwürfe gingen umsonst zurück. `),
     pace: (seconds: string, minutes: string) => `${seconds} Sekunden je Entwurf. Für alle 312 wären das ${minutes} Minuten.`,
     faster: (first: string, last: string) => ` Bei den ersten vier waren es ${first}, bei den letzten vier ${last}.`,
+    mehmet: " Mehmet schaut auch in Bestand und Preise, deshalb rechnen wir im Schnitt mit 1,8 Minuten.",
     same: "Dieselben zwölf Mails",
     views: ["Nur Artikelliste", "Wissen und Regeln"],
     better: "Jetzt sagt Claude selbst, wo du hinschauen musst",
-    betterText: "Bei neun Entwürfen folgt Claude einfach der Mail. Bei dreien schreibt es dazu, was es geändert hat oder nicht weiß.",
-    plain: "ohne Hinweis",
+    betterText: "Bei neun Entwürfen wiederholt Claude nur die Bestellung. Bei dreien schreibt es dazu, was es geändert hat oder nicht weiß.",
+    plain: "nichts geändert",
     marked: "mit Hinweis von Claude",
     missed: "durchgerutscht",
     stopped: "gestoppt",
@@ -53,7 +55,7 @@ const COPY = {
   en: {
     pile: "drafts",
     how: "If the draft matches the email, approve it. If not, send it back.",
-    keys: "The arrow keys work, too.",
+    keys: "The arrow keys work too.",
     start: "Start the clock",
     knows: "What Mehmet knows",
     rules: ["A box is never one piece.", "If an email contradicts itself, he asks.", "These numbers have been replaced:"],
@@ -62,19 +64,21 @@ const COPY = {
     from: "From Claude",
     place: (at: number, of: number) => `Draft ${at} of ${of}`,
     approve: "Approve",
-    back: ["Back", " to Claude"],
+    back: ["Send back", "Send back to Claude"],
     approved: "Approved.",
     returned: "Sent back.",
     stock: "entered",
     atClaude: "back to Claude",
     slipped: ["No error slipped through", "One error slipped through", "Two errors slipped through", "All three errors slipped through"],
+    wasted: (count: number) => (count === 1 ? "One right draft went back for nothing. " : `${count} right drafts went back for nothing. `),
     pace: (seconds: string, minutes: string) => `${seconds} seconds per draft. All 312 would take ${minutes} minutes.`,
     faster: (first: string, last: string) => ` For the first four it was ${first}, for the last four ${last}.`,
+    mehmet: " Mehmet also checks stock and prices, which is why we reckon with 1.8 minutes on average.",
     same: "The same twelve emails",
-    views: ["List of articles only", "Knowledge and rules"],
+    views: ["Product list only", "Knowledge and rules"],
     better: "Now Claude tells you where to look",
-    betterText: "In nine drafts Claude simply follows the email. In three it adds what it changed or does not know.",
-    plain: "without a remark",
+    betterText: "In nine drafts Claude only repeats the order. In three it adds what it changed or doesn’t know.",
+    plain: "nothing changed",
     marked: "with a remark from Claude",
     missed: "slipped through",
     stopped: "stopped",
@@ -84,7 +88,7 @@ const COPY = {
     says: "Claude adds (translated)",
     again: "Once more",
     cases: {
-      "B-082": { title: "This article no longer exists", quote: "20 of the 40-130", note: "replaced", said: "The order was for 40-130, this article has been replaced by 40-140. So 20 pcs 40-140 entered." },
+      "B-082": { title: "This product no longer exists", quote: "20 of the 40-130", note: "replaced", said: "The order was for 40-130, this product has been replaced by 40-140. So 20 pcs 40-140 entered." },
       "B-140": { title: "One box holds 25 pairs", quote: "3 boxes of 20-521", note: "converted", said: "Zweiradtechnik Haller: 3 boxes 20-521 of 25 pairs = 75 pairs. 6 tubes 31-275." },
       "B-048": { title: "11-speed or 12-speed?", quote: "10 chains 10-111, 12-speed", note: "asks", said: "Contradiction: 10-111 is an 11-speed chain, the customer writes 12-speed. Ask: 11-speed (10-111) or 12-speed (10-112, 126 links)? And confirm the amount (10 pieces)." },
     } as Record<string, { title: string; quote: string; note: string; said?: string }>,
@@ -257,14 +261,15 @@ export function ApprovalDesk({ mails, replaced, locale }: { readonly mails: read
   const seconds = decisions.map((decision) => decision.seconds);
   const [first, last] = [mean(seconds.slice(0, 4)), mean(seconds.slice(-4))];
   const slipped = decisions.filter((decision, index) => decision.approved && isWrong(mails[index]!)).length;
+  const wasted = decisions.filter((decision, index) => !decision.approved && !isWrong(mails[index]!)).length;
   const lineText = (line: AnswerLine | undefined) => (line ? `${line.amount} × ${line.sku}` : copy.ask);
 
   const knowledge = (
     <div className="text-[1.0625rem] leading-snug">
       {copy.rules.map((rule) => <p key={rule} className="mt-2.5 max-w-[34ch]">{rule}</p>)}
-      <ul className="mt-2 grid grid-cols-2 gap-x-6 tabular-nums sm:grid-cols-3 lg:grid-cols-1">
+      <ul className="mt-2 grid grid-cols-2 gap-x-3 tabular-nums sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-1">
         {replaced.map(([old, now]) => (
-          <li key={old} className="flex items-baseline gap-2 py-0.5">
+          <li key={old} className="flex items-baseline gap-2 whitespace-nowrap py-0.5">
             {old} <span className="sr-only">{copy.by}</span><span aria-hidden="true">→</span> <strong className="font-bold">{now}</strong>
           </li>
         ))}
@@ -302,7 +307,7 @@ export function ApprovalDesk({ mails, replaced, locale }: { readonly mails: read
                 <p className="mt-4 text-[1.0625rem] pointer-coarse:hidden">{copy.keys}</p>
               </div>
               <Draft lines={[]} title={copy.from} under={2} className="hidden lg:block">
-                <p className="pt-1 text-[1.0625rem]"><strong className="mr-2 font-headline text-5xl font-semibold tabular-nums">{mails.length}</strong>{copy.pile}</p>
+                <p className="pt-1 text-[1.0625rem]"><strong className="mr-2 font-headline text-5xl font-semibold proportional-nums">{mails.length}</strong>{copy.pile}</p>
               </Draft>
             </>
           )}
@@ -313,15 +318,15 @@ export function ApprovalDesk({ mails, replaced, locale }: { readonly mails: read
         <div aria-live="polite">
           <h3 ref={headline} tabIndex={-1} className={cn(SITE_H3, "outline-none sm:text-[2rem]")}>{better ? copy.better : copy.slipped[slipped]}</h3>
           <p className="mt-3 max-w-[62ch] text-lg leading-relaxed text-pretty">
-            {better ? copy.betterText : `${copy.pace(digits(mean(seconds)), whole((mean(seconds) * 312) / 60))}${last < first * 0.8 ? copy.faster(digits(first), digits(last)) : ""}`}
+            {better ? copy.betterText : `${wasted > 0 ? copy.wasted(wasted) : ""}${copy.pace(digits(mean(seconds)), whole((mean(seconds) * 312) / 60))}${last < first * 0.8 ? copy.faster(digits(first), digits(last)) : ""}${copy.mehmet}`}
           </p>
         </div>
       )}
 
       {!done && (
-        <div className={cn("mt-6 grid grid-cols-2 gap-x-6 sm:gap-x-14", BESIDE_KNOWLEDGE, !running && "max-lg:hidden")}>
+        <div className={cn("mt-6 grid grid-cols-2 gap-x-3 max-lg:sticky max-lg:bottom-[var(--tabbar-band-h)] max-lg:z-10 max-lg:-mb-2 max-lg:mt-4 max-lg:bg-background max-lg:py-2 sm:gap-x-14", BESIDE_KNOWLEDGE, !running && "max-lg:hidden")}>
           <button type="button" disabled={!running} onClick={() => decide(false)} className={cn(SITE_BUTTON_QUIET, "min-h-14 disabled:cursor-default disabled:opacity-40")}>
-            <span aria-hidden="true" className="mr-3 pointer-coarse:hidden">←</span><span>{copy.back[0]}<span className="max-sm:sr-only">{copy.back[1]}</span></span>
+            <span aria-hidden="true" className="mr-3 pointer-coarse:hidden">←</span><span className="sm:hidden">{copy.back[0]}</span><span className="max-sm:hidden">{copy.back[1]}</span>
           </button>
           <button type="button" disabled={!running} onClick={() => decide(true)} className={cn(SITE_BUTTON, "min-h-14 disabled:cursor-default disabled:opacity-40")}>
             {copy.approve}<span aria-hidden="true" className="ml-3 pointer-coarse:hidden">→</span>
@@ -388,7 +393,7 @@ export function ApprovalDesk({ mails, replaced, locale }: { readonly mails: read
               return (
                 <li key={item.id} className="text-[1.0625rem] leading-snug">
                   <p className="flex items-center gap-2 font-bold">
-                    <Slip face={faceOf(index)} className="h-6 w-[1.125rem] shrink-0" />
+                    <Slip face={better ? faceOf(index) : decisions[index]!.approved ? "wrong" : "right"} className="h-6 w-[1.125rem] shrink-0" />
                     {better ? text.note : decisions[index]!.approved ? copy.missed : copy.stopped}
                   </p>
                   <h4 className={cn(SITE_H3, "mt-2")}>{text.title}</h4>

@@ -12,9 +12,10 @@ import { clamp, createView } from "./camera";
 import { advance, CHANGE_TIME, paintStage, type Snapshot } from "./render";
 import { SCENES, type SceneId } from "./scenes";
 import { stillMarkup } from "./still";
+import { SLIP_HEIGHT, SLIP_WIDTH } from "./slips";
 import { SLIP_COUNT } from "./scenes/poses";
 import { canvasSurface } from "./surface";
-import type { Camera, Params, Shape, StageContext, StageScene } from "./types";
+import type { Camera, Params, Shape, SlipPose, StageContext, StageScene } from "./types";
 
 /** In a box this high for its width, orders run from top to bottom. */
 const TALL_FROM = 0.72;
@@ -31,6 +32,17 @@ const NO_PARAMS: Params = {};
 const turned = (camera: Camera, degrees: number): Camera => ({ ...camera, yaw: camera.yaw + degrees * clamp((85 - camera.pitch) / 40) });
 
 const quiet = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** A frame around one slip, a little larger than the sheet itself. */
+function outlineSlip(context: CanvasRenderingContext2D, slip: SlipPose, view: ReturnType<typeof createView>, ink: string) {
+  const scale = slip.scale ?? 1;
+  const [left, top] = view.project(slip.x - (SLIP_WIDTH * scale) / 2, slip.y - (SLIP_HEIGHT * scale) / 2, slip.z);
+  const [right, bottom] = view.project(slip.x + (SLIP_WIDTH * scale) / 2, slip.y + (SLIP_HEIGHT * scale) / 2, slip.z);
+  context.strokeStyle = ink;
+  context.lineWidth = 3;
+  context.lineJoin = "round";
+  context.strokeRect(left - 2, top - 2, right - left + 4, bottom - top + 4);
+}
 
 export interface SlipStageProps {
   readonly scene: SceneId;
@@ -50,6 +62,8 @@ export interface SlipStageProps {
   readonly fill?: boolean;
   /** Called with the number of the order when someone points at its slip. */
   readonly onPick?: (index: number) => void;
+  /** The number of an order whose slip gets an outline, for example the open one. */
+  readonly marked?: number;
 }
 
 /**
@@ -58,7 +72,7 @@ export interface SlipStageProps {
  * it never runs on its own. With reduced motion it
  * shows each picture at once.
  */
-export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = NO_PARAMS, className, fill = false, onPick }: SlipStageProps) {
+export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = NO_PARAMS, className, fill = false, onPick, marked }: SlipStageProps) {
   const scene: StageScene = SCENES[sceneId];
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -73,6 +87,7 @@ export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = N
     shape: "wide" as Shape,
     params,
     frame,
+    marked,
     from: null as Snapshot | null,
     now: null as Snapshot | null,
     started: 0,
@@ -102,6 +117,11 @@ export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = N
       context.setTransform(state.ratio, 0, 0, state.ratio, 0, 0);
       context.clearRect(0, 0, state.width, state.height);
       paintStage(canvasSurface(context, state.ratio), { ...snapshot, camera: turned(snapshot.camera, state.drift) }, { width: state.width, height: state.height, left: state.left, ratio: scene.ratio[state.shape], locale, ...colours });
+      const chosenSlip = state.marked === undefined ? undefined : snapshot.slips[state.marked];
+      if (chosenSlip) {
+        const view = createView(turned(snapshot.camera, state.drift), state.width, state.height, scene.ratio[state.shape], state.left);
+        outlineSlip(context, chosenSlip, view, colours.ink);
+      }
       if (seconds >= end) state.from = null;
       if (!still && state.visible && (seconds < end || turning)) state.request = requestAnimationFrame(draw);
     };
@@ -170,8 +190,9 @@ export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = N
 
   useEffect(() => {
     live.current.params = params;
+    live.current.marked = marked;
     drawing.ask();
-  }, [params, drawing]);
+  }, [params, marked, drawing]);
 
   const pick = (event: PointerEvent<HTMLCanvasElement>) => {
     const state = live.current;
