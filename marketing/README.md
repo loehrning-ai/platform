@@ -1,8 +1,9 @@
 # loehrning.ai Marketing
 
 This directory is the public editorial operating system for loehrning.ai.
-Its purpose is distribution of free learning, not demand generation for a
-consultancy.
+Its purpose is to bring people who run a company to the free learning path for
+becoming AI native. Consulting is marked as an offer and kept apart from the
+learning material.
 
 Everything committed here is public. Do not store unpublished partner
 conversations, contact lists, personal data, provider evidence, credentials,
@@ -10,13 +11,15 @@ performance exports, or local working paths here.
 
 ## Mission
 
-loehrning.ai helps German-speaking people understand, use, verify, and shape
-AI. The platform is free to read and use. Its application code is open source.
-Individual learning texts and brand assets have separate licenses.
+loehrning.ai is the place where a company learns to become AI native: one
+workflow at a time, AI prepares, a named person decides, and the company's own
+numbers show whether it pays. The site is free to read and use. Its application code is
+open source. Individual learning texts and brand assets have separate licenses.
+How the site earns money is stated in `strategy/positioning.md`.
 
 The operating thesis is:
 
-> KI verstehen. Sicher anwenden. Kritisch prüfen. Offen mitgestalten.
+> Aufschreiben. Ordnen. Übergeben. Prüfen. Betreiben.
 
 ## Canonical sources
 
@@ -24,6 +27,7 @@ Marketing describes the product. It does not redefine it.
 
 | Subject | Canonical source |
 | --- | --- |
+| Meaning of "AI native", path and promise | `marketing/strategy/positioning.md` |
 | Course inventory and routes | `packages/website/src/features/courses/catalog/catalog.ts` |
 | Core path versus deep dives | `packages/website/src/features/courses/catalog/tracks.ts` |
 | Books | `packages/website/src/features/books/lib/books.ts` |
@@ -51,7 +55,7 @@ Draft copy may not promote a pending item as released.
 
 ## Workflow
 
-1. Start with a learner problem, not a channel format.
+1. Start with one workflow or a learner problem, not a channel format.
 2. Check whether a strong public resource already solves it. Link instead of
    duplicating.
 3. Write the canonical website resource with primary sources, one exercise,
@@ -72,11 +76,15 @@ Draft copy may not promote a pending item as released.
 - External learning platforms: deeper material when they already teach the
   topic better.
 
-Calls to action are limited to public-benefit actions: read, test, verify,
-correct, reuse, teach, or contribute.
+Calls to action in learning material are limited to public-benefit actions:
+try, read, verify, correct, reuse, teach, or contribute. A call to ask for
+consulting or a workshop belongs in a marked offer of its own.
 
 ## Current product language
 
+- The five steps keep their names: Aufschreiben, Ordnen, Übergeben, Prüfen,
+  Betreiben.
+- Practice companies are invented and labelled as invented.
 - Four German core courses form the ordered learning path.
 - Four "Visuelles Lernen" (visual learning) courses cover data infrastructure,
   data engineering, data science and AI operating models.

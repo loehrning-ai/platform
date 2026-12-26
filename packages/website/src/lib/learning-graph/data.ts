@@ -106,22 +106,12 @@ const bookNodes: readonly LearningNode[] = books.map((book) => ({
   access: "public",
   language: "de",
   sourceMaterialLanguages: [book.language],
-  audience:
-    book.id === "ki-arbeitsalltag"
-      ? ["mitarbeitende"]
-      : book.id === "ki-tools-selbststaendige"
-        ? ["praktiker"]
-        : ["verantwortliche"],
-  level: book.id === "ki-tools-selbststaendige" ? "intermediate" : "entry",
+  audience: ["verantwortliche"],
+  level: "entry",
   stage: "vertiefen",
   evidenceMode: "source_backed",
   sourceOwner: "editorial:books",
-  courseSlug:
-    book.id === "ki-arbeitsalltag"
-      ? "ki-fuehrerschein"
-      : book.id === "ki-tools-selbststaendige"
-        ? "ai-native"
-        : "eu-ai-act-kurs",
+  courseSlug: "eu-ai-act-kurs",
   summary: book.description,
 }));
 
@@ -255,17 +245,7 @@ const allEdges: readonly LearningEdge[] = [
     type: "next_step",
   },
   { from: "course:eu-ai-act-kurs", to: "course:ai-native", type: "next_step" },
-  {
-    from: "book:ki-arbeitsalltag",
-    to: "course:ki-fuehrerschein",
-    type: "supports",
-  },
   { from: "book:ki-landschaft", to: "course:eu-ai-act-kurs", type: "supports" },
-  {
-    from: "book:ki-tools-selbststaendige",
-    to: "course:ai-native",
-    type: "supports",
-  },
   ...demos.map((demo) => ({
     from: `demo:${demo.slug}`,
     to: `workshop:${demo.workshopSlug}`,

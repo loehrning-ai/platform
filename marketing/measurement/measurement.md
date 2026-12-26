@@ -1,9 +1,17 @@
 # Measurement
 
-Marketing succeeds when more people learn, verify, reuse, and improve the
-material. Reach is diagnostic, not the mission.
+Marketing succeeds when a company takes one workflow through the five steps.
+Reach is diagnostic, not the mission.
 
 ## Outcome hierarchy
+
+### The path
+
+- completed entry checks, counted without storing the answers;
+- starts of the main course and of each step;
+- templates and tools used, step by step;
+- companies that report a before and after, with permission to say so;
+- workflows that were tested and stopped, because that is a result too.
 
 ### Learning
 
@@ -59,7 +67,7 @@ canonical.
 
 Answer five questions:
 
-1. Which learning job brought people to the platform?
+1. Which workflow or learning job brought people to the site?
 2. Did they reach a useful next step?
 3. What was misunderstood or corrected?
 4. Which external resource deserved a stronger referral?

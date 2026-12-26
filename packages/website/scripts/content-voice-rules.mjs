@@ -136,18 +136,15 @@ export const VOICE_STRICT_RULES = new Set([
  * was added and is an error there from day one.
  */
 export const VOICE_ADVISORY_PHRASES = new Set([
-  // 12 split-sentence contrasts in ki-arbeitsalltag, ki-tools-selbststaendige,
-  // ki-landschaft (DE and EN), eu-ai-act-kurs block 1 and ai-native modul 3/4.
+  // Split-sentence contrasts in ki-landschaft (DE and EN), eu-ai-act-kurs
+  // block 1 and ai-native modul 3/4.
   "de-contrast-kein-das-ist",
   "de-contrast-es-geht-nicht",
   "en-contrast-its-not-its",
   "en-contrast-question-isnt",
-  // Budget of one "nicht X, sondern Y" per lesson: exceeded in six book
+  // Budget of one "nicht X, sondern Y" per lesson: exceeded in some book
   // chapters (a Markdown chapter counts as one lesson).
   "de-count-nicht-sondern",
-  // "massgeschneidert" (ki-arbeitsalltag/08) and "praktisch unerlaesslich"
-  // (ki-arbeitsalltag/13).
-  "de-puffery-buzz",
   // A removed course lesson quoted "studies show" as the bad example it
   // rewrote; remove this entry once no strict file needs it.
   "en-claim-studies-show",

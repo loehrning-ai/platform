@@ -38,7 +38,6 @@ describe("public learning content claim hygiene", () => {
     "ai-native/modul-4-lessons.json",
     "eu-ai-act-kurs/block-5-umsetzen-lessons.json",
     "ki-und-gesellschaft/block-3-fairness-lessons.json",
-    "books/ki-arbeitsalltag/13_anhang.md",
     "books/ki-landschaft/01_zweimal_gemessen.md",
     "books/ki-landschaft/02_textmenge.md",
     "books/ki-landschaft/03_schaufenster.md",
@@ -48,15 +47,6 @@ describe("public learning content claim hygiene", () => {
     "books/ki-landschaft/07_schluessel.md",
     "books/ki-landschaft/08_dein_zug.md",
     "books/ki-landschaft/09_quellen.md",
-  ];
-
-  const reviewedFreelancerBookFiles = [
-    "books/ki-tools-selbststaendige/02_grundlagen.md",
-    "books/ki-tools-selbststaendige/03_prompting.md",
-    "books/ki-tools-selbststaendige/04_akquise.md",
-    "books/ki-tools-selbststaendige/09_branchen.md",
-    "books/ki-tools-selbststaendige/10_automatisierung.md",
-    "books/ki-tools-selbststaendige/13_prompt_bibliothek.md",
   ];
 
   it("documents the account boundary for the four native core curricula", () => {
@@ -196,23 +186,6 @@ describe("public learning content claim hygiene", () => {
         expect(allowedHosts.has(new URL(match[1] ?? "").host)).toBe(true);
       }
     }
-  });
-
-  it("does not restore unsupported outcome or first-person authority claims", () => {
-    const corpus = reviewedFreelancerBookFiles.map(read).join("\n");
-
-    expect(corpus).not.toMatch(
-      /10x besser|dominierst du die lokale Suche|Zeitgewinn-Tracker|Aus drei Jahren Workshops|hunderten Klienten-Sessions|Mein erster KI-gestützter Workshop|Das läuft seit 8 Monaten|Ich habe mit 1 Automation angefangen|mein gesamter Angebotsaufwand/iu,
-    );
-    expect(corpus).not.toMatch(
-      /unter 2 Euro im Monat|unter 50 Cent|1-3 Cent pro Anfrage|ab 20 EUR\/Monat für 750|ab 9 EUR\/Monat|37- bis 52-fache|rund 75-fach/iu,
-    );
-    expect(corpus).toContain(
-      "Fiktives Rechenbeispiel, kein Ergebnisversprechen",
-    );
-    expect(corpus).toContain(
-      "Ein negativer Wert ist ein gültiges Pilotergebnis",
-    );
   });
 
   it("uses reserved domains and unmistakable dummy identities in public examples", () => {
