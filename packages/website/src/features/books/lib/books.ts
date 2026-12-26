@@ -9,9 +9,7 @@
  * must match the slug used in `content/books/<slug>/manifest.json`.
  *
  * Chapter counts / reading times (book-library import — updated after real import):
- * - ki-landschaft:           9 chapters (8 insight chapters + sources page), ~4.800 words → 24 min
- * - ki-arbeitsalltag:        14 chapters (incl. 00_intro), ~14.550 words → 73 min
- * - ki-tools-selbststaendige: 13 chapters (14_nachwort dropped), ~35.000 words → 175 min
+ * - ki-landschaft: 9 chapters (8 insight chapters + sources page), ~4.800 words → 24 min
  */
 
 export interface Book {
@@ -95,96 +93,6 @@ export const allBooks: readonly Book[] = [
     publicationStatus: "published",
     publicationReason:
       "Neuausgabe vom Oktober 2026 mit Aggregaten aus einer eigenen Auswertung von Firmenwebsites. Redaktionelle Freigabe durch den Herausgeber vor dem Merge.",
-  },
-  {
-    id: "ki-arbeitsalltag",
-    title: "KI im Arbeitsalltag",
-    subtitle: "Begleitbuch zum KI-Führerschein",
-    author: "Tim Löhr",
-    edition: "Arbeitsfassung 2026",
-    language: "de",
-    audience: "Mitarbeiter und Teams",
-    chapters: 14,
-    pageCount: 110,
-    readingTimeMinutes: 73,
-    resourceType: "HTML-Begleitbuch",
-    accessLabel: "nicht veröffentlicht",
-    statusLabel: "Redaktionelle Prüfung offen",
-    accessPolicy: "open-reader",
-    readerHref: "/buecher/ki-arbeitsalltag",
-    relatedResourceHref: "/ki-fuehrerschein",
-    relatedResourceLabel: "Zum KI-Führerschein",
-    description:
-      "Begriffe, typische Anwendungsfälle, Prompting, Datenschutz und Artikel 4. Geschrieben für Menschen, die KI im Arbeitsalltag nutzen und keine technische Vorbildung mitbringen.",
-    highlights: [
-      "Grundbegriffe ohne Anbieterjargon",
-      "Prompt-Beispiele mit Ziel, Kontext und Prüfschritt",
-      "Arbeitsnahe Hinweise zu Datenschutz und KI-Kompetenz",
-    ],
-    pdfPath: null,
-    pages: [
-      "/book-covers/ki-arbeitsalltag-2026-1.png",
-      "/book-covers/ki-arbeitsalltag-2026-2.png",
-      "/book-covers/ki-arbeitsalltag-2026-3.png",
-    ],
-    sourceOwner: "editorial:books",
-    lastReviewed: "2026-09-05",
-    nextReview: "2027-01-06",
-    sourceInputs: [
-      "KI-Führerschein lesson content",
-      "European Commission AI literacy guidance",
-      "Editorial review of the learning-platform edition",
-    ],
-    licensePolicy:
-      "Kostenlos online lesbar; keine öffentliche PDF-Distribution in dieser Version.",
-    publicationStatus: "hold",
-    publicationReason:
-      "Bilingual review, legal sign-off, and public-release approval are incomplete; public routing remains disabled.",
-  },
-  {
-    id: "ki-tools-selbststaendige",
-    title: "KI-Tools für Selbstständige",
-    subtitle: "Nachschlagewerk für Freelancer",
-    author: "Tim Löhr",
-    edition: "Arbeitsfassung 2026",
-    language: "de",
-    audience: "Freelancer und Soloselbstständige",
-    chapters: 13,
-    pageCount: 280,
-    readingTimeMinutes: 175,
-    resourceType: "HTML-Nachschlagewerk",
-    accessLabel: "nicht veröffentlicht",
-    statusLabel: "Redaktionelle Prüfung offen",
-    accessPolicy: "open-reader",
-    readerHref: "/buecher/ki-tools-selbststaendige",
-    relatedResourceHref: "/ai-native",
-    relatedResourceLabel: "Zum Kurs Mit KI arbeiten",
-    description:
-      "Welche Aufgabe gibst du an KI ab, welche behältst du? Eine Werkzeugkarte für kleine Arbeitskontexte: Aufgaben sortieren, Ergebnisse prüfen, wiederholbare Abläufe dokumentieren.",
-    highlights: [
-      "Werkzeugklassen statt Rankinglisten",
-      "Auswahlkriterien, Risiken und Kontrollfragen",
-      "Beispiel-Workflows für Schreiben, Recherche und Ablage",
-    ],
-    pdfPath: null,
-    pages: [
-      "/book-covers/ki-tools-selbststaendige-2026-1.png",
-      "/book-covers/ki-tools-selbststaendige-2026-2.png",
-      "/book-covers/ki-tools-selbststaendige-2026-3.png",
-    ],
-    sourceOwner: "editorial:books",
-    lastReviewed: "2026-09-05",
-    nextReview: "2027-01-06",
-    sourceInputs: [
-      "AI-Native course content",
-      "Tool-selection editorial notes",
-      "Editorial review of the learning-platform edition",
-    ],
-    licensePolicy:
-      "Kostenlos online lesbar; keine öffentliche PDF-Distribution in dieser Version.",
-    publicationStatus: "hold",
-    publicationReason:
-      "Bilingual review, vendor-claim sign-off, and public-release approval are incomplete; public routing remains disabled.",
   },
 ];
 

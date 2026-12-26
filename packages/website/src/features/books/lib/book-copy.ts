@@ -79,40 +79,6 @@ const BOOK_DISPLAY_EN: Readonly<Record<string, LocalizedBookDisplay>> = {
       "A tool that works out in your browser where you stand, with interval and limit",
     ],
   },
-  "ki-arbeitsalltag": {
-    title: "AI at Work",
-    subtitle: "Companion book for Everyday AI Literacy",
-    edition: "Working edition 2026",
-    audience: "Employees and teams",
-    resourceType: "HTML companion book",
-    accessLabel: "Free online reader",
-    statusLabel: "Reader available",
-    relatedResourceLabel: "Open the Everyday AI Literacy course",
-    description:
-      "Core terms, common applications, prompting, data protection, and Article 4. Written for people who use AI at work and bring no technical background.",
-    highlights: [
-      "Core terms without vendor jargon",
-      "Prompt examples with an objective, context, and verification step",
-      "Workplace guidance on data protection and AI literacy",
-    ],
-  },
-  "ki-tools-selbststaendige": {
-    title: "AI Tools for Freelancers",
-    subtitle: "A reference guide for independent work",
-    edition: "Working edition 2026",
-    audience: "Freelancers and sole traders",
-    resourceType: "HTML reference guide",
-    accessLabel: "Free online reader",
-    statusLabel: "Reader available",
-    relatedResourceLabel: "Open the AI-native work course",
-    description:
-      "Which task do you hand to AI, and which do you keep? A tool map for small working contexts: sort the tasks, check the output, document the repeatable workflows.",
-    highlights: [
-      "Tool categories instead of rankings",
-      "Selection criteria, risks, and control questions",
-      "Example workflows for writing, research, and filing",
-    ],
-  },
 };
 
 const BOOK_SOURCE_INPUTS_DE: Readonly<Record<string, string>> = {
@@ -259,8 +225,6 @@ export function getBookSourceInputs(
 /** The short name of a book's companion course, for the link on /buecher. */
 const COMPANION_COURSE: Readonly<Record<string, Readonly<Record<Locale, string>>>> = {
   "ki-landschaft": { de: "EU AI Act", en: "EU AI Act" },
-  "ki-arbeitsalltag": { de: "KI-Führerschein", en: "Everyday AI Literacy" },
-  "ki-tools-selbststaendige": { de: "Mit KI arbeiten", en: "AI-native work" },
 };
 
 export function getCompanionCourse(book: Book, locale: Locale): string {

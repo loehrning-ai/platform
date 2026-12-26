@@ -119,11 +119,10 @@ describe("book-reader-content: imported chapter bodies", () => {
   });
 
   it("dropped chapters are not accessible via the reader", async () => {
-    // ki-landschaft dropped 06+07; ki-tools dropped 14_nachwort
+    // ki-landschaft dropped 06+07
     const droppedChecks: Array<{ book: string; slug: string }> = [
       { book: "ki-landschaft", slug: "06_tools" },
       { book: "ki-landschaft", slug: "07_datenschutz" },
-      { book: "ki-tools-selbststaendige", slug: "14_nachwort" },
     ];
 
     for (const { book, slug } of droppedChecks) {
@@ -159,7 +158,7 @@ describe("book-reader-content: imported chapter bodies", () => {
 
   it("fails closed when the requested language bundle is absent", async () => {
     await expect(
-      loadBookManifest("ki-arbeitsalltag", "en"),
+      loadBookManifest("not-a-book", "en"),
     ).rejects.toMatchObject({ code: "ENOENT" });
   });
 
