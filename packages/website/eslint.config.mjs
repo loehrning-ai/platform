@@ -91,6 +91,7 @@ const FEATURES = [
   { feature: "lab", reads: ["workshops/demos"] },
   { feature: "home", reads: ["lab", "workshops/catalog"] },
   { feature: "blog", reads: ["courses/catalog"] },
+  { feature: "tools", reads: [] },
   { feature: "about", reads: [] },
   { feature: "feedback", reads: [] },
   { feature: "workshops", reads: ["courses/core"] },
