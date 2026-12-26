@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "ask": ["Bash(node morgen.mjs --senden*)", "PowerShell(node morgen.mjs --senden*)"],
+    "deny": ["Read(./.env)", "Read(./daten/**)", "Edit(./.env)", "Edit(./daten/**)"]
+  }
+}

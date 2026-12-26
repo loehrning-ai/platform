@@ -15,6 +15,7 @@ The following original project material is licensed under [LICENSES/MIT.txt](LIC
 - `packages/website/tests/**`;
 - `packages/website/supabase/migrations/**`;
 - `packages/website/content/recordings/**`, the recorded Claude runs that the demos replay;
+- `packages/website/content/tools/**`, the apps that people download from the tool pages and change themselves;
 - `workshops/**`, the builders of the workshop decks and kits and their tests;
 - package, TypeScript, ESLint, Tailwind, PostCSS, Playwright, Vitest, Next.js, and Sentry configuration files.
 
@@ -76,7 +77,7 @@ Files under `packages/website/public/imported-courses/**` retain the license of 
 Unless a file contains a more permissive notice, the following material is copyright Tim Löhr, all rights reserved:
 
 - `packages/website/content/books/**`;
-- original course prose and quiz content under `packages/website/content/**` outside `content/vorlagen/**` and `content/recordings/**`;
+- original course prose and quiz content under `packages/website/content/**` outside `content/vorlagen/**`, `content/recordings/**`, and `content/tools/**`;
 - the blog editorial bundle under `packages/website/src/app/blog/**` and `packages/website/src/features/blog/**`, including its catalog metadata in `packages/website/src/features/blog/lib/blog-metadata.ts`;
 - authored website and LinkedIn drafts under `marketing/drafts/**`;
 - methodology material under `packages/website/public/methodology/**`;

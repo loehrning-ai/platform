@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   SITE_BUTTON,
   SITE_BUTTON_QUIET,
@@ -12,9 +12,9 @@ import type { Locale } from "@/lib/i18n/locale";
 import { nextAvailable, simulate, type Run } from "../engine";
 import { DAY_MINUTES, WEEK_MINUTES, asToday, personAt, type Workflow } from "../model";
 import { LANE_COLOURS, LanePainter } from "./draw";
-import { fitsBothLanes, stageLayout, type StageLayout } from "./layout";
-import { factsAt, peakOf, sceneAt, stillOf, type Facts } from "./scene";
-import { STAGE_COPY, type FactWords, type LaneId } from "./stage-copy";
+import { STAND, arrange, furniture, labelWidth, stageLayout, type Arrangement, type StageLayout } from "./layout";
+import { absentAt, factsAt, peakOf, sceneAt, stillOf, type Facts } from "./scene";
+import { STAGE_COPY, type BackWords, type FactWords, type LaneId } from "./stage-copy";
 import { usePlayer, type Speed } from "./use-player";
 
 /** Both lanes and every visit get the same cases. */
@@ -30,9 +30,22 @@ function clockOf(minute: number): { day: number; time: string } {
   return { day, time: `${9 + Math.floor(inDay / 60)}:${String(inDay % 60).padStart(2, "0")}` };
 }
 
+/** Width of the words beside a lane, with the gap to the first station. */
+const WORDS = { width: 244, gap: 14 } as const;
+/** Height of the words above a lane. */
+const WORDS_ABOVE = 50;
+const LANE_HEIGHT = { least: 232, most: 430 } as const;
+/** About the same height before the window has been measured. */
+const FIRST_HEIGHT = `clamp(${LANE_HEIGHT.least}px, calc(50svh - 195px), ${LANE_HEIGHT.most}px)`;
+/** Above the stage stand the head of the page and its own title. */
+const MOST_ABOVE = 330;
+
 interface Size {
   readonly width: number;
-  readonly unit: number;
+  /** Where the text of the page begins. */
+  readonly edge: number;
+  /** What a lane may take so that both of them and the controls fit into the window. */
+  readonly lane: number;
 }
 
 interface LaneData {
@@ -44,6 +57,7 @@ interface LaneData {
 export function Stage({ workflow, locale }: { readonly workflow: Workflow; readonly locale: Locale }) {
   const copy = STAGE_COPY[locale];
   const stage = useRef<HTMLDivElement>(null);
+  const controls = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
   const canvases = useRef<Partial<Record<LaneId, HTMLCanvasElement | null>>>({});
   const painters = useRef<Partial<Record<LaneId, (minute: number) => void>>>({});
@@ -60,22 +74,37 @@ export function Stage({ workflow, locale }: { readonly workflow: Workflow; reado
 
   const peak = useMemo(() => Math.max(...lanes.map((lane) => peakOf(lane.run, lane.workflow))), [lanes]);
 
+  const labels = useMemo(
+    () => workflow.steps.map((step) => ({ name: step.name, who: copy.who(step) })),
+    [workflow.steps, copy],
+  );
+
   // The first picture is a telling moment on Wednesday. It stays while the
   // visitor edits the steps and is chosen anew for another example.
   const subject = workflow.steps[0]?.id ?? "";
   const open = () => ({
     subject,
-    minute: stillOf(lanes, stageLayout({ width: 1280, steps: workflow.steps.length, peak, compact: false, maxUnit: 40 }), 2),
+    minute: stillOf(lanes, stageLayout({ width: 1280, labels, peak, compact: false, height: 260 }), 2),
   });
   const [opening, setOpening] = useState(open);
   if (opening.subject !== subject) setOpening(open());
   const still = opening.minute;
 
-  const steps = workflow.steps.length;
-  const both = size === null || fitsBothLanes(size.width, steps);
+  const beside = size ? size.edge + WORDS.width + WORDS.gap : 0;
+  const form = size ? arrange(size.width, beside, workflow.steps.length) : "beside";
+  const both = form !== "single";
   const layout = useMemo(
-    () => (size ? stageLayout({ width: size.width, steps, peak, compact: !both, maxUnit: size.unit }) : null),
-    [size, steps, peak, both],
+    () =>
+      size &&
+      stageLayout({
+        width: size.width,
+        left: form === "beside" ? beside : undefined,
+        labels,
+        peak,
+        compact: form === "single",
+        height: size.lane - (form === "above" ? WORDS_ABOVE : 0),
+      }),
+    [size, form, beside, labels, peak],
   );
 
   const paint = useCallback((minute: number) => {
@@ -91,18 +120,31 @@ export function Stage({ workflow, locale }: { readonly workflow: Workflow; reado
 
   useBrowserLayoutEffect(() => {
     const element = stage.current;
-    if (!element) return;
+    const bar = controls.current;
+    if (!element || !bar) return;
     const measure = () => {
       const width = element.clientWidth;
-      // On a computer both lanes and the controls fit into the window.
-      const room = (window.innerHeight - 64 - 150) / 2 - 176;
-      const unit = Math.min(54, Math.max(36, room / 5.37));
-      setSize((old) => (old && old.width === width && old.unit === unit ? old : { width, unit }));
+      const place = element.getBoundingClientRect();
+      const button = bar.querySelector("button")?.getBoundingClientRect();
+      const above = Math.min(MOST_ABOVE, place.top + window.scrollY);
+      const below = bar.offsetHeight + (Number.parseFloat(getComputedStyle(bar).bottom) || 0);
+      const room = Math.floor((window.innerHeight - above - below) / 2);
+      const next: Size = {
+        width,
+        edge: Math.round((button?.left ?? place.left) - place.left),
+        // On a phone the height of the window changes while scrolling, and one lane is shown at a time.
+        lane: width < 640 ? LANE_HEIGHT.least : Math.min(LANE_HEIGHT.most, Math.max(LANE_HEIGHT.least, room)),
+      };
+      setSize((old) => (old && old.width === next.width && old.edge === next.edge && old.lane === next.lane ? old : next));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
-    return () => observer.disconnect();
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, []);
 
   useBrowserLayoutEffect(() => {
@@ -136,9 +178,8 @@ export function Stage({ workflow, locale }: { readonly workflow: Workflow; reado
   const { day, time } = clockOf(minute);
   const clock = copy.clock(copy.days[day] ?? "", time);
   const sentence = (id: LaneId) => {
-    const words = (fact: FactWords) => fact.join(" ");
-    const now = facts[id];
-    return `${copy.lanes[id]}: ${words(copy.finished(now.finished))}, ${words(copy.waiting(now))}, ${words(copy.wrong(now.wrong))}.`;
+    const words = (facts: readonly FactWords[]) => facts.map((fact) => fact.join(" ")).join(" ");
+    return `${copy.lanes[id]}: ${words([copy.waiting(facts[id])])}. ${words(copy.finished(facts[id]))}.`;
   };
   // The text for screen readers stands still while the week plays.
   const text = `${clock}. ${LANES.map(sentence).join(" ")}`;
@@ -151,7 +192,7 @@ export function Stage({ workflow, locale }: { readonly workflow: Workflow; reado
   const shown = both ? LANES : LANES.filter((id) => id === chosen);
 
   return (
-    <div ref={stage} role="group" aria-label={copy.label} data-stage="" className="w-full overflow-hidden">
+    <div ref={stage} role="group" aria-label={copy.label} data-stage="" className="w-full">
       <p className="sr-only">{said}</p>
 
       {!both && (
@@ -180,22 +221,28 @@ export function Stage({ workflow, locale }: { readonly workflow: Workflow; reado
       {shown.map((id) => {
         const lane = lanes.find((one) => one.id === id) as LaneData;
         return (
-          <section key={id} data-band={BANDS[id]} aria-label={copy.lanes[id]} className="relative">
+          <section key={id} data-band={BANDS[id]} aria-label={copy.lanes[id]} className="relative overflow-clip">
             <div
               className={cx(
                 SITE_CONTAINER,
-                "flex flex-wrap items-baseline gap-x-10 gap-y-1",
-                both ? "pt-4" : "pt-4 max-sm:px-4",
+                form === "beside" && "pointer-events-none absolute inset-x-0 top-5 z-[1]",
+                form === "above" && "relative z-[1] flex h-[50px] items-baseline gap-x-6 pt-4",
+                form === "single" && "pt-3.5 max-sm:px-4",
               )}
             >
               {both && (
-                <h3 className="min-w-[7.5rem] font-headline text-4xl font-semibold leading-none tracking-[-0.012em]">
+                <h3
+                  className={cx(
+                    "font-headline font-semibold leading-none tracking-[-0.012em]",
+                    form === "beside" ? "mb-3 text-4xl" : "min-w-[5.75rem] text-3xl",
+                  )}
+                >
                   {copy.lanes[id]}
                 </h3>
               )}
-              <LaneFacts facts={facts[id]} locale={locale} />
+              <LaneFacts facts={facts[id]} locale={locale} form={form} />
             </div>
-            <div className="relative" style={{ height: layout?.height ?? 320 }}>
+            <div className="relative" style={{ height: layout?.height ?? FIRST_HEIGHT }}>
               <canvas
                 ref={(node) => {
                   canvases.current[id] = node;
@@ -211,38 +258,65 @@ export function Stage({ workflow, locale }: { readonly workflow: Workflow; reado
         );
       })}
 
-      <div className={cx(SITE_CONTAINER, "pt-3 max-sm:px-4")}>
-        <div className="grid items-center gap-x-8 lg:grid-cols-[14.5rem_minmax(0,1fr)]">
-          <p className="pt-2 font-headline text-2xl font-semibold leading-tight tabular-nums lg:pt-0">{clock}</p>
-          <Week sliderRef={slider} first={still} day={day} locale={locale} onScrub={player.scrub} onHold={player.hold} />
+      {/* Stays at the lower edge of the window, above the tab bar of a phone, until the whole stage is in view. */}
+      <div ref={controls} className="sticky bottom-[var(--tabbar-band-h)] z-10 bg-white lg:bottom-0">
+        <div className={cx(SITE_CONTAINER, "grid grid-cols-[minmax(0,1fr)] items-center gap-x-6 pb-2 pt-2.5 max-sm:px-4 sm:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_15.75rem_minmax(0,1fr)]")}>
+          <div className="contents max-sm:flex max-sm:items-center max-sm:gap-x-4">
+            <button type="button" onClick={player.toggle} className={cx(SITE_BUTTON, "min-w-[11.5rem] max-sm:min-w-0 max-sm:grow max-sm:px-2")}>
+              {button}
+            </button>
+            <p className="whitespace-nowrap font-headline text-2xl font-semibold leading-tight tabular-nums max-sm:w-[7.75rem] max-sm:text-xl">
+              <span className="sm:hidden">{copy.clock(copy.shortDays[day] ?? "", time)}</span>
+              <span className="max-sm:hidden">{clock}</span>
+            </p>
+          </div>
+          <div className="sm:max-lg:col-span-2">
+            <Week sliderRef={slider} first={still} day={day} locale={locale} onScrub={player.scrub} onHold={player.hold} />
+          </div>
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={player.toggle} className={cx(SITE_BUTTON, "max-[360px]:px-3 max-sm:grow sm:min-w-[11.5rem]")}>
-            {button}
-          </button>
+      </div>
+      <div className={cx(SITE_CONTAINER, "flex flex-wrap items-center gap-x-10 gap-y-4 pt-4 max-sm:px-4")}>
+        <p className="grow basis-[24rem] text-[1.0625rem] leading-snug text-muted-foreground max-sm:basis-full">
+          {copy.legend}
+        </p>
+        <div className="flex items-center gap-3">
+          <SpeedChoice speed={player.speed} onChange={player.setSpeed} locale={locale} />
           <button type="button" onClick={player.restart} className={cx(SITE_BUTTON_QUIET, "max-[360px]:px-3")}>
             {copy.restart}
           </button>
-          <SpeedChoice speed={player.speed} onChange={player.setSpeed} locale={locale} />
-          <p className="basis-[24rem] grow text-[1.0625rem] leading-snug text-muted-foreground max-sm:basis-full lg:ml-5">
-            {copy.legend}
-          </p>
         </div>
       </div>
     </div>
   );
 }
 
-function LaneFacts({ facts, locale }: { readonly facts: Facts; readonly locale: Locale }) {
+function LaneFacts({
+  facts,
+  locale,
+  form,
+}: {
+  readonly facts: Facts;
+  readonly locale: Locale;
+  readonly form: Arrangement;
+}) {
   const copy = STAGE_COPY[locale];
+  const words = (fact: readonly FactWords[]) =>
+    fact.map(([strong, rest]) => (
+      <span key={rest}>
+        <strong className="text-xl font-bold leading-none">{strong}</strong> {rest}{" "}
+      </span>
+    ));
+  // Two lines are reserved for the first fact and nothing follows the second, so nothing moves while the week plays.
   return (
-    <p className="flex flex-wrap gap-x-8 gap-y-0.5 text-[1.0625rem] leading-snug tabular-nums">
-      {[copy.finished(facts.finished), copy.waiting(facts), copy.wrong(facts.wrong)].map(([strong, rest], i) => (
-        <span key={i} className={cx(i === 0 && "min-w-[6.5ch]", i === 1 && "lg:min-w-[17rem]")}>
-          <strong className="text-xl font-bold">{strong}</strong> {rest}
-        </span>
-      ))}
-    </p>
+    <div
+      className={cx("text-[1.0625rem] leading-[1.4] tabular-nums", form === "above" && "flex grow gap-x-6")}
+      style={form === "beside" ? { width: WORDS.width } : undefined}
+    >
+      <p className={cx(form === "above" ? "min-w-[20rem]" : "mb-1.5", form === "beside" && "min-h-[2.8em]")}>
+        {words(copy.finished(facts))}
+      </p>
+      <p className={cx(form === "single" && "min-h-[2.8em]")}>{words([copy.waiting(facts)])}</p>
+    </div>
   );
 }
 
@@ -264,8 +338,10 @@ function Labels({
 }) {
   const copy = STAGE_COPY[locale];
   const { steps, people } = lane.workflow;
-  const away = new Map<number, string>();
+  const away = new Map<number, BackWords>();
+  const absent = absentAt(lane.run, lane.workflow, minute);
   for (const person of people) {
+    if (!absent.includes(person.name)) continue;
     const back = minute >= WEEK_MINUTES ? minute + 1 : nextAvailable(person, minute);
     if (back <= minute) continue;
     // One note a person, at the desk where most cases wait.
@@ -279,7 +355,7 @@ function Labels({
         ? copy.backMonday
         : Math.floor(back / DAY_MINUTES) > Math.floor(minute / DAY_MINUTES)
           ? copy.backTomorrow
-          : copy.backAt(locale === "de" ? "13" : "1 pm");
+          : copy.backAtOne;
     if (desk >= 0) away.set(desk, text);
   }
 
@@ -287,13 +363,26 @@ function Labels({
     <>
       {layout.stations.map((station) => {
         const step = steps[station.step];
-        const width = Math.min(station.width - (compact ? 8 : 10), 230);
+        const note = away.get(station.step);
+        const desk = step && furniture(station, step, layout.k).desk;
+        const width = labelWidth(station.width, compact);
         const name = step ? step.name : station.kind === "door" ? copy.door : copy.done;
         // Only a word that does not fit is divided.
         const long = name.split(/[\s-]/).some((word) => word.length * 8.6 > width);
         return (
+          <Fragment key={`${station.kind}${station.step}`}>
+          {!compact && note && desk && (
+            // Where the person would stand.
+            <p
+              className="absolute -translate-x-1/2 -translate-y-full whitespace-nowrap text-center text-[0.9375rem] leading-[1.2]"
+              style={{ left: desk.x + (STAND.x - STAND.y + 0.1) * layout.k, top: desk.y - 0.36 * layout.k }}
+            >
+              {note[0]}
+              <br />
+              {note[1]}
+            </p>
+          )}
           <div
-            key={`${station.kind}${station.step}`}
             className="absolute text-center text-[0.9375rem] leading-[1.25]"
             style={{ left: station.x - width / 2, top: station.labelTop, width }}
           >
@@ -303,8 +392,9 @@ function Labels({
               {name}
             </p>
             {step && <p className="line-clamp-2 break-words">{copy.who(step)}</p>}
-            {away.has(station.step) && station.step >= 0 && <p className={cx("whitespace-nowrap", !compact && "font-bold")}>{away.get(station.step)}</p>}
+            {compact && note && <p className="whitespace-nowrap">{note.join(" ")}</p>}
           </div>
+          </Fragment>
         );
       })}
     </>
@@ -362,8 +452,8 @@ function Week({
       <ol aria-hidden="true" className="-mt-3 mx-3.5 grid grid-cols-5 text-[0.9375rem] leading-tight">
         {copy.days.map((name, i) => (
           <li key={name} className={cx("border-l border-foreground pl-1.5 pt-3", i === day && "font-bold", i === 4 && "border-r")}>
-            <span className="sm:hidden">{copy.shortDays[i]}</span>
-            <span className="max-sm:hidden">{name}</span>
+            <span className="sm:max-lg:hidden xl:hidden">{copy.shortDays[i]}</span>
+            <span className="hidden sm:max-lg:inline xl:inline">{name}</span>
           </li>
         ))}
       </ol>

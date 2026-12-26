@@ -73,6 +73,7 @@ const PUBLIC_INDEXABLE_PATHS = [
   // Tools a company runs in the browser. Each one has its own route folder;
   // src/features/tools/catalog.ts lists them for the pages.
   "/werkzeuge",
+  "/werkzeuge/eigenes-crm",
   "/werkzeuge/ablauf-simulator",
   "/werkzeuge/fehler-finden",
   "/open-source",
@@ -305,6 +306,8 @@ const REVALIDATING_ASSET_PATHS = [
   "/workshops/:slug/:path*",
   "/lab/papers/:path*",
   "/tools/:path*",
+  // The CRM people download at the end of /werkzeuge/eigenes-crm.
+  "/werkzeuge/eigenes-crm/starter.zip",
 ] as const;
 
 // File-convention OG/Twitter images emit as .png, both at the root and under

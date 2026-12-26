@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { errorChance, finishTime, nextAvailable, personMinutes, simulate, summarize } from "./engine";
-import { DAY_MINUTES, asToday, type Step, type StepMode, type Workflow } from "./model";
+import { DAY_MINUTES, WEEK_MINUTES, asToday, type Step, type StepMode, type Workflow } from "./model";
+import { PRESET_IDS, presetWorkflow } from "./presets";
 
 const step = (mode: StepMode, over: Partial<Step> = {}): Step => ({
   id: mode, name: mode, who: "A", checker: over.who ?? "A", minutes: 10, mode, checkMinutes: 3, aiErrorRate: 0.2, goodWhen: "", ...over,
@@ -81,6 +82,28 @@ describe("the expected values", () => {
     expect(errorChance(step("approve"), workflow)).toBeCloseTo(0.12);
     expect(errorChance(step("sample"), workflow)).toBeCloseTo(0.18);
     expect(errorChance(step("rule"), workflow)).toBe(0);
+  });
+});
+
+describe("the durations of the summary", () => {
+  const modes: StepMode[] = ["rule", "approve", "person", "sample", "alone", "rule"];
+  const flows: [string, Workflow][] = [
+    ...PRESET_IDS.flatMap((id): [string, Workflow][] => {
+      const preset = presetWorkflow(id, "de");
+      return [[id, preset], [`${id} today`, asToday(preset)]];
+    }),
+    ["every kind of step", flow(modes.map((mode, i) => step(mode, { who: i % 2 ? "B" : "A", checker: "A" })))],
+    ["too much work", flow([step("person", { minutes: 60 }), step("approve", { who: "B" })])],
+  ];
+  it.each(flows)("are those of the full runs: %s", (_, workflow) => {
+    const durations = Array.from({ length: 25 }, (_, run) => simulate(workflow, { weeks: 4, seed: 1 + run * 101 }))
+      .flatMap((run) => run.cases)
+      .filter((one) => one.arrives >= WEEK_MINUTES)
+      .map((one) => one.leaves - one.arrives)
+      .sort((a, b) => a - b);
+    const summary = summarize(workflow);
+    expect(summary.medianMinutes).toBeCloseTo(durations[Math.floor(durations.length * 0.5)] ?? 0, 6);
+    expect(summary.slowMinutes).toBeCloseTo(durations[Math.floor(durations.length * 0.9)] ?? 0, 6);
   });
 });
 

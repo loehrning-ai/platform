@@ -1,0 +1,365 @@
+/*
+ * The app window. It stands on the blue band of the page but is a white piece
+ * of software of its own, so it takes the colours of a white page back.
+ * Colours mean something here: blue is chosen, Mennige needs attention, acid is
+ * prepared by Claude and not approved yet.
+ */
+.crm-window,
+.crm-card-lifted {
+  --day-ink: #121212;
+  --day-soft: #4f4640;
+  --day-line: rgb(18 18 18 / 0.28);
+  --day-button: #b73a15;
+  --day-button-hover: #97300f;
+  --day-button-ink: #ffffff;
+  --crm-blue: #2747b5;
+  --crm-acid: #ddf45a;
+  --crm-hair: #d8d4ce;
+  color: #121212;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.crm-window {
+  display: flex;
+  flex-direction: column;
+  height: var(--crm-window-height, clamp(32rem, calc(100svh - 9rem), 45rem));
+  overflow: clip;
+  background: #fff;
+}
+
+@media (min-width: 64rem) {
+  .crm-window {
+    --crm-window-height: clamp(34rem, calc(100svh - 12rem), 47rem);
+  }
+}
+
+.crm-window :focus-visible {
+  outline: 3px solid var(--crm-blue);
+  outline-offset: 2px;
+}
+
+.crm-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #b9b3aa transparent;
+}
+
+/* A part that scrolls by itself only where list and sheet stand side by side. */
+@container win (min-width: 44rem) {
+  .crm-scroll-wide {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #b9b3aa transparent;
+  }
+}
+
+.crm-nav-words {
+  scrollbar-width: none;
+}
+
+/* The square that stands for "prepared by Claude, not approved". */
+.crm-open-mark {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+  border: 1px solid #121212;
+  background: var(--crm-acid);
+}
+
+/* Excel ------------------------------------------------------------------- */
+
+.crm-sheet {
+  font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.crm-sheet table {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.crm-sheet th,
+.crm-sheet td {
+  height: 1.625rem;
+  overflow: hidden;
+  border-right: 1px solid #d4d4d4;
+  border-bottom: 1px solid #d4d4d4;
+  padding: 0 0.375rem;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.crm-sheet .crm-letter,
+.crm-sheet .crm-number {
+  background: #f1f1ef;
+  color: #55514c;
+  font-weight: 400;
+  text-align: center;
+}
+
+.crm-sheet .crm-letter {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.crm-sheet .crm-number {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.crm-sheet .crm-corner {
+  left: 0;
+  z-index: 3;
+}
+
+.crm-sheet [data-on] {
+  background: #dde3f4;
+  color: #1d3891;
+}
+
+.crm-sheet td {
+  cursor: cell;
+}
+
+.crm-sheet tr[data-mark="yellow"] td {
+  background: #fff3a6;
+}
+
+.crm-sheet tr[data-mark="pink"] td {
+  background: #ffd9e1;
+}
+
+.crm-sheet tr[data-mark="blue"] td {
+  background: #d9ecf6;
+}
+
+.crm-sheet td[data-chosen] {
+  box-shadow: inset 0 0 0 2px var(--crm-blue);
+}
+
+/* Duplicates --------------------------------------------------------------- */
+
+.crm-slips {
+  --slip-gap: 1rem;
+}
+
+/* Both slips share their lines, so that town stands beside town. */
+.crm-slip {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
+}
+
+/* What the person can do stays in sight, however long the text above it is. */
+.crm-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: inherit;
+}
+
+/* Two buttons on top of each other would cover half of a small phone. */
+@container win (max-width: 21rem) {
+  .crm-actions {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .crm-slip {
+    transition: transform 230ms cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  .crm-slips[data-joining] .crm-slip:first-child {
+    position: relative;
+    z-index: 1;
+    transform: translateX(calc(50% + var(--slip-gap) / 2));
+  }
+
+  /* Fully covered now; hidden, so that it does not fade beside the other one. */
+  .crm-slips[data-joining] .crm-slip:last-child {
+    visibility: hidden;
+    transform: translateX(calc(-50% - var(--slip-gap) / 2));
+    transition:
+      transform 230ms cubic-bezier(0.5, 0, 0.2, 1),
+      visibility 0s 210ms;
+  }
+}
+
+/* Offers ------------------------------------------------------------------- */
+
+[data-stage="draft"] {
+  --stage: #ffffff;
+}
+[data-stage="sent"] {
+  --stage: #a9ddfc;
+}
+[data-stage="followed"] {
+  --stage: #ffb38a;
+}
+[data-stage="won"] {
+  --stage: #2747b5;
+}
+[data-stage="lost"] {
+  --stage: #ffb8c8;
+}
+
+.crm-stage-mark {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  border: 1px solid #121212;
+  background: var(--stage);
+}
+
+/* Narrow: five bands on top of each other, one of them open. */
+.crm-board {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.crm-column {
+  background: var(--stage);
+  border-bottom: 1px solid #121212;
+}
+
+.crm-column[data-stage="won"] .crm-column-head,
+.crm-column[data-stage="won"] .crm-column-empty {
+  color: #fff;
+}
+
+.crm-column[data-stage="won"] .crm-slot {
+  border-color: #fff;
+}
+
+.crm-column-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  padding: 0.75rem 1.25rem;
+}
+
+.crm-column-count {
+  grid-column: 1 / -1;
+  font-size: 0.9375rem;
+}
+
+.crm-column-cards {
+  display: none;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.crm-column[data-open] .crm-column-cards {
+  display: flex;
+}
+
+.crm-card {
+  position: relative;
+  border: 1px solid #121212;
+  background: #fff;
+  padding: 0.75rem 0.75rem 0;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.crm-card[data-held] {
+  position: absolute;
+  visibility: hidden;
+}
+
+.crm-slot {
+  border: 1px dashed #121212;
+}
+
+/* While a card is held, the cards fold away and the five bands share the height. */
+.crm-board[data-holding="bands"] .crm-column {
+  flex: 1;
+}
+
+.crm-board[data-holding="bands"] .crm-column-cards {
+  height: 0;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+.crm-board[data-holding="bands"] .crm-column[data-target] {
+  box-shadow: inset 0 0 0 4px #121212;
+}
+
+.crm-board[data-holding="bands"] .crm-column[data-stage="won"][data-target] {
+  box-shadow: inset 0 0 0 4px #fff;
+}
+
+.crm-card-lifted {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  cursor: grabbing;
+  box-shadow: 0 2px 4px rgb(18 18 18 / 0.16), 0 14px 28px -8px rgb(18 18 18 / 0.36);
+  will-change: transform;
+}
+
+.crm-board[data-holding] {
+  cursor: grabbing;
+}
+
+.crm-board[data-holding] .crm-card {
+  cursor: grabbing;
+}
+
+@container win (min-width: 44rem) {
+  .crm-board {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .crm-column {
+    border-bottom: 0;
+    border-right: 1px solid #121212;
+  }
+
+  .crm-column:last-child {
+    border-right: 0;
+  }
+
+  .crm-column-head {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: block;
+    background: var(--stage);
+    padding: 1rem 0.75rem 0.75rem;
+  }
+
+  .crm-column-cards,
+  .crm-column[data-open] .crm-column-cards {
+    display: flex;
+    padding: 0 0.625rem 1rem;
+  }
+}
+
+.crm-menu:popover-open {
+  display: block;
+}
+
+.crm-menu {
+  box-shadow: 0 10px 24px -8px rgb(18 18 18 / 0.32);
+}

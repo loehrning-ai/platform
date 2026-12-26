@@ -12,6 +12,7 @@ export const SUPPLEMENTAL_A11Y_ROUTE_GROUPS: Readonly<
   "Werkzeuge": [
     "/werkzeuge",
     "/en/werkzeuge",
+    "/werkzeuge/eigenes-crm",
     "/werkzeuge/ablauf-simulator",
     "/werkzeuge/fehler-finden",
   ],

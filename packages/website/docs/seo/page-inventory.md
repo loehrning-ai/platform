@@ -19,7 +19,7 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 
 ## Indexable pages (class: public-indexable)
 
-### Static pages (31)
+### Static pages (32)
 
 | Canonical URL | Source/proof asset | Freshness evidence | In sitemap | Owner |
 | --- | --- | --- | --- | --- |
@@ -42,6 +42,7 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 | https://loehrning.ai/demos | src/app/demos/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
 | https://loehrning.ai/workshops | src/app/workshops/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
 | https://loehrning.ai/werkzeuge | src/app/werkzeuge/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/werkzeuge/eigenes-crm | src/app/werkzeuge/eigenes-crm/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
 | https://loehrning.ai/werkzeuge/ablauf-simulator | src/app/werkzeuge/ablauf-simulator/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
 | https://loehrning.ai/werkzeuge/fehler-finden | src/app/werkzeuge/fehler-finden/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
 | https://loehrning.ai/open-source | src/app/open-source/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |

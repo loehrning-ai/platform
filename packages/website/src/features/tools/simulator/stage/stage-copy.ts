@@ -1,10 +1,12 @@
 import type { Locale } from "@/lib/i18n/locale";
-import type { Step } from "../model";
+import { DAY_MINUTES, type Step } from "../model";
 import type { Facts } from "./scene";
 
 export type LaneId = "today" | "planned";
-/** A fact as the number that is set in bold and the words after it. */
+/** A number that is set in bold and the words after it. */
 export type FactWords = readonly [strong: string, rest: string];
+/** When somebody comes back, in two short lines. */
+export type BackWords = readonly [string, string];
 
 interface StageCopy {
   readonly label: string;
@@ -28,13 +30,20 @@ interface StageCopy {
   readonly slider: string;
   readonly legend: string;
   readonly who: (step: Step) => string;
-  readonly backAt: (time: string) => string;
-  readonly backTomorrow: string;
-  readonly backMonday: string;
-  readonly finished: (count: number) => FactWords;
-  readonly waiting: (facts: Pick<Facts, "waiting" | "longest">) => FactWords;
+  readonly backAtOne: BackWords;
+  readonly backTomorrow: BackWords;
+  readonly backMonday: BackWords;
+  readonly waiting: (facts: Pick<Facts, "waiting" | "longest" | "oldest">) => FactWords;
   readonly waitingShort: (count: number) => string;
-  readonly wrong: (count: number) => FactWords;
+  readonly finished: (facts: Pick<Facts, "finished" | "wrong">) => readonly FactWords[];
+}
+
+/** Working hours, or working days from two days on. Null below one hour. */
+function waited(minutes: number, hour: string, hours: string, days: string): string | null {
+  if (minutes < 60) return null;
+  if (minutes >= 2 * DAY_MINUTES) return `${Math.floor(minutes / DAY_MINUTES)}\u00a0${days}`;
+  const whole = Math.floor(minutes / 60);
+  return `${whole}\u00a0${whole === 1 ? hour : hours}`;
 }
 
 /** A name for the middle of a sentence: at most 24 characters. */
@@ -81,18 +90,22 @@ export const STAGE_COPY: Readonly<Record<Locale, StageCopy>> = {
           return "Feste Regel";
       }
     },
-    backAt: (time) => `weg bis ${time} Uhr`,
-    backTomorrow: "weg bis morgen",
-    backMonday: "weg bis Montag",
-    finished: (count) => [String(count), "fertig"],
-    waiting: ({ waiting, longest }) => {
+    backAtOne: ["weg bis", "13 Uhr"],
+    backTomorrow: ["weg bis", "morgen"],
+    backMonday: ["weg bis", "Montag"],
+    waiting: ({ waiting, longest, oldest }) => {
       if (waiting === 0 || !longest) return ["0", "warten"];
-      if (waiting === 1) return ["1", `wartet bei ${brief(longest.who)}`];
-      if (waiting === longest.count) return [String(waiting), `warten, alle bei ${brief(longest.who)}`];
-      return [String(waiting), `warten, ${longest.count} davon bei ${brief(longest.who)}`];
+      const time = waited(oldest, "Arbeitsstunde", "Arbeitsstunden", "Arbeitstagen");
+      const who = brief(longest.who);
+      if (waiting === 1) return ["1", time ? `wartet seit ${time} bei ${who}` : `wartet bei ${who}`];
+      const where = waiting === longest.count ? `alle bei ${who}` : `${longest.count} davon bei ${who}`;
+      return [String(waiting), `warten, ${where}${time ? `, der älteste Fall seit ${time}` : ""}`];
     },
     waitingShort: (count) => (count === 1 ? "1 wartet" : `${count} warten`),
-    wrong: (count) => [String(count), "mit unbemerktem Fehler raus"],
+    finished: ({ finished, wrong }) => [
+      [String(finished), "fertig,"],
+      [wrong === 0 ? "keiner" : String(wrong), wrong === 0 ? "mit unbemerktem Fehler" : "davon mit unbemerktem Fehler"],
+    ],
   },
   en: {
     label: "One working week, once as it is today and once with AI",
@@ -128,17 +141,21 @@ export const STAGE_COPY: Readonly<Record<Locale, StageCopy>> = {
           return "Fixed rule";
       }
     },
-    backAt: (time) => `back at ${time}`,
-    backTomorrow: "back tomorrow",
-    backMonday: "back on Monday",
-    finished: (count) => [String(count), "finished"],
-    waiting: ({ waiting, longest }) => {
+    backAtOne: ["back at", "1 pm"],
+    backTomorrow: ["back", "tomorrow"],
+    backMonday: ["back on", "Monday"],
+    waiting: ({ waiting, longest, oldest }) => {
       if (waiting === 0 || !longest) return ["0", "waiting"];
-      if (waiting === 1) return ["1", `waiting for ${brief(longest.who)}`];
-      if (waiting === longest.count) return [String(waiting), `waiting, all for ${brief(longest.who)}`];
-      return [String(waiting), `waiting, ${longest.count} of them for ${brief(longest.who)}`];
+      const time = waited(oldest, "working hour", "working hours", "working days");
+      const who = brief(longest.who);
+      if (waiting === 1) return ["1", time ? `waiting for ${who} for ${time}` : `waiting for ${who}`];
+      const where = waiting === longest.count ? `all for ${who}` : `${longest.count} of them for ${who}`;
+      return [String(waiting), `waiting, ${where}${time ? `, the oldest for ${time}` : ""}`];
     },
     waitingShort: (count) => `${count} waiting`,
-    wrong: (count) => [String(count), "sent out with an unnoticed error"],
+    finished: ({ finished, wrong }) => [
+      [String(finished), "finished,"],
+      [wrong === 0 ? "none" : String(wrong), "with an unnoticed error"],
+    ],
   },
 };

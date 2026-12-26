@@ -1,6 +1,6 @@
 /**
  * The tools of /werkzeuge: the one list behind the hub, the homepage, the
- * path of five steps, the sitemap and llms.txt. New tools come first. CV
+ * path of five steps, the sitemap and llms.txt. The most important comes first. CV
  * Engine and reelcode keep their pages under /open-source.
  */
 import type { Locale } from "@/lib/i18n/locale";
@@ -28,6 +28,23 @@ export interface Tool {
 }
 
 export const TOOLS: readonly Tool[] = [
+  {
+    slug: "eigenes-crm",
+    href: "/werkzeuge/eigenes-crm",
+    step: "betreiben",
+    picture: "/tools/eigenes-crm.webp",
+    own: true,
+    copy: {
+      de: {
+        name: "Eigenes CRM",
+        text: "Du erfüllst acht Wünsche einer Firma und siehst zu, wie aus ihrer Excel-Liste ein CRM wird. Eine kleine Fassung davon lädst du herunter.",
+      },
+      en: {
+        name: "Your own CRM",
+        text: "You grant eight wishes of a firm and watch its Excel list become a CRM. You can download a small version of it.",
+      },
+    },
+  },
   {
     slug: "ablauf-simulator",
     href: "/werkzeuge/ablauf-simulator",

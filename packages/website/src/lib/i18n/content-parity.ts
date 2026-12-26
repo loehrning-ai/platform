@@ -50,6 +50,7 @@ const ENGLISH_CONTENT_PARITY_PATHS = new Set<string>([
   "/open-source/tools/cv-engine/live",
   "/ueber-mich",
   "/werkzeuge",
+  "/werkzeuge/eigenes-crm",
   "/werkzeuge/ablauf-simulator",
   "/werkzeuge/fehler-finden",
   "/workshops",

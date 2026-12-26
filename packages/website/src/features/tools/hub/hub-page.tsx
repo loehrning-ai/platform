@@ -15,6 +15,7 @@ import {
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { letterAnchor } from "@/lib/letter-anchor";
 import { TOOLS, type Tool } from "../catalog";
+import { WISHES } from "../crm/wishes";
 import { compare } from "../simulator/engine";
 import { DEFAULTS } from "../simulator/model";
 import { presetWorkflow } from "../simulator/presets";
@@ -27,6 +28,7 @@ function toolBySlug(slug: string): Tool {
   return tool;
 }
 
+const CRM = toolBySlug("eigenes-crm");
 const SIMULATOR = toolBySlug("ablauf-simulator");
 const REVIEW = toolBySlug("fehler-finden");
 const APPS = TOOLS.filter((tool) => !tool.own);
@@ -37,12 +39,14 @@ const hours = (minutes: number) => Math.round(minutes / 60);
 
 function ToolPicture({
   tool,
+  src = tool.picture,
   alt,
   locale,
   sizes,
   first = false,
 }: {
   readonly tool: Tool;
+  readonly src?: string;
   readonly alt: string;
   readonly locale: Locale;
   readonly sizes: string;
@@ -55,7 +59,7 @@ function ToolPicture({
       className="block border border-foreground bg-white outline-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-3 focus-visible:outline-foreground"
     >
       <Image
-        src={tool.picture}
+        src={src}
         width={1600}
         height={1000}
         alt={alt}
@@ -64,6 +68,29 @@ function ToolPicture({
         className="h-auto w-full"
       />
     </Link>
+  );
+}
+
+/** The eight wishes as sentences. Each opens the tool with this one fulfilled. */
+function WishLinks({ locale }: { readonly locale: Locale }) {
+  const copy = HUB_COPY[locale].crm;
+  return (
+    <div>
+      <h3 className={`${SITE_H3} pb-4 lg:pt-4`}>{copy.wishes}</h3>
+      <ul className="border-b border-hairline">
+        {WISHES.map(({ id, text }) => (
+          <li key={id} className="border-t border-hairline first:border-foreground">
+            <Link
+              href={localizeHref(`${CRM.href}?wunsch=${id}`, locale)}
+              prefetch={false}
+              className={`${SITE_ROW} flex min-h-12 items-center py-2.5 text-lg leading-snug hover:underline hover:underline-offset-4`}
+            >
+              {copy.quote(text[locale].sentence)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -76,9 +103,9 @@ function ExampleTable({ locale }: { readonly locale: Locale }) {
   ] as const;
   const number = "w-[22%] py-3 text-right font-headline text-4xl font-semibold proportional-nums sm:text-5xl";
   return (
-    <div>
+    <div className="grid items-start gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <table className="w-full border-collapse text-left">
-        <caption className={`${SITE_H3} pb-4 text-left lg:pt-4`}>{copy.title}</caption>
+        <caption className={`${SITE_H3} pb-3 text-left`}>{copy.title}</caption>
         <thead>
           <tr className="border-b border-foreground align-bottom">
             <td />
@@ -96,8 +123,10 @@ function ExampleTable({ locale }: { readonly locale: Locale }) {
           ))}
         </tbody>
       </table>
-      <p className="mt-5 max-w-[54ch] text-lg leading-relaxed">{copy.reason}</p>
-      <p className="mt-2 max-w-[54ch] text-[0.9375rem] leading-relaxed text-muted-foreground">{copy.invented}</p>
+      <div className="lg:pt-1">
+        <p className="max-w-[54ch] text-lg leading-relaxed">{copy.reason}</p>
+        <p className="mt-2 max-w-[54ch] text-[0.9375rem] leading-relaxed text-muted-foreground">{copy.invented}</p>
+      </div>
     </div>
   );
 }
@@ -115,7 +144,8 @@ export function ToolsHubPage({ locale }: { readonly locale: Locale }) {
             <p className={`${SITE_LEAD} max-w-[56ch]`}>{copy.lead}</p>
             <ul className="flex flex-wrap gap-x-4 gap-y-4">
               {([
-                [SIMULATOR, copy.simulator, SITE_BUTTON],
+                [CRM, copy.crm, SITE_BUTTON],
+                [SIMULATOR, copy.simulator, SITE_BUTTON_QUIET],
                 [REVIEW, copy.review, SITE_BUTTON_QUIET],
               ] as const).map(([tool, text, button]) => (
                 <li key={tool.slug} className="flex flex-wrap items-center gap-x-4 sm:block">
@@ -130,11 +160,32 @@ export function ToolsHubPage({ locale }: { readonly locale: Locale }) {
         </div>
       </header>
 
-      <section aria-labelledby="simulator-title" className={`${SITE_CONTAINER} pb-16 lg:pb-28`}>
+      <section aria-labelledby="crm-title" className={`${SITE_CONTAINER} pb-16 lg:pb-28`}>
         <div className="relative -mt-[31.25%]">
-          <ToolPicture tool={SIMULATOR} alt={copy.simulator.alt} locale={locale} sizes="(min-width: 1280px) 74rem, 100vw" first />
+          <ToolPicture
+            tool={CRM}
+            src={copy.crm.picture}
+            alt={copy.crm.alt}
+            locale={locale}
+            sizes="(min-width: 1280px) 74rem, 100vw"
+            first
+          />
         </div>
         <div className="mt-8 grid gap-x-16 gap-y-10 lg:mt-14 lg:grid-cols-2">
+          <div>
+            <h2 id="crm-title" className={SITE_H2}>{CRM.copy[locale].name}</h2>
+            <div className="mt-5 max-w-[54ch] space-y-4 text-lg leading-relaxed">
+              {copy.crm.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </div>
+            <Link href={localizeHref(CRM.href, locale)} className={`${SITE_LINK} mt-3 text-lg`}>{copy.crm.open}</Link>
+          </div>
+          <WishLinks locale={locale} />
+        </div>
+      </section>
+
+      <section aria-labelledby="simulator-title" className={`${SITE_CONTAINER} pb-16 lg:pb-28`}>
+        <div className="grid items-start gap-x-16 gap-y-8 border-t border-foreground pt-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:pt-14">
+          <ToolPicture tool={SIMULATOR} alt={copy.simulator.alt} locale={locale} sizes="(min-width: 1280px) 42rem, 100vw" />
           <div>
             <h2 id="simulator-title" className={SITE_H2}>{SIMULATOR.copy[locale].name}</h2>
             <div className="mt-5 max-w-[54ch] space-y-4 text-lg leading-relaxed">
@@ -142,6 +193,8 @@ export function ToolsHubPage({ locale }: { readonly locale: Locale }) {
             </div>
             <Link href={localizeHref(SIMULATOR.href, locale)} className={`${SITE_LINK} mt-3 text-lg`}>{copy.simulator.open}</Link>
           </div>
+        </div>
+        <div className="mt-10 lg:mt-14">
           <ExampleTable locale={locale} />
         </div>
       </section>

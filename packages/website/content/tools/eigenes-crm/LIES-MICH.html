@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eigenes CRM: Lies mich</title>
+<link rel="icon" href="oberflaeche/zeichen.svg">
+<link rel="stylesheet" href="oberflaeche/app.css">
+<style>
+  main { max-width: 60rem; }
+  main p, main li { max-width: 44rem; }
+  main p + p, main ol + p, main p + ol, main dl + p { margin-top: 0.75rem; }
+  main ol { padding-left: 1.5rem; }
+  main li { padding: 0.3rem 0 0.3rem 0.5rem; }
+  main dl > div { grid-template-columns: minmax(8rem, 14rem) 1fr; }
+  main .wechsel { text-align: right; max-width: none; }
+  .wechsel a { display: inline-block; line-height: 2.75rem; }
+  code { background: #f2eeea; padding: 0.1em 0.35em; }
+  /* Die Sprache wechselt ohne Skript: Die Adresse mit #english blendet die englische Fassung ein. */
+  #english, #english:target ~ #deutsch { display: none; }
+  #english:target { display: block; }
+  @media (max-width: 40rem) { main dl > div { grid-template-columns: 1fr; gap: 0; } }
+</style>
+</head>
+<body>
+
+<main id="english" lang="en">
+<p class="wechsel"><a href="#deutsch" lang="de" hreflang="de">Deutsch</a></p>
+<h1>Your own CRM</h1>
+<p class="gross">A small CRM that runs on your computer and that you can change with Claude Code. It opens with Speichenhof GmbH. This company and all its data are invented.</p>
+
+<h2>What you need</h2>
+<p><a href="https://nodejs.org/en/download">Node.js</a>, the free program that runs this app. Take the version marked LTS. At least version 22.13 is needed, and we have tried the app with 22.13, 24.22 and 26.15. Nothing else has to be installed.</p>
+
+<h2>How to start on Windows</h2>
+<ol>
+  <li>Unpack the zip file: right-click it, then choose “Extract All”.</li>
+  <li>Open the folder <code>eigenes-crm</code> and double-click <code>Start-Windows.cmd</code>. If Windows shows a warning, choose “More info” and then “Run anyway”.</li>
+  <li>The browser opens <a href="http://localhost:4321">http://localhost:4321</a>.</li>
+</ol>
+
+<h2>How to start on a Mac</h2>
+<ol>
+  <li>Unpack the zip file with a double-click.</li>
+  <li>Open the program Terminal. Type <code>cd</code> and a space, drag the folder <code>eigenes-crm</code> into the window and press Enter.</li>
+  <li>Type <code>node app.mjs</code>, press Enter and open <a href="http://localhost:4321">http://localhost:4321</a> in the browser.</li>
+</ol>
+<p>There is no file to double-click for the Mac. macOS only starts one with a permission that this zip file does not store.</p>
+<p>Leave the window open while you work. Ctrl+C (Mac: Control+C) stops the app.</p>
+
+<h2>Your own data</h2>
+<p>Under “Your data” you put the example away and import your lists: customers first, then orders and offers. You see a preview, and nothing is saved until you confirm it.</p>
+<p>Everything is in the folder <code>daten</code> on this computer. The app sends nothing to the internet. It saves a copy to <code>daten/sicherungen</code> every day. To go back, stop the app, put such a copy into <code>daten</code> and call it <code>crm.sqlite</code>.</p>
+<p>If you pass the app on, leave out <code>daten</code> and <code>.env</code>.</p>
+
+<h2>Change it with Claude Code</h2>
+<ol>
+  <li>Set up <a href="https://code.claude.com/docs/en/quickstart">Claude Code</a>. It needs a paid plan or an API account with Anthropic.</li>
+  <li>Open the folder <code>eigenes-crm</code> in it.</li>
+  <li>Say in one sentence what the app should do. Twelve prepared sentences are on the page “Wishes”.</li>
+</ol>
+<p>Claude reads <code>CLAUDE.md</code> first. It says how the app is built and what Claude must not do: delete customer data, send anything by itself, or build ratings of employees.</p>
+<p>Have changes tried out with <code>node app.mjs --beispiel</code>. That starts the app with the invented company on port 4322, beside your own data.</p>
+
+<h2>What goes to Anthropic</h2>
+<p>Everything Claude reads goes to Anthropic: the files of the app and the answers it gets from them. Through <code>mcp.mjs</code>, Claude can also ask your numbers. With your own data, it does not see names, contacts, addresses and notes there. Customer numbers, towns, revenue and the titles of offers remain visible.</p>
+<p>If Claude should see the names, copy <code>.env.beispiel</code>, call the copy <code>.env</code> and set <code>KUNDENDATEN_FUER_KI=ja</code>. Check first whether you may do that and agree a data processing contract with Anthropic. If Claude should see nothing at all, delete the file <code>.mcp.json</code>.</p>
+<p>The settings in <code>.claude</code> forbid Claude Code to open the folder <code>daten</code>. A program that Claude writes and that you allow to run could still read it. So read what you allow. <a href="https://code.claude.com/docs/en/data-usage">How Claude Code uses data</a></p>
+
+<h2>What it is not yet</h2>
+<p>The app is made for one person at one computer. It has no sign-in and no roles, and nobody else can reach it. Wish 12 explains how colleagues get access.</p>
+<p>It writes no invoices and replaces no accounting. Emails are only prepared: they open in your own mail program, and you send them there.</p>
+
+<h2>What is where</h2>
+<dl>
+  <div><dt><code>app.mjs</code></dt><dd>starts the app</dd></div>
+  <div><dt><code>seiten</code></dt><dd>one file for each page</dd></div>
+  <div><dt><code>fragen</code></dt><dd>one file for each question to the numbers</dd></div>
+  <div><dt><code>wuensche</code></dt><dd>prepared wishes for Claude Code</dd></div>
+  <div><dt><code>morgen.mjs</code></dt><dd>prints whom to call today</dd></div>
+  <div><dt><code>test.mjs</code></dt><dd>checks whether everything works</dd></div>
+  <div><dt><code>daten</code></dt><dd>your data, created at the first start</dd></div>
+</dl>
+<p>Facts and links checked on 26 December 2026. You may use, change and pass on the app (MIT licence, see <code>LICENSE</code>). The typefaces Familjen Grotesk and Figtree are under the SIL Open Font License. The phone numbers of the example come from a range that is kept free for films. From <a href="https://loehrning.ai/en/werkzeuge/eigenes-crm">loehrning.ai</a>.</p>
+</main>
+
+<main id="deutsch">
+<p class="wechsel"><a href="#english" lang="en" hreflang="en">English</a></p>
+<h1>Eigenes CRM</h1>
+<p class="gross">Ein kleines CRM, das auf deinem Computer läuft und das du mit Claude Code umbauen kannst. Am Anfang steht darin die Speichenhof GmbH. Diese Firma und alle ihre Daten sind erfunden.</p>
+
+<h2>Was du brauchst</h2>
+<p><a href="https://nodejs.org/de/download">Node.js</a>, das kostenlose Programm, mit dem diese App läuft. Nimm die Version, bei der LTS steht. Nötig ist mindestens 22.13, ausprobiert haben wir die App mit 22.13, 24.22 und 26.15. Sonst musst du nichts installieren.</p>
+
+<h2>So startest du unter Windows</h2>
+<ol>
+  <li>Entpacke die Zip-Datei: Rechtsklick, dann „Alle extrahieren“.</li>
+  <li>Öffne den Ordner <code>eigenes-crm</code> und klick doppelt auf <code>Start-Windows.cmd</code>. Zeigt Windows eine Warnung, wähle „Weitere Informationen“ und dann „Trotzdem ausführen“.</li>
+  <li>Der Browser öffnet <a href="http://localhost:4321">http://localhost:4321</a>.</li>
+</ol>
+
+<h2>So startest du auf dem Mac</h2>
+<ol>
+  <li>Entpacke die Zip-Datei mit einem Doppelklick.</li>
+  <li>Öffne das Programm Terminal. Tipp <code>cd</code> und ein Leerzeichen, zieh den Ordner <code>eigenes-crm</code> in das Fenster und drück die Eingabetaste.</li>
+  <li>Tipp <code>node app.mjs</code>, drück die Eingabetaste und öffne <a href="http://localhost:4321">http://localhost:4321</a> im Browser.</li>
+</ol>
+<p>Eine Datei zum Doppelklicken gibt es für den Mac nicht. macOS startet sie nur mit einer Erlaubnis, die in dieser Zip-Datei nicht gespeichert ist.</p>
+<p>Lass das Fenster offen, solange du arbeitest. Strg+C (Mac: Control+C) beendet die App.</p>
+
+<h2>Deine eigenen Daten</h2>
+<p>Unter „Eigene Daten“ legst du das Beispiel weg und liest eure Listen ein: zuerst die Kunden, dann Bestellungen und Angebote. Du siehst eine Vorschau, und gespeichert wird erst, wenn du sie bestätigst.</p>
+<p>Alles liegt im Ordner <code>daten</code> auf diesem Computer. Die App schickt nichts ins Internet. Jeden Tag legt sie eine Kopie in <code>daten/sicherungen</code> ab. Willst du zu einem alten Stand zurück, beendest du die App, legst eine solche Kopie in <code>daten</code> und nennst sie <code>crm.sqlite</code>.</p>
+<p>Gibst du die App weiter, lass <code>daten</code> und <code>.env</code> weg.</p>
+
+<h2>Mit Claude Code umbauen</h2>
+<ol>
+  <li>Richte <a href="https://code.claude.com/docs/de/quickstart">Claude Code</a> ein. Dafür brauchst du ein bezahltes Abo oder ein API-Konto bei Anthropic.</li>
+  <li>Öffne darin den Ordner <code>eigenes-crm</code>.</li>
+  <li>Sag in einem Satz, was die App können soll. Zwölf fertige Sätze stehen auf der Seite „Wünsche“.</li>
+</ol>
+<p>Claude liest zuerst <code>CLAUDE.md</code>. Dort steht, wie die App gebaut ist und was Claude nicht darf: Kundendaten löschen, etwas von selbst verschicken oder Mitarbeiter bewerten.</p>
+<p>Lass Änderungen mit <code>node app.mjs --beispiel</code> ausprobieren. Das startet die App mit der erfundenen Firma auf Port 4322, neben deinen eigenen Daten.</p>
+
+<h2>Was an Anthropic geht</h2>
+<p>Alles, was Claude liest, geht an Anthropic: die Dateien der App und die Antworten, die Claude daraus bekommt. Über <code>mcp.mjs</code> kann Claude auch eure Zahlen abfragen. Bei eigenen Daten sieht Claude dort keine Namen, Ansprechpersonen, Adressen und Notizen. Kundennummern, Orte, Umsätze und die Titel der Angebote bleiben sichtbar.</p>
+<p>Soll Claude auch die Namen sehen, kopierst du <code>.env.beispiel</code>, nennst die Kopie <code>.env</code> und setzt <code>KUNDENDATEN_FUER_KI=ja</code>. Klär vorher, ob ihr das dürft, und schließ mit Anthropic einen Vertrag zur Auftragsverarbeitung. Soll Claude gar nichts abfragen, löschst du die Datei <code>.mcp.json</code>.</p>
+<p>Die Einstellungen in <code>.claude</code> verbieten Claude Code, den Ordner <code>daten</code> zu öffnen. Ein Programm, das Claude schreibt und dem du zustimmst, könnte ihn trotzdem lesen. Lies deshalb, was du erlaubst. <a href="https://code.claude.com/docs/de/data-usage">Wie Claude Code Daten verwendet</a></p>
+
+<h2>Was es noch nicht ist</h2>
+<p>Die App ist für eine Person an einem Computer gemacht. Sie hat keine Anmeldung und keine Rollen, und niemand sonst kann sie öffnen. Wie Kollegen dazukommen, steht in Wunsch 12.</p>
+<p>Sie schreibt keine Rechnungen und ersetzt keine Buchhaltung. Mails bereitet sie nur vor: Sie öffnen sich in deinem Mailprogramm, und dort schickst du sie ab.</p>
+
+<h2>Was wo liegt</h2>
+<dl>
+  <div><dt><code>app.mjs</code></dt><dd>startet die App</dd></div>
+  <div><dt><code>seiten</code></dt><dd>eine Datei für jede Seite</dd></div>
+  <div><dt><code>fragen</code></dt><dd>eine Datei für jede Frage an die Zahlen</dd></div>
+  <div><dt><code>wuensche</code></dt><dd>fertige Wünsche für Claude Code</dd></div>
+  <div><dt><code>morgen.mjs</code></dt><dd>zeigt, wen du heute anrufen solltest</dd></div>
+  <div><dt><code>test.mjs</code></dt><dd>prüft, ob alles funktioniert</dd></div>
+  <div><dt><code>daten</code></dt><dd>deine Daten, entsteht beim ersten Start</dd></div>
+</dl>
+<p>Angaben und Links geprüft am 26. Dezember 2026. Du darfst die App benutzen, ändern und weitergeben (MIT-Lizenz, siehe <code>LICENSE</code>). Die Schriften Familjen Grotesk und Figtree stehen unter der SIL Open Font License. Die Telefonnummern im Beispiel kommen aus einem Bereich, der für Filme frei gehalten wird. Von <a href="https://loehrning.ai/werkzeuge/eigenes-crm">loehrning.ai</a>.</p>
+</main>
+</body>
+</html>

@@ -91,7 +91,7 @@ export class LanePainter {
     for (const figure of scene.people) {
       c.fillStyle = this.colours.shade;
       c.beginPath();
-      c.ellipse(figure.x + 0.22 * k, figure.y, 0.62 * k * figure.present, 0.22 * k * figure.present, 0, 0, Math.PI * 2);
+      c.ellipse(figure.x + 0.2 * k, figure.y, 0.6 * k * figure.present, 0.2 * k * figure.present, 0, 0, Math.PI * 2);
       c.fill();
     }
     for (const figure of scene.people) drawBody(c, figure, k, scene.seconds);
@@ -153,9 +153,10 @@ export class LanePainter {
     const { c, layout, k } = this;
     for (const row of layout.rows) {
       c.fillStyle = this.colours.floor;
-      c.fillRect(0, row.y - FLOOR.back * k, layout.width, (FLOOR.back + FLOOR.front) * k);
+      const left = layout.beside ? row.left : 0;
+      c.fillRect(left, row.y - FLOOR.back * k, layout.width - left, (FLOOR.back + FLOOR.front) * k);
       c.fillStyle = this.colours.edge;
-      c.fillRect(0, row.y + FLOOR.front * k, layout.width, FLOOR.thickness * k);
+      c.fillRect(left, row.y + FLOOR.front * k, layout.width - left, FLOOR.thickness * k);
     }
   }
 
@@ -179,25 +180,25 @@ export class LanePainter {
     if (!door) return;
     const { c } = this;
     const at = { x: door.x, y: door.y };
-    this.shadow(at, -0.2, -0.3, 0, 1.0, 0.5);
-    this.box(at, -0.2, -0.3, 0, 1.0, 0, 2.2, WHITE);
+    this.shadow(at, -0.2, -0.3, 0, 1.05, 0.5);
+    this.box(at, -0.2, -0.3, 0, 1.05, 0, 2.7, WHITE);
     const panel = (y0: number, y1: number, z0: number, z1: number) => {
       this.path([this.at(at, 0, y0, z0), this.at(at, 0, y1, z0), this.at(at, 0, y1, z1), this.at(at, 0, y0, z1)]);
     };
     c.strokeStyle = INK;
     c.lineWidth = this.line * 0.8;
-    panel(-0.16, 0.86, 0, 2.02);
+    panel(-0.16, 0.91, 0, 2.52);
     c.fillStyle = WHITE.top;
     c.fill();
     c.stroke();
-    for (const [z0, z1] of [[1.28, 1.86], [0.16, 0.78]] as const) {
-      panel(0.0, 0.7, z0, z1);
+    for (const [z0, z1] of [[1.36, 2.32], [0.18, 0.84]] as const) {
+      panel(0.0, 0.75, z0, z1);
       c.fillStyle = WHITE.left;
       c.fill();
       c.stroke();
     }
     // The letter slot.
-    panel(0.08, 0.62, 0.96, 1.1);
+    panel(0.1, 0.65, 1.02, 1.17);
     c.fillStyle = INK;
     c.fill();
   }
@@ -314,7 +315,7 @@ export class LanePainter {
     const base = this.at(at, 0.14, my, 0.14);
     c.save();
     c.transform(1, 0.5, 0, 1, base.x, base.y);
-    c.font = `600 ${0.5 * k}px ${this.headline}`;
+    c.font = `600 ${0.48 * k}px ${this.headline}`;
     c.fillStyle = INK;
     c.fillText(this.sign, 0, 0);
     c.restore();
@@ -337,7 +338,7 @@ export class LanePainter {
   /** The sheet in front of the person: written on, held up to read, or corrected. */
   private worked(sheet: SpotSheet) {
     const { c, k, layout } = this;
-    const thick = Math.min(layout.sheet, 0.1 * k);
+    const thick = Math.min(layout.sheet, 0.15 * k);
     if (sheet.scale <= 0.05) return;
     if (sheet.raised < 0.02) {
       this.sheet(sheet.x, sheet.y, sheet.turn, sheet.look, thick, c, sheet.scale);
@@ -352,8 +353,8 @@ export class LanePainter {
     const r = sheet.raised;
     // Lifted by its far edge until it stands in front of the reader's face.
     const w = SHEET.x / 2;
-    const near = { y: -0.47 + 0.17 * r, z: 0.14 * r };
-    const far = { y: near.y + 0.94 * (1 - r) + 0.12 * r, z: 0.98 * r };
+    const near = { y: -SHEET.y / 2 + 0.2 * r, z: 0.14 * r };
+    const far = { y: near.y + SHEET.y * (1 - r) + 0.12 * r, z: 1.04 * r };
     this.path([
       this.at(sheet, -w, near.y, near.z),
       this.at(sheet, w, near.y, near.z),
@@ -388,7 +389,6 @@ export class LanePainter {
     const { layout, k } = this;
     if (pile.sheets.length === 0) return;
     const base = this.at(at, PILE.x, PILE.y, DESK.height);
-    const full = pilePixels(layout, pile.height);
     let drawn = -Infinity;
     pile.sheets.forEach((sheet, i) => {
       const y = pilePixels(layout, sheet.below);
@@ -397,15 +397,20 @@ export class LanePainter {
       // whatever they look like, so the share of red stays true.
       if (!last && y - drawn < 1.9) return;
       drawn = y;
-      const share = full > 0 ? y / layout.pileRoom : 0;
-      const dx = (sheet.dx - sheet.dy) * k + pile.sway * share * share * 0.3 * k;
+      const dx = (sheet.dx - sheet.dy) * k + this.swing(pile, y);
       const dy = ((sheet.dx + sheet.dy) / 2) * k;
-      this.sprite(base.x + dx, base.y + dy - y, sheet.turn, sheet.look, layout.sheet, pile.sway !== 0);
+      this.sprite(base.x + dx, base.y + dy - y, sheet.turn, sheet.look, layout.sheet);
     });
   }
 
+  /** How far a pile leans at a height of `y` pixels: little at the bottom, most at the top. */
+  private swing(pile: Pile, y: number): number {
+    const share = y / this.layout.pileRoom;
+    return pile.sway * share * share * 0.4 * this.k;
+  }
+
   private flying({ x, ground, z, turn, look, scale }: FlyingSheet) {
-    this.sheet(x, ground - z, turn, look, Math.min(this.layout.sheet, 0.1 * this.k) * scale, this.c, scale);
+    this.sheet(x, ground - z, turn, look, Math.min(this.layout.sheet, 0.15 * this.k) * scale, this.c, scale);
   }
 
   private number(pile: Pile, desk: Point | null) {
@@ -413,11 +418,12 @@ export class LanePainter {
     if (!desk || count < 3) return;
     const { c, layout, k } = this;
     const at = this.at(desk, PILE.x, PILE.y, DESK.height);
-    const size = Math.min(28, Math.max(18, 0.5 * k) + count * 0.4);
+    const top = pilePixels(layout, pile.height);
+    const size = Math.min(42, 0.72 * k + 4 + 1.6 * Math.min(count, 8));
     c.font = `600 ${size}px ${this.headline}`;
     c.textAlign = "center";
     c.fillStyle = INK;
-    c.fillText(String(count), at.x, at.y - pilePixels(layout, pile.height) - 0.5 * k - 6);
+    c.fillText(String(count), at.x + this.swing(pile, top), at.y - top - 0.46 * k - 6);
     c.textAlign = "start";
   }
 
@@ -463,6 +469,20 @@ export class LanePainter {
       c.stroke();
     }
 
+    // A thick case is a bundle of pages.
+    if (thick >= 7) {
+      c.beginPath();
+      for (const z of [thick * 0.36, thick * 0.68]) {
+        for (const [i, p] of [corner(-w, h, z), corner(w, h, z), corner(w, -h, z)].entries()) {
+          if (i === 0) c.moveTo(p.x, p.y);
+          else c.lineTo(p.x, p.y);
+        }
+      }
+      c.strokeStyle = tones.right;
+      c.lineWidth = 1;
+      c.stroke();
+    }
+
     polygon([corner(-w, -h, thick), corner(w, -h, thick), corner(w, -h, 0), corner(w, h, 0), corner(-w, h, 0), corner(-w, h, thick)]);
     c.strokeStyle = INK;
     c.lineWidth = Math.min(this.line, 0.3 * thick + 0.2);
@@ -470,7 +490,7 @@ export class LanePainter {
   }
 
   /** The same sheet from a small stock of ready pictures: piles hold hundreds. */
-  private sprite(x: number, y: number, turn: number, look: Look, thick: number, moving: boolean) {
+  private sprite(x: number, y: number, turn: number, look: Look, thick: number) {
     const step = Math.max(0, Math.min(TURNS - 1, Math.round(((turn / MAX_TURN + 1) / 2) * (TURNS - 1))));
     const key = `${look}${step}`;
     let sprite = this.sprites.get(key);
@@ -489,11 +509,11 @@ export class LanePainter {
       sprite = { image, x: half, y: up };
       this.sprites.set(key, sprite);
     }
-    const snap = (value: number) => (moving ? value : Math.round(value * this.ratio) / this.ratio);
     this.c.drawImage(
       sprite.image,
-      snap(x - sprite.x),
-      snap(y - sprite.y),
+      x - sprite.x,
+      // On whole pixels the edges of the sheets stay sharp while the pile sways.
+      Math.round((y - sprite.y) * this.ratio) / this.ratio,
       sprite.image.width / this.ratio,
       sprite.image.height / this.ratio,
     );

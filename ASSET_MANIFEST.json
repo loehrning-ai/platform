@@ -2629,6 +2629,46 @@
       "derivation": "Rendered with Chromium at 1600x1000 and saved as WebP, set in Familjen Grotesk and Figtree (both OFL-1.1, not included)"
     },
     {
+      "path": "packages/website/public/tools/eigenes-crm.webp",
+      "sizeBytes": 140102,
+      "sha256": "18783dc552335f3b507755dec324d9018455e8fae91b5235a3743cbf5eb6f0a3",
+      "owner": "Tim Löhr",
+      "source": "Screenshot of the CRM page, src/features/tools/crm; the company, its people and all numbers are invented",
+      "license": "LicenseRef-Loehrning-Editorial",
+      "redistribution": "Shown on the tools pages; no standalone reuse rights granted",
+      "derivation": "Rendered with Chromium at 1600x1000 and saved as WebP, set in Familjen Grotesk and Figtree (both OFL-1.1, not included)"
+    },
+    {
+      "path": "packages/website/public/tools/eigenes-crm-en.webp",
+      "sizeBytes": 126698,
+      "sha256": "aae670d12d341e410af3b1d014072a66e915d8e36038d2b43267b95998a9ad02",
+      "owner": "Tim Löhr",
+      "source": "Screenshot of the English CRM page, src/features/tools/crm; the company, its people and all numbers are invented",
+      "license": "LicenseRef-Loehrning-Editorial",
+      "redistribution": "Shown on the tools pages; no standalone reuse rights granted",
+      "derivation": "Rendered with Chromium at 1600x1000 and saved as WebP, set in Familjen Grotesk and Figtree (both OFL-1.1, not included)"
+    },
+    {
+      "path": "packages/website/public/tools/eigenes-crm-start-de.webp",
+      "sizeBytes": 80262,
+      "sha256": "e23c855bf3c9c769bbd12e9a9c9ac2ad8685765be54bba6db1289aafe2ad8c2a",
+      "owner": "Tim Löhr",
+      "source": "Screenshot of the starter app, content/tools/eigenes-crm; the company, its people and all numbers are invented",
+      "license": "LicenseRef-Loehrning-Editorial",
+      "redistribution": "Shown on the tools pages; no standalone reuse rights granted",
+      "derivation": "Rendered with Chromium at 1440x900 and saved as WebP, set in Familjen Grotesk and Figtree (both OFL-1.1, not included)"
+    },
+    {
+      "path": "packages/website/public/tools/eigenes-crm-start-en.webp",
+      "sizeBytes": 75082,
+      "sha256": "b69d7e46ec0cd16127da1e8a5bb5dd94658488906f8cb42ade2b34cb600ebdeb",
+      "owner": "Tim Löhr",
+      "source": "Screenshot of the starter app in English, content/tools/eigenes-crm; the company, its people and all numbers are invented",
+      "license": "LicenseRef-Loehrning-Editorial",
+      "redistribution": "Shown on the tools pages; no standalone reuse rights granted",
+      "derivation": "Rendered with Chromium at 1440x900 and saved as WebP, set in Familjen Grotesk and Figtree (both OFL-1.1, not included)"
+    },
+    {
       "path": "packages/website/public/tools/fehler-finden.webp",
       "sizeBytes": 87248,
       "sha256": "84f9ff682e03a6e00a0515344255468ae7da8065246d637815fb84c2152e8894",

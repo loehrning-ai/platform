@@ -13,6 +13,13 @@ interface HubCopy {
   /** Two clauses; from lg each has its own line. */
   readonly title: readonly [string, string];
   readonly lead: string;
+  readonly crm: OwnToolCopy & {
+    /** This picture has so much text that each language needs its own. */
+    readonly picture: string;
+    /** Above the eight wishes; each opens the tool with this wish fulfilled. */
+    readonly wishes: string;
+    readonly quote: (sentence: string) => string;
+  };
   readonly simulator: OwnToolCopy;
   readonly example: {
     readonly title: string;
@@ -41,8 +48,20 @@ const outOfTen = (words: readonly string[], share: number) => words[Math.round(s
 
 export const HUB_COPY: Readonly<Record<Locale, HubCopy>> = {
   de: {
-    title: ["Spiel einen Ablauf mit KI durch,", "bevor ihr ihn umbaut"],
-    lead: "Dafür gibt es hier zwei Werkzeuge. Im einen legst du fest, was die KI übernimmt, und siehst dir die Woche danach an. Im anderen testest du, wie gut du die Arbeit einer KI prüfst. Beide laufen im Browser, kostenlos und ohne Konto.",
+    title: ["Probier aus, wie eine Firma", "mit KI arbeitet"],
+    lead: "Im ersten Werkzeug wird aus einer Excel-Liste ein eigenes CRM. Im zweiten spielst du einen Ablauf durch, bevor ihr ihn umbaut. Im dritten testest du, wie gut du die Arbeit einer KI prüfst. Alle drei laufen im Browser, kostenlos und ohne Konto.",
+    crm: {
+      open: "CRM ausprobieren",
+      minutes: "etwa zehn Minuten",
+      paragraphs: [
+        "Die erfundene Speichenhof GmbH führt ihre Kunden in einer Excel-Liste. Jana und Mehmet sagen in einfachen Sätzen, was ihnen fehlt, und mit jedem Satz kann die Software mehr. Am Ende sind Slack, Notion, BigQuery, Google Ads und Meta angebunden.",
+        "Bei jedem Satz siehst du, was Claude lesen darf, was erst nach Freigabe rausgeht und was ein Mensch entscheidet. Eine kleine Fassung der App kannst du mitnehmen und für eure Firma umbauen.",
+      ],
+      wishes: "Was Jana und Mehmet sich wünschen",
+      quote: (sentence) => `„${sentence}“`,
+      picture: "/tools/eigenes-crm.webp",
+      alt: "Eigenes CRM: links die Wünsche von Jana und Mehmet, rechts die App, oben die angebundenen Systeme",
+    },
     simulator: {
       open: "Ablauf durchspielen",
       minutes: "etwa zehn Minuten",
@@ -83,8 +102,20 @@ export const HUB_COPY: Readonly<Record<Locale, HubCopy>> = {
     },
   },
   en: {
-    title: ["Try a workflow with AI", "before you rebuild it"],
-    lead: "There are two tools for that here. In one you decide what AI takes over and watch the week that follows. In the other you test how well you check the work of an AI. Both run in the browser, free and without an account.",
+    title: ["Try out how a company", "works with AI"],
+    lead: "In the first tool an Excel list becomes a CRM. In the second you try a workflow before you rebuild it. In the third you test how well you check the work of an AI. All three run in the browser, free and without an account.",
+    crm: {
+      open: "Try the CRM",
+      minutes: "about ten minutes",
+      paragraphs: [
+        "Speichenhof GmbH, an invented firm, keeps its customers in an Excel list. Jana and Mehmet say in plain sentences what they are missing, and with every sentence the software can do more. In the end it is connected to Slack, Notion, BigQuery, Google Ads and Meta.",
+        "For each sentence you see what Claude may read, what only goes out after approval and what a person decides. You can take a small version of the app with you and change it for your own company.",
+      ],
+      wishes: "What Jana and Mehmet wish for",
+      quote: (sentence) => `“${sentence}”`,
+      picture: "/tools/eigenes-crm-en.webp",
+      alt: "Your own CRM: the wishes of Jana and Mehmet on the left, the app on the right, the connected systems above",
+    },
     simulator: {
       open: "Try a workflow",
       minutes: "about ten minutes",

@@ -1,0 +1,4 @@
+# Kundendaten und Geheimnisse gehören in kein Repository.
+.env
+daten/
+vorher/

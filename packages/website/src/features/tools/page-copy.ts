@@ -7,18 +7,30 @@ interface PageCopy {
 
 /** Titles and descriptions of the pages under /werkzeuge, for search results and shared links. */
 export const TOOLS_PAGE_COPY: Readonly<
-  Record<"hub" | "simulator" | "review", Readonly<Record<Locale, PageCopy>>>
+  Record<"hub" | "crm" | "simulator" | "review", Readonly<Record<Locale, PageCopy>>>
 > = {
   hub: {
     de: {
       title: "Werkzeuge für die Arbeit mit KI im Betrieb",
       description:
-        "Zwei kostenlose Werkzeuge im Browser: Spiel einen Ablauf mit KI durch, bevor ihr ihn umbaut, und miss, wie viele Fehler einer KI dir beim Prüfen auffallen.",
+        "Drei kostenlose Werkzeuge im Browser: Bau aus einer Excel-Liste ein CRM, spiel einen Ablauf mit KI durch und miss, wie viele Fehler einer KI dir auffallen.",
     },
     en: {
       title: "Tools for bringing AI into your workflows",
       description:
-        "Two free tools in the browser: try a workflow with AI before you rebuild it, and measure how many of an AI's errors you notice when you check its work.",
+        "Three free tools in the browser: turn an Excel list into a CRM, try a workflow with AI before you rebuild it, and measure how many of its errors you notice.",
+    },
+  },
+  crm: {
+    de: {
+      title: "Ein eigenes CRM mit Claude bauen",
+      description:
+        "Aus der Excel-Liste einer erfundenen Firma wird ein CRM, einen Wunsch nach dem anderen. Mit Anleitung für eure Firma und einer kleinen App zum Mitnehmen.",
+    },
+    en: {
+      title: "Build your own CRM with Claude",
+      description:
+        "Watch the Excel list of an invented firm become a CRM, one wish after another. With steps for your own company and a small app you can download.",
     },
   },
   simulator: {

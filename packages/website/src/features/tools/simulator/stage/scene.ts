@@ -43,7 +43,7 @@ export interface Pile {
   readonly sheets: readonly PileSheet[];
   /** Height in sheets. */
   readonly height: number;
-  /** Sideways swing of the top, in sheets' heights, from the last sheets that moved. */
+  /** How far the top of a full pile leans to the side, about -1 to 1. */
   readonly sway: number;
 }
 
@@ -108,6 +108,8 @@ export interface Figure {
   readonly fix: number;
   /** Sideways speed in units a second. */
   readonly speed: number;
+  /** 1 looks to the left, as at every desk, -1 to the right, in between while turning. */
+  readonly facing: number;
   /** The step whose desk is nearest. */
   readonly step: number;
 }
@@ -119,6 +121,8 @@ export interface Facts {
   readonly waiting: number;
   /** The longest pile, or null when nothing waits. */
   readonly longest: { readonly step: number; readonly who: string; readonly count: number } | null;
+  /** Minutes the oldest waiting case has been lying where it is now. */
+  readonly oldest: number;
   /** Finished cases with an error nobody noticed. */
   readonly wrong: number;
   /** Cases that wait, by step. */
@@ -148,6 +152,7 @@ export function factsAt(run: Run, workflow: Workflow, t: number): Facts {
   let finished = 0;
   let wrong = 0;
   let waiting = 0;
+  let oldest = 0;
   for (const one of run.cases) {
     if (one.arrives > t) continue;
     arrived += 1;
@@ -159,6 +164,7 @@ export function factsAt(run: Run, workflow: Workflow, t: number): Facts {
     const segment = one.segments.find((s) => t < s.to);
     if (segment?.kind === "wait") {
       waiting += 1;
+      oldest = Math.max(oldest, t - segment.from);
       (piles[segment.step] as number) += 1;
     }
   }
@@ -174,9 +180,18 @@ export function factsAt(run: Run, workflow: Workflow, t: number): Facts {
     open: arrived - finished,
     waiting,
     longest: count > 0 && doer ? { step, count, who: doer.mode === "person" ? doer.who : doer.checker } : null,
+    oldest,
     wrong,
     piles,
   };
+}
+
+/** The people who are not to be seen at minute `t`. Some finish a sheet after their hours are over. */
+export function absentAt(run: Run, workflow: Workflow, t: number): readonly string[] {
+  const seconds = toSeconds(t);
+  return timelineOf(run, workflow)
+    .people.filter((track) => sample(track.present, seconds) < 0.05)
+    .map((track) => track.name);
 }
 
 /** The largest pile of the week. */
@@ -293,7 +308,9 @@ export function sceneAt(run: Run, workflow: Workflow, layout: StageLayout, t: nu
       if (share === 1) sheets.push({ ...sheet, below: height });
       height += share;
     }
-    return { step, waiting: facts.piles[step] ?? 0, sheets, height, sway: (swing[step] as number) * Math.min(1, height / 14) };
+    // The pile sways slowly as long as the week moves on, and more when a sheet lands or leaves.
+    const sway = 0.45 * Math.sin(seconds * 1.9 + step) + Math.max(-1, Math.min(1, swing[step] as number));
+    return { step, waiting: facts.piles[step] ?? 0, sheets, height, sway };
   });
 
   const heights = piles.map((pile) => pile.height);
@@ -340,6 +357,11 @@ function turnOf(id: number, step = 0): number {
 /** A pile answers a sheet that lands with one short swing. */
 function swingAfter(age: number): number {
   return age < 0 || age > 1.2 ? 0 : Math.exp(-age / 0.26) * Math.sin(age * 15);
+}
+
+/** From 0 at `from` to 1 at `to`. */
+function rise(value: number, from: number, to: number): number {
+  return ease(Math.min(1, Math.max(0, (value - from) / (to - from))));
 }
 
 function ease(p: number): number {
@@ -409,7 +431,16 @@ class World {
   hand(stop: Stop, seconds: number): Place & { readonly scale: number } {
     const track = this.people.find((person) => person.name === stop.who);
     const feet = track ? this.position(track, seconds) : { x: 0, y: 0, row: 0, whole: 1 };
-    return { ...this.spot(feet, SPOT.x - STAND.x, SPOT.y - STAND.y, DESK.height, feet.row), scale: feet.whole };
+    const place = this.spot(feet, SPOT.x - STAND.x, SPOT.y - STAND.y, DESK.height, feet.row);
+    // Whoever walks to the right carries the sheet on that side.
+    const facing = track ? this.facing(track, seconds) : 1;
+    return { ...place, x: feet.x + (place.x - feet.x) * facing, scale: feet.whole };
+  }
+
+  private speed(track: PersonTrack, seconds: number): number {
+    const here = this.position(track, seconds);
+    const before = this.position(track, seconds - 0.03);
+    return here.row === before.row ? (here.x - before.x) / 0.03 / this.k : 0;
   }
 
   /** Where a sheet enters or leaves a stop. */
@@ -473,9 +504,23 @@ class World {
     };
   }
 
+  /** Who walks to the right looks to the right and turns to the desk on the last steps, unless running past it. */
+  private facing(track: PersonTrack, seconds: number): number {
+    const speed = this.speed(track, seconds);
+    if (speed <= 0) return 1;
+    const { x, row } = this.position(track, seconds);
+    const stand = iso(this.k, STAND.x, STAND.y).x;
+    let away = Infinity;
+    for (const [step] of track.at) {
+      const desk = this.furniture[step]?.desk;
+      if (desk && this.layout.stations[step + 1]?.row === row) away = Math.min(away, Math.abs(desk.x + stand - x) / this.k);
+    }
+    return 1 - 2 * rise(speed, 0, 2) * Math.max(rise(away, 0.3, 1.3), rise(speed, 26, 38));
+  }
+
   figure(track: PersonTrack, workflow: Workflow, seconds: number): Figure {
     const here = this.position(track, seconds);
-    const before = this.position(track, seconds - 0.03);
+    const speed = this.speed(track, seconds);
     return {
       name: track.name,
       index: personIndex(workflow, track.name),
@@ -486,7 +531,8 @@ class World {
       work: sample(track.work, seconds),
       check: sample(track.check, seconds),
       fix: sample(track.fix, seconds),
-      speed: here.row === before.row ? (here.x - before.x) / 0.03 / this.k : 0,
+      speed,
+      facing: this.facing(track, seconds),
     };
   }
 

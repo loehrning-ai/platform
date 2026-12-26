@@ -59,7 +59,7 @@ export function toolGraph(slug: string, locale: Locale): JsonLdGraph {
   };
 }
 
-/** The hub: both browser tools in full, the open source apps by name and address. */
+/** The hub: the browser tools in full, the open source apps by name and address. */
 export function toolsHubGraph(locale: Locale): JsonLdGraph {
   const copy = TOOLS_PAGE_COPY.hub[locale];
   return {

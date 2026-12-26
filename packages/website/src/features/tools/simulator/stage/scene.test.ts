@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { simulate } from "../engine";
 import { WEEK_MINUTES, asToday, type Workflow } from "../model";
 import { PRESET_IDS, presetWorkflow } from "../presets";
-import { stageLayout } from "./layout";
+import { stageLayout, type LayoutInput } from "./layout";
+import { lookOf } from "./looks";
 import { WEEK_SECONDS, toMinute, toSeconds } from "./pace";
 import { factsAt, peakOf, sceneAt, type Scene } from "./scene";
 
@@ -17,10 +18,10 @@ function stage(workflow: Workflow, compact = false) {
   const run = simulate(workflow, { weeks: 1, seed: 5 });
   const layout = stageLayout({
     width: compact ? 390 : 1440,
-    steps: workflow.steps.length,
+    labels: workflow.steps.map((step) => ({ name: step.name, who: step.who })),
     peak: peakOf(run, workflow),
     compact,
-    maxUnit: 40,
+    height: 260,
   });
   return { run, layout, at: (t: number) => sceneAt(run, workflow, layout, t) };
 }
@@ -94,4 +95,40 @@ it("follows a new layout with the same run", () => {
   expect(idsIn(narrow.at(1180)).sort()).toEqual(idsIn(wide.at(1180)).sort());
   expect(factsAt(wide.run, workflow, 1180)).toEqual(narrow.at(1180).facts);
   for (const figure of narrow.at(1180).people) expect(figure.x).toBeLessThan(narrow.layout.width + narrow.layout.k * 2);
+});
+
+it("says how long the oldest waiting case has been lying there", () => {
+  const workflow = presetWorkflow("angebot", "de");
+  const { run } = stage(workflow);
+  for (const t of MOMENTS) {
+    const waits = run.cases.flatMap((one) => one.segments.filter((s) => s.kind === "wait" && s.from <= t && t < s.to));
+    expect(factsAt(run, workflow, t).oldest).toBeCloseTo(Math.max(0, ...waits.map((s) => t - s.from)), 6);
+  }
+});
+
+describe("the layout", () => {
+  const labels = presetWorkflow("angebot", "de").steps.map((step) => ({ name: step.name, who: step.who }));
+  const input: LayoutInput = { width: 1440, left: 386, labels, peak: 6, compact: false, height: 254 };
+
+  it("gives a lane the height it is asked for", () => {
+    for (const height of [240, 254, 300]) expect(stageLayout({ ...input, height }).height).toBeCloseTo(height, 0);
+  });
+  it("keeps every size when a label under a step gets longer", () => {
+    const longer = labels.map((label, i) => (i === 1 ? { ...label, who: "KI, Mehmet prüft Stichproben" } : label));
+    const [before, after] = [stageLayout(input), stageLayout({ ...input, labels: longer })];
+    expect(after.k).toBe(before.k);
+    expect(after.height).toBeCloseTo(before.height, 0);
+  });
+  it("has room for the highest pile and its number", () => {
+    const { rows, sheet, pileRoom, k } = stageLayout(input);
+    expect(sheet * input.peak).toBeLessThanOrEqual(pileRoom + 0.001);
+    expect((rows[0]?.y ?? 0) - pileRoom - 0.76 * k).toBeCloseTo(38, 6);
+  });
+});
+
+it("gives the same name the same look and the six people of the firm six looks", () => {
+  expect(lookOf("Mehmet Kaya")).toEqual(lookOf("mehmet"));
+  expect(lookOf("Alex")).toEqual(lookOf(" alex "));
+  const looks = ["Jana", "Mehmet", "Tom", "Kofi", "Petra", "Ines"].map((name) => lookOf(name));
+  expect(new Set(looks.map((look) => `${look.style}${look.beard}`)).size).toBe(6);
 });
