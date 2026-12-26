@@ -17,7 +17,7 @@ const COPY = {
   de: {
     rounds: ["Artikelliste", "Großes Modell", "Mit Wissen", "Mit Regeln"],
     choose: "Runde",
-    alt: "Alle 312 Zettel, sortiert nach richtig, nachgefragt, falsch und ohne Antwort. Über die Knöpfe darunter lässt sich jede Mail auch ohne Tippen auf einen Zettel öffnen.",
+    alt: "Alle 312 Zettel, sortiert nach richtig, offen, falsch und fehlend. Über die Knöpfe darunter lässt sich jede Mail auch ohne Tippen auf einen Zettel öffnen.",
     pick: "Tipp auf einen Zettel oder spring mit den Knöpfen von Mail zu Mail.",
     before: "Mail davor",
     after: "Mail danach",
@@ -30,7 +30,7 @@ const COPY = {
   en: {
     rounds: ["List of articles", "Big model", "With knowledge", "With rules"],
     choose: "Round",
-    alt: "All 312 slips, sorted into right, asked, wrong and without an answer. The buttons below open every email without tapping a slip.",
+    alt: "All 312 slips, sorted into right, left open, wrong and missing. The buttons below open every email without tapping a slip.",
     pick: "Tap a slip or use the buttons to move from email to email.",
     before: "Email before",
     after: "Email after",

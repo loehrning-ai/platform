@@ -8,11 +8,11 @@ import { cn } from "@/lib/utils";
 
 import { AnswerOfClaude } from "../components/answer";
 import { MailSheet } from "../components/mail-sheet";
-import type { Grade, Mail, MailAnswer } from "../data/mails";
+import type { Grade, Mail } from "../data/mails";
 import week from "../data/week.json";
 import { KIND_GROUPS } from "../stage/scenes/charts";
 import { compactMail } from "./compact-mail";
-import { Slip, TurningSlip, type SlipFace } from "./slip";
+import { TurningSlip, type SlipFace } from "./slip";
 
 const SIZE = 20;
 const ROUNDS = ["haiku-liste", "haiku-regeln"] as const;
@@ -260,7 +260,7 @@ export function TestBench({ locale }: { readonly locale: Locale }) {
             <div key={shown.id} className="transition duration-300 ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none">
               <MailSheet mail={shown} locale={locale} />
               <div className={cn("mt-4", answer.grade !== "r" && "grid grid-cols-2 gap-x-6")}>
-                {answer.grade === "o" && !answer.reason ? <LeftOpen answer={answer} locale={locale} /> : <AnswerOfClaude answer={answer} locale={locale} />}
+                <AnswerOfClaude answer={answer} locale={locale} />
                 {answer.grade !== "r" && (
                   <div className="text-[1.0625rem] leading-normal">
                     <p className="font-bold">{copy.right}</p>
@@ -284,21 +284,6 @@ export function TestBench({ locale }: { readonly locale: Locale }) {
 }
 
 /** Without the rules Claude could not ask: it only left a gap, so "asks" would be wrong here. */
-function LeftOpen({ answer, locale }: { readonly answer: MailAnswer; readonly locale: Locale }) {
-  const copy = COPY[locale];
-  return (
-    <div className="text-[1.0625rem] leading-normal">
-      <p className="flex items-center gap-2 font-bold"><Slip face="open" className="h-6 w-[1.125rem] shrink-0" />{copy.grades.o}</p>
-      {answer.lines.length === 0 ? <p className="mt-2">{copy.noEntry}</p> : (
-        <ul className="mt-2 space-y-1">
-          {answer.lines.map((line, order) => (
-            <li key={order} className="tabular-nums">{line.amount === null ? copy.noAmount : `${line.amount} ×`}{line.amount === null ? ", " : " "}{line.sku === null ? copy.noArticle : `${line.sku} ${line.name}`}</li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
 
 function Step({ sign, label, disabled, onClick }: { readonly sign: string; readonly label: string; readonly disabled: boolean; readonly onClick: () => void }) {
   return (

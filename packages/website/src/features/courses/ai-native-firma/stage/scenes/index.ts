@@ -3,7 +3,7 @@ import { boardView, RATIO } from "../framing";
 import { REPORT_BARS } from "../pieces";
 import { bestCustomer } from "./best-customer";
 import { arrival, kindRows, kindRowsOf, leadRows, resultCamera, resultLabels, resultPose, SETUPS, shopColumns, type Mode, type Setup } from "./charts";
-import { claimedTwice, tenOfWeek } from "./picked";
+import { claimedTwice, hundred, tenOfWeek } from "./picked";
 import { barrierAt, flowPose, inRack, inTray, minuteAt, weekPose, type FlowPlan } from "./flow";
 
 /** Pieces and roads of the company before the last lessons add to it. */
@@ -75,6 +75,8 @@ const result = (setup: Setup): StageFrame => ({
 const firstRun: FlowPlan = { run: 24, every: 0.14, approved: 0, approveFrom: 0, approveEvery: 1, before: 0 };
 const approvals: FlowPlan = { run: 24, every: 0.001, approved: 18, approveFrom: 2, approveEvery: 0.42, before: 0 };
 
+const rubberStamp: FlowPlan = { run: 40, every: 0.001, approved: 40, approveFrom: 2, approveEvery: 0.1, before: 0 };
+
 const flow = (id: string, plan: FlowPlan, settle: number): StageFrame => ({
   id,
   camera: boardView(["mail", "claude", "slack", "erp"]),
@@ -90,7 +92,7 @@ const everything: PieceId[] = ["shops", "mail", "claude", "slack", "erp", "notio
 const everyRoad: RoadId[] = ["shops-mail", "mail-claude", "claude-slack", "slack-erp", "notion-claude", "erp-bigquery", "bigquery-claude", "bigquery-auswertung", "bigquery-crm", "ads-shops", "ads-bigquery"];
 
 /** Far enough away for the whole company. */
-const FAR = boardView(everything, 0.04);
+const FAR = boardView(everything, 0.09);
 
 /** The whole company as it stands at the end of the course. */
 const whole: StageFrame = {
@@ -98,14 +100,11 @@ const whole: StageFrame = {
   camera: FAR,
   pieces: everything,
   roads: everyRoad,
-  people: { mehmet: [7.6, 1.7], jana: [17.9, -9.4], kofi: [16.2, 1.4] },
+  people: { mehmet: [7.6, 1.7], jana: [13, -11.4], kofi: [16.2, 1.4] },
   settle: 2.6,
   pose: mostlyDone(["mail"]),
   state: () => ({ notes: 1, cards: 1, barrier: 0 }),
 };
-
-/** The same with Jana beside her report, inside the picture on every screen. */
-const wholeWithJana: StageFrame = { ...whole, people: { ...whole.people, jana: [13, -11.4] } };
 
 /** Claude in front of the pile; `notes` says how full the shelf in Notion is. */
 const shelf = (id: string, notes: number): StageFrame => ({
@@ -168,6 +167,9 @@ export const RESULT_SCENE: StageScene = {
   frames: [pile, ...SETUPS.map(result)],
 };
 
+/** Claude is gone and Mehmet types again. */
+const switchedOff = company("aus", ["shops", "mail", "desk", "erp"], ["shops-mail"], { people: { mehmet: [-1, 1.9], kofi: [16.2, 1.4] } });
+
 /**
  * One scene per lesson. The comment behind a frame is the number a lesson
  * uses in `frame`.
@@ -175,6 +177,48 @@ export const RESULT_SCENE: StageScene = {
 export const SCENES = {
   ergebnis: RESULT_SCENE,
   firma: { id: "firma", ratio: RATIO, frames: [pile, whole] },
+  // The course page: the finished company, then one picture per step.
+  kurs: {
+    id: "kurs",
+    ratio: RATIO,
+    frames: [
+      whole, // 0 where the course ends
+      pile, // 1 write down
+      company("geordnet", ["shops", "mail", "desk", "erp", "notion", "bigquery"], ["shops-mail", "erp-bigquery"], { people: { mehmet: [-1, 1.9], kofi: [16.2, 1.4] } }), // 2 put in order
+      company("uebergeben", [...LINE, "notion", "bigquery", "crm", "ads"], everyRoad.filter((road) => road !== "bigquery-auswertung"), { focus: everything }), // 3 hand over
+      result("haiku-regeln"), // 4 check
+      whole, // 5 run it
+    ],
+  },
+  // The presentation for a leadership team, one picture per slide.
+  vortrag: {
+    id: "vortrag",
+    ratio: RATIO,
+    frames: [
+      whole, // 0 title
+      hundred, // 1 a hundred companies
+      pile, // 2 one week of orders
+      lead("today"), // 3 how long they lie
+      shelf("leer", 0), // 4 Claude and an empty shelf
+      result("opus-liste"), // 5 the big model
+      shelf("voll", 1), // 6 the shelf fills up
+      result("haiku-regeln"), // 7 the small model with knowledge and rules
+      company("verbunden", [...LINE, "notion", "ads", "bigquery"], [...LINE_ROADS, "notion-claude", "ads-shops", "erp-bigquery", "ads-bigquery"], { focus: everything }), // 8 the figures in one place
+      flow("freigeben", approvals, 10.6), // 9 Mehmet approves one by one
+      lead("prepared"), // 10 how long they lie now
+      bestCustomer, // 11 the own CRM
+      claimedTwice, // 12 the ads
+      flow("durchwinken", rubberStamp, 8), // 13 the barrier stays open
+      tenOfWeek, // 14 the weekly look
+      switchedOff, // 15 without Claude
+      company("anfang", ["mail", "claude", "slack", "erp", "notion", "bigquery"], ["mail-claude", "claude-slack", "slack-erp", "notion-claude", "bigquery-claude", "erp-bigquery"]), // 16 what the start costs
+      { ...switchedOff, id: "stufe-1", camera: FAR }, // 17 to 20 the four stages
+      company("stufe-2", ["shops", "mail", "claude", "erp", "notion"], ["shops-mail", "notion-claude"], { focus: everything, people: { mehmet: [-3, -4.9], kofi: [16.2, 1.4] } }),
+      company("stufe-3", [...LINE, "notion", "bigquery"], [...LINE_ROADS, "notion-claude", "erp-bigquery", "bigquery-claude"], { focus: everything }),
+      whole,
+      pile, // 21 the first workflow
+    ],
+  },
   aufschreiben: {
     id: "aufschreiben",
     ratio: RATIO,
@@ -216,7 +260,7 @@ export const SCENES = {
       pile, // 0 today
       flow("vorbereiten", firstRun, 5.4), // 1 Claude prepares, everything stops at the barrier
       flow("freigeben", approvals, 10.6), // 2 Mehmet approves one by one
-      flow("durchwinken", { run: 40, every: 0.001, approved: 40, approveFrom: 2, approveEvery: 0.1, before: 0 }, 8), // 3 the barrier stays open
+      flow("durchwinken", rubberStamp, 8), // 3 the barrier stays open
       week("prepared"), // 4 film of the week, needs the slider "prepared"
       lead("prepared"), // 5 how long the orders lie now
     ],
@@ -258,10 +302,10 @@ export const SCENES = {
     id: "betrieb",
     ratio: RATIO,
     frames: [
-      wholeWithJana, // 0 the whole company
-      company("aus", ["shops", "mail", "desk", "erp"], ["shops-mail"], { focus: ["shops", "mail", "desk", "erp"], people: { mehmet: [-1, 1.9], kofi: [16.2, 1.4] } }), // 1 Claude is switched off, Mehmet types again
+      whole, // 0 the whole company
+      switchedOff, // 1 Claude is switched off, Mehmet types again
       company("an", LINE, LINE_ROADS), // 2 and on again
-      wholeWithJana, // 3
+      whole, // 3
       tenOfWeek, // 4 ten slips drawn from the 312 for the weekly look
     ],
   },

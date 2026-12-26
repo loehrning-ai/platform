@@ -1,0 +1,492 @@
+/* A slide measures its words in cqw, so the same slide fits the page, a
+   projector, the small picture of the speaker and a sheet of paper. */
+.deck {
+  --edge: max(3rem, calc((100cqw - 80rem) / 2 + 3rem));
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: calc(100svh - var(--nav-h));
+  transition: background-color 900ms;
+}
+
+.deck-slide,
+.slide-paper {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.deck-slide {
+  container-name: slide;
+  touch-action: pan-y;
+}
+
+.deck-board {
+  position: absolute;
+  inset: 0;
+  --stage-note: 1.35cqw;
+  --stage-big: 3.9cqw;
+}
+
+.deck-board > [role="img"] {
+  padding-left: calc(var(--edge) + 34.5cqw);
+}
+
+.deck-words {
+  position: absolute;
+  inset: 0 auto 0 var(--edge);
+  width: 33cqw;
+  animation: deck-words 700ms 250ms both;
+}
+
+@keyframes deck-words {
+  from {
+    opacity: 0;
+  }
+}
+
+.slide-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+.slide-title {
+  font-family: var(--font-headline);
+  font-size: 3.85cqw;
+  font-weight: 600;
+  line-height: 1.03;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.slide-line {
+  margin-top: 1.7cqw;
+  font-size: 1.62cqw;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.slide-choices {
+  margin-top: 2cqw;
+  border-top: 1px solid currentcolor;
+}
+
+.slide-choices li {
+  border-bottom: 1px solid currentcolor;
+  padding: 0.9cqw 0;
+  opacity: 0.72;
+  transition: opacity 500ms;
+}
+
+.slide-choices li[data-chosen] {
+  opacity: 1;
+}
+
+.slide-choices :is(button, span) {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-headline);
+  font-size: 1.9cqw;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.slide-choices span {
+  cursor: auto;
+}
+
+.slide-choices p {
+  display: none;
+  margin-top: 0.4cqw;
+  font-size: 1.4cqw;
+  line-height: 1.4;
+}
+
+.slide-choices [data-chosen] p {
+  display: block;
+}
+
+.slide-blanks {
+  margin-top: 2.2cqw;
+  display: grid;
+  gap: 1.5cqw;
+}
+
+.slide-blank span {
+  display: block;
+  font-size: 1.35cqw;
+  line-height: 1.3;
+}
+
+.slide-blank input {
+  width: 100%;
+  border-bottom: 2px solid currentcolor;
+  background: none;
+  padding: 0.3cqw 0;
+  font-size: 1.9cqw;
+  font-weight: 700;
+  outline: none;
+}
+
+.slide-blank input:focus-visible {
+  border-bottom-width: 4px;
+}
+
+.slide-link {
+  margin-top: 2.4cqw;
+}
+
+/* The row of buttons below the slide. */
+.deck-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 1.25rem 0.75rem max(2.25rem, calc((100vw - 80rem) / 2 + 2.25rem));
+  font-size: 1.0625rem;
+  transition: opacity 400ms;
+}
+
+.deck-bar button {
+  display: inline-flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 0.375rem;
+}
+
+.deck-bar button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.deck :is(button, input):focus-visible {
+  outline: 3px solid var(--day-ink);
+  outline-offset: 2px;
+}
+
+.deck-bar > span:first-of-type {
+  margin-left: 0.75rem;
+}
+
+.deck-more {
+  display: flex;
+  gap: 1.75rem;
+  margin-left: auto;
+  padding-right: max(1.75rem, calc((100vw - 80rem) / 2 + 1.75rem));
+}
+
+.deck-more button {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.deck-more button:hover {
+  text-decoration-thickness: 3px;
+}
+
+.deck:fullscreen {
+  --edge: 6cqw;
+  height: 100%;
+}
+
+.deck:fullscreen .deck-bar {
+  position: absolute;
+  inset: auto 0 0;
+}
+
+.deck[data-resting] {
+  cursor: none;
+}
+
+.deck[data-resting] .deck-bar {
+  opacity: 0;
+}
+
+/* On a phone the words stand above the board. */
+@media (width < 64rem) {
+  .deck {
+    height: calc(100svh - var(--nav-h-compact) - var(--tabbar-band-h));
+  }
+
+  .deck-slide {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .deck-board {
+    position: relative;
+    grid-row: 2;
+    margin: 0 0.5rem;
+    --stage-note: 0.9375rem;
+    --stage-big: 2.25rem;
+  }
+
+  .deck-board > [role="img"] {
+    padding-left: 0;
+  }
+
+  .deck-words {
+    position: relative;
+    inset: auto;
+    width: auto;
+    padding: 1.75rem 1.25rem 0;
+  }
+
+  .deck-words .slide-title {
+    font-size: clamp(2rem, 9cqw, 3.5rem);
+  }
+
+  .deck-words .slide-line {
+    margin-top: 0.75rem;
+    font-size: 1.125rem;
+  }
+
+  .deck-words .slide-choices {
+    margin-top: 1rem;
+  }
+
+  .deck-words .slide-choices li {
+    padding: 0.3rem 0;
+  }
+
+  .deck-words .slide-choices :is(button, span) {
+    min-height: 2.25rem;
+    font-size: 1.25rem;
+  }
+
+  .deck-words .slide-choices p {
+    margin: 0 0 0.35rem;
+    font-size: 1.0625rem;
+  }
+
+  .deck-words .slide-blanks {
+    margin-top: 1rem;
+    gap: 0.75rem;
+  }
+
+  .deck-words .slide-blank span,
+  .deck-words .slide-blank input {
+    font-size: 1.0625rem;
+  }
+
+  .deck-words .slide-link {
+    margin-top: 1.25rem;
+  }
+
+  .deck-bar {
+    padding-left: 0.6rem;
+  }
+
+  .deck-more {
+    display: none;
+  }
+}
+
+/* A slide as a picture. */
+.slide-paper {
+  aspect-ratio: 16 / 9;
+}
+
+.slide-paper .slide-text {
+  position: absolute;
+  inset: 0 auto 0 6cqw;
+  width: 33cqw;
+}
+
+.speaker {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  background: #ffffff;
+  color: #121212;
+}
+
+.speaker-notes {
+  overflow-y: auto;
+  padding: 2.5rem 3rem;
+}
+
+.speaker-notes > * {
+  max-width: 34em;
+}
+
+.speaker h1 {
+  margin: 0.5rem 0 2rem;
+  font-family: var(--font-headline);
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+}
+
+.speaker-note,
+.speaker-ask {
+  font-size: 1.5rem;
+  line-height: 1.5;
+}
+
+.speaker-note + .speaker-note {
+  margin-top: 1.25rem;
+}
+
+.speaker-ask {
+  margin-top: 2rem;
+  border-top: 1px solid currentcolor;
+  padding-top: 1.25rem;
+}
+
+.speaker-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  overflow-y: auto;
+  border-left: 1px solid #121212;
+  padding: 2.5rem 1.5rem 1.5rem;
+}
+
+.speaker-next {
+  width: 62%;
+}
+
+.speaker-next > p {
+  margin-bottom: 0.4rem;
+}
+
+.speaker-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+
+.speaker-bar [role="timer"] strong {
+  display: block;
+  font-family: var(--font-headline);
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.speaker-bar button:disabled {
+  opacity: 0.4;
+}
+
+@media (width < 56rem) {
+  .speaker {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .speaker-side {
+    border-left: 0;
+  }
+}
+
+.handout-slides {
+  display: grid;
+  gap: 4rem;
+  margin: 2rem 0 4rem;
+}
+
+.handout-slides h3 {
+  font-family: var(--font-headline);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.handout-notes {
+  max-width: 70ch;
+  margin-top: 1.25rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.handout-notes p + p {
+  margin-top: 0.75rem;
+}
+
+.handout-number {
+  font-weight: 700;
+}
+
+@media (width >= 64rem) {
+  .handout-slides li {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .handout-notes {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck,
+  .deck-words {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* One slide per sheet, the notes below it. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  body:has(.handout) :is(.deck, footer, [data-nav-header-row], [data-mobile-tab-bar], [data-scroll-progress], .skip-link),
+  body:has(.handout) header,
+  .handout > :not(details),
+  .handout summary {
+    display: none !important;
+  }
+
+  .handout,
+  .handout details {
+    margin: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .handout-slides {
+    display: block;
+    margin: 0;
+  }
+
+  .handout-slides li {
+    display: block;
+    break-after: page;
+  }
+
+  .handout-slides li:last-child {
+    break-after: auto;
+  }
+
+  .handout-slides .slide-paper {
+    width: 225mm;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .handout-notes {
+    max-width: none;
+    margin-top: 5mm;
+    columns: 2;
+    column-gap: 10mm;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+}

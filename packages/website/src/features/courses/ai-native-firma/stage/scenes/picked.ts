@@ -94,3 +94,29 @@ export const tenOfWeek: StageFrame = {
     { id: "ten", at: [samples[shape].left, samples[shape].foot + samples[shape].gap - 1.4, 0], count: DRAWN, text: { de: "liest Mehmet nach", en: "Mehmet reads again" }, align: "left", size: "big" },
   ],
 };
+
+/* ------------------------------------------------------------------ *
+ * A hundred companies, one slip each. The last nine carry a tick.
+ * ------------------------------------------------------------------ */
+
+const COMPANIES = 100;
+const WITHOUT_EFFECT = 91;
+
+export const hundred: StageFrame = {
+  id: "hundert",
+  camera: { wide: flat(0, 0, 35), tall: flat(0, 0, 18.4) },
+  settle: 2,
+  pose: (index, _, { shape }) => {
+    const [dx, dy, scale] = shape === "wide" ? [1.12, 1.45, 1.5] : [1.02, 1.32, 1.36];
+    const at = index % COMPANIES;
+    const place = { x: ((at % 10) - 4.5) * dx, y: (Math.floor(at / 10) - 4.5) * dy, z: 0, scale };
+    return index < COMPANIES ? { ...place, tone: at < WITHOUT_EFFECT ? "paper" : "right" } : { ...place, show: 0 };
+  },
+  labels: ({ shape }) => {
+    const [left, top, bottom] = shape === "wide" ? [-5.6, -8.3, 8.3] : [-5.1, -7.5, 7.5];
+    return [
+      { id: "ohne", at: [left, top, 0], count: WITHOUT_EFFECT, text: { de: "keine Wirkung", en: "no effect" }, align: "left", size: "big" },
+      { id: "mit", at: [-left, bottom, 0], count: COMPANIES - WITHOUT_EFFECT, text: { de: "eine Wirkung", en: "an effect" }, align: "right", size: "big" },
+    ];
+  },
+};

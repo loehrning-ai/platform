@@ -27,8 +27,8 @@ export const STEPS: readonly CourseStep[] = [
     band: "apricot",
     title: { de: "Aufschreiben", en: "Write it down" },
     result: {
-      de: "Du kennst einen Ablauf in Zahlen: wie oft, wie lange, wie viele Fehler.",
-      en: "You know one workflow in numbers: how often, how long, how many errors.",
+      de: "Ihr kennt einen Ablauf in Zahlen.",
+      en: "You know one workflow in numbers.",
     },
   },
   {
@@ -36,8 +36,8 @@ export const STEPS: readonly CourseStep[] = [
     band: "sky",
     title: { de: "Ordnen", en: "Put in order" },
     result: {
-      de: "Das Wissen steht in Notion, die Zahlen liegen in BigQuery.",
-      en: "What people know is written down in Notion, the figures are in BigQuery.",
+      de: "Wissen steht in Notion, Zahlen liegen in BigQuery.",
+      en: "Knowledge is in Notion, figures are in BigQuery.",
     },
   },
   {
@@ -45,8 +45,8 @@ export const STEPS: readonly CourseStep[] = [
     band: "pink",
     title: { de: "Übergeben", en: "Hand over" },
     result: {
-      de: "Claude bereitet vor, ein Mensch mit Namen gibt frei.",
-      en: "Claude prepares, a person with a name approves.",
+      de: "Claude bereitet vor, ein Mensch gibt frei.",
+      en: "Claude prepares, a person approves.",
     },
   },
   {
@@ -54,7 +54,7 @@ export const STEPS: readonly CourseStep[] = [
     band: "acid",
     title: { de: "Prüfen", en: "Check" },
     result: {
-      de: "Du weißt, was Claude falsch macht und ob es sich lohnt.",
+      de: "Ihr wisst, was Claude falsch macht und ob es sich lohnt.",
       en: "You know what Claude gets wrong and whether it pays.",
     },
   },
@@ -63,7 +63,7 @@ export const STEPS: readonly CourseStep[] = [
     band: "blue",
     title: { de: "Betreiben", en: "Run it" },
     result: {
-      de: "Der Ablauf hat eine verantwortliche Person und einen Aus-Schalter.",
+      de: "Der Ablauf gehört jemandem und hat einen Aus-Schalter.",
       en: "The workflow has an owner and an off switch.",
     },
   },
@@ -148,7 +148,23 @@ export const COURSE = {
   minutes,
   title: { de: "Mach deine Firma AI native", en: "Make your company AI native" } satisfies Text,
   summary: {
-    de: "Acht Lektionen, eine Firma, 312 Bestellungen. Am Ende steht euer eigener Plan.",
-    en: "Eight lessons, one company, 312 orders. At the end you have a plan of your own.",
+    de: "Eine Firma, 312 Bestellungen, acht Lektionen. Am Ende steht dein eigener Plan.",
+    en: "One company, 312 orders, eight lessons. At the end you have a plan of your own.",
+  } satisfies Text,
+  /** For search results. */
+  description: {
+    de: "Kostenloser Kurs in acht Lektionen: So wird eine Firma mit Claude, Slack, Notion, BigQuery, eigenem CRM, Google Ads und Meta Schritt für Schritt AI native.",
+    en: "Free course in eight lessons: how a company becomes AI native step by step with Claude, Slack, Notion, BigQuery, its own CRM, Google Ads and Meta.",
+  } satisfies Text,
+} as const;
+
+/** The same story for a leadership team, as slides. */
+export const DECK = {
+  href: "/praesentationen/ai-native-firma",
+  title: { de: "Was es heißt, AI\u00a0native zu werden", en: "What it means to become AI\u00a0native" } satisfies Text,
+  summary: { de: "Eine Präsentation, 20 Minuten, mit Sprechnotizen.", en: "One presentation, 20 minutes, with speaker notes." } satisfies Text,
+  description: {
+    de: "Kostenlose Präsentation für die Leitung: 19 Folien mit Sprechnotizen, vom ersten Ablauf bis zu Kosten und Entscheidung. Zum Vorführen und Ausdrucken.",
+    en: "Free presentation for a leadership team: 19 slides with speaker notes, from the first workflow to costs and a decision. To show and to print.",
   } satisfies Text,
 } as const;

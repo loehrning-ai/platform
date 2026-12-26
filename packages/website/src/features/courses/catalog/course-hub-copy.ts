@@ -17,57 +17,43 @@ export function numberWord(locale: Locale, count: number): string {
 
 export const COURSE_HUB_COPY = {
   de: {
-    metadataTitle: "KI-Kurse: Grundlagen, visuelles Lernen und Workshops",
+    metadataTitle: "Kurse: Mach deine Firma AI native",
     metadataDescription:
-      "Acht Kurse auf Deutsch und Englisch, alle kostenlos, dazu Workshops und ein Buch. Jeder Kurs nennt Dauer, Stufe und Kontopflicht, die Kurse zum visuellen Lernen ihren Quellstand auf GitHub.",
-    metadataImageAlt:
-      "loehrning.ai Kursübersicht mit Grundlagenpfad und visuellem Lernen",
-    kicker: (count: number) => `${count} Kurse · Deutsch und Englisch`,
-    heading: "Kostenlose KI-Kurse für den Arbeitsalltag",
-    intro:
-      "Vier Grundlagenkurse helfen dir bei der Arbeit mit KI. Vier weitere behandeln Daten und KI-Betrieb mit vielen Übungen.",
-    firstStep: "Unsicher, wo du stehst?",
-    /** The same question on a phone under 430px, so it and the link share one line. */
-    firstStepShort: "Unsicher?",
-    checkLabel: (count: number) =>
-      `Zum KI-Check mit ${numberWord("de", count)} Fragen`,
-    workshopsHeading: "Lieber an einem Fall arbeiten?",
-    workshopsBody: (count: number) =>
-      `In jedem der ${numberWord("de", count)} Workshops arbeitest du mit einer erfundenen Firma, ihren Zahlen und Dateien zum Herunterladen.`,
-    workshopsAction: "Workshops ansehen",
-    accessHeading: "Kosten und Konto",
-    /** One cost note at every width: price, the two reasons for an account, the certificate status. */
-    accessBody:
-      "Alle Kurse sind kostenlos, ihre Bestätigungen sind nicht akkreditiert. Ein Konto brauchst du nur für die vier Grundlagenkurse, damit dein Fortschritt bleibt, und für das Buch-PDF.",
-    accessAction: "Lernkonto anlegen",
-    /** In place of the action where this deployment has no sign-in. */
-    accessUnavailable:
-      "Die Anmeldung ist hier nicht verfügbar. Alles andere kannst du ohne Konto nutzen.",
+      "Ein Kurs für die ganze Firma, eine Präsentation für die Leitung und acht Kurse zum Alleinlernen. Alle kostenlos, auf Deutsch und Englisch.",
+    metadataImageAlt: "Kurse von loehrning.ai: Mach deine Firma AI native",
+    kicker: (count: number) => `Dazu ${count} Kurse zum Alleinlernen · Deutsch und Englisch`,
+    heading: "Ein Kurs für die ganze Firma",
+    intro: "Acht Lektionen zeigen an einer Firma, wie sie AI native wird. Etwa eine Stunde, kostenlos, ohne Anmeldung.",
+    action: "Zum Kurs",
+    picture: "Bestellzettel laufen vom Postfach zu Claude und weiter zu Slack. Dort öffnet Mehmet die Schranke, dann gehen sie in die Warenwirtschaft.",
+    deckHeading: "20 Minuten für die Leitung",
+    deckIntro: "Eine Präsentation zum Vorführen, mit Sprechnotizen.",
+    deckAction: "Zur Präsentation",
+    deckPicture: "312 Bestellungen, geprüft: 310 richtig, 2 offen, keine falsch.",
+    aloneHeading: "Für dich allein",
+    aloneIntro: "Vier Kurse für die Arbeit mit KI. Kostenlos, mit Konto, damit dein Fortschritt bleibt.",
+    /** In place of the account where this deployment has no sign-in. */
+    aloneUnavailable: "Die Anmeldung ist hier nicht verfügbar.",
+    technicalHeading: "Vier Kurse zu Daten und Technik, ohne Konto",
   },
   en: {
-    metadataTitle: "AI courses: foundations, visual learning, and workshops",
+    metadataTitle: "Courses: make your company AI native",
     metadataDescription:
-      "Eight free AI courses in English and German, plus workshops and a book. Each course lists duration, level and whether you need an account.",
-    metadataImageAlt:
-      "loehrning.ai course catalogue with a foundation path and visual learning",
-    kicker: (count: number) => `${count} courses · English and German`,
-    heading: "Free AI courses for everyday work",
-    intro:
-      "Four foundation courses help you work with AI. Four more cover data and AI operations with plenty of exercises.",
-    firstStep: "Unsure where you stand?",
-    firstStepShort: "Unsure?",
-    checkLabel: (count: number) =>
-      `Take the AI check, ${numberWord("en", count)} questions`,
-    workshopsHeading: "Rather work through a case?",
-    workshopsBody: (count: number) =>
-      `Each of the ${numberWord("en", count)} workshops gives you a made-up company, its numbers and files to download.`,
-    workshopsAction: "See the workshops",
-    accessHeading: "Cost and account",
-    accessBody:
-      "All courses are free, and their certificates are not accredited. You need an account only for the four foundation courses, to keep your progress, and the book PDF.",
-    accessAction: "Create a learning account",
-    accessUnavailable:
-      "Sign-in isn't available here. Everything else works without an account.",
+      "One course for the whole company, one presentation for the leadership team and eight courses to take alone. All free, in English and German.",
+    metadataImageAlt: "Courses from loehrning.ai: make your company AI native",
+    kicker: (count: number) => `Plus ${count} courses to take alone · English and German`,
+    heading: "One course for the whole company",
+    intro: "Eight lessons show, with one company, how it becomes AI native. About an hour, free, no sign-in.",
+    action: "Go to the course",
+    picture: "Order slips move from the inbox to Claude and on to Slack. There Mehmet opens the barrier, and they go into the stock system.",
+    deckHeading: "20 minutes for the leadership team",
+    deckIntro: "A presentation to show, with speaker notes.",
+    deckAction: "Go to the presentation",
+    deckPicture: "312 orders, checked: 310 right, 2 left open, none wrong.",
+    aloneHeading: "On your own",
+    aloneIntro: "Four courses for working with AI. Free, with an account, so your progress stays.",
+    aloneUnavailable: "Sign-in isn’t available here.",
+    technicalHeading: "Four courses on data and technology, no account",
   },
 } as const satisfies Readonly<
   Record<Locale, Record<string, string | ((count: number) => string)>>

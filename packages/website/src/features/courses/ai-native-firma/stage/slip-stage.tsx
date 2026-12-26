@@ -11,8 +11,9 @@ import { BANDS, type Band } from "./bands";
 import { clamp, createView } from "./camera";
 import { advance, CHANGE_TIME, paintStage, type Snapshot } from "./render";
 import { SCENES, type SceneId } from "./scenes";
+import { stillMarkup } from "./still";
 import { SLIP_COUNT } from "./scenes/poses";
-import { canvasSurface, svgSurface } from "./surface";
+import { canvasSurface } from "./surface";
 import type { Camera, Params, Shape, StageContext, StageScene } from "./types";
 
 /** In a box this high for its width, orders run from top to bottom. */
@@ -30,16 +31,6 @@ const NO_PARAMS: Params = {};
 const turned = (camera: Camera, degrees: number): Camera => ({ ...camera, yaw: camera.yaw + degrees * clamp((85 - camera.pitch) / 40) });
 
 const quiet = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function stillPicture(scene: StageScene, frame: number, band: Band, locale: Locale, params: Params) {
-  const width = 1200;
-  const height = width * scene.ratio.wide;
-  const surface = svgSurface();
-  const chosen = scene.frames[frame]!;
-  const snapshot = advance(null, chosen, chosen.settle, SLIP_COUNT, { shape: "wide", params });
-  paintStage(surface, snapshot, { width, height, ratio: scene.ratio.wide, locale, ...BANDS[band], plain: true });
-  return surface.markup();
-}
 
 export interface SlipStageProps {
   readonly scene: SceneId;
@@ -211,7 +202,7 @@ export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = N
   const height = box?.height ?? 100 * ratio;
   const view = createView(current.camera[shape], width, height, ratio, box?.left);
   // On the server only: the browser paints the same picture into the canvas.
-  const still = typeof window === "undefined" ? stillPicture(scene, frame, band, locale, params) : "";
+  const still = typeof window === "undefined" ? stillMarkup({ scene: sceneId, frame, band, locale, params, width: 1200, height: 1200 * scene.ratio.wide, plain: true }) : "";
 
   return (
     <div
@@ -245,7 +236,7 @@ export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = N
             aria-hidden="true"
             className={cn(
               "pointer-events-none absolute whitespace-nowrap leading-none motion-safe:animate-[stage-label_500ms_1700ms_both]",
-              label.size === "name" ? "text-[1.0625rem] font-bold tabular-nums" : "text-[0.9375rem] sm:text-[1.0625rem]",
+              label.size === "name" ? "font-bold tabular-nums [font-size:var(--stage-note,1.0625rem)]" : "[font-size:var(--stage-note,0.9375rem)] sm:[font-size:var(--stage-note,1.0625rem)]",
             )}
             style={{
               left: `${(x / width) * 100}%`,
@@ -254,7 +245,7 @@ export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = N
             }}
           >
             {label.count !== undefined && (
-              <strong className={cn("tabular-nums", label.size === "big" ? "mr-1 font-headline text-4xl font-semibold sm:text-5xl" : "font-bold")}>{label.count} </strong>
+              <strong className={cn("tabular-nums", label.size === "big" ? "mr-1 font-headline font-semibold [font-size:var(--stage-big,2.25rem)] sm:[font-size:var(--stage-big,3rem)]" : "font-bold")}>{label.count} </strong>
             )}
             {label.text[locale]}
           </span>

@@ -87,7 +87,7 @@ export function resultPose(setup: Setup, index: number, shape: Shape): SlipPose 
 
 const OUTCOME_NAMES: Record<Outcome, Text> = {
   r: { de: "richtig", en: "right" },
-  o: { de: "nachgefragt", en: "asked" },
+  o: { de: "offen", en: "left open" },
   w: { de: "falsch", en: "wrong" },
   m: { de: "fehlen", en: "missing" },
 };
@@ -152,7 +152,7 @@ export function rowsOf(groups: readonly Group[], groupOf: (index: number) => str
       } else {
         // Number and name continue the last row of slips, or start a new one.
         const inLast = list.length % perRow || perRow;
-        const room = inLast <= perRow - 15;
+        const room = inLast <= perRow - 16;
         if (!room) rows += 1;
         labels.push({ id: group.id, at: [room ? left + inLast * step[0] + 0.05 : left - 0.2, top + (rows - 1) * step[1] + (room ? 0 : 0.1), 0], count: list.length, text: group.text, align: "left", size: "note" });
       }

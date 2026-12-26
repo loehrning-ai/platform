@@ -85,6 +85,7 @@ const restrictedImports = (...patterns) => [
 /** One entry per feature: the other features it may read. Its own files use relative paths or its own alias. */
 const FEATURES = [
   { feature: "courses", reads: ["workshops/catalog"] },
+  { feature: "presentations", reads: ["courses/ai-native-firma"] },
   { feature: "books", reads: ["courses/progress"] },
   { feature: "open-source", reads: [] },
   { feature: "ki-check", reads: ["courses/catalog", "courses/core"] },

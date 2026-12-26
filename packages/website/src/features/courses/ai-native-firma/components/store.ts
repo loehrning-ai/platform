@@ -55,3 +55,9 @@ export function useStored(key: string): readonly [string | null, (value: string)
 export const guessKey = (id: string) => `guess:${id}`;
 export const planKey = (id: string) => `plan:${id}`;
 export const doneKey = (slug: string) => `done:${slug}`;
+
+/** The lessons this browser has seen to the end. */
+export function useDone(slugs: readonly string[]): ReadonlySet<string> {
+  const done = useSyncExternalStore(subscribe, () => slugs.filter((slug) => read(doneKey(slug))).join(), () => "");
+  return new Set(done.split(","));
+}
