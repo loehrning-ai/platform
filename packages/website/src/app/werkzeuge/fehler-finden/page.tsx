@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
+import { toolsPageMetadata } from "@/features/tools/page-metadata";
 import { ReviewPage } from "@/features/tools/review/review-page";
-import { TOOLS_PAGE_COPY } from "@/features/tools/page-copy";
+import { toolGraph } from "@/features/tools/structured-data";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { createPublicPageMetadata } from "@/lib/seo/page-metadata";
+import { JsonLd } from "@/lib/seo/json-ld";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getRequestLocale();
-  return createPublicPageMetadata({ ...TOOLS_PAGE_COPY.review[locale], path: "/werkzeuge/fehler-finden", locale });
+  return toolsPageMetadata("review", "/werkzeuge/fehler-finden", await getRequestLocale());
 }
 
 export default async function ReviewRoute() {
-  return <ReviewPage locale={await getRequestLocale()} />;
+  const locale = await getRequestLocale();
+  return (
+    <>
+      <JsonLd data={toolGraph("fehler-finden", locale)} id="fehler-finden-jsonld" />
+      <ReviewPage locale={locale} />
+    </>
+  );
 }

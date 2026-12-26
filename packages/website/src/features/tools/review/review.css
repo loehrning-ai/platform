@@ -1,0 +1,97 @@
+/*
+ * Motion of the test "Fehler finden" and the printed checklist. A decision
+ * moves the draft: approved ones leave to the right, returned ones to the
+ * left. In the result the wrong drafts that went out come back the same way,
+ * and a pen marks the place. Transform, opacity and dash offset only.
+ */
+@keyframes review-lay {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes review-approve {
+  to {
+    opacity: 0;
+    transform: translateX(55%);
+  }
+}
+
+@keyframes review-return {
+  to {
+    opacity: 0;
+    transform: translateX(-55%);
+  }
+}
+
+@keyframes review-clear {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes review-back {
+  from {
+    transform: translateX(70vw);
+  }
+}
+
+@keyframes review-pen {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.review-pen path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .review-lay {
+    animation: review-lay 220ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .review-approve {
+    animation: review-approve 240ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+  }
+
+  .review-return {
+    animation: review-return 240ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+  }
+
+  .review-clear {
+    animation: review-clear 200ms linear forwards;
+  }
+
+  .review-back {
+    animation: review-back 450ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: var(--review-delay, 0ms);
+  }
+
+  .review-pen path {
+    animation: review-pen 420ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+    animation-delay: var(--review-pen-delay, 0ms);
+  }
+}
+
+/* The button "Checkliste drucken" sets the attribute for one print. */
+@media print {
+  html[data-print="review-checklist"]
+    body
+    :not(:has([data-print-sheet]), [data-print-sheet], [data-print-sheet] *) {
+    display: none !important;
+  }
+
+  html[data-print="review-checklist"] [data-print-sheet] {
+    max-width: none;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  /* The global print rule turns every border light grey. */
+  html[data-print="review-checklist"] [data-print-sheet] * {
+    border-color: #121212 !important;
+  }
+}

@@ -70,6 +70,11 @@ const PUBLIC_INDEXABLE_PATHS = [
   // The kit page of a workshop with a kit block (a page, not a bundle file); it
   // precedes the /workshops/:slug/:path* bundle pattern below.
   "/workshops/:slug/kit",
+  // Tools a company runs in the browser. Each one has its own route folder;
+  // src/features/tools/catalog.ts lists them for the pages.
+  "/werkzeuge",
+  "/werkzeuge/ablauf-simulator",
+  "/werkzeuge/fehler-finden",
   "/open-source",
   "/open-source/lizenzrichtlinie",
   "/open-source/:kind/:slug",
@@ -295,9 +300,11 @@ const PUBLIC_ASSET_PATHS = [
 // speaker notes or an old guide. They stay public assets for crawling but
 // revalidate hourly. Only /workshops/:slug/assets/ above stays immutable.
 // The test papers are redrawn in place too when a task is corrected.
+// So are the pictures of the tools whenever a tool's interface changes.
 const REVALIDATING_ASSET_PATHS = [
   "/workshops/:slug/:path*",
   "/lab/papers/:path*",
+  "/tools/:path*",
 ] as const;
 
 // File-convention OG/Twitter images emit as .png, both at the root and under
@@ -781,7 +788,15 @@ export const CRAWL_CONTRACT: readonly CrawlRoute[] = [
   ...PUBLIC_INDEXABLE_PATHS.map((path) =>
     route(path, "public-indexable", "Public canonical HTML for search and AI retrieval.", {
       priority:
-        path === "/" ? 1 : path === "/tests" ? 0.9 : path === "/kurse" ? 0.85 : 0.6,
+        path === "/"
+          ? 1
+          : path === "/tests"
+            ? 0.9
+            : path === "/kurse"
+              ? 0.85
+              : path.startsWith("/werkzeuge")
+                ? 0.8
+                : 0.6,
       changeFrequency:
         path === "/" || path === "/tests" || path === "/kurse" || path === "/blog"
           ? "weekly"
@@ -812,7 +827,7 @@ export const CRAWL_CONTRACT: readonly CrawlRoute[] = [
     }),
   ),
   ...REVALIDATING_ASSET_PATHS.map((path) =>
-    route(path, "public-assets", "Public workshop bundle file or test paper, republished in place; revalidates instead of caching immutably.", {
+    route(path, "public-assets", "Public workshop bundle file, test paper or tool picture, republished in place; revalidates instead of caching immutably.", {
       includeInSitemap: false,
       cache: "public-short",
     }),

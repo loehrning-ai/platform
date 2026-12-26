@@ -29,6 +29,7 @@ Every product area is one folder. A feature uses relative paths or its own `@/fe
 | `books/` | `library/` (the overview), `reader/`, `figures/`, `explorer/`, `book-pdf/`, `lib/` | `courses/progress` |
 | `open-source/` | The tool pages and the artifact registry | none |
 | `ki-check/` | The self-assessment | `courses/catalog`, `courses/core` |
+| `tools/` | `catalog.ts` (every tool and the step of the path it helps with), `hub/` (the page `/werkzeuge`), `simulator/` (the workflow simulator with its engine), `review/` (the test of the person who checks), titles and JSON-LD of these pages | none |
 | `workshops/` | `catalog/` (the workshop and demo registries), `components/` (workshop pages, stage, kit page), `demos/` (what all demos share: page shell, hub, Glas, Claude scene), and one folder for each workshop | `courses/core` |
 | `account/` | `login/`, `overview/` (`/konto`), `privacy/`, `progress-sync/`, `statistics/`, `cv-engine/` (the handover to the hosted tool) | `courses/catalog`, `courses/core`, `courses/progress`, `open-source/lib` |
 | `ai-access/` | `mcp/` (tools, resources and bearer check of `/api/mcp`), `agent-store/` (tokens, audit rows), `keys/` (stored provider keys), `chat/`, `consent/`, `settings/` (`/konto/ki`), `help/` | `books/lib`, `courses/catalog`, `courses/core`, `courses/progress`, `open-source/lib`, `workshops/catalog` |
@@ -62,6 +63,7 @@ All paths in this table without a root folder are inside `packages/website`.
 | Demo | `src/features/workshops/<slug>/demo/` (components, hub tile) and `src/features/workshops/<slug>/case/` (data, logic, copy, intro) | Recorded runs in `content/recordings/<slug>/claude-runs/` | `src/features/workshops/catalog/demos.ts` and a route folder `src/app/demos/<slug>/`. `src/features/workshops/demos/components/demo-contract.test.ts` checks the folder contract. |
 | Course | `src/features/courses/<course>/` for the parts that only this course has | `content/<course>/`, with the English version in `en/`. The visual-learning courses keep their lessons as code in their feature folder. | `src/features/courses/catalog/catalog.ts`, for account-backed courses also `config.ts` and `data.ts` in `src/features/courses/core/`. Routes are in `src/app/<course>/` or `src/app/kurse/open-source/<course>/`. |
 | Article | `src/features/blog/articles/<slug>/` | The text sits in the article's `sections/` | `src/features/blog/lib/blog-metadata.ts` first, then `src/app/blog/<slug>/` |
+| Browser tool | `src/features/tools/<tool>/`. Calculations are plain functions without React, with their own tests. | The picture `public/tools/<slug>.webp` (16:10) and its record in `ASSET_MANIFEST.json` | `src/features/tools/catalog.ts` and `page-copy.ts`, a route folder `src/app/werkzeuge/<slug>/`, and the path in `src/lib/crawl/contract.ts` and `src/lib/i18n/content-parity.ts` |
 | Account page | A folder in `src/features/account/`, or in `src/features/ai-access/` when the page is about the learner's own AI | none | `src/app/konto/<page>/`, with its endpoints in `src/app/api/account/` |
 | Product area | A new folder in `src/features/` and a `reads` entry for it in `eslint.config.mjs`. Without the entry lint stops with an error. | `content/<area>/` | `src/app/<area>/` |
 
@@ -73,6 +75,7 @@ Content registries are the source of truth. The paths are inside `packages/websi
 - `src/features/books/lib/books.ts` for books;
 - `src/features/workshops/catalog/workshops.ts` for workshops;
 - `src/features/workshops/catalog/demos.ts` for demonstrations;
+- `src/features/tools/catalog.ts` for the browser tools under `/werkzeuge`;
 - `src/lib/vorlagen/registry.ts` for templates;
 - the folders in `content/skills/` for skills, read by `src/lib/skills/registry.ts`;
 - `src/features/blog/lib/blog-metadata.ts` for articles;

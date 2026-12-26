@@ -11,7 +11,7 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
   `src/features/workshops/catalog/demos.ts`,
   `src/features/blog/lib/blog-metadata.ts`, `src/features/courses/catalog/catalog.ts`,
   `src/features/open-source/lib/artifacts.ts`).
-- Generated from the canonical content date: 2026-12-25. Owner of every page: Tim Löhr.
+- Generated from the canonical content date: 2026-12-26. Owner of every page: Tim Löhr.
 - This is a mechanically generated publication inventory, not a fabricated
   keyword, schema, or internal-link audit. It includes only values proved by
   the crawl contract, source files, and typed content catalogs. Generation
@@ -19,38 +19,41 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 
 ## Indexable pages (class: public-indexable)
 
-### Static pages (28)
+### Static pages (31)
 
 | Canonical URL | Source/proof asset | Freshness evidence | In sitemap | Owner |
 | --- | --- | --- | --- | --- |
-| https://loehrning.ai | src/app/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/tests | src/app/tests/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/so-teste-ich | src/app/so-teste-ich/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/einstieg | src/app/einstieg/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/ki-check | src/app/ki-check/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/kurse | src/app/kurse/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/kurse/open-source/data-infrastructure | src/app/kurse/open-source/data-infrastructure/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/kurse/open-source/data-engineering-fundamentals | src/app/kurse/open-source/data-engineering-fundamentals/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/kurse/open-source/data-science | src/app/kurse/open-source/data-science/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/kurse/open-source/ai-native-operator | src/app/kurse/open-source/ai-native-operator/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/ki-fuehrerschein | src/app/ki-fuehrerschein/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/eu-ai-act-kurs | src/app/eu-ai-act-kurs/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/ai-native | src/app/ai-native/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/ki-und-gesellschaft | src/app/ki-und-gesellschaft/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/blog | src/app/blog/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/buecher | src/app/buecher/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/demos | src/app/demos/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/workshops | src/app/workshops/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/open-source | src/app/open-source/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/open-source/lizenzrichtlinie | src/app/open-source/lizenzrichtlinie/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/open-source/tools/cv-engine/live | src/app/open-source/tools/cv-engine/live/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/ueber-mich | src/app/ueber-mich/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/neuigkeiten | src/app/neuigkeiten/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/hilfe | src/app/hilfe/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/hilfe/eigene-ki | src/app/hilfe/eigene-ki/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/impressum | src/app/impressum/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/datenschutz | src/app/datenschutz/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
-| https://loehrning.ai/bot | src/app/bot/page.tsx | canonical content date 2026-12-25 | yes | Tim Löhr |
+| https://loehrning.ai | src/app/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/tests | src/app/tests/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/so-teste-ich | src/app/so-teste-ich/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/einstieg | src/app/einstieg/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/ki-check | src/app/ki-check/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/kurse | src/app/kurse/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/kurse/open-source/data-infrastructure | src/app/kurse/open-source/data-infrastructure/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/kurse/open-source/data-engineering-fundamentals | src/app/kurse/open-source/data-engineering-fundamentals/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/kurse/open-source/data-science | src/app/kurse/open-source/data-science/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/kurse/open-source/ai-native-operator | src/app/kurse/open-source/ai-native-operator/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/ki-fuehrerschein | src/app/ki-fuehrerschein/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/eu-ai-act-kurs | src/app/eu-ai-act-kurs/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/ai-native | src/app/ai-native/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/ki-und-gesellschaft | src/app/ki-und-gesellschaft/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/blog | src/app/blog/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/buecher | src/app/buecher/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/demos | src/app/demos/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/workshops | src/app/workshops/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/werkzeuge | src/app/werkzeuge/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/werkzeuge/ablauf-simulator | src/app/werkzeuge/ablauf-simulator/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/werkzeuge/fehler-finden | src/app/werkzeuge/fehler-finden/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/open-source | src/app/open-source/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/open-source/lizenzrichtlinie | src/app/open-source/lizenzrichtlinie/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/open-source/tools/cv-engine/live | src/app/open-source/tools/cv-engine/live/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/ueber-mich | src/app/ueber-mich/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/neuigkeiten | src/app/neuigkeiten/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/hilfe | src/app/hilfe/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/hilfe/eigene-ki | src/app/hilfe/eigene-ki/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/impressum | src/app/impressum/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/datenschutz | src/app/datenschutz/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
+| https://loehrning.ai/bot | src/app/bot/page.tsx | canonical content date 2026-12-26 | yes | Tim Löhr |
 
 ### Blog posts (2)
 
@@ -83,13 +86,13 @@ cd packages/website && bun scripts/generate-page-inventory.mjs
 
 | Canonical URL | Title | Description | Source/proof asset | Freshness evidence | Owner |
 | --- | --- | --- | --- | --- | --- |
-| https://loehrning.ai/demos/ki-prognosen-einschaetzen | Die Fehlerliste | Du prüfst die Prognose deines Tools an ihren eigenen alten Fehlern und legst fest, wann sie ohne Freigabe in… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-25 | Tim Löhr |
-| https://loehrning.ai/demos/geschaeftsberichte-mit-ki-lesen | Eine Datei, drei Antworten | Eine Datei aus dem Workshop-Kit, eine Frage, drei richtig gerechnete Antworten. Danach legst du eine eigene K… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-25 | Tim Löhr |
-| https://loehrning.ai/demos/datenbereitschaft-fuer-ki | Die Fragekarte | Eine richtige Datei, eine falsche Tabelle: Fünf Kästchen fangen den Fehler, bevor die Zahl weitergeht. Am End… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-25 | Tim Löhr |
-| https://loehrning.ai/demos/esg-berichte-mit-ki | Nachweisprobe | Ein Ordner, drei Anfragen, eine nachgereichte Rechnung. Du verbindest jede Antwort mit der Zeile, die sie bel… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-25 | Tim Löhr |
-| https://loehrning.ai/demos/audit-vorbereitung-mit-ki | Ordner und Register | Dreizehn Fragen des Arbeitsinspektors, ein Ordner mit den Papieren einer erfundenen Firma. Rate den Status de… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-25 | Tim Löhr |
-| https://loehrning.ai/demos/angebote-mit-ki-vergleichen | Die Vergleichsbasis | Drei Angebote, eine Basis: gleiche Menge, je Stück, bis ins Werk, mit Einmalkosten und Skonto. Schätz zuerst,… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-25 | Tim Löhr |
-| https://loehrning.ai/demos/ursachen-mit-ki-finden | Schichten und Bohrung | Ein erfundener Onlineshop verliert Bestellungen aus Deutschland. Du wählst zuerst deinen Verdacht, testest fü… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-25 | Tim Löhr |
+| https://loehrning.ai/demos/ki-prognosen-einschaetzen | Die Fehlerliste | Du prüfst die Prognose deines Tools an ihren eigenen alten Fehlern und legst fest, wann sie ohne Freigabe in… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-26 | Tim Löhr |
+| https://loehrning.ai/demos/geschaeftsberichte-mit-ki-lesen | Eine Datei, drei Antworten | Eine Datei aus dem Workshop-Kit, eine Frage, drei richtig gerechnete Antworten. Danach legst du eine eigene K… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-26 | Tim Löhr |
+| https://loehrning.ai/demos/datenbereitschaft-fuer-ki | Die Fragekarte | Eine richtige Datei, eine falsche Tabelle: Fünf Kästchen fangen den Fehler, bevor die Zahl weitergeht. Am End… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-26 | Tim Löhr |
+| https://loehrning.ai/demos/esg-berichte-mit-ki | Nachweisprobe | Ein Ordner, drei Anfragen, eine nachgereichte Rechnung. Du verbindest jede Antwort mit der Zeile, die sie bel… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-26 | Tim Löhr |
+| https://loehrning.ai/demos/audit-vorbereitung-mit-ki | Ordner und Register | Dreizehn Fragen des Arbeitsinspektors, ein Ordner mit den Papieren einer erfundenen Firma. Rate den Status de… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-26 | Tim Löhr |
+| https://loehrning.ai/demos/angebote-mit-ki-vergleichen | Die Vergleichsbasis | Drei Angebote, eine Basis: gleiche Menge, je Stück, bis ins Werk, mit Einmalkosten und Skonto. Schätz zuerst,… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-26 | Tim Löhr |
+| https://loehrning.ai/demos/ursachen-mit-ki-finden | Schichten und Bohrung | Ein erfundener Onlineshop verliert Bestellungen aus Deutschland. Du wählst zuerst deinen Verdacht, testest fü… | src/features/workshops/catalog/demos.ts | canonical content date 2026-12-26 | Tim Löhr |
 
 ### Technische Labore (importierte Kurse) (0)
 
@@ -193,8 +196,9 @@ _None._
 | `/workshops/:slug/assets/:path*` | Public static proof or platform asset. |
 | `/_next/:path*` | Public static proof or platform asset. |
 | `/opengraph-image` | Public static proof or platform asset. |
-| `/workshops/:slug/:path*` | Public workshop bundle file or test paper, republished in place; revalidates instead of caching immutably. |
-| `/lab/papers/:path*` | Public workshop bundle file or test paper, republished in place; revalidates instead of caching immutably. |
+| `/workshops/:slug/:path*` | Public workshop bundle file, test paper or tool picture, republished in place; revalidates instead of caching immutably. |
+| `/lab/papers/:path*` | Public workshop bundle file, test paper or tool picture, republished in place; revalidates instead of caching immutably. |
+| `/tools/:path*` | Public workshop bundle file, test paper or tool picture, republished in place; revalidates instead of caching immutably. |
 
 ## Protected patterns
 

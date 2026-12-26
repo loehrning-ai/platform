@@ -8,6 +8,7 @@ import { LAB_TASKS } from "@/features/lab/lib/tasks";
 import { demos } from "@/features/workshops/catalog/demos";
 import { ALL_COURSE_CATALOG } from "@/features/courses/catalog/catalog";
 import { OPEN_SOURCE_ARTIFACTS } from "@/features/open-source/lib/artifacts";
+import { TOOLS } from "@/features/tools/catalog";
 import { getWorkshopKitSlugs, getWorkshopSlugs } from "@/features/workshops/catalog/workshops";
 import { CRAWL_CONTRACT } from "@/lib/crawl/contract";
 import { hasEnglishContentParity } from "@/lib/i18n/content-parity";
@@ -217,6 +218,19 @@ describe("sitemap()", () => {
     for (const slug of getWorkshopKitSlugs()) {
       expect(urls).toContain(`https://loehrning.ai/workshops/${slug}/kit`);
       expect(urls).toContain(`https://loehrning.ai/en/workshops/${slug}/kit`);
+    }
+  });
+
+  it("includes every tool of the tool catalog exactly once per language", () => {
+    const urls = result.map((entry) => entry.url);
+    for (const href of ["/werkzeuge", ...TOOLS.map((tool) => tool.href)]) {
+      for (const prefix of hasEnglishContentParity(href) ? ["", "/en"] : [""]) {
+        const url = `https://loehrning.ai${prefix}${href}`;
+        expect(urls.filter((entry) => entry === url), url).toHaveLength(1);
+      }
+    }
+    for (const { href } of TOOLS.filter((tool) => tool.own)) {
+      expect(hasEnglishContentParity(href), href).toBe(true);
     }
   });
 

@@ -1,0 +1,18 @@
+/* A chosen sheet is laid on the one before it. */
+@keyframes kit-sheet-in {
+  from {
+    transform: translateY(102%);
+  }
+}
+
+.kit-sheet-in {
+  animation: kit-sheet-in 420ms cubic-bezier(0.2, 0.75, 0.2, 1);
+  /* The edge of the moving sheet. At rest the frame cuts it off. */
+  box-shadow: 0 -10px 24px -6px rgb(18 18 18 / 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-sheet-in {
+    animation: none;
+  }
+}

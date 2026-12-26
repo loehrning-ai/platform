@@ -49,6 +49,9 @@ const ENGLISH_CONTENT_PARITY_PATHS = new Set<string>([
   "/open-source/tools/cv-engine",
   "/open-source/tools/cv-engine/live",
   "/ueber-mich",
+  "/werkzeuge",
+  "/werkzeuge/ablauf-simulator",
+  "/werkzeuge/fehler-finden",
   "/workshops",
   "/workshops/angebote-mit-ki-vergleichen",
   // A workshop with a kit block adds its kit page here (workshops-kit.test.ts keeps this list in step).

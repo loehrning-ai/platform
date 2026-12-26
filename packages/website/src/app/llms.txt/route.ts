@@ -16,6 +16,7 @@ import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import { localizeHref } from "@/lib/i18n/locale";
 import { OPEN_SOURCE_ARTIFACT_SECTIONS } from "@/features/open-source/lib/artifacts";
 import { SITE_ENTITY, SITE_ORIGIN, TIM_ENTITY } from "@/lib/seo/entity";
+import { OWN_TOOLS } from "@/features/tools/catalog";
 import { getWorkshops } from "@/features/workshops/catalog/workshops";
 
 export const dynamic = "force-static";
@@ -34,6 +35,7 @@ const PUBLIC_PAGES: readonly PublicPage[] = [
   { path: "/buecher", de: "Bücher", en: "Books" },
   { path: "/demos", de: "Demos", en: "Demos" },
   { path: "/workshops", de: "Workshops", en: "Workshops" },
+  { path: "/werkzeuge", de: "Werkzeuge", en: "Tools" },
   { path: "/open-source", de: "Open Source", en: "Open source" },
   {
     path: "/open-source/lizenzrichtlinie",
@@ -125,6 +127,14 @@ function workshopLines(): string {
     .join("\n");
 }
 
+/** The browser tools, each with the sentence that says what it does. */
+function toolLines(): string {
+  return OWN_TOOLS.map(
+    ({ copy, href }) =>
+      `${localizedEntry(copy.de.name, href, copy.en.name)}\n  - ${copy.de.text}\n  - ${copy.en.text}`,
+  ).join("\n");
+}
+
 function openSourceSections(): string {
   return OPEN_SOURCE_ARTIFACT_SECTIONS.filter(
     (section) => section.artifacts.length > 0,
@@ -199,6 +209,7 @@ function renderBody(): string {
     `## Grundlagenpfad\n\n${courseLines("spine")}`,
     `## Visuelles Lernen\n\n${courseLines("deeper")}`,
     `## Workshops\n\n${workshopLines()}`,
+    `## Werkzeuge im Browser / Tools in the browser\n\n${toolLines()}`,
     externalLabsSection,
     openSourceSections(),
   ]
@@ -213,9 +224,9 @@ Free AI and data learning resources in German and English. Each page states its 
 
 ## Öffentlicher Bereich / Public access
 
-Öffentlich sind Landingpages, Kursreader zum visuellen Lernen, Bücher, Demos, Workshops, Blog, Open-Source-Artefakte und maschinenlesbare Metadaten. Die Reader der vier Grundlagenkurse brauchen ein Konto. Quiz-, Abschluss- und Verifizierungsseiten können direkt erreichbar sein, werden aber nicht indexiert.
+Öffentlich sind Landingpages, Kursreader zum visuellen Lernen, Bücher, Demos, Workshops, Werkzeuge im Browser, Blog, Open-Source-Artefakte und maschinenlesbare Metadaten. Die Reader der vier Grundlagenkurse brauchen ein Konto. Quiz-, Abschluss- und Verifizierungsseiten können direkt erreichbar sein, werden aber nicht indexiert.
 
-Public content: landing pages, visual-learning course readers, books, demos, workshops, the blog, open-source artifacts and machine-readable metadata. The four foundation-course readers require an account. Quiz, completion and verification pages may be reachable directly but are not indexed.
+Public content: landing pages, visual-learning course readers, books, demos, workshops, browser tools, the blog, open-source artifacts and machine-readable metadata. The four foundation-course readers require an account. Quiz, completion and verification pages may be reachable directly but are not indexed.
 
 ## Sprachen und URLs / Languages and URLs
 

@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
+import { toolsPageMetadata } from "@/features/tools/page-metadata";
 import { SimulatorPage } from "@/features/tools/simulator/simulator-page";
-import { TOOLS_PAGE_COPY } from "@/features/tools/page-copy";
+import { toolGraph } from "@/features/tools/structured-data";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
-import { createPublicPageMetadata } from "@/lib/seo/page-metadata";
+import { JsonLd } from "@/lib/seo/json-ld";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getRequestLocale();
-  return createPublicPageMetadata({ ...TOOLS_PAGE_COPY.simulator[locale], path: "/werkzeuge/ablauf-simulator", locale });
+  return toolsPageMetadata("simulator", "/werkzeuge/ablauf-simulator", await getRequestLocale());
 }
 
 export default async function SimulatorRoute() {
-  return <SimulatorPage locale={await getRequestLocale()} />;
+  const locale = await getRequestLocale();
+  return (
+    <>
+      <JsonLd data={toolGraph("ablauf-simulator", locale)} id="ablauf-simulator-jsonld" />
+      <SimulatorPage locale={locale} />
+    </>
+  );
 }

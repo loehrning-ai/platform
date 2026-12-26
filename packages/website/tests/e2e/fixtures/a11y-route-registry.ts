@@ -9,6 +9,12 @@ export const SUPPLEMENTAL_A11Y_ROUTE_GROUPS: Readonly<
   Record<string, readonly string[]>
 > = {
   "Testlabor": ["/tests", "/tests/fahrplan", "/so-teste-ich"],
+  "Werkzeuge": [
+    "/werkzeuge",
+    "/en/werkzeuge",
+    "/werkzeuge/ablauf-simulator",
+    "/werkzeuge/fehler-finden",
+  ],
   "Lern-Einstieg": [
     "/einstieg",
     "/en/einstieg",

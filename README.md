@@ -134,7 +134,7 @@ packages/
     src/           Next.js application and tests
       app/         Routes
       features/    One folder for each product area: courses, books, open-source, ki-check,
-                   workshops, account, ai-access, blog, about, feedback
+                   lab, home, tools, workshops, account, ai-access, blog, about, feedback
       components/  Shared interface parts
       lib/         Shared code without an interface
     supabase/      Database migrations
