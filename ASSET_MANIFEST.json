@@ -2617,6 +2617,26 @@
       "source": "Static instance of FamiljenGrotesk[wght].ttf from the google/fonts GitHub repository, folder ofl/familjengrotesk (upstream: github.com/Familjen-Sthlm/Familjen-Grotesk), weight 600, Latin subset, TrueType for the share images",
       "license": "OFL-1.1",
       "redistribution": "Permitted under SIL OFL 1.1; licence text in packages/website/public/fonts/familjen-grotesk-OFL.txt"
+    },
+    {
+      "path": "packages/website/public/tools/ablauf-simulator.webp",
+      "sizeBytes": 85302,
+      "sha256": "92436375bddbc6402339450f297fa922091b3914399e728dcf43d3d15428bf3f",
+      "owner": "Tim Löhr",
+      "source": "Screenshot of the workflow simulator, src/features/tools/simulator; the company, its people and all numbers are invented",
+      "license": "LicenseRef-Loehrning-Editorial",
+      "redistribution": "Shown on the tools pages; no standalone reuse rights granted",
+      "derivation": "Rendered with Chromium at 1600x1000 and saved as WebP, set in Familjen Grotesk and Figtree (both OFL-1.1, not included)"
+    },
+    {
+      "path": "packages/website/public/tools/fehler-finden.webp",
+      "sizeBytes": 87248,
+      "sha256": "84f9ff682e03a6e00a0515344255468ae7da8065246d637815fb84c2152e8894",
+      "owner": "Tim Löhr",
+      "source": "Screenshot of the review test, src/features/tools/review; the company, its people and all numbers are invented",
+      "license": "LicenseRef-Loehrning-Editorial",
+      "redistribution": "Shown on the tools pages; no standalone reuse rights granted",
+      "derivation": "Rendered with Chromium at 1600x1000 and saved as WebP, set in Familjen Grotesk and Figtree (both OFL-1.1, not included)"
     }
   ]
 }
