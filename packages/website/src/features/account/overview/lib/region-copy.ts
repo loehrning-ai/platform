@@ -72,7 +72,6 @@ export interface AgentAccessCopy {
   readonly endpointNote: string;
   readonly installHeading: string;
   readonly clients: readonly AgentClientCopy[];
-  readonly statusLabel: string;
   readonly status: string;
   readonly grantsLink: string;
   readonly grantsSummary: string;
@@ -111,9 +110,8 @@ export const AGENT_ACCESS_COPY = {
         where: "In die Datei ~/.codex/config.toml einfügen.",
       },
     ],
-    statusLabel: "Status",
     status:
-      "Der Endpunkt ist eingeschaltet. Ohne einen Zugang aus deinem Konto beantwortet er keine Anfrage, und jeder Aufruf wird protokolliert.",
+      "Der Endpunkt ist eingeschaltet. Öffentliche Inhalte liefert er jedem Client. Deinen Lernstand gibt er nur mit einem Zugang aus deinem Konto heraus, und jeder Abruf davon wird protokolliert.",
     grantsLink: "Zugänge und Protokoll",
     grantsSummary:
       "Zugänge ausstellen, begrenzen, zurückziehen und nachlesen, was ein Client abgerufen hat.",
@@ -151,9 +149,8 @@ export const AGENT_ACCESS_COPY = {
         where: "Add to the file ~/.codex/config.toml.",
       },
     ],
-    statusLabel: "Status",
     status:
-      "The endpoint is switched on. Without a grant from your account it answers no request, and every call is logged.",
+      "The endpoint is switched on. It gives public content to every client. Your learning progress needs a grant from your account, and every time a client reads it, that is logged.",
     grantsLink: "Grants and audit trail",
     grantsSummary:
       "Issue, limit and revoke grants, and see what a client retrieved.",
@@ -193,7 +190,6 @@ export interface AccountControlCopy {
   readonly id: AccountControlId;
   readonly title: string;
   readonly body: string;
-  readonly action: string;
 }
 
 export interface AccountControlsCopy {
@@ -216,19 +212,16 @@ export const ACCOUNT_CONTROLS_COPY = {
         id: "export",
         title: "Daten exportieren",
         body: "Eine JSON-Datei mit deinen Konto- und Lerndaten.",
-        action: "Öffnen",
       },
       {
         id: "reset",
         title: "Kursfortschritt zurücksetzen",
         body: "Setzt einen Kurs auf dem Server und in diesem Browser zurück. Andere Kurse bleiben unberührt.",
-        action: "Öffnen",
       },
       {
         id: "delete",
         title: "Konto löschen",
         body: "Löscht Konto, E-Mail-Adresse und serverseitigen Fortschritt endgültig.",
-        action: "Öffnen",
       },
     ],
   },
@@ -240,19 +233,16 @@ export const ACCOUNT_CONTROLS_COPY = {
         id: "export",
         title: "Export data",
         body: "A JSON file with your account and learning data.",
-        action: "Open",
       },
       {
         id: "reset",
         title: "Reset course progress",
         body: "Resets one course on the server and in this browser. Other courses stay untouched.",
-        action: "Open",
       },
       {
         id: "delete",
         title: "Delete account",
         body: "Permanently deletes account, email address and server-side progress.",
-        action: "Open",
       },
     ],
   },

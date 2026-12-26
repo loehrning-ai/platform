@@ -7,10 +7,10 @@ import {
 
 /**
  * /einstieg smoke + interaction (regression coverage). The zero-prerequisite,
- * login-free front-door: an immediate three-way orientation instrument,
- * three daily-life KI examples, and a primary CTA into the KI check.
+ * login-free front-door: five ways in with real links (test tasks, KI check and
+ * courses, workshops, apps, book and blog) and three daily-life KI examples.
  * Assertions target roles and stable test IDs so a wording refresh stays
- * green while a real regression (missing examples, dead CTA, mobile
+ * green while a real regression (missing examples, dead link, mobile
  * overflow) fails.
  */
 
@@ -28,7 +28,7 @@ test.describe("/einstieg front-door", () => {
 
     const h1 = page.getByRole("heading", { level: 1 });
     await expect(h1).toBeVisible();
-    await expect(h1).toContainText("Künstliche Intelligenz");
+    await expect(h1).toContainText("Was ist KI");
 
     const noise = meaningfulBrowserErrors(errors);
     expect(
@@ -51,14 +51,14 @@ test.describe("/einstieg front-door", () => {
     ).toBeVisible();
   });
 
-  test("primary CTA leads into the KI check and the blog remains reachable", async ({
+  test("the tasks come first, and the KI check and the blog remain reachable", async ({
     page,
   }) => {
     await page.goto(ROUTE, { waitUntil: "domcontentloaded" });
 
     const actions = page.locator("[data-orientation-actions]");
     const definition = page.getByRole("heading", {
-      name: "Eine brauchbare Arbeitsdefinition",
+      name: "Was ist Künstliche Intelligenz?",
     });
     await expect(actions).toBeVisible();
     const actionBox = await actions.boundingBox();
@@ -67,16 +67,20 @@ test.describe("/einstieg front-door", () => {
     expect(definitionBox).not.toBeNull();
     expect(actionBox!.y).toBeLessThan(definitionBox!.y);
 
-    const primaryCta = page.getByRole("link", { name: "KI-Check starten" });
-    await expect(primaryCta).toBeVisible();
-    await expect(primaryCta).toHaveAttribute("href", "/ki-check");
+    await expect(
+      actions.getByRole("link", { name: "Zu den Aufgaben" }),
+    ).toHaveAttribute("href", "/tests");
+
+    const checkLink = page.getByRole("link", { name: "KI-Check starten" });
+    await expect(checkLink).toBeVisible();
+    await expect(checkLink).toHaveAttribute("href", "/ki-check");
 
     const blogLink = page.getByRole("link", {
       name: "Blog öffnen",
     });
     await expect(blogLink).toHaveAttribute("href", "/blog");
 
-    await primaryCta.click();
+    await checkLink.click();
     await expect(page).toHaveURL(/\/ki-check$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });

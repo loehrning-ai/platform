@@ -2,15 +2,27 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
-import { CommandBlock } from "@/features/open-source/components/command-block";
+import {
+  SITE_BUTTON,
+  SITE_BUTTON_QUIET,
+  SITE_CONTAINER,
+  SITE_H1,
+  SITE_H2,
+  SITE_LEAD,
+  SITE_LINK,
+} from "@/components/site/classes";
+import {
+  CvExampleNote,
+  CvExamplePage,
+  CvYamlSheet,
+} from "@/features/open-source/components/cv-example";
 import { OutputFilm } from "@/features/open-source/components/output-film";
 import { LiveExample } from "@/features/open-source/components/live-example";
 import { SoftwareArtifactGuide } from "@/features/open-source/components/software-artifact-guide";
 import {
-  Colophon,
-  Formula,
-  PlateStage,
+  DrawnBuild,
+  ToolFacts,
+  ToolPicture,
 } from "@/features/open-source/components/tool-plate";
 import { contentLocalesForPath } from "@/lib/i18n/content-parity";
 import {
@@ -29,13 +41,13 @@ import {
   type ToolArtifact,
 } from "@/features/open-source/lib/artifacts";
 import {
+  CV_EXAMPLE_COPY,
   localizeOpenSourceArtifact,
   OPEN_SOURCE_DETAIL_COPY,
-  OPEN_SOURCE_PAGE_COPY,
-  SOFTWARE_GUIDE_COPY,
   SPECIMEN_COPY,
 } from "@/features/open-source/lib/display-copy";
 import { shelveFilms } from "@/features/open-source/lib/film-shelf";
+import { toolBand } from "@/features/open-source/lib/tool-band";
 import { absoluteUrl } from "@/lib/seo/entity";
 import {
   JsonLd,
@@ -55,6 +67,17 @@ const DETAIL_ARTIFACTS = [
   ...OPEN_SOURCE_PROJECT_ARTIFACTS,
   ...OPEN_SOURCE_VIDEO_ARTIFACTS,
 ] as const;
+
+/** Stills that CV Engine's head shows already, live and larger. */
+const SHOWN_IN_HEAD: readonly string[] = [
+  "docs/screenshots/yaml-view.png",
+  "docs/screenshots/cv.png",
+];
+
+/** The last row of this contact sheet is mostly empty, so it is cut off. */
+const STILL_CROP: Readonly<Record<string, string>> = {
+  "docs/media/contact-example.jpg": "aspect-[6/5] object-cover object-top",
+};
 
 export const dynamicParams = false;
 
@@ -132,7 +155,7 @@ export default async function OpenSourceArtifactDetailPage({
           {
             "@type": "ListItem",
             position: 2,
-            name: "Open Source",
+            name: copy.breadcrumbApps,
             item: collectionUrl,
           },
           {
@@ -178,8 +201,7 @@ export default async function OpenSourceArtifactDetailPage({
 
   const software = artifact.kind === "video" ? null : artifact;
   const number = software ? plateNumber(software.id) : null;
-  const buttonClass =
-    "inline-flex min-h-11 items-center gap-2 border-2 border-foreground px-4 text-sm font-semibold transition-colors duration-100";
+  const drawn = software?.guide.specimen?.kind === "drawn";
 
   return (
     <>
@@ -187,249 +209,225 @@ export default async function OpenSourceArtifactDetailPage({
         data={jsonLd}
         id={`open-source-${artifact.kind}-${artifact.slug}-jsonld`}
       />
-      <section
-        className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8"
-        aria-labelledby="artifact-title"
-      >
-        <Link
-          href={localizeHref("/open-source", locale)}
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-        >
-          <ArrowLeft size={15} aria-hidden="true" />
-          {copy.back}
-        </Link>
-        <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[0.14em] text-brand-orange">
-          {number ? `${OPEN_SOURCE_PAGE_COPY[locale].plate.number} ${number} · ` : ""}
-          {artifact.eyebrow}
-        </p>
-        <h1
-          id="artifact-title"
-          className="mt-3 text-[clamp(2.25rem,5vw,4.5rem)] font-bold leading-none tracking-[-0.045em] text-foreground"
-        >
-          {artifact.title}
-        </h1>
-        {software ? (
-          <Formula artifact={software} locale={locale} className="mt-4 text-lg" />
-        ) : null}
-        <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          {artifact.description}
-        </p>
-
-        <div className="mt-6 flex flex-wrap gap-3">
-          {launchHref ? (
-            launchHref.startsWith("https://") ? (
-              <a
-                href={launchHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${buttonClass} bg-foreground text-background hover:bg-background hover:text-foreground focus-visible:bg-background focus-visible:text-foreground`}
-              >
-                {copy.open}
-                <span className="sr-only">{copy.externalTab}</span>
-                <ExternalLink size={14} aria-hidden="true" />
-              </a>
-            ) : (
-              <Link
-                href={localizeHref(launchHref, locale)}
-                className={`${buttonClass} bg-foreground text-background hover:bg-background hover:text-foreground focus-visible:bg-background focus-visible:text-foreground`}
-              >
-                {copy.openInternal}
-              </Link>
-            )
-          ) : null}
-          <a
-            href={artifact.source.revisionHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${buttonClass} bg-background text-foreground hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background`}
+      <article aria-labelledby="artifact-title">
+        <div data-band={toolBand(artifact.id)}>
+          <div
+            className={`${SITE_CONTAINER} grid gap-x-16 gap-y-10 pb-12 pt-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:pb-20 lg:pt-8`}
           >
-            {copy.sourceRevision}
-            <span className="sr-only">{copy.externalTab}</span>
-            <ExternalLink size={14} aria-hidden="true" />
-          </a>
+            <header className={software ? "" : "lg:col-span-2"}>
+              <Link
+                href={localizeHref("/open-source", locale)}
+                className={SITE_LINK}
+              >
+                {copy.back}
+              </Link>
+              <h1 id="artifact-title" className={`${SITE_H1} mt-5`}>
+                {artifact.title}
+              </h1>
+              <p className={`${SITE_LEAD} mt-5 max-w-[46ch]`}>
+                {artifact.description}
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                {launchHref ? (
+                  launchHref.startsWith("https://") ? (
+                    <a
+                      href={launchHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={SITE_BUTTON}
+                    >
+                      {copy.open}
+                      <span className="sr-only">{copy.externalTab}</span>
+                    </a>
+                  ) : (
+                    <Link
+                      href={localizeHref(launchHref, locale)}
+                      className={SITE_BUTTON}
+                    >
+                      {copy.openInternal}
+                    </Link>
+                  )
+                ) : null}
+                {software?.guide.quickstart ? (
+                  <a
+                    href="#quickstart"
+                    className={launchHref ? SITE_BUTTON_QUIET : SITE_BUTTON}
+                  >
+                    {copy.install}
+                  </a>
+                ) : null}
+                <a
+                  href={artifact.source.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={SITE_LINK}
+                >
+                  {copy.source}
+                  <span className="sr-only">{copy.externalTab}</span>
+                </a>
+              </div>
+            </header>
+
+            {artifact.kind === "video" ? (
+              <section
+                className="lg:col-span-2"
+                aria-label={`${copy.videoLabel}: ${artifact.title}`}
+              >
+                <video
+                  className="aspect-video w-full"
+                  controls
+                  preload="metadata"
+                  poster={artifact.posterSrc}
+                >
+                  <source
+                    src={artifact.watchHref}
+                    type={artifact.mediaFiles.video.mimeType}
+                  />
+                  <track
+                    kind="captions"
+                    src={artifact.captionsHref}
+                    srcLang={artifact.publication.captionLanguage}
+                    label={artifact.publication.captionLanguage}
+                    default
+                  />
+                </video>
+                <Link
+                  href={artifact.transcriptHref}
+                  className={`${SITE_LINK} mt-3`}
+                >
+                  {copy.transcript}
+                </Link>
+              </section>
+            ) : null}
+
+            {drawn ? (
+              <CvPair locale={locale} />
+            ) : software && number ? (
+              <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-4">
+                <ToolPicture
+                  artifact={software}
+                  number={number}
+                  locale={locale}
+                />
+              </div>
+            ) : null}
+          </div>
         </div>
 
-        {artifact.kind === "video" ? (
-          <section
-            className="mt-6"
-            aria-label={`${copy.videoLabel}: ${artifact.title}`}
-          >
-            <video
-              className="aspect-video w-full bg-black"
-              controls
-              preload="metadata"
-              poster={artifact.posterSrc}
-            >
-              <source
-                src={artifact.watchHref}
-                type={artifact.mediaFiles.video.mimeType}
-              />
-              <track
-                kind="captions"
-                src={artifact.captionsHref}
-                srcLang={artifact.publication.captionLanguage}
-                label={artifact.publication.captionLanguage}
-                default
-              />
-            </video>
-            <Link
-              href={artifact.transcriptHref}
-              className="mt-3 inline-flex min-h-11 items-center border border-border px-4 py-2 text-sm font-semibold hover:border-brand-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-            >
-              {copy.transcript}
-            </Link>
-          </section>
-        ) : null}
-
         {software && number ? (
-          <SoftwareDetail
-            artifact={software}
-            number={number}
-            locale={locale}
-          />
+          <SoftwareDetail artifact={software} number={number} locale={locale} />
         ) : null}
-      </section>
+      </article>
     </>
   );
 }
+
+/** The file on the left under the title, the page it becomes on the right. */
+function CvPair({ locale }: { readonly locale: Locale }) {
+  const copy = CV_EXAMPLE_COPY[locale];
+  const caption = "mb-4 text-lg font-bold leading-snug";
+  return (
+    <>
+      <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:flex lg:flex-col">
+        <h2 className={caption}>{copy.input}</h2>
+        <div className="relative h-80 lg:h-auto lg:flex-1">
+          <CvYamlSheet locale={locale} className="absolute inset-0" />
+        </div>
+      </div>
+      <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-4">
+        <h2 className={caption}>{copy.output}</h2>
+        <CvExamplePage locale={locale} />
+      </div>
+      <CvExampleNote locale={locale} className="lg:col-start-2" />
+    </>
+  );
+}
+
+type SoftwareProps = {
+  readonly artifact: ToolArtifact | ProjectArtifact;
+  readonly locale: Locale;
+};
 
 function SoftwareDetail({
   artifact,
   number,
   locale,
-}: {
-  readonly artifact: ToolArtifact | ProjectArtifact;
-  readonly number: string;
-  readonly locale: Locale;
-}) {
+}: SoftwareProps & { readonly number: string }) {
   const copy = OPEN_SOURCE_DETAIL_COPY[locale];
-  const guideCopy = SOFTWARE_GUIDE_COPY[locale];
   const { guide } = artifact;
-  const stills = [
-    { ...guide.screenshot, caption: guide.screenshot.alt, alt: "" },
-    ...(guide.demo ?? []),
-  ];
-  const shelf = shelveFilms(guide.outputFilms ?? []);
-  const formula = guide.formula;
-  const heading = "text-xl font-bold tracking-[-0.03em] sm:text-2xl";
-
-  // The one command sits beside the stage from lg on, under the chapters.
-  const quickstart = guide.quickstart ? (
-    <section aria-labelledby="quickstart" className="pt-4 lg:pt-0">
-      <h2 id="quickstart" className={heading}>
-        {copy.oneCommand}
-      </h2>
-      <div className="mt-4">
-        <CommandBlock
-          command={guide.quickstart.command}
-          label={guideCopy.copyCommand(artifact.title)}
-          locale={locale}
-          quickstart
-        />
-      </div>
-      <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-        {guide.quickstart.note}
-      </p>
-    </section>
-  ) : undefined;
+  const drawn = guide.specimen?.kind === "drawn";
+  const films = shelveFilms(guide.outputFilms ?? []);
+  const stills = (guide.demo ?? []).filter(
+    (still) => !SHOWN_IN_HEAD.includes(still.sourcePath),
+  );
+  const caption =
+    "mt-4 max-w-[56ch] text-base leading-relaxed text-muted-foreground";
+  const block = `${SITE_CONTAINER} pt-14 lg:pt-24`;
 
   return (
     <>
-      <div className="mt-8">
-        <PlateStage
-          artifact={artifact}
-          number={number}
-          locale={locale}
-          layout="detail"
-          foot={quickstart}
-        />
-      </div>
+      {drawn ? (
+        <section aria-labelledby="second-page" className={block}>
+          <DrawnBuild artifact={artifact} number={number} locale={locale} />
+        </section>
+      ) : null}
 
-      <section className="mt-10 sm:mt-12" aria-labelledby="what-it-does">
-        <h2 id="what-it-does" className={heading}>
-          {copy.whatItDoes}
-        </h2>
-        {formula ? (
-          <ol className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] border-t border-foreground md:grid-cols-3">
-            {[formula.input, formula.process, formula.output].map(
-              (text, index) => (
-                <li
-                  key={copy.formulaColumns[index]}
-                  className="col-span-2 grid grid-cols-subgrid items-baseline gap-x-4 border-b border-[var(--color-hairline)] py-3 md:col-span-1 md:block md:border-b-0 md:border-r md:border-foreground md:px-4 md:py-4 md:first:pl-0 md:last:border-r-0"
-                >
-                  <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                    {copy.formulaColumns[index]}
-                  </p>
-                  <p
-                    className={`text-pretty leading-snug text-foreground md:mt-2 ${index === 0 ? "font-mono font-semibold" : index === 2 ? "font-semibold" : ""}`}
-                  >
-                    {text}
-                  </p>
-                </li>
-              ),
-            )}
-          </ol>
-        ) : null}
-        <div className="mt-6 grid gap-4 md:grid-cols-2 md:gap-6">
-          <Colophon artifact={artifact} locale={locale} />
-          <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
-            {guide.statusNote}
-          </p>
-        </div>
-      </section>
-
-      <section className="mt-10 sm:mt-12" aria-labelledby="real-output">
-        <h2 id="real-output" className={heading}>
-          {copy.realOutput(shelf.count + stills.length)}
-        </h2>
-        {shelf.films.map(({ film, className }) => (
-          <figure key={film.src} className={`mt-6 ${className}`.trim()}>
-            <OutputFilm
-              film={film}
-              title={artifact.title}
-              labels={{
-                play: SPECIMEN_COPY[locale].play,
-                pause: SPECIMEN_COPY[locale].pause,
-              }}
-            />
-            <figcaption className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {film.alt}
-            </figcaption>
-          </figure>
-        ))}
-        {/* One still per row on a phone, so editor screens stay readable;
-            pairs from 768 px. Stills are stored web-ready (each under
-            250 KB, see ASSET_MANIFEST.json), so they skip the image
-            optimizer: one file per still, nothing to encode or wait on. */}
-        <ul className="mt-6 grid gap-y-6 md:grid-cols-2 md:gap-x-6 md:gap-y-8">
-          {stills.map((still) => (
-            <li key={still.src} className="min-w-0">
-              <figure>
-                <Image
-                  src={still.src}
-                  alt={still.alt}
-                  width={still.width}
-                  height={still.height}
-                  unoptimized
-                  className="h-auto w-full border border-foreground bg-card"
-                />
-                <figcaption className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {still.caption}
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {films.length + stills.length > 0 ? (
+        <section aria-labelledby="real-output" className={block}>
+          <h2 id="real-output" className={SITE_H2}>
+            {copy.pictures}
+          </h2>
+          {/* One picture per row on a phone, so editor screens stay readable.
+              Stills are stored web-ready (each under 250 KB, see
+              ASSET_MANIFEST.json), so they skip the image optimizer. */}
+          <ul className="mt-8 grid gap-x-16 gap-y-12 md:grid-cols-2 lg:mt-10">
+            {films.map(({ film, className }) => (
+              <li key={film.src} className={`min-w-0 ${className}`.trim()}>
+                <figure>
+                  <OutputFilm
+                    film={film}
+                    title={artifact.title}
+                    labels={{
+                      play: SPECIMEN_COPY[locale].play,
+                      pause: SPECIMEN_COPY[locale].pause,
+                    }}
+                  />
+                  <figcaption className={caption}>{film.alt}</figcaption>
+                </figure>
+              </li>
+            ))}
+            {stills.map((still) => (
+              <li key={still.src} className="min-w-0">
+                <figure>
+                  <Image
+                    src={still.src}
+                    alt={still.alt}
+                    width={still.width}
+                    height={still.height}
+                    unoptimized
+                    className={`h-auto w-full ${STILL_CROP[still.sourcePath] ?? ""}`.trim()}
+                  />
+                  <figcaption className={caption}>{still.caption}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {guide.liveExample ? (
-        <div className="mt-10 sm:mt-12">
+        <div className={block}>
           <LiveExample example={guide.liveExample} locale={locale} />
         </div>
       ) : null}
 
-      <div className="mt-10 max-w-4xl sm:mt-12">
+      <div className={`${block} pb-16 lg:pb-24`}>
         <SoftwareArtifactGuide artifact={artifact} locale={locale} />
+        <ToolFacts
+          artifact={artifact}
+          locale={locale}
+          className="mt-8 lg:mt-10"
+        />
       </div>
     </>
   );

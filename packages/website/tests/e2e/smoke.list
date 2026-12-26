@@ -1,2 +1,2 @@
-# Twenty DE/EN capability cases. Broad route/axe/SEO/legal matrices remain in Extended.
+# Twenty DE/EN capability cases. Broad route/axe/SEO/legal matrices run with `bun run test:e2e`.
 baseline-smoke.spec.ts

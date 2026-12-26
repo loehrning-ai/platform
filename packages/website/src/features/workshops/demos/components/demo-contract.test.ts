@@ -244,7 +244,7 @@ describe("shell contract (v3 or v4)", () => {
       expect(text, file).not.toMatch(/onKeyDown=\{[^}]*\b(?:ArrowLeft|ArrowRight|Escape)\b/);
       if (file.endsWith(".css")) {
         for (const selector of SHELL_SELECTORS) expect(text, `${file} selects ${selector}`).not.toContain(selector);
-        // glass only through the shared Werkglas (.glass) and Glas (glas.css) layers
+        // glass only through the shared Glas layer (glas.css)
         expect(text, file).not.toMatch(/backdrop-filter/);
       }
     }

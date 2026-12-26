@@ -2,40 +2,34 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { CareerTimeline } from "./career-timeline";
 
+const COMPANIES = ["loehrning.ai", "Meta", "Red Bull", "Apple", "Amazon"];
+
 describe("<CareerTimeline>", () => {
-  it("renders one semantic German timeline without duplicate breakpoint markup", () => {
+  it("lists the German jobs once each, newest first", () => {
     render(<CareerTimeline locale="de" />);
 
     expect(
       screen.getByRole("heading", { level: 2, name: "Berufliche Stationen" }),
     ).toBeVisible();
     const timeline = screen.getByRole("list", {
-      name: "Chronologie der beruflichen Stationen",
+      name: "Berufliche Stationen, die neueste zuerst",
     });
     expect(within(timeline).getAllByRole("listitem")).toHaveLength(5);
-
-    for (const company of [
-      "Amazon",
-      "Apple",
-      "Red Bull",
-      "Meta",
-      "loehrning.ai",
-    ]) {
-      expect(within(timeline).getAllByText(company)).toHaveLength(1);
-    }
+    expect(
+      within(timeline)
+        .getAllByRole("heading", { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual(COMPANIES);
     for (const period of [
-      "2021",
-      "2022–2024",
-      "2024–2025",
-      "2025–2026",
       "Seit 2026",
+      "2025 bis 2026",
+      "2024 bis 2025",
+      "2022 bis 2024",
+      "2021",
     ]) {
       expect(within(timeline).getByText(period)).toBeVisible();
     }
-    expect(within(timeline).getByText("Aktuell")).toBeVisible();
-    expect(timeline).toHaveClass("relative");
-    expect(timeline).not.toHaveClass("divide-y", "border-y");
-    expect(timeline.closest("section")).toHaveAttribute("data-proof-ledger");
+    expect(timeline.closest("section")).toHaveAttribute("id", "laufbahn");
   });
 
   it("renders complete English copy while preserving employers and chronology", () => {
@@ -45,29 +39,34 @@ describe("<CareerTimeline>", () => {
       screen.getByRole("heading", { level: 2, name: "Professional timeline" }),
     ).toBeVisible();
     const timeline = screen.getByRole("list", {
-      name: "Chronology of professional roles",
+      name: "Professional roles, newest first",
     });
     expect(within(timeline).getByText("Working student")).toBeVisible();
     expect(
       within(timeline).getByText(
-        "Data quality, pipelines, and analytics systems.",
+        "Data quality, pipelines and analytics systems.",
       ),
     ).toBeVisible();
-    expect(within(timeline).getByText("Current")).toBeVisible();
     expect(within(timeline).queryByText("Werkstudent")).not.toBeInTheDocument();
-    expect(within(timeline).queryByText("Aktuell")).not.toBeInTheDocument();
   });
+
+  it.each([
+    ["de", /nur als berufliche Stationen.*unterstützen oder empfehlen loehrning\.ai nicht/],
+    ["en", /only as past roles.*do not endorse or support/],
+  ] as const)(
+    "says once in %s that former employers do not back the site",
+    (locale, notice) => {
+      render(<CareerTimeline locale={locale} />);
+
+      const section = screen.getByRole("region");
+      expect(within(section).getAllByText(notice)).toHaveLength(1);
+    },
+  );
 
   it("marks employer names as non-translatable and keeps all content static", () => {
     const { container } = render(<CareerTimeline locale="en" />);
 
-    for (const company of [
-      "Amazon",
-      "Apple",
-      "Red Bull",
-      "Meta",
-      "loehrning.ai",
-    ]) {
+    for (const company of COMPANIES) {
       expect(screen.getByText(company)).toHaveAttribute("translate", "no");
     }
     expect(container.querySelector(".js-reveal")).toBeNull();

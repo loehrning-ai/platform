@@ -1,8 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { BrandButton } from "@/components/ui/brand-button";
+import {
+  SITE_BUTTON,
+  SITE_BUTTON_QUIET,
+  SITE_CONTAINER,
+  SITE_H1,
+  SITE_LEAD,
+} from "@/components/site/classes";
 import { localizeHref, parseLocalePathname } from "@/lib/i18n/locale";
 import { reportClientBoundaryError } from "@/lib/observability/client-boundary-error";
 import { BOOK_PAGE_COPY } from "@/features/books/lib/book-copy";
@@ -22,28 +29,16 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="flex min-h-[60vh] min-w-0 flex-col items-center justify-center px-4 text-center sm:px-6">
-      <span className="mb-6 block h-[2px] w-10 bg-brand-orange" />
-      <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-brand-orange">
-        {copy.eyebrow}
-      </p>
-      <h1 className="mt-4 max-w-2xl break-words text-4xl font-bold tracking-[-0.04em] text-foreground">
-        {copy.title}
-      </h1>
-      <p className="mt-4 max-w-md break-words text-muted-foreground">
-        {copy.body}
-      </p>
-      <div className="mt-8 flex flex-wrap justify-center gap-4">
-        <BrandButton variant="outline" surface="light" onClick={() => reset()}>
+    <div className={`${SITE_CONTAINER} pb-20 pt-10 lg:pb-28 lg:pt-20`}>
+      <h1 className={`${SITE_H1} max-w-[18ch]`}>{copy.title}</h1>
+      <p className={`${SITE_LEAD} mt-6 max-w-[52ch] text-muted-foreground`}>{copy.body}</p>
+      <div className="mt-7 flex flex-wrap gap-3">
+        <button type="button" onClick={() => reset()} className={SITE_BUTTON}>
           {copy.retry}
-        </BrandButton>
-        <BrandButton
-          href={localizeHref("/", locale)}
-          variant="primary"
-          surface="light"
-        >
+        </button>
+        <Link href={localizeHref("/", locale)} className={SITE_BUTTON_QUIET}>
           {copy.home}
-        </BrandButton>
+        </Link>
       </div>
     </div>
   );

@@ -7,16 +7,21 @@ export interface DataEngineeringFundamentalsCourseCopy {
     readonly description: string;
   };
   readonly landing: {
-    readonly eyebrow: string;
     readonly title: string;
-    readonly intro: string;
-    readonly start: string;
-    readonly browse: string;
-    readonly facts: readonly string[];
-    readonly courseEyebrow: string;
-    readonly courseTitle: string;
-    readonly chapterLabel: (displayNumber: string, id: DefChapterId) => string;
-    readonly duration: (minutes: number) => string;
+    readonly lead: string;
+    readonly facts: string;
+    readonly finish: string;
+    readonly progressLabel: string;
+    readonly unitLabel: string;
+    readonly figure: {
+      readonly title: string;
+      readonly text: string;
+      readonly source: string;
+    };
+    readonly chaptersTitle: string;
+    readonly chaptersIntro: string;
+    /** What the reader does in each chapter. */
+    readonly chapters: Readonly<Record<DefChapterId, string>>;
     readonly breadcrumbs: readonly [string, string, string];
     readonly jsonLdDescription: string;
   };
@@ -67,23 +72,38 @@ export const DATA_ENGINEERING_FUNDAMENTALS_COURSE_COPY = Object.freeze({
         "Zwölf Kapitel und 17 Simulationen zu Speicherformaten, Streaming, Orchestrierung, Datenqualität und Governance.",
     },
     landing: {
-      eyebrow: "Data Engineering / Grundlagen",
-      title: "Datenpipelines Station für Station.",
-      intro:
-        "Zu jeder Station probierst du die Entscheidung in einer Simulation aus.",
-      start: "Überblick öffnen",
-      browse: "Kapitel anzeigen",
-      facts: [
-        "12 Kapitel",
-        "17 interaktive Simulationen",
-        "ca. 90 Minuten",
-        "ohne Anmeldung",
-      ],
-      courseEyebrow: "Kursaufbau",
-      courseTitle: "Zwölf Kapitel entlang einer Pipeline.",
-      chapterLabel: (displayNumber, id) =>
-        id === "home" ? "Kursüberblick" : `Kapitel ${displayNumber}`,
-      duration: (minutes) => `${minutes} Min.`,
+      title: "Datenpipelines Station für Station",
+      lead: "Data Engineering Fundamentals hat zwölf Kapitel und 17 Simulationen. Du folgst den Daten von der Quelle bis zur Bereitstellung und probierst die Entscheidungen an jeder Station selbst aus.",
+      facts:
+        "Der Kurs dauert etwa 90 Minuten und hat ein mittleres Niveau. Er kostet nichts, und du brauchst kein Konto.",
+      finish: "Teilnahmebestätigung öffnen",
+      progressLabel: "Kapitelfortschritt",
+      unitLabel: "Kapitel",
+      figure: {
+        title: "Was bricht, wenn eine Schicht ausfällt?",
+        text: "Das Modell zeigt einen Daten-Stack mit sieben Schichten. Verfolge eine Abfrage nach unten und wieder zurück. Schalte dann den Fehlermodus ein und wähle eine Schicht aus. Grau wird alles, was von ihr abhängt.",
+        source: "Aus dem Kapitel Grundlagen",
+      },
+      chaptersTitle: "Die zwölf Kapitel",
+      chaptersIntro: "Alle Kapitel sind offen, du kannst mit jedem anfangen.",
+      chapters: {
+        home: "Du siehst die ganze Pipeline vom Anfang bis zum Ende.",
+        fund: "Du lernst, wie Speicher, Dateiformat und Engine bestimmen, was eine Abfrage kostet.",
+        ingest:
+          "Du trennst Ereigniszeit und Verarbeitungszeit und legst fest, was mit Nachzüglern passiert.",
+        stream:
+          "Du verfolgst Ereignisse durch Kafka und Flink und entfernst Duplikate an der Grenze zum Warehouse.",
+        store:
+          "Du siehst, wie ein fehlerhafter Tag alle Folgetage verfälscht, und behebst ihn per Backfill.",
+        comp: "Du siehst, wie ein Planer die Join-Strategie wählt und was veraltete Statistiken anrichten.",
+        orch: "Du lernst, Tasks so zu schreiben, dass ein zweiter Lauf keine Zeilen verdoppelt.",
+        qual: "Du ordnest Prüfungen den Fehlern zu, die sie finden, und lässt Verbraucher auf ein Qualitätssignal warten.",
+        disc: "Du findest Zuständigkeit, Vertrag und Lineage eines Datensatzes.",
+        serve:
+          "Du findest heraus, warum zwei Dashboards für dieselbe Metrik zwei Zahlen zeigen.",
+        gov: "Du prüfst Spalten, Zugriffsrechte und Transformationen vor dem Deployment.",
+        cap: "Du änderst in einer simulierten Pipeline eine von sechs Kontrollen und prüfst das Ergebnis.",
+      },
       breadcrumbs: ["Start", "Kurse", "Data Engineering Fundamentals"],
       jsonLdDescription:
         "Zwölf Kapitel zu Entwurf und Betrieb von Datenpipelines, mit 17 Simulationen und Abschlussprojekt.",
@@ -136,23 +156,39 @@ export const DATA_ENGINEERING_FUNDAMENTALS_COURSE_COPY = Object.freeze({
         "Twelve chapters and 17 simulations on storage formats, streaming, orchestration, data quality, and governance.",
     },
     landing: {
-      eyebrow: "Data engineering / fundamentals",
-      title: "Data pipelines, stage by stage.",
-      intro:
-        "At each stage you try the decision in a simulation.",
-      start: "Open the overview",
-      browse: "View the chapters",
-      facts: [
-        "12 chapters",
-        "17 interactive simulations",
-        "about 90 minutes",
-        "no account required",
-      ],
-      courseEyebrow: "Course structure",
-      courseTitle: "Twelve chapters along one pipeline.",
-      chapterLabel: (displayNumber, id) =>
-        id === "home" ? "Course overview" : `Chapter ${displayNumber}`,
-      duration: (minutes) => `${minutes} min`,
+      title: "Data pipelines, stage by stage",
+      lead: "Data Engineering Fundamentals has twelve chapters and 17 simulations. You follow the data from its source to serving and try the decisions at each stage yourself.",
+      facts:
+        "The course takes about 90 minutes and is at intermediate level. It costs nothing, and you need no account.",
+      finish: "Open the certificate of participation",
+      progressLabel: "Chapter progress",
+      unitLabel: "chapters",
+      figure: {
+        title: "What breaks when one layer fails?",
+        text: "The model shows a data stack with seven layers. Follow a query down and back up. Then switch on failure mode and pick a layer. Everything that depends on it turns grey.",
+        source: "From the chapter Core Fundamentals",
+      },
+      chaptersTitle: "The twelve chapters",
+      chaptersIntro:
+        "Every chapter is open, so you can begin with any of them.",
+      chapters: {
+        home: "You see the whole pipeline from start to end.",
+        fund: "You learn how storage, file format and engine decide what a query costs.",
+        ingest:
+          "You separate event time from processing time and decide what happens to late events.",
+        stream:
+          "You follow events through Kafka and Flink and remove duplicates at the warehouse boundary.",
+        store:
+          "You see how one bad day distorts every day after it and repair it with a backfill.",
+        comp: "You see how a planner picks the join strategy and what stale statistics do to it.",
+        orch: "You learn to write tasks whose second run does not double the rows.",
+        qual: "You match checks to the errors they find and make consumers wait for a quality signal.",
+        disc: "You find the owner, the contract and the lineage of a dataset.",
+        serve:
+          "You find out why two dashboards show two numbers for the same metric.",
+        gov: "You check columns, access rights and transformations before deployment.",
+        cap: "You change one of six controls in a simulated pipeline and check the result.",
+      },
       breadcrumbs: ["Home", "Courses", "Data Engineering Fundamentals"],
       jsonLdDescription:
         "Twelve chapters on data-pipeline design and operation, with 17 simulations and a capstone.",

@@ -8,6 +8,7 @@ import type { Locale } from "../../../src/lib/i18n/locale";
 export const SUPPLEMENTAL_A11Y_ROUTE_GROUPS: Readonly<
   Record<string, readonly string[]>
 > = {
+  "Testlabor": ["/tests", "/tests/fahrplan", "/so-teste-ich"],
   "Lern-Einstieg": [
     "/einstieg",
     "/en/einstieg",

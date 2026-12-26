@@ -45,7 +45,7 @@ test.describe("/ki-fuehrerschein landing", () => {
     await page.goto(ROUTE, { waitUntil: "domcontentloaded" });
 
     await expect(
-      page.getByRole("heading", { name: /^Lehrplan$/ }),
+      page.getByRole("heading", { name: /^Die acht Lektionen$/ }),
     ).toBeVisible();
     // Block titles come from the course-data single source; assert the first
     // one renders so a broken getBlocks() (empty list) is caught.
@@ -56,7 +56,7 @@ test.describe("/ki-fuehrerschein landing", () => {
     await page.goto(ROUTE, { waitUntil: "domcontentloaded" });
 
     const startCta = page
-      .getByRole("link", { name: "Kostenlos mit Lernkonto starten" })
+      .getByRole("link", { name: "Mit Lernkonto starten" })
       .first();
     await expect(startCta).toBeVisible();
     await expect(startCta).toHaveAttribute("href", COURSE_PATH);
@@ -113,7 +113,7 @@ test.describe("/ki-fuehrerschein mobile", () => {
 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Kostenlos mit Lernkonto starten" }).first(),
+      page.getByRole("link", { name: "Mit Lernkonto starten" }).first(),
     ).toBeVisible();
 
     const { scrollWidth, innerWidth } = await page.evaluate(() => ({

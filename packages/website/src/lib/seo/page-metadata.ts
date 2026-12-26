@@ -4,7 +4,7 @@ import { absoluteUrl } from "@/lib/seo/entity";
 
 /** Alt text of the root social card (`app/opengraph-image.tsx`). */
 export const DEFAULT_SOCIAL_IMAGE_ALT =
-  "KI verstehen. Sicher anwenden. / Understand AI. Apply it safely. Pale yellow headline on an ultramarine poster beside a flat red globe with Germany marked, above the loehrning.ai wordmark.";
+  "Prüf deine KI an acht Alltagsaufgaben. / Test your AI on eight everyday tasks. Black headline on light blue beside a yellow railway timetable, above the loehrning.ai wordmark.";
 
 /**
  * The root social card for a page without a card of its own. A page that

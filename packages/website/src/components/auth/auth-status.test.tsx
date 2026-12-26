@@ -182,23 +182,22 @@ describe("<AuthStatus>", () => {
     );
   });
 
-  it("keeps a stable 44px cobalt pill at every breakpoint and never turns black", () => {
+  it("keeps a stable 44px outlined button at every breakpoint and never turns black", () => {
     mockCreateBrowserSupabaseClient.mockReturnValue(null);
 
     const { rerender } = renderGerman(<AuthStatus mobile />);
     const mobileLink = screen.getByRole("link");
     expect(mobileLink.className).toContain("min-h-11");
-    // Wide enough for the longest label, "ANMELDEN", so resolving the
+    // Wide enough for the longest label, "Anmelden", so resolving the
     // session to "Konto" never changes the control's width.
     expect(mobileLink.className).toContain("min-w-[7.5rem]");
-    expect(mobileLink.className).toContain("bg-brand-cobalt");
-    expect(mobileLink.className).toContain("rounded-xl");
+    expect(mobileLink).toHaveClass("border", "border-foreground");
     expect(mobileLink.className).toContain("w-full");
-    // Hover lifts the pill; no state swaps the fill for ink.
+    // No state swaps the fill for ink.
     expect(mobileLink.className).not.toMatch(
       /bg-(?:foreground|black|graphit)\b/,
     );
-    expect(mobileLink.className).toContain("motion-reduce:transform-none");
+    expect(mobileLink.className).toContain("motion-reduce:transition-none");
 
     rerender(<AuthStatus />);
     expect(screen.getByRole("link").className).toContain("min-h-11");

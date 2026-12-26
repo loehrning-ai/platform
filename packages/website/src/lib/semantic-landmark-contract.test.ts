@@ -17,7 +17,7 @@ function productionTsx(directory: string): readonly string[] {
 }
 
 describe("semantic landmark contract", () => {
-  it("keeps the root layout as the sole main landmark owner", () => {
+  it("gives each document one owner of the main landmark", () => {
     const owners = productionTsx(SRC).flatMap((path) => {
       const openingTags = readFileSync(path, "utf8")
         .split("\n")
@@ -25,7 +25,8 @@ describe("semantic landmark contract", () => {
       return openingTags.map(() => relative(SRC, path));
     });
 
-    expect(owners).toEqual(["app/layout.tsx"]);
+    // global-error.tsx replaces the root layout and renders its own document.
+    expect(owners.sort()).toEqual(["app/global-error.tsx", "app/layout.tsx"]);
   });
 
   it("mounts the companion tab bar after both the site nav and the footer", () => {

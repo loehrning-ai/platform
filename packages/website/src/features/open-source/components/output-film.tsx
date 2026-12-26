@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SITE_BUTTON_QUIET } from "@/components/site/classes";
 import type { DerivedFilm } from "@/features/open-source/lib/artifacts";
 
 /**
@@ -49,7 +50,7 @@ export function OutputFilm({
     <>
       <video
         ref={videoRef}
-        className="block h-auto w-full border border-foreground bg-[#121212]"
+        className="block h-auto w-full"
         // An upright film stops at 80 % of the viewport height, so its
         // play button stays on screen with the frame.
         style={{
@@ -73,7 +74,7 @@ export function OutputFilm({
       <button
         type="button"
         onClick={toggle}
-        className="mt-3 inline-flex min-h-11 min-w-[7.5rem] items-center justify-center border-2 border-foreground bg-background px-4 text-sm font-semibold text-foreground transition-colors duration-100 hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background active:bg-foreground active:text-background"
+        className={`${SITE_BUTTON_QUIET} mt-4 min-w-[8.5rem]`}
       >
         {playing ? labels.pause : labels.play}
         <span className="sr-only">{`: ${title}`}</span>

@@ -27,8 +27,7 @@ test.use({ contextOptions: { reducedMotion: "reduce" } });
 test.describe.configure({ timeout: 60_000 });
 
 const CHAPTER = chapterPath(chapters()[1]!.slug);
-const HOMEPAGE_STATIC_REVEAL_ROOTS =
-  '[data-testid="kurse-section"], [data-testid="ressourcen-section"]';
+const HOMEPAGE_SECTIONS = "#main-content section";
 
 /** Effective opacity of the first `h1`: product of its own + ancestor opacity. */
 function firstH1Opacity(page: Page): Promise<number> {
@@ -45,7 +44,7 @@ function firstH1Opacity(page: Page): Promise<number> {
   });
 }
 
-/** Rendered, non-hero, non-decorative opacity elements stuck near-invisible. */
+/** Rendered, non-decorative opacity elements stuck near-invisible. */
 function stuckReveals(page: Page, rootSelector?: string): Promise<string[]> {
   return page.evaluate((selector) => {
     const eff = (node: Element | null): number => {
@@ -70,7 +69,6 @@ function stuckReveals(page: Page, rootSelector?: string): Promise<string[]> {
         );
     return candidates
       .filter((el) => {
-        if (el.closest('[data-section="hero"]')) return false; // scroll-linked
         if (el.closest("svg") || el.closest('[aria-hidden="true"]'))
           return false;
         const r = el.getBoundingClientRect();
@@ -119,13 +117,10 @@ async function expectReducedMotionHonored(
   ).toBe(true);
 
   if (expectVisibleBeforeScroll) {
-    const staticRoots = page.locator(HOMEPAGE_STATIC_REVEAL_ROOTS);
-    expect(
-      await staticRoots.count(),
-      `${route}: expected all static homepage reveal sections`,
-    ).toBe(2);
-    // Kurse and Ressourcen; the Ground rules strip was removed from home.
-    for (let index = 0; index < 2; index += 1) {
+    const staticRoots = page.locator(HOMEPAGE_SECTIONS);
+    const sections = await staticRoots.count();
+    expect(sections, `${route}: homepage sections`).toBeGreaterThan(4);
+    for (let index = 0; index < sections; index += 1) {
       const root = staticRoots.nth(index);
       await expect(
         root,
@@ -266,7 +261,7 @@ async function expectReducedMotionHonored(
       ).toEqual([]);
     }
     expect(
-      await stuckReveals(page, HOMEPAGE_STATIC_REVEAL_ROOTS),
+      await stuckReveals(page, HOMEPAGE_SECTIONS),
       `${route}: static homepage content hidden before any scroll`,
     ).toEqual([]);
   }

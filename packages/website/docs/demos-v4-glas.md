@@ -1,10 +1,9 @@
 # Demos v4: Glas, the intro card and the Claude scene
 
-The demos under `/demos`, one per workshop, run on the v4 shell. It is built
-on **Glas**, a glass material system for the demos only. The older v3 shell
-(beat rail, square Werkstatt look) still exists for a demo that has not opted
-in to v4; today no demo uses it. This page is the short map; the code comments
-carry the detail.
+Every demo under `/demos/<slug>` runs in the v4 shell, built on **Glas**, a
+glass material system for the demo pages only. The hub `/demos` has the
+site's look and no glass (`docs/experience-system.md`). This page is the short map; the code comments carry the
+detail.
 
 ## Where things live
 
@@ -26,7 +25,7 @@ unless the table says otherwise.
 | Claude scene (replay of a recorded run) | `src/features/workshops/demos/components/claude-scene/` |
 | Recordings | `content/recordings/<slug>/claude-runs/`, listed in `src/features/workshops/<slug>/case/claude-runs.ts` (registry: `src/features/workshops/demos/lib/claude-scenes.ts`). Workshop 04 plays its recordings (`content/recordings/esg-berichte-mit-ki/claude-app/`) inside the demo and has no scene. |
 | Recorder | `workshops/shared/record-claude-run.mjs` (repo root) |
-| Hub in Glas | `src/app/demos/page.tsx`, `src/features/workshops/demos/components/hub/` (`hub-glas.css`, `demo-tile.css`, `tiles.ts`) |
+| Hub, in the site's look | `src/app/demos/page.tsx`, `src/features/workshops/demos/components/hub/` (`demo-tile.css`, `tiles.ts`) |
 
 ## Glas in one paragraph
 
@@ -41,7 +40,7 @@ out live slots by priority (`GLAS_PRIORITY`). `backdrop-filter` and blur radii
 are never animated, nothing loops, and every spring jumps (or crossfades in
 150ms) under reduced motion.
 
-Glas overrides the brand's hard-edge rules on demo routes only. The tests
+Glas overrides the site's flat shapes on demo pages only. The tests
 keep the rest of the site as it was: `src/lib/glass.test.ts` lets only
 `features/workshops/demos/components/glas/glas.css` set a live `backdrop-filter` (under
 `[data-glas-mode="live"] .glas[data-live="on"]`), and `src/features/workshops/demos/lib/glas.test.ts`

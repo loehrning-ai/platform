@@ -4,16 +4,11 @@ import { TECHNICAL_COURSE_ROUTES } from "../../src/features/courses/technical/ro
 const COURSES = Object.values(TECHNICAL_COURSE_ROUTES);
 
 function frameSelector(course: (typeof COURSES)[number]): string {
-  return course.courseSlug === "data-science"
-    ? ".ds-v8-scope"
-    : `[data-technical-course="${course.courseSlug}"]`;
+  return `[data-technical-course="${course.courseSlug}"]`;
 }
 
-function primaryActionSelector(course: (typeof COURSES)[number]): string {
-  return course.courseSlug === "data-science"
-    ? ".ov-hero-cta a.btn-primary"
-    : "header a.bg-brand-orange";
-}
+/** The head has one link for a visitor without progress: the start. */
+const PRIMARY_ACTION_SELECTOR = "header a";
 
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
@@ -38,7 +33,7 @@ for (const viewport of VIEWPORTS) {
         });
 
         const frame = page.locator(frameSelector(course)).first();
-        const primaryAction = frame.locator(primaryActionSelector(course));
+        const primaryAction = frame.locator(PRIMARY_ACTION_SELECTOR);
         await expect(frame).toBeVisible();
         await expect(frame.locator("h1")).toBeVisible();
         await expect(primaryAction).toBeVisible();
@@ -103,7 +98,7 @@ test.describe("technical course landing keyboard entry", () => {
       const primaryAction = page
         .locator(frameSelector(course))
         .first()
-        .locator(primaryActionSelector(course));
+        .locator(PRIMARY_ACTION_SELECTOR);
       const destination = await primaryAction.getAttribute("href");
 
       expect(destination).toBeTruthy();

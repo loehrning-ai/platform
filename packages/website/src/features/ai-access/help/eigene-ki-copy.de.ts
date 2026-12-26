@@ -7,8 +7,7 @@ export const AGENT_HELP_COPY_DE: AgentHelpCopy = {
     description:
       "Claude Desktop, Claude Code und Codex mit der Lernplattform verbinden, Zugriffsschlüssel anlegen und im Konto mit dem eigenen Anthropic-Schlüssel chatten.",
   },
-  eyebrow: "Freie Lernplattform · Hilfe",
-  title: "Deine eigene KI anschließen.",
+  title: "Deine eigene KI anschließen",
   intro:
     "Über einen MCP-Server liest dein KI-Programm Kurse, Lektionen, Workshops, Buchkapitel und Open-Source-Werkzeuge im selben Wortlaut wie du im Browser.",
   indexLabel: "Auf dieser Seite",
@@ -18,8 +17,8 @@ export const AGENT_HELP_COPY_DE: AgentHelpCopy = {
     body: "Für die öffentlichen Inhalte brauchst du weder Konto noch Schlüssel.",
   },
   statusOff: {
-    title: "Der Zugang ist in dieser Umgebung nicht aktiv.",
-    body: "Bis der Betreiber ihn einschaltet, liefert die Adresse einen Fehler.",
+    title: "Der Zugang ist zurzeit nicht aktiv.",
+    body: "Bis ich ihn einschalte, liefert die Adresse einen Fehler.",
   },
   sectionTitles: {
     overview: "Was das ist",
@@ -40,7 +39,7 @@ export const AGENT_HELP_COPY_DE: AgentHelpCopy = {
       `${toolCount} öffentliche Werkzeuge: Kurse auflisten, Kurs oder Lektion holen, Workshops mit Materialien, Buchkapitel, Open-Source-Werkzeuge, Suche und Lernpfad als Graph.`,
       "Jedes Werkzeug nimmt die Sprache de oder en an. Ohne Angabe kommt der deutsche Text.",
     ],
-    readOnlyTitle: "Nur lesend.",
+    readOnlyTitle: "Dein Programm liest nur.",
     readOnlyBody:
       "Kein Werkzeug speichert Fortschritt, setzt Haken, meldet dich an oder stellt eine Teilnahmebestätigung aus.",
   },
@@ -103,7 +102,7 @@ export const AGENT_HELP_COPY_DE: AgentHelpCopy = {
       `claude mcp add --transport http loehrning ${serverUrl} \\
   --header "Authorization: Bearer lat_..."`,
     format:
-      "Ein Schlüssel beginnt mit lat_. Gespeichert wird nur ein Prüfwert, deshalb kann auch der Betreiber ihn nicht erneut anzeigen. Verlierst du ihn, widerrufst du ihn und legst einen neuen an.",
+      "Ein Schlüssel beginnt mit lat_. Gespeichert wird nur ein Prüfwert, deshalb kann auch ich ihn dir nicht noch einmal zeigen. Verlierst du ihn, widerrufst du ihn und legst einen neuen an.",
     bearerActive:
       "Mit Schlüssel kommen zwei lesende Werkzeuge dazu: dein Lernstand und dein nächster Schritt. Ab der nächsten Anfrage weist der Server einen widerrufenen Schlüssel ab, auch für die öffentlichen Werkzeuge.",
     bearerPending: "",
@@ -124,9 +123,9 @@ export const AGENT_HELP_COPY_DE: AgentHelpCopy = {
       "Der Verlauf liegt nur in deinem Browser. Löschst du die Seitendaten, ist er weg.",
     limits: (messagesPerHour, toolCalls) =>
       `Pro Stunde ${messagesPerHour} Nachrichten, pro Nachricht bis zu ${toolCalls} Werkzeugaufrufe. Danach hält der Chat an.`,
-    offTitle: "Der Chat ist in dieser Umgebung nicht eingerichtet.",
+    offTitle: "Der Chat ist zurzeit nicht eingerichtet.",
     offBody:
-      "Bis der Betreiber ihn freischaltet, wird kein Schlüssel gespeichert und keine Anfrage gestellt.",
+      "Bis ich ihn freischalte, wird kein Schlüssel gespeichert und keine Anfrage gestellt.",
     accountLink: "Zum Chat im Konto",
   },
   addresses: {
@@ -161,7 +160,7 @@ export const AGENT_HELP_COPY_DE: AgentHelpCopy = {
   },
   privacy: {
     intro:
-      "Öffentliche Anfragen laufen ohne Konto und Kennung. Arbeitet ein Programm für dich, protokolliert dein Konto seine Aufrufe.",
+      "Öffentliche Anfragen laufen ohne Konto. Liest ein Programm deinen Lernstand, steht das im Protokoll deines Kontos.",
     logged: [
       "Protokolliert werden Programm, Werkzeug, Erfolg und Dauer jedes Aufrufs.",
       "Die letzten 50 Einträge stehen in deinem Konto und werden nach 30 Tagen gelöscht.",

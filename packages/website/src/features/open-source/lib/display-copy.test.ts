@@ -3,16 +3,16 @@ import { OPEN_SOURCE_TOOL_ARTIFACTS } from "./artifacts";
 import {
   ENGLISH_ARTIFACT_COPY,
   localizeOpenSourceArtifact,
-  OPEN_SOURCE_SHARED_COPY,
+  TOOL_FACTS_COPY,
 } from "./display-copy";
 
 describe("open-source display copy", () => {
   it("names artifact states in both languages and mirrors every published tool in English", () => {
-    expect(OPEN_SOURCE_SHARED_COPY.de.statuses.experimental).toBe(
-      "Experimentell",
+    expect(TOOL_FACTS_COPY.de.statuses.experimental).toBe(
+      "Das Programm ist noch experimentell und kann sich ändern.",
     );
-    expect(OPEN_SOURCE_SHARED_COPY.en.statuses.experimental).toBe(
-      "Experimental",
+    expect(TOOL_FACTS_COPY.en.statuses.experimental).toBe(
+      "The program is still experimental and may change.",
     );
     for (const artifact of OPEN_SOURCE_TOOL_ARTIFACTS) {
       expect(ENGLISH_ARTIFACT_COPY[artifact.id]).toBeDefined();
@@ -29,8 +29,8 @@ describe("open-source display copy", () => {
     const english = localizeOpenSourceArtifact(registry, "en");
 
     expect(english).not.toBe(registry);
-    expect(english.description).toContain("Local YAML-to-PDF build");
-    expect(english.description).not.toContain("Lokaler");
+    expect(english.description).toContain("turns a text file into a CV as a PDF");
+    expect(english.description).not.toContain("Lebenslauf");
     expect(english.guide.dataFlow).toContain("runs entirely locally");
     expect(english.guide.installation.steps[0].title).toBe(
       "Install system libraries",

@@ -19,8 +19,9 @@ import {
 } from "./cv-engine-frame";
 
 /**
- * CV Engine's drawn specimen, rendered on the server at rest (p = 1). Only
- * the driver at its end ships to the browser; it moves the `data-k` nodes.
+ * CV Engine's drawn build, rendered on the server at rest (p = 1): the yaml
+ * column, the sheets and the command line are white papers on the tool's sky.
+ * Only the driver at its end ships to the browser; it moves the `data-k` nodes.
  * The motion itself is `cvEngineFrame` in ./cv-engine-frame.
  */
 export function cvEngineChapters(locale: Locale) {
@@ -48,22 +49,23 @@ export function CvEngineStage({
   const copy = CV_ENGINE_SPECIMEN_COPY[locale];
   const rest = CV_ENGINE_REST_FRAME;
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[#121212] font-mono text-[#f7f1e7] [container-type:inline-size]">
-      <span className="absolute left-[4cqw] top-[2.6cqw] text-[3.2cqw] leading-none text-[#d4cec5]">
+    <div className="absolute inset-0 overflow-hidden bg-[#a9ddfc] font-mono text-[#121212] [container-type:inline-size]">
+      <span className="absolute left-0 top-0 h-[80cqw] w-[30cqw] bg-white" />
+      <span className="absolute left-[4cqw] top-[2.6cqw] text-[3.2cqw] leading-none">
         cv.yaml
       </span>
       {/* The new station's band: a diff line under its row, ending before
           the pulled-back sheet (x = 31 cqw) so the paper never covers it. */}
       <span
         data-k="band"
-        className="absolute left-0 w-[29cqw] origin-left bg-[#b73a15]"
+        className="absolute left-0 w-[30cqw] origin-left bg-[#ffd9c9]"
         style={{
           top: `${ROW_TOP(EXTRA_ROW) - (ROW_STEP - 2.6) / 2 + 0.3}cqw`,
           height: `${ROW_STEP - 0.6}cqw`,
           ...css(rest.band),
         }}
       >
-        <span className="absolute left-[0.9cqw] top-1/2 -translate-y-1/2 text-[3.4cqw] font-bold leading-none text-[#f7f1e7]">
+        <span className="absolute left-[0.9cqw] top-1/2 -translate-y-1/2 text-[3.4cqw] font-bold leading-none text-[#b73a15]">
           +
         </span>
       </span>
@@ -74,12 +76,12 @@ export function CvEngineStage({
           className="absolute left-[4cqw] flex h-[2.6cqw] gap-[1.4cqw]"
           style={{ top: `${ROW_TOP(i)}cqw`, ...css(rest[`row${i}`]) }}
         >
-          <span className="h-full bg-[#f7f1e7]" style={{ width: `${key}cqw` }} />
+          <span className="h-full bg-[#121212]" style={{ width: `${key}cqw` }} />
           <span className="relative h-full bg-[#827970]" style={{ width: `${value}cqw` }}>
             {i === EXTRA_ROW ? (
               <span
                 data-k="hotValue"
-                className="absolute inset-0 bg-[#f7f1e7]"
+                className="absolute inset-0 bg-[#b73a15]"
                 style={css(rest.hotValue)}
               />
             ) : null}
@@ -96,15 +98,15 @@ export function CvEngineStage({
       >
         <span
           data-k="tray"
-          className="absolute border border-dashed border-[#827970]"
+          className="absolute border border-dashed border-[#121212]"
           style={{ ...sheetBox(TRAY_X), ...css(rest.tray) }}
         />
         <span
           data-k="sheet2"
-          className="absolute bg-[#f7f1e7]"
+          className="absolute bg-white"
           style={{ ...sheetBox(TRAY_X), ...css(rest.sheet2) }}
         />
-        <span className="absolute bg-[#f7f1e7]" style={sheetBox(PAGE.x)} />
+        <span className="absolute bg-white" style={sheetBox(PAGE.x)} />
         {CV_ENGINE_BARS.map((bar, j) => (
           <span
             key={j}
@@ -123,28 +125,28 @@ export function CvEngineStage({
 
       <span
         data-k="badge1"
-        className="absolute right-[2.5cqw] top-[1.6cqw] border border-[#f7f1e7] bg-[#121212] px-[1.6cqw] py-[0.8cqw] text-[3.2cqw] font-bold leading-none"
+        className="absolute right-[2.5cqw] top-[1.8cqw] px-[1.6cqw] py-[0.8cqw] font-sans text-[3.6cqw] font-bold leading-none"
         style={css(rest.badge1)}
       >
         {copy.onePageBadge}
       </span>
       <span
         data-k="badge2"
-        className="absolute right-[2.5cqw] top-[1.6cqw] border border-[#b73a15] bg-[#b73a15] px-[1.6cqw] py-[0.8cqw] text-[3.2cqw] font-bold leading-none"
+        className="absolute right-[2.5cqw] top-[1.8cqw] bg-[#b73a15] px-[1.6cqw] py-[0.8cqw] font-sans text-[3.6cqw] font-bold leading-none text-white"
         style={css(rest.badge2)}
       >
         {copy.twoPagesBadge}
       </span>
 
-      <span className="absolute inset-x-0 bottom-0 top-[80cqw] border-t border-[#827970] bg-[#121212] text-[3.3cqw] leading-none">
+      <span className="absolute inset-x-0 bottom-0 top-[80cqw] border-t border-[#121212] bg-white text-[3.3cqw] leading-none">
         <TerminalLine top="2.6cqw" k="cmd1" look={rest.cmd1}>
-          <span className="text-[#d4cec5]">$ </span>engine/build.py
+          <span>$ </span>engine/build.py
         </TerminalLine>
         <TerminalLine top="2.6cqw" k="cmd2" look={rest.cmd2}>
-          <span className="text-[#d4cec5]">$ </span>engine/build.py --density tight
+          <span>$ </span>engine/build.py --density tight
         </TerminalLine>
         <TerminalLine top="8.4cqw" k="exit1" look={rest.exit1}>
-          <span className="bg-[#b73a15] px-[1cqw] py-[0.5cqw] font-bold">exit 1</span>
+          <span className="bg-[#b73a15] px-[1cqw] py-[0.5cqw] font-bold text-white">exit 1</span>
         </TerminalLine>
         <TerminalLine top="8.4cqw" k="exit0" look={rest.exit0}>
           exit 0 · output/cv.pdf

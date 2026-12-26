@@ -56,19 +56,26 @@ describe("KI und Gesellschaft course landing page", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /Check numbers, fakes,\s*and fairness\./,
+        name: "Check jobs figures, fakes and fairness",
       }),
     ).toBeInTheDocument();
     expect(screen.getByText("Reading jobs figures")).toBeInTheDocument();
     // Outcomes are concrete abilities, one per module.
     expect(
-      screen.getByText("Read any “X% of jobs” headline correctly"),
+      screen.getByText(/what a headline such as “X% of jobs” measures/),
     ).toBeInTheDocument();
-    expect(screen.getByText("Verify a viral clip in five steps")).toBeInTheDocument();
     expect(
-      screen.getByText("Explain why two fairness measures cannot both hold"),
+      screen.getByText(/check a viral video in five steps/),
     ).toBeInTheDocument();
-    expect(screen.getByText("3 modules, 8 hands-on lessons")).toBeInTheDocument();
+    expect(
+      screen.getByText(/explain why two fairness measures cannot both hold/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/The eight lessons take about 40 minutes/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/not accredited, server-verified/),
+    ).toBeInTheDocument();
 
     const startLinks = screen.getAllByRole("link", {
       name: /Start with a learning account/,
@@ -116,8 +123,8 @@ describe("KI und Gesellschaft course landing page", () => {
       locale: "en_GB",
       alternateLocale: ["de_DE"],
     });
-    // No page image: the route's opengraph-image.tsx (the Lemons card) is the
-    // share image, and an explicit one here would replace it (SPEC §3.15).
+    // No page image: the route's opengraph-image.tsx is the share image, and
+    // an explicit one here would replace it.
     expect(metadata.openGraph).not.toHaveProperty("images");
     expect(existsSync(join(__dirname, "opengraph-image.tsx"))).toBe(true);
   });

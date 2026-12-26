@@ -1,5 +1,11 @@
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import {
+  SITE_BUTTON_QUIET,
+  SITE_H2,
+  SITE_H3,
+  SITE_LINK,
+} from "@/components/site/classes";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import type {
   ProjectArtifact,
@@ -9,37 +15,94 @@ import type {
 } from "@/features/open-source/lib/artifacts";
 import {
   localizeOpenSourceArtifact,
+  OPEN_SOURCE_DETAIL_COPY,
   SOFTWARE_GUIDE_COPY,
 } from "@/features/open-source/lib/display-copy";
+import { CodeText } from "./code-text";
 import { CommandBlock } from "./command-block";
 
-/** Numbered steps, one style on every detail page: mono Mennige 01, 02, 03. */
-function Steps({
-  steps,
-  locale,
+const TEXT = "max-w-[60ch] text-[1.0625rem] leading-relaxed";
+/** 44px to tap, without pushing the lines around it apart. */
+const LINK = `${SITE_LINK} -my-2`;
+
+/** One part of the guide: its heading left, what to know or do right. */
+function Part({
+  id,
+  title,
+  children,
 }: {
+  readonly id: string;
+  readonly title: string;
+  readonly children: ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="grid gap-x-16 gap-y-5 border-t border-foreground py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-12"
+    >
+      <h2 id={id} className={`${SITE_H2} max-w-[18ch] scroll-mt-24 lg:text-4xl`}>
+        {title}
+      </h2>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+/** An internal route goes through the locale, everything else in a new tab. */
+function GuideLink({
+  href,
+  locale,
+  children,
+}: {
+  readonly href: string;
+  readonly locale: Locale;
+  readonly children: ReactNode;
+}) {
+  if (!href.startsWith("https://")) {
+    return (
+      <Link href={localizeHref(href, locale)} className={LINK}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={LINK}
+    >
+      {children}
+      <span className="sr-only">
+        {SOFTWARE_GUIDE_COPY[locale].externalTab}
+      </span>
+    </a>
+  );
+}
+
+interface StepsProps {
   readonly steps: readonly SoftwareArtifactStep[];
   readonly locale: Locale;
-}) {
+  /** Steps done one after the other are numbered, a choice of things is not. */
+  readonly ordered?: boolean;
+}
+
+function Steps({ steps, locale, ordered = true }: StepsProps) {
   const copy = SOFTWARE_GUIDE_COPY[locale];
+  const List = ordered ? "ol" : "ul";
   return (
-    <ol className="mt-4 space-y-4">
+    <List className="mt-8 space-y-8">
       {steps.map((step, index) => (
         <li key={step.title} className="min-w-0">
-          <h3 className="font-semibold text-foreground">
-            <span
-              aria-hidden="true"
-              className="mr-2 font-mono text-sm font-bold text-brand-orange"
-            >
-              {String(index + 1).padStart(2, "0")}
-            </span>
+          <h3 className={SITE_H3}>
+            {ordered && steps.length > 1 ? `${index + 1}. ` : null}
             {step.title}
           </h3>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            {step.detail}
+          <p className={`${TEXT} mt-2`}>
+            <CodeText text={step.detail} />
           </p>
           {step.command ? (
-            <div className="mt-3">
+            <div className="mt-4">
               <CommandBlock
                 command={step.command}
                 label={copy.copyCommand(step.title)}
@@ -49,7 +112,26 @@ function Steps({
           ) : null}
         </li>
       ))}
-    </ol>
+    </List>
+  );
+}
+
+/** Steps only some readers need: closed until asked for. */
+function FoldedSteps({
+  show,
+  hide,
+  ...steps
+}: StepsProps & { readonly show: string; readonly hide: string }) {
+  return (
+    <details className="group mt-6">
+      <summary
+        className={`${SITE_BUTTON_QUIET} list-none [&::-webkit-details-marker]:hidden`}
+      >
+        <span className="group-open:hidden">{show}</span>
+        <span className="hidden group-open:inline">{hide}</span>
+      </summary>
+      <Steps {...steps} />
+    </details>
   );
 }
 
@@ -65,18 +147,20 @@ function Procedure({
   readonly locale: Locale;
 }) {
   return (
-    <section className="border-t border-foreground pt-6 sm:pt-8" aria-labelledby={id}>
-      <h2 id={id} className="text-xl font-bold tracking-[-0.03em] sm:text-2xl">
-        {title}
-      </h2>
-      <p className="mt-3 leading-relaxed text-muted-foreground">
-        {procedure.summary}
+    <Part id={id} title={title}>
+      <p className={TEXT}>
+        <CodeText text={procedure.summary} />
       </p>
       <Steps steps={procedure.steps} locale={locale} />
-    </section>
+    </Part>
   );
 }
 
+/**
+ * The complete guide of a tool: what it needs, the one command that installs
+ * it, how to use it, where the data goes and what it cannot do. The single
+ * steps behind the command are folded, so nothing stands there twice.
+ */
 export function SoftwareArtifactGuide({
   artifact,
   locale = "de",
@@ -86,82 +170,72 @@ export function SoftwareArtifactGuide({
 }) {
   const displayArtifact = localizeOpenSourceArtifact(artifact, locale);
   const { guide } = displayArtifact;
+  const { quickstart, integration } = guide;
   const copy = SOFTWARE_GUIDE_COPY[locale];
+  const detail = OPEN_SOURCE_DETAIL_COPY[locale];
   const idPrefix = `${displayArtifact.kind}-${displayArtifact.slug}`;
 
   return (
-    <div className="space-y-8 sm:space-y-10">
-      <section
-        className="border-t border-foreground pt-6 sm:pt-8"
-        aria-labelledby={`${idPrefix}-data-flow`}
-      >
-        <h2
-          id={`${idPrefix}-data-flow`}
-          className="text-xl font-bold tracking-[-0.03em] sm:text-2xl"
-        >
-          {copy.dataFlow}
-        </h2>
-        {/* One fact per line: the data flow reads as a short list, not a
-            60-word paragraph of nested clauses. */}
-        <ul className="mt-3 max-w-[68ch] list-disc space-y-1.5 pl-5 leading-relaxed text-muted-foreground marker:text-border">
-          {dataFlowFacts(guide.dataFlow).map((fact) => (
-            <li key={fact}>{fact}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section
-        className="border-t border-foreground pt-6 sm:pt-8"
-        aria-labelledby={`${idPrefix}-prerequisites`}
-      >
-        <h2
-          id={`${idPrefix}-prerequisites`}
-          className="text-xl font-bold tracking-[-0.03em] sm:text-2xl"
-        >
-          {copy.prerequisites}
-        </h2>
-        <ul className="mt-4 space-y-3">
+    <div className="border-b border-foreground">
+      <Part id={`${idPrefix}-prerequisites`} title={copy.prerequisites}>
+        <ul className="space-y-4">
           {guide.prerequisites.map((prerequisite) => (
-            <li key={prerequisite.label}>
-              <p className="font-semibold text-foreground">
+            <li key={prerequisite.label} className={TEXT}>
+              <p className="font-bold">
                 {prerequisite.href ? (
-                  prerequisite.href.startsWith("https://") ? (
-                    <a
-                      href={prerequisite.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-1 underline-offset-4 hover:underline"
-                    >
-                      {prerequisite.label}
-                      <span className="sr-only">{copy.externalTab}</span>
-                      <ExternalLink size={13} aria-hidden="true" />
-                    </a>
-                  ) : (
-                    <Link
-                      href={localizeHref(prerequisite.href, locale)}
-                      className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
-                    >
-                      {prerequisite.label}
-                    </Link>
-                  )
+                  <GuideLink href={prerequisite.href} locale={locale}>
+                    {prerequisite.label}
+                  </GuideLink>
                 ) : (
                   prerequisite.label
                 )}
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                {prerequisite.detail}
+              <p className="mt-0.5">
+                <CodeText text={prerequisite.detail} />
               </p>
             </li>
           ))}
         </ul>
-      </section>
+      </Part>
 
-      <Procedure
-        id={`${idPrefix}-installation`}
-        title={copy.installation}
-        procedure={guide.installation}
-        locale={locale}
-      />
+      {quickstart ? (
+        <Part id="quickstart" title={detail.oneCommand}>
+          <p className={TEXT}>
+            {detail.oneCommandLead} <CodeText text={quickstart.note} />
+          </p>
+          <div className="mt-5">
+            <CommandBlock
+              command={quickstart.command}
+              label={copy.copyCommand(displayArtifact.title)}
+              locale={locale}
+              quickstart
+            />
+          </div>
+          <FoldedSteps
+            show={copy.showSteps}
+            hide={copy.hideSteps}
+            steps={guide.installation.steps}
+            locale={locale}
+          />
+        </Part>
+      ) : (
+        <Procedure
+          id={`${idPrefix}-installation`}
+          title={copy.installation}
+          procedure={guide.installation}
+          locale={locale}
+        />
+      )}
+
+      {integration.title ? (
+        <Procedure
+          id={`${idPrefix}-integration`}
+          title={integration.title}
+          procedure={integration}
+          locale={locale}
+        />
+      ) : null}
+
       <Procedure
         id={`${idPrefix}-usage`}
         title={copy.usage}
@@ -169,84 +243,65 @@ export function SoftwareArtifactGuide({
         locale={locale}
       />
 
-      <section
-        className="border-t border-foreground pt-6 sm:pt-8"
-        aria-labelledby={`${idPrefix}-integration`}
-      >
-        <h2
-          id={`${idPrefix}-integration`}
-          className="text-xl font-bold tracking-[-0.03em] sm:text-2xl"
-        >
-          {copy.integration}
-        </h2>
-        <p className="mt-3 leading-relaxed text-muted-foreground">
-          {guide.integration.summary}
-        </p>
-        <dl className="mt-5">
-          <dt className="font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground">
-            {copy.integrationTargets}
-          </dt>
-          <dd className="mt-2 flex flex-wrap gap-2">
-            {guide.integration.targets.map((target) => (
-              <span
-                key={target}
-                className="border border-foreground px-2.5 py-1 text-sm text-foreground"
-              >
-                {target}
-              </span>
+      {integration.title ? null : (
+        <Part id={`${idPrefix}-integration`} title={copy.integration}>
+          <p className={TEXT}>
+            <CodeText text={integration.summary} />
+          </p>
+          <p className={`${TEXT} mt-3`}>
+            {copy.integrationTargets}:{" "}
+            {integration.targets.map((target, index) => (
+              <Fragment key={target}>
+                {index > 0 ? ", " : null}
+                <span>{target}</span>
+              </Fragment>
             ))}
-          </dd>
-        </dl>
-        <Steps steps={guide.integration.steps} locale={locale} />
-      </section>
+            .
+          </p>
+          <FoldedSteps
+            show={copy.showExamples}
+            hide={copy.hideExamples}
+            steps={integration.steps}
+            locale={locale}
+            ordered={false}
+          />
+        </Part>
+      )}
 
-      <section
-        className="grid gap-6 border-t border-foreground pt-6 sm:grid-cols-2 sm:gap-8 sm:pt-8"
-        aria-labelledby={`${idPrefix}-next`}
-      >
-        <div>
-          <h2
-            id={`${idPrefix}-next`}
-            className="text-xl font-bold tracking-[-0.03em] sm:text-2xl"
-          >
-            {copy.documentation}
-          </h2>
-          {guide.documentation.href.startsWith("https://") ? (
-            <a
-              href={guide.documentation.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-flex min-h-11 items-center gap-1 font-semibold underline-offset-4 hover:underline"
-            >
-              {guide.documentation.label}
-              <span className="sr-only">{copy.externalTab}</span>
-              <ExternalLink size={14} aria-hidden="true" />
-            </a>
-          ) : (
-            <Link
-              href={localizeHref(guide.documentation.href, locale)}
-              className="mt-2 inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline"
-            >
-              {guide.documentation.label}
-            </Link>
-          )}
-        </div>
-        <ul className="space-y-4">
-          {guide.relatedLearning.map((related) => (
-            <li key={related.href}>
-              <Link
-                href={localizeHref(related.href, locale)}
-                className="inline-flex min-h-11 items-center font-semibold text-foreground underline-offset-4 hover:underline"
-              >
-                {related.title}
-              </Link>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                {related.description}
-              </p>
+      <Part id={`${idPrefix}-data-flow`} title={copy.dataFlow}>
+        {/* One fact per line, so nobody has to dig through a long paragraph. */}
+        <ul className={`${TEXT} list-disc space-y-2 pl-5`}>
+          {dataFlowFacts(guide.dataFlow).map((fact) => (
+            <li key={fact}>
+              <CodeText text={fact} />
             </li>
           ))}
         </ul>
-      </section>
+      </Part>
+
+      <Part id={`${idPrefix}-limits`} title={copy.limits}>
+        <p className={TEXT}>
+          <CodeText text={guide.statusNote} />
+        </p>
+      </Part>
+
+      <Part id={`${idPrefix}-next`} title={copy.documentation}>
+        <ul className="space-y-4">
+          <li className={TEXT}>
+            <GuideLink href={guide.documentation.href} locale={locale}>
+              {guide.documentation.label}
+            </GuideLink>
+          </li>
+          {guide.relatedLearning.map((related) => (
+            <li key={related.href} className={TEXT}>
+              <GuideLink href={related.href} locale={locale}>
+                {related.title}
+              </GuideLink>
+              <p className="mt-0.5">{related.description}</p>
+            </li>
+          ))}
+        </ul>
+      </Part>
     </div>
   );
 }

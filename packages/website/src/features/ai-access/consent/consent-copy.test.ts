@@ -14,7 +14,6 @@ function strings(copy: ConsentPageCopy): string[] {
   return [
     copy.metadata.title,
     copy.metadata.description,
-    copy.eyebrow,
     copy.title,
     copy.introduction("Beispiel-App"),
     copy.signedInAs("lernende@example.com"),
@@ -36,7 +35,6 @@ function strings(copy: ConsentPageCopy): string[] {
     copy.approve,
     copy.deny,
     copy.denyNote,
-    copy.errorEyebrow,
     copy.errorHeading,
     ...Object.values(copy.errorBodies),
     copy.errorNextStep,

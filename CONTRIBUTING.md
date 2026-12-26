@@ -38,13 +38,13 @@ This step may require administrator access to the image's package manager. The n
 
 1. Start a focused branch from updated `main`. Keep unrelated work in separate branches or worktrees.
 2. Make the change with the provider-free development runner. Keep generated source and its generator consistent.
-3. Run `bun run verify`. It runs the same static, full unit, build, privacy and cross-engine capability gates as GitHub.
+3. Run `bun run verify`. It runs the same gate as GitHub: types, lint, application unit tests and one production build. When the change touches workshops, content, scripts or shared layout, also run `bun run ci:full`.
 4. Review `git diff --check`, `git diff` and `git status --short`. Keep credentials, local reports, private paths and internal plans outside the commit. Commit and push the branch, then open a pull request.
 5. Run `bun run deploy:preview -- --wait --yes` when a hosted preview is needed. The command checks the exact pushed branch commit and waits for its successful `verify` before building. Inspect that preview; a new code change requires new verification.
 6. Merge only after the required `verify`, dependency-review and CodeQL checks pass. The existing main ruleset requires a squash pull request and resolved review conversations, and prevents ordinary force-pushes and deletion.
 7. Run `bun run deploy:production -- --wait --yes`. It checks current `main`, stages one production build, verifies the protected deployment, promotes that same build and checks the live domains. A healthy repeat request reuses the existing release. A failed staging check leaves the current live release in place.
 
-For dependency, workflow, shared layout, security or other broad changes, dispatch `gh workflow run nightly.yml --ref main` on the merge commit, wait for its successful result, then add `--require-extended` to the production command. The weekly Extended suite retains full browser, mocked account and advisory/licence coverage.
+For dependency, workflow, shared layout, security or other broad changes, run `bun run ci:full` locally on the merge commit before the production command.
 
 Automatic Git deployments are disabled. Preview and release commands are deliberate operator actions using authenticated `gh` and `vercel` CLIs and the intended existing project link. CI runs without deployment credentials. Do not publish an uncommitted directory with a raw deploy command or bypass the repository's source/check gates.
 
@@ -52,9 +52,9 @@ After release, [retire obsolete worktrees](packages/website/docs/development.md#
 
 ## Verification contract
 
-`bun run verify` runs static checks and the full unit suite in parallel, then a single production build, the server-log privacy probe and twenty capability cases in both languages on Chromium and WebKit. WebKit runs in short fresh batches. The smoke reporter rejects missing, duplicated, skipped, expected-failure, retried or flaky cases.
+`bun run verify` is the GitHub gate. `bun run ci:full` adds the content, workshop and script checks, every unit test, the server-log privacy probe and twenty browser cases in both languages on Chromium and WebKit.
 
-When a GitHub job fails, reproduce its exact command (`bun run ci:static`, `ci:unit` or `ci:browser`), inspect the retained evidence and fix the cause. Preserve meaningful regression coverage. A failing or skipped gate must prevent publication; repeated retries, ignored advisories and deletion of failing coverage do not repair the defect.
+When the GitHub check fails, reproduce it with `bun run ci` and fix the cause. A failing gate must prevent publication.
 
 The root workspace list is an explicit security and ownership boundary. Do not replace it with `packages/*`. Every listed package must provide a non-empty `scripts.verify` command that runs without production credentials. The root runner validates all paths before executing any workspace command.
 

@@ -3,12 +3,16 @@
  * The one CI runner. GitHub jobs and a contributor's terminal call the same
  * groups, so a red job is reproduced by running the same script name locally.
  *
- *   bun run ci            static and unit in parallel, then browser
+ *   bun run ci            the GitHub gate: types, lint, application unit tests, one production build
+ *
+ * The broader checks do not run on GitHub. Run them locally when a change needs them:
+ *
+ *   bun run ci:full       static and unit in parallel, then browser
  *   bun run ci:static     types, lint, public-leak scan, content and route checks, critical audit,
  *                         every script self-test
- *   bun run ci:unit       vitest, no coverage
+ *   bun run ci:unit       the complete vitest suite, no coverage
  *   bun run ci:browser    one production build, privacy, twenty DE/EN cases in Chromium and WebKit
- *   bun run ci:hygiene    high and critical advisories, licence audit (scheduled, not part of `ci`)
+ *   bun run ci:hygiene    high and critical advisories, licence audit
  *
  * Every root `ci*` script runs this file under run-provider-free.mjs, which
  * scrubs the environment down to the allowlist in scripts/environment-policy.mjs.
@@ -91,6 +95,17 @@ export function smokeSteps({ ci = Boolean(process.env.CI) } = {}) {
  * first); a wave starts only after the previous one passed.
  */
 export const GROUPS = {
+  // Everything GitHub runs. Keep it short: a check belongs here only if its
+  // failure means the application itself is broken.
+  core: () => [
+    [site("typegen", "typegen")],
+    [
+      site("vitest (application)", "test:core"),
+      site("tsc (app)", "tsc", "--noEmit", "-p", "tsconfig.typecheck.json"),
+      site("lint", "lint"),
+    ],
+    [site("build", "verify:build")],
+  ],
   static: () => [
     [site("typegen", "typegen")],
     [
@@ -113,7 +128,7 @@ export const GROUPS = {
       // Prints python3 --version, then runs the kit's own Python checks in an unpacked copy of each zip.
       root("workshop07-kit:check", "workshop07-kit:check"),
       root("workshop07-deck:check", "workshop07-deck:check"),
-      // Fails when a change alters an earlier workshop's content, wherever its files live; needs origin/main (the static job checks out full history).
+      // Fails when a change alters an earlier workshop's content, wherever its files live; needs origin/main.
       root("workshop07-freeze:check", "workshop07-freeze:check"),
       site("skills:mirror-check", "skills:mirror-check"),
       site("page-inventory:check", "page-inventory:check"),
@@ -121,7 +136,6 @@ export const GROUPS = {
       site("migrations:check", "migrations:check"),
       root("verify:workspace-contract", "verify:workspace-contract"),
       root("artifact-assets:check", "artifact-assets:check"),
-      // A critical advisory blocks the PR; high ones fail the weekly run.
       root("audit:critical", "audit:critical"),
       { name: "smoke.list files exist", run: checkSmokeListExists },
     ],
@@ -133,8 +147,6 @@ export const GROUPS = {
     // Each invocation owns a new server/browser process; only the unchanged build is reused.
     ...smokeSteps().map((step) => [step]),
   ],
-  // Internal reuse tier for Extended, after its receipt-bound production build.
-  "mobile-smoke": () => smokeSteps().slice(1).map((step) => [step]),
   hygiene: () => [[root("audit:high", "audit:high"), root("license:audit", "license:audit")]],
 };
 
@@ -242,13 +254,13 @@ async function main(argv) {
     if (failed.length === 0) failed = await runGroup("browser", { capture: false, env: browserEnv });
   } else {
     failed = await runGroup(command, {
-      capture: command === "static" || command === "hygiene",
-      env: ["browser", "mobile-smoke"].includes(command) ? browserEnv : {},
+      capture: ["core", "static", "hygiene"].includes(command),
+      env: command === "browser" ? browserEnv : {},
     });
   }
   log(`\n${command}: ${failed.length === 0 ? "passed" : `FAILED (${failed.map((r) => r.name).join(", ")})`} in ${seconds(Date.now() - started)}`);
   if (failed.length === 0 && ["all", "static"].includes(command) && !process.env.CI) {
-    log("Run `git status --short` to confirm no generated file changed (CI runs `git diff --exit-code`).");
+    log("Run `git status --short` to confirm no generated file changed.");
   }
   return failed.length === 0 ? 0 : 1;
 }

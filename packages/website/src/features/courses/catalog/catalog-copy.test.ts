@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COURSE_CATALOG } from "./catalog";
 import { localizeCatalog } from "./catalog-copy";
-import {
-  COURSE_DURATIONS_SHORT,
-  COURSE_HUB_COPY,
-  COURSE_PROMISES,
-  COURSE_PROMISES_SHORT,
-} from "./course-hub-copy";
+import { COURSE_HUB_COPY, COURSE_PROMISES } from "./course-hub-copy";
 import { courseBadges, courseSections } from "./tracks";
 
 describe("course catalogue locale copy", () => {
@@ -102,16 +97,6 @@ describe("course catalogue locale copy", () => {
       expect(COURSE_PROMISES.de[course.slug], course.slug).not.toMatch(/^Nach dem Kurs/);
       expect(COURSE_PROMISES.en[course.slug], course.slug).not.toMatch(/^After this/);
     }
-    // The phone preview: one clause of at most 45 characters for every
-    // course, never an ellipsis.
-    for (const course of COURSE_CATALOG) {
-      for (const locale of ["de", "en"] as const) {
-        const short = COURSE_PROMISES_SHORT[locale][course.slug];
-        expect(short, `${locale} ${course.slug}`).toBeDefined();
-        expect(short?.length, `${locale} ${course.slug}`).toBeLessThanOrEqual(45);
-        expect(short).not.toMatch(/…|\.$/);
-      }
-    }
     // The one cost note (every width) keeps the three facts in at most two
     // sentences.
     for (const locale of ["de", "en"] as const) {
@@ -122,10 +107,6 @@ describe("course catalogue locale copy", () => {
     expect(COURSE_HUB_COPY.de.accessBody).toContain("nicht akkreditiert");
     expect(COURSE_HUB_COPY.en.accessBody).toContain("not accredited");
     for (const text of [
-      ...Object.values(COURSE_PROMISES_SHORT.de),
-      ...Object.values(COURSE_PROMISES_SHORT.en),
-      ...Object.values(COURSE_DURATIONS_SHORT.de),
-      ...Object.values(COURSE_DURATIONS_SHORT.en),
       ...Object.values(COURSE_PROMISES.de),
       ...Object.values(COURSE_PROMISES.en),
       COURSE_HUB_COPY.de.accessBody,

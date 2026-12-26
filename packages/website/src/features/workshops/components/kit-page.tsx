@@ -1,57 +1,49 @@
-import Link from "next/link";
+import type { ReactNode } from "react";
 import { WorkshopMaterialLink } from "@/features/workshops/components/workshop-material-link";
-import { CapsLine, PlakatBand, PosterArt } from "@/components/plakat";
-import { ArrowGlyph, Callout, Pictogram, SectionHead, cx } from "@/components/werk";
+import { workshopText } from "@/features/workshops/components/workshop-copy";
+import {
+  SITE_BUTTON,
+  SITE_CONTAINER,
+  SITE_H2,
+  SITE_H3,
+} from "@/components/site/classes";
+import { cx } from "@/components/werk/cx";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
-import { plakatClass, workshopPlakat, type WorkshopPlakat } from "@/lib/plakat/palettes";
-import { posterTitleFallbackStyle } from "@/lib/plakat/fit";
-import type { Workshop } from "@/features/workshops/catalog/workshops";
-import { workshopKitMaterial } from "@/features/workshops/catalog/workshops";
-import { ActionPicture } from "./action-pictures";
-import { KIT_PAGE_COPY } from "./kit-copy";
+import type { WorkshopKitStep } from "@/features/workshops/catalog/workshop-kit";
+import { workshopKitMaterial, type Workshop } from "@/features/workshops/catalog/workshops";
 import { ClaudeKitSetup } from "./claude-kit-setup";
-import { KitStepper, type KitStepperLabels } from "./kit-stepper";
-import "./action-cards.css";
-import "./kit-motion.css";
+import { DETAIL_COPY } from "./detail-copy";
+import { KIT_PAGE_COPY, kitLead } from "./kit-copy";
+import { KIT_FACTS } from "./kit-facts";
+import { KitSheet } from "./kit-sheet";
+import { NUMBERED_ROW } from "./numbered-row";
+import { WorkshopBand, workshopScene } from "./workshop-band";
 
 interface Props {
   readonly workshop: Workshop;
   readonly locale: Locale;
 }
 
-const CONTAINER = "mx-auto max-w-[75rem] px-4 sm:px-6";
-// Every section starts 32px (48px from sm) under the one before it.
-const SECTION = "pt-8 sm:pt-12";
-const FALLBACK_SCENE: WorkshopPlakat = { plakat: "lemons", motif: "fan" };
+const BODY = "text-[1.0625rem] leading-relaxed text-pretty";
+const SECTION = "pt-20 lg:pt-28";
+/** Heading left, content right: the kit page's one grid. */
+const SPLIT = "grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]";
 
-function BackGlyph() {
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="square"
-      strokeLinejoin="miter"
-      className="size-4 shrink-0"
-    >
-      <path d="M17 10H4M9 5l-5 5 5 5" />
-    </svg>
-  );
+/** File names break after a hyphen, inside a word only as a last resort. */
+function FileName({ name }: { readonly name: string }) {
+  return name
+    .split("-")
+    .flatMap((part, index, parts) => (index < parts.length - 1 ? [`${part}-`, <wbr key={index} />] : [part]));
 }
 
 /**
- * The kit page of a workshop: what the kit does (a short stepper over its
- * steps) and one big download. Lean on purpose: the three rules and the file
- * list are short and always open (nothing collapses), so the page is numbers, a
- * motion explainer and the button. A kit block with a `setup` list also gets
- * that list, numbered and open, above the download. Generic: it renders whatever `workshop.kit`
- * holds, so the next workshop adds a kit block and no page code. The zip's
- * path and size come from the workshop's kit material, and the download goes
- * through WorkshopMaterialLink, so it is counted like every other material
- * (workshop and file kind only).
+ * The kit page of a workshop: the download, what is in the zip, how to set it
+ * up at home, the steps one after the other and the kit's rules. Everything
+ * stands open on the page. Generic: it renders whatever `workshop.kit` holds,
+ * so the next workshop adds a kit block and no page code. The zip's path and
+ * size come from the workshop's kit material, and the download goes through
+ * WorkshopMaterialLink, so it is counted like every other material (workshop
+ * and file kind only).
  */
 export function KitPage({ workshop, locale }: Props) {
   const kit = workshop.kit;
@@ -59,261 +51,201 @@ export function KitPage({ workshop, locale }: Props) {
   if (!kit || !material) return null;
 
   const copy = KIT_PAGE_COPY[locale];
-  const scene = workshopPlakat(workshop.slug) ?? FALLBACK_SCENE;
-  const detailPath = localizeHref(`/workshops/${workshop.slug}`, locale);
-  const sizeLabel = material.sizeLabel ?? "";
-
-  const labels: KitStepperLabels = {
-    stepperLabel: kit.labels?.stepper ?? copy.stepperLabel,
-    inLabel: copy.inLabel,
-    claudeLabel: kit.labels?.action ?? copy.claudeLabel,
-    outLabel: copy.outLabel,
-    resultLabel: kit.labels?.result ?? copy.resultLabel,
-    fileLabel: copy.fileLabel,
-    restart: copy.restart,
-    next: kit.steps.map((_, index) =>
-      copy.nextPrompt(kit.steps[(index + 1) % kit.steps.length].title),
-    ),
-  };
+  const howTo = workshopText(workshop, locale).kitHowTo ?? kit.howTo;
+  const files = KIT_FACTS[material.href]?.files;
+  const start = kit.contents[0]?.name;
+  const setup = kit.setup ?? [copy.unzip(kit.fileName), ...(start ? [copy.openStart(start)] : [])];
 
   return (
     <article
-      data-plakat-page={scene.plakat}
+      data-plakat-page={workshopScene(workshop.slug).plakat}
       data-kit-page=""
-      className="bg-background pb-16 sm:pb-24"
+      className="pb-20 lg:pb-28"
     >
-      <nav aria-label={workshop.title} className="border-b border-hairline max-sm:hidden">
-        <div className={CONTAINER}>
-          <Link
-            href={detailPath}
-            aria-label={copy.backAria(workshop.title)}
-            className="inline-flex min-h-11 items-center gap-2 text-[0.875rem] font-bold text-muted-foreground underline decoration-transparent underline-offset-4 transition-colors duration-[120ms] hover:text-foreground hover:decoration-mennige hover:decoration-2 active:decoration-mennige active:decoration-2 focus-visible:outline-offset-[-3px]"
-          >
-            <BackGlyph />
-            {copy.backToWorkshop}
-          </Link>
-        </div>
-      </nav>
-
-      <PlakatBand
-        plakat={scene.plakat}
-        labelledBy="kit-title"
-        artPhoneLayout="strip"
-        // The same strip as the detail page (the numeral flush left, the motif
-        // bleeding off the bottom right), 88px on a phone, with 24px of air
-        // between the button above it and the numeral.
-        className="[&>[data-plakat-art-phone]]:mt-4 max-sm:[&>[data-plakat-art-phone]]:mt-4 max-sm:[&>[data-plakat-art-phone]]:h-[4.75rem] sm:[&>[data-plakat-art-phone]]:h-28 lg:min-h-[19rem]"
-        // No corner dots on a workshop page (see the detail page).
-        cornerDots={false}
-        contentClassName="max-sm:pt-2"
-        art={
-          <PosterArt
-            plakat={scene.plakat}
-            motif={scene.motif}
-            numeral={workshop.number}
-            format="portrait"
-            cornerDots={false}
-          />
-        }
-        artPhone={
-          <PosterArt
-            plakat={scene.plakat}
-            motif={scene.motif}
-            numeral={workshop.number}
-            format="strip"
-            cornerDots={false}
-          />
-        }
+      <WorkshopBand
+        slug={workshop.slug}
+        titleId="kit-title"
+        title={kit.title}
+        back={{
+          href: localizeHref(`/workshops/${workshop.slug}`, locale),
+          label: copy.backToWorkshop,
+          aria: copy.backAria(workshop.title),
+          nav: workshop.title,
+        }}
+        lead={kitLead(workshop, locale)}
       >
-        <Link
-          href={detailPath}
-          aria-label={copy.backAria(workshop.title)}
-          className="-my-2.5 inline-flex min-h-11 items-center gap-2 text-[0.875rem] font-bold text-scene-ink underline decoration-transparent decoration-2 underline-offset-4 [-webkit-tap-highlight-color:transparent] active:decoration-[var(--color-scene-anti-a)] sm:hidden"
-        >
-          <BackGlyph />
-          {copy.backToWorkshop}
-        </Link>
-        {/* The kit eyebrow is the longest caps line of the family ("WORKSHOP 06 ·
-            ANGEBOTSVERGLEICH · KIT"): 12px and +0.1em up to 419px keep it on one
-            line, so "KIT" never stands alone. */}
-        <CapsLine className="mt-2 max-[419px]:text-[0.75rem]! max-[419px]:tracking-[0.1em]! sm:mt-0">
-          {`${workshop.eyebrow} · ${copy.kitKicker}`}
-        </CapsLine>
-        <h1
-          id="kit-title"
-          className="poster-title mt-2 max-w-[16ch] text-scene-ink min-[380px]:max-sm:[--text-poster:2.5rem] max-[379px]:[--text-poster:min(2.5rem,10vw)] sm:mt-4"
-          style={posterTitleFallbackStyle(kit.title)}
-        >
-          {kit.title}
-        </h1>
-        <p className="mt-2.5 max-w-[40ch] text-body text-scene-ink text-balance max-sm:leading-[1.4] sm:mt-5 lg:max-w-[52ch]">
-          {kit.lead}
-        </p>
-        {/* A phone gets the one strong target in the band: full width, 52px. */}
-        <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-6">
-          <a
-            href="#download"
-            className="group inline-flex min-h-[3.25rem] items-center justify-between gap-2 border-2 border-scene-button bg-scene-button px-6 text-[1.0625rem] font-semibold text-scene-button-text transition-transform duration-[120ms] anti-btn motion-reduce:transition-none max-sm:w-full"
-          >
-            <span>{copy.toDownload}</span>
-            <ArrowGlyph direction="down" className="kit-bob" />
-          </a>
+        <div id="download" data-kit-download="" className="mt-8 scroll-mt-24">
+          <WorkshopMaterialLink workshopSlug={workshop.slug} material={material} className={SITE_BUTTON}>
+            {copy.downloadAction}
+          </WorkshopMaterialLink>
+          <p className="mt-6 text-[1.0625rem] leading-relaxed">
+            <span data-kit-filename="" className="font-mono text-[0.9375rem] [overflow-wrap:anywhere]">
+              <FileName name={kit.fileName} />
+            </span>
+            <span className="block tabular-nums">
+              {[material.sizeLabel?.replace(" ", "\u00a0"), files ? DETAIL_COPY[locale].material.files(files) : undefined]
+                .filter(Boolean)
+                .join(", ")}
+              . {copy.free}
+            </span>
+          </p>
         </div>
-      </PlakatBand>
+      </WorkshopBand>
 
-      <section aria-label={copy.statsLabel} className="pt-8 sm:pt-12">
-        <div className={CONTAINER}>
-          <dl className="grid grid-cols-3 gap-3 sm:gap-6">
-            {kit.stats.map((stat, index) => (
-              <div
-                key={stat.label}
-                data-kit-stat=""
-                className="kit-rise flex flex-col border-t-2 border-scene-line pt-3"
-                style={{ ["--i" as string]: index }}
-              >
-                <dt className="order-2 mt-1 text-label text-muted-foreground">{stat.label}</dt>
-                <dd className="order-1 font-mono text-[2.5rem] font-bold leading-none text-foreground tabular-nums sm:text-[4rem]">
-                  {stat.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      {workshop.slug === "esg-berichte-mit-ki" ? <ClaudeKitSetup locale={locale} /> : (
-      <section aria-labelledby="kit-steps-heading" className={cx(SECTION, "scroll-mt-20")}>
-        <div className={CONTAINER}>
-          <SectionHead id="kit-steps-heading" title={kit.stepsHeading} size="compact" />
-          <div className="mt-4 sm:mt-6">
-            <KitStepper steps={kit.steps} labels={labels} idPrefix="kit-step" />
+      <section aria-labelledby="kit-contents-heading" className={cx(SITE_CONTAINER, "pt-16 lg:pt-28")}>
+        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <div>
+            <h2 id="kit-contents-heading" className={SITE_H2}>
+              {copy.insideHeading}
+            </h2>
+            <ul data-kit-contents="" className="mt-8 border-b border-border">
+              {kit.contents.map((item) => (
+                <li
+                  key={item.name}
+                  className="grid gap-x-8 gap-y-1 border-t border-border py-3.5 sm:grid-cols-[17rem_minmax(0,1fr)]"
+                >
+                  <span className="font-mono text-[0.9375rem] leading-relaxed [overflow-wrap:anywhere]">
+                    <FileName name={item.name} />
+                  </span>
+                  <span className={BODY}>{item.description}</span>
+                </li>
+              ))}
+            </ul>
           </div>
+          <KitSheet slug={workshop.slug} locale={locale} className="self-start lg:sticky lg:top-28" />
         </div>
       </section>
 
+      {workshop.slug === "esg-berichte-mit-ki" ? (
+        <ClaudeKitSetup locale={locale} howTo={howTo} className={SECTION} />
+      ) : (
+        <section aria-labelledby="kit-home-heading" className={cx(SITE_CONTAINER, SECTION)}>
+          <div className={SPLIT}>
+            <div>
+              <h2 id="kit-home-heading" className={SITE_H2}>
+                {copy.homeHeading}
+              </h2>
+              <p className={cx(BODY, "mt-5 max-w-[46ch] text-muted-foreground")}>{howTo}</p>
+            </div>
+            <NumberedLines lines={setup} data-kit-setup-list="" />
+          </div>
+        </section>
       )}
 
-      <section aria-labelledby="kit-rules-heading" className={SECTION}>
-        <div className={CONTAINER}>
-          <div data-kit-rules="" className="border-t-2 border-scene-line pt-3 sm:pt-4">
-            <h2
-              id="kit-rules-heading"
-              className="text-[1.125rem]/[1.2] font-bold text-foreground text-balance sm:text-fluid-h3"
-            >
-              {kit.rulesHeading}
-            </h2>
-            <ol className="mt-4 grid gap-3 sm:mt-6 md:grid-cols-3 md:gap-5">
-              {(kit.rulesShort ?? kit.rules).map((rule, index) => (
-                <li
-                  key={rule}
-                  className="flex gap-4 border border-hairline bg-card p-4 sm:p-5"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="font-mono text-[1.75rem] font-bold leading-none text-kupfer-dark tabular-nums"
-                  >
-                    {index + 1}
-                  </span>
-                  <span className="text-[1rem] leading-snug text-foreground text-pretty">{rule}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="kit-home-heading" className={SECTION}>
-        <div className={CONTAINER}>
-          <SectionHead id="kit-home-heading" title={copy.homeHeading} size="compact" />
-          {kit.setup ? (
-            <ol data-kit-setup-list="" className="mt-4 divide-y divide-hairline border-y border-hairline sm:mt-6">
-              {kit.setup.map((line, index) => (
-                <li key={line} className="flex gap-4 py-3 sm:py-4">
-                  <span
-                    aria-hidden="true"
-                    className="w-7 shrink-0 font-mono text-[1.25rem] font-bold leading-snug text-kupfer-dark tabular-nums"
-                  >
-                    {index + 1}
-                  </span>
-                  <span className="min-w-0 max-w-[68ch] text-[1rem] leading-snug text-foreground text-pretty [overflow-wrap:anywhere]">
-                    {line}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          ) : null}
-          <div className="mt-4 grid gap-3 sm:mt-6 md:grid-cols-2 md:gap-5">
-            <Callout variant="note" icon="guide">
-              {kit.howTo}
-            </Callout>
-            <Callout variant="gap">{kit.fictionalNote}</Callout>
-          </div>
-        </div>
-      </section>
-
-      <section id="download" aria-label={copy.downloadHeading} className={cx(SECTION, "scroll-mt-20")}>
-        <div className={CONTAINER}>
-          <div
-            data-kit-download=""
-            className="grid gap-6 border-2 border-foreground bg-card p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center lg:gap-x-12"
-          >
-            <div className="flex min-w-0 items-center gap-4 sm:gap-6">
-              {/* The kit's own four files drop into the zip box (the stage's
-                  kit picture), so the download is shown, not only named. */}
-              <div aria-hidden="true" className={cx("kit-chips-pic", plakatClass(scene.plakat))}>
-                <ActionPicture kind="kit" slug={workshop.slug} />
-              </div>
-              <div className="min-w-0">
-                <p className="flex items-center gap-3">
-                  <Pictogram name="download" strokeWidth={2} className="size-8 shrink-0 text-foreground max-sm:hidden" />
-                  <span
-                    data-kit-filename=""
-                    className="min-w-0 font-mono text-[0.8125rem] font-bold text-foreground [overflow-wrap:anywhere] min-[400px]:text-[0.9375rem] sm:text-[1.375rem]"
-                  >
-                    {/* Breaks after a hyphen ("crvena-zemja-" / "nachweisprobe.zip"), inside a word only as a last resort. */}
-                    {kit.fileName.split("-").flatMap((part, index, parts) => (index < parts.length - 1 ? [`${part}-`, <wbr key={index} />] : [part]))}
-                  </span>
-                </p>
-                {/* The size is the one new fact here; "free" is said once, on its own line. */}
-                <p className="mt-2 font-mono text-[0.875rem]/[1.45] uppercase tracking-[0.03em] text-foreground/80 tabular-nums">
-                  <span className="block sm:inline">{sizeLabel}</span>
-                  <span className="hidden sm:inline"> · </span>
-                  <span className="block sm:inline">{copy.freeNote}</span>
-                </p>
-              </div>
-            </div>
-
-            <WorkshopMaterialLink
-              workshopSlug={workshop.slug}
-              material={material}
-              className="group flex min-h-[4.5rem] w-full items-center justify-between gap-4 bg-mennige px-6 py-4 text-paper transition-transform duration-[120ms] anti-btn [--anti:var(--color-lab-ink)] motion-reduce:transition-none sm:min-h-24 sm:px-8"
-            >
-              <span className="text-[1.25rem] font-bold leading-tight sm:text-[1.5rem]">
-                {copy.downloadAction}
-              </span>
-              <ArrowGlyph direction="down" className="kit-bob size-8 sm:size-10" />
-            </WorkshopMaterialLink>
-
-            <div data-kit-contents="" className="min-w-0 border-t border-hairline pt-4 lg:col-span-2">
-              <h3 className="font-mono text-[0.875rem] font-semibold uppercase tracking-[0.04em] text-foreground">
-                {copy.insideHeading}
+      <section aria-labelledby="kit-steps-heading" className={cx(SITE_CONTAINER, SECTION)}>
+        <h2 id="kit-steps-heading" className={SITE_H2}>
+          {kit.stepsHeading}
+        </h2>
+        <ol data-kit-steps="" className="mt-8 lg:mt-10">
+          {kit.steps.map((step) => (
+            <li key={step.tag} data-kit-step="" className={cx(SPLIT, "gap-y-5 border-t border-foreground pt-5 pb-10")}>
+              <h3 className={SITE_H3}>
+                {step.tag}: {step.title}
               </h3>
-              <ul className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-                {kit.contents.map((item) => (
-                  <li key={item.name} className="min-w-0">
-                    <span className="block break-all font-mono text-[0.9375rem] font-bold text-foreground">
-                      {item.name}
-                    </span>
-                    <span className="block text-[0.9375rem] leading-snug text-muted-foreground text-pretty">
-                      {item.description}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+              <Step step={step} workshop={workshop} locale={locale} />
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="kit-rules-heading" className={cx(SITE_CONTAINER, "pt-12 lg:pt-16")}>
+        <div data-kit-rules="" className={SPLIT}>
+          <h2 id="kit-rules-heading" className={SITE_H2}>
+            {kit.rulesHeading}
+          </h2>
+          <NumberedLines lines={kit.rulesShort ?? kit.rules} />
         </div>
       </section>
+
+      <footer className={cx(SITE_CONTAINER, "pt-16 lg:pt-24")}>
+        <p className={cx(BODY, "border-t border-border pt-6 text-muted-foreground")}>{kit.fictionalNote}</p>
+      </footer>
     </article>
+  );
+}
+
+/** A numbered list with lines between its rows. */
+function NumberedLines({
+  lines,
+  ...rest
+}: {
+  readonly lines: readonly string[];
+  readonly "data-kit-setup-list"?: string;
+}) {
+  return (
+    <ol {...rest} className="border-b border-border [counter-reset:line]">
+      {lines.map((line) => (
+        <li
+          key={line}
+          className={cx(
+            BODY,
+            NUMBERED_ROW,
+            "border-t border-border py-4",
+          )}
+        >
+          <span className="max-w-[62ch] [overflow-wrap:anywhere]">{line}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/**
+ * What stands between a line and its result: nothing more than a space after
+ * "=", ":" or an open sentence ("beginnt am"), an equals sign after a bare
+ * sum, a comma otherwise.
+ */
+export function resultJoint(text: string): string {
+  if (/(?:[=:]|\b(?:am|dem|on|from|the))$/.test(text)) return " ";
+  return /^[\d\s.,+\u2212-]+$/.test(text) ? " = " : ", ";
+}
+
+/** What goes in, what happens, what comes out, and the kit's own hint. */
+function Step({ step, workshop, locale }: Props & { readonly step: WorkshopKitStep }) {
+  const copy = KIT_PAGE_COPY[locale];
+  const labels = workshop.kit?.labels;
+  // "Du rechnest …" names who acts; "Zählt die Monate …" needs its subject.
+  const action = /^(Du|You|Claude)\b/.test(step.action) || labels?.action ? copy.actionLabel : copy.claudeLabel;
+  return (
+    <div>
+      <dl className="grid gap-y-3">
+        <Fact label={copy.inLabel}>{step.input}</Fact>
+        <Fact label={action}>{step.action}</Fact>
+        <Fact label={copy.outLabel}>{step.output}</Fact>
+        {step.file ? (
+          <Fact label={copy.fileLabel}>
+            <span className="font-mono text-[0.9375rem] [overflow-wrap:anywhere]">{step.file}</span>
+          </Fact>
+        ) : null}
+        {step.line ? (
+          <Fact label={copy.resultLabel}>
+            <span className="tabular-nums">
+              {step.line.text}
+              {resultJoint(step.line.text)}
+              <strong>{step.line.result}</strong>
+            </span>
+          </Fact>
+        ) : null}
+        {step.segments ? (
+          <Fact label={copy.resultLabel}>
+            <span className="tabular-nums">
+              {step.segments.map((segment) => `${segment.label}: ${segment.display ?? segment.value}`).join(", ")}
+            </span>
+          </Fact>
+        ) : null}
+      </dl>
+      {step.note ? (
+        <p className={cx(BODY, "mt-4 max-w-[62ch] text-muted-foreground")}>{step.note}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function Fact({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+  return (
+    <div className="grid gap-x-6 sm:grid-cols-[8.5rem_minmax(0,1fr)]">
+      <dt className={cx(BODY, "font-bold")}>{label}</dt>
+      <dd className={cx(BODY, "max-w-[56ch]")}>{children}</dd>
+    </div>
   );
 }

@@ -11,19 +11,10 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
-import {
-  m,
-  AnimatePresence,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Menu, X, ChevronDown } from "lucide-react";
-import { Github } from "@/components/icons/brand";
 import { cn } from "@/lib/utils";
 import { AuthStatus } from "@/components/auth/auth-status";
-import { GITHUB_ORG } from "@/lib/seo/entity";
 import { useFocusTrap } from "@/lib/a11y/use-focus-trap";
 import {
   GLOBAL_NAVIGATION_COPY,
@@ -42,9 +33,7 @@ import {
   setSharedInertOwner,
 } from "@/lib/a11y/shared-inert";
 import {
-  EXAMPLE_ROUTES,
   LEARNING_ROUTES,
-  WORKSHOP_ROUTES,
   matchesSection,
 } from "@/lib/navigation/site-sections";
 
@@ -55,37 +44,30 @@ interface NavItem {
   readonly label: NavigationLabel;
 }
 
-// Navigation follows the learner's task, not the site's content types.
-// Individual course cards remain on the hub, where their sequence and access
-// facts can be explained without turning the header into a catalog.
+// The test lab, the workshops and the apps are one tap away. Everything that
+// teaches (courses, the diagnostic, the book, the worked examples and the
+// articles) sits together in the one menu, Lernen.
+const beforeMenuLinks: readonly NavItem[] = [
+  { href: "/tests", label: "tests" },
+  { href: "/workshops", label: "workshops" },
+  { href: "/open-source", label: "apps" },
+];
+
+const afterMenuLinks: readonly NavItem[] = [
+  { href: "/ueber-mich", label: "aboutTim" },
+];
+
 const lernenNavItems: readonly NavItem[] = [
   { href: "/kurse", label: "allCourses" },
-  { href: "/kurse#lernpfad", label: "foundations" },
-  { href: "/kurse#tiefer-gehen", label: "technicalCourses" },
   { href: "/ki-check", label: "aiCheck" },
   { href: "/buecher", label: "learningBooks" },
-];
-
-// Praxis is what you try out: the workshops and the applied examples. Open
-// Source is a direct link in the header row, as it was in the studio header.
-const praxisNavItems: readonly NavItem[] = [
-  { href: "/workshops", label: "workshops" },
   { href: "/demos", label: "appliedExamples" },
-];
-
-// Which group is current comes from the site-section table, the same one
-// that marks the companion tab bar, so the two never disagree about a
-// course or workshop page. Open Source has its own link, so the Praxis
-// trigger covers only the routes its menu lists.
-const PRAXIS_MENU_ROUTES: readonly string[] = [
-  ...WORKSHOP_ROUTES,
-  ...EXAMPLE_ROUTES,
+  { href: "/blog", label: "blog" },
 ];
 
 const primaryLinks: readonly NavItem[] = [
-  { href: "/blog", label: "blog" },
-  { href: "/open-source", label: "openSource" },
-  { href: "/ueber-mich", label: "aboutTim" },
+  ...beforeMenuLinks,
+  ...afterMenuLinks,
 ];
 
 const NO_SCRIPT_DIRECT_ITEMS: readonly NavItem[] = [
@@ -93,7 +75,7 @@ const NO_SCRIPT_DIRECT_ITEMS: readonly NavItem[] = [
   { href: "/login", label: "login" },
 ];
 
-type DropdownId = "lernen" | "praxis" | null;
+const LERNEN_MENU_ID = "lernen-nav-menu";
 
 /**
  * A row in the phone sheet's link grid. The current page carries the copper
@@ -103,6 +85,10 @@ type DropdownId = "lernen" | "praxis" | null;
  */
 const MOBILE_CELL_CLASS =
   "flex min-h-11 min-w-0 items-center border-l-[3px] px-3 py-1 text-sm leading-snug outline-none transition-[background-color,border-color,color] duration-150 hover:bg-card-hover hover:text-foreground focus-visible:bg-card-hover focus-visible:text-foreground focus-visible:inset-ring-2 focus-visible:inset-ring-brand-orange motion-reduce:transition-none";
+
+/** A direct link or the menu trigger in the desktop row. */
+const DESKTOP_ITEM_CLASS =
+  "inline-flex min-h-11 min-w-11 items-center whitespace-nowrap border-y-[3px] border-t-transparent px-1 text-base text-foreground outline-none transition-colors duration-150 hover:border-b-foreground/40 focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none";
 
 /**
  * The grid fills column by column, so a group reads down the left column
@@ -118,112 +104,51 @@ const MOBILE_GRID_ROWS: Readonly<Record<number, string>> = {
 /**
  * Portrait phones get two-column grids, so the whole menu fits a 320x568
  * screen above the tab bar without scrolling inside the sheet. From sm
- * (landscape phones, tablets) the groups stand side by side as three
+ * (landscape phones, tablets) the groups stand side by side as two
  * single-column lists, so the sheet is only as tall as its longest group.
  */
 const MOBILE_GRID_CLASS =
   "mt-1 grid grid-flow-col grid-cols-2 gap-x-4 sm:grid-flow-row sm:grid-cols-1 sm:grid-rows-none";
 
-const MOBILE_GROUPS_CLASS = "sm:grid sm:grid-cols-3 sm:gap-x-6";
+// The sign-in button comes last on a portrait phone. Side by side it moves
+// below the direct links, the shorter list, so a landscape phone shows the
+// whole menu without scrolling.
+const MOBILE_GROUPS_CLASS =
+  "sm:grid sm:grid-cols-2 sm:grid-rows-[auto_1fr] sm:gap-x-6";
+
+const MOBILE_FOOTER_CLASS = "sm:col-start-1 sm:row-start-2";
 
 const MOBILE_SECTION_CLASS =
   "border-t border-border/60 pt-3 first:border-t-0 sm:border-t-0";
 
 const MOBILE_GROUP_LABEL_CLASS =
-  "font-ui-mono text-xs font-bold uppercase tracking-[0.1em] text-brand-orange";
+  "text-sm font-bold text-foreground";
 
-/* ─── Scroll-driven brand mark ───────────────────────────────────────────── */
-
-const LOCKUP_FONT_STACK =
-  '"Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif';
-
-/**
- * The studio lockup: the copper L tile and the LOEHRNING.AI wordmark.
- *
- * On scroll the tile tips a few degrees, and the wordmark's own leading L
- * fades and folds away while the rest of the word slides toward the tile, so
- * the tile's L takes its place: "L" + "OEHRNING.AI". The leading L keeps its
- * layout box and only its transform changes, so the header never reflows. The slide stops 0.8em
- * short of the full fold, which leaves a gap of about 8px between the tile and the O: the tile
- * never touches the word.
- * The distances are in em, so the move is the same at every wordmark size.
- * Reduced motion keeps the complete lockup static.
- *
- * Below 360px the compact bar shows the tile alone; the language pill and the
- * menu button need the rest of the row. From 360 to 379px the wordmark is
- * 16.5px, so its last letter never runs under the pill.
- */
-function LogoWordmark({
-  scrollY,
+/** The brand link: the domain, set in the headline face. */
+function Wordmark({
   locale,
   homeLabel,
   onNavigate,
 }: {
-  readonly scrollY: MotionValue<number>;
   readonly locale: Locale;
   readonly homeLabel: string;
   readonly onNavigate?: () => void;
 }) {
-  const prefersReducedMotion = Boolean(useReducedMotion());
-  const iconRotate = useTransform(scrollY, [0, 160], [0, -8]);
-  const leadingLOpacity = useTransform(scrollY, [40, 120], [1, 0]);
-  const leadingLScale = useTransform(scrollY, [40, 120], [1, 0]);
-  const remainderOffset = useTransform(scrollY, [40, 120], ["0em", "-0.8em"]);
-
   return (
     <Link
       href={localizeHref("/", locale)}
       prefetch={false}
       onClick={onNavigate}
-      // An inset ring: on the flush compact bar an outer ring would lose its
-      // top edge to the viewport. The side padding (and the equal negative
-      // margin, so the tile does not move) keeps the ring clear of the tile.
-      className="-mx-1.5 inline-flex min-h-11 min-w-0 shrink items-center rounded-xl px-1.5 outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-brand-orange"
+      aria-label={`loehrning.ai - ${homeLabel}`}
+      // The equal padding and negative margin keep the focus ring clear of
+      // the letters without moving them off the page's left edge.
+      className="-mx-1.5 inline-flex min-h-11 min-w-0 shrink items-center rounded-md px-1.5 font-headline text-[1.375rem] font-semibold leading-none tracking-[-0.02em] text-foreground outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-brand-orange lg:text-[1.625rem]"
+      data-wordmark=""
+      translate="no"
     >
-      <m.span
-        data-logo-mark
-        aria-hidden="true"
-        className="mr-2.5 flex size-[38px] shrink-0 min-[380px]:mr-3 items-center justify-center rounded-xl border border-foreground/40 bg-brand-orange"
-        style={{ rotate: prefersReducedMotion ? 0 : iconRotate }}
-      >
-        <span
-          className="text-lg leading-none text-background"
-          style={{ fontFamily: LOCKUP_FONT_STACK, fontWeight: 900 }}
-        >
-          L
-        </span>
-      </m.span>
-
-      <span
-        data-logo-wordmark
-        aria-hidden="true"
-        translate="no"
-        className="hidden whitespace-nowrap text-[16.5px] uppercase leading-none text-foreground min-[360px]:flex min-[380px]:text-[19px] min-[390px]:text-[20px] min-[430px]:text-[22px]"
-        style={{
-          letterSpacing: "-0.035em",
-          fontFamily: LOCKUP_FONT_STACK,
-          fontWeight: 900,
-        }}
-      >
-        <m.span
-          data-logo-wordmark-leading-l
-          className="inline-block w-[0.64em] origin-right overflow-hidden"
-          style={{
-            opacity: prefersReducedMotion ? 1 : leadingLOpacity,
-            scaleX: prefersReducedMotion ? 1 : leadingLScale,
-          }}
-        >
-          L
-        </m.span>
-        <m.span
-          data-logo-wordmark-remainder
-          className="inline-block"
-          style={{ x: prefersReducedMotion ? 0 : remainderOffset }}
-        >
-          OEHRNING<span className="text-brand-orange">.AI</span>
-        </m.span>
+      <span>
+        loehrning<span className="text-brand-orange">.ai</span>
       </span>
-      <span className="sr-only">loehrning.ai - {homeLabel}</span>
     </Link>
   );
 }
@@ -238,8 +163,7 @@ export function Nav() {
   const routePathname = parsedPathname.valid ? parsedPathname.pathname : "/";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileDialogLocked, setMobileDialogLocked] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState<DropdownId>(null);
-  const { scrollY } = useScroll();
+  const [menuOpen, setMenuOpen] = useState(false);
   const dropdownTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const restoreMobileToggleAfterExit = useRef(false);
@@ -274,15 +198,14 @@ export function Nav() {
   const isCurrentPage = (href: string) =>
     !href.includes("#") && routePathname === hrefPathname(href);
   const isLernenActive = matchesSection(LEARNING_ROUTES, routePathname);
-  const isPraxisActive = matchesSection(PRAXIS_MENU_ROUTES, routePathname);
 
-  function openMenu(id: DropdownId) {
+  function openMenu() {
     clearTimeout(dropdownTimeout.current);
-    setOpenDropdown(id);
+    setMenuOpen(true);
   }
 
   function closeMenu() {
-    dropdownTimeout.current = setTimeout(() => setOpenDropdown(null), 150);
+    dropdownTimeout.current = setTimeout(() => setMenuOpen(false), 150);
   }
 
   useEffect(() => {
@@ -292,15 +215,15 @@ export function Nav() {
   // Escape closes the desktop dropdown. The mobile dialog is handled by the
   // focus trap below so it has one keyboard listener and reliable restoration.
   useEffect(() => {
-    if (openDropdown === null) return;
+    if (!menuOpen) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        setOpenDropdown(null);
+        setMenuOpen(false);
       }
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [openDropdown]);
+  }, [menuOpen]);
 
   // Keep the document behind the mobile dialog out of the accessibility tree
   // and lock body scroll until its exit animation has removed the dialog.
@@ -341,17 +264,17 @@ export function Nav() {
   // the navigation state. A disclosure must never remain expanded after the
   // user has moved elsewhere on the page.
   useEffect(() => {
-    setOpenDropdown(null);
+    setMenuOpen(false);
     setMobileOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (openDropdown === null) return;
+    if (!menuOpen) return;
     function closeWhenOutside(event: PointerEvent | FocusEvent) {
       const target = event.target;
       if (!(target instanceof Element)) return;
       if (!target.closest("[data-nav-dropdown]")) {
-        setOpenDropdown(null);
+        setMenuOpen(false);
       }
     }
     document.addEventListener("pointerdown", closeWhenOutside);
@@ -360,7 +283,7 @@ export function Nav() {
       document.removeEventListener("pointerdown", closeWhenOutside);
       document.removeEventListener("focusin", closeWhenOutside);
     };
-  }, [openDropdown]);
+  }, [menuOpen]);
 
   // ── WAI-ARIA disclosure keyboard support ──
   // Trigger: ArrowDown/ArrowUp opens the menu and moves focus to the
@@ -368,19 +291,7 @@ export function Nav() {
   // jump, Escape closes and returns focus to the trigger, Tab closes.
   const lernenTriggerRef = useRef<HTMLButtonElement>(null);
   const lernenMenuRef = useRef<HTMLDivElement>(null);
-  const praxisTriggerRef = useRef<HTMLButtonElement>(null);
-  const praxisMenuRef = useRef<HTMLDivElement>(null);
   const pendingMenuFocus = useRef<"first" | "last" | null>(null);
-
-  function menuRefFor(id: Exclude<DropdownId, null>) {
-    if (id === "praxis") return praxisMenuRef;
-    return lernenMenuRef;
-  }
-
-  function triggerRefFor(id: Exclude<DropdownId, null>) {
-    if (id === "praxis") return praxisTriggerRef;
-    return lernenTriggerRef;
-  }
 
   function menuItemsOf(menu: HTMLElement | null): HTMLElement[] {
     if (!menu) return [];
@@ -393,122 +304,127 @@ export function Nav() {
 
   // Focus the first/last dropdown link once a menu opened via keyboard.
   useEffect(() => {
-    if (openDropdown === null || pendingMenuFocus.current === null) return;
-    const items = menuItemsOf(menuRefFor(openDropdown).current);
+    if (!menuOpen || pendingMenuFocus.current === null) return;
+    const items = menuItemsOf(lernenMenuRef.current);
     const target =
       pendingMenuFocus.current === "last" ? items[items.length - 1] : items[0];
     target?.focus();
     pendingMenuFocus.current = null;
-  }, [openDropdown]);
+  }, [menuOpen]);
 
-  function handleTriggerKeyDown(id: Exclude<DropdownId, null>) {
-    return (e: ReactKeyboardEvent<HTMLButtonElement>) => {
-      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-      e.preventDefault();
-      const edge = e.key === "ArrowUp" ? "last" : "first";
-      if (openDropdown === id) {
-        const items = menuItemsOf(menuRefFor(id).current);
-        const target = edge === "last" ? items[items.length - 1] : items[0];
-        target?.focus();
-      } else {
-        pendingMenuFocus.current = edge;
-        openMenu(id);
-      }
-    };
+  function handleTriggerKeyDown(e: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const edge = e.key === "ArrowUp" ? "last" : "first";
+    if (menuOpen) {
+      const items = menuItemsOf(lernenMenuRef.current);
+      const target = edge === "last" ? items[items.length - 1] : items[0];
+      target?.focus();
+    } else {
+      pendingMenuFocus.current = edge;
+      openMenu();
+    }
   }
 
-  function handleMenuKeyDown(id: Exclude<DropdownId, null>) {
-    return (e: ReactKeyboardEvent<HTMLDivElement>) => {
-      const items = menuItemsOf(menuRefFor(id).current);
-      if (items.length === 0) return;
-      const idx = items.indexOf(document.activeElement as HTMLElement);
-      switch (e.key) {
-        case "ArrowDown":
-          e.preventDefault();
-          items[(idx + 1) % items.length]?.focus();
-          break;
-        case "ArrowUp":
-          e.preventDefault();
-          items[idx <= 0 ? items.length - 1 : idx - 1]?.focus();
-          break;
-        case "Home":
-          e.preventDefault();
-          items[0]?.focus();
-          break;
-        case "End":
-          e.preventDefault();
-          items[items.length - 1]?.focus();
-          break;
-        case "Escape":
-          e.preventDefault();
-          setOpenDropdown(null);
-          triggerRefFor(id).current?.focus();
-          break;
-        case "Tab":
-          // Let the browser move focus on; the menu must not linger open.
-          setOpenDropdown(null);
-          break;
-      }
-    };
+  function handleMenuKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
+    const items = menuItemsOf(lernenMenuRef.current);
+    if (items.length === 0) return;
+    const idx = items.indexOf(document.activeElement as HTMLElement);
+    switch (e.key) {
+      case "ArrowDown":
+        e.preventDefault();
+        items[(idx + 1) % items.length]?.focus();
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        items[idx <= 0 ? items.length - 1 : idx - 1]?.focus();
+        break;
+      case "Home":
+        e.preventDefault();
+        items[0]?.focus();
+        break;
+      case "End":
+        e.preventDefault();
+        items[items.length - 1]?.focus();
+        break;
+      case "Escape":
+        e.preventDefault();
+        setMenuOpen(false);
+        lernenTriggerRef.current?.focus();
+        break;
+      case "Tab":
+        // Let the browser move focus on; the menu must not linger open.
+        setMenuOpen(false);
+        break;
+    }
   }
 
-  // One desktop disclosure renderer keeps keyboard, focus, and ARIA behaviour
-  // identical across the three task groups.
-  function renderDropdown(
-    id: Exclude<DropdownId, null>,
-    label: string,
-    items: readonly NavItem[],
-    menuId: string,
-    active: boolean,
-  ) {
-    const triggerRef = triggerRefFor(id);
-    const menuRef = menuRefFor(id);
+  function renderDesktopLink(link: NavItem) {
+    return (
+      <Link
+        key={link.href}
+        href={localizeHref(link.href, locale)}
+        prefetch={false}
+        aria-current={isCurrentPage(link.href) ? "page" : undefined}
+        className={cn(
+          DESKTOP_ITEM_CLASS,
+          "justify-center",
+          isActivePath(link.href)
+            ? "border-b-brand-orange"
+            : "border-b-transparent",
+        )}
+      >
+        {copy[link.label]}
+      </Link>
+    );
+  }
+
+  function renderLernenMenu() {
     return (
       <div
-        data-nav-dropdown={id}
+        data-nav-dropdown="lernen"
         className="relative"
-        onMouseEnter={() => openMenu(id)}
+        onMouseEnter={openMenu}
         onMouseLeave={closeMenu}
       >
         <button
           type="button"
-          ref={triggerRef}
-          aria-controls={menuId}
-          aria-expanded={openDropdown === id}
-          aria-current={active ? "true" : undefined}
-          onClick={() => setOpenDropdown(openDropdown === id ? null : id)}
-          onKeyDown={handleTriggerKeyDown(id)}
+          ref={lernenTriggerRef}
+          aria-controls={LERNEN_MENU_ID}
+          aria-expanded={menuOpen}
+          aria-current={isLernenActive ? "true" : undefined}
+          onClick={() => setMenuOpen(!menuOpen)}
+          onKeyDown={handleTriggerKeyDown}
           className={cn(
-            "relative inline-flex min-h-11 cursor-pointer items-center gap-1 border-b-[3px] px-1 text-sm outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none",
-            active
-              ? "border-brand-orange text-foreground"
-              : "border-transparent text-muted-foreground",
+            DESKTOP_ITEM_CLASS,
+            "cursor-pointer gap-1",
+            isLernenActive ? "border-b-brand-orange" : "border-b-transparent",
           )}
         >
-          {label}
+          {copy.learning}
           <ChevronDown
-            size={13}
+            size={15}
             aria-hidden="true"
             className={cn(
               "transition-transform duration-150 motion-reduce:transition-none",
-              openDropdown === id && "rotate-180",
+              menuOpen && "rotate-180",
             )}
           />
         </button>
 
         <AnimatePresence>
-          {openDropdown === id && (
+          {menuOpen && (
             <m.div
-              ref={menuRef}
-              id={menuId}
+              ref={lernenMenuRef}
+              id={LERNEN_MENU_ID}
               initial={{ opacity: 0, y: 2 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 2 }}
               transition={{ duration: 0.12 }}
-              className="absolute left-0 top-full mt-2 w-64 rounded-2xl border border-border/70 bg-paper p-2 shadow-card-hover"
-              onKeyDown={handleMenuKeyDown(id)}
+              className="absolute left-0 top-full mt-1 w-60 rounded-md border border-foreground bg-background p-2 shadow-overlay"
+              onKeyDown={handleMenuKeyDown}
             >
-              {items.map((item) => {
+              {lernenNavItems.map((item) => {
                 const itemLabel = copy[item.label];
                 return (
                   <Link
@@ -516,7 +432,7 @@ export function Nav() {
                     href={localizeHref(item.href, locale)}
                     prefetch={false}
                     data-nav-menu-item
-                    onClick={() => setOpenDropdown(null)}
+                    onClick={() => setMenuOpen(false)}
                     aria-current={isCurrentPage(item.href) ? "page" : undefined}
                     className={cn(
                       // inset-ring, never ring-inset: with the --color-inset
@@ -547,10 +463,14 @@ export function Nav() {
     label: string | null,
     items: readonly NavItem[],
     onNavigate?: () => void,
-    footer?: ReactNode,
   ) {
     return (
-      <section className={MOBILE_SECTION_CLASS}>
+      <section
+        className={cn(
+          MOBILE_SECTION_CLASS,
+          label !== null && "sm:col-start-2 sm:row-span-2 sm:row-start-1",
+        )}
+      >
         {label === null ? (
           // The direct links carry no heading. From sm their column still
           // starts on the same line as its neighbours' first rows.
@@ -580,7 +500,6 @@ export function Nav() {
                 aria-current={isCurrentPage(item.href) ? "page" : undefined}
                 className={cn(
                   MOBILE_CELL_CLASS,
-                  label === null && "font-medium",
                   isActivePath(item.href)
                     ? "border-brand-orange text-foreground"
                     : "border-transparent text-muted-foreground",
@@ -591,7 +510,6 @@ export function Nav() {
             );
           })}
         </div>
-        {footer}
       </section>
     );
   }
@@ -599,34 +517,31 @@ export function Nav() {
   function renderMobileGroups(
     directItems: readonly NavItem[],
     onNavigate?: () => void,
-    directFooter?: ReactNode,
+    footer?: ReactNode,
   ) {
     return (
       <div className={MOBILE_GROUPS_CLASS}>
+        {renderMobileGroup(null, directItems, onNavigate)}
         {renderMobileGroup(copy.learning, lernenNavItems, onNavigate)}
-        {renderMobileGroup(copy.practice, praxisNavItems, onNavigate)}
-        {renderMobileGroup(null, directItems, onNavigate, directFooter)}
+        {footer && <div className={MOBILE_FOOTER_CLASS}>{footer}</div>}
       </div>
     );
   }
 
   return (
-    // Two shells, one markup tree. Below lg the bar is flush with the top edge
-    // of the viewport and exactly --nav-h-compact tall, which is the offset
-    // <main> reserves, so page content begins directly under it. From lg the
-    // floating glass pill returns: an inset, rounded, softly shadowed studio
-    // bar inside the --nav-h band. Both shells are paper, never a dark
-    // surface: the flush bar is opaque (a backdrop blur on a fixed bar flickers
-    // in iOS WebKit while the page scrolls under it), the pill is translucent.
+    // One flat bar on the page's own ground, exactly as tall as the offset
+    // <main> reserves: --nav-h-compact below lg, --nav-h from lg. It is opaque
+    // at every width, because a backdrop blur on a fixed bar flickers in iOS
+    // WebKit while the page scrolls under it.
     <nav
       aria-label={copy.mainNavigation}
-      className="no-js-primary-nav fixed top-0 z-50 w-full text-foreground lg:px-3 lg:pt-2"
+      className="no-js-primary-nav fixed top-0 z-50 w-full border-b border-hairline bg-background text-foreground"
     >
       <div
         data-nav-header-row
-        className="mx-auto flex h-[var(--nav-h-compact)] max-w-6xl items-center justify-between border-b border-border/60 bg-background px-3 sm:px-5 lg:h-12 lg:rounded-2xl lg:border-x lg:border-t lg:bg-background/85 lg:shadow-card lg:backdrop-blur-xl lg:supports-[backdrop-filter]:bg-background/72"
+        className="mx-auto flex h-[calc(var(--nav-h-compact)-1px)] w-full max-w-[80rem] items-center justify-between px-5 sm:px-8 lg:h-[calc(var(--nav-h)-1px)] lg:px-12"
       >
-        <LogoWordmark scrollY={scrollY} locale={locale} homeLabel={copy.home} />
+        <Wordmark locale={locale} homeLabel={copy.home} />
 
         {/* Interactive desktop navigation. The no-script stylesheet hides
             these dropdown triggers and exposes the complete static link list
@@ -634,58 +549,15 @@ export function Nav() {
             The cluster is a size container. At real desktop widths it is at
             least 44rem wide (1024px viewport), so nothing below changes. When
             the page is zoomed so far that the layout is narrower than that
-            while the lg breakpoint still holds, the gaps tighten, the GitHub
-            icon steps back to the footer (which always lists it) and the
-            sign-in pill drops to its icon, so nothing runs past the pill. */}
+            while the lg breakpoint still holds, the gaps tighten and the
+            sign-in button drops to its icon, so nothing runs past the bar. */}
         <div className="js-desktop-nav @container/desktop-nav hidden lg:flex lg:min-w-0 lg:flex-1 lg:items-center lg:justify-end">
-          <div className="ml-6 flex items-center gap-3 xl:gap-4 @max-[44rem]/desktop-nav:ml-3 @max-[44rem]/desktop-nav:gap-1.5">
-            {renderDropdown(
-              "lernen",
-              copy.learning,
-              lernenNavItems,
-              "lernen-nav-menu",
-              isLernenActive,
-            )}
-            {renderDropdown(
-              "praxis",
-              copy.practice,
-              praxisNavItems,
-              "praxis-nav-menu",
-              isPraxisActive,
-            )}
-            {primaryLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={localizeHref(link.href, locale)}
-                prefetch={false}
-                aria-current={
-                  routePathname === hrefPathname(link.href) ? "page" : undefined
-                }
-                className={cn(
-                  "inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap border-b-[3px] px-1 text-sm transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none",
-                  isActivePath(link.href)
-                    ? "border-brand-orange text-foreground"
-                    : "border-transparent text-muted-foreground",
-                )}
-              >
-                {copy[link.label]}
-              </Link>
-            ))}
+          <div className="ml-6 flex items-center gap-4 xl:gap-6 @max-[44rem]/desktop-nav:ml-3 @max-[44rem]/desktop-nav:gap-1.5">
+            {beforeMenuLinks.map(renderDesktopLink)}
+            {renderLernenMenu()}
+            {afterMenuLinks.map(renderDesktopLink)}
 
             <LanguageSwitch />
-
-            {/* Site navigation points at the organisation that publishes this
-                platform, not at the maintainer's personal account. Tim's own
-                profile stays on /ueber-mich, where it belongs. */}
-            <a
-              href={GITHUB_ORG.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={copy.githubOrganisation}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-transparent text-muted-foreground outline-none transition-[background-color,border-color,color] duration-150 hover:border-border hover:bg-brand-peach/45 hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none @max-[44rem]/desktop-nav:hidden"
-            >
-              <Github size={17} aria-hidden="true" />
-            </a>
 
             <AuthStatus />
           </div>
@@ -709,14 +581,14 @@ export function Nav() {
             tabIndex={mobileOpen ? -1 : undefined}
             aria-hidden={mobileOpen || undefined}
             className={cn(
-              "js-mobile-nav-toggle inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl p-2 text-muted-foreground outline-none transition-colors duration-150 hover:bg-brand-peach/45 hover:text-foreground focus-visible:inset-ring-2 focus-visible:inset-ring-brand-orange motion-reduce:transition-none",
+              "js-mobile-nav-toggle inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center -mr-3 rounded-md p-2 text-foreground outline-none transition-colors duration-150 hover:bg-card-hover focus-visible:inset-ring-2 focus-visible:inset-ring-brand-orange motion-reduce:transition-none",
               mobileOpen && "pointer-events-none invisible",
             )}
             aria-label={copy.openMenu}
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
           >
-            <Menu size={19} aria-hidden="true" />
+            <Menu size={22} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -727,7 +599,7 @@ export function Nav() {
           <noscript> stylesheet. It is the menu sheet's own grid. Sign-in
           joins the direct links here, because at desktop widths without
           scripting neither the tab bar nor the desktop cluster shows. */}
-      <div className="no-js-mobile-nav mx-2 mt-2 hidden rounded-2xl border border-border/70 bg-paper px-4 pb-3 shadow-card sm:mx-3 sm:px-6 lg:mx-auto lg:max-w-6xl">
+      <div className="no-js-mobile-nav mx-2 mt-2 hidden rounded-md border border-foreground bg-background px-4 pb-3 sm:mx-3 sm:px-6 lg:mx-auto lg:max-w-6xl">
         {renderMobileGroups(NO_SCRIPT_DIRECT_ITEMS)}
       </div>
 
@@ -766,17 +638,16 @@ export function Nav() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="absolute inset-x-0 top-0 flex max-h-[calc(100dvh-var(--tabbar-band-h))] flex-col overscroll-contain rounded-b-2xl border-b border-border/70 bg-paper shadow-card-hover lg:hidden"
+            className="absolute inset-x-0 top-0 flex max-h-[calc(100dvh-var(--tabbar-band-h))] flex-col overscroll-contain border-b border-foreground bg-background shadow-overlay lg:hidden"
           >
             {/* The bar again, on the sheet: same height token, same gutter,
                 same brand link and the same pill, with the close button in
                 the menu button's place. */}
             <div
               data-mobile-menu-header
-              className="flex h-[var(--nav-h-compact)] shrink-0 items-center justify-between gap-2 border-b border-border/60 px-3 sm:px-5"
+              className="flex h-[var(--nav-h-compact)] shrink-0 items-center justify-between gap-2 border-b border-hairline px-5 sm:px-8"
             >
-              <LogoWordmark
-                scrollY={scrollY}
+              <Wordmark
                 locale={locale}
                 homeLabel={copy.home}
                 onNavigate={() => setMobileOpen(false)}
@@ -787,14 +658,14 @@ export function Nav() {
                   type="button"
                   ref={mobileCloseRef}
                   onClick={closeMobileMenu}
-                  className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl p-2 text-muted-foreground outline-none transition-colors duration-150 hover:bg-brand-pink/45 hover:text-foreground focus-visible:inset-ring-2 focus-visible:inset-ring-brand-orange motion-reduce:transition-none"
+                  className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center -mr-3 rounded-md p-2 text-foreground outline-none transition-colors duration-150 hover:bg-card-hover focus-visible:inset-ring-2 focus-visible:inset-ring-brand-orange motion-reduce:transition-none"
                   aria-label={copy.closeMenu}
                 >
-                  <X size={19} aria-hidden="true" />
+                  <X size={22} aria-hidden="true" />
                 </button>
               </div>
             </div>
-            <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-6">
+            <div className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-4 sm:px-8 sm:pb-3">
               {renderMobileGroups(
                 primaryLinks,
                 () => setMobileOpen(false),

@@ -13,9 +13,9 @@ import { settleFontsAndFrame } from "./settle";
 export type Rgb = readonly [number, number, number];
 
 /**
- * The routes §8.3 names. Most open with a poster band; home, the workshop hub
- * and /kurse set their H1 on paper (see PAPER_HERO_ROUTES in
- * plakat-contrast.spec.ts).
+ * The routes §8.3 names. A workshop page opens with a poster band; home, the
+ * workshop hub, /kurse and /blog have the site's coloured bands. /demos has
+ * neither (see NO_BAND_ROUTES in plakat-contrast.spec.ts).
  */
 export const PLAKAT_ROUTES = [
   "/",
@@ -30,8 +30,6 @@ export const PLAKAT_ROUTES = [
   "/kurse",
   "/demos",
   "/blog",
-  "/ki-fuehrerschein",
-  "/kurse/open-source/ai-native-operator",
 ] as const;
 
 /** §8.3 viewports: the phone in the mobile project, desktop otherwise. */
@@ -39,8 +37,11 @@ export function plakatViewport(isMobile: boolean) {
   return isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 };
 }
 
-/** Bands and posters whose text the checks cover. */
-export const BAND_SELECTOR = "[data-cover-band], [data-plakat-band]";
+/**
+ * Bands and posters whose text the checks cover: the poster bands and the
+ * site's coloured bands (src/components/site/bands.css).
+ */
+export const BAND_SELECTOR = "[data-cover-band], [data-band], [data-day]";
 export const POSTER_SELECTOR = "[data-poster]";
 
 function channel(value: number): number {

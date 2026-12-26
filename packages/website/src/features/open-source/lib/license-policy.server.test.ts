@@ -42,21 +42,16 @@ describe("public license policy source", () => {
       );
     }
 
-    const generator = readFileSync(
-      resolve(packageRoot, "scripts/extract-country-outlines.mjs"),
-      "utf8",
-    );
-    const generated = readFileSync(
-      resolve(packageRoot, "src/lib/country-polylines-3d.ts"),
-      "utf8",
-    );
-    for (const source of [generator, generated]) {
-      expect(source).toContain("world-atlas/countries-50m.json");
-      expect(source).toContain("ISC, Michael Bostock");
-      expect(source).not.toContain("countries-110m.json");
-      expect(source).not.toContain("MIT, Mike Bostock");
+    // The geographic data that still ships: it names its source, and the policy names it.
+    const policy = readRootLicensePolicy().markdown;
+    for (const file of [
+      "workshops/ursachen-mit-ki-finden/deck-src/europe-50m.json",
+      "workshops/shared/deck-engine/geo.js",
+    ]) {
+      const source = readFileSync(resolve(repositoryRoot, file), "utf8");
+      expect(source, file).toContain("Natural Earth");
+      expect(source, file).toContain("via world-atlas 2.0.2");
+      expect(policy).toContain(`\`${file}\``);
     }
-    expect(generator).toContain('"../node_modules/world-atlas/countries-50m.json"');
-    expect(generated).toContain("selecting only the exterior ring");
   });
 });

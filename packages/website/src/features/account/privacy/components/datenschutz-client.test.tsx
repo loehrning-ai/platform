@@ -137,7 +137,7 @@ describe("DatenschutzPage course-reset list", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Privacy and data management.",
+        name: "Privacy and data management",
       }),
     ).toBeVisible();
     expect(
@@ -152,7 +152,7 @@ describe("DatenschutzPage course-reset list", () => {
     ).toBeVisible();
     expect(screen.getByText("Everyday AI Literacy")).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "← Back to account" }),
+      screen.getByRole("link", { name: "Back to account" }),
     ).toHaveAttribute("href", "/en/konto");
     expect(
       screen.getByRole("navigation", { name: "Account navigation" }),

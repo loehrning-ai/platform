@@ -8,13 +8,13 @@ import { BOOK, chapters } from "./fixtures/book";
 
 /**
  * /buecher/[slug] book overview deep-dive (regression coverage). For the data
- * book it is the cover page of the insight experience: a poster band, a stage
- * with the headline number on a field of 1.000 squares, the two cards, and the
- * visible chapter list (nothing collapses). Assertions
+ * book it opens with one band that holds the title, the way into chapter 1 and
+ * the headline number over a field of 1.000 squares, then the visible chapter
+ * list (nothing collapses). Assertions
  * target ROLES, stable manifest data (chapter titles/slugs, counts) and fixed
  * UI strings - never book prose - so a content refresh stays green while a real
- * regression (miscounted TOC, dead first-chapter link, dropped adaptation hint,
- * mobile overflow) fails. Sibling buecher.spec.ts covers the library, the
+ * regression (miscounted TOC, dead first-chapter link, dropped source or limits
+ * section, mobile overflow) fails. Sibling buecher.spec.ts covers the library, the
  * auth-gated PDF route, and /api/books.json; this file does not duplicate that
  * surface.
  *
@@ -38,8 +38,6 @@ test.describe("/buecher/[slug] book overview", () => {
       test("loads with h1, a visible chapter list matching the manifest, and hints", async ({
         page,
       }) => {
-        // The settled poster (field, unit line) is the state without motion; the live reel replaces it once it plays.
-        await page.emulateMedia({ reducedMotion: "reduce" });
         const errors = collectBrowserErrors(page);
         const res = await page.goto(`/buecher/${book.slug}`, {
           waitUntil: "domcontentloaded",
@@ -58,27 +56,26 @@ test.describe("/buecher/[slug] book overview", () => {
         await expect(toc.getByRole("listitem")).toHaveCount(book.chapterCount);
         await expect(page.locator("main details, main summary")).toHaveCount(0);
 
-        // Poster band, stage with the headline number, the squares and the unit line.
-        await expect(page.locator("[data-cover-band]")).toBeVisible();
+        // One band with the headline number, the squares and the unit line.
         const stage = page.locator("[data-book-stage]");
         await expect(stage).toBeVisible();
         await expect(stage.locator("[data-book-numeral]")).toContainText("%");
         await expect(stage.locator("svg.cr-field")).toHaveAttribute("data-cover-squares", /^\d+$/);
-        await expect(stage.getByText(/^1 Quadrat = 0,1 % der [\d.]+ Firmen$/)).toBeVisible();
+        await expect(stage.getByText(/^Jedes der 1\.000 Quadrate steht für 0,1\s% der Firmen\.$/)).toBeVisible();
 
-        // The two cards and the small explorer link.
+        // The way into chapter 1.
         await expect(stage.locator("[data-book-start]")).toHaveAttribute(
           "href",
           `/buecher/${book.slug}/${book.firstChapter.slug}`,
         );
 
-        // adaptationNote + provider-free PDF truth. This build deliberately
+        // Sources and limits + provider-free PDF truth. This build deliberately
         // has no account backend, so it must not advertise an impossible login.
         await expect(
-          page.getByText("Redaktioneller Hinweis", { exact: true }),
+          page.getByRole("heading", { level: 2, name: "Woher die Zahlen kommen" }),
         ).toBeVisible();
         await expect(
-          page.getByText(/PDF in dieser Version nicht verfügbar/i),
+          page.getByRole("heading", { level: 2, name: "Was die Zahlen nicht zeigen" }),
         ).toBeVisible();
         await expect(page.locator("[data-book-pdf]")).toHaveCount(0);
 

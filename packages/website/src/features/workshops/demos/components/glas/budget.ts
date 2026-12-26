@@ -1,7 +1,7 @@
 /**
  * The live backdrop-filter budget (glass-spec 7): at most 3 live glass
- * surfaces on a phone and 5 on a desktop visible at the same time, counting
- * the site's own Werkglas nav, and together at most 40 % of the viewport.
+ * surfaces on a phone and 5 on a desktop visible at the same time, and
+ * together at most 40 % of the viewport.
  * Surfaces claim a slot with a priority; the rest are painted in frost (a
  * static copy of the field, no filter), so going over budget never shows.
  */
@@ -69,7 +69,7 @@ export function isLiveBackdrop(element: Element, view: Window = window): boolean
 
 /**
  * Counts the live backdrop-filter layers in a document, optionally only those
- * outside a selector (the Glas root counts the site's Werkglas this way).
+ * outside a selector (the Glas root counts foreign layers this way).
  */
 export function countLiveBackdropLayers(doc: Document = document, outside?: string): number {
   const view = doc.defaultView ?? window;

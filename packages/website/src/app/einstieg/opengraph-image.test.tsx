@@ -89,9 +89,9 @@ describe("/einstieg social image", () => {
     const [de, en] = [await renderPixels("de"), await renderPixels("en")];
     const total = size.width * size.height;
     for (const card of [de, en]) {
-      // Kalkweiß ground, Druckschwarz headline and rule, one Mennige step
-      // label plus the colophon's L tile. The tile alone is about 1 300
-      // Mennige pixels, so the bound also proves the step label renders.
+      // Kalkweiß ground, Druckschwarz headline and rule, one Mennige line
+      // plus the colophon's L tile. The tile alone is about 1 300 Mennige
+      // pixels, so the bound also proves the line renders.
       expect(card.count(KALKWEISS)).toBeGreaterThan(total * 0.6);
       expect(card.count(DRUCKSCHWARZ)).toBeGreaterThan(10_000);
       expect(card.count(MENNIGE)).toBeGreaterThan(1_800);

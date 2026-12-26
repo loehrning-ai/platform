@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Nav } from "../nav";
 import { LocaleProvider } from "../i18n/locale-context";
 import {
-  EXAMPLE_ROUTES,
+  LAB_ROUTES,
   LEARNING_ROUTES,
   OPEN_SOURCE_ROUTES,
   WORKSHOP_ROUTES,
@@ -38,69 +38,39 @@ describe("<Nav />", () => {
     navigationMock.pathname = "/";
   });
 
-  it("renders the brand link as the studio lockup with a scroll-driven wordmark", () => {
+  it("renders the brand link as the domain in the headline face", () => {
     const { container } = renderGerman();
     const brand = screen.getByRole("link", { name: /Startseite/ });
     expect(brand).toHaveAttribute("href", "/");
     expect(brand).toHaveAccessibleName("loehrning.ai - Startseite");
-
-    const mark = container.querySelector("[data-logo-mark]");
-    expect(mark).toHaveClass("bg-brand-orange", "rounded-xl");
-    expect(mark).toHaveTextContent("L");
-    expect(
-      container.querySelector("[data-logo-wordmark-leading-l]"),
-    ).toHaveTextContent("L");
-    expect(
-      container.querySelector("[data-logo-wordmark-remainder]"),
-    ).toHaveTextContent("OEHRNING.AI");
-    // At the top of the page the whole lockup is visible: nothing starts
-    // faded out.
-    expect(
-      [...brand.querySelectorAll<HTMLElement>("[style]")].some(
-        (element) => element.style.opacity === "0",
-      ),
-    ).toBe(false);
-    // The wordmark joins the tile from 360px; below that the compact bar
-    // needs the room for the language pill and the menu button.
-    const wordmark = container.querySelector("[data-logo-wordmark]");
-    expect(wordmark).toHaveClass("hidden", "min-[360px]:flex", "uppercase");
-    expect(wordmark).toHaveAttribute("translate", "no");
-    // The leading L folds away in em, so the move matches every font size.
-    expect(
-      container.querySelector("[data-logo-wordmark-leading-l]"),
-    ).toHaveClass("w-[0.64em]", "origin-right", "overflow-hidden");
+    expect(brand).toHaveTextContent(/^loehrning\.ai$/);
+    expect(brand).toHaveAttribute("translate", "no");
+    expect(brand).toHaveClass("font-headline", "min-h-11");
+    // The whole name is there at every width, without a tile or a second copy.
+    expect(container.querySelectorAll("[data-wordmark]")).toHaveLength(1);
+    expect(brand.querySelector(".hidden")).toBeNull();
   });
 
-  it("exposes task-based disclosures plus direct Blog, Open Source, and Über mich links", () => {
+  it("links tests, workshops, apps and Über mich directly, with one menu for learning", () => {
     renderGerman();
-    const text = document.body.textContent ?? "";
-    expect(text).toMatch(/Lernen/);
-    expect(text).toMatch(/Praxis/);
-    expect(text).toMatch(/Blog/);
-    expect(text).toMatch(/Über mich/);
-    expect(text).toMatch(/Open Source/);
-    for (const [name, href] of [
-      ["Blog", "/blog"],
-      ["Open Source", "/open-source"],
-      ["Über mich", "/ueber-mich"],
-    ] as const) {
-      expect(
-        screen
-          .getAllByRole("link", { name })
-          .some((link) => link.getAttribute("href") === href),
-      ).toBe(true);
-    }
     expect(
-      screen.getAllByRole("button", { name: /Lernen|Praxis/ }),
-    ).toHaveLength(2);
-    // The desktop row reads Lernen, Praxis, then the three direct places.
+      screen
+        .getAllByRole("button")
+        .filter((button) => button.hasAttribute("aria-controls"))
+        .map((button) => button.getAttribute("aria-controls")),
+    ).toEqual(["lernen-nav-menu", "mobile-menu"]);
     const desktop = document.querySelector(".js-desktop-nav") as HTMLElement;
-    const directHrefs = within(desktop)
+    const direct = within(desktop)
       .getAllByRole("link")
       .filter((link) => !link.closest("[data-language-switch]"))
-      .map((link) => link.getAttribute("href"))
-      .filter((href) => href?.startsWith("/") && href !== "/login");
-    expect(directHrefs).toEqual(["/blog", "/open-source", "/ueber-mich"]);
+      .map((link) => [link.textContent, link.getAttribute("href")])
+      .filter(([, href]) => href !== "/login");
+    expect(direct).toEqual([
+      ["Tests", "/tests"],
+      ["Workshops", "/workshops"],
+      ["Apps", "/open-source"],
+      ["Über mich", "/ueber-mich"],
+    ]);
   });
 
   it("server-renders a complete small-screen fallback for no-JavaScript users", () => {
@@ -112,9 +82,8 @@ describe("<Nav />", () => {
     );
     expect(hrefs).toEqual(
       expect.arrayContaining([
+        "/tests",
         "/kurse",
-        "/kurse#lernpfad",
-        "/kurse#tiefer-gehen",
         "/ki-check",
         "/blog",
         "/buecher",
@@ -129,7 +98,7 @@ describe("<Nav />", () => {
     // The fallback is the sheet's own compact grid, not a stacked list, and
     // leaves GitHub to the footer.
     const grids = fallback!.querySelectorAll(".grid-flow-col.grid-cols-2");
-    expect(grids).toHaveLength(3);
+    expect(grids).toHaveLength(2);
     for (const link of fallback!.querySelectorAll("a")) {
       expect(link.className).toContain("min-h-11");
       const host = new URL(link.getAttribute("href") ?? "", "https://loehrning.ai").hostname;
@@ -143,7 +112,7 @@ describe("<Nav />", () => {
     expect(container.querySelector(".no-js-primary-nav")).not.toBeNull();
   });
 
-  it("keeps grouped learning and practice areas out of the top level", () => {
+  it("keeps grouped learning pages out of the top level", () => {
     renderGerman();
     const text = document.body.textContent ?? "";
     // Closed dropdowns: these labels are not visible as primary nav text.
@@ -152,21 +121,21 @@ describe("<Nav />", () => {
     expect(text).not.toMatch(/Glossar/);
   });
 
-  it("Lernen links to the catalog collections, diagnostic, and books", () => {
+  it("Lernen holds everything that teaches", () => {
     renderGerman();
     const menu = openDropdown(/Lernen/);
-    const hrefs = within(menu)
-      .getAllByRole("link")
-      .map((i) => i.getAttribute("href"));
-    expect(hrefs.length).toBe(5);
-    expect(hrefs).toContain("/kurse");
-    expect(hrefs).toContain("/kurse#lernpfad");
-    expect(hrefs).toContain("/kurse#tiefer-gehen");
-    expect(hrefs).toContain("/ki-check");
-    expect(hrefs).toContain("/buecher");
-    expect(hrefs).not.toContain("/open-source");
-    // The studio dropdown: a rounded paper card with the soft hover shadow.
-    expect(menu).toHaveClass("rounded-2xl", "bg-paper", "shadow-card-hover");
+    const links = within(menu).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/kurse",
+      "/ki-check",
+      "/buecher",
+      "/demos",
+      "/blog",
+    ]);
+    for (const link of links) {
+      expect(link).toHaveAttribute("data-nav-menu-item", "true");
+    }
+    expect(menu).toHaveClass("rounded-md", "bg-background");
     expect(menu.querySelectorAll("svg")).toHaveLength(0);
   });
 
@@ -180,37 +149,21 @@ describe("<Nav />", () => {
 
     expect(currentLinks).toHaveLength(1);
     expect(currentLinks[0]).toHaveAttribute("href", "/kurse");
-    expect(
-      within(menu).getByRole("link", { name: /Grundlagen/ }),
-    ).not.toHaveAttribute("aria-current");
-    expect(
-      within(menu).getByRole("link", { name: /Visuelles Lernen/ }),
-    ).not.toHaveAttribute("aria-current");
   });
 
-  it("uses a copper rule for the current group, an opaque phone bar and a translucent studio pill", () => {
+  it("marks the current group with an accent rule and keeps the bar opaque at every width", () => {
     navigationMock.pathname = "/kurse";
     renderGerman();
 
     const trigger = screen.getByRole("button", { name: /Lernen/ });
     expect(trigger.className).toContain("min-h-11");
-    expect(trigger.className).toContain("border-brand-orange");
-    const row = document.querySelector("[data-nav-header-row]");
-    // The studio pill is the desktop treatment only. Below lg the same row
-    // is the flush companion bar: opaque paper, because a backdrop blur on a
-    // fixed bar flickers in iOS WebKit while content scrolls under it. The
-    // rounding, shadow, translucency and blur are lg-scoped.
-    expect(row).toHaveClass(
-      "bg-background",
-      "lg:rounded-2xl",
-      "lg:bg-background/85",
-      "lg:shadow-card",
-      "lg:backdrop-blur-xl",
-    );
-    expect(row?.className).not.toMatch(/(?<![:\w-])backdrop-blur/);
-    expect(row?.className).not.toMatch(/(?<![:\w-])bg-background\/\d+/);
-    // Never a dark surface.
-    expect(row?.className).not.toMatch(/bg-(?:foreground|black|graphit)\b/);
+    expect(trigger).toHaveClass("border-b-brand-orange");
+    // A backdrop blur on a fixed bar flickers in iOS WebKit while content
+    // scrolls under it, so the bar is the page's own ground, fully opaque.
+    const nav = document.querySelector("nav.no-js-primary-nav");
+    expect(nav).toHaveClass("bg-background", "border-b", "border-hairline");
+    expect(nav?.className).not.toMatch(/backdrop-blur|bg-background\/\d+/);
+    expect(nav?.className).not.toMatch(/bg-(?:foreground|black|graphit)\b/);
   });
 
   it("marks the current menu row with a copper rule and ink text", () => {
@@ -249,27 +202,19 @@ describe("<Nav />", () => {
     }
   });
 
-  it("is a flush --nav-h-compact band below lg and the studio pill from lg", () => {
+  it("is exactly as tall as the offset main reserves", () => {
     renderGerman();
     const nav = document.querySelector("nav.no-js-primary-nav");
     const row = document.querySelector("[data-nav-header-row]");
 
-    // Below lg the bar occupies exactly the offset <main> reserves, so it may
-    // carry no outer inset of its own: content begins directly beneath it.
-    expect(nav).toHaveClass("w-full", "lg:px-3", "lg:pt-2");
-    expect(nav).not.toHaveClass("px-2");
-    expect(nav).not.toHaveClass("pt-2");
-
-    // The height comes from the token, never from a repeated pixel figure.
-    expect(row).toHaveClass("h-[var(--nav-h-compact)]", "border-b");
-    expect(row).not.toHaveClass("rounded-2xl");
-    expect(row).not.toHaveClass("shadow-card");
+    // No outer inset of its own: content begins directly beneath the bar. The
+    // hairline is part of the height, so the row is one pixel shorter.
+    expect(nav).toHaveClass("fixed", "top-0", "w-full");
+    expect(nav?.className).not.toMatch(/(?:^|\s)(?:lg:)?p[xt]?-/);
     expect(row).toHaveClass(
-      "lg:h-12",
-      "lg:rounded-2xl",
-      "lg:border-x",
-      "lg:border-t",
-      "max-w-6xl",
+      "h-[calc(var(--nav-h-compact)-1px)]",
+      "lg:h-[calc(var(--nav-h)-1px)]",
+      "max-w-[80rem]",
     );
   });
 
@@ -277,10 +222,10 @@ describe("<Nav />", () => {
     renderGerman();
     const desktop = document.querySelector<HTMLElement>(".js-desktop-nav");
     expect(desktop).toHaveClass("@container/desktop-nav", "lg:flex-1");
-    const github = within(desktop as HTMLElement).getByRole("link", {
-      name: "loehrning-ai auf GitHub",
+    const login = within(desktop as HTMLElement).getByRole("link", {
+      name: "Anmelden",
     });
-    expect(github).toHaveClass("@max-[44rem]/desktop-nav:hidden");
+    expect(login).toHaveClass("@max-[44rem]/desktop-nav:min-w-11");
   });
 
   it("carries only the brand, the language pill and the menu button below lg", () => {
@@ -327,24 +272,6 @@ describe("<Nav />", () => {
     expect(header).toHaveClass("shrink-0");
   });
 
-  it("Praxis contains only workshops and applied examples", () => {
-    renderGerman();
-    const menu = openDropdown(/Praxis/);
-    const hrefs = within(menu)
-      .getAllByRole("link")
-      .map((i) => i.getAttribute("href"));
-    expect(hrefs).toEqual(["/workshops", "/demos"]);
-    within(menu)
-      .getAllByRole("link")
-      .forEach((i) => expect(i).toHaveAttribute("data-nav-menu-item", "true"));
-  });
-
-  it("does not hide Blog or Über mich inside a disclosure", () => {
-    renderGerman();
-    expect(screen.queryByRole("button", { name: /Wissen/ })).toBeNull();
-    expect(document.getElementById("wissen-nav-menu")).toBeNull();
-  });
-
   it("does not render retired project/contact labels in the nav", () => {
     renderGerman();
     const text = document.body.textContent ?? "";
@@ -359,13 +286,9 @@ describe("<Nav />", () => {
       screen.getByRole("navigation", { name: "Hauptnavigation" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Lernen/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Praxis/ })).toBeInTheDocument();
-    expect(
-      screen.getAllByRole("link", { name: "Blog" }).length,
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByRole("link", { name: "Über mich" }).length,
-    ).toBeGreaterThan(0);
+    for (const name of ["Tests", "Workshops", "Über mich"]) {
+      expect(screen.getAllByRole("link", { name }).length).toBeGreaterThan(0);
+    }
   });
 
   it("contains scroll chaining inside the mobile navigation dialog", () => {
@@ -408,8 +331,8 @@ describe("<Nav />", () => {
       "[data-mobile-menu-header]",
     );
     const barRow = container.querySelector("[data-nav-header-row]");
-    expect(header).toHaveClass("h-[var(--nav-h-compact)]", "px-3", "sm:px-5");
-    expect(barRow).toHaveClass("h-[var(--nav-h-compact)]", "px-3", "sm:px-5");
+    expect(header).toHaveClass("h-[var(--nav-h-compact)]", "px-5", "sm:px-8");
+    expect(barRow).toHaveClass("px-5", "sm:px-8");
     expect(header?.lastElementChild?.lastElementChild).toBe(close);
     expect(close.className).toContain("min-h-11");
     expect(close.className).toContain("min-w-11");
@@ -426,10 +349,10 @@ describe("<Nav />", () => {
     expect(
       container.querySelector(".js-compact-nav [data-language-switch]"),
     ).toHaveClass("invisible");
-    // Sign-in is the cobalt pill at the foot of the links, never ink-filled.
+    // Sign-in is an outlined button below the links, never ink-filled.
     const login = within(dialog).getByRole("link", { name: "Anmelden" });
     expect(login).toHaveAttribute("href", "/login");
-    expect(login).toHaveClass("bg-brand-cobalt", "w-full", "min-h-11");
+    expect(login).toHaveClass("border-foreground", "w-full", "min-h-11");
     expect(login.className).not.toMatch(/bg-(?:foreground|black|graphit)\b/);
   });
 
@@ -440,12 +363,12 @@ describe("<Nav />", () => {
     const grids = Array.from(
       dialog.querySelectorAll<HTMLElement>(".grid-cols-2"),
     );
-    // Lernen, Praxis, and the direct links.
-    expect(grids).toHaveLength(3);
+    // The direct links, then Lernen.
+    expect(grids).toHaveLength(2);
     // From sm (landscape phones) the groups stand side by side as single
     // columns, so the sheet never scrolls inside a 390px-high screen.
     const groups = grids[0].parentElement?.parentElement;
-    expect(groups).toHaveClass("sm:grid", "sm:grid-cols-3");
+    expect(groups).toHaveClass("sm:grid", "sm:grid-cols-2");
     for (const grid of grids) {
       expect(grid).toHaveClass(
         "sm:grid-flow-row",
@@ -470,7 +393,7 @@ describe("<Nav />", () => {
         expect(cell.className).toContain("min-h-11");
       }
     }
-    // Six 44px rows, the group labels and the sign-in pill are what fits
+    // Six 44px rows, the group label and the sign-in button are what fits
     // 320x568 above the tab bar with the header row.
     expect(rows).toBeLessThanOrEqual(6);
     // GitHub lives in the footer and on /open-source, not in the sheet.
@@ -485,27 +408,18 @@ describe("<Nav />", () => {
     ).toBe(false);
   });
 
-  it("labels the phone-menu groups in copper mono capitals", () => {
+  it("labels the learning group of the phone menu in plain words", () => {
     renderGerman();
     fireEvent.click(screen.getByRole("button", { name: "Menü öffnen" }));
     const dialog = screen.getByRole("dialog", { name: "Hauptnavigation" });
     const labels = Array.from(dialog.querySelectorAll("section > p")).filter(
       (label) => label.getAttribute("aria-hidden") !== "true",
     );
-    expect(labels.map((label) => label.textContent)).toEqual([
-      "Lernen",
-      "Praxis",
-    ]);
-    for (const label of labels) {
-      expect(label).toHaveClass(
-        "font-ui-mono",
-        "uppercase",
-        "text-xs",
-        "text-brand-orange",
-      );
-    }
+    expect(labels.map((label) => label.textContent)).toEqual(["Lernen"]);
+    expect(labels[0]).toHaveClass("text-sm", "font-bold");
+    expect(labels[0]).not.toHaveClass("uppercase");
     const cells = dialog.querySelectorAll("section .grid a");
-    expect(cells).toHaveLength(10);
+    expect(cells).toHaveLength(9);
     for (const cell of cells) {
       expect(cell).toHaveClass("text-sm", "min-h-11", "border-l-[3px]");
     }
@@ -547,7 +461,7 @@ describe("<Nav />", () => {
     expect(scrim?.className).toMatch(/\bbg-background\//);
     expect(scrim?.className).not.toMatch(/bg-(?:foreground|black|graphit)/);
     const dialog = screen.getByRole("dialog", { name: "Hauptnavigation" });
-    expect(dialog).toHaveClass("bg-paper", "rounded-b-2xl");
+    expect(dialog).toHaveClass("bg-background", "border-b");
   });
 
   it("removes the background from navigation and the accessibility tree while mobile is open", () => {
@@ -654,16 +568,14 @@ describe("<Nav />", () => {
     expect(items[0]).toHaveFocus();
   });
 
-  it("ArrowDown on the Praxis trigger opens its own menu and focuses its first item", () => {
+  it("ArrowUp on the Lernen trigger opens the menu and focuses the last item", () => {
     renderGerman();
-    const trigger = screen.getByRole("button", { name: /Praxis/ });
+    const trigger = screen.getByRole("button", { name: /Lernen/ });
     trigger.focus();
-    fireEvent.keyDown(trigger, { key: "ArrowDown" });
-    const menu = document.getElementById("praxis-nav-menu");
-    expect(menu).not.toBeNull();
+    fireEvent.keyDown(trigger, { key: "ArrowUp" });
+    const menu = document.getElementById("lernen-nav-menu");
     const items = within(menu as HTMLElement).getAllByRole("link");
-    expect(items[0]).toHaveFocus();
-    expect(items[0]).toHaveAttribute("href", "/workshops");
+    expect(items.at(-1)).toHaveFocus();
   });
 
   it("Escape inside the menu closes it and returns focus to the trigger", () => {
@@ -721,12 +633,13 @@ describe("<Nav />", () => {
     expect(
       within(menu).getByRole("link", { name: "All courses" }),
     ).toHaveAttribute("href", "/en/kurse");
-    expect(
-      within(menu).getByRole("link", { name: "Visual learning" }),
-    ).toHaveAttribute("href", "/en/kurse#tiefer-gehen");
-    expect(screen.getAllByRole("link", { name: "Blog" })[0]).toHaveAttribute(
+    expect(within(menu).getByRole("link", { name: "Blog" })).toHaveAttribute(
       "href",
       "/en/blog",
+    );
+    expect(screen.getAllByRole("link", { name: "Tests" })[0]).toHaveAttribute(
+      "href",
+      "/en/tests",
     );
     expect(
       screen.getAllByRole("link", { name: "About me" })[0],
@@ -759,7 +672,7 @@ describe("<Nav />", () => {
     ).toHaveAttribute("href", "/en");
   });
 
-  it("marks the Lernen and Praxis groups from the site-section table", () => {
+  it("marks the Lernen menu from the site-section table and nothing else", () => {
     for (const route of LEARNING_ROUTES) {
       navigationMock.pathname = `${route}/kapitel`;
       const { unmount } = renderGerman();
@@ -767,19 +680,11 @@ describe("<Nav />", () => {
         screen.getByRole("button", { name: /Lernen/ }),
         route,
       ).toHaveAttribute("aria-current", "true");
-      expect(
-        screen.getByRole("button", { name: /Praxis/ }),
-        route,
-      ).not.toHaveAttribute("aria-current");
       unmount();
     }
-    for (const route of [...WORKSHOP_ROUTES, ...EXAMPLE_ROUTES]) {
+    for (const route of [...LAB_ROUTES, ...WORKSHOP_ROUTES]) {
       navigationMock.pathname = route;
       const { unmount } = renderGerman();
-      expect(
-        screen.getByRole("button", { name: /Praxis/ }),
-        route,
-      ).toHaveAttribute("aria-current", "true");
       expect(
         screen.getByRole("button", { name: /Lernen/ }),
         route,
@@ -788,17 +693,18 @@ describe("<Nav />", () => {
     }
   });
 
-  it("marks Open Source by its own direct link, not by the Praxis trigger", () => {
-    for (const route of OPEN_SOURCE_ROUTES) {
+  it("marks every direct place by its own link", () => {
+    for (const [name, route] of [
+      ["Tests", LAB_ROUTES[0]],
+      ["Workshops", WORKSHOP_ROUTES[0]],
+      ["Apps", OPEN_SOURCE_ROUTES[0]],
+    ] as const) {
       navigationMock.pathname = route;
       const { unmount } = renderGerman();
-      expect(
-        screen.getByRole("button", { name: /Praxis/ }),
-      ).not.toHaveAttribute("aria-current");
       const desktop = document.querySelector(".js-desktop-nav") as HTMLElement;
-      const link = within(desktop).getByRole("link", { name: "Open Source" });
+      const link = within(desktop).getByRole("link", { name });
       expect(link).toHaveAttribute("aria-current", "page");
-      expect(link).toHaveClass("border-brand-orange");
+      expect(link).toHaveClass("border-b-brand-orange");
       unmount();
     }
   });

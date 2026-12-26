@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, type JSX } from "react";
+import Link from "next/link";
+import { SITE_LINK } from "@/components/site/classes";
 import type { CourseSlug } from "@/features/courses/core/types";
 import {
   getCompletedLessonsCount,
@@ -8,6 +10,7 @@ import {
   getOverallProgress,
   subscribe,
 } from "@/features/courses/progress/lib";
+import type { Locale } from "@/lib/i18n/locale";
 
 interface TechnicalCourseProgressBarProps {
   readonly courseSlug: CourseSlug;
@@ -16,25 +19,34 @@ interface TechnicalCourseProgressBarProps {
   readonly unitLabel: string;
 }
 
-interface TechnicalCourseTrackProgressProps {
-  readonly courseSlug: CourseSlug;
-  readonly tracks: readonly {
-    readonly id: string;
-    readonly label: string;
-    readonly title: string;
-  }[];
-  readonly lessons: readonly {
-    readonly id: string;
-    readonly trackId: string;
-  }[];
-  readonly label: string;
-  readonly overallLabel: string;
-  readonly unitLabel: string;
+/** A lesson or chapter that counts towards the course, with its page. */
+export interface TechnicalCourseUnit {
+  readonly id: string;
+  readonly title: string;
+  readonly href: string;
 }
 
-function widthStyle(percentage: number): { readonly width: string } {
-  return { width: `${percentage}%` };
-}
+const COPY: Readonly<
+  Record<
+    Locale,
+    {
+      readonly resume: (title: string) => string;
+      readonly done: string;
+      readonly partlyDone: (done: number, total: number) => string;
+    }
+  >
+> = {
+  de: {
+    resume: (title) => `Weiterlesen: ${title}`,
+    done: "Erledigt",
+    partlyDone: (done, total) => `${done} von ${total} Lektionen erledigt`,
+  },
+  en: {
+    resume: (title) => `Continue reading: ${title}`,
+    done: "Done",
+    partlyDone: (done, total) => `${done} of ${total} lessons done`,
+  },
+};
 
 export function TechnicalCourseProgressBar({
   courseSlug,
@@ -54,21 +66,19 @@ export function TechnicalCourseProgressBar({
     [courseSlug, totalLessons],
   );
 
-  // A visitor with no recorded lesson gets no empty "0 / 18 · 0%" bar in the
-  // hero. The server and first client render both start at 0, so the bar
-  // appears only after stored progress is read: hydration-safe.
+  // A visitor with no recorded lesson gets no empty "0 / 18" bar in the head.
+  // The server and first client render both start at 0, so the bar appears
+  // only after stored progress is read: hydration-safe.
   if (done === 0) return null;
 
+  // Inside a coloured band the bar takes the band's ink and line colours.
   return (
     <div>
-      <div className="flex items-center justify-between gap-3 text-caption text-muted-foreground tabular-nums">
-        <span className="break-words">
-          {done} / {totalLessons} {unitLabel}
-        </span>
-        <span className="shrink-0 tabular-nums">{percentage}%</span>
-      </div>
+      <p className="text-[1.0625rem] leading-snug">
+        {done} / {totalLessons} {unitLabel}
+      </p>
       <div
-        className="mt-1.5 h-1.5 overflow-hidden bg-track"
+        className="mt-2 h-1.5 overflow-hidden bg-[var(--day-line,var(--color-border))]"
         role="progressbar"
         aria-label={label}
         aria-valuenow={percentage}
@@ -76,24 +86,16 @@ export function TechnicalCourseProgressBar({
         aria-valuemax={100}
       >
         <div
-          className="h-full bg-foreground transition-[width] motion-reduce:transition-none"
-          style={widthStyle(percentage)}
+          className="h-full bg-[var(--day-ink,var(--color-foreground))] transition-[width] motion-reduce:transition-none"
+          style={{ width: `${percentage}%` }}
         />
       </div>
     </div>
   );
 }
 
-export function TechnicalCourseTrackProgress({
-  courseSlug,
-  tracks,
-  lessons,
-  label,
-  overallLabel,
-  unitLabel,
-}: TechnicalCourseTrackProgressProps): JSX.Element {
+function useCompletedUnits(courseSlug: CourseSlug): ReadonlySet<string> {
   const [completed, setCompleted] = useState<ReadonlySet<string>>(new Set());
-
   useEffect(
     () =>
       subscribe(() => {
@@ -101,78 +103,57 @@ export function TechnicalCourseTrackProgress({
       }),
     [courseSlug],
   );
+  return completed;
+}
 
-  const totalDone = lessons.filter((lesson) => completed.has(lesson.id)).length;
-  const overallPercentage =
-    lessons.length > 0 ? Math.round((totalDone / lessons.length) * 100) : 0;
-
+/**
+ * The link back into the course: the first unit in the course's order that is
+ * not finished, or the end of the course once all of them are. Nothing shows
+ * before the first unit is finished.
+ */
+export function TechnicalCourseResume({
+  courseSlug,
+  locale,
+  units,
+  finish,
+}: {
+  readonly courseSlug: CourseSlug;
+  readonly locale: Locale;
+  readonly units: readonly TechnicalCourseUnit[];
+  readonly finish: { readonly href: string; readonly label: string };
+}): JSX.Element | null {
+  const completed = useCompletedUnits(courseSlug);
+  if (completed.size === 0) return null;
+  const next = units.find((unit) => !completed.has(unit.id));
   return (
-    <div aria-label={label} className="border-y border-hairline" role="group">
-      {tracks.map((track) => {
-        const trackLessons = lessons.filter(
-          (lesson) => lesson.trackId === track.id,
-        );
-        const done = trackLessons.filter((lesson) =>
-          completed.has(lesson.id),
-        ).length;
-        const percentage =
-          trackLessons.length > 0
-            ? Math.round((done / trackLessons.length) * 100)
-            : 0;
+    <Link
+      href={next?.href ?? finish.href}
+      prefetch={false}
+      className={`${SITE_LINK} mt-2`}
+    >
+      {next ? COPY[locale].resume(next.title) : finish.label}
+    </Link>
+  );
+}
 
-        return (
-          <div
-            key={track.id}
-            className="grid min-w-0 gap-2 border-b border-hairline py-3 sm:grid-cols-[180px_minmax(0,1fr)_7rem] sm:items-center sm:gap-4"
-          >
-            <div className="min-w-0">
-              <p className="text-label text-muted-foreground">
-                {track.label}
-              </p>
-              <p className="mt-0.5 break-words text-[0.875rem] font-semibold text-foreground">
-                {track.title}
-              </p>
-            </div>
-            <div
-              className="h-1.5 overflow-hidden bg-track"
-              role="progressbar"
-              aria-label={`${track.title}: ${done} / ${trackLessons.length} ${unitLabel}`}
-              aria-valuenow={percentage}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div
-                className="h-full bg-foreground transition-[width] motion-reduce:transition-none"
-                style={widthStyle(percentage)}
-              />
-            </div>
-            <p className="text-caption tabular-nums text-muted-foreground sm:text-right">
-              {done} / {trackLessons.length} · {percentage}%
-            </p>
-          </div>
-        );
-      })}
-      <div className="grid min-w-0 gap-2 py-3 sm:grid-cols-[180px_minmax(0,1fr)_7rem] sm:items-center sm:gap-4">
-        <p className="text-label text-foreground">
-          {overallLabel}
-        </p>
-        <div
-          className="h-2 overflow-hidden bg-track"
-          role="progressbar"
-          aria-label={`${overallLabel}: ${totalDone} / ${lessons.length} ${unitLabel}`}
-          aria-valuenow={overallPercentage}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div
-            className="h-full bg-foreground transition-[width] motion-reduce:transition-none"
-            style={widthStyle(overallPercentage)}
-          />
-        </div>
-        <p className="text-caption font-semibold tabular-nums text-foreground sm:text-right">
-          {totalDone} / {lessons.length} · {overallPercentage}%
-        </p>
-      </div>
-    </div>
+/** The reader's own mark on a row of the chapter list. */
+export function TechnicalCourseRowStatus({
+  courseSlug,
+  locale,
+  unitIds,
+}: {
+  readonly courseSlug: CourseSlug;
+  readonly locale: Locale;
+  readonly unitIds: readonly string[];
+}): JSX.Element | null {
+  const completed = useCompletedUnits(courseSlug);
+  const done = unitIds.filter((id) => completed.has(id)).length;
+  if (done === 0) return null;
+  return (
+    <p className="mt-1 font-bold text-foreground">
+      {done === unitIds.length
+        ? COPY[locale].done
+        : COPY[locale].partlyDone(done, unitIds.length)}
+    </p>
   );
 }

@@ -8,22 +8,18 @@ import {
 /** Provider-free build contract; no authentication or provider responses are mocked. */
 const COPY = {
   de: {
-    recommendation: "Offener Einstieg ohne Lernkonto",
-    recommendationShort: "Ohne Konto",
-    groupUnavailable: "hier nicht verfügbar",
-    overviewAction: "Hier nicht verfügbar · Kursübersicht",
-    alternative: "Offene Alternative ohne Lernkonto: Data Infrastructure",
+    recommendation: "Ohne Konto kannst du hiermit anfangen",
+    groupUnavailable: "die Anmeldung ist hier nicht verfügbar",
+    overviewAction: "Kurs ansehen",
+    alternative: "Workshop öffnen: Sind deine Daten bereit für KI?",
     foundation: "KI-Führerschein",
-    openCourse: "Data Infrastructure",
   },
   en: {
-    recommendation: "Open starting point without an account",
-    recommendationShort: "No account",
-    groupUnavailable: "unavailable here",
-    overviewAction: "Unavailable here · Course overview",
-    alternative: "Open alternative without an account: Data Infrastructure",
+    recommendation: "You can start here without an account",
+    groupUnavailable: "sign-in isn't available here",
+    overviewAction: "View course",
+    alternative: "Open the workshop: Are your data ready for AI?",
     foundation: "Everyday AI Literacy",
-    openCourse: "Data Infrastructure",
   },
 } as const;
 
@@ -74,7 +70,8 @@ async function expectReadable(target: Locator): Promise<void> {
   expect(geometry.left).toBeGreaterThanOrEqual(0);
   expect(geometry.right).toBeLessThanOrEqual(geometry.viewportWidth + 1);
   expect(geometry.top).toBeGreaterThanOrEqual(geometry.headerBottom);
-  expect(geometry.bottom).toBeLessThanOrEqual(geometry.visibleBottom);
+  // Scrolling into view may stop on a fraction of a pixel.
+  expect(geometry.bottom).toBeLessThanOrEqual(geometry.visibleBottom + 1);
   expect(geometry.textLeft).toBeGreaterThanOrEqual(geometry.left - 1);
   expect(geometry.textRight).toBeLessThanOrEqual(geometry.right + 1);
   expect(geometry.textTop).toBeGreaterThanOrEqual(geometry.top - 1);
@@ -102,12 +99,12 @@ for (const locale of ["de", "en"] as const) {
     test.describe(`provider-free access: ${locale} at ${width}px`, () => {
       const copy = COPY[locale];
       const prefix = locale === "en" ? "/en" : "";
-      const lesson = `${prefix}/kurse/open-source/data-infrastructure/kurs/mental-model`;
+      const workshop = `${prefix}/workshops/datenbereitschaft-fuer-ki`;
       const overview = `${prefix}/ki-fuehrerschein`;
       const atlasRoute = `${prefix}/kurse`;
 
       // The spec sets its own phone so it runs in any project, including the
-      // weekly desktop Chromium suite.
+      // full desktop Chromium suite.
       test.use({
         viewport: { width, height: 844 },
         isMobile: true,
@@ -119,21 +116,18 @@ for (const locale of ["de", "en"] as const) {
         await page.addInitScript(() => localStorage.clear());
       });
 
-      test("the unchosen atlas default offers a disclosed open course", async ({
+      test("the unchosen atlas default names its course and offers an open workshop", async ({
         page,
       }, testInfo) => {
         const errors = collectBrowserErrors(page);
         await openHydrated(page, atlasRoute);
         const proof = page.getByTestId("next-proof");
         await expect(
-          proof.getByRole("heading", { name: copy.openCourse }),
+          proof.getByRole("heading", { name: copy.foundation, exact: true }),
         ).toBeVisible();
         await expect(
           proof.getByText(copy.recommendation, { exact: true }),
         ).toBeVisible();
-        await expect(
-          proof.locator("[data-open-course-alternative]"),
-        ).toHaveCount(0);
         const unavailable = page.locator(
           '[data-course-slug="ki-fuehrerschein"]',
         );
@@ -141,8 +135,8 @@ for (const locale of ["de", "en"] as const) {
           "data-course-access",
           "unavailable",
         );
-        // Every course in this group shares the state, so on a phone the
-        // group head discloses it once instead of each row repeating it.
+        // Every course in this group shares the state, so the group head
+        // discloses it once instead of each row repeating it.
         await expect(
           unavailable.locator("[data-course-access-label]"),
         ).toHaveCount(0);
@@ -151,24 +145,23 @@ for (const locale of ["de", "en"] as const) {
           .locator("[data-group-access]");
         await expect(groupAccess).toBeVisible();
         await expect(groupAccess).toContainText(copy.groupUnavailable);
-        // The state words wrap as one unit; check that unit, not the inline
-        // wrapper whose " · " may end the line above.
-        const groupState = groupAccess.getByText(copy.groupUnavailable, {
+        await groupAccess.scrollIntoViewIfNeeded();
+        await settleFontsAndFrame(page);
+        // The paragraph around it: a wrapped inline element has gaps between
+        // its lines.
+        await expectReadable(groupAccess.locator("xpath=.."));
+        const action = proof.locator("[data-open-course-alternative]");
+        await expect(action).toHaveAccessibleName(copy.alternative);
+        await expect(action).toHaveAttribute("href", workshop);
+        const recommendation = proof.getByText(copy.recommendation, {
           exact: true,
         });
-        await groupState.scrollIntoViewIfNeeded();
+        await recommendation.scrollIntoViewIfNeeded();
         await settleFontsAndFrame(page);
-        await expectReadable(groupState);
-        const action = proof.getByRole("link");
-        await expect(action).toHaveAttribute("href", lesson);
-        await proof.scrollIntoViewIfNeeded();
+        await expectReadable(recommendation);
+        await action.scrollIntoViewIfNeeded();
         await settleFontsAndFrame(page);
-        // Below sm the card prints the short label on one line; the full
-        // label stays in the accessible text (asserted above).
-        await expectReadable(
-          proof.getByText(copy.recommendationShort, { exact: true }),
-        );
-        await expectReadable(action.locator("span").first());
+        await expectReadable(action);
         await expectTapTarget(action);
         await page.screenshot({
           path: testInfo.outputPath("atlas-default-before-tap.png"),
@@ -178,10 +171,8 @@ for (const locale of ["de", "en"] as const) {
           contentType: "image/png",
         });
         await action.tap();
-        await expectDestination(page, lesson);
-        await expect(
-          page.locator('[data-lesson-mission="data-infrastructure"]'),
-        ).toBeVisible();
+        await expectDestination(page, workshop);
+        await expect(page.locator("main h1")).toBeVisible();
         expect(meaningfulBrowserErrors(errors)).toEqual([]);
       });
 
@@ -202,11 +193,13 @@ for (const locale of ["de", "en"] as const) {
         await expect(action).toHaveAttribute("href", overview);
         await expect(action).toContainText(copy.overviewAction);
         const alternative = proof.locator("[data-open-course-alternative]");
-        await expect(alternative).toHaveText(copy.alternative);
-        await expect(alternative).toHaveAttribute("href", lesson);
-        await proof.scrollIntoViewIfNeeded();
+        await expect(alternative).toHaveAccessibleName(copy.alternative);
+        await expect(alternative).toHaveAttribute("href", workshop);
+        await action.scrollIntoViewIfNeeded();
         await settleFontsAndFrame(page);
-        await expectReadable(action.locator("span").first());
+        await expectReadable(action);
+        await alternative.scrollIntoViewIfNeeded();
+        await settleFontsAndFrame(page);
         await expectReadable(alternative);
         await expectTapTarget(action);
         await expectTapTarget(alternative);
@@ -226,10 +219,8 @@ for (const locale of ["de", "en"] as const) {
           proof.getByRole("heading", { name: copy.foundation, exact: true }),
         ).toBeVisible();
         await alternative.tap();
-        await expectDestination(page, lesson);
-        await expect(
-          page.locator('[data-lesson-mission="data-infrastructure"]'),
-        ).toBeVisible();
+        await expectDestination(page, workshop);
+        await expect(page.locator("main h1")).toBeVisible();
         expect(meaningfulBrowserErrors(errors)).toEqual([]);
       });
     });

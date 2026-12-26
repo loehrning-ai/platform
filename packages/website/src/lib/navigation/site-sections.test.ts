@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   ACCOUNT_ROUTES,
-  EXAMPLE_ROUTES,
+  LAB_ROUTES,
   LEARNING_ROUTES,
   OPEN_SOURCE_ROUTES,
-  PRACTICE_ROUTES,
   WORKSHOP_ROUTES,
   matchesSection,
 } from "./site-sections";
@@ -18,17 +17,21 @@ describe("site sections", () => {
     expect(matchesSection(LEARNING_ROUTES, "/en/buecher/ki-landschaft")).toBe(
       true,
     );
-    expect(matchesSection(PRACTICE_ROUTES, "/workshops/esg-berichte-mit-ki")).toBe(
+    expect(matchesSection(LAB_ROUTES, "/tests/fahrplan")).toBe(true);
+    expect(matchesSection(LAB_ROUTES, "/en/so-teste-ich")).toBe(true);
+    expect(
+      matchesSection(WORKSHOP_ROUTES, "/workshops/esg-berichte-mit-ki"),
+    ).toBe(true);
+    expect(matchesSection(LEARNING_ROUTES, "/en/demos/esg-berichte-mit-ki")).toBe(
       true,
     );
-    expect(matchesSection(PRACTICE_ROUTES, "/en/demos/esg-berichte-mit-ki")).toBe(true);
     expect(
-      matchesSection(PRACTICE_ROUTES, "/open-source/lizenzrichtlinie"),
+      matchesSection(OPEN_SOURCE_ROUTES, "/open-source/lizenzrichtlinie"),
     ).toBe(true);
   });
 
   it("never matches on a shared string prefix alone", () => {
-    expect(matchesSection(EXAMPLE_ROUTES, "/demosammlung")).toBe(false);
+    expect(matchesSection(LEARNING_ROUTES, "/demosammlung")).toBe(false);
     expect(matchesSection(LEARNING_ROUTES, "/kursebesteller")).toBe(false);
     expect(matchesSection(ACCOUNT_ROUTES, "/login-hilfe")).toBe(false);
   });
@@ -46,9 +49,9 @@ describe("site sections", () => {
 
   it("keeps the sections disjoint, so one page never belongs to two", () => {
     const sections = [
+      LAB_ROUTES,
       LEARNING_ROUTES,
       WORKSHOP_ROUTES,
-      EXAMPLE_ROUTES,
       OPEN_SOURCE_ROUTES,
       ACCOUNT_ROUTES,
     ];
@@ -60,10 +63,5 @@ describe("site sections", () => {
       );
       expect(owners, route).toHaveLength(1);
     }
-    expect(PRACTICE_ROUTES).toEqual([
-      ...WORKSHOP_ROUTES,
-      ...EXAMPLE_ROUTES,
-      ...OPEN_SOURCE_ROUTES,
-    ]);
   });
 });

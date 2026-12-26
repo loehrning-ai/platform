@@ -11,6 +11,8 @@ import {
 import { JsonLd, SITE_URL, WEBSITE_ID } from "@/lib/seo/json-ld";
 import { absoluteUrl, GITHUB_ORG } from "@/lib/seo/entity";
 import { defaultSocialImage } from "@/lib/seo/page-metadata";
+import { PageHead } from "@/components/site/page-head";
+import { SITE_CONTAINER, SITE_H3 } from "@/components/site/classes";
 import { ContentsTable } from "@/features/open-source/components/contents-table";
 import { ToolWall, plateEntries } from "@/features/open-source/components/tool-plate";
 
@@ -127,64 +129,58 @@ export default async function OpenSourcePage() {
     (artifact) => artifact.kind !== "video",
   );
   const entries = plateEntries(software);
-  const linkClass =
-    "inline-flex min-h-11 items-center font-semibold text-foreground underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:decoration-2";
+  const { website } = copy;
+  const link =
+    "font-bold underline decoration-1 underline-offset-4 hover:decoration-[3px]";
 
   return (
     <>
       <JsonLd data={graph} id="open-source-jsonld" />
-      <section className="pb-12 pt-3 sm:pb-20 sm:pt-12 lg:pt-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Compact on purpose: on a phone and at 1440 x 900 the first
-              stage and its ruler sit above the fold. */}
-          <header className="grid gap-x-10 gap-y-2 sm:gap-y-3 lg:grid-cols-12 lg:items-end">
-            <div className="min-w-0 lg:col-span-8">
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-brand-orange">
-                {copy.eyebrow}
-              </p>
-              <h1 className="mt-1.5 text-balance text-[2.25rem] font-bold leading-none tracking-[-0.045em] text-foreground min-[380px]:text-[2.5rem] min-[380px]:leading-[1.02] sm:mt-3 sm:text-[clamp(3rem,5.5vw,4.5rem)] sm:leading-[0.95] lg:text-[clamp(3rem,4.3vw,4rem)]">
-                {copy.title}
-              </h1>
-            </div>
-            <p className="min-w-0 max-w-xl text-pretty text-[0.9375rem] leading-normal text-muted-foreground sm:text-lg sm:leading-relaxed lg:col-span-4 lg:pb-1 lg:text-base">
-              {copy.introduction}
-            </p>
-            {/* With one or two tools the plates sit right below; a contents
-                table would only repeat them. */}
-            {entries.length >= 3 ? (
-              <div className="mt-5 min-w-0 lg:col-span-12">
-                <ContentsTable entries={entries} locale={locale} />
-              </div>
-            ) : null}
-          </header>
-
-          <div className="mt-4 sm:mt-10 lg:mt-8">
-            <ToolWall artifacts={software} locale={locale} />
-          </div>
-
-          <p
-            id="lizenzmodell"
-            className="mt-10 flex flex-wrap gap-x-5 border-t border-foreground pt-4 text-sm leading-relaxed text-muted-foreground"
-          >
-            <span className="w-full">{copy.rights}</span>
+      <PageHead title={copy.title} lead={copy.introduction}>
+        <p className="max-w-[56ch] text-[1.0625rem] leading-relaxed">
+          {copy.note}
+        </p>
+      </PageHead>
+      {/* With one or two tools they follow right below; a list of contents
+          would only repeat them. */}
+      {entries.length >= 3 ? (
+        <div className={`${SITE_CONTAINER} pb-14 lg:pb-20`}>
+          <ContentsTable entries={entries} locale={locale} />
+        </div>
+      ) : null}
+      <ToolWall artifacts={software} locale={locale} />
+      <section
+        id="lizenzmodell"
+        aria-labelledby="website-code"
+        className={`${SITE_CONTAINER} scroll-mt-20 py-16 lg:py-24`}
+      >
+        <div className="grid gap-x-16 gap-y-4 border-t border-foreground pt-8 lg:grid-cols-2 lg:pt-10">
+          <h2 id="website-code" className={`${SITE_H3} max-w-[24ch]`}>
+            {website.title}
+          </h2>
+          <p className="max-w-[56ch] text-lg leading-relaxed">
+            {website.before}
             <a
               href={PLATFORM_REPOSITORY_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className={linkClass}
+              className={link}
             >
-              {copy.platformCode}
+              {website.repository}
               <span className="sr-only">{copy.externalTab}</span>
             </a>
+            {website.between}
+            <Link href={localizeHref("/kurse", locale)} className={link}>
+              {website.courses}
+            </Link>
+            {website.middle}
             <Link
               href={localizeHref("/open-source/lizenzrichtlinie", locale)}
-              className={linkClass}
+              className={link}
             >
-              {copy.licensePolicy}
+              {website.licensePolicy}
             </Link>
-            <Link href={localizeHref("/kurse", locale)} className={linkClass}>
-              {copy.courses}
-            </Link>
+            {website.after}
           </p>
         </div>
       </section>

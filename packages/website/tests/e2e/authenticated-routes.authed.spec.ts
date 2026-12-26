@@ -175,7 +175,7 @@ test.describe("signed-out surface (login gate + reason copy)", () => {
 //
 //   auth-scaffold      provider-free build, always signed out. Skips this
 //                      block; runs the signed-out block above.
-//   konto-dom-mocked   runs in the nightly workflow. The build carries only public
+//   konto-dom-mocked   runs locally on demand. The build carries only public
 //                      Supabase config, and the endpoints the server calls
 //                      during SSR are served by an in-process preload
 //                      (tests/e2e/fixtures/mock-auth-backend.cjs). The mock
@@ -226,29 +226,24 @@ test.describe("authenticated /konto (requires a live session)", () => {
 
   test("renders every catalog course progress card", async ({ page }) => {
     for (const { title } of COURSE_CATALOG) {
-      // <Card> (src/components/ui/card.tsx) renders a plain <div> here (no
-      // href passed for a course tile), not an <article> - it never has and
-      // never will render <article> for any variant. The <h3> course title
-      // sits two levels below the Card root (h3 -> the "flex items-start"
-      // header row -> the Card div itself; src/features/account/overview/components/course-card.tsx),
-      // so walk up from the heading rather than assume a semantic container.
+      // Each course is one row of a list. The <h3> course title sits two levels
+      // below the row (h3 -> text column -> <li>;
+      // src/app/konto/sections/course-row.tsx), so walk up from the heading.
       const heading = page.getByRole("heading", { level: 3, name: title });
       const card = heading.locator("xpath=../..");
       await expect(card, `course card "${title}" is present`).toBeVisible();
       await expect(
-        card.getByText(/\d+\/\d+ Lektionen · \d+%/),
+        card.getByText(/\d+ von \d+ Lektionen/),
         `course card "${title}" shows a progress line`,
       ).toBeVisible();
     }
     await expect(page.getByRole("progressbar")).toHaveCount(
       COURSE_CATALOG.length,
     );
-    // Two mutually exclusive "next step" Cards in
-    // src/features/account/overview/components/weiterlernen.tsx: one kicker reads
-    // copy.continueLabel ("Weiter lernen") when a next course exists, the
-    // other copy.statusLabel ("Kursstatus") when every course is complete.
-    // "Gut gemacht" is not present in account-copy.ts today.
-    await expect(page.getByText(/Weiter lernen|Kursstatus/)).toBeVisible();
+    // src/features/account/overview/components/weiterlernen.tsx shows either the next course
+    // (data-konto-next="course") or, when every course is complete, a closing
+    // sentence (data-konto-next="complete").
+    await expect(page.locator("[data-konto-next]")).toBeVisible();
   });
 
   test("has no WCAG-tagged accessibility violations", async ({ page }) => {
@@ -267,7 +262,7 @@ test.describe("authenticated /konto (requires a live session)", () => {
     // grid, not the site chrome.
     const main = page.getByRole("main");
     await expect(
-      main.getByRole("link", { name: /Lernbücher/i }),
+      main.getByRole("link", { name: /^Buch/ }),
     ).toHaveAttribute("href", "/buecher");
     await expect(
       main.getByRole("link", { name: /Praxisbeispiele/i }),

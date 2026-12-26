@@ -6,21 +6,19 @@ export interface DataInfraCourseCopy {
     readonly description: string;
   };
   readonly landing: {
-    readonly eyebrow: string;
     readonly title: string;
-    readonly intro: string;
-    readonly start: string;
-    readonly map: string;
-    readonly facts: readonly string[];
-    readonly stats: readonly {
-      readonly value: string;
-      readonly label: string;
-    }[];
-    readonly courseEyebrow: string;
-    readonly courseTitle: string;
-    readonly lessonLabel: (number: number) => string;
-    readonly progressEyebrow: string;
-    readonly progressTitle: string;
+    readonly lead: string;
+    readonly facts: string;
+    readonly finish: string;
+    readonly progressLabel: string;
+    readonly unitLabel: string;
+    readonly figure: {
+      readonly title: string;
+      readonly text: string;
+      readonly source: string;
+    };
+    readonly lessonsTitle: string;
+    readonly lessonsIntro: string;
     readonly breadcrumbs: readonly [string, string, string];
     readonly jsonLdDescription: string;
   };
@@ -84,29 +82,21 @@ export const DATA_INFRA_COURSE_COPY = Object.freeze({
         "Zwölf Lektionen zu Datenmodellen, Speicherformaten, Batch, Streaming, CDC und Datenqualität.",
     },
     landing: {
-      eyebrow: "Data Infrastructure / Kurs",
-      title: "Datenplattformen entwerfen.",
-      intro:
-        "In jeder Lektion triffst du eine Entwurfsentscheidung und prüfst, wie sie ausfallen kann und woran du das im Betrieb erkennst.",
-      start: "Lektion 01 starten",
-      map: "Kursübersicht",
-      facts: [
-        "12 Lektionen",
-        "4 Tracks",
-        "14 interaktive Modelle",
-        "Systemdesign-Fall in Lektion 12",
-      ],
-      stats: [
-        { value: "12", label: "Lektionen" },
-        { value: "14", label: "interaktive Modelle" },
-        { value: "4", label: "Tracks" },
-        { value: "System", label: "Entwurfsprüfung" },
-      ],
-      courseEyebrow: "Kursaufbau",
-      courseTitle: "Zwölf Lektionen in vier Tracks.",
-      lessonLabel: (number) => `Lektion ${String(number).padStart(2, "0")}`,
-      progressEyebrow: "Lernstand",
-      progressTitle: "Dein Fortschritt",
+      title: "Datenplattformen entwerfen",
+      lead: "Data Infrastructure hat zwölf Lektionen und 14 interaktive Modelle. In jeder Lektion triffst du eine Entwurfsentscheidung und prüfst, wie sie ausfallen kann und woran du das im Betrieb erkennst.",
+      facts:
+        "Der Kurs dauert knapp drei Stunden und richtet sich an Fortgeschrittene. Er kostet nichts, und du brauchst kein Konto.",
+      finish: "Teilnahmebestätigung öffnen",
+      progressLabel: "Lektionsfortschritt",
+      unitLabel: "Lektionen",
+      figure: {
+        title: "Was passiert, wenn ein Consumer ausfällt?",
+        text: "Ein Producer verteilt Nachrichten auf vier Partitionen, drei Consumer lesen sie. Sende 40 Nachrichten und lass c1 ausfallen. Dann übernimmt c0 dessen Partitionen, und der Lag wächst. So heißt die Zahl der Nachrichten, die noch niemand gelesen hat.",
+        source: "Aus Lektion 8, Streaming",
+      },
+      lessonsTitle: "Die zwölf Lektionen",
+      lessonsIntro:
+        "Alle Lektionen sind offen, am besten gehst du der Reihe nach. In der letzten arbeitest du eine offene Aufgabe als Systementwurf aus.",
       breadcrumbs: ["Start", "Kurse", "Data Infrastructure"],
       jsonLdDescription:
         "Zwölf Lektionen zum Systemdesign von Datenplattformen.",
@@ -171,29 +161,21 @@ export const DATA_INFRA_COURSE_COPY = Object.freeze({
         "Twelve lessons on data models, storage formats, batch, streaming, CDC, and data quality.",
     },
     landing: {
-      eyebrow: "Data Infrastructure / course",
-      title: "Design data platforms.",
-      intro:
-        "In each lesson you make one design decision and check how it can fail and how you would see that in production.",
-      start: "Start lesson 01",
-      map: "Course map",
-      facts: [
-        "12 lessons",
-        "4 tracks",
-        "14 interactive models",
-        "system-design case in lesson 12",
-      ],
-      stats: [
-        { value: "12", label: "lessons" },
-        { value: "14", label: "interactive models" },
-        { value: "4", label: "tracks" },
-        { value: "system", label: "design review" },
-      ],
-      courseEyebrow: "Course structure",
-      courseTitle: "Twelve lessons in four tracks.",
-      lessonLabel: (number) => `Lesson ${String(number).padStart(2, "0")}`,
-      progressEyebrow: "Progress",
-      progressTitle: "Your progress",
+      title: "Design data platforms",
+      lead: "Data Infrastructure has twelve lessons and 14 interactive models. In each lesson you make one design decision and check how it can fail and how you would see that in production.",
+      facts:
+        "The course takes just under three hours and is at advanced level. It costs nothing, and you need no account.",
+      finish: "Open the certificate of participation",
+      progressLabel: "Lesson progress",
+      unitLabel: "lessons",
+      figure: {
+        title: "What happens when a consumer fails?",
+        text: "A producer spreads messages over four partitions, and three consumers read them. Press “storm” to send 40 messages, then kill c1. c0 takes over its partitions, and the lag grows. Lag is the number of messages nobody has read yet.",
+        source: "From lesson 8, Streaming",
+      },
+      lessonsTitle: "The twelve lessons",
+      lessonsIntro:
+        "Every lesson is open, and it is best to take them in order. In the last one you turn an open task into a system design.",
       breadcrumbs: ["Home", "Courses", "Data Infrastructure"],
       jsonLdDescription:
         "Twelve lessons on data-platform system design.",
