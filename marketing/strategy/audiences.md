@@ -1,7 +1,35 @@
 # Audiences and learning jobs
 
-The primary segmentation is the learner's job, not age, company size, or
-purchase intent.
+The primary segmentation is the reader's job, not age or purchase intent.
+
+The person who runs a company comes first. The learning jobs below support that
+person or the people who work in the company.
+
+## 0. Person who runs a company
+
+**Who:** owner or managing director, about 20 to 250 people, much of the work
+done in an office.
+
+**Moment:** staff already use an AI app, but the daily work still runs as
+before.
+
+**Job:** Decide which workflow to rebuild first, and find out whether it pays.
+
+**Needs:** a first step without preparation, a worked example, minimum rules,
+templates to fill in, a fair test.
+
+**Best entry:** the homepage and its eight questions.
+
+## 0b. Person put in charge of it
+
+**Who:** a team lead or someone from operations, asked to make it work.
+
+**Job:** Take one workflow through the five steps and bring colleagues along.
+
+**Needs:** the main course, one tool per step, practice cases with known
+answers, a presentation for the leadership.
+
+**Best entry:** the main course.
 
 ## 1. Curious beginner
 
@@ -68,8 +96,17 @@ media, routes to primary sources.
 
 **Best entry:** `/ki-und-gesellschaft` and the public blog.
 
+## 8. Company that wants help with one workflow
+
+**Job:** Get the first workflow running with someone who has done it before.
+
+**Needs:** a clear scope, their own numbers before and after, no licence sales.
+
+**Best entry:** the consulting page. An offer never goes out as a cold email,
+call or message.
+
 ## Excluded segmentation
 
-Do not create content for "leads," "decision makers with budget," or funnel
-stages. A learner can later become a contributor, teacher, or returning reader.
-They do not become a sales opportunity inside this system.
+Do not write learning material for "leads," "decision makers with budget," or
+funnel stages. Firms with fewer than ten people, corporations and developers
+who want to learn to code with AI are not the main audience.

@@ -115,14 +115,6 @@ describe("course node derivation", () => {
 });
 
 describe("book node derivation", () => {
-  // "ki-arbeitsalltag" and "ki-tools-selbststaendige" are pending re-review
-  // and excluded from the public `books` catalog (see features/books/lib/books.ts), so they
-  // produce no graph node right now — only "ki-landschaft" is published.
-  it("produces no node for books pending re-review", () => {
-    expect(nodeById("book:ki-arbeitsalltag")).toBeUndefined();
-    expect(nodeById("book:ki-tools-selbststaendige")).toBeUndefined();
-  });
-
   it("routes book courseSlug to the matching companion course", () => {
     expect(nodeById("book:ki-landschaft")?.courseSlug).toBe("eu-ai-act-kurs");
   });

@@ -2,8 +2,9 @@
 
 ## Website
 
-The website is canonical. Long-form material, citations, review dates,
-corrections, structured data, and durable links live there.
+The website is canonical. The path, the course, the tools, long-form material,
+citations, review dates, corrections, structured data, and durable links live
+there.
 
 One strong article is worth more than five near-duplicate posts.
 
@@ -15,6 +16,7 @@ resource when one exists.
 
 Post forms:
 
+- one workflow before and after, with its test cases;
 - one claim, its source, and its practical consequence;
 - a native document with a checklist or diagram;
 - a 30–90 second demonstration;
@@ -49,7 +51,11 @@ OERSI or WirLernenOnline. Submission requires license and metadata review.
 
 ## Cadence
 
-The eight-week program uses:
+One worked workflow sets the rhythm: first the page with its case and test,
+then the posts that point to it. Nothing about a result goes out before the
+page shows how it was measured.
+
+The eight-week program of summer 2026 used:
 
 - one canonical website asset per week;
 - two founder-profile derivatives per week;
@@ -61,6 +67,8 @@ false claim.
 
 ## Distribution rules
 
+- Tell editors only about results that hold up, with every test case open to
+  check.
 - No engagement bait, reaction voting, attention tagging, or pods.
 - No claims about optimal posting time or link penalties without current
   platform evidence.
