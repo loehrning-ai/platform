@@ -2,36 +2,51 @@ import type { Camera, Vec3 } from "./types";
 
 const RAD = Math.PI / 180;
 
+/** Distance of the eye in widths of the picture: small is dramatic. */
+const EYE = 1.15;
+
 export interface View {
   readonly project: (x: number, y: number, z: number) => readonly [number, number];
   /** Distance towards the viewer; larger is nearer. */
   readonly near: (x: number, y: number, z: number) => number;
+  /** Pixels per unit where the camera looks at. */
   readonly scale: number;
+  /** Pixels per unit at a point: things in front are larger. */
+  readonly scaleAt: (x: number, y: number, z: number) => number;
   readonly pitch: number;
   readonly yaw: number;
 }
 
-export function createView(camera: Camera, width: number, height: number): View {
+/**
+ * `ratio` is the shape the camera was set up for; it always fits in whole.
+ * `left` keeps a strip for text free: the board still runs on behind it.
+ */
+export function createView(camera: Camera, width: number, height: number, ratio: number, left = 0): View {
   const cos = Math.cos(camera.yaw * RAD);
   const sin = Math.sin(camera.yaw * RAD);
   const flat = Math.sin(camera.pitch * RAD);
   const up = Math.cos(camera.pitch * RAD);
-  const scale = width / camera.span;
-  const middleX = width / 2;
+  const scale = Math.min((width - left) / camera.span, height / (camera.span * ratio));
+  const middleX = left + (width - left) / 2;
   const middleY = height / 2;
+  // The eye stands this far away. A flat chart lies at one distance, so it
+  // stays undistorted, while slips that fly come towards the viewer.
+  const distance = camera.span * EYE;
+  const near = (x: number, y: number, z: number) =>
+    ((x - camera.x) * sin + (y - camera.y) * cos) * up + z * flat;
+  const zoom = (x: number, y: number, z: number) => distance / Math.max(distance * 0.25, distance - near(x, y, z));
   return {
     scale,
     pitch: camera.pitch,
     yaw: camera.yaw,
+    near,
+    scaleAt: (x, y, z) => scale * zoom(x, y, z),
     project: (x, y, z) => {
       const dx = x - camera.x;
       const dy = y - camera.y;
-      return [
-        middleX + (dx * cos - dy * sin) * scale,
-        middleY + ((dx * sin + dy * cos) * flat - z * up) * scale,
-      ];
+      const size = scale * zoom(x, y, z);
+      return [middleX + (dx * cos - dy * sin) * size, middleY + ((dx * sin + dy * cos) * flat - z * up) * size];
     },
-    near: (x, y, z) => (x * sin + y * cos) * up + z * flat,
   };
 }
 

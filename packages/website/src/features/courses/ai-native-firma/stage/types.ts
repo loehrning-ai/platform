@@ -50,6 +50,8 @@ export interface StageLabel {
   readonly id: string;
   readonly at: Vec3;
   readonly text: Readonly<Record<Locale, string>>;
+  /** A number in front of the text, in bold. */
+  readonly count?: number;
   /** Which part of the text sits on the point. */
   readonly align?: "center" | "left" | "right";
   readonly size?: "note" | "name" | "big";

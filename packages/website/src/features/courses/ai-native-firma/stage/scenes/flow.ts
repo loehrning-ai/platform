@@ -9,7 +9,7 @@ export const inTray = (order: number): SlipPose => heap(order, PLACE.mail, 4, 3)
 export const inRack = (order: number): SlipPose => ({ ...heap(order, [PLACE.erp[0] - 0.4, PLACE.erp[1] + 0.85], 6, 3), lift: 1 });
 
 const shopDoor = (index: number): Vec3 => {
-  const shop = (index * 7) % 40;
+  const shop = week.shops[index]!;
   return [PLACE.shops[0] + ((shop % 5) - 2) * 1.32, PLACE.shops[1] + (Math.floor(shop / 5) - 3.5) * 1.24, 1.2];
 };
 

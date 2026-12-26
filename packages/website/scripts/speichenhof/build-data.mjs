@@ -73,15 +73,19 @@ const hash = (text) => { let h = 7; for (const ch of text) h = (h * 31 + ch.char
 const runs = Object.fromEntries(SETUP_IDS.map((id) => [id, read(`./runs/${id}.json`)]));
 const grades = Object.fromEntries(SETUP_IDS.map((id) => [id, week.map((c) => grade(c, runs[id][c.id], id === "haiku-regeln")).join("")]));
 
+const price = new Map(ARTICLES.map((a) => [a.sku, a.price]));
 const files = {
   "articles.json": ARTICLES,
   "customers.json": CUSTOMERS,
   "week.json": {
     note: "One week of order mails at Speichenhof GmbH. The firm, the shops and the times are invented; the grades are results of real model runs of 26 December 2026.",
     ids: week.map((c) => c.id),
+    shops: week.map((c) => CUSTOMERS.findIndex((shop) => shop.id === c.customer)),
     kinds: week.map((c) => c.kind),
     arrival: week.map((c) => c.arrival),
     lines: week.map(size),
+    // Value of the goods in cents, at list price.
+    value: week.map((c) => (c.expect.lines ?? []).reduce((all, [sku, amount]) => all + amount * price.get(sku), 0)),
     minutesByHand: week.map(byHand),
     minutesToCheck: week.map(toCheck),
     today,

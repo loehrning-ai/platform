@@ -71,6 +71,8 @@ function hull(points: readonly Point[]): Point[] {
 }
 
 export interface BoxOptions {
+  /** Light falls on the face towards x, for boards that turn to the viewer. */
+  readonly lit?: boolean;
   /** Added to the drawing order, for boxes that stand on or in others. */
   readonly lift?: number;
   readonly shadow?: boolean;
@@ -117,7 +119,9 @@ export class Painter {
   box(x: number, y: number, z: number, w: number, d: number, h: number, colour: string, options: BoxOptions = {}) {
     if (h <= 0.001 || w <= 0.001 || d <= 0.001) return;
     const { project, near } = this.view;
-    const [top, front, side] = shade(this.paintFor(colour));
+    const shades = shade(this.paintFor(colour));
+    const top = shades[0];
+    const [front, side] = options.lit ? [shades[2], shades[0]] : [shades[1], shades[2]];
     const x0 = x - w / 2;
     const x1 = x + w / 2;
     const y0 = y - d / 2;
@@ -158,7 +162,7 @@ export class Painter {
     const body = hull([...upper, ...lower]);
     // The side away from the light starts where the drum turns from it.
     const middle = project(x, y, z + h);
-    const dark = hull([...upper, ...lower].filter(([px]) => px > middle[0] + radius * this.view.scale * 0.35));
+    const dark = hull([...upper, ...lower].filter(([px]) => px > middle[0] + radius * this.view.scaleAt(x, y, z + h) * 0.35));
     this.add(near(x, y, z + h / 2) + (options.lift ?? 0), (surface) => {
       surface.poly(body, front);
       if (dark.length > 2) surface.poly(dark, side);
@@ -200,7 +204,8 @@ export class Painter {
   /** A person as a game piece. */
   pawn(x: number, y: number, z: number, colour: string, size = 1, lift = 0) {
     if (size <= 0.02) return;
-    const { project, near, scale } = this.view;
+    const { project, near } = this.view;
+    const scale = this.view.scaleAt(x, y, z);
     const [top, , side] = shade(this.paintFor(colour));
     const foot = 0.42 * size;
     const neck = 0.17 * size;
@@ -247,11 +252,11 @@ export class Painter {
     );
   }
 
-  /** Lettering on a front face (the face towards y). */
+  /** Lettering on the face towards the viewer: y, or x on the turned board. */
   frontText(text: string, x: number, y: number, z: number, size: number, fill: string, key: number, align: "left" | "center" | "right" = "center", alpha = 1) {
     const { project } = this.view;
     const at = project(x, y, z);
-    const right = project(x + size, y, z);
+    const right = this.turned ? project(x, y - size, z) : project(x + size, y, z);
     const down = project(x, y, z - size);
     this.add(key, (surface) =>
       surface.text(text, {

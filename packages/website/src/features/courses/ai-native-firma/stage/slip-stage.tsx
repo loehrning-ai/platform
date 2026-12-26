@@ -8,16 +8,26 @@ import { cn } from "@/lib/utils";
 import "./stage.css";
 
 import { BANDS, type Band } from "./bands";
-import { createView } from "./camera";
+import { clamp, createView } from "./camera";
 import { advance, CHANGE_TIME, paintStage, type Snapshot } from "./render";
 import { SCENES, type SceneId } from "./scenes";
 import { SLIP_COUNT } from "./scenes/poses";
 import { canvasSurface, svgSurface } from "./surface";
-import type { Params, Shape, StageContext, StageScene } from "./types";
+import type { Camera, Params, Shape, StageContext, StageScene } from "./types";
 
-/** Below this width the board turns, so orders run from top to bottom. */
-const TALL_BELOW = 560;
+/** In a box this high for its width, orders run from top to bottom. */
+const TALL_FROM = 0.72;
+const TALL_BELOW = 820;
+
+/** Degrees the board turns while the page scrolls past it. */
+const DRIFT = 4;
+
+const shapeOf = (width: number, height: number, fill: boolean): Shape =>
+  (fill ? height / width > TALL_FROM : width < TALL_BELOW) ? "tall" : "wide";
 const NO_PARAMS: Params = {};
+
+/** Charts are seen from straight above and stay still. */
+const turned = (camera: Camera, degrees: number): Camera => ({ ...camera, yaw: camera.yaw + degrees * clamp((85 - camera.pitch) / 40) });
 
 const quiet = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -27,7 +37,7 @@ function stillPicture(scene: StageScene, frame: number, band: Band, locale: Loca
   const surface = svgSurface();
   const chosen = scene.frames[frame]!;
   const snapshot = advance(null, chosen, chosen.settle, SLIP_COUNT, { shape: "wide", params });
-  paintStage(surface, snapshot, { width, height, locale, ...BANDS[band], plain: true });
+  paintStage(surface, snapshot, { width, height, ratio: scene.ratio.wide, locale, ...BANDS[band], plain: true });
   return surface.markup();
 }
 
@@ -42,26 +52,32 @@ export interface SlipStageProps {
   /** Values a frame reads while it stands, for example a slider. */
   readonly params?: Params;
   readonly className?: string;
+  /**
+   * Takes the height of its box instead of the scene's own shape. Padding on
+   * the left then keeps a strip free for text, with the board behind it.
+   */
+  readonly fill?: boolean;
   /** Called with the number of the order when someone points at its slip. */
   readonly onPick?: (index: number) => void;
 }
 
 /**
  * The board with the 312 orders of a week. It moves when `frame` changes and
- * comes to rest by itself; it never runs on its own. With reduced motion it
+ * comes to rest by itself, and in a story it turns a little with the scroll;
+ * it never runs on its own. With reduced motion it
  * shows each picture at once.
  */
-export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = NO_PARAMS, className, onPick }: SlipStageProps) {
+export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = NO_PARAMS, className, fill = false, onPick }: SlipStageProps) {
   const scene: StageScene = SCENES[sceneId];
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [shape, setShape] = useState<Shape>("wide");
-  const [ready, setReady] = useState(false);
+  const [box, setBox] = useState<{ readonly shape: Shape; readonly width: number; readonly height: number; readonly left: number } | null>(null);
 
   // Everything the drawing loop reads lives here, outside React's renders.
   const live = useRef({
     width: 0,
     height: 0,
+    left: 0,
     ratio: 1,
     shape: "wide" as Shape,
     params,
@@ -71,6 +87,7 @@ export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = N
     started: 0,
     visible: false,
     request: 0,
+    drift: 0,
   });
 
   const drawing = useMemo(() => {
@@ -88,18 +105,21 @@ export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = N
       const stageContext: StageContext = { shape: state.shape, params: state.params };
       const snapshot = advance(still ? null : state.from, chosen, still ? chosen.settle : Math.min(seconds, end), SLIP_COUNT, stageContext);
       state.now = snapshot;
+      const goal = fill && !still ? Math.sin((window.scrollY / window.innerHeight) * 1.7) * DRIFT : 0;
+      state.drift += (goal - state.drift) * 0.09;
+      const turning = Math.abs(goal - state.drift) > 0.03;
       context.setTransform(state.ratio, 0, 0, state.ratio, 0, 0);
       context.clearRect(0, 0, state.width, state.height);
-      paintStage(canvasSurface(context, state.ratio), snapshot, { width: state.width, height: state.height, locale, ...colours });
-      if (!still && seconds < end && state.visible) state.request = requestAnimationFrame(draw);
-      else if (seconds >= end) state.from = null;
+      paintStage(canvasSurface(context, state.ratio), { ...snapshot, camera: turned(snapshot.camera, state.drift) }, { width: state.width, height: state.height, left: state.left, ratio: scene.ratio[state.shape], locale, ...colours });
+      if (seconds >= end) state.from = null;
+      if (!still && state.visible && (seconds < end || turning)) state.request = requestAnimationFrame(draw);
     };
     const ask = () => {
       const state = live.current;
       if (state.request === 0) state.request = requestAnimationFrame(draw);
     };
     return { ask };
-  }, [band, locale, scene]);
+  }, [band, fill, locale, scene]);
 
   useEffect(() => {
     const box = host.current;
@@ -108,18 +128,20 @@ export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = N
     const state = live.current;
 
     const size = new ResizeObserver(([entry]) => {
-      const width = Math.round(entry!.contentRect.width);
+      // Room on the left inside the box belongs to the text beside the board.
+      const left = Math.round(entry!.contentRect.left);
+      const width = left + Math.round(entry!.contentRect.width);
       const height = Math.round(entry!.contentRect.height);
       if (width === 0 || height === 0) return;
       state.ratio = Math.min(2, window.devicePixelRatio || 1);
       state.width = width;
       state.height = height;
-      state.shape = width < TALL_BELOW ? "tall" : "wide";
-      setShape(state.shape);
+      state.left = left;
+      state.shape = shapeOf(width - left, height, fill);
+      setBox({ shape: state.shape, width, height, left });
       target.width = Math.round(width * state.ratio);
       target.height = Math.round(height * state.ratio);
       drawing.ask();
-      setReady(true);
     });
     size.observe(box);
 
@@ -135,14 +157,16 @@ export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = N
     }, { threshold: 0.2 });
     sight.observe(box);
 
+    if (fill) window.addEventListener("scroll", drawing.ask, { passive: true });
     void document.fonts?.load('600 20px "Familjen Grotesk"').then(drawing.ask);
     return () => {
       size.disconnect();
       sight.disconnect();
+      window.removeEventListener("scroll", drawing.ask);
       cancelAnimationFrame(state.request);
       state.request = 0;
     };
-  }, [drawing]);
+  }, [drawing, fill]);
 
   useEffect(() => {
     const state = live.current;
@@ -164,7 +188,7 @@ export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = N
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
-    const view = createView(state.now.camera, state.width, state.height);
+    const view = createView(turned(state.now.camera, state.drift), state.width, state.height, scene.ratio[state.shape], state.left);
     let best = -1;
     let nearest = Math.max(18, view.scale * 0.55);
     state.now.slips.forEach((slip, index) => {
@@ -180,9 +204,12 @@ export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = N
   };
 
   const current = scene.frames[frame]!;
+  const shape = box?.shape ?? "wide";
   const labels = current.labels?.({ shape, params }) ?? [];
   const ratio = scene.ratio[shape];
-  const view = createView(current.camera[shape], 100, 100 * ratio);
+  const width = box?.width ?? 100;
+  const height = box?.height ?? 100 * ratio;
+  const view = createView(current.camera[shape], width, height, ratio, box?.left);
   // On the server only: the browser paints the same picture into the canvas.
   const still = typeof window === "undefined" ? stillPicture(scene, frame, band, locale, params) : "";
 
@@ -191,15 +218,15 @@ export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = N
       ref={host}
       role="img"
       aria-label={alt}
-      className={cn("relative w-full overflow-hidden", className)}
-      style={{ aspectRatio: `1 / ${ratio}`, color: BANDS[band].ink }}
+      className={cn("relative w-full overflow-hidden", fill && "h-full", className)}
+      style={{ aspectRatio: fill ? undefined : `1 / ${ratio}`, color: BANDS[band].ink }}
     >
-      {!ready && (
+      {!box && (
         <svg
           aria-hidden="true"
           viewBox={`0 0 1200 ${1200 * scene.ratio.wide}`}
           className="absolute inset-0 size-full"
-          preserveAspectRatio="xMidYMid slice"
+          preserveAspectRatio="xMidYMid meet"
           suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: still }}
         />
@@ -217,17 +244,18 @@ export function SlipStage({ scene: sceneId, frame, band, locale, alt, params = N
             key={`${current.id}-${label.id}`}
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute whitespace-nowrap leading-none motion-safe:animate-[stage-label_400ms_1100ms_both]",
-              label.size === "big" && "font-headline text-4xl font-semibold tabular-nums sm:text-5xl",
-              label.size === "name" && "text-[1.0625rem] font-bold tabular-nums",
-              (label.size ?? "note") === "note" && "text-[0.9375rem] sm:text-[1.0625rem]",
+              "pointer-events-none absolute whitespace-nowrap leading-none motion-safe:animate-[stage-label_500ms_1700ms_both]",
+              label.size === "name" ? "text-[1.0625rem] font-bold tabular-nums" : "text-[0.9375rem] sm:text-[1.0625rem]",
             )}
             style={{
-              left: `${x}%`,
-              top: `${y / ratio}%`,
+              left: `${(x / width) * 100}%`,
+              top: `${(y / height) * 100}%`,
               translate: `${label.align === "left" ? "0" : label.align === "right" ? "-100%" : "-50%"} -50%`,
             }}
           >
+            {label.count !== undefined && (
+              <strong className={cn("tabular-nums", label.size === "big" ? "mr-1 font-headline text-4xl font-semibold sm:text-5xl" : "font-bold")}>{label.count} </strong>
+            )}
             {label.text[locale]}
           </span>
         );

@@ -22,9 +22,9 @@ export interface Snapshot {
 }
 
 /** Seconds a change of frame takes for the camera and for one slip. */
-const CAMERA_TIME = 1.5;
-const SLIP_TIME = 0.95;
-const SLIP_SPREAD = 0.75;
+const CAMERA_TIME = 2.1;
+const SLIP_TIME = 1.35;
+const SLIP_SPREAD = 1;
 export const CHANGE_TIME = SLIP_TIME + SLIP_SPREAD + 0.1;
 
 const PAPER: SlipPose = { x: 0, y: 0, z: 0, show: 0 };
@@ -144,13 +144,17 @@ export function advance(
     slips,
     state: mixState(from?.state ?? {}, frame.state?.(seconds, context) ?? {}, from ? easeInOut(seconds / 1.2) : 1),
     lines: frame.lines?.(context) ?? [],
-    ink: from ? clamp((seconds - 1) / 0.5) : 1,
+    ink: from ? clamp((seconds - 1.6) / 0.5) : 1,
   };
 }
 
 export interface PaintOptions {
   readonly width: number;
   readonly height: number;
+  /** Strip at the left that stays free for text. */
+  readonly left?: number;
+  /** Height divided by width for which the cameras of the scene are set up. */
+  readonly ratio: number;
   readonly locale: Locale;
   /** The ink of the band, for lettering and lines. */
   readonly ink: string;
@@ -188,7 +192,7 @@ function drawRoad(painter: Painter, points: readonly (readonly [number, number])
 }
 
 export function paintStage(surface: Surface, snapshot: Snapshot, options: PaintOptions): View {
-  const view = createView(snapshot.camera, options.width, options.height);
+  const view = createView(snapshot.camera, options.width, options.height, options.ratio, options.left);
   const painter = new Painter(view, options.ground);
   const road = options.dark ? "rgb(255 255 255 / 0.26)" : "rgb(255 255 255 / 0.62)";
   for (const [id, grow] of snapshot.roads) drawRoad(painter, ROADS[id], grow, road);

@@ -1,6 +1,7 @@
 import type { Locale } from "@/lib/i18n/locale";
 
 import type { ByShape, Camera, Shape, SlipPose, StageLabel, StageLine, Tone } from "../types";
+import { RATIO } from "../framing";
 import { week } from "./poses";
 
 /**
@@ -53,23 +54,21 @@ const FIELDS: ByShape<Record<Outcome, { x: number; y: number; columns: number }>
     r: { x: -15.9, y: -5.2, columns: 22 },
     o: { x: 1.6, y: -5.2, columns: 5 },
     w: { x: 7, y: -5.2, columns: 5 },
-    m: { x: 12.4, y: -5.2, columns: 5 },
+    m: { x: 12, y: -5.2, columns: 5 },
     step: [0.7, 0.92],
     scale: 1,
   },
   tall: {
-    r: { x: -6.5, y: -6.1, columns: 27 },
-    o: { x: -6.5, y: 4.3, columns: 9 },
-    w: { x: -1.3, y: 4.3, columns: 8 },
-    m: { x: 3.4, y: 4.3, columns: 6 },
-    step: [0.5, 0.66],
-    scale: 0.72,
+    r: { x: -7.9, y: -4.9, columns: 32 },
+    o: { x: -7.9, y: 4.8, columns: 12 },
+    w: { x: -0.7, y: 4.8, columns: 11 },
+    m: { x: 5.6, y: 4.8, columns: 6 },
+    step: [0.51, 0.68],
+    scale: 0.74,
   },
 };
 
-const TONES: Record<Outcome, Tone> = { r: "right", o: "open", w: "wrong", m: "paper" };
-
-export const resultCamera: ByShape<Camera> = { wide: flat(-0.4, 0, 34), tall: flat(0, 0, 14.6) };
+export const resultCamera: ByShape<Camera> = { wide: flat(-0.4, 0, 34), tall: flat(0, 0.7, 17.4) };
 
 export function resultPose(setup: Setup, index: number, shape: Shape): SlipPose {
   const fields = FIELDS[shape];
@@ -81,7 +80,7 @@ export function resultPose(setup: Setup, index: number, shape: Shape): SlipPose 
     y: field.y + Math.floor(rank / field.columns) * fields.step[1],
     z: 0,
     scale: fields.scale,
-    tone: TONES[grade],
+    tone: OUTCOME_TONES[grade],
     show: grade === "m" ? 0.98 : 1,
   };
 }
@@ -90,7 +89,7 @@ const OUTCOME_NAMES: Record<Outcome, Text> = {
   r: { de: "richtig", en: "right" },
   o: { de: "nachgefragt", en: "asked" },
   w: { de: "falsch", en: "wrong" },
-  m: { de: "keine Antwort", en: "no answer" },
+  m: { de: "fehlen", en: "missing" },
 };
 
 export function resultLabels(setup: Setup, shape: Shape): StageLabel[] {
@@ -101,8 +100,7 @@ export function resultLabels(setup: Setup, shape: Shape): StageLabel[] {
     const left = field.x - 0.3 * fields.scale;
     if (outcome === "m" && sums.m === 0) return [];
     return [
-      { id: `${outcome}-count`, at: [left, field.y - (shape === "wide" ? 2.6 : 2.05), 0], text: count(sums[outcome]), align: "left", size: "big" },
-      { id: `${outcome}-name`, at: [left, field.y - (shape === "wide" ? 1.2 : 0.9), 0], text: OUTCOME_NAMES[outcome], align: "left", size: "note" },
+      { id: outcome, at: [left, field.y - (shape === "wide" ? 1.7 : 1.35), 0], count: sums[outcome], text: OUTCOME_NAMES[outcome], align: "left", size: "big" },
     ] satisfies StageLabel[];
   });
 }
@@ -128,16 +126,15 @@ export function rowsOf(groups: readonly Group[], groupOf: (index: number) => str
 
   const build = (shape: Shape) => {
     const wide = shape === "wide";
-    const perRow = wide ? 42 : 33;
-    const step = wide ? ([0.62, 0.84] as const) : ([0.4, 0.54] as const);
-    const scale = wide ? 0.9 : 0.58;
-    const left = wide ? -9.6 : -6.4;
+    const perRow = wide ? 42 : 40;
+    const step = wide ? ([0.62, 0.84] as const) : ([0.41, 0.56] as const);
+    const scale = wide ? 0.9 : 0.6;
+    const left = wide ? -9.6 : -8;
     const poses: SlipPose[] = [];
     const labels: StageLabel[] = [];
     let y = 0;
     for (const group of groups) {
       const list = members.get(group.id)!;
-      if (!wide) y += 0.86;
       const top = y;
       list.forEach((index, order) => {
         poses[index] = {
@@ -148,23 +145,26 @@ export function rowsOf(groups: readonly Group[], groupOf: (index: number) => str
           tone: tone(index),
         };
       });
-      const rows = Math.max(1, Math.ceil(list.length / perRow));
+      let rows = Math.max(1, Math.ceil(list.length / perRow));
       if (wide) {
         labels.push({ id: group.id, at: [left - 0.9, top, 0], text: group.text, align: "right", size: "note" });
         labels.push({ id: `${group.id}-count`, at: [left + (Math.min(perRow, Math.max(1, list.length)) - 1) * step[0] + 0.7, top, 0], text: count(list.length), align: "left", size: "name" });
       } else {
-        const text = { de: `${group.text.de}: ${list.length}`, en: `${group.text.en}: ${list.length}` };
-        labels.push({ id: group.id, at: [left - 0.18, top - 0.72, 0], text, align: "left", size: "note" });
+        // Number and name continue the last row of slips, or start a new one.
+        const inLast = list.length % perRow || perRow;
+        const room = inLast <= perRow - 15;
+        if (!room) rows += 1;
+        labels.push({ id: group.id, at: [room ? left + inLast * step[0] + 0.05 : left - 0.2, top + (rows - 1) * step[1] + (room ? 0 : 0.1), 0], count: list.length, text: group.text, align: "left", size: "note" });
       }
-      y += rows * step[1] + (wide ? 0.62 : 0.3);
+      y += rows * step[1] + (wide ? 0.62 : 0.52);
     }
-    return { poses, labels, middle: (wide ? y - 0.62 : y - 0.3) / 2 - step[1] / 2 };
+    return { poses, labels, height: y, middle: (wide ? y - 0.62 : y - 0.52) / 2 - step[1] / 2 };
   };
   const built = { wide: build("wide"), tall: build("tall") };
   return {
     pose: (index, shape) => built[shape].poses[index]!,
     labels: (shape) => built[shape].labels,
-    camera: { wide: flat(0.4, built.wide.middle, 38), tall: flat(0.1, built.tall.middle, 14.2) },
+    camera: { wide: flat(0.4, built.wide.middle, 38), tall: flat(0, built.tall.middle, Math.max(17.4, built.tall.height / RATIO.tall)) },
   };
 }
 
@@ -180,15 +180,21 @@ export const KIND_GROUPS: readonly Group[] = [
   { id: "falle", text: { de: "versteckte Anweisung", en: "hidden instruction" } },
 ];
 
+const OUTCOME_TONES: Record<Outcome, Tone> = { r: "right", o: "open", w: "wrong", m: "paper" };
+
 export const kindRows = rowsOf(KIND_GROUPS, (index) => week.kinds[index]!);
+
+/** The same rows with the marks of a setup: which kind of mail goes wrong. */
+export const kindRowsOf = (setup: Setup): Rows =>
+  rowsOf(KIND_GROUPS, (index) => week.kinds[index]!, (index) => OUTCOME_TONES[gradesOf(setup)[index] as Outcome]);
 
 export type Mode = "today" | "prepared";
 
 const LEAD_GROUPS: readonly Group[] = [
-  { id: "1", text: { de: "unter 1 Stunde", en: "under 1 hour" } },
-  { id: "2", text: { de: "1 bis 2 Stunden", en: "1 to 2 hours" } },
-  { id: "4", text: { de: "2 bis 4 Stunden", en: "2 to 4 hours" } },
-  { id: "10", text: { de: "4 bis 10 Stunden", en: "4 to 10 hours" } },
+  { id: "1", text: { de: "in unter 1 Stunde", en: "in under 1 hour" } },
+  { id: "2", text: { de: "nach 1 bis 2 Stunden", en: "after 1 to 2 hours" } },
+  { id: "4", text: { de: "nach 2 bis 4 Stunden", en: "after 2 to 4 hours" } },
+  { id: "10", text: { de: "nach 4 bis 10 Stunden", en: "after 4 to 10 hours" } },
   { id: "24", text: { de: "am nächsten Tag", en: "the next day" } },
   { id: "99", text: { de: "nach dem Wochenende", en: "after the weekend" } },
 ];
@@ -265,5 +271,47 @@ export const arrival = {
   pose: (index: number, shape: Shape): SlipPose => arrivals[shape].poses[index]!,
   labels: (shape: Shape): readonly StageLabel[] => arrivals[shape].labels,
   lines: (shape: Shape): readonly StageLine[] => arrivals[shape].lines,
-  camera: { wide: flat(0, arrivals.wide.middle, 39), tall: flat(0, arrivals.tall.middle, 14) } satisfies ByShape<Camera>,
+  camera: { wide: flat(0, arrivals.wide.middle, 39), tall: flat(0, arrivals.tall.middle, 15.8) } satisfies ByShape<Camera>,
+};
+
+/* ------------------------------------------------------------------ *
+ * Shops: one column per shop, every order of the week in its column.
+ * ------------------------------------------------------------------ */
+
+const shopOrder = (() => {
+  const orders = Array.from({ length: 40 }, () => 0);
+  for (const shop of week.shops) orders[shop]! += 1;
+  const sorted = orders.map((_, shop) => shop).sort((a, b) => orders[b]! - orders[a]! || a - b);
+  const place: number[] = [];
+  sorted.forEach((shop, order) => (place[shop] = order));
+  return place;
+})();
+
+function shopLayout(shape: Shape) {
+  const wide = shape === "wide";
+  const step = wide ? ([0.86, 0.94] as const) : ([0.335, 0.46] as const);
+  const filled = new Map<number, number>();
+  const poses = week.shops.map((shop) => {
+    const column = shopOrder[shop]!;
+    const level = filled.get(shop) ?? 0;
+    filled.set(shop, level + 1);
+    return { x: (column - 19.5) * step[0], y: -level * step[1], z: 0, scale: wide ? 1.05 : 0.5 } satisfies SlipPose;
+  });
+  const half = 20 * step[0];
+  const lines: StageLine[] = [{ from: [-half, step[1] * 0.62, 0], to: [half, step[1] * 0.62, 0], weight: 2 }];
+  const low = step[1] * 0.62 + (wide ? 1 : 0.8);
+  const labels: StageLabel[] = [
+    { id: "most", at: [-half, low, 0], text: { de: "14 Bestellungen", en: "14 orders" }, align: "left", size: "note" },
+    { id: "least", at: [half, low, 0], text: { de: "4 Bestellungen", en: "4 orders" }, align: "right", size: "note" },
+  ];
+  return { poses, lines, labels, middle: -13 * step[1] / 2 + 0.6 };
+}
+
+const shopLayouts = { wide: shopLayout("wide"), tall: shopLayout("tall") };
+
+export const shopColumns = {
+  pose: (index: number, shape: Shape): SlipPose => shopLayouts[shape].poses[index]!,
+  labels: (shape: Shape): readonly StageLabel[] => shopLayouts[shape].labels,
+  lines: (shape: Shape): readonly StageLine[] => shopLayouts[shape].lines,
+  camera: { wide: flat(0, shopLayouts.wide.middle, 38), tall: flat(0, shopLayouts.tall.middle, 14.4) } satisfies ByShape<Camera>,
 };

@@ -1,0 +1,55 @@
+/* The slider of the course: a line in the ink of the band and a paper slip as
+   its handle, big enough for a thumb. */
+.course-range {
+  appearance: none;
+  height: 2.75rem;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--day-button, #b73a15);
+}
+
+.course-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--day-ink, #121212);
+}
+
+.course-range::-moz-range-track {
+  height: 2px;
+  background: var(--day-ink, #121212);
+}
+
+.course-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.5rem;
+  height: 2rem;
+  margin-top: calc(-1rem + 1px);
+  border: 2px solid #121212;
+  border-radius: 2px;
+  background: #ffffff;
+}
+
+.course-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 2rem;
+  border: 2px solid #121212;
+  border-radius: 2px;
+  background: #ffffff;
+}
+
+.course-range:focus-visible {
+  outline: 3px solid var(--day-ink, #121212);
+  outline-offset: 2px;
+}
+
+.course-range:disabled {
+  cursor: default;
+}
+
+.course-range:disabled::-webkit-slider-thumb {
+  background: var(--day-ink, #121212);
+}
+
+.course-range:disabled::-moz-range-thumb {
+  background: var(--day-ink, #121212);
+}

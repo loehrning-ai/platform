@@ -1,6 +1,6 @@
 import type { Locale } from "@/lib/i18n/locale";
 
-import { PLACE } from "./layout";
+import { NAME_PLACE, PLACE } from "./layout";
 import { PAINT, type Painter } from "./solids";
 import type { PieceId, PieceState } from "./types";
 
@@ -31,25 +31,15 @@ type Draw = (painter: Painter, input: PieceInput) => void;
 
 const fade = (grow: number) => Math.min(1, Math.max(0, grow * 1.6 - 0.6));
 
-interface NamePlace {
-  /** Where the name lies on the wide board. */
-  readonly wide: readonly [number, number];
-  /** Where it ends on the board turned for a phone. */
-  readonly tall: readonly [number, number];
-  readonly size?: number;
-  readonly align?: "left" | "center" | "right";
-  readonly tallAlign?: "left" | "right";
-}
-
-function name(painter: Painter, id: PieceId, input: PieceInput, place: NamePlace) {
+function name(painter: Painter, id: PieceId, input: PieceInput) {
+  const place = NAME_PLACE[id];
+  if (!place) return;
   const [x, y] = painter.turned ? place.tall : place.wide;
-  painter.groundText(PIECE_NAMES[id][input.locale], x, y, place.size ?? 1.05, input.ink, {
-    align: painter.turned ? (place.tallAlign ?? "right") : (place.align ?? "center"),
+  painter.groundText(PIECE_NAMES[id][input.locale], PLACE[id][0] + x, PLACE[id][1] + y, place.size, input.ink, {
+    align: painter.turned ? place.tallAlign : place.align,
     alpha: fade(input.grow),
   });
 }
-
-const SHOP_COLOURS = [PAINT.paper, PAINT.orange, PAINT.sand, PAINT.sky, PAINT.paper, PAINT.pink, PAINT.acid, PAINT.paper, PAINT.amber];
 
 const shops: Draw = (painter, input) => {
   const [cx, cy] = PLACE.shops;
@@ -61,10 +51,10 @@ const shops: Draw = (painter, input) => {
     const x = cx + (column - 2) * 1.32;
     const y = cy + (row - 3.5) * 1.24;
     const height = (0.55 + ((i * 7) % 5) * 0.09) * grow;
-    painter.box(x, y, 0, 0.84, 0.74, height, SHOP_COLOURS[(i * 5) % SHOP_COLOURS.length]!);
-    painter.roof(x, y, height, 0.92, 0.82, 0.42 * grow, (i * 3) % 4 === 0 ? PAINT.petrol : PAINT.mennige, { lift: 0.3 });
+    painter.box(x, y, 0, 0.84, 0.74, height, PAINT.paper);
+    painter.roof(x, y, height, 0.92, 0.82, 0.42 * grow, (i * 13) % 11 < 3 ? PAINT.petrol : PAINT.mennige, { lift: 0.3 });
   }
-  name(painter, "shops", input, { wide: [cx, cy + 6.3], tall: [cx + 4.2, cy + 5], size: 1.15 });
+  name(painter, "shops", input);
 };
 
 const mail: Draw = (painter, input) => {
@@ -76,7 +66,7 @@ const mail: Draw = (painter, input) => {
   painter.box(x - 1.48, y, 0, 0.14, 2.7, wall, PAINT.petrol, { lift: -1.1, shadow: false });
   painter.box(x + 1.48, y, 0, 0.14, 2.7, wall, PAINT.petrol, { lift: 0.9 });
   painter.box(x, y + 1.3, 0, 3.1, 0.14, wall * 0.62, PAINT.petrol, { lift: 1 });
-  name(painter, "mail", input, { wide: [x, y + 2.75], tall: [x + 0.4, y + 1.9] });
+  name(painter, "mail", input);
 };
 
 const desk: Draw = (painter, input) => {
@@ -85,7 +75,7 @@ const desk: Draw = (painter, input) => {
   const h = 0.9 * g;
   painter.box(x - 1.75, y, 0, 0.26, 1.7, h, PAINT.sand, { lift: -1 });
   painter.box(x + 1.45, y, 0, 0.9, 1.7, h, PAINT.sand, { lift: -0.8 });
-  painter.box(x, y, h, 4.1, 2.1, 0.12 * g, PAINT.orange, { lift: -0.6 });
+  painter.box(x, y, h, 4.1, 2.1, 0.12 * g, PAINT.paper, { lift: -0.6 });
   // The screen with the stock system he types into.
   painter.box(x + 0.35, y - 0.62, h + 0.12 * g, 0.5, 0.2, 0.22 * g, PAINT.ink, { shadow: false, lift: -0.2 });
   painter.box(x + 0.35, y - 0.62, h + 0.34 * g, 1.35, 0.1, 0.84 * g, PAINT.ink, { shadow: false, lift: -0.1 });
@@ -99,7 +89,7 @@ const claude: Draw = (painter, input) => {
   painter.box(x, y - 1.45, 0.12 * g, 1.5, 0.6, height, PAINT.claude, { lift: -1.6 });
   painter.box(x, y + 1.45, 0.12 * g, 1.5, 0.6, height, PAINT.claude, { lift: 1.2 });
   painter.box(x, y, 0.12 * g + height, 1.5, 3.5, 0.72 * g, PAINT.claude, { lift: 1.6 });
-  name(painter, "claude", input, { wide: [x, y + 3.1], tall: [x + 0.4, y + 2.4], size: 1.3 });
+  name(painter, "claude", input);
 };
 
 const slack: Draw = (painter, input) => {
@@ -134,29 +124,29 @@ const slack: Draw = (painter, input) => {
     [x, y - 1.45 + Math.cos(angle) * reach, (0.6 + Math.sin(angle) * reach) * g],
     [x, y - 1.45, 0.6 * g],
   ]);
-  name(painter, "slack", input, { wide: [x - 0.7, y + 3.1], tall: [x + 0.1, y + 2.5], size: 1.3 });
+  name(painter, "slack", input);
 };
 
 const erp: Draw = (painter, input) => {
   const [x, y] = PLACE.erp;
   const g = input.grow;
   // Open racks towards the front, so arriving orders stay visible.
-  painter.box(x, y, 0, 5, 4.6, 0.14 * g, PAINT.sand, { lift: -5 });
-  painter.box(x, y - 2.2, 0.14 * g, 5, 0.2, 2.75 * g, PAINT.orange, { lift: -3 });
-  painter.box(x + 2.4, y, 0.14 * g, 0.2, 4.6, 2.75 * g, PAINT.orange, { lift: -2.4 });
-  const crates = [PAINT.paper, PAINT.sky, PAINT.amber, PAINT.pink, PAINT.petrol, PAINT.acid, PAINT.paper];
+  painter.box(x, y, 0, 5, 4.6, 0.14 * g, PAINT.petrol, { lift: -5 });
+  painter.box(x, y - 2.2, 0.14 * g, 5, 0.2, 2.75 * g, PAINT.sand, { lift: -3 });
+  painter.box(x + 2.4, y, 0.14 * g, 0.2, 4.6, 2.75 * g, PAINT.sand, { lift: -2.4 });
+  const crates = [PAINT.sand, PAINT.paper, PAINT.mennige, PAINT.sand, PAINT.petrol, PAINT.paper, PAINT.sand];
   for (let level = 0; level < 2; level++) {
     const floor = (0.14 + level * 1.28) * g;
-    if (level > 0) painter.box(x + 0.1, y - 1.6, floor - 0.1 * g, 4.4, 1, 0.1 * g, PAINT.mennige, { lift: -2.2 + level * 0.2, shadow: false });
+    if (level > 0) painter.box(x + 0.1, y - 1.6, floor - 0.1 * g, 4.4, 1, 0.1 * g, PAINT.petrol, { lift: -2.2 + level * 0.2, shadow: false });
     for (let i = 0; i < 4; i++) {
       const size = 0.74 + ((i * 3 + level) % 3) * 0.09;
       painter.box(x - 1.65 + i * 1.12, y - 1.6, floor, size, 0.8, size * 0.92 * g, crates[(i + level * 3) % crates.length]!, { lift: -2 + level * 0.3 + i * 0.02, shadow: false });
     }
   }
-  name(painter, "erp", input, { wide: [x, y + 3.55], tall: [x + 0.4, y + 2.8] });
+  name(painter, "erp", input);
 };
 
-const CARD_COLOURS = [PAINT.paper, PAINT.pink, PAINT.paper, PAINT.amber, PAINT.sky, PAINT.paper, PAINT.acid, PAINT.paper, PAINT.orange];
+const CARD_COLOURS = [PAINT.paper, PAINT.paper, PAINT.sky, PAINT.paper, PAINT.paper, PAINT.paper, PAINT.blue, PAINT.paper];
 
 const notion: Draw = (painter, input) => {
   const [x, y] = PLACE.notion;
@@ -169,7 +159,7 @@ const notion: Draw = (painter, input) => {
     const height = (1.05 + ((i * 5) % 4) * 0.17) * up;
     painter.box(x - 1.92 + i * 0.32, y, 0.5 * g, 0.12, 1.4, height, CARD_COLOURS[i % CARD_COLOURS.length]!, { lift: i * 0.01, shadow: i % 3 === 0 });
   }
-  name(painter, "notion", input, { wide: [x - 2.6, y + 0.4], tall: [x + 0.4, y - 1.4], size: 1.3, align: "right", tallAlign: "left" });
+  name(painter, "notion", input);
 };
 
 const bigquery: Draw = (painter, input) => {
@@ -180,7 +170,7 @@ const bigquery: Draw = (painter, input) => {
     painter.drum(x, y, i * 0.74 * g, 2.1, 0.6 * g, colour, { lift: i * 0.4 - 1 });
     if (i < 2) painter.drum(x, y, (i * 0.74 + 0.6) * g, 2.1, 0.14 * g, PAINT.paper, { lift: i * 0.4 - 0.9, shadow: false });
   });
-  name(painter, "bigquery", input, { wide: [x, y + 3.05], tall: [x + 0.4, y - 2.6], size: 1.2, tallAlign: "left" });
+  name(painter, "bigquery", input);
 };
 
 const crm: Draw = (painter, input) => {
@@ -193,22 +183,24 @@ const crm: Draw = (painter, input) => {
     if (up <= 0) continue;
     const column = i % 8;
     const row = Math.floor(i / 8);
-    const colour = [PAINT.paper, PAINT.paper, PAINT.sky, PAINT.paper, PAINT.pink, PAINT.paper, PAINT.paper, PAINT.amber][(i * 3 + row) % 8]!;
+    const colour = [PAINT.paper, PAINT.paper, PAINT.paper, PAINT.paper, PAINT.petrol, PAINT.paper, PAINT.paper, PAINT.paper][(i * 3 + row) % 8]!;
     painter.box(x - 2.17 + column * 0.62, y - 1.36 + row * 0.68, 0.5 * g, 0.48, 0.52, 0.12 * up, colour, { shadow: false, lift: 0.5 });
   }
-  name(painter, "crm", input, { wide: [x, y + 3.05], tall: [x + 0.4, y + 2.3] });
+  name(painter, "crm", input);
 };
 
+/** Two boards that always face the viewer. */
 const ads: Draw = (painter, input) => {
   const [cx, cy] = PLACE.ads;
   const g = input.grow;
+  const turned = painter.turned;
   (["Google Ads", "Meta"] as const).forEach((label, i) => {
-    const x = cx - 1.9 + i * 3.9;
-    const y = cy + i * 0.5;
-    painter.box(x - 1, y, 0, 0.16, 0.16, 1 * g, PAINT.ink, { lift: -0.4 });
-    painter.box(x + 1, y, 0, 0.16, 0.16, 1 * g, PAINT.ink, { lift: -0.4 });
-        painter.box(x, y, 1 * g, 3.3, 0.22, 1.5 * g, PAINT.apricot);
-    painter.frontText(label, x, y + 0.11, 1 * g + 0.52 * g, 0.62, PAINT.ink, painter.view.near(x, y, 1.75) + 1, "center", fade(g));
+    const along = -1.9 + i * 3.9;
+    const x = turned ? cx + i * 0.5 : cx + along;
+    const y = turned ? cy - along : cy + i * 0.5;
+    for (const leg of [-1, 1]) painter.box(turned ? x : x + leg, turned ? y + leg : y, 0, 0.16, 0.16, g, PAINT.ink, { lift: -0.4 });
+    painter.box(x, y, g, turned ? 0.22 : 3.3, turned ? 3.3 : 0.22, 1.5 * g, PAINT.apricot, { lit: turned });
+    painter.frontText(label, turned ? x + 0.11 : x, turned ? y : y + 0.11, 1.52 * g, 0.62, PAINT.ink, painter.view.near(x, y, 1.75) + 1, "center", fade(g));
   });
 };
 
@@ -222,7 +214,7 @@ const auswertung: Draw = (painter, input) => {
   bars.forEach((value, i) => {
     painter.box(x - 1.9 + i * 0.76, y, 0.3 * g, 0.52, 1.2, Math.max(0.05, value * 2.8) * g, PAINT.blue, { lift: i * 0.01 });
   });
-  name(painter, "auswertung", input, { wide: [x, y + 2.1], tall: [x + 2.4, y + 1.4], size: 0.95 });
+  name(painter, "auswertung", input);
 };
 
 export const PIECES: Record<PieceId, Draw> = { shops, mail, desk, claude, slack, erp, notion, bigquery, crm, ads, auswertung };
