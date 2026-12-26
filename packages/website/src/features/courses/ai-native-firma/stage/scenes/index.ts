@@ -1,7 +1,9 @@
 import type { PieceId, RoadId, SlipPose, StageFrame, StageScene } from "../types";
 import { boardView, RATIO } from "../framing";
 import { REPORT_BARS } from "../pieces";
+import { bestCustomer } from "./best-customer";
 import { arrival, kindRows, kindRowsOf, leadRows, resultCamera, resultLabels, resultPose, SETUPS, shopColumns, type Mode, type Setup } from "./charts";
+import { claimedTwice, tenOfWeek } from "./picked";
 import { barrierAt, flowPose, inRack, inTray, minuteAt, weekPose, type FlowPlan } from "./flow";
 
 /** Pieces and roads of the company before the last lessons add to it. */
@@ -102,6 +104,9 @@ const whole: StageFrame = {
   state: () => ({ notes: 1, cards: 1, barrier: 0 }),
 };
 
+/** The same with Jana beside her report, inside the picture on every screen. */
+const wholeWithJana: StageFrame = { ...whole, people: { ...whole.people, jana: [13, -11.4] } };
+
 /** Claude in front of the pile; `notes` says how full the shelf in Notion is. */
 const shelf = (id: string, notes: number): StageFrame => ({
   id,
@@ -200,8 +205,8 @@ export const SCENES = {
       company("getrennt", [...LINE, "notion", "ads"], [...LINE_ROADS, "notion-claude", "ads-shops"], { focus: everything }), // 0 systems that do not know each other
       company("verbunden", [...LINE, "notion", "ads", "bigquery"], [...LINE_ROADS, "notion-claude", "ads-shops", "erp-bigquery", "ads-bigquery"], { focus: everything }), // 1 BigQuery and its roads
       columns("laeden"), // 2 the orders as rows of a table, one column per shop
-      company("bericht", ["erp", "bigquery", "auswertung"], ["erp-bigquery", "bigquery-auswertung"], { people: JANA_READS, state: reportGrows }), // 3 the own report grows
-      company("frage", ["claude", "slack", "erp", "bigquery", "auswertung"], ["bigquery-claude", "claude-slack", "erp-bigquery", "bigquery-auswertung"], { people: { ...TEAM, ...JANA_READS } }), // 4 Claude asks the database
+      company("bericht", ["erp", "bigquery", "auswertung"], ["erp-bigquery", "bigquery-auswertung"], { camera: boardView(["erp", "bigquery", "auswertung"], 0.2), people: JANA_READS, state: reportGrows }), // 3 the own report grows
+      company("frage", ["claude", "slack", "erp", "bigquery", "auswertung"], ["bigquery-claude", "claude-slack", "erp-bigquery", "bigquery-auswertung"], { camera: boardView(["claude", "slack", "erp", "bigquery", "auswertung"], 0.17), people: { ...TEAM, ...JANA_READS } }), // 4 Claude asks the database
     ],
   },
   freigabe: {
@@ -221,9 +226,9 @@ export const SCENES = {
     ratio: RATIO,
     frames: [
       company("ohne", [...LINE, "bigquery"], [...LINE_ROADS, "erp-bigquery", "bigquery-claude"]), // 0 without a CRM
-      columns("wer"), // 1 orders per shop
+      bestCustomer, // 1 mails per shop, the most frequent and the best customer marked
       company("leer", ["claude", "slack", "erp", "bigquery", "crm"], ["claude-slack", "slack-erp", "erp-bigquery", "bigquery-crm"], { focus: ["erp", "bigquery", "crm"], state: () => ({ cards: 0 }) }), // 2 an empty table
-      company("voll", ["claude", "slack", "erp", "bigquery", "crm"], ["claude-slack", "slack-erp", "erp-bigquery", "bigquery-crm"], { focus: ["claude", "slack", "crm"], state: (seconds) => ({ cards: grow(seconds - 0.8) }), people: { ...TEAM, jana: [8.2, 8.6] } }), // 3 a card for every shop
+      company("voll", ["claude", "slack", "crm"], ["claude-slack"], { pose: (index) => ({ ...inRack(index), show: 0 }), state: (seconds) => ({ cards: grow(seconds - 0.8) }), people: { mehmet: TEAM.mehmet, jana: [8.2, 8.6] } }), // 3 a card for every shop
     ],
   },
   werbung: {
@@ -234,6 +239,7 @@ export const SCENES = {
       company("kosten", [...LINE, "ads", "bigquery"], [...LINE_ROADS, "ads-shops", "erp-bigquery", "ads-bigquery"]), // 1 what ads cost meets what is sold
       columns("neue"), // 2 orders per shop
       company("vorschlag", ["claude", "slack", "bigquery", "erp", "ads"], ["bigquery-claude", "claude-slack", "erp-bigquery", "ads-bigquery"], { people: { jana: [7.6, 1.7], kofi: [16.2, 1.4] } }), // 3 Claude proposes, Jana decides
+      claimedTwice, // 4 ten new shops, six of them claimed by Google and Meta
     ],
   },
   testen: {
@@ -252,10 +258,11 @@ export const SCENES = {
     id: "betrieb",
     ratio: RATIO,
     frames: [
-      whole, // 0 the whole company
-      company("aus", ["shops", "mail", "desk", "slack", "erp", "notion", "bigquery", "crm", "ads", "auswertung"], ["shops-mail", "notion-claude", "erp-bigquery", "bigquery-auswertung", "bigquery-crm", "ads-shops", "ads-bigquery"], { focus: ["shops", "mail", "desk", "slack", "erp"], people: { mehmet: [-1, 1.9], kofi: [16.2, 1.4] } }), // 1 Claude is switched off, Mehmet types again
-      company("an", everything, everyRoad, { focus: LINE }), // 2 and on again
-      whole, // 3
+      wholeWithJana, // 0 the whole company
+      company("aus", ["shops", "mail", "desk", "erp"], ["shops-mail"], { focus: ["shops", "mail", "desk", "erp"], people: { mehmet: [-1, 1.9], kofi: [16.2, 1.4] } }), // 1 Claude is switched off, Mehmet types again
+      company("an", LINE, LINE_ROADS), // 2 and on again
+      wholeWithJana, // 3
+      tenOfWeek, // 4 ten slips drawn from the 312 for the weekly look
     ],
   },
 } as const satisfies Record<string, StageScene>;
