@@ -189,11 +189,11 @@
     "id": "q_w07",
     "questionType": "single_choice",
     "difficulty": "easy",
-    "questionText": "Ab wann muss ein Website-Chatbot nach Art. 50 Abs. 1 als KI erkennbar sein?",
+    "questionText": "Seit wann muss ein Website-Chatbot nach Art. 50 Abs. 1 als KI erkennbar sein?",
     "answerOptions": [
       {
         "id": "a",
-        "text": "Ab dem 2. August 2026, spätestens bei der ersten Interaktion",
+        "text": "Seit dem 2. August 2026, spätestens bei der ersten Interaktion",
         "isCorrect": true
       },
       {
@@ -212,7 +212,7 @@
         "isCorrect": false
       }
     ],
-    "explanation": "Art. 50 gilt ab dem 2. August 2026. Der Hinweis muss klar sein und spätestens bei der ersten Interaktion kommen (Art. 50 Abs. 5).",
+    "explanation": "Art. 50 gilt seit dem 2. August 2026. Der Hinweis muss klar sein und spätestens bei der ersten Interaktion kommen (Art. 50 Abs. 5).",
     "version": 2,
     "active": true
   },

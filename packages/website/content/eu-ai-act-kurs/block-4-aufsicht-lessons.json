@@ -1,7 +1,7 @@
 {
   "blockId": "block_4",
   "owner": "tim@loehrning.ai",
-  "lastReviewed": "2026-10-04",
+  "lastReviewed": "2026-12-26",
   "nextReview": "2027-04-05",
   "format": "lesson-engine/v1",
   "reviewCadence": "legal",
@@ -24,7 +24,7 @@
         "KMU-Regel"
       ],
       "concept": {
-        "body": "Art. 99 staffelt die Höchstbeträge in drei Stufen:\n\n| Verstoß | Höchstbetrag |\n|---|---|\n| Verbotene Praktik (Art. 5) | 35 Mio. EUR oder 7 % des weltweiten Jahresumsatzes (Abs. 3) |\n| Pflichten der Akteure, etwa Art. 16, 26, 50 | 15 Mio. EUR oder 3 % (Abs. 4) |\n| Falsche Angaben an Behörden | 7,5 Mio. EUR oder 1 % (Abs. 5) |\n\nUnternehmen trifft der höhere Wert, KMU einschließlich Start-ups der niedrigere (Abs. 6). Das sind Obergrenzen. Die Behörde wägt nach Abs. 7 unter anderem Schwere, Dauer, Vorsatz oder Fahrlässigkeit, Größe, Zusammenarbeit und Ihre technischen und organisatorischen Maßnahmen. Seit der Verordnung (EU) 2026/1744 gelten für kleine Mid-Caps eigene Höchstgrenzen.",
+        "body": "Art. 99 staffelt die Höchstbeträge in drei Stufen:\n\n| Verstoß | Höchstbetrag |\n|---|---|\n| Verbotene Praktik (Art. 5) | 35 Mio. EUR oder 7 % des weltweiten Jahresumsatzes (Abs. 3) |\n| Pflichten der Akteure, etwa Art. 16, 26, 50 | 15 Mio. EUR oder 3 % (Abs. 4) |\n| Falsche Angaben an Behörden | 7,5 Mio. EUR oder 1 % (Abs. 5) |\n\nGroße Unternehmen trifft der höhere Wert, KMU einschließlich Start-ups der niedrigere (Abs. 6). Das sind Obergrenzen. Die Behörde wägt nach Abs. 7 unter anderem Schwere, Dauer, Vorsatz oder Fahrlässigkeit, Größe, Zusammenarbeit und Ihre technischen und organisatorischen Maßnahmen. Seit der Verordnung (EU) 2026/1744 gilt der niedrigere Wert in den beiden unteren Stufen auch für kleine Mid-Caps (Abs. 6a).",
         "takeaway": "Für KMU zählt der niedrigere Wert. Dokumentierte Maßnahmen fließen in die Abwägung ein, ohne einen Nachlass zu garantieren.",
         "sources": [
           {
@@ -104,7 +104,7 @@
               "formula": "sme ? min(fixed, share) : max(fixed, share)",
               "format": "eur",
               "emphasis": true,
-              "help": "KMU: der niedrigere Wert. Andere Unternehmen: der höhere."
+              "help": "KMU: der niedrigere Wert. Großunternehmen: der höhere."
             }
           ],
           "chart": {
@@ -146,7 +146,7 @@
               "when": "share > fixed",
               "tone": "bad",
               "title": "Großunternehmen: der Umsatzanteil übersteigt den festen Betrag",
-              "body": "Für Unternehmen, die kein KMU sind, gilt der höhere Wert."
+              "body": "Für Großunternehmen gilt der höhere Wert."
             },
             {
               "when": "true",
@@ -175,7 +175,7 @@
               "insight": "Falsche, unvollständige oder irreführende Angaben an Behörden kosten bis 7,5 Mio. EUR oder 1 % (Art. 99 Abs. 5)."
             }
           ],
-          "note": "Höchstbeträge nach Art. 99 Abs. 3 bis 6 KI-VO, kein Bußgeldbescheid. Die tatsächliche Höhe wägt die Behörde nach Abs. 7 ab. Eigene Höchstgrenzen für kleine Mid-Caps nach der Verordnung (EU) 2026/1744 bildet der Rechner nicht ab."
+          "note": "Höchstbeträge nach Art. 99 Abs. 3 bis 6 KI-VO, kein Bußgeldbescheid. Die tatsächliche Höhe wägt die Behörde nach Abs. 7 ab. Kleine Mid-Caps bildet der Rechner nicht ab: Für sie gilt in den beiden unteren Stufen ebenfalls der niedrigere Wert (Abs. 6a)."
         }
       },
       "checks": [
@@ -242,7 +242,7 @@
         "Art. 74"
       ],
       "concept": {
-        "body": "Seit dem 29. Juli 2026 ist das KI-MIG in Kraft. Es macht die Bundesnetzagentur zur Marktüberwachungsbehörde, zentralen Anlaufstelle und Beschwerdestelle, soweit keine Fachbehörde zuständig ist. Für Finanzinstitute und Produkte nach Anhang I bleiben grundsätzlich die sektoralen Behörden zuständig (Art. 74).\n\nJede Person mit Grund zur Annahme eines Verstoßes kann sich beschweren (Art. 85). Die Behörde erhält Zugang zu Dokumentation sowie Trainings-, Validierungs- und Testdaten (Art. 74 Abs. 12), Quellcode nur auf begründete Anfrage, wenn andere Prüfwege nicht reichen (Abs. 13). Stellt sie Nichtkonformität fest, verlangt sie Korrekturmaßnahmen binnen höchstens 15 Arbeitstagen (Art. 79 Abs. 2).\n\nFalsche oder unvollständige Antworten fallen in eine eigene Bußgeldstufe (Art. 99 Abs. 5).",
+        "body": "Seit dem 29. Juli 2026 ist das KI-MIG in Kraft. Es macht die Bundesnetzagentur zur Marktüberwachungsbehörde, zentralen Anlaufstelle und Beschwerdestelle, soweit keine Fachbehörde zuständig ist. Für Finanzinstitute und Produkte nach Anhang I Abschnitt A bleiben grundsätzlich die sektoralen Behörden zuständig (Art. 74). Anbieter, deren System auf ihrem eigenen GPAI-Modell beruht, beaufsichtigt meist das Büro für KI der Kommission (Art. 75 Abs. 1).\n\nJede Person mit Grund zur Annahme eines Verstoßes kann sich beschweren (Art. 85). Die Behörde erhält Zugang zu Dokumentation sowie Trainings-, Validierungs- und Testdaten (Art. 74 Abs. 12), Quellcode nur auf begründete Anfrage, wenn andere Prüfwege nicht reichen (Abs. 13). Stellt sie Nichtkonformität fest, verlangt sie Korrekturmaßnahmen binnen höchstens 15 Arbeitstagen (Art. 79 Abs. 2).\n\nFalsche oder unvollständige Antworten fallen in eine eigene Bußgeldstufe (Art. 99 Abs. 5).",
         "takeaway": "Frist sichern, Umfang klären, belegen, prüfen lassen, wahr antworten.",
         "sources": [
           {

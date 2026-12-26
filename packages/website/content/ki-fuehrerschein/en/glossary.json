@@ -160,7 +160,7 @@
   },
   {
     "term": "Pseudonymisierung",
-    "definition": "Replacing identifying details with codes while the mapping is kept separately (GDPR Art. 4(5)). Pseudonymised data stays personal data.",
+    "definition": "Replacing identifying details with codes while the mapping is kept separately (GDPR Art. 4(5)). The data stays personal data for anyone who holds the mapping or can reasonably obtain it.",
     "english": "Pseudonymisation",
     "category": "regulatorik",
     "relatedTerms": [

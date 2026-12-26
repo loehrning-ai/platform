@@ -1,7 +1,7 @@
 {
   "blockId": "block_1",
   "owner": "tim@loehrning.ai",
-  "lastReviewed": "2026-10-04",
+  "lastReviewed": "2026-12-26",
   "nextReview": "2027-04-05",
   "format": "lesson-engine/v1",
   "reviewCadence": "legal",
@@ -126,7 +126,7 @@
               "id": "flip",
               "tone": "bad",
               "title": "Role flip: you become the provider (Art. 25)",
-              "body": "For this system you count as the provider, with the obligations under Art. 16. The original provider no longer counts as its provider but must give you the necessary information and cooperate with you.",
+              "body": "For this system you count as the provider, with the obligations under Art. 16. The original provider no longer counts as its provider but must give you the necessary information and cooperate with you, unless it clearly ruled out a change into a high-risk system.",
               "actions": [
                 "Document the change and test it against Art. 3(23)",
                 "Request documents from the original provider (Art. 25(2))"
@@ -168,7 +168,7 @@
             },
             {
               "id": "machine",
-              "text": "A machine builder retrains a purchased AI safety module (high-risk under Annex I) on its own data, substantially modifying it, and sells the machine under its own brand.",
+              "text": "A lift manufacturer retrains a purchased AI safety module (high-risk under Annex I, Section A) on its own data, substantially modifying it, and sells the lift under its own brand.",
               "expected": "flip",
               "why": "Substantial modification and its own brand on a high-risk system: role flip under Art. 25."
             },
@@ -257,7 +257,7 @@
         "Regulation (EU) 2026/1744"
       ],
       "concept": {
-        "body": "Regulation (EU) 2024/1689 entered into force on 1 August 2024 and applies in stages (Art. 113). Regulation (EU) 2026/1744, in force since 27 July 2026, moved the high-risk timeline.\n\n| Applies from | What |\n|---|---|\n| 2 February 2025 | Art. 4 (AI literacy), prohibitions under Art. 5 |\n| 2 August 2025 | GPAI models, governance, penalty framework |\n| 2 August 2026 | most remaining provisions, including Art. 50 |\n| 2 December 2027 | high-risk under Art. 6(2) and Annex III |\n| 2 August 2028 | high-risk under Art. 6(1) and Annex I |\n\nEach deadline belongs to an obligation, not to a company. Systems placed on the market before a deadline have transition rules; a substantial modification can end them.",
+        "body": "Regulation (EU) 2024/1689 entered into force on 1 August 2024 and applies in stages (Art. 113). Regulation (EU) 2026/1744, in force since 27 July 2026, moved the high-risk timeline.\n\n| Applies from | What |\n|---|---|\n| 2 February 2025 | Art. 4 (AI literacy), most prohibitions under Art. 5 |\n| 2 August 2025 | GPAI models, governance, penalty framework |\n| 2 August 2026 | most remaining provisions, including Art. 50 |\n| 2 December 2026 | two more prohibitions in Art. 5 |\n| 2 December 2027 | high-risk under Art. 6(2) and Annex III |\n| 2 August 2028 | high-risk under Art. 6(1) and Annex I |\n\nEach deadline belongs to an obligation, not to a company. Older high-risk systems and GPAI models have transition rules (Art. 111); for high-risk systems a significant design change ends them.",
         "takeaway": "Look up the deadline per obligation and compare it with today instead of planning by feel.",
         "sources": [
           {
@@ -285,7 +285,7 @@
             {
               "id": "literacy",
               "date": "2025-02-02",
-              "title": "AI literacy (Art. 4) and prohibitions (Art. 5)",
+              "title": "AI literacy (Art. 4) and most prohibitions (Art. 5)",
               "source": "Art. 113(a) AI Act"
             },
             {
@@ -307,6 +307,13 @@
               "title": "Most remaining provisions, including Art. 50",
               "body": "National supervision and enforcement begin.",
               "source": "Art. 113 AI Act, Commission FAQ"
+            },
+            {
+              "id": "bans-2026",
+              "date": "2026-12-02",
+              "title": "Two more prohibitions (Art. 5(1)(ba) and (bb))",
+              "body": "AI for intimate depictions of real people without their consent and for child sexual abuse material. The transition period for marking by older systems under Art. 50(2) ended on the same day.",
+              "source": "Art. 113(a), Art. 111(4) AI Act"
             },
             {
               "id": "annex3",
@@ -332,19 +339,19 @@
               "id": "emotion",
               "text": "Software that infers emotions from application videos is prohibited (Art. 5(1)(f)).",
               "milestone": "literacy",
-              "why": "The prohibitions have applied since 2 February 2025, with no transition period and no SME exemption."
+              "why": "This prohibition has applied since 2 February 2025, with no transition period and no SME exemption."
             },
             {
               "id": "vendor-docs",
               "text": "The provider of your language model must give downstream providers the information listed in Annex XII (Art. 53).",
               "milestone": "gpai",
-              "why": "The obligations for GPAI models (Chapter V) have applied since 2 August 2025."
+              "why": "The obligations for GPAI models (Chapter V) have applied since 2 August 2025. For models already on the market before then, the deadline is 2 August 2027 (Art. 111(3))."
             },
             {
               "id": "chatbot",
               "text": "Your website chatbot must make clear that people are talking to an AI (Art. 50(1)).",
               "milestone": "general",
-              "why": "Art. 50 is among the provisions that apply from 2 August 2026."
+              "why": "Art. 50 is among the provisions that have applied since 2 August 2026."
             },
             {
               "id": "cv",
@@ -354,12 +361,12 @@
             },
             {
               "id": "machine",
-              "text": "The AI safety component in your machine (Annex I) needs high-risk conformity.",
+              "text": "The AI safety component in your lift (Annex I, Section A) needs high-risk conformity.",
               "milestone": "annex1",
-              "why": "For product-embedded systems under Art. 6(1) and Annex I the high-risk rules apply from 2 August 2028."
+              "why": "For product-embedded systems under Art. 6(1) and Annex I, Section A, the high-risk rules apply from 2 August 2028. Machinery has been in Section B since 27 July 2026; its AI requirements arrive on the same date through the Machinery Regulation (EU) 2023/1230."
             }
           ],
-          "note": "The check uses today's date on your device. Systems placed on the market before a deadline have their own transition rules; a substantial modification can end them."
+          "note": "The check uses today's date on your device. High-risk systems and GPAI models placed on the market before their deadline have their own transition rules (Art. 111). For high-risk systems a significant change in design ends that exception."
         }
       },
       "checks": [
@@ -400,7 +407,7 @@
               "id": "b",
               "text": "From 2 August 2026",
               "correct": false,
-              "feedback": "That is when national supervision begins. Art. 4 has applied since February 2025."
+              "feedback": "That is when national supervision began. Art. 4 has applied since February 2025."
             },
             {
               "id": "c",

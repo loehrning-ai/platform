@@ -1,7 +1,7 @@
 {
   "blockId": "block_4",
   "owner": "tim@loehrning.ai",
-  "lastReviewed": "2026-10-04",
+  "lastReviewed": "2026-12-26",
   "nextReview": "2027-04-05",
   "format": "lesson-engine/v1",
   "reviewCadence": "legal",
@@ -24,7 +24,7 @@
         "SME rule"
       ],
       "concept": {
-        "body": "Art. 99 sets maximum amounts in three tiers:\n\n| Infringement | Maximum |\n|---|---|\n| Prohibited practice (Art. 5) | EUR 35 million or 7% of worldwide annual turnover (para. 3) |\n| Operator obligations, e.g. Art. 16, 26, 50 | EUR 15 million or 3% (para. 4) |\n| Incorrect information to authorities | EUR 7.5 million or 1% (para. 5) |\n\nUndertakings face the higher value, SMEs including start-ups the lower (para. 6). These are caps. Under para. 7 the authority weighs gravity, duration, intent or negligence, size, cooperation and your technical and organisational measures, among other things. Since Regulation (EU) 2026/1744, small mid-caps have their own caps.",
+        "body": "Art. 99 sets maximum amounts in three tiers:\n\n| Infringement | Maximum |\n|---|---|\n| Prohibited practice (Art. 5) | EUR 35 million or 7% of worldwide annual turnover (para. 3) |\n| Operator obligations, e.g. Art. 16, 26, 50 | EUR 15 million or 3% (para. 4) |\n| Incorrect information to authorities | EUR 7.5 million or 1% (para. 5) |\n\nLarge undertakings face the higher value, SMEs including start-ups the lower (para. 6). These are caps. Under para. 7 the authority weighs gravity, duration, intent or negligence, size, cooperation and your technical and organisational measures, among other things. Since Regulation (EU) 2026/1744, the lower value also applies to small mid-caps in the two lower tiers (para. 6a).",
         "takeaway": "For SMEs the lower value counts. Documented measures feed into the assessment without guaranteeing a reduction.",
         "sources": [
           {
@@ -104,7 +104,7 @@
               "formula": "sme ? min(fixed, share) : max(fixed, share)",
               "format": "eur",
               "emphasis": true,
-              "help": "SMEs: the lower value. Other undertakings: the higher."
+              "help": "SMEs: the lower value. Large undertakings: the higher."
             }
           ],
           "chart": {
@@ -146,7 +146,7 @@
               "when": "share > fixed",
               "tone": "bad",
               "title": "Large undertaking: the turnover share exceeds the fixed amount",
-              "body": "For undertakings that are not SMEs the higher value applies."
+              "body": "For large undertakings the higher value applies."
             },
             {
               "when": "true",
@@ -175,7 +175,7 @@
               "insight": "Incorrect, incomplete or misleading information to authorities costs up to EUR 7.5 million or 1% (Art. 99(5))."
             }
           ],
-          "note": "Maximum amounts under Art. 99(3) to (6) AI Act, not a penalty notice. The authority weighs the actual amount under para. 7. The separate caps for small mid-caps under Regulation (EU) 2026/1744 are not modelled."
+          "note": "Maximum amounts under Art. 99(3) to (6) AI Act, not a penalty notice. The authority weighs the actual amount under para. 7. Small mid-caps are not modelled: in the two lower tiers the lower value applies to them as well (para. 6a)."
         }
       },
       "checks": [
@@ -242,7 +242,7 @@
         "Art. 74"
       ],
       "concept": {
-        "body": "The German implementing act (KI-MIG) has been in force since 29 July 2026. It makes the Federal Network Agency (BNetzA) the market surveillance authority, single point of contact and complaints body wherever no sectoral authority is competent. For financial institutions and Annex I products the sectoral authorities generally remain competent (Art. 74).\n\nAnyone with grounds to believe there is an infringement can complain (Art. 85). The authority gets access to documentation and to training, validation and test data (Art. 74(12)), and to source code only on a reasoned request when other checks are not enough (para. 13). If it finds non-conformity, it requires corrective action within at most 15 working days (Art. 79(2)).\n\nIncorrect or incomplete answers fall into their own fine tier (Art. 99(5)).",
+        "body": "The German implementing act (KI-MIG), in force since 29 July 2026, makes the Federal Network Agency (BNetzA) the market surveillance authority, single point of contact and complaints body wherever no sectoral authority is competent. For financial institutions and Annex I, Section A products the sectoral authorities generally remain competent (Art. 74). Providers whose system runs on their own GPAI model are mostly supervised by the Commission's AI Office (Art. 75(1)).\n\nAnyone with grounds to believe there is an infringement can complain (Art. 85). The authority gets access to documentation and to training, validation and test data (Art. 74(12)), and to source code only on a reasoned request when other checks are not enough (para. 13). If it finds non-conformity, it requires corrective action within at most 15 working days (Art. 79(2)).\n\nIncorrect or incomplete answers fall into their own fine tier (Art. 99(5)).",
         "takeaway": "Secure the deadline, clarify the scope, evidence it, have it reviewed, answer truthfully.",
         "sources": [
           {

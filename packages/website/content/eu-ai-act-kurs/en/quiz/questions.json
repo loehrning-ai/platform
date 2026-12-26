@@ -189,11 +189,11 @@
     "id": "q_w07",
     "questionType": "single_choice",
     "difficulty": "easy",
-    "questionText": "From when must a website chatbot be recognisable as AI under Art. 50(1)?",
+    "questionText": "Since when must a website chatbot be recognisable as AI under Art. 50(1)?",
     "answerOptions": [
       {
         "id": "a",
-        "text": "From 2 August 2026, at the latest at the first interaction",
+        "text": "Since 2 August 2026, at the latest at the first interaction",
         "isCorrect": true
       },
       {
@@ -212,7 +212,7 @@
         "isCorrect": false
       }
     ],
-    "explanation": "Art. 50 applies from 2 August 2026. The notice must be clear and come at the latest at the first interaction (Art. 50(5)).",
+    "explanation": "Art. 50 has applied since 2 August 2026. The notice must be clear and come at the latest at the first interaction (Art. 50(5)).",
     "version": 2,
     "active": true
   },

@@ -1,7 +1,7 @@
 {
   "blockId": "block_1",
   "owner": "tim@loehrning.ai",
-  "lastReviewed": "2026-10-04",
+  "lastReviewed": "2026-12-26",
   "nextReview": "2027-04-05",
   "format": "lesson-engine/v1",
   "reviewCadence": "legal",
@@ -126,7 +126,7 @@
               "id": "flip",
               "tone": "bad",
               "title": "Rollenwechsel: Sie werden Anbieter (Art. 25)",
-              "body": "Für dieses System gelten Sie als Anbieter mit den Pflichten nach Art. 16. Der ursprüngliche Anbieter gilt dafür nicht mehr als Anbieter, muss Ihnen aber die nötigen Informationen geben und mit Ihnen zusammenarbeiten.",
+              "body": "Für dieses System gelten Sie als Anbieter mit den Pflichten nach Art. 16. Der ursprüngliche Anbieter gilt dafür nicht mehr als Anbieter, muss Ihnen aber die nötigen Informationen geben und mit Ihnen zusammenarbeiten, außer er hat die Umwandlung in ein Hochrisiko-System eindeutig ausgeschlossen.",
               "actions": [
                 "Änderung dokumentieren und gegen Art. 3 Nr. 23 prüfen",
                 "Unterlagen beim ursprünglichen Anbieter anfordern (Art. 25 Abs. 2)"
@@ -168,7 +168,7 @@
             },
             {
               "id": "machine",
-              "text": "Ein Maschinenbauer trainiert ein zugekauftes KI-Sicherheitsmodul (Hochrisiko nach Anhang I) mit eigenen Daten weiter, verändert es dabei wesentlich und verkauft die Anlage unter eigener Marke.",
+              "text": "Ein Aufzugbauer trainiert ein zugekauftes KI-Sicherheitsmodul (Hochrisiko nach Anhang I Abschnitt A) mit eigenen Daten weiter, verändert es dabei wesentlich und verkauft den Aufzug unter eigener Marke.",
               "expected": "flip",
               "why": "Wesentliche Änderung und eigene Marke an einem Hochrisiko-System: Rollenwechsel nach Art. 25."
             },
@@ -257,7 +257,7 @@
         "Verordnung (EU) 2026/1744"
       ],
       "concept": {
-        "body": "Die Verordnung (EU) 2024/1689 trat am 1. August 2024 in Kraft und gilt stufenweise (Art. 113). Die Verordnung (EU) 2026/1744, seit dem 27. Juli 2026 in Kraft, hat den Hochrisiko-Zeitplan verschoben.\n\n| Anwendbar ab | Was |\n|---|---|\n| 2. Februar 2025 | Art. 4 (KI-Kompetenz), Verbote nach Art. 5 |\n| 2. August 2025 | GPAI-Modelle, Governance, Sanktionsrahmen |\n| 2. August 2026 | die meisten übrigen Vorschriften, darunter Art. 50 |\n| 2. Dezember 2027 | Hochrisiko nach Art. 6 Abs. 2 und Anhang III |\n| 2. August 2028 | Hochrisiko nach Art. 6 Abs. 1 und Anhang I |\n\nEin Stichtag gilt pro Pflicht, nicht pro Unternehmen. Für Systeme, die vor einem Stichtag auf den Markt kamen, gelten Übergangsregeln; eine wesentliche Änderung kann sie beenden.",
+        "body": "Die Verordnung (EU) 2024/1689 trat am 1. August 2024 in Kraft und gilt stufenweise (Art. 113). Die Verordnung (EU) 2026/1744, seit dem 27. Juli 2026 in Kraft, hat den Hochrisiko-Zeitplan verschoben.\n\n| Anwendbar ab | Was |\n|---|---|\n| 2. Februar 2025 | Art. 4 (KI-Kompetenz), die meisten Verbote nach Art. 5 |\n| 2. August 2025 | GPAI-Modelle, Governance, Sanktionsrahmen |\n| 2. August 2026 | die meisten übrigen Vorschriften, darunter Art. 50 |\n| 2. Dezember 2026 | zwei weitere Verbote in Art. 5 |\n| 2. Dezember 2027 | Hochrisiko nach Art. 6 Abs. 2 und Anhang III |\n| 2. August 2028 | Hochrisiko nach Art. 6 Abs. 1 und Anhang I |\n\nEin Stichtag gilt pro Pflicht, nicht pro Unternehmen. Ältere Hochrisiko-Systeme und GPAI-Modelle haben Übergangsregeln (Art. 111); eine erhebliche Änderung der Konzeption beendet sie bei Hochrisiko-Systemen.",
         "takeaway": "Pro Pflicht den Stichtag nachschlagen und mit heute vergleichen, nicht nach Gefühl planen.",
         "sources": [
           {
@@ -285,7 +285,7 @@
             {
               "id": "literacy",
               "date": "2025-02-02",
-              "title": "KI-Kompetenz (Art. 4) und Verbote (Art. 5)",
+              "title": "KI-Kompetenz (Art. 4) und die meisten Verbote (Art. 5)",
               "source": "Art. 113 lit. a KI-VO"
             },
             {
@@ -307,6 +307,13 @@
               "title": "Die meisten übrigen Vorschriften, darunter Art. 50",
               "body": "Nationale Aufsicht und Durchsetzung beginnen.",
               "source": "Art. 113 KI-VO, Kommissions-FAQ"
+            },
+            {
+              "id": "bans-2026",
+              "date": "2026-12-02",
+              "title": "Zwei weitere Verbote (Art. 5 Abs. 1 lit. ba und bb)",
+              "body": "KI für intime Darstellungen realer Personen ohne deren Zustimmung und für Darstellungen sexuellen Kindesmissbrauchs. Zugleich endete die Übergangsfrist älterer Systeme für die Markierung nach Art. 50 Abs. 2.",
+              "source": "Art. 113 lit. a, Art. 111 Abs. 4 KI-VO"
             },
             {
               "id": "annex3",
@@ -332,19 +339,19 @@
               "id": "emotion",
               "text": "Software, die in Bewerbungsvideos Emotionen auswertet, ist verboten (Art. 5 Abs. 1 lit. f).",
               "milestone": "literacy",
-              "why": "Die Verbote gelten seit dem 2. Februar 2025, ohne Übergangsfrist und ohne KMU-Ausnahme."
+              "why": "Dieses Verbot gilt seit dem 2. Februar 2025, ohne Übergangsfrist und ohne KMU-Ausnahme."
             },
             {
               "id": "vendor-docs",
               "text": "Der Anbieter Ihres Sprachmodells muss nachgelagerten Anbietern Informationen nach Anhang XII liefern (Art. 53).",
               "milestone": "gpai",
-              "why": "Die Pflichten für GPAI-Modelle (Kapitel V) gelten seit dem 2. August 2025."
+              "why": "Die Pflichten für GPAI-Modelle (Kapitel V) gelten seit dem 2. August 2025. Für Modelle, die vorher schon auf dem Markt waren, ist der 2. August 2027 die Frist (Art. 111 Abs. 3)."
             },
             {
               "id": "chatbot",
               "text": "Ihr Website-Chatbot muss erkennbar machen, dass man mit einer KI spricht (Art. 50 Abs. 1).",
               "milestone": "general",
-              "why": "Art. 50 gehört zu den Vorschriften, die ab dem 2. August 2026 gelten."
+              "why": "Art. 50 gehört zu den Vorschriften, die seit dem 2. August 2026 gelten."
             },
             {
               "id": "cv",
@@ -354,12 +361,12 @@
             },
             {
               "id": "machine",
-              "text": "Das KI-Sicherheitsbauteil Ihrer Maschine (Anhang I) braucht die Hochrisiko-Konformität.",
+              "text": "Das KI-Sicherheitsbauteil Ihres Aufzugs (Anhang I Abschnitt A) braucht die Hochrisiko-Konformität.",
               "milestone": "annex1",
-              "why": "Für produktintegrierte Systeme nach Art. 6 Abs. 1 und Anhang I gelten die Hochrisiko-Regeln ab dem 2. August 2028."
+              "why": "Für produktintegrierte Systeme nach Art. 6 Abs. 1 und Anhang I Abschnitt A gelten die Hochrisiko-Regeln ab dem 2. August 2028. Maschinen stehen seit dem 27. Juli 2026 in Abschnitt B; ihre KI-Anforderungen kommen zum selben Stichtag über die Maschinenverordnung (EU) 2023/1230."
             }
           ],
-          "note": "Der Abgleich nutzt das heutige Datum auf Ihrem Gerät. Für Systeme, die vor einem Stichtag auf den Markt kamen, gelten eigene Übergangsregeln; eine wesentliche Änderung kann sie beenden."
+          "note": "Der Abgleich nutzt das heutige Datum auf Ihrem Gerät. Für Hochrisiko-Systeme und GPAI-Modelle, die vor ihrem Stichtag auf den Markt kamen, gelten eigene Übergangsregeln (Art. 111). Bei Hochrisiko-Systemen beendet eine erhebliche Änderung der Konzeption diese Ausnahme."
         }
       },
       "checks": [
@@ -400,7 +407,7 @@
               "id": "b",
               "text": "Ab dem 2. August 2026",
               "correct": false,
-              "feedback": "Ab dann beginnt die nationale Aufsicht. Anwendbar ist Art. 4 schon seit Februar 2025."
+              "feedback": "An diesem Tag begann die nationale Aufsicht. Anwendbar ist Art. 4 schon seit Februar 2025."
             },
             {
               "id": "c",

@@ -40,7 +40,7 @@
   },
   {
     "term": "Verbotene Praktiken",
-    "definition": "Nach Art. 5 verbotene KI-Praktiken mit unannehmbarem Risiko, unter anderem Social Scoring durch Behörden, manipulatives Verhalten zum Schaden von Personen und ungezielte biometrische Massenüberwachung. Anwendbar seit 2. Februar 2025.",
+    "definition": "Nach Art. 5 verbotene KI-Praktiken mit unannehmbarem Risiko, unter anderem Social Scoring, manipulatives Verhalten zum Schaden von Personen, ungezieltes Auslesen von Gesichtsbildern und Emotionserkennung am Arbeitsplatz. Anwendbar seit 2. Februar 2025; seit 2. Dezember 2026 auch KI für intime Darstellungen realer Personen ohne deren Zustimmung und für Darstellungen sexuellen Kindesmissbrauchs.",
     "english": "Prohibited Practices",
     "category": "regulatorik",
     "relatedTerms": [
@@ -67,7 +67,7 @@
   },
   {
     "term": "Anhang III",
-    "definition": "Anhang III listet die Einsatzbereiche, in denen ein KI-System als hochriskant gilt: biometrische Identifizierung, kritische Infrastruktur, Bildung, Beschäftigung, Zugang zu Diensten, Strafverfolgung, Migration und Justiz.",
+    "definition": "Anhang III listet die Einsatzbereiche, in denen ein KI-System als hochriskant gilt: Biometrie, kritische Infrastruktur, Bildung, Beschäftigung, Zugang zu Diensten, Strafverfolgung, Migration sowie Justiz und demokratische Prozesse.",
     "english": "Annex III",
     "category": "regulatorik",
     "relatedTerms": [

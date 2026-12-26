@@ -160,7 +160,7 @@
   },
   {
     "term": "Pseudonymisierung",
-    "definition": "Ersetzen identifizierender Angaben durch Kennzeichen, wobei die Zuordnung getrennt aufbewahrt wird (DSGVO Art. 4 Nr. 5). Pseudonymisierte Daten bleiben personenbezogen.",
+    "definition": "Ersetzen identifizierender Angaben durch Kennzeichen, wobei die Zuordnung getrennt aufbewahrt wird (DSGVO Art. 4 Nr. 5). Für alle, die die Zuordnung haben oder mit vertretbarem Aufwand bekommen können, bleiben die Daten personenbezogen.",
     "english": "Pseudonymisation",
     "category": "regulatorik",
     "relatedTerms": [

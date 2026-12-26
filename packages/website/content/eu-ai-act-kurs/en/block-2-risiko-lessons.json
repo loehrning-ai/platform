@@ -1,7 +1,7 @@
 {
   "blockId": "block_2",
   "owner": "tim@loehrning.ai",
-  "lastReviewed": "2026-10-04",
+  "lastReviewed": "2026-12-26",
   "nextReview": "2027-04-05",
   "format": "lesson-engine/v1",
   "reviewCadence": "legal",
@@ -59,7 +59,7 @@
             {
               "id": "art5",
               "question": "Does the use match a prohibited practice under Art. 5(1)?",
-              "help": "For example emotion recognition at work (point (f)), social scoring (point (c)) or biometric categorisation by sensitive traits (point (g)).",
+              "help": "For example emotion recognition at work (point (f)), social scoring (point (c)), biometric categorisation by sensitive traits (point (g)) or, since 2 December 2026, AI for intimate depictions of real people without their consent (point (ba)).",
               "options": [
                 {
                   "label": "Yes",
@@ -74,7 +74,7 @@
             {
               "id": "annex1",
               "question": "Is the system a safety component of a product under Annex I that needs third-party conformity assessment, or such a product itself?",
-              "help": "For example machinery, medical devices, lifts (Art. 6(1)).",
+              "help": "For example medical devices, lifts, pressure equipment (Art. 6(1)). Functions purely for convenience, performance or quality control are not safety components as long as their failure does not endanger health and safety (Art. 6(1a) and (1b)).",
               "options": [
                 {
                   "label": "Yes",
@@ -143,7 +143,7 @@
               "id": "prohibited",
               "tone": "bad",
               "title": "Prohibited (Art. 5)",
-              "body": "Prohibited since 2 February 2025, with no transition period and no SME exemption. Consent of the people affected or works council approval does not cure it.",
+              "body": "Most prohibitions have applied since 2 February 2025, two more (points (ba) and (bb)) since 2 December 2026. There is no SME exemption. Consent of the people affected or works council approval does not make emotion recognition at work lawful.",
               "actions": [
                 "Stop the use",
                 "Get legal advice"
@@ -154,7 +154,7 @@
               "id": "high-annex1",
               "tone": "warn",
               "title": "High-risk via Annex I (Art. 6(1))",
-              "body": "Sectoral conformity assessment plus the requirements of Art. 8 to 15. Applies from 2 August 2028 (Regulation (EU) 2026/1744).",
+              "body": "For Annex I, Section A products, sectoral conformity assessment plus the requirements of Art. 8 to 15, applicable from 2 August 2028 (Regulation (EU) 2026/1744). For Section B, which has included machinery since 27 July 2026, the AI requirements come from the relevant product law (Art. 2(2)).",
               "source": "Art. 6(1), Annex I AI Act"
             },
             {
@@ -175,7 +175,7 @@
               "id": "transparency",
               "tone": "neutral",
               "title": "Transparency obligation under Art. 50",
-              "body": "From 2 August 2026: AI notice, machine-readable marking or disclosure, depending on case and role. No high-risk obligations.",
+              "body": "Since 2 August 2026: AI notice, machine-readable marking or disclosure, depending on case and role. No high-risk obligations.",
               "source": "Art. 50 AI Act"
             },
             {
@@ -278,7 +278,7 @@
         "High-risk system"
       ],
       "concept": {
-        "body": "The four tiers demand very different amounts:\n\n| Tier | Consequence |\n|---|---|\n| Prohibited (Art. 5) | switch off, since 2 February 2025 |\n| High-risk (Art. 6, Annex I and III) | providers under Art. 16, deployers under Art. 26 |\n| Transparency (Art. 50) | notice, marking or disclosure, from 2 August 2026 |\n| Minimal | no specific obligations, Art. 4 applies |\n\nTwo mistakes are costly. Classified too low, oversight, logs and documentation are missing once the obligations apply. Classified too high, effort is spent for nothing. The purpose decides: a chatbot for delivery times is a transparency case; a chatbot that pre-sorts applicants is high-risk under Annex III point 4 and needs the AI notice as well.",
+        "body": "The four tiers demand very different amounts:\n\n| Tier | Consequence |\n|---|---|\n| Prohibited (Art. 5) | switch off; since 2 February 2025, two more prohibitions since 2 December 2026 |\n| High-risk (Art. 6, Annex I and III) | providers under Art. 16, deployers under Art. 26 |\n| Transparency (Art. 50) | notice, marking or disclosure, since 2 August 2026 |\n| Minimal | no specific obligations, Art. 4 applies |\n\nTwo mistakes are costly. Classified too low, oversight, logs and documentation are missing once the obligations apply. Classified too high, effort is spent for nothing. The purpose decides: a chatbot for delivery times is a transparency case; a chatbot that pre-sorts applicants is high-risk under Annex III point 4 and needs the AI notice as well.",
         "takeaway": "Assign each case to the highest tier that applies and check Art. 50 on top.",
         "sources": [
           {
@@ -342,9 +342,9 @@
             },
             {
               "id": "press",
-              "text": "AI safety shut-off on a press, third-party conformity assessment",
+              "text": "AI safety shut-off in a lift, third-party conformity assessment",
               "bucket": "high",
-              "why": "Safety component of an Annex I product: Art. 6(1)."
+              "why": "Safety component of an Annex I, Section A product: Art. 6(1)."
             },
             {
               "id": "promotion",

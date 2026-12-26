@@ -1,7 +1,7 @@
 {
   "blockId": "block_3",
   "owner": "tim@loehrning.ai",
-  "lastReviewed": "2026-10-04",
+  "lastReviewed": "2026-12-26",
   "nextReview": "2027-04-05",
   "format": "lesson-engine/v1",
   "reviewCadence": "legal",
@@ -142,7 +142,7 @@
               "id": "d-high-fria",
               "tone": "warn",
               "title": "Deployer, high-risk, with fundamental rights impact assessment",
-              "body": "The Art. 26 list plus a fundamental rights impact assessment under Art. 27 before first use. You can combine it with a data protection impact assessment (Art. 27(4)).",
+              "body": "The Art. 26 list plus a fundamental rights impact assessment under Art. 27 before first use. Where a data protection impact assessment already covers parts of it, refer to those parts or include them (Art. 27(4)).",
               "actions": [
                 "Use according to the instructions for use (para. 1)",
                 "Human oversight by competent, trained and authorised people (para. 2)",
@@ -159,7 +159,7 @@
               "id": "d-art50",
               "tone": "neutral",
               "title": "Deployer, transparency case",
-              "body": "From 2 August 2026. Notices must be clear and distinguishable and come at the latest at the first interaction (Art. 50(5)).",
+              "body": "Since 2 August 2026. Notices must be clear and distinguishable and come at the latest at the first interaction (Art. 50(5)).",
               "actions": [
                 "Disclose deepfakes visibly when publishing (para. 4)",
                 "Disclose AI text on matters of public interest unless a human reviews it and holds editorial responsibility (para. 4)",
@@ -185,7 +185,7 @@
               "id": "p-high",
               "tone": "warn",
               "title": "Provider, high-risk: your Art. 16 list",
-              "body": "From 2 December 2027 for Annex III, from 2 August 2028 for Annex I. SMEs may provide the technical documentation in simplified form using a Commission form (Art. 11(1)).",
+              "body": "From 2 December 2027 for Annex III, from 2 August 2028 for Annex I, Section A. SMEs and small mid-caps may provide the technical documentation in simplified form using a Commission form (Art. 11(1)).",
               "actions": [
                 "Risk management system across the life cycle (Art. 9)",
                 "Data governance for training, validation and test data (Art. 10)",
@@ -195,7 +195,7 @@
                 "Accuracy, robustness and cybersecurity (Art. 15)",
                 "Quality management system (Art. 17)",
                 "Conformity assessment, EU declaration of conformity, CE marking (Art. 43, 47, 48)",
-                "Registration in the EU database (Art. 49)",
+                "Registration in the EU database, Annex III only (Art. 49)",
                 "Post-market monitoring and reporting of serious incidents (Art. 72, 73)"
               ],
               "source": "Art. 16 AI Act"
@@ -204,7 +204,7 @@
               "id": "p-art50",
               "tone": "neutral",
               "title": "Provider, transparency case",
-              "body": "From 2 August 2026. The voluntary Code of Practice on transparency of AI-generated content of 10 June 2026 helps with implementation but does not replace your own check.",
+              "body": "Since 2 August 2026; for marking by older systems the transition period ended on 2 December 2026 (Art. 111(4)). The Commission guidelines on Art. 50 and the voluntary Code of Practice on transparency of AI-generated content of 10 June 2026 help with implementation but do not replace your own check.",
               "actions": [
                 "Design systems for direct interaction so that people recognise the AI (para. 1)",
                 "Mark generated audio, image, video and text content in a machine-readable way (para. 2)",
@@ -239,7 +239,7 @@
               "id": "gpai",
               "tone": "neutral",
               "title": "GPAI model built in: what your model provider must deliver",
-              "body": "Since 2 August 2025 the model provider carries Art. 53: technical documentation, information for downstream providers under Annex XII, a copyright policy and a training data summary. For your own system you are provider or deployer yourself: determine the class and run the list again.",
+              "body": "Since 2 August 2025 the model provider carries Art. 53: technical documentation, information for downstream providers under Annex XII, a copyright policy and a training data summary. For models already on the market before then, the deadline is 2 August 2027 (Art. 111(3)). For your own system you are provider or deployer yourself: determine the class and run the list again.",
               "actions": [
                 "Request the Annex XII information",
                 "Check whether the provider signed the GPAI Code of Practice of 10 July 2025: a commitment, not proof of conformity",
@@ -340,7 +340,7 @@
         "Watermark"
       ],
       "concept": {
-        "body": "Art. 50 applies from 2 August 2026 and assigns four duties by technology and role:\n\n- **Para. 1 (provider):** systems for direct interaction make clear that people are talking to AI, unless that is obvious.\n- **Para. 2 (provider):** mark generated audio, image, video and text content in a machine-readable way.\n- **Para. 3 (deployer):** inform people about emotion recognition and biometric categorisation.\n- **Para. 4 (deployer):** disclose deepfakes, and AI text on matters of public interest, unless a human reviews it and holds editorial responsibility.\n\nNotices come clearly and at the latest at the first interaction (para. 5). The provider's marking does not replace your disclosure. Breaches cost up to EUR 15 million or 3% of worldwide annual turnover (Art. 99(4)).",
+        "body": "Art. 50 has applied since 2 August 2026 and assigns four duties by technology and role:\n\n- **Para. 1 (provider):** systems for direct interaction make clear that people are talking to AI, unless that is obvious.\n- **Para. 2 (provider):** mark generated audio, image, video and text content in a machine-readable way, since 2 December 2026 for older systems too.\n- **Para. 3 (deployer):** inform people about emotion recognition and biometric categorisation.\n- **Para. 4 (deployer):** disclose deepfakes, and AI text on matters of public interest, unless a human reviews it and holds editorial responsibility.\n\nNotices come clearly and at the latest at the first interaction (para. 5). The provider's marking does not replace your disclosure. Breaches cost up to EUR 15 million or 3% of worldwide annual turnover (Art. 99(4)).",
         "takeaway": "Marking happens at generation, disclosure at publication.",
         "sources": [
           {

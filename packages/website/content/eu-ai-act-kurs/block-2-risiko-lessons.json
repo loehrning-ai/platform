@@ -1,7 +1,7 @@
 {
   "blockId": "block_2",
   "owner": "tim@loehrning.ai",
-  "lastReviewed": "2026-10-04",
+  "lastReviewed": "2026-12-26",
   "nextReview": "2027-04-05",
   "format": "lesson-engine/v1",
   "reviewCadence": "legal",
@@ -59,7 +59,7 @@
             {
               "id": "art5",
               "question": "Entspricht der Einsatz einer verbotenen Praktik nach Art. 5 Abs. 1?",
-              "help": "Etwa Emotionserkennung am Arbeitsplatz (lit. f), Social Scoring (lit. c) oder biometrische Kategorisierung nach sensiblen Merkmalen (lit. g).",
+              "help": "Etwa Emotionserkennung am Arbeitsplatz (lit. f), Social Scoring (lit. c), biometrische Kategorisierung nach sensiblen Merkmalen (lit. g) oder, seit dem 2. Dezember 2026, KI für intime Darstellungen realer Personen ohne deren Zustimmung (lit. ba).",
               "options": [
                 {
                   "label": "Ja",
@@ -74,7 +74,7 @@
             {
               "id": "annex1",
               "question": "Ist das System Sicherheitsbauteil eines Produkts nach Anhang I, das eine Konformitätsbewertung durch Dritte braucht, oder selbst ein solches Produkt?",
-              "help": "Etwa Maschinen, Medizinprodukte, Aufzüge (Art. 6 Abs. 1).",
+              "help": "Etwa Medizinprodukte, Aufzüge, Druckgeräte (Art. 6 Abs. 1). Funktionen nur für Komfort, Leistung oder Qualitätskontrolle sind keine Sicherheitsbauteile, solange ihr Ausfall Gesundheit und Sicherheit nicht gefährdet (Art. 6 Abs. 1a und 1b).",
               "options": [
                 {
                   "label": "Ja",
@@ -143,7 +143,7 @@
               "id": "prohibited",
               "tone": "bad",
               "title": "Verboten (Art. 5)",
-              "body": "Seit dem 2. Februar 2025 verboten, ohne Übergangsfrist und ohne KMU-Ausnahme. Einwilligung der Betroffenen oder Zustimmung des Betriebsrats heilen das nicht.",
+              "body": "Die meisten Verbote gelten seit dem 2. Februar 2025, zwei weitere (lit. ba und bb) seit dem 2. Dezember 2026. Eine KMU-Ausnahme gibt es nicht. Emotionserkennung am Arbeitsplatz wird auch durch Einwilligung der Betroffenen oder Zustimmung des Betriebsrats nicht zulässig.",
               "actions": [
                 "Einsatz stoppen",
                 "Rechtsberatung holen"
@@ -154,7 +154,7 @@
               "id": "high-annex1",
               "tone": "warn",
               "title": "Hochrisiko über Anhang I (Art. 6 Abs. 1)",
-              "body": "Sektorale Konformitätsbewertung plus die Anforderungen der Art. 8 bis 15. Anwendbar ab dem 2. August 2028 (Verordnung (EU) 2026/1744).",
+              "body": "Bei Produkten nach Anhang I Abschnitt A sektorale Konformitätsbewertung plus die Anforderungen der Art. 8 bis 15, anwendbar ab dem 2. August 2028 (Verordnung (EU) 2026/1744). Bei Abschnitt B, seit dem 27. Juli 2026 auch für Maschinen, kommen die KI-Anforderungen aus dem jeweiligen Produktrecht (Art. 2 Abs. 2).",
               "source": "Art. 6 Abs. 1, Anhang I KI-VO"
             },
             {
@@ -175,7 +175,7 @@
               "id": "transparency",
               "tone": "neutral",
               "title": "Transparenzpflicht nach Art. 50",
-              "body": "Ab dem 2. August 2026: KI-Hinweis, maschinenlesbare Markierung oder Offenlegung, je nach Fall und Rolle. Keine Hochrisiko-Pflichten.",
+              "body": "Seit dem 2. August 2026: KI-Hinweis, maschinenlesbare Markierung oder Offenlegung, je nach Fall und Rolle. Keine Hochrisiko-Pflichten.",
               "source": "Art. 50 KI-VO"
             },
             {
@@ -278,7 +278,7 @@
         "Hochrisiko-System"
       ],
       "concept": {
-        "body": "Die vier Stufen verlangen sehr unterschiedlich viel:\n\n| Stufe | Folge |\n|---|---|\n| Verboten (Art. 5) | abschalten, seit dem 2. Februar 2025 |\n| Hochrisiko (Art. 6, Anhang I und III) | Anbieter nach Art. 16, Betreiber nach Art. 26 |\n| Transparenz (Art. 50) | Hinweis, Markierung oder Offenlegung, ab dem 2. August 2026 |\n| Minimal | keine besonderen Pflichten, Art. 4 gilt |\n\nZwei Fehler kosten. Zu niedrig eingestuft fehlen Aufsicht, Logs und Dokumentation, sobald die Pflichten gelten. Zu hoch eingestuft entsteht Aufwand ohne Grund. Entscheidend ist der Zweck: Ein Chatbot für Lieferzeiten ist ein Transparenzfall, ein Chatbot, der Bewerbende vorsortiert, ist Hochrisiko nach Anhang III Nr. 4 und braucht zusätzlich den KI-Hinweis.",
+        "body": "Die vier Stufen verlangen sehr unterschiedlich viel:\n\n| Stufe | Folge |\n|---|---|\n| Verboten (Art. 5) | abschalten; seit dem 2. Februar 2025, zwei weitere Verbote seit dem 2. Dezember 2026 |\n| Hochrisiko (Art. 6, Anhang I und III) | Anbieter nach Art. 16, Betreiber nach Art. 26 |\n| Transparenz (Art. 50) | Hinweis, Markierung oder Offenlegung, seit dem 2. August 2026 |\n| Minimal | keine besonderen Pflichten, Art. 4 gilt |\n\nZwei Fehler kosten. Zu niedrig eingestuft fehlen Aufsicht, Logs und Dokumentation, sobald die Pflichten gelten. Zu hoch eingestuft entsteht Aufwand ohne Grund. Entscheidend ist der Zweck: Ein Chatbot für Lieferzeiten ist ein Transparenzfall, ein Chatbot, der Bewerbende vorsortiert, ist Hochrisiko nach Anhang III Nr. 4 und braucht zusätzlich den KI-Hinweis.",
         "takeaway": "Jeden Fall der höchsten zutreffenden Stufe zuordnen und Art. 50 zusätzlich prüfen.",
         "sources": [
           {
@@ -342,9 +342,9 @@
             },
             {
               "id": "press",
-              "text": "KI-Sicherheitsabschaltung einer Presse, Konformitätsbewertung durch Dritte",
+              "text": "KI-Sicherheitsabschaltung eines Aufzugs, Konformitätsbewertung durch Dritte",
               "bucket": "high",
-              "why": "Sicherheitsbauteil eines Produkts nach Anhang I: Art. 6 Abs. 1."
+              "why": "Sicherheitsbauteil eines Produkts nach Anhang I Abschnitt A: Art. 6 Abs. 1."
             },
             {
               "id": "promotion",

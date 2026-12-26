@@ -40,7 +40,7 @@
   },
   {
     "term": "Verbotene Praktiken",
-    "definition": "AI practices with unacceptable risk, prohibited under Art. 5, among them social scoring by public authorities, manipulative conduct that harms people and untargeted mass scraping of biometric data. Applicable since 2 February 2025.",
+    "definition": "AI practices with unacceptable risk, prohibited under Art. 5, among them social scoring, manipulative conduct that harms people, untargeted scraping of facial images and emotion recognition at work. Applicable since 2 February 2025; since 2 December 2026 also AI for intimate depictions of real people without their consent and for child sexual abuse material.",
     "english": "Prohibited Practices",
     "category": "regulatorik",
     "relatedTerms": [
@@ -67,7 +67,7 @@
   },
   {
     "term": "Anhang III",
-    "definition": "Annex III lists the areas in which an AI system is classified as high-risk: biometrics, critical infrastructure, education, employment, access to services, law enforcement, migration and the administration of justice.",
+    "definition": "Annex III lists the areas in which an AI system is classified as high-risk: biometrics, critical infrastructure, education, employment, access to services, law enforcement, migration, and the administration of justice and democratic processes.",
     "english": "Annex III",
     "category": "regulatorik",
     "relatedTerms": [
