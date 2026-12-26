@@ -2,7 +2,7 @@
 
 ## Website
 
-The website is canonical. Test results with all answers, long-form material,
+The website is canonical. The path, the course, the tools, long-form material,
 citations, review dates, corrections, structured data, and durable links live
 there.
 
@@ -16,7 +16,7 @@ resource when one exists.
 
 Post forms:
 
-- one test task with its solution and what each app answered;
+- one workflow before and after, with its test cases;
 - one claim, its source, and its practical consequence;
 - a native document with a checklist or diagram;
 - a 30–90 second demonstration;
@@ -51,9 +51,9 @@ OERSI or WirLernenOnline. Submission requires license and metadata review.
 
 ## Cadence
 
-The test lab sets the rhythm: first the rules and tasks, then a round, then its
-results, then the posts and messages that point to them. Nothing about a result
-goes out before the answers are public.
+One worked workflow sets the rhythm: first the page with its case and test,
+then the posts that point to it. Nothing about a result goes out before the
+page shows how it was measured.
 
 The eight-week program of summer 2026 used:
 
@@ -67,8 +67,8 @@ false claim.
 
 ## Distribution rules
 
-- Tell editors only about results that hold up: a mistake that an app repeated,
-  with every answer open to check.
+- Tell editors only about results that hold up, with every test case open to
+  check.
 - No engagement bait, reaction voting, attention tagging, or pods.
 - No claims about optimal posting time or link penalties without current
   platform evidence.

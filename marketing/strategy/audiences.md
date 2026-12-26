@@ -1,20 +1,35 @@
 # Audiences and learning jobs
 
-The primary segmentation is the reader's job, not age, company size, or
-purchase intent.
+The primary segmentation is the reader's job, not age or purchase intent.
 
-The test lab comes first. Its reader uses a free AI app now and then and wants
-to know when to trust it. The learning jobs below follow from there.
+The person who runs a company comes first. The learning jobs below support that
+person or the people who work in the company.
 
-## 0. Everyday user of an AI app
+## 0. Person who runs a company
 
-**Job:** Find out whether the app gets an ordinary task right, before relying
-on it.
+**Who:** owner or managing director, about 20 to 250 people, much of the work
+done in an office.
 
-**Needs:** a task they know, the full answers, the right solution, one habit
-for checking.
+**Moment:** staff already use an AI app, but the daily work still runs as
+before.
 
-**Best entry:** `/tests`.
+**Job:** Decide which workflow to rebuild first, and find out whether it pays.
+
+**Needs:** a first step without preparation, a worked example, minimum rules,
+templates to fill in, a fair test.
+
+**Best entry:** the homepage and its eight questions.
+
+## 0b. Person put in charge of it
+
+**Who:** a team lead or someone from operations, asked to make it work.
+
+**Job:** Take one workflow through the five steps and bring colleagues along.
+
+**Needs:** the main course, one tool per step, practice cases with known
+answers, a presentation for the leadership.
+
+**Best entry:** the main course.
 
 ## 1. Curious beginner
 
@@ -81,17 +96,17 @@ media, routes to primary sources.
 
 **Best entry:** `/ki-und-gesellschaft` and the public blog.
 
-## 8. Company with an AI tool that nobody uses
+## 8. Company that wants help with one workflow
 
-**Job:** Find out whether the tool can do one task of their own.
+**Job:** Get the first workflow running with someone who has done it before.
 
-**Needs:** a test with their own cases, a clear verdict, no licence sales.
+**Needs:** a clear scope, their own numbers before and after, no licence sales.
 
-**Best entry:** the public results. An offer never goes out as a cold email,
+**Best entry:** the consulting page. An offer never goes out as a cold email,
 call or message.
 
 ## Excluded segmentation
 
-Do not write test results or learning material for "leads," "decision makers
-with budget," or funnel stages. A company's interest never changes which tasks
-are tested or how an answer is judged.
+Do not write learning material for "leads," "decision makers with budget," or
+funnel stages. Firms with fewer than ten people, corporations and developers
+who want to learn to code with AI are not the main audience.

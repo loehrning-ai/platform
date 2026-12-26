@@ -2,97 +2,115 @@
 
 ## Category
 
-loehrning.ai is a German-language test lab for AI apps on everyday tasks. Tim
-Löhr runs it alone and takes nothing from the providers whose apps are tested.
+loehrning.ai is the place where a company learns to become AI native. Tim Löhr
+runs it alone.
 
-The free courses, books, workshops and open-source projects stay. They support
-the lab and are no longer the main goal of the site.
+The course, the presentation, the workshops and the tools are free. Income is
+meant to come from consulting: working through the same path with one company.
 
 It is not:
 
-- a ranking or a buying guide;
-- a benchmark of models outside their apps;
+- a partner of Anthropic or of any other AI provider;
 - a certification body;
 - a legal-advice service;
+- a prompt collection;
 - a generic AI-news publication.
+
+## What "AI native" means here
+
+> Ein Unternehmen ist AI native, wenn KI in seinen wichtigsten Abläufen die
+> Routine vorbereitet, ein Mensch mit Namen entscheidet und eigene Zahlen
+> zeigen, ob es sich lohnt.
+
+The test: a company lists its five most important workflows. At least three of
+them pass all six signs.
+
+1. The workflow runs differently than before, not only faster.
+2. What the work needs to know is in one place, and AI may read it.
+3. Everyone who works with it has practised it.
+4. It is written down what a person checks before anything goes out.
+5. Time, errors or cost per case are known before and after.
+6. The workflow has a named owner, and the leadership uses AI in its own work.
+
+This definition and its threshold are our own. There is no agreed one. Taken
+literally, only firms founded with AI are "native", so the term is used here
+as a direction with a test. The page that explains the term says so.
+
+Write "AI native" after a verb and "AI-native Unternehmen" before a noun. Do
+not write "KI-nativ".
 
 ## Audience promise
 
-You see what the AI app on your phone answered to a task you know, word for
-word. You can give your own app the same task, and you leave with one habit for
-checking its answer.
+> Mach dein Unternehmen AI native.
+
+You rebuild your workflows with AI, one at a time. AI prepares, a person
+decides, and your own numbers show whether it pays.
+
+## The path
+
+Five steps, repeated for every workflow. The names are fixed on the site, in
+the course and in the tools.
+
+1. **Aufschreiben:** pick one workflow and record how it runs today, with time
+   and errors per case.
+2. **Ordnen:** bring its sources into one place, each with an owner and a date,
+   and set the minimum rules before company data enters a tool.
+3. **Übergeben:** AI prepares, a named person checks and decides.
+4. **Prüfen:** test it on cases with known answers, traps included, and compare
+   with the numbers from step 1. Keep it, change it or stop it.
+5. **Betreiben:** give it an owner, train everyone who works with it, look at
+   the numbers every month, and start the next workflow.
+
+Each step leaves one finished page that the company keeps.
 
 ## Differentiation
 
-- The apps are tested the way people use them, in their free versions.
-- The solution is written down before the first chat.
-- Every answer is published in full, the good ones included.
-- The kind of task stays the same from round to round, so changes become
-  visible.
-- The limits are stated: three runs show whether a mistake happens, not how
-  often. There are no percentages and no ranking.
+- The path covers one workflow and its data, not a list of tools.
+- Practice cases come with files, a known answer and recorded AI runs.
+- The before and after is measured, and "stop" is a valid result.
+- The application code is open.
 
-This is an inference from German and English tests reviewed on 25 December
-2026. It is not a claim that no similar project exists.
-
-## How it earns money
-
-The lab itself earns nothing. Income is meant to come from AI tests and
-workshops for companies.
-
-- Say so wherever a text says that the lab takes nothing from providers.
-- Use the future until it is true: "Geld verdienen will ich mit KI-Tests und
-  Workshops für Firmen."
-- A company's test and its report belong to that company. Nobody can buy a
-  place in the public results, a different verdict or the removal of an answer.
-- No advertising and no affiliate links.
-- Keep an offer in its own marked box, apart from the results.
-
-## Disclosure
-
-Every text about the lab says:
-
-- that Claude, an AI from Anthropic, helped with the site, the tasks and the
-  texts, and is therefore not tested;
-- that Tim Löhr worked at Meta, which is why Meta AI is not tested;
-- that Tim Löhr runs the chats and judges the answers.
-
-Do not write "unabhängig" on its own. Write what it consists of.
+This is an inference from public pages of German providers read on 26 December
+2026. It is not a claim that no similar offer exists.
 
 ## Message hierarchy
 
-1. **Try:** give your own AI app the same task.
-2. **Compare:** read what the tested apps answered.
-3. **Check:** take one habit with you that catches the mistake.
-4. **Learn:** go deeper in a workshop, a course or a book.
-5. **Contribute:** suggest a task or report a mistake in a test.
+1. **Locate:** find the one workflow to start with.
+2. **Learn:** take the path with the course, the workshops and the tools.
+3. **Do:** rebuild that workflow in your own company.
+4. **Prove:** compare your numbers.
+5. **Ask:** get help with a workflow, if you want it.
 
 ## Proof
 
 Use observable proof:
 
-- the task, its paper and its solution;
-- the full answers with app, date and time;
-- the rules and their version;
-- public corrections;
-- public source and commit history.
+- recorded AI runs with model and date;
+- test cases and their known answers;
+- a workflow of loehrning.ai itself, with its numbers before and after, once
+  it exists;
+- public source, corrections and commit history.
 
 Do not use:
 
-- results, readers or customers that do not exist;
-- a round described as done before all its answers are public;
-- implied institutional recognition;
+- customers, results or a team that do not exist;
+- promised savings or a promised return;
+- invented practice cases without the label "erfunden";
+- the logo, look or name of an AI provider as an endorsement;
 - employer logos as endorsements;
-- unsupported superlatives;
-- urgency language;
+- "zertifiziert", "rechtssicher", "AI-Act-konform", or a legal duty as a
+  reason to buy;
+- unsupported superlatives or urgency language;
 - pending features described as available.
+
+## Disclosure
+
+Say that Claude, an AI from Anthropic, helped with the site, the practice cases
+and the texts. A text that compares AI tools says it as well.
 
 ## Voice
 
-Write in German `du` form on the site outside legal pages, and in `Sie` form to
-companies, editors and institutions. Use short sentences, concrete roles, named
-sources and direct limitations. Prefer one verified example over five abstract
-claims.
-
-The lab does not need to sound large. It needs to be correct, useful and
-repeated.
+Write in German `du` form on the site outside legal pages. Address a company's
+team as "ihr". Use `Sie` in letters to companies, editors and institutions.
+Write "ich" for Tim Löhr, never "wir". Use short sentences, concrete work and
+named sources. Prefer one worked case over five abstract claims.
